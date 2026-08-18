@@ -1,0 +1,2071 @@
+{
+  "event": "workspace_image_progress",
+  "step": "WAITING_FOR_IMAGE_PULL",
+  "elapsedSeconds": 0
+}
+{
+  "event": "workspace_gateway_starting"
+}
+{
+  "event": "workspace_image_progress",
+  "step": "CHECKING_IMAGE_CACHE",
+  "elapsedSeconds": 0
+}
+{
+  "event": "workspace_image_progress",
+  "step": "IMAGE_CACHE_READY",
+  "elapsedSeconds": 0
+}
+{
+  "event": "workspace_image_ready",
+  "image": "ghcr.io/khemisset18/gpubnb-developer@sha256:bd99f5f169a83adc649e73c3b52d1685548b209eb071ad251baa2f87e1fa8bc4",
+  "cacheHit": true,
+  "ready": true
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "job_completed",
+  "jobId": "cmswoc8ht00wog90tx9uxqmpu",
+  "attemptId": "cmswocyhp00wsg90tcaezj5f9"
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_resource_authority_missing_for_session"
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "job_completed",
+  "jobId": "cmswp7j8800zhg90tsmwqfs68",
+  "attemptId": "cmswp80oy00zlg90tus3zxlk2"
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "rental_gpu_resource_mapping_missing"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "TimeoutExpired",
+  "message": "Command '['docker', 'network', 'ls', '--filter', 'name=^gpubnb-workspace-internal-', '--format', '{{.Name}}']' timed out after 30 seconds"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "TimeoutExpired",
+  "message": "Command '['docker', 'ps', '-a', '--filter', 'name=^gpubnb-dev-', '--format', '{{.Names}}']' timed out after 30 seconds"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "workspace_api_request_failed:GET:/agent/workspace-gateway/cmsiggruy0004df0tn669f6bn/next-batch:The read operation timed out"
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "TimeoutExpired",
+  "message": "Command '['docker', 'network', 'ls', '--filter', 'name=^gpubnb-workspace-internal-', '--format', '{{.Name}}']' timed out after 30 seconds"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}
+{
+  "event": "workspace_gateway_error",
+  "type": "RuntimeError",
+  "message": "workspace_api_request_failed:GET:/agent/workspace-gateway/cmsiggruy0004df0tn669f6bn/next-batch:The read operation timed out"
+}
+{
+  "event": "heartbeat",
+  "result": {
+    "ok": true,
+    "publishable": true,
+    "agentUpgradeRequired": false,
+    "requiredAgentVersion": "0.5.5",
+    "acceleratorSecurity": {
+      "severity": "NONE",
+      "reason": "NO_CHANGE"
+    }
+  }
+}

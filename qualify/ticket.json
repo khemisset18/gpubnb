@@ -1,0 +1,60 @@
+{
+  "claims": {
+    "protocolVersion": 1,
+    "sessionId": "session_qualification_01",
+    "machineId": "machine_qualification_01",
+    "leaseId": "lease_qualification_01",
+    "fencingToken": "42",
+    "issuedAtMs": 1786931529757,
+    "expiresAtMs": 1786931649757,
+    "nonce": "4ae4c747f4d42c697e7f8ce665e328859b98b0961fca8f3601064f16f69f8e21",
+    "hostEphemeralKeyBase58": "Bpex2yLh7L9Pi5ixDaqPpyTgb4YbcVA1xFe3AMDH4ABX",
+    "renterEphemeralKeyBase58": "88zEQD4yz2ts4uQKLpCXpnEmuydjAb9jyPjMXPWzMvz5",
+    "hostCandidates": [
+      {
+        "kind": "HOST",
+        "endpoint": "192.168.1.120:49570",
+        "priority": 100
+      },
+      {
+        "kind": "HOST",
+        "endpoint": "[2a01:e0a:9bd:1110:a079:e917:bd26:a190]:49570",
+        "priority": 100
+      },
+      {
+        "kind": "HOST",
+        "endpoint": "[2a01:e0a:9bd:1110:bd13:c192:f8b5:8663]:49570",
+        "priority": 100
+      },
+      {
+        "kind": "SERVER_REFLEXIVE",
+        "endpoint": "[2a01:e0a:9bd:1110:a079:e917:bd26:a190]:49570",
+        "priority": 90
+      }
+    ],
+    "renterCandidates": [
+      {
+        "kind": "HOST",
+        "endpoint": "172.20.10.2:50649",
+        "priority": 100
+      },
+      {
+        "kind": "HOST",
+        "endpoint": "[2a0d:e487:131f:c21c:6469:5d5a:de27:a38c]:50649",
+        "priority": 100
+      },
+      {
+        "kind": "HOST",
+        "endpoint": "[2a0d:e487:131f:c21c:8952:a9a7:c49d:2556]:50649",
+        "priority": 100
+      },
+      {
+        "kind": "SERVER_REFLEXIVE",
+        "endpoint": "[2a0d:e487:131f:c21c:6469:5d5a:de27:a38c]:50649",
+        "priority": 90
+      }
+    ],
+    "relayPolicy": "DIRECT_ONLY"
+  },
+  "signatureHex": "568ac99b6852ef49065a57bc1fd4da8fe113b465ea51cee32f8249c74d489584fba68cebe7b42f5ca6668c7d9b190a7da2343a0ad7db3ef54b000fb89425a00b"
+}

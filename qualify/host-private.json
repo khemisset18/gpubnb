@@ -1,0 +1,34 @@
+{
+    "role":  "HOST",
+    "identity":  {
+                     "sessionId":  "session_qualification_01",
+                     "machineId":  "machine_qualification_01",
+                     "leaseId":  "lease_qualification_01",
+                     "fencingToken":  "42"
+                 },
+    "ephemeralPrivateKeyBase58":  "7FfQmXdvUHH2H4egaPws2CGeTvNV89hjkpa111pyiMnx",
+    "controlVerifyingKeyBase58":  "7aYPu9uLZwVp4RUzFmtm28eBtkJ2wx4tXk545a9qwBiW",
+    "discovery":  {
+                      "stunServers":  [
+                                          {
+                                              "host":  "stun.cloudflare.com",
+                                              "port":  3478
+                                          }
+                                      ],
+                      "stunTimeoutMs":  1000,
+                      "stunTotalTimeoutMs":  4000,
+                      "bindPort":  0
+                  },
+    "rendezvous":  {
+                       "candidateOutputFile":  "C:\\Users\\hicha\\gpubnb\\qualify\\host-candidates.json",
+                       "ticketInputFile":  "C:\\Users\\hicha\\gpubnb\\qualify\\ticket.json",
+                       "waitTimeoutSeconds":  1800,
+                       "pollSeconds":  0.25
+                   },
+    "tls":  {
+                "certificate":  "C:\\Users\\hicha\\gpubnb\\qualify\\tls\\host.crt",
+                "privateKey":  "C:\\Users\\hicha\\gpubnb\\qualify\\tls\\host.key",
+                "caCertificate":  "C:\\Users\\hicha\\gpubnb\\qualify\\tls\\ca.crt"
+            },
+    "totalTimeoutSeconds":  120
+}

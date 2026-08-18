@@ -1,0 +1,1 @@
+{"candidates":[{"kind":"HOST","endpoint":"192.168.1.120:49570","priority":100},{"kind":"HOST","endpoint":"[2a01:e0a:9bd:1110:a079:e917:bd26:a190]:49570","priority":100},{"kind":"HOST","endpoint":"[2a01:e0a:9bd:1110:bd13:c192:f8b5:8663]:49570","priority":100},{"kind":"SERVER_REFLEXIVE","endpoint":"[2a01:e0a:9bd:1110:a079:e917:bd26:a190]:49570","priority":90}]}
