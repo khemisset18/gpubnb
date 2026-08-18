@@ -29,6 +29,10 @@ services:
         value: "false"
       - key: GPUBNB_DATA_PLANE_CANARY_PERCENT
         value: "0"
+      - key: GPUBNB_P2P_RENDEZVOUS_ENABLED
+        value: "false"
+      - key: GPUBNB_P2P_SIGNING_PRIVATE_KEY_PEM_B64
+        sync: false
       # Only meaningful while ESCROW_PROGRAM_ID is NOT_DEPLOYED_YET (see dev-booking-reconciler.ts).
       # sync:false so a manual toggle in the Render dashboard survives future blueprint syncs.
       - key: BETA_TEST_DEV_BYPASS

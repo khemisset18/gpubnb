@@ -62,3 +62,12 @@ test('server derives compatibility automatically without owner activation',async
   assert.match(renterRoutes,/ensureCompatibleMachineWorkspace\(db,booking\.listing\.machineId,'developer'\)/);
   assert.doesNotMatch(renterRoutes,/machineId:booking\.listing\.machineId,enabledByOwner:true/);
 });
+
+test('booking progress refresh is fast, non-overlapping and visibility aware',async()=>{
+  const bookings=await readFile(path.join(webRoot,'workspace-bookings.js'),'utf8');
+  assert.match(bookings,/const FAST_REFRESH_MS=1500/);
+  assert.match(bookings,/if\(renderInFlight\)return/);
+  assert.match(bookings,/\['PREPARING','READY'\]\.includes\(row\.workspace\.status\)/);
+  assert.match(bookings,/document\.addEventListener\('visibilitychange'/);
+  assert.doesNotMatch(bookings,/setInterval\(\(\)=>void render\(\),10000\)/);
+});

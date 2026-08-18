@@ -5,6 +5,12 @@
   const currentBookingStatuses=new Set(['CREATED','AWAITING_DEPOSIT','FUNDED','STARTING','ACTIVE']);
   const preparableBookingStatuses=new Set(['FUNDED','STARTING','ACTIVE']);
   const failedWorkspaceStatuses=new Set(['FAILED','CANCELLED','TIMED_OUT','QUARANTINED']);
+  const FAST_REFRESH_MS=1500;
+  const ACTIVE_REFRESH_MS=5000;
+  const IDLE_REFRESH_MS=15000;
+  let refreshTimer=null;
+  let renderInFlight=false;
+  let fastRefresh=false;
   const escapeHTML=value=>String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
   async function request(path,options={}){
     const headers={accept:'application/json',...(options.headers||{})};
@@ -21,6 +27,7 @@
   };
   const phaseLabel={
     WAITING_FOR_HOST:'En attente de prise en charge par l’agent hôte',
+    WAITING_FOR_IMAGE_PULL:'Mise en file du téléchargement sécurisé',
     RECONNECTING_AGENT:'Reconnexion automatique de l’agent hôte',
     DOWNLOADING_IMAGE:'Téléchargement de l’image du workspace',
     VERIFYING_IMAGE:'Vérification du digest de l’image',
@@ -58,8 +65,10 @@
     return `<article class="list-row"><div><strong>${escapeHTML(workspace.workspace?.name||'Workspace')}</strong><div class="muted">${escapeHTML(workspace.gpu?.model||'GPU distant')} · ${escapeHTML(statusText)}</div>${errorText}</div><div class="actions">${workspace.canOpen?`<button class="button button-primary" type="button" data-open-workspace="${escapeHTML(booking.id)}">Ouvrir mon espace</button>`:''}${retry}<span class="badge ${workspace.canOpen?'ok':'warn'}">${escapeHTML(workspace.status)}</span></div></article>`;
   }
   async function render(){
+    if(renderInFlight)return;
+    renderInFlight=true;
     const root=document.querySelector('[data-workspace-bookings]');
-    if(!root)return;
+    if(!root){renderInFlight=false;return;}
     try{
       const dashboard=await request('/dashboard');
       const bookings=dashboard.tenant?.bookings||[];
@@ -68,6 +77,7 @@
         try{return {booking,workspace:await request(`/bookings/${encodeURIComponent(booking.id)}/workspace`)}}catch(error){return {booking,error}}
       }));
       const active=rows.filter(row=>currentBookingStatuses.has(row.booking.status));
+      fastRefresh=active.some(row=>row.workspace&&['PREPARING','READY'].includes(row.workspace.status));
       const history=rows.filter(row=>!currentBookingStatuses.has(row.booking.status));
       const latestFailure=history.find(row=>row.workspace&&failedWorkspaceStatuses.has(row.workspace.status));
       const failureNotice=latestFailure
@@ -94,6 +104,15 @@
         }catch(error){button.disabled=false;button.textContent='Ouvrir mon espace';alert(error.code==='workspace_gateway_not_ready'?'La connexion sécurisée au workspace n’est pas encore prête.':(error.message||'Ouverture impossible.'));}
       }));
     }catch(error){root.innerHTML=`<div class="empty-state"><p class="muted">${escapeHTML(error.message||'Impossible de charger les workspaces.')}</p></div>`;}
+    finally{renderInFlight=false;scheduleRefresh();}
   }
-  window.addEventListener('DOMContentLoaded',()=>{void render();setInterval(()=>void render(),10000)});
+  function scheduleRefresh(immediate=false){
+    if(refreshTimer!==null)clearTimeout(refreshTimer);
+    const delay=immediate?0:document.hidden?IDLE_REFRESH_MS:fastRefresh?FAST_REFRESH_MS:ACTIVE_REFRESH_MS;
+    refreshTimer=setTimeout(()=>void render(),delay);
+  }
+  window.addEventListener('DOMContentLoaded',()=>void render());
+  document.addEventListener('visibilitychange',()=>scheduleRefresh(!document.hidden));
+  window.addEventListener('online',()=>scheduleRefresh(true));
+  window.addEventListener('offline',()=>scheduleRefresh());
 })();
