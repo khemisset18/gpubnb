@@ -163,11 +163,14 @@ class DiagnosticPollLoopTests(unittest.TestCase):
         stop = FastStopEvent()
         heartbeat_count = 0
         poll_attempts = 0
+        retry_deadline = time.monotonic() + 10
 
         def fake_heartbeat(*_args):
             nonlocal heartbeat_count
             heartbeat_count += 1
-            if heartbeat_count >= 4:
+            # Keep the loop alive until its asynchronous worker has actually
+            # retried. Four 5ms heartbeats do not imply three worker completions.
+            if (heartbeat_count >= 4 and poll_attempts >= 3) or time.monotonic() >= retry_deadline:
                 stop.stopped = True
             return {"ok": True}
 

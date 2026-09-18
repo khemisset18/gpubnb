@@ -173,20 +173,43 @@ class KeyTests(unittest.TestCase):
             if os.name != "nt":
                 self.assertEqual(Path(directory, "agent.key").stat().st_mode & 0o777, 0o600)
             else:
-                # C10: agent.key must not inherit ProgramData's default ACL, which grants
-                # the local Users group read access. Query the real, actual ACL icacls
-                # applied (not a mock) and confirm it excludes any broad Users/Everyone
-                # grant and includes the current user or SYSTEM.
-                import subprocess
-                result = subprocess.run(
-                    ["icacls", str(Path(directory, "agent.key"))],
-                    capture_output=True, text=True, shell=False, check=False,
+                # Read the actual ACL by SID: icacls text is localized/OEM
+                # encoded and English principal names are not a security check.
+                import win32security
+                import win32api
+                import win32con
+
+                descriptor = win32security.GetFileSecurity(
+                    str(Path(directory, "agent.key")),
+                    win32security.OWNER_SECURITY_INFORMATION
+                    | win32security.DACL_SECURITY_INFORMATION,
                 )
-                self.assertEqual(result.returncode, 0, result.stderr)
-                output = result.stdout
-                self.assertNotIn("BUILTIN\\Users", output)
-                self.assertNotIn(":(R)", output)  # no bare broad read-only grant left over
-                self.assertTrue("SYSTEM" in output or os.environ.get("USERNAME", "") in output)
+                acl = descriptor.GetSecurityDescriptorDacl()
+                self.assertIsNotNone(acl, "a NULL DACL allows everyone")
+                token = win32security.OpenProcessToken(
+                    win32api.GetCurrentProcess(), win32con.TOKEN_QUERY
+                )
+                try:
+                    principal = win32security.ConvertSidToStringSid(
+                        win32security.GetTokenInformation(token, win32security.TokenUser)[0]
+                    )
+                finally:
+                    token.Close()
+                allowed = set()
+                for index in range(acl.GetAceCount()):
+                    ace = acl.GetAce(index)
+                    if ace[0][0] == win32security.ACCESS_ALLOWED_ACE_TYPE:
+                        allowed.add(win32security.ConvertSidToStringSid(ace[-1]))
+                self.assertTrue(allowed, "key must have an explicit access grant")
+                # Windows temporary directories can retain explicit privileged
+                # Administrators and OWNER RIGHTS entries after inheritance is
+                # removed. Reject every unprivileged/broad trustee by SID.
+                self.assertTrue(
+                    allowed <= {principal, "S-1-5-18", "S-1-5-32-544", "S-1-3-4"},
+                    "no broad or unrelated principal may access the key",
+                )
+                self.assertIn(principal, allowed)
+                self.assertIn("S-1-5-18", allowed)
 
     def test_signed_headers_are_ed25519(self):
         key = SigningKey.generate()
