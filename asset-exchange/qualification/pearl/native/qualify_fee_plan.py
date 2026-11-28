@@ -7,7 +7,7 @@ import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from fee_plan import choose_quote, verify_plan
-from private_node import MAGIC, private_node, record, require
+from private_node import GENESIS, MAGIC, private_node, record, require
 from qualify import accept, generate, relay_minimum, relay_rate, submit_fixture_block
 
 
@@ -22,10 +22,15 @@ def save_block(archive, branch, height, block):
 
 
 def restore(node, blocks):
-    for block in blocks:
+    height = node.rpc("getblockcount")
+    require(0 <= height <= len(blocks), "observer tip is beyond the archived checkpoint")
+    expected_tip = blocks[height-1][0] if height else GENESIS
+    require(node.rpc("getbestblockhash") == expected_tip, "observer prefix differs from the public checkpoint")
+    for block in blocks[height:]:
         submit_fixture_block(node, *block)
     require(node.rpc("getblockcount") == len(blocks) and node.rpc("getbestblockhash") == blocks[-1][0],
             "restored chain does not match public checkpoint")
+    return height
 
 
 def output_at(node, txid, amount, script):
@@ -154,11 +159,14 @@ def campaign(args, root, archive):
             record("low-fee-refund-pending-on-a", txid=cheap["refundTxid"], height=104,
                    tip=b.rpc("getbestblockhash"), b_rate=relay_rate(b))
 
-        # The HTLC and beneficiary signers have exited. Reopen the same funded B database under a new relay floor.
+        # A private restart may return to genesis. Only extend an independently checked public prefix.
         plan, quotes = verify_plan(args.plan, args.commitment, args.network, args.verifier)
         with observer("b", 20_000, existing=True) as b:
-            require(b.rpc("getbestblockhash") == common[-1][0] and not b.rpc("getrawmempool") and relay_rate(b) == 20_000,
-                    "restarted observer lost its funded history or uses the wrong policy")
+            require(not b.rpc("getrawmempool") and relay_rate(b) == 20_000, "unexpected restart mempool or policy")
+            recovered_height = restore(b, common)
+            output_at(b, plan["fundingTxid"], plan["contractGrains"], plan["contractScript"])
+            record("funded-observer-restored-at-new-floor", rate=relay_rate(b), initial_height=recovered_height,
+                   revalidated_blocks=len(common)-recovered_height, final_height=len(common), tip=common[-1][0])
             check_admission(b, plan, quotes)
             confirm_pair(b, [a], plan, quotes, archive, 3_000)
             require(a.rpc("gettxout", cheap["refundTxid"], 0) is None, "replaced refund still canonical")
