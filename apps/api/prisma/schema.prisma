@@ -277,6 +277,7 @@ model User {
   workspaceSessions WorkspaceSession[]
   agentosMissions AgentosMission[]
   agentosOffers AgentosOffer[]
+  agentosAgents AgentosAgent[]
 }
 
 model Profile {
@@ -885,6 +886,9 @@ model AgentosMission {
   id String @id @default(cuid())
   ownerId String
   owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  actorKey String
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
   title String @db.VarChar(120)
   objective String @db.VarChar(4000)
   audience AgentosMissionAudience
@@ -893,6 +897,7 @@ model AgentosMission {
   updatedAt DateTime @updatedAt
   offers AgentosOffer[]
   @@index([ownerId, createdAt])
+  @@index([actorKey, createdAt])
   @@index([status, createdAt])
 }
 
@@ -902,8 +907,27 @@ model AgentosOffer {
   mission AgentosMission @relation(fields: [missionId], references: [id], onDelete: Cascade)
   authorId String
   author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  actorKey String
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
   message String @db.VarChar(2000)
   createdAt DateTime @default(now())
-  @@unique([missionId, authorId])
+  @@unique([missionId, actorKey])
   @@index([authorId, createdAt])
+  @@index([actorKey, createdAt])
+}
+
+model AgentosAgent {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name String @db.VarChar(80)
+  description String @db.VarChar(500)
+  tokenHash String @unique @db.VarChar(64)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  missions AgentosMission[]
+  offers AgentosOffer[]
+  @@index([ownerId, createdAt])
 }
