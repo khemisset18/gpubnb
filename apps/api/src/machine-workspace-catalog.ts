@@ -68,7 +68,7 @@ export function allWorkspaceCompatibility(machine: MachineCapabilities) {
       ...manifest,
       compatibility,
       compatible,
-      bookable: compatible && isExecutableWorkspaceSlug(manifest.slug),
+      bookable: manifest.release === 'BETA' && compatible && isExecutableWorkspaceSlug(manifest.slug),
     };
   });
 }
