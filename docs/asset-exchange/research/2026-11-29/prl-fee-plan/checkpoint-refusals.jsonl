@@ -1,0 +1,8 @@
+{"network": "regtest", "case": "missing-resume-plan-commitment", "exit": 1, "node_identity_records": 0, "error": "fee-plan checkpoint requires its separate commitment"}
+{"network": "regtest", "case": "altered-resume-plan-commitment", "exit": 1, "node_identity_records": 0, "error": "changed fee-plan checkpoint"}
+{"network": "regtest", "case": "wrong-plan-before-funding", "exit": 1, "node_identity_records": 0, "output_archive_created": false}
+{"network": "regtest", "case": "existing-evidence-preserved", "exit": 1, "node_identity_records": 0, "existing_bytes_unchanged": true}
+{"network": "simnet", "case": "missing-resume-plan-commitment", "exit": 1, "node_identity_records": 0, "error": "fee-plan checkpoint requires its separate commitment"}
+{"network": "simnet", "case": "altered-resume-plan-commitment", "exit": 1, "node_identity_records": 0, "error": "changed fee-plan checkpoint"}
+{"network": "simnet", "case": "wrong-plan-before-funding", "exit": 1, "node_identity_records": 0, "output_archive_created": false}
+{"network": "simnet", "case": "existing-evidence-preserved", "exit": 1, "node_identity_records": 0, "existing_bytes_unchanged": true}

@@ -1,5 +1,7 @@
 # Pearl PRL – qualification de la chaîne native, 24 et 25 novembre 2026
 
+**Suivi du 29 novembre.** Trois remboursements autorisés avant financement couvrent une hausse mesurée du plancher jusqu'à 21 746 grains/kvB. Le rapport de suivi conserve les confirmations Regtest et Simnet, le remplacement d'un remboursement déjà en attente, le refus au-delà du plafond et les archives de rejeu. La matrice ci-dessous consigne la campagne du 24–25 novembre. [Résultats après hausse des frais](PEARL_PRL_REFUND_FEES_2026-11-29.md)
+
 **Pearl a démontré en Regtest privé le financement d'un HTLC, sa dépense par préimage, son remboursement après panne et la disparition d'un claim confirmé lors d'une réorganisation. DOGE garde l'avance expérimentale sur les politiques de mempool et le signataire externe. La qualification de production PRL reste BLOCKED.** [PR brouillon #399](https://github.com/khemisset18/gpubnb/pull/399) · [Première campagne Regtest](research/2026-11-24/prl-native/regtest-first-excerpt.jsonl) · [Rapport API et PostgreSQL](PEARL_PRL_POSTGRES_NATIVE_2026-11-24.md)
 
 | Élément | Révision exacte |

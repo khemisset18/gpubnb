@@ -1,5 +1,7 @@
 # Pearl PRL – qualification PostgreSQL et API, 24 et 25 novembre 2026
 
+Les deux modes de la campagne PostgreSQL 16.16 ont également réussi sur la révision finale du correctif de frais `a3f646d0c75967934c9933fa5f8d3b6d41909dd2`, chacun dans un nouveau cluster jetable. [API et PostgreSQL](research/2026-11-29/prl-fee-plan/postgres-api.txt) · [SQL seul](research/2026-11-29/prl-fee-plan/postgres-default.txt)
+
 **PASS en laboratoire pour les migrations 010–012, l'atomicité et les contrôles détaillés ci-dessous.** PostgreSQL 16.16 a créé un cluster neuf, exécuté les 12 migrations et détruit ses données et identifiants. Les demandes d'offre et de règlement PRL restent fermées dans Asset Exchange. [Journal PostgreSQL](research/2026-11-24/prl-native/postgres-final.txt) · [Rapport blockchain et matrice P0–P9](PEARL_PRL_REGTEST_NATIVE_2026-11-24.md)
 
 La branche `qual/prl-postgres-native-397` part de `19055e1a47296d611a950a20361341cc0e7b29f7`. Le code SQL et les suites Exchange ont été exécutés à `7dbe541356f59b26e253bbe9e8326194e720d10e`. Le commit du harnais natif étendu, `a595d3cf6f6a1ba1ddb112b0de4cdbb4b7bece65`, a également repassé les 343 tests Node, les 94 tests Python, le contrôle de syntaxe et la campagne PostgreSQL complète. [SQL sur ce commit](research/2026-11-24/prl-native/postgres-edges.txt) · [Node](research/2026-11-24/prl-native/node-edges.txt) · [Python](research/2026-11-24/prl-native/python-edges.txt) · [Syntaxe](research/2026-11-24/prl-native/syntax-edges.txt)

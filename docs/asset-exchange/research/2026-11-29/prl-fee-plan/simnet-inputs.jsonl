@@ -1,0 +1,17 @@
+{"case": "mutation-refused", "check": "wrong-commitment", "network": "simnet", "reason": "recovery plan commitment mismatch"}
+{"case": "mutation-refused", "check": "wrong-private-network", "network": "simnet", "reason": "private plan identity mismatch"}
+{"case": "mutation-refused", "check": "unknown-field", "network": "simnet", "reason": "unexpected recovery plan fields"}
+{"case": "mutation-refused", "check": "larger-budget", "network": "simnet", "reason": "invalid lab payment intent"}
+{"case": "mutation-refused", "check": "smaller-payout", "network": "simnet", "reason": "invalid lab payment intent"}
+{"case": "mutation-refused", "check": "noninteger-budget", "network": "simnet", "reason": "non-integer network or payment parameter"}
+{"case": "mutation-refused", "check": "missing-option", "network": "simnet", "reason": "incomplete fee plan"}
+{"case": "mutation-refused", "check": "reordered-options", "network": "simnet", "reason": "unexpected refund fee or order"}
+{"case": "mutation-refused", "check": "reused-contract-as-destination", "network": "simnet", "reason": "invalid lab payment intent"}
+{"case": "mutation-refused", "check": "different-refund-beneficiary", "network": "simnet", "reason": "native verification refused fee option 1500"}
+{"case": "mutation-refused", "check": "different-child-destination", "network": "simnet", "reason": "native verification refused fee option 1500"}
+{"case": "mutation-refused", "check": "wrong-refund", "network": "simnet", "reason": "native verification refused fee option 1500"}
+{"case": "mutation-refused", "check": "child-of-another-option", "network": "simnet", "reason": "native verification refused fee option 1500"}
+{"case": "mutation-refused", "check": "wrong-child-txid", "network": "simnet", "reason": "verified plan quote mismatch"}
+{"case": "mutation-refused", "check": "duplicate-field", "network": "simnet", "reason": "duplicate field in recovery plan"}
+{"case": "mutation-refused", "check": "oversize-document", "network": "simnet", "reason": "recovery plan commitment mismatch"}
+{"boundaries": 5, "case": "offline-plan-checks-complete", "choices": 3, "network": "simnet", "refusals": 16}
