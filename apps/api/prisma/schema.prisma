@@ -275,6 +275,8 @@ model User {
   messages Message[]
   jobs Job[]
   workspaceSessions WorkspaceSession[]
+  agentosMissions AgentosMission[]
+  agentosOffers AgentosOffer[]
 }
 
 model Profile {
@@ -863,4 +865,45 @@ model MiningAuditLog {
   configuration MiningConfiguration? @relation(fields: [configurationId], references: [id], onDelete: SetNull)
   @@index([machineId, createdAt])
   @@index([resourceId, createdAt])
+}
+
+
+// AgentOS collaboration pilot. These records are not jobs, rentals or payments.
+enum AgentosMissionAudience {
+  HUMAN
+  AGENT
+  EITHER
+}
+
+enum AgentosMissionStatus {
+  DRAFT
+  OPEN
+  CLOSED
+}
+
+model AgentosMission {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title String @db.VarChar(120)
+  objective String @db.VarChar(4000)
+  audience AgentosMissionAudience
+  status AgentosMissionStatus @default(DRAFT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  offers AgentosOffer[]
+  @@index([ownerId, createdAt])
+  @@index([status, createdAt])
+}
+
+model AgentosOffer {
+  id String @id @default(cuid())
+  missionId String
+  mission AgentosMission @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  authorId String
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  message String @db.VarChar(2000)
+  createdAt DateTime @default(now())
+  @@unique([missionId, authorId])
+  @@index([authorId, createdAt])
 }
