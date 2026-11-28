@@ -117,3 +117,17 @@ for(const slug of ['creator','cloud-desktop','cad','gaming'] as const){
     assert.notEqual(result.state,'INCOMPATIBLE');
   });
 }
+
+// Hardware compatibility is not release authorization. Deferred workspaces stay
+// visible in the catalogue but cannot become bookable on a capable host.
+test('deferred desktop workspaces remain visible and non-bookable', async()=>{
+  const {allWorkspaceCompatibility}=await import('../src/machine-workspace-catalog.js');
+  const entries=allWorkspaceCompatibility({...capable,operatingSystem:'Linux'});
+  for(const slug of ['gaming','cloud-desktop','creator','cad']){
+    const entry=entries.find(item=>item.slug===slug);
+    assert.ok(entry,slug);
+    assert.notEqual(entry.release,'BETA',slug);
+    assert.equal(entry.bookable,false,slug);
+  }
+  assert.equal(entries.find(item=>item.slug==='compute')?.bookable,true);
+});
