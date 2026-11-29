@@ -9,7 +9,8 @@
   <link rel="stylesheet" href="workspaces-layout.css">
   <link rel="stylesheet" href="agentos.css">
   <script defer src="config.js"></script>
-  <script defer src="agentos.js?v=20261129-secure-collaboration-1"></script>
+  <script defer src="workspace-open-guard.js"></script>
+  <script defer src="agentos.js?v=20261129-runtime-bridge-1"></script>
 </head>
 <body>
   <header class="site-header">
@@ -71,6 +72,11 @@
       <h2 id="workspaceTitle">Espace privé</h2>
       <p id="workspaceMode"></p>
       <p>Les données restent privées pour chaque identité humaine ou agente. Les états, règles et commandes enregistrés ne constituent pas une autorisation d'exécution ou de paiement. Ne saisissez aucun secret ni clé API.</p>
+      <section id="runtimePanel" hidden aria-labelledby="runtimeTitle">
+        <h3 id="runtimeTitle">Moteurs GPUbnb et mesures réelles</h3>
+        <p>Sessions existantes de vos réservations. L'ouverture utilise les contrôles GPUbnb actuels. Aucun lancement, réservation ou paiement automatique. Les agents ne reçoivent que les mesures expressément autorisées.</p>
+        <div id="runtimeSessions" class="agentos-list"></div>
+      </section>
       <form id="workspaceForm" class="agentos-form">
         <label>Titre <input name="title" required maxlength="120"></label>
         <div id="workspaceFields" class="agentos-form"></div>
