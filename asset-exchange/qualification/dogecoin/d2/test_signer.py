@@ -96,10 +96,23 @@ class EphemeralSigner:
         fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         os.close(fd)
         self._run(['genpkey', '-algorithm', 'EC', '-pkeyopt', 'ec_paramgen_curve:secp256k1', '-out', str(self.path)])
-        pub = self._run(['ec', '-in', str(self.path), '-pubout', '-conv_form', 'compressed', '-outform', 'DER'])
-        prefix = bytes.fromhex('3036301006072a8648ce3d020106052b8104000a032200')
-        require(pub.startswith(prefix) and len(pub) == len(prefix)+33, 'exact secp256k1 SPKI required')
-        self.public = pub[len(prefix):]
+        self.public = self.read_public_key()
+
+    def read_public_key(self):
+        # Request the named-curve OID explicitly so providers that default to
+        # explicit curve parameters produce the same bounded SPKI format.
+        pub = self._run(['ec', '-in', str(self.path), '-pubout', '-param_enc', 'named_curve',
+                         '-conv_form', 'compressed', '-outform', 'DER'])
+        compressed = bytes.fromhex('3036301006072a8648ce3d020106052b8104000a032200')
+        uncompressed = bytes.fromhex('3056301006072a8648ce3d020106052b8104000a03420004')
+        if pub.startswith(uncompressed) and len(pub) == len(uncompressed) + 64:
+            # LibreSSL can export the disposable key as an uncompressed SEC1
+            # point. Keep the same named curve and encode X with Y's parity.
+            point = pub[len(uncompressed):]
+            return bytes([2 | (point[-1] & 1)]) + point[:32]
+        require(pub.startswith(compressed) and len(pub) == len(compressed) + 33
+                and pub[len(compressed)] in (2, 3), f'exact secp256k1 SPKI required ({len(pub)} DER bytes)')
+        return pub[len(compressed):]
 
     def _run(self, args, data=None):
         result = subprocess.run(['/usr/bin/openssl', *args], input=data, capture_output=True, timeout=10,
