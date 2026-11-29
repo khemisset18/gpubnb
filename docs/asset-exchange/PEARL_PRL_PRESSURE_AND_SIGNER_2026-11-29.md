@@ -1,5 +1,7 @@
 # Qualification Pearl PRL — mempool chargée et signature externe
 
+Le suivi Regtest a confirmé le refus au-dessus du plafond, puis la reprise du remboursement et de la dépense suivante après baisse du plancher. [Preuves de reprise après baisse des frais](PEARL_PRL_FEE_RELIEF_2026-11-29.md)
+
 **29 novembre 2026 · Congestion, éviction et dépendances PASS pour le profil Simnet testé · Signature matérielle BLOCKED.** Deux nœuds Pearl v1.5.8 ont confirmé le remboursement préautorisé à 3 000 grains et la dépense du bénéficiaire après six blocs à forte charge. L'essai sur Oyster v1.5.8 a atteint sa fonction de signature avec le remboursement exact sans témoin. Oyster a renvoyé l'erreur RPC `-4` indiquant que la signature arbitraire est indisponible. Les offres et le règlement PRL restent fermés. [PR brouillon #399](https://github.com/khemisset18/gpubnb/pull/399) · [Run natif](https://github.com/khemisset18/gpubnb/actions/runs/46208566173)
 
 ## P4 · Remboursement sous charge
