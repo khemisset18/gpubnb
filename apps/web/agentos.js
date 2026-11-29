@@ -260,6 +260,8 @@ async function renderTeamWorkflows(generation){
   const [agents,existing]=await Promise.all([request('/agentos/agents'),request(base)]);
   if(generation!==workspaceGeneration)return;
   const eligible=agents.agents.filter(a=>!a.revokedAt&&Date.parse(a.expiresAt)>Date.now()&&a.allowedSpaces.includes('multiagent'));
+  const strategyLabels={SEQUENTIAL:'Séquentiel',PARALLEL:'Parallèle',DAG:'Graphe de dépendances'};
+  const failureLabels={LEASE_EXPIRED:'Délai dépassé',EXECUTION_FAILED:'Échec d’exécution',TEMPORARY_UNAVAILABLE:'Indisponibilité temporaire'};
   const list=make('div',undefined,'agentos-list');
   const refresh=async()=>{
     const result=await request(base);
@@ -268,10 +270,16 @@ async function renderTeamWorkflows(generation){
   function renderList(rows){
     list.replaceChildren(...(rows.length?rows.map(row=>{
       const card=make('article',undefined,'agentos-card');
-      card.append(make('h3',row.title),make('p',row.objective),make('p',(row.strategy==='SEQUENTIAL'?'Séquentiel':'Parallèle')+' · '+row.status));
+      card.append(make('h3',row.title),make('p',row.objective),make('p',strategyLabels[row.strategy]+' · '+row.status));
       for(const step of row.steps){
         const item=make('div',undefined,'agentos-card');
         item.append(make('strong',step.position+'. '+step.agent.name+' · '+step.status),make('p',step.instruction));
+        if(step.dependsOn?.length)item.append(make('p','Attend les étapes '+step.dependsOn.join(', ')));
+        if(step.attempt)item.append(make('p','Tentative '+step.attempt+' sur 3'));
+        if(step.leaseExpiresAt&&row.status==='RUNNING'){
+          item.append(make('p','Échéance de la tentative · '+new Date(step.leaseExpiresAt).toLocaleString()));
+        }
+        if(step.lastFailure)item.append(make('p',failureLabels[step.lastFailure]));
         if(step.output!==null)item.append(make('p','Résultat transmis par l’agent'),make('pre',step.output));
         card.append(item);
       }
@@ -284,7 +292,7 @@ async function renderTeamWorkflows(generation){
         if(generation!==workspaceGeneration||!window.confirm('Bloquer les prochaines étapes et remises de résultats ? Les processus externes déjà lancés doivent être arrêtés par leurs opérateurs.'))return;
         await post(route+'/cancel');await refresh();
       }));
-      if(row.status==='COMPLETED'||row.status==='CANCELLED')card.append(action('Supprimer le workflow',async()=>{
+      if(['COMPLETED','CANCELLED','FAILED'].includes(row.status))card.append(action('Supprimer le workflow',async()=>{
         if(generation!==workspaceGeneration||!window.confirm('Supprimer définitivement les instructions et résultats de cette équipe ?'))return;
         await request(route,{method:'DELETE'});await refresh();
       }));
@@ -298,29 +306,68 @@ async function renderTeamWorkflows(generation){
     const title=make('input');title.name='title';title.required=true;title.maxLength=120;labeled(form,'Titre',title);
     const objective=localTextarea(form,'objective','Objectif partagé avec les agents invités',2000);objective.required=true;
     const strategy=make('select');strategy.name='strategy';
-    for(const [value,label] of [['SEQUENTIAL','Séquentiel : le résultat précédent est transmis au suivant'],['PARALLEL','Parallèle : chaque agent travaille indépendamment']]){
+    for(const [value,label] of Object.entries(strategyLabels)){
       const option=make('option',label);option.value=value;strategy.append(option);
     }
     labeled(form,'Coordination',strategy);
+    const timeout=localNumber(form,'stepTimeoutSeconds','Délai par tentative (secondes)',30,3600,300);
     const steps=make('div',undefined,'agentos-list');form.append(steps);
     const add=make('button','Ajouter une étape');add.type='button';
+    function updateDependencyFields(){
+      const graph=strategy.value==='DAG';
+      timeout.disabled=!graph;
+      timeout.parentElement.hidden=!graph;
+      const items=Array.from(steps.children);
+      items.forEach((item,index)=>{
+        item.querySelector('h4').textContent='Étape '+(index+1);
+        const dependencies=item.querySelector('[name="dependsOn"]');
+        dependencies.parentElement.hidden=!graph||index===0;
+        dependencies.disabled=!graph||index===0;
+        item.querySelector('button').disabled=items.length<=2||(graph&&index!==items.length-1);
+      });
+      add.disabled=items.length>=Math.min(10,eligible.length);
+    }
     function addStep(){
       if(steps.children.length>=Math.min(10,eligible.length))return;
       const item=make('div',undefined,'agentos-card');
+      item.append(make('h4'));
       const select=make('select');select.name='agentId';select.required=true;
       const placeholder=make('option','Choisir un agent');placeholder.value='';select.append(placeholder);
       for(const agent of eligible){const option=make('option',agent.name);option.value=agent.id;select.append(option);}
       labeled(item,'Agent affecté',select);
       const instruction=localTextarea(item,'instruction','Instruction privée de cette étape',2000);instruction.required=true;
-      const remove=make('button','Retirer l’étape');remove.type='button';remove.addEventListener('click',()=>{if(steps.children.length>2){item.remove();add.disabled=false;}});
-      item.append(remove);steps.append(item);add.disabled=steps.children.length>=Math.min(10,eligible.length);
+      const dependencies=make('input');dependencies.name='dependsOn';dependencies.maxLength=27;
+      labeled(item,'Numéros des étapes précédentes, séparés par des virgules',dependencies);
+      const remove=make('button','Retirer l’étape');remove.type='button';
+      remove.addEventListener('click',()=>{
+        if(strategy.value!=='DAG'&&item!==steps.lastElementChild){
+          for(const field of steps.querySelectorAll('[name="dependsOn"]'))field.value='';
+        }
+        item.remove();
+        updateDependencyFields();
+      });
+      item.append(remove);steps.append(item);updateDependencyFields();
     }
+    strategy.addEventListener('change',updateDependencyFields);
     add.addEventListener('click',addStep);form.append(add);addStep();addStep();
     submitLocal(form,'Créer les invitations',async data=>{
-      const entries=Array.from(steps.children).map(item=>({agentId:item.querySelector('[name="agentId"]').value,instruction:item.querySelector('[name="instruction"]').value}));
+      const graph=strategy.value==='DAG';
+      const entries=Array.from(steps.children).map((item,index)=>{
+        const entry={agentId:item.querySelector('[name="agentId"]').value,instruction:item.querySelector('[name="instruction"]').value};
+        if(graph){
+          const value=item.querySelector('[name="dependsOn"]').value.trim();
+          entry.dependsOn=value&&index>0?value.split(',').map(part=>Number(part.trim())):[];
+        }
+        return entry;
+      });
       if(new Set(entries.map(s=>s.agentId)).size!==entries.length){workspaceMessage('Chaque étape doit être confiée à un agent différent.');return;}
-      if(!window.confirm('Partager cet objectif et les instructions avec les agents sélectionnés, et les résultats nécessaires en mode séquentiel ? Aucun secret ne doit être transmis.'))return;
-      await post(base,{title:data.get('title'),objective:data.get('objective'),strategy:data.get('strategy'),steps:entries,authorizeTeamSharing:true});
+      if(graph&&entries.some(({dependsOn},index)=>new Set(dependsOn).size!==dependsOn.length||dependsOn.some(p=>!Number.isInteger(p)||p<1||p>index))){
+        workspaceMessage('Indiquez des numéros uniques, compris entre 1 et le numéro de l’étape précédente.');
+        return;
+      }
+      if(!window.confirm('Partager cet objectif, les instructions assignées et les résultats requis par les dépendances ?'))return;
+      await post(base,{title:data.get('title'),objective:data.get('objective'),strategy:data.get('strategy'),steps:entries,
+        ...(graph?{stepTimeoutSeconds:Number(data.get('stepTimeoutSeconds'))}:{}),authorizeTeamSharing:true});
       if(generation===workspaceGeneration){await renderTeamWorkflows(generation);workspaceMessage('Invitations créées.');}
     },generation);
     panel.append(form);

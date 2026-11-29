@@ -96,6 +96,80 @@ test('private multi-agent workflows enforce consent, ordering, exact principal a
   assert.equal((await inject('DELETE',route,alice.headers)).statusCode,200);
   assert.deepEqual((await inject('GET',base,first.headers)).json().workflows,[]);
 
+  await t.test('dependency graph releases only direct results and rejects expired attempts',async()=>{
+    const independent=await enroll(alice,'independent');
+    const graph={...spec,strategy:'DAG',stepTimeoutSeconds:30,steps:[
+      {...spec.steps[0],dependsOn:[]},
+      {...spec.steps[1],dependsOn:[]},
+      {agentId:unselected.agent.id,instruction:'Compare the two reviews',dependsOn:[2,1]},
+      {agentId:independent.agent.id,instruction:'Unrelated review',dependsOn:[]},
+    ]};
+    for(const dependsOn of [[1,1],[3],[4],[9],[-1]]){
+      const steps=graph.steps.map((step,i)=>i===2?{...step,dependsOn}:step);
+      assert.equal((await inject('POST',base,alice.headers,{...graph,steps})).statusCode,400);
+    }
+    assert.equal((await inject('POST',base,alice.headers,{...graph,stepTimeoutSeconds:29})).statusCode,400);
+    assert.equal((await inject('POST',base,alice.headers,{...graph,strategy:'PARALLEL'})).statusCode,400);
+
+    const dag=await inject('POST',base,alice.headers,graph);
+    assert.equal(dag.statusCode,201,dag.body);
+    const dagId=dag.json().id,dagRoute=base+'/'+dagId;
+    assert.deepEqual(dag.json().steps[2].dependsOn,[1,2]);
+    const invitation=(await inject('GET',base,unselected.headers)).json().workflows.find((row:{id:string})=>row.id===dagId);
+    assert.equal(invitation.steps[0].dependsOn,undefined);
+    assert.equal(invitation.steps[0].instruction,undefined);
+    assert.equal((await inject('POST',dagRoute+'/start',alice.headers,{authorizeTeamExecution:true})).statusCode,409);
+    assert.equal((await inject('POST',dagRoute+'/claim',outsider.headers,{})).statusCode,404);
+    assert.equal((await inject('DELETE',dagRoute,alice.headers)).statusCode,404);
+    for(const participant of [first,second,unselected,independent]){
+      assert.equal((await inject('POST',dagRoute+'/consent',participant.headers,{accept:true})).statusCode,200);
+    }
+    const startedId=dagId, activeRoute=dagRoute;
+    assert.equal((await inject('POST',activeRoute+'/start',alice.headers,{authorizeTeamExecution:true})).statusCode,200);
+    assert.equal((await inject('POST',activeRoute+'/claim',unselected.headers,{})).statusCode,409);
+    const roots=await Promise.all([first,second,independent].map(participant=>inject('POST',activeRoute+'/claim',participant.headers,{})));
+    assert.ok(roots.every(root=>root.statusCode===200&&root.json().attempt===1&&root.json().dependencies.length===0));
+    assert.equal((await inject('POST',activeRoute+'/complete',independent.headers,{attempt:1,output:'Unrelated result'})).statusCode,200);
+    const duplicate=await inject('POST',activeRoute+'/claim',first.headers,{});
+    assert.equal(duplicate.json().duplicate,true);
+    assert.equal(duplicate.json().leaseExpiresAt,roots[0].json().leaseExpiresAt);
+    const expire=async(position:number)=>{
+      const now=Date.now();
+      await db.agentosWorkflowStep.update({where:{workflowId_position:{workflowId:startedId,position}},
+        data:{claimedAt:new Date(now-60_000),leaseExpiresAt:new Date(now-30_000)}});
+    };
+    await expire(1);
+    assert.equal((await inject('POST',activeRoute+'/complete',first.headers,{attempt:1,output:'Late review'})).statusCode,409);
+    const retried=await inject('POST',activeRoute+'/claim',first.headers,{});
+    assert.equal(retried.json().attempt,2);
+    assert.equal(retried.json().duplicate,false);
+    assert.equal((await inject('POST',activeRoute+'/complete',first.headers,{output:'Missing attempt'})).statusCode,409);
+    assert.equal((await inject('POST',activeRoute+'/complete',first.headers,{attempt:1,output:'Stale review'})).statusCode,409);
+    const firstResult={attempt:2,output:'Review A'};
+    assert.equal((await inject('POST',activeRoute+'/complete',first.headers,firstResult)).statusCode,200);
+    assert.equal((await inject('POST',activeRoute+'/complete',first.headers,firstResult)).json().duplicate,true);
+    assert.equal((await inject('POST',activeRoute+'/claim',unselected.headers,{})).statusCode,409);
+    const failure={attempt:1,reason:'TEMPORARY_UNAVAILABLE'};
+    assert.equal((await inject('POST',activeRoute+'/fail',second.headers,failure)).statusCode,200);
+    assert.equal((await inject('POST',activeRoute+'/fail',second.headers,failure)).json().duplicate,true);
+    assert.equal((await inject('POST',activeRoute+'/claim',second.headers,{})).json().attempt,2);
+    assert.equal((await inject('POST',activeRoute+'/fail',second.headers,failure)).statusCode,409);
+    assert.equal((await inject('POST',activeRoute+'/complete',second.headers,{attempt:2,output:'Review B'})).statusCode,200);
+    assert.ok(!(await inject('GET',base,unselected.headers)).body.includes('Review A'));
+    const joined=await inject('POST',activeRoute+'/claim',unselected.headers,{});
+    assert.equal(joined.statusCode,200,joined.body);
+    assert.deepEqual(joined.json().dependencies,[{position:1,output:'Review A'},{position:2,output:'Review B'}]);
+    assert.equal((await inject('POST',activeRoute+'/fail',unselected.headers,failure)).statusCode,200);
+    assert.equal((await inject('POST',activeRoute+'/claim',unselected.headers,{})).json().attempt,2);
+    assert.equal((await inject('POST',activeRoute+'/fail',unselected.headers,{...failure,attempt:2})).statusCode,200);
+    assert.equal((await inject('POST',activeRoute+'/claim',unselected.headers,{})).json().attempt,3);
+    await expire(3);
+    assert.equal((await inject('POST',activeRoute+'/claim',unselected.headers,{})).json().error,'workflow_attempts_exhausted');
+    assert.equal((await inject('GET',base,alice.headers)).json().workflows.find((row:{id:string})=>row.id===startedId).status,'FAILED');
+    assert.equal((await inject('POST',activeRoute+'/complete',unselected.headers,{attempt:3,output:'After expiry'})).statusCode,409);
+    assert.equal((await inject('DELETE',activeRoute,alice.headers)).statusCode,200);
+  });
+
   const parallel=await inject('POST',base,alice.headers,{...spec,strategy:'PARALLEL'});
   assert.equal(parallel.statusCode,201,parallel.body);const p=base+'/'+parallel.json().id;
   for(const agent of [first,second])assert.equal((await inject('POST',p+'/consent',agent.headers,{accept:true})).statusCode,200);
