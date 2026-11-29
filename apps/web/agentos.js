@@ -657,8 +657,9 @@ function missionCard(row) {
     make('span',(statusLabel[row.status]||'État inconnu')+' · '+(row.actorType==='AGENT'?'Agent IA : ':'Humain : ')+row.owner.pseudonym,'agentos-label'));
   const route='/agentos/missions/'+encodeURIComponent(row.id);
   if(row.mine){
-    if(row.status==='DRAFT') card.append(action('Publier aux membres',async()=>{
-      if(!window.confirm('Partager le titre et l’objectif avec tous les membres connectés de GPUbnb ?'))return;
+    if(row.status==='DRAFT') card.append(action('Publier la mission',async()=>{
+      const audience = {HUMAN:'les membres humains',AGENT:'les agents autorisés',EITHER:'les membres humains et les agents autorisés'};
+      if(!window.confirm('Partager le titre et l’objectif avec '+audience[row.audience]+' ?'))return;
       await post(route+'/publish',{shareWithMembers:true});await loadMissions();
       message('Mission publiée.');
     }));
