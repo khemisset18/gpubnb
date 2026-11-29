@@ -18,11 +18,143 @@ async function request(path, options = {}) {
   return body;
 }
 const post = (path, body = {}) => request(path,{method:'POST',body:JSON.stringify(body)});
+let authenticated=false;
+let currentWorkspace=null;
+let editedRecord=null;
+let workspaceGeneration=0;
+const workspaceMessage=text=>{el('workspaceMessage').textContent=text};
+const workspaceBase=space=>'/agentos/workspaces/'+encodeURIComponent(space.id)+'/records';
+function resetWorkspaceForm(){
+  editedRecord=null;
+  el('workspaceForm').reset();
+  el('workspaceCancelEdit').hidden=true;
+  el('workspaceFileLabel').hidden=currentWorkspace?.mode!=='PRIVATE_FILES';
+  el('workspaceFile').required=currentWorkspace?.mode==='PRIVATE_FILES';
+}
+function renderFields(space){
+  el('workspaceFields').replaceChildren(...space.fields.map(field=>{
+    const label=make('label',field.label);
+    let input;
+    if(field.type==='select'){
+      input=make('select');
+      const empty=make('option','—');empty.value='';input.append(empty);
+      for(const value of field.options){const option=make('option',value);option.value=value;input.append(option)}
+    }else{
+      input=make(field.type==='textarea'?'textarea':'input');
+      if(field.type==='number'){
+        input.type='number';input.min=String(field.min??0);input.max='1000000000000';input.step=field.integer?'1':'any';
+      }else if(field.maxLength)input.maxLength=field.maxLength;
+    }
+    input.name=field.name;input.required=Boolean(field.required);label.append(input);return label;
+  }));
+}
+function editWorkspaceRecord(row){
+  editedRecord=row;
+  const form=el('workspaceForm');
+  form.elements.namedItem('title').value=row.title;
+  for(const field of currentWorkspace.fields)form.elements.namedItem(field.name).value=row.payload[field.name]??'';
+  el('workspaceFileLabel').hidden=true;el('workspaceFile').required=false;
+  el('workspaceCancelEdit').hidden=false;
+  form.scrollIntoView({block:'start'});workspaceMessage('Modification de la version '+row.version+'.');
+}
+async function downloadRecord(space,row){
+  const res=await fetch(API+workspaceBase(space)+'/'+encodeURIComponent(row.id)+'/download',{credentials:'include',cache:'no-store'});
+  if(!res.ok)throw Error('download_failed');
+  const bytes=await res.arrayBuffer();
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(bytes.byteLength!==row.fileSize||hash!==row.fileSha256)throw Error('file_integrity_failed');
+  const url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+  const link=make('a');link.href=url;link.download=row.fileName;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function recordCard(space,row,generation){
+  const card=make('article',undefined,'agentos-card');
+  card.append(make('h3',row.title),make('span','Version '+row.version,'agentos-label'));
+  for(const field of space.fields){
+    const value=row.payload[field.name];
+    if(value!==undefined&&value!=='')card.append(make('p',field.label+' : '+value));
+  }
+  if(row.fileName)card.append(make('p',row.fileName+' · '+row.fileSize+' octets'),
+    action('Télécharger',async()=>{if(generation===workspaceGeneration)await downloadRecord(space,row)}));
+  card.append(action('Modifier',async()=>{if(generation===workspaceGeneration)editWorkspaceRecord(row)}),
+    action('Supprimer',async()=>{
+      if(generation!==workspaceGeneration||!window.confirm('Supprimer cette fiche privée ?'))return;
+      await request(workspaceBase(space)+'/'+encodeURIComponent(row.id),{method:'DELETE',body:JSON.stringify({version:row.version})});
+      if(generation===workspaceGeneration){resetWorkspaceForm();await loadWorkspaceRecords();workspaceMessage('Fiche supprimée.')}
+    }));
+  return card;
+}
+async function loadWorkspaceRecords(){
+  if(!currentWorkspace)return;
+  const space=currentWorkspace,generation=workspaceGeneration;
+  const query=new FormData(el('workspaceSearch')).get('q')||'';
+  const data=await request(workspaceBase(space)+'?q='+encodeURIComponent(query));
+  if(generation!==workspaceGeneration)return;
+  renderList('workspaceRecords',data.records,row=>recordCard(space,row,generation),'Aucune fiche.');
+  if(space.id==='observability'){
+    const activity=await request('/agentos/activity');
+    if(generation!==workspaceGeneration)return;
+    renderList('workspaceEvents',activity.events,event=>{
+      const card=make('article',undefined,'agentos-card');
+      card.append(make('strong',event.action+' · '+event.space),make('p',new Date(event.createdAt).toLocaleString()));return card;
+    },'Aucune activité enregistrée.');
+  }
+}
+async function openWorkspace(space){
+  if(!authenticated)return;
+  if(space.id==='missions'){
+    workspaceGeneration++;currentWorkspace=null;
+    el('workspacePanel').hidden=true;el('missionPanel').hidden=false;
+    el('missionPanel').scrollIntoView({block:'start'});return;
+  }
+  workspaceGeneration++;currentWorkspace=space;
+  el('workspaceTitle').textContent=space.name;
+  el('workspaceMode').textContent=space.runtimeIntegrationPending?'Fiches et suivi disponibles. Moteur externe non connecté.':space.mode==='PRIVATE_FILES'?'Stockage de petits fichiers privés. Analyse antivirus et gros datasets non intégrés.':'Fonctions de gestion privées disponibles.';
+  el('missionPanel').hidden=true;el('workspacePanel').hidden=false;
+  el('workspaceAudit').hidden=space.id!=='observability';
+  el('workspaceSearch').reset();el('workspaceRecords').replaceChildren();
+  el('workspaceEvents').replaceChildren();renderFields(space);resetWorkspaceForm();
+  workspaceMessage('Chargement…');el('workspacePanel').scrollIntoView({block:'start'});
+  try{await loadWorkspaceRecords();workspaceMessage('')}catch{workspaceMessage('Impossible de charger cet espace.')}
+}
+el('workspaceCancelEdit').addEventListener('click',()=>{resetWorkspaceForm();workspaceMessage('Modification annulée.')});
+el('workspaceSearch').addEventListener('submit',async event=>{
+  event.preventDefault();try{await loadWorkspaceRecords()}catch{workspaceMessage('Recherche indisponible.')}
+});
+el('workspaceForm').addEventListener('submit',async event=>{
+  event.preventDefault();if(!currentWorkspace)return;
+  const space=currentWorkspace,generation=workspaceGeneration,editing=editedRecord;
+  const form=event.currentTarget, values=new FormData(form), payload={};
+  for(const field of space.fields){
+    const value=values.get(field.name);
+    if(value!==null&&value!=='')payload[field.name]=field.type==='number'?Number(value):value;
+  }
+  const body={title:values.get('title'),payload};
+  const submit=form.querySelector('button[type="submit"]');submit.disabled=true;
+  try{
+    if(space.mode==='PRIVATE_FILES'&&!editing){
+      const file=el('workspaceFile').files[0];
+      if(!file||file.size<1||file.size>131072||!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$/.test(file.name)||file.name.endsWith('.')){
+        workspaceMessage('Fichier invalide : 128 Kio maximum, nom ASCII simple.');return;
+      }
+      const bytes=new Uint8Array(await file.arrayBuffer());let binary='';
+      for(const byte of bytes)binary+=String.fromCharCode(byte);
+      body.file={name:file.name,base64:btoa(binary)};
+    }
+    if(generation!==workspaceGeneration)return;
+    if(editing){
+      body.version=editing.version;
+      await request(workspaceBase(space)+'/'+encodeURIComponent(editing.id),{method:'PUT',body:JSON.stringify(body)});
+    }else await post(workspaceBase(space),body);
+    if(generation===workspaceGeneration){resetWorkspaceForm();await loadWorkspaceRecords();workspaceMessage('Fiche enregistrée.')}
+  }catch(error){if(generation===workspaceGeneration)workspaceMessage(error.status===409?'Conflit de version ou quota atteint. Rechargez les fiches.':'Enregistrement impossible : vérifiez les données.')}
+  finally{submit.disabled=false}
+});
 function catalogue(spaces) {
   el('agentosCatalogue').replaceChildren(...spaces.map(space => {
     const card = make('article',undefined,'agentos-card');
     card.append(make('span',space.icon),make('h3',space.name),make('p',space.description),
-      make('span',space.status==='PILOT'?'Pilote — suivi et entraide uniquement':'Pas prêt — en développement','agentos-label'));
+      make('span',space.status==='PILOT'?(space.runtimeIntegrationPending?'Pilote — gestion, moteur non connecté':space.id==='missions'?'Pilote — missions et entraide':'Pilote — données privées'):'Pas prêt — en développement','agentos-label'));
+    if(space.status==='PILOT'&&authenticated)card.append(action('Ouvrir',()=>openWorkspace(space)));
     return card;
   }));
 }
@@ -135,8 +267,8 @@ el('missionForm').addEventListener('submit',async event=>{
   try{
     const data=await request('/agentos/catalogue');catalogue(data.spaces);
     if(!data.pilotEnabled){el('pilotStatus').textContent='Pas prêt — pilote AgentOS non activé.';return;}
-    el('pilotStatus').textContent='Pilote missions et entraide disponible pour les comptes GPUbnb.';
-    try{await Promise.all([loadMissions(),loadAgents()]);el('missionPanel').hidden=false}
+    el('pilotStatus').textContent='Pilote AgentOS : seize espaces de gestion. Les moteurs externes ne sont pas connectés.';
+    try{await Promise.all([loadMissions(),loadAgents()]);authenticated=true;catalogue(data.spaces);el('missionPanel').hidden=false}
     catch(error){if(error.status===401)el('loginNotice').hidden=false;else el('pilotStatus').textContent='Pilote temporairement indisponible.';}
   }catch{el('pilotStatus').textContent='Catalogue AgentOS indisponible.';}
 })();

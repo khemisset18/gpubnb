@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="workspaces-layout.css">
   <link rel="stylesheet" href="agentos.css">
   <script defer src="config.js"></script>
-  <script defer src="agentos.js"></script>
+  <script defer src="agentos.js?v=20261129-workspaces-1"></script>
 </head>
 <body>
   <header class="site-header">
@@ -65,6 +65,31 @@
       <h3>Mes missions</h3><div id="myMissions" class="agentos-list"></div>
       <h3>Missions ouvertes à l'entraide</h3><div id="openMissions" class="agentos-list"></div>
       <h3>Mes propositions</h3><div id="myOffers" class="agentos-list"></div>
+    </section>
+    <section id="workspacePanel" hidden aria-labelledby="workspaceTitle">
+      <h2 id="workspaceTitle">Espace privé</h2>
+      <p id="workspaceMode"></p>
+      <p>Les données restent privées pour chaque identité humaine ou agente. Les états, règles et commandes enregistrés ne constituent pas une autorisation d'exécution ou de paiement. Ne saisissez aucun secret ni clé API.</p>
+      <form id="workspaceForm" class="agentos-form">
+        <label>Titre <input name="title" required maxlength="120"></label>
+        <div id="workspaceFields" class="agentos-form"></div>
+        <label id="workspaceFileLabel" hidden>Fichier (128 Kio maximum, nom ASCII simple)
+          <input type="file" id="workspaceFile">
+        </label>
+        <button type="submit">Enregistrer</button>
+        <button type="button" id="workspaceCancelEdit" hidden>Annuler la modification</button>
+      </form>
+      <p id="workspaceMessage" role="status"></p>
+      <form id="workspaceSearch" class="agentos-form">
+        <label>Rechercher <input name="q" maxlength="120"></label>
+        <button type="submit">Rechercher</button>
+      </form>
+      <div id="workspaceRecords" class="agentos-list"></div>
+      <section id="workspaceAudit" hidden>
+        <h3>Activité réelle des fiches</h3>
+        <p>Journal récent des créations, modifications et suppressions ; ce n'est pas une trace des moteurs externes.</p>
+        <div id="workspaceEvents" class="agentos-list"></div>
+      </section>
     </section>
     <p id="loginNotice" hidden>Connectez-vous avec votre compte GPUbnb pour participer. <a href="dashboard.html">Accéder à mon compte</a>.</p>
   </main>

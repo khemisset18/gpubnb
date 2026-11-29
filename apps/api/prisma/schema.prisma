@@ -278,6 +278,8 @@ model User {
   agentosMissions AgentosMission[]
   agentosOffers AgentosOffer[]
   agentosAgents AgentosAgent[]
+  agentosRecords AgentosRecord[]
+  agentosEvents AgentosEvent[]
 }
 
 model Profile {
@@ -929,5 +931,46 @@ model AgentosAgent {
   createdAt DateTime @default(now())
   missions AgentosMission[]
   offers AgentosOffer[]
+  records AgentosRecord[]
+  events AgentosEvent[]
   @@index([ownerId, createdAt])
+}
+
+
+// Private records for external agents and humans. Recorded plans never
+// grant authority to execute commands, deploy, rent or spend funds.
+model AgentosRecord {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  actorKey String
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  space String @db.VarChar(32)
+  title String @db.VarChar(120)
+  payload Json
+  fileName String? @db.VarChar(120)
+  fileSize Int?
+  fileSha256 String? @db.VarChar(64)
+  fileData Bytes?
+  version Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([ownerId, space])
+  @@index([actorKey, space, updatedAt])
+}
+
+model AgentosEvent {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  actorKey String
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  action String @db.VarChar(32)
+  space String @db.VarChar(32)
+  recordId String
+  createdAt DateTime @default(now())
+  @@index([ownerId, createdAt])
+  @@index([actorKey, createdAt])
 }

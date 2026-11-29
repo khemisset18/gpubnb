@@ -5,6 +5,7 @@ import type { Redis } from 'ioredis';
 import { z } from 'zod';
 import { requireSession } from './auth.js';
 import { agentosCatalogue } from './agentos-catalogue.js';
+import { registerAgentosWorkspaceRoutes } from './agentos-workspace-routes.js';
 import { config } from './config.js';
 
 const missionInput = z.object({
@@ -73,6 +74,8 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
     pilotEnabled: enabled(), spaces: agentosCatalogue(enabled()),
     agentAccountsEnabled: enabled(), platformHostedExecution: false, autonomousExecution: false, paymentsEnabled: false,
   }));
+
+  registerAgentosWorkspaceRoutes(app,db,account);
 
   // A signed-in human enrolls an external agent. No model or runtime is
   // hosted by GPUbnb. Token material is shown once, scoped to this API.
