@@ -1,0 +1,171 @@
+{
+  "candidateHead": "d893b48a878bb80e8d0669ea76337ea615c05c59",
+  "candidateTree": "0bf9750306d8da60ef344f5e9c613d2fecf853c3",
+  "downloadedArtifacts": [
+    {
+      "bytes": 4242,
+      "files": [
+        {
+          "bytes": 476,
+          "path": "SHA256SUMS",
+          "sha256": "7ae9164f679f780c64e45f85994cb3d8ae5b02170979c4e246c1af9bd016f07c"
+        },
+        {
+          "bytes": 417,
+          "path": "provenance.txt",
+          "sha256": "39f0c8906715b4c86e585494a0cca0e6670153a4e71d3d3f86e2872760b45760"
+        },
+        {
+          "bytes": 934,
+          "path": "oyster.jsonl",
+          "sha256": "7c58f668dbb00e84e6451420961826889f7eeeeeb01a096d417d3d22fc97a291"
+        },
+        {
+          "bytes": 3670,
+          "path": "pressure.jsonl",
+          "sha256": "2e43842731252f251847da084483e68675ea6dd215a5cb65d243cc443759a64a"
+        },
+        {
+          "bytes": 397,
+          "path": "scope.json",
+          "sha256": "291b758b60f2c9f683724336251b06f96b87138cb3eb6309938f224259281255"
+        },
+        {
+          "bytes": 2689,
+          "path": "software.log",
+          "sha256": "6c8a3c22e69574f954165434c7158acae83e62ae18021bed6a605e420848a246"
+        },
+        {
+          "bytes": 299,
+          "path": "tools.sha256",
+          "sha256": "8ce5d3ce6679e2fca9291bedd68e541a4839894e32c64f6e008a95b98fc78f64"
+        }
+      ],
+      "head": "d893b48a878bb80e8d0669ea76337ea615c05c59",
+      "id": 15288203415,
+      "name": "pearl-private-pressure-evidence-d893b48a878bb80e8d0669ea76337ea615c05c59",
+      "run": 46208566173,
+      "sha256": "22042e9dfadd8af6a4247c20abad0be72c214431c099b3250073294093273834",
+      "verified": true,
+      "zipCrc": "PASS"
+    },
+    {
+      "bytes": 3427,
+      "files": [
+        {
+          "bytes": 476,
+          "path": "SHA256SUMS",
+          "sha256": "3ae0f23819749869b22dd4450bcf2de4b0214df5507e523fff81d434bd7be39b"
+        },
+        {
+          "bytes": 934,
+          "path": "oyster.jsonl",
+          "sha256": "5d8bcb0462355c5154bb63c2dc620ac9ea0255b0c7de4118a8da0782564441b1"
+        },
+        {
+          "bytes": 1153,
+          "path": "pressure.jsonl",
+          "sha256": "9b5ede4690397e6e9d3d6bcea9c3862ad638b3b8521a192756d179f4441a7bcc"
+        },
+        {
+          "bytes": 417,
+          "path": "provenance.txt",
+          "sha256": "39f0c8906715b4c86e585494a0cca0e6670153a4e71d3d3f86e2872760b45760"
+        },
+        {
+          "bytes": 397,
+          "path": "scope.json",
+          "sha256": "fb6397de8ab1ea36484b3a551a5f9a10e39dd712be4402307e9d8e9898bfd1ad"
+        },
+        {
+          "bytes": 2515,
+          "path": "software.log",
+          "sha256": "848b0ba2abce1bb0b8992dbb00538e3a07334406c092acc44f6404d09b95a22c"
+        },
+        {
+          "bytes": 299,
+          "path": "tools.sha256",
+          "sha256": "8ce5d3ce6679e2fca9291bedd68e541a4839894e32c64f6e008a95b98fc78f64"
+        }
+      ],
+      "head": "f0d27530901fd759c148ab082ca38d8bc40e6849",
+      "id": 15287559847,
+      "name": "pearl-private-pressure-evidence-f0d27530901fd759c148ab082ca38d8bc40e6849",
+      "run": 46208390484,
+      "sha256": "2ba43511b3c976b84949a2f9957e5ffa15cb37f4a0d20dedc555d4c6d8809330",
+      "verified": true,
+      "zipCrc": "PASS"
+    },
+    {
+      "bytes": 618,
+      "files": [
+        {
+          "bytes": 364,
+          "path": "npm-audit-root.json",
+          "sha256": "22659f649088e25f16ec41ffdcb2473d9d04f190ed452d78408e0277e0bc92e4"
+        },
+        {
+          "bytes": 364,
+          "path": "npm-audit-api.json",
+          "sha256": "22659f649088e25f16ec41ffdcb2473d9d04f190ed452d78408e0277e0bc92e4"
+        }
+      ],
+      "head": "d893b48a878bb80e8d0669ea76337ea615c05c59",
+      "id": 15288633551,
+      "name": "npm-audit-report",
+      "run": 46208571896,
+      "sha256": "060042a15b754ae8e30eda97609ea4199d373f5795f93106715e4925f8832abe",
+      "verified": true,
+      "zipCrc": "PASS"
+    },
+    {
+      "bytes": 94364,
+      "files": [
+        {
+          "bytes": 1017974,
+          "path": "trivy-results.json",
+          "sha256": "e735a11e6dd0d7d177ecbc85928f147fbddca08224525ea28b3b7ba4fc87cc2f"
+        }
+      ],
+      "head": "d893b48a878bb80e8d0669ea76337ea615c05c59",
+      "id": 15288379423,
+      "name": "trivy-filesystem-report",
+      "run": 46208571896,
+      "sha256": "aec30b2caf00b8d11b29535659792e0e4bf8487f343106ca07032145f567cdf3",
+      "verified": true,
+      "zipCrc": "PASS"
+    }
+  ],
+  "firstRun": {
+    "correctedNativeField": "cap",
+    "id": 46208390484,
+    "jobId": 141176239991,
+    "oysterProbe": "PASS",
+    "pressure": "FAIL",
+    "pressureFailure": "KeyError: 'capacity' in pressure_snapshot"
+  },
+  "githubPullRequestTestMergeCommit": "c5ee3631abc488b21d19596c838553a8132f0154",
+  "githubPullRequestTestMergeTree": "0bf9750306d8da60ef344f5e9c613d2fecf853c3",
+  "npmAudit": {
+    "npm-audit-api.json": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    },
+    "npm-audit-root.json": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    }
+  },
+  "trivy": {
+    "reportedVulnerabilities": 0,
+    "targets": 8
+  }
+}

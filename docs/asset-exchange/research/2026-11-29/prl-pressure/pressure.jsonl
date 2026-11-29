@@ -1,0 +1,18 @@
+{"case": "private-namespace-verified", "interfaces": ["lo"], "namespace": "net:[4026532750]", "parent": "net:[4026531833]", "routes": 0}
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c53", "network": "simnet", "peers": 0, "rejectnonstd": true, "restart": false}
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c53", "network": "simnet", "peers": 0, "rejectnonstd": true, "restart": false}
+{"case": "traffic-signed-and-key-process-exited", "coinbase": "8ec6436363afb6c9da619737ca5d036f8c83105987d3bd540db661a6cacda211", "contract_signatures": 0, "matured_at_height": 204, "new_simnet_blocks": 100, "traffic_signatures": 70}
+{"after_parent": "retained", "before_parent": "missing-inputs", "case": "dependent-admission", "child": "80aa0c7492fed17a4f2b5ae88262bf4c64d8464347fb575cb95fd1a4e81bdb5c", "refund": "9ba0cbcf7bfda0f70b467e8c2f4ebddf8ea04545ba7d08bed58f29a6bfb507fb"}
+{"case": "low-fee-pair-evicted", "child": "80aa0c7492fed17a4f2b5ae88262bf4c64d8464347fb575cb95fd1a4e81bdb5c", "funding_preserved": true, "mempool_bytes": [4960920, 4960920], "observers": 2, "refund": "9ba0cbcf7bfda0f70b467e8c2f4ebddf8ea04545ba7d08bed58f29a6bfb507fb"}
+{"block": "51e445275fb24fde27f16dadffcc841a5536d5e0507ee97da80936d9b301f1d3", "case": "sustained-pressure", "height": 206, "mempool_bytes": [4960920, 4960920], "ordinary_transactions": 1}
+{"block": "0227b6ff81f32ab1d87394c6fb74e31d9190beed1baad00dd684a78f86938019", "case": "sustained-pressure", "height": 207, "mempool_bytes": [4960920, 4960920], "ordinary_transactions": 1}
+{"block": "5a5c1996ac1822ff2a5c1a4603e570560f2122d63ca0e2e67aaece97013c234e", "case": "sustained-pressure", "height": 208, "mempool_bytes": [4960920, 4960920], "ordinary_transactions": 1}
+{"block": "0d1a4d99dac021bc12a9e10c3bae9e4d10c8b879674f57a2fae474e97de26008", "case": "sustained-pressure", "height": 209, "mempool_bytes": [4960920, 4960920], "ordinary_transactions": 1}
+{"block": "eae1ba2ec3ce5146386404cf800ab43d527f11e5a9eb6a43a3039308e18dfc4b", "case": "sustained-pressure", "height": 210, "mempool_bytes": [4960920, 4960920], "ordinary_transactions": 1}
+{"block": "02c8afa9d3f29aca19c9084de0c0de58527dfcd7c967a1f729c23517a2de529f", "case": "sustained-pressure", "height": 211, "mempool_bytes": [4960920, 4960920], "ordinary_transactions": 1}
+{"case": "unannounced-workload-refused", "peers": 2, "submitted": false}
+{"block": "dcca2bd5aac41cc969fdffcbaa863bc1c5f66cd6392dc7e8144c9d4beeaae985", "case": "pressure-payment-confirmed", "fee_grains": 3000, "height": 212, "mempool_bytes": [4960920, 4960920], "observers": 2, "paid_grains": 997000, "txid": "d6a7868957ee3fafdafd6cefc9fdd26ebd7a4a9636ea0dacd7468c8c63bf5f69"}
+{"block": "8f5b0ceaf421997a7b8c96ca4dd6704b14a4931955a5223aa2ba8c5dcd0d8933", "case": "pressure-payment-confirmed", "fee_grains": 3000, "height": 213, "mempool_bytes": [4960920, 4960920], "observers": 2, "paid_grains": 994000, "txid": "75deb638ced8722072df5190309c56b7bbbdf841359ef56ad93a18d30973cf58"}
+{"case": "node-stopped", "exit": 0, "network": "simnet"}
+{"case": "node-stopped", "exit": 0, "network": "simnet"}
+{"archive_sha256": "4a7faf72c4512ea1f7053163e6c9701ea7799b12f295fbe7f480bdf86e9700bc", "case": "pressure-campaign-complete", "contract_signatures": 0, "network": "simnet", "new_simnet_blocks": 109, "observers": 2, "plan_sha256": "b6cb5ffd452a0b4cd399f06a7d098d8ce7e79b919b8237952518ee822e0d8e76", "pressure_blocks": 6, "private_data_removed": true, "reward_maturity_blocks": 100, "unrelated_payments": 69, "workload_capacity_bytes": 5000000}

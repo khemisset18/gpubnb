@@ -1,5 +1,7 @@
 # Qualification Pearl PRL — accord des observateurs avant envoi
 
+Le suivi a confirmé le remboursement après six blocs de charge Simnet, ainsi que l'éviction du remboursement à bas frais et de sa dépendance. Il a vérifié le refus exact d'Oyster pour le remboursement sans signature. [Résultats sous congestion et essai Oyster](PEARL_PRL_PRESSURE_AND_SIGNER_2026-11-29.md)
+
 **29 novembre 2026 · Contrôles des observateurs PASS · Qualification interne complète BLOCKED.** Le harnais de qualification vérifie l'admission par les deux nœuds privés et relit leur état avant le premier envoi d'un remboursement. Les essais réutilisent les transactions et blocs Regtest publics du laboratoire. La campagne a importé 210 blocs archivés, produit zéro bloc, créé zéro signature et envoyé zéro transaction. Les offres et les règlements PRL restent fermés. [PR brouillon #399](https://github.com/khemisset18/gpubnb/pull/399) · [Périmètre du run](research/2026-11-29/prl-observers/scope.json)
 
 ## Défaut corrigé
