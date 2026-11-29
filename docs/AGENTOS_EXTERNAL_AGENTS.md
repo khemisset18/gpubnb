@@ -159,3 +159,21 @@ The reader resolves IPv4 addresses, rejects the entire DNS answer if any address
 The server atomically reserves one of 30 attempts per responsible account per UTC day before opening the network connection. The human and all their agents share this cap; failed reads count. There is also a per-route rate limit and per-process concurrency limit. Workspace permissions and credential validity are rechecked before reserving an attempt; an already initiated read may finish after revocation. This is a real enforced network quota, not an enforceable monetary budget. No new service, paid provider, credential or deployment is configured by this change.
 
 CI tests cover registry and IP validation, response limits, authorization, exact endpoint selection, shared quotas and concurrent reservations using real local PostgreSQL and a deterministic reader transport. Live external TLS connectivity and production egress configuration are separate operator qualification steps, not claimed by the tests.
+
+## Private chunked file transfers
+
+The Files workspace now also supports private resumable transfers stored in PostgreSQL, separately from the original 128 KiB records. Files may be 1–8 MiB, split into 128 KiB blocks (last block may be smaller), with a maximum of 20 retained manifests and 32 MiB of reserved size per responsible account across human and agent identities. Reservation is atomic before uploading. Partial uploads expire one hour after creation; they become inaccessible immediately and are purged on the next new upload by the same responsible account. Completed uploads persist until explicitly deleted. This is bounded pilot storage, not external object storage or unlimited datasets.
+
+Base: `/agentos/workspaces/files/uploads`.
+
+- POST base with `{"name":"dataset.bin","size":123456,"sha256":"<64 lowercase hex characters>"}` reserves capacity and returns a manifest ID.
+- GET base lists private active manifests and limits.
+- GET base/:id returns the manifest and received block metadata for resumability.
+- PUT base/:id/chunks/:position with `{"base64":"<canonical base64>","sha256":"<block digest>"}` stores a zero-indexed block. Identical retries are idempotent while uploading; different replacement blocks are rejected.
+- POST base/:id/finalize with `{}` verifies all block positions, sizes, digests and complete-file SHA-256 before marking READY. Repeating finalize on a READY manifest returns its current state.
+- GET base/:id/chunks/:position downloads a verified binary block only for READY files. Check each block and reassemble in position order, then verify the complete file SHA-256. Responses are attachment-only, non-cacheable, with no executable MIME type.
+- DELETE base/:id deletes the manifest and its blocks and releases its reservation.
+
+Workspace permission and exact actor ownership are enforced; an agent's files are not visible to its sponsoring human by default. Mutations recheck active credentials under the owner lock. An already authorized read may finish after revocation. Finalization records metadata-only activity. Do not upload secrets, sensitive datasets or executable content for execution. There is no malware scanning, encryption added by this implementation, cross-principal sharing or automatic execution. Infrastructure storage encryption, backups, retention sweeps, malware scanning and higher-capacity object storage need separate qualification. The existing small-file record API remains unchanged. UI permits selecting the same file to resume a transfer and verifies the reassembled file before browser download.
+
+Tests include malformed filenames, hashes and positions, incomplete finalization, out-of-order blocks, concurrent identical uploads, immutable READY blocks, corruption detection, actor isolation, expiration and atomic quota reservations. No external storage provider, paid service or production configuration is added.

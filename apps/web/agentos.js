@@ -84,6 +84,84 @@ function recordCard(space,row,generation){
     }));
   return card;
 }
+const largeFileBase='/agentos/workspaces/files/uploads';
+async function hashBuffer(bytes){
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function renderLargeFiles(generation){
+  if(generation!==workspaceGeneration)return;
+  const panel=el('largeFileContent'),data=await request(largeFileBase);
+  if(generation!==workspaceGeneration)return;
+  panel.replaceChildren(make('p','Fichiers privés : 8 Mio par fichier, 32 Mio réservés par compte pour ce stockage, en blocs vérifiés. Les transferts incomplets expirent après une heure. Aucun fichier n’est exécuté ni analysé par un antivirus.'));
+  const status=make('p');status.setAttribute('role','status');
+  const list=make('div',undefined,'agentos-list');
+  const form=make('form',undefined,'agentos-form');
+  const file=make('input');file.type='file';file.required=true;labeled(form,'Fichier à transférer ou reprendre',file);
+  const refresh=async()=>{
+    const result=await request(largeFileBase);
+    if(generation!==workspaceGeneration)return;
+    list.replaceChildren(...(result.uploads.length?result.uploads.map(row=>{
+      const card=make('article',undefined,'agentos-card');
+      card.append(make('h3',row.name),make('p',row.size+' octets · '+row.status),make('p','SHA-256 : '+row.sha256));
+      if(row.status==='READY')card.append(action('Télécharger et vérifier',async()=>{
+        if(generation!==workspaceGeneration)return;
+        const buffer=new Uint8Array(row.size);
+        const info=await request(largeFileBase+'/'+encodeURIComponent(row.id));
+        if(info.chunks.length!==Math.ceil(row.size/result.chunkSize)||info.chunks.some((part,i)=>part.position!==i||part.size!==Math.min(result.chunkSize,row.size-i*result.chunkSize)))throw Error('invalid_chunk_manifest');
+        for(const part of info.chunks){
+          if(generation!==workspaceGeneration)return;
+          const response=await fetch(API+largeFileBase+'/'+encodeURIComponent(row.id)+'/chunks/'+part.position,{credentials:'include',cache:'no-store'});
+          if(!response.ok)throw Error('download_failed');
+          const bytes=await response.arrayBuffer();
+          if(bytes.byteLength!==part.size||await hashBuffer(bytes)!==part.sha256)throw Error('chunk_integrity_failed');
+          buffer.set(new Uint8Array(bytes),part.position*result.chunkSize);
+        }
+        if(generation!==workspaceGeneration)return;
+        if(await hashBuffer(buffer)!==row.sha256)throw Error('file_integrity_failed');
+        const url=URL.createObjectURL(new Blob([buffer],{type:'application/octet-stream'}));
+        const link=make('a');link.href=url;link.download=row.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      }));
+      else card.append(make('p','Pour reprendre, sélectionnez de nouveau le même fichier.'));
+      card.append(action('Supprimer',async()=>{
+        if(generation!==workspaceGeneration||!window.confirm('Supprimer le fichier et tous ses blocs ?'))return;
+        await request(largeFileBase+'/'+encodeURIComponent(row.id),{method:'DELETE'});await refresh();
+      }));
+      return card;
+    }):[make('p','Aucun fichier transféré.')]));
+  };
+  submitLocal(form,'Transférer ou reprendre',async()=>{
+    const selected=file.files[0];
+    if(!selected||selected.size<1||selected.size>data.maxUploadBytes||!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$/.test(selected.name)||selected.name.endsWith('.')){
+      status.textContent='Fichier invalide : 8 Mio maximum, nom ASCII simple.';return;
+    }
+    const digest=await hashBuffer(await selected.arrayBuffer());
+    if(generation!==workspaceGeneration)return;
+    const latest=await request(largeFileBase);
+    if(generation!==workspaceGeneration)return;
+    let manifest=latest.uploads.find(row=>row.status==='UPLOADING'&&row.name===selected.name&&row.size===selected.size&&row.sha256===digest);
+    if(!manifest)manifest=await post(largeFileBase,{name:selected.name,size:selected.size,sha256:digest});
+    const route=largeFileBase+'/'+encodeURIComponent(manifest.id),info=await request(route);
+    const count=Math.ceil(selected.size/data.chunkSize);
+    const previous=new Map(info.chunks.map(part=>[part.position,part]));
+    for(let i=0;i<count;i++){
+      if(generation!==workspaceGeneration)return;
+      const bytes=new Uint8Array(await selected.slice(i*data.chunkSize,(i+1)*data.chunkSize).arrayBuffer());
+      const sha256=await hashBuffer(bytes);
+      if(previous.has(i)){
+        if(previous.get(i).sha256!==sha256)throw Error('chunk_conflict');
+      }else{
+        let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);
+        await request(route+'/chunks/'+i,{method:'PUT',body:JSON.stringify({base64:btoa(binary),sha256})});
+      }
+      status.textContent='Blocs vérifiés : '+(i+1)+' / '+count;
+    }
+    if(generation!==workspaceGeneration)return;
+    await post(route+'/finalize');
+    if(generation===workspaceGeneration){status.textContent='Fichier complet vérifié par le serveur.';form.reset();await refresh();}
+  },generation);
+  panel.append(form,status,action('Actualiser les fichiers',refresh),list);
+  await refresh();
+}
 const approvedReadSpaces=new Set(['browser','tools','budgets']);
 async function renderApprovedReads(space,generation){
   if(generation!==workspaceGeneration)return;
@@ -418,6 +496,7 @@ async function openWorkspace(space){
   el('localEnginePanel').hidden=!localSpaces.has(space.id);el('localEngine').replaceChildren();
   el('teamWorkflowPanel').hidden=space.id!=='multiagent';el('teamWorkflows').replaceChildren();
   el('approvedReadPanel').hidden=!approvedReadSpaces.has(space.id);el('approvedReadContent').replaceChildren();
+  el('largeFilePanel').hidden=space.id!=='files';el('largeFileContent').replaceChildren();
   workspaceMessage('Chargement…');el('workspacePanel').scrollIntoView({block:'start'});
   const generation=workspaceGeneration;
   try{await loadWorkspaceRecords();if(generation===workspaceGeneration)workspaceMessage('')}catch{if(generation===workspaceGeneration)workspaceMessage('Impossible de charger cet espace.')}
@@ -425,6 +504,7 @@ async function openWorkspace(space){
   if(generation===workspaceGeneration&&localSpaces.has(space.id))try{await renderLocalEngine(space,generation)}catch{if(generation===workspaceGeneration)el('localEngine').replaceChildren(make('p','Moteur local indisponible.'));}
   if(generation===workspaceGeneration&&space.id==='multiagent')try{await renderTeamWorkflows(generation)}catch{if(generation===workspaceGeneration)el('teamWorkflows').replaceChildren(make('p','Équipes indisponibles.'));}
   if(generation===workspaceGeneration&&approvedReadSpaces.has(space.id))try{await renderApprovedReads(space,generation)}catch{if(generation===workspaceGeneration)el('approvedReadContent').replaceChildren(make('p','Lecture contrôlée indisponible.'));}
+  if(generation===workspaceGeneration&&space.id==='files')try{await renderLargeFiles(generation)}catch{if(generation===workspaceGeneration)el('largeFileContent').replaceChildren(make('p','Stockage par blocs indisponible.'));}
 }
 el('workspaceCancelEdit').addEventListener('click',()=>{resetWorkspaceForm();workspaceMessage('Modification annulée.')});
 el('workspaceSearch').addEventListener('submit',async event=>{

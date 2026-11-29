@@ -283,6 +283,7 @@ model User {
   agentosSchedules AgentosSchedule[]
   agentosWorkflows AgentosWorkflow[]
   agentosReadQuota AgentosReadQuota?
+  agentosUploads AgentosUpload[]
 }
 
 model Profile {
@@ -943,6 +944,7 @@ model AgentosAgent {
   runtimeGrants AgentosRuntimeGrant[]
   schedules AgentosSchedule[]
   workflowSteps AgentosWorkflowStep[]
+  uploads AgentosUpload[]
   @@index([ownerId, createdAt])
 }
 
@@ -1089,4 +1091,33 @@ model AgentosReadQuota {
   day String @db.VarChar(10)
   count Int
   updatedAt DateTime @updatedAt
+}
+
+model AgentosUpload {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  actorKey String
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  name String @db.VarChar(120)
+  size Int
+  sha256 String @db.VarChar(64)
+  status String @default("UPLOADING") @db.VarChar(16)
+  expiresAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  chunks AgentosUploadChunk[]
+  @@index([ownerId, actorKey, createdAt])
+  @@index([status, expiresAt])
+}
+
+model AgentosUploadChunk {
+  uploadId String
+  upload AgentosUpload @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+  position Int
+  size Int
+  sha256 String @db.VarChar(64)
+  data Bytes
+  @@id([uploadId, position])
 }
