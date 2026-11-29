@@ -12,7 +12,7 @@ from zipfile import ZipFile
 
 from fee_plan import choose_quote, verify_plan
 from private_node import private_node, record, require
-from qualify import submit_fixture_block
+from qualify import relay_minimum, submit_fixture_block
 from qualify_fee_plan import Payment, check_payment, restore, submit_payment
 
 
@@ -82,7 +82,7 @@ class Observer:
         self.counters[method] += 1
         result = self.node.rpc(method, *args, **kwargs)
         if method == "testmempoolaccept":
-            self.admissions.append(result[0]["allowed"])
+            self.admissions.append(result[0])
             if self.after_admission:
                 callback, self.after_admission = self.after_admission, None
                 callback()
@@ -120,20 +120,26 @@ def run(args):
             try:
                 submit_payment([a, b], "regtest", 104, tip, RATES, cheap)
             except RuntimeError as exc:
+                refused = b.admissions[-1]
+                minimum = relay_minimum(RATES[1], cheap.vsize)
+                expected_reason = f"has {cheap.fee} fees which is under the required amount of {minimum}"
                 require(str(exc) == "signed payment failed private observer admission or transaction identity"
-                        and a.admissions[-1] is True and b.admissions[-1] is False, "wrong native policy refusal")
+                        and a.admissions[-1].get("allowed") is True and refused.get("allowed", False) is False
+                        and refused.get("txid") == cheap.txid and expected_reason in refused.get("reject-reason", ""),
+                        "wrong native policy refusal")
             else:
                 raise RuntimeError("policy disagreement unexpectedly reached submission")
             require(not a.rpc("getrawmempool") and not b.rpc("getrawmempool"), "private mempool changed after policy refusal")
             record("second-observer-refused-before-submission", refund=cheap.txid, first_admitted=True,
-                   second_admitted=False, both_mempools_empty=True)
+                   second_admitted=False, second_allowed_field_present="allowed" in refused,
+                   second_reject_reason=refused["reject-reason"], both_mempools_empty=True)
 
             b.after_admission = lambda: submit_fixture_block(b, *successor)
             try:
                 submit_payment([a, b], "regtest", 104, tip, RATES, refund)
             except RuntimeError as exc:
                 require(str(exc) == "private observer tip differs from the expected chain checkpoint"
-                        and a.admissions[-1] is True and b.admissions[-1] is True, "wrong native tip refusal")
+                        and all(n.admissions[-1].get("allowed") is True for n in (a, b)), "wrong native tip refusal")
             else:
                 raise RuntimeError("changed checkpoint unexpectedly reached submission")
             require(a.rpc("getbestblockhash") == tip and b.rpc("getbestblockhash") == successor[0]

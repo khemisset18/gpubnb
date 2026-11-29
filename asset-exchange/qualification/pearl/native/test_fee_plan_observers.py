@@ -67,7 +67,8 @@ class ObserverAdmissionTests(unittest.TestCase):
         self.assertFalse(any(method == "sendrawtransaction" for _, method in self.trace))
 
     def test_refusal_by_second_observer_happens_before_any_submission(self):
-        self.b.admission["allowed"] = False
+        # Pearl omits the optional allowed field for a rejected transaction.
+        self.b.admission = {"txid": REFUND, "wtxid": WTXID, "reject-reason": "lab relay policy rejected payment"}
         with self.assertRaisesRegex(RuntimeError, "admission or transaction identity"):
             self.submit()
         self.assertIn(("a", "testmempoolaccept"), self.trace)
