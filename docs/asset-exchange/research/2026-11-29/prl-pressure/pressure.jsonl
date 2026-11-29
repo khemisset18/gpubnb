@@ -1,7 +1,7 @@
 {"case": "private-namespace-verified", "interfaces": ["lo"], "namespace": "net:[4026532750]", "parent": "net:[4026531833]", "routes": 0}
 {"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c53", "network": "simnet", "peers": 0, "rejectnonstd": true, "restart": false}
 {"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c53", "network": "simnet", "peers": 0, "rejectnonstd": true, "restart": false}
-{"case": "traffic-signed-and-key-process-exited", "coinbase": "8ec6436363afb6c9da619737ca5d036f8c83105987d3bd540db661a6cacda211", "contract_signatures": 0, "matured_at_height": 204, "new_simnet_blocks": 100, "traffic_signatures": 70}
+{"case": "traffic-signed-and-key-process-exited", "contract_signatures": 0, "matured_at_height": 204, "mining_reward_txid": "8ec6436363afb6c9da619737ca5d036f8c83105987d3bd540db661a6cacda211", "new_simnet_blocks": 100, "traffic_signatures": 70}
 {"after_parent": "retained", "before_parent": "missing-inputs", "case": "dependent-admission", "child": "80aa0c7492fed17a4f2b5ae88262bf4c64d8464347fb575cb95fd1a4e81bdb5c", "refund": "9ba0cbcf7bfda0f70b467e8c2f4ebddf8ea04545ba7d08bed58f29a6bfb507fb"}
 {"case": "low-fee-pair-evicted", "child": "80aa0c7492fed17a4f2b5ae88262bf4c64d8464347fb575cb95fd1a4e81bdb5c", "funding_preserved": true, "mempool_bytes": [4960920, 4960920], "observers": 2, "refund": "9ba0cbcf7bfda0f70b467e8c2f4ebddf8ea04545ba7d08bed58f29a6bfb507fb"}
 {"block": "51e445275fb24fde27f16dadffcc841a5536d5e0507ee97da80936d9b301f1d3", "case": "sustained-pressure", "height": 206, "mempool_bytes": [4960920, 4960920], "ordinary_transactions": 1}

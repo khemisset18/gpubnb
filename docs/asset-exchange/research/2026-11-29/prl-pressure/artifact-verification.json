@@ -164,6 +164,17 @@
       "total": 0
     }
   },
+  "repositoryPressureLog": {
+    "fieldRename": {
+      "case": "traffic-signed-and-key-process-exited",
+      "newField": "mining_reward_txid",
+      "originalField": "coinbase"
+    },
+    "originalSha256": "2e43842731252f251847da084483e68675ea6dd215a5cb65d243cc443759a64a",
+    "repositorySha256": "54f9dede134aab55a398cea30744a66cfa67272c5ae7918fc491004ba21000e7",
+    "reverseTransformationMatchesOriginalBytes": true,
+    "sourceArtifact": 15288203415
+  },
   "trivy": {
     "reportedVulnerabilities": 0,
     "targets": 8
