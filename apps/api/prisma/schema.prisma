@@ -282,6 +282,7 @@ model User {
   agentosEvents AgentosEvent[]
   agentosSchedules AgentosSchedule[]
   agentosWorkflows AgentosWorkflow[]
+  agentosReadQuota AgentosReadQuota?
 }
 
 model Profile {
@@ -1080,4 +1081,12 @@ model AgentosWorkflowStep {
   @@unique([workflowId, position])
   @@unique([workflowId, agentId])
   @@index([agentId, status])
+}
+
+model AgentosReadQuota {
+  ownerId String @id
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  day String @db.VarChar(10)
+  count Int
+  updatedAt DateTime @updatedAt
 }

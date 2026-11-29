@@ -12,6 +12,8 @@ import { registerAgentosMissionCollaboration } from './agentos-mission-collabora
 import { registerAgentosRuntimeRoutes } from './agentos-runtime-routes.js';
 import { registerAgentosLocalRoutes } from './agentos-local-routes.js';
 import { registerAgentosWorkflowRoutes } from './agentos-workflow-routes.js';
+import { registerAgentosReadRoutes } from './agentos-read-routes.js';
+import { parseReadEndpoints, type ReadEndpoint, type ReadResponse } from './agentos-read-engine.js';
 
 const missionInput = z.object({
   title: z.string().trim().min(3).max(120),
@@ -38,7 +40,7 @@ const missionView = {
   actorKey: true, agent: { select: { id: true, name: true } },
 } satisfies Prisma.AgentosMissionSelect;
 
-export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, redis: Redis) {
+export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, redis: Redis, readEndpoint?: (endpoint:ReadEndpoint)=>Promise<ReadResponse>) {
   const enabled = () => config.AGENTOS_COLLABORATION_ENABLED === 'true';
   async function account(req: FastifyRequest, reply: FastifyReply, humanOnly = false): Promise<Actor | undefined> {
     reply.header('cache-control','no-store');
@@ -95,6 +97,7 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
   registerAgentosRuntimeRoutes(app,db,account);
   registerAgentosLocalRoutes(app,db,account);
   registerAgentosWorkflowRoutes(app,db,account);
+  registerAgentosReadRoutes(app,db,account,parseReadEndpoints(config.AGENTOS_READ_ENDPOINTS_JSON),readEndpoint);
 
   // A signed-in human enrolls an external agent. No model or runtime is
   // hosted by GPUbnb. Token material is shown once, scoped to this API.
