@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="agentos.css">
   <script defer src="config.js"></script>
   <script defer src="workspace-open-guard.js"></script>
-  <script defer src="agentos.js?v=20261129-local-engine-1"></script>
+  <script defer src="agentos.js?v=20261129-team-workflows-1"></script>
 </head>
 <body>
   <header class="site-header">
@@ -80,6 +80,10 @@
       <section id="localEnginePanel" hidden aria-labelledby="localEngineTitle">
         <h3 id="localEngineTitle">Moteur local contrôlé</h3>
         <div id="localEngine" class="agentos-list"></div>
+      </section>
+      <section id="teamWorkflowPanel" hidden aria-labelledby="teamWorkflowTitle">
+        <h3 id="teamWorkflowTitle">Équipes et orchestration</h3>
+        <div id="teamWorkflows" class="agentos-list"></div>
       </section>
       <form id="workspaceForm" class="agentos-form">
         <label>Titre <input name="title" required maxlength="120"></label>
