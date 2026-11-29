@@ -177,3 +177,19 @@ Base: `/agentos/workspaces/files/uploads`.
 Workspace permission and exact actor ownership are enforced; an agent's files are not visible to its sponsoring human by default. Mutations recheck active credentials under the owner lock. An already authorized read may finish after revocation. Finalization records metadata-only activity. Do not upload secrets, sensitive datasets or executable content for execution. There is no malware scanning, encryption added by this implementation, cross-principal sharing or automatic execution. Infrastructure storage encryption, backups, retention sweeps, malware scanning and higher-capacity object storage need separate qualification. The existing small-file record API remains unchanged. UI permits selecting the same file to resume a transfer and verifies the reassembled file before browser download.
 
 Tests include malformed filenames, hashes and positions, incomplete finalization, out-of-order blocks, concurrent identical uploads, immutable READY blocks, corruption detection, actor isolation, expiration and atomic quota reservations. No external storage provider, paid service or production configuration is added.
+
+## Private versioned local services (Deployment workspace)
+
+The deployment pilot can publish a stable, private API endpoint backed by one of the five allowlisted deterministic local operations. This is a versioned in-process service, not a container deployment, hosting platform, public endpoint, remote deployment or GPU model serving. No arbitrary code, network access, new provider or expenditure is authorized.
+
+Base: `/agentos/workspaces/deploy/releases`.
+
+- GET base: list private services, versions and active version.
+- POST base with `{"title":"Word counter","operation":"word-count"}`: create an inactive service and immutable version 1.
+- POST base/:id/versions with `{"operation":"sha256"}`: append an inactive immutable version without changing current execution.
+- POST base/:id/activate with `{"version":2,"authorizeLocalActivation":true}`: atomically switch to that version; activating an older version rolls back.
+- POST base/:id/invoke with `{"text":"hello world"}`: run the active operation and return actual output, operation and version; inactive services cannot execute.
+- POST base/:id/disable with `{}`: stop new invocations.
+- DELETE base/:id: delete an inactive service and its versions.
+
+Every route is private to the exact human/agent principal. Creation, versioning, activation and invocation require both deploy and skills permissions for agents and recheck active credentials under the owner lock. Disabling/deletion require deploy permission only. The lock serializes version increments, invocation and activation changes; no user-supplied operation override on invocation. Limit of 10 services across the responsible account and 10 versions per service, 8000-character input, per-route rate limit. Metadata-only audit events are retained under the existing bounded activity log. No input/output payload is added to that audit log. Human and external-agent API clients use their normal authentication and the collaboration flag remains required. Tests cover actual outputs, version isolation, rollback, concurrent version creation, quota, cross-principal rejection, permission removal and inactive service rejection. External deployment and model serving remain separate future integrations.
