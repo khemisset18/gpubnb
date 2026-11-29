@@ -11,6 +11,7 @@ import { AGENTOS_SPACES, requestedAgentosSpace, lockAgentosActor, lockAgentosOwn
 import { registerAgentosMissionCollaboration } from './agentos-mission-collaboration.js';
 import { registerAgentosRuntimeRoutes } from './agentos-runtime-routes.js';
 import { registerAgentosLocalRoutes } from './agentos-local-routes.js';
+import { registerAgentosWorkflowRoutes } from './agentos-workflow-routes.js';
 
 const missionInput = z.object({
   title: z.string().trim().min(3).max(120),
@@ -93,6 +94,7 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
   registerAgentosMissionCollaboration(app,db,account);
   registerAgentosRuntimeRoutes(app,db,account);
   registerAgentosLocalRoutes(app,db,account);
+  registerAgentosWorkflowRoutes(app,db,account);
 
   // A signed-in human enrolls an external agent. No model or runtime is
   // hosted by GPUbnb. Token material is shown once, scoped to this API.
