@@ -1,0 +1,40 @@
+name: AgentOS Linux isolation
+on:
+  pull_request:
+    paths:
+      - 'sandbox/agentos/**'
+      - '.github/workflows/agentos-isolation.yml'
+permissions:
+  contents: read
+jobs:
+  sandbox:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install gVisor on the disposable runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          url="https://storage.googleapis.com/gvisor/releases/release/latest/$(uname -m)"
+          curl --fail --silent --show-error --location --proto '=https' -O "$url/gvisor.tar.zstd"
+          curl --fail --silent --show-error --location --proto '=https' -O "$url/gvisor.tar.zstd.sha512"
+          sha512sum --check gvisor.tar.zstd.sha512
+          sudo tar --zstd -xf gvisor.tar.zstd -C /usr/local/bin
+          sudo runsc install
+          sudo systemctl reload docker
+          runsc --version
+      - name: Build candidate images without publishing
+        run: |
+          docker build --target code --tag agentos-code:ci sandbox/agentos
+          docker build --target browser --tag agentos-browser:ci sandbox/agentos
+      - name: Execute code and exercise the interactive browser
+        run: |
+          node sandbox/agentos/qualify.mjs "$(docker image inspect --format '{{.Id}}' agentos-code:ci)" "$(docker image inspect --format '{{.Id}}' agentos-browser:ci)"
+      - name: Verify cleanup
+        if: always()
+        run: test -z "$(docker ps -aq --filter label=gpubnb.agentos.sandbox=true)"
