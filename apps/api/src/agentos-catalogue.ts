@@ -1,3 +1,5 @@
+import { fieldsFor, runtimePending, workspaceMode } from './agentos-workspace-fields.js';
+
 // Catalogue adapted from AgentOS_Workspaces_16. Separate from rentable GPU
 // workspaces: a catalogue entry never grants execution or reservation authority.
 const spaces = [
@@ -22,7 +24,9 @@ const spaces = [
 export function agentosCatalogue(pilotEnabled: boolean) {
   return spaces.map(([id, name, icon, description]) => ({
     id, name, icon, description,
-    status: id === 'missions' && pilotEnabled ? 'PILOT' : 'IN_DEVELOPMENT',
+    status: pilotEnabled ? 'PILOT' : 'IN_DEVELOPMENT',
+    mode: workspaceMode(id), fields: fieldsFor(id) ?? [],
+    runtimeIntegrationPending: runtimePending(id),
     autonomousExecution: false,
   }));
 }
