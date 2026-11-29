@@ -483,6 +483,67 @@ async function renderModelRuntime(space,generation){
   panel.append(indexForm,action('Actualiser les notes',refresh),form,output);
   await refresh();
 }
+async function renderEventHooks(panel,generation){
+  const base='/agentos/workspaces/automation/event-hooks';
+  const form=make('form',undefined,'agentos-form');
+  const title=make('input');title.name='title';title.required=true;title.maxLength=120;
+  labeled(form,'Nom du déclencheur',title);
+  labeled(form,'Opération locale',localOperationSelect('operation','word-count'));
+  localNumber(form,'maxRuns','Maximum d’événements traités',1,100,5);
+  const list=make('div',undefined,'agentos-list'), feedback=make('div');
+  feedback.setAttribute('aria-live','polite');
+  const refresh=async()=>{
+    const {hooks}=await request(base);
+    if(generation!==workspaceGeneration)return;
+    list.replaceChildren(...(hooks.length?hooks.map(hook=>{
+      const card=make('article',undefined,'agentos-card'),route=base+'/'+encodeURIComponent(hook.id);
+      card.append(make('h4',hook.title),make('p',hook.operation+' · '+hook.status+' · '+hook.runCount+'/'+hook.maxRuns));
+      if(hook.status==='ACTIVE'){
+        const delivery=make('form',undefined,'agentos-form');
+        const eventId=make('input');eventId.name='eventId';eventId.required=true;eventId.maxLength=80;
+        labeled(delivery,'Identifiant de l’événement',eventId);
+        localTextarea(delivery,'text','Texte de l’événement',8000);
+        submitLocal(delivery,'Envoyer l’événement',async data=>{
+          const result=await post(route+'/deliver',{eventId:data.get('eventId'),text:data.get('text')});
+          if(generation!==workspaceGeneration)return;
+          feedback.replaceChildren(make('p',(result.duplicate?'Résultat déjà enregistré · ':'Événement traité · ')+result.eventId),make('pre',result.output));
+          await refresh();
+        },generation);
+        card.append(make('code','POST '+route+'/deliver'),delivery,action('Mettre en pause le webhook',async()=>{
+          await post(route+'/state',{action:'pause'});await refresh();
+        }));
+      }
+      if(hook.status==='PAUSED')card.append(action('Autoriser la reprise du webhook',async()=>{
+        await post(route+'/state',{action:'resume',authorizeLocalExecution:true});await refresh();
+      }));
+      if(['ACTIVE','PAUSED'].includes(hook.status))card.append(action('Annuler le webhook',async()=>{
+        if(!window.confirm('Annuler les prochaines exécutions de ce webhook ?'))return;
+        await post(route+'/state',{action:'cancel'});await refresh();
+      }));
+      else card.append(action('Supprimer le webhook',async()=>{
+        if(!window.confirm('Supprimer le webhook et ses résultats ?'))return;
+        await request(route,{method:'DELETE'});await refresh();
+      }));
+      const history=make('div');
+      card.append(action('Voir les événements traités',async()=>{
+        const {runs}=await request(route+'/runs');
+        if(generation!==workspaceGeneration)return;
+        history.replaceChildren(...(runs.length?runs.map(run=>{
+          const row=make('div');
+          row.append(make('p',run.eventId+' · '+new Date(run.executedAt).toLocaleString()),make('pre',run.output));
+          return row;
+        }):[make('p','Aucun événement traité.')]));
+      }),history);
+      return card;
+    }):[make('p','Aucun webhook configuré.')]));
+  };
+  submitLocal(form,'Créer et autoriser le webhook',async data=>{
+    await post(base,{title:data.get('title'),operation:data.get('operation'),maxRuns:Number(data.get('maxRuns')),authorizeLocalExecution:true});
+    if(generation===workspaceGeneration){form.reset();await refresh();}
+  },generation);
+  panel.append(make('h3','Déclencheurs par webhook'),form,feedback,list,action('Actualiser les webhooks',refresh));
+  await refresh();
+}
 async function renderLocalEngine(space,generation){
   if(generation!==workspaceGeneration||!localSpaces.has(space.id))return;
   const panel=el('localEngine');panel.replaceChildren();
@@ -562,6 +623,11 @@ async function renderLocalEngine(space,generation){
     panel.append(action('Actualiser les planifications',refresh));await refresh();
   }
   if(generation===workspaceGeneration)panel.append(form,output);
+  if(space.id==='automation'&&generation===workspaceGeneration){
+    const events=make('section',undefined,'agentos-list');panel.append(events);
+    try{await renderEventHooks(events,generation)}
+    catch{if(generation===workspaceGeneration)events.replaceChildren(make('p','Webhooks indisponibles.'));}
+  }
 }
 const runtimeSpaces=new Set(['code','training','models','tools','compute','observability','files']);
 const openableRuntimeSlugs=new Set(['developer','data','ai','api','video','audio','mobile','security-lab']);

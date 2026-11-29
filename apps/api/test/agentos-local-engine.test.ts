@@ -62,6 +62,60 @@ test('local execution, memory isolation and scheduled skills are scoped and tran
   assert.equal((await inject('POST',memory,alice.headers,{query:'ecole'})).json().matches.length,0);
   assert.equal((await inject('POST',memory,bob.headers,{query:'ecole'})).json().matches.length,0);
   assert.equal((await inject('POST',evolution,headers,{baseline:'word-count',candidate:'normalize-text',cases:[{text:'abc',expected:'abc'}]})).json().candidatePassed,1);
+  await t.test('authenticated event hooks enforce replay, pause, quotas and exact actor access',async()=>{
+    const hooks=base+'automation/event-hooks';
+    const create={title:'Count event words',operation:'word-count',maxRuns:2,authorizeLocalExecution:true};
+    assert.equal((await inject('POST',hooks,headers,{...create,authorizeLocalExecution:false})).statusCode,400);
+    assert.equal((await inject('POST',hooks,headers,{...create,operation:'shell'})).statusCode,400);
+    const hook=await inject('POST',hooks,headers,create);
+    assert.equal(hook.statusCode,201,hook.body);
+    const hookId=hook.json().id,route=hooks+'/'+hookId;
+    const event={eventId:'order-123',text:'un deux trois'};
+    assert.equal((await inject('POST',route+'/deliver',{},event)).statusCode,401);
+    assert.equal((await inject('GET',route+'/runs',alice.headers)).statusCode,404);
+    assert.equal((await inject('POST',route+'/deliver',bob.headers,event)).statusCode,404);
+    assert.equal((await inject('POST',route+'/deliver',headers,{...event,text:'\0'})).statusCode,400);
+    const duplicate=await Promise.all([
+      inject('POST',route+'/deliver',headers,event),
+      inject('POST',route+'/deliver',headers,event),
+    ]);
+    assert.deepEqual(duplicate.map(res=>res.statusCode).sort(),[200,201]);
+    assert.ok(duplicate.every(res=>res.json().output==='3'));
+    assert.equal((await inject('POST',route+'/deliver',headers,{...event,text:'quatre'})).json().error,'event_id_conflict');
+    assert.equal(await db.agentosEventDelivery.count({where:{hookId}}),1);
+    assert.equal((await inject('DELETE',route,headers)).statusCode,404);
+    assert.equal((await inject('POST',route+'/state',headers,{action:'pause'})).json().status,'PAUSED');
+    const next={eventId:'order-124',text:'quatre'};
+    assert.equal((await inject('POST',route+'/deliver',headers,next)).statusCode,409);
+    assert.equal((await inject('POST',route+'/state',headers,{action:'resume'})).statusCode,400);
+    const permission='/agentos/agents/'+agent.id+'/permissions';
+    assert.equal((await inject('PUT',permission,alice.headers,{allowedSpaces:['automation']})).statusCode,200);
+    assert.equal((await inject('POST',route+'/state',headers,{action:'resume',authorizeLocalExecution:true})).statusCode,403);
+    assert.equal((await inject('POST',route+'/deliver',headers,event)).statusCode,403);
+    assert.equal((await inject('PUT',permission,alice.headers,{allowedSpaces:['automation','skills','memory','evolution']})).statusCode,200);
+    assert.equal((await inject('POST',route+'/state',headers,{action:'resume',authorizeLocalExecution:true})).statusCode,200);
+    const last=await inject('POST',route+'/deliver',headers,next);
+    assert.equal(last.statusCode,201,last.body);
+    assert.equal(last.json().status,'COMPLETED');
+    assert.equal((await inject('POST',route+'/deliver',headers,{...event,eventId:'order-125'})).statusCode,409);
+    assert.equal((await inject('POST',route+'/deliver',headers,next)).json().duplicate,true);
+    assert.equal((await inject('GET',route+'/runs',headers)).json().runs.length,2);
+    assert.equal((await inject('DELETE',route,headers)).statusCode,200);
+    assert.equal(await db.agentosEventDelivery.count({where:{hookId}}),0);
+    const cancelling=await inject('POST',hooks,alice.headers,create);
+    assert.equal(cancelling.statusCode,201,cancelling.body);
+    const cancelledRoute=hooks+'/'+cancelling.json().id;
+    assert.equal((await inject('POST',cancelledRoute+'/state',headers,{action:'cancel'})).statusCode,404);
+    assert.equal((await inject('POST',cancelledRoute+'/state',alice.headers,{action:'cancel'})).json().status,'CANCELLED');
+    assert.equal((await inject('POST',cancelledRoute+'/deliver',alice.headers,event)).statusCode,409);
+    assert.equal((await inject('DELETE',cancelledRoute,alice.headers)).statusCode,200);
+    await db.agentosEventHook.createMany({data:Array.from({length:19},(_,i)=>({
+      ownerId:alice.user.id,actorKey:'human:'+alice.user.id,title:'Capacity fixture '+i,
+      operation:'word-count',maxRuns:1,status:'CANCELLED',
+    }))});
+    const lastSlot=await Promise.all([alice.headers,headers].map(actor=>inject('POST',hooks,actor,create)));
+    assert.deepEqual(lastSlot.map(res=>res.statusCode).sort(),[201,409]);
+  });
   const first=new Date(Date.now()+60000);
   const spec={title:'count',operation:'word-count',text:'un deux trois',firstRunAt:first.toISOString(),intervalSeconds:60,maxRuns:2,authorizeLocalExecution:true};
   assert.equal((await inject('POST',schedulePath,headers,{...spec,authorizeLocalExecution:false})).statusCode,400);

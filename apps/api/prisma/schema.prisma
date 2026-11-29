@@ -281,6 +281,7 @@ model User {
   agentosRecords AgentosRecord[]
   agentosEvents AgentosEvent[]
   agentosSchedules AgentosSchedule[]
+  agentosEventHooks AgentosEventHook[]
   agentosWorkflows AgentosWorkflow[]
   agentosReadQuota AgentosReadQuota?
   agentosModelQuota AgentosModelQuota?
@@ -945,6 +946,7 @@ model AgentosAgent {
   events AgentosEvent[]
   runtimeGrants AgentosRuntimeGrant[]
   schedules AgentosSchedule[]
+  eventHooks AgentosEventHook[]
   workflowSteps AgentosWorkflowStep[]
   uploads AgentosUpload[]
   releases AgentosRelease[]
@@ -1056,6 +1058,34 @@ model AgentosScheduleRun {
   output String
   executedAt DateTime
   @@unique([scheduleId, sequence])
+}
+
+model AgentosEventHook {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  actorKey String
+  title String @db.VarChar(120)
+  operation String @db.VarChar(32)
+  status String @default("ACTIVE") @db.VarChar(16)
+  maxRuns Int
+  runCount Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deliveries AgentosEventDelivery[]
+  @@index([ownerId, actorKey])
+}
+
+model AgentosEventDelivery {
+  hookId String
+  hook AgentosEventHook @relation(fields: [hookId], references: [id], onDelete: Cascade)
+  eventId String @db.VarChar(80)
+  inputHash String @db.VarChar(64)
+  output String
+  executedAt DateTime @default(now())
+  @@id([hookId, eventId])
 }
 
 model AgentosWorkflow {
