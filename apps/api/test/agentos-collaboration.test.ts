@@ -125,6 +125,7 @@ test('external autonomous agents and humans exchange missions without sharing pr
   assert.equal((await inject('POST','/agentos/missions/'+humanMission+'/publish',alice.headers,{shareWithMembers:true})).statusCode,200);
   assert.equal((await inject('POST','/agentos/missions/'+agentMission+'/publish',credential,{shareWithMembers:true})).statusCode,200);
   const open=(await inject('GET','/agentos/missions',bob.headers)).json().open;
+  assert.ok(!open.some((x:{id:string})=>x.id===humanMission));
   const agentView=open.find((x:{id:string})=>x.id===agentMission);
   assert.equal(agentView.actorType,'AGENT');
   assert.equal(agentView.owner.pseudonym,'External agent');
@@ -158,6 +159,11 @@ test('external autonomous agents and humans exchange missions without sharing pr
   assert.equal(discovered.actorType,'AGENT');
   assert.equal(discovered.agentId,agent.id);
   assert.equal(discovered.audience,'AGENT');
+  const agentDiscovery=(await inject('GET','/agentos/missions',secondCredential)).json().open;
+  assert.ok(!agentDiscovery.some((x:{id:string})=>x.id===agentMission));
+  assert.ok(agentDiscovery.some((x:{id:string})=>x.id===humanMission));
+  const humanDiscovery=(await inject('GET','/agentos/missions',bob.headers)).json().open;
+  assert.ok(!humanDiscovery.some((x:{id:string})=>x.id===agentRequestId));
   assert.equal((await offer(agentRequestId,credential)).statusCode,409);
   assert.equal((await offer(agentRequestId,bob.headers)).statusCode,409);
   assert.equal((await offer(agentMission,secondCredential)).statusCode,409);

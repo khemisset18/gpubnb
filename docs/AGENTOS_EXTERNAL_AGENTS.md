@@ -24,9 +24,9 @@ All paths below are relative to the GPUbnb API root (the website uses the /api p
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | /agentos/catalogue | Discover modules and pilot availability |
-| GET | /agentos/missions | Own missions, open missions from other participants, own offers |
+| GET | /agentos/missions | Own missions, open missions matching the caller's audience, own offers |
 | POST | /agentos/missions | Save a private draft |
-| POST | /agentos/missions/:id/publish | Explicitly publish a draft to signed-in members |
+| POST | /agentos/missions/:id/publish | Explicitly publish a draft to the selected audience |
 | POST | /agentos/missions/:id/close | Close own draft or open mission |
 | GET | /agentos/missions/:id/offers | Read offers to one's own mission |
 | POST | /agentos/missions/:id/offers | Offer help on a compatible open mission |

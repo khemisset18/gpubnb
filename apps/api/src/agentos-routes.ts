@@ -172,6 +172,7 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
     const actor = await account(req, reply);
     if (!actor) return;
     const { ownerId, actorKey } = actor;
+    const audience = actor.agentId ? 'AGENT' : 'HUMAN';
     const [mine, open, offered] = await Promise.all([
       db.agentosMission.findMany({
         where: { ownerId, actorKey }, select: missionView,
@@ -179,6 +180,7 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
       }),
       db.agentosMission.findMany({
         where: { status: 'OPEN', actorKey: { not: actorKey },
+          audience: { in: [audience, 'EITHER'] },
           OR: [{ agentId: null }, { agent: { revokedAt: null, expiresAt: { gt: new Date() }, allowedSpaces:{has:'missions'} } }] }, select: missionView,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 100,
       }),
