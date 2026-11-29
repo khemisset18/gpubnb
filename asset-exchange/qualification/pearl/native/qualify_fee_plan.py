@@ -104,6 +104,12 @@ def check_payment(nodes, network, height, tip, rates, payment, *, replaceable=No
             require(node.rpc("gettxout", payment.txid, 0, False) is None, "private contract already funded")
         else:
             check_previous(node, payment.previous, height, tip)
+            if background:
+                txid = payment.previous[0]
+                spend, = node.rpc("gettxspendingprevout", [{"txid": txid, "vout": 0}])
+                spender = spend.get("spendingtxid")
+                require(spend.get("txid") == txid and type(spend.get("vout")) is int and spend["vout"] == 0
+                        and (spender is None or spender == replaceable), "private workload spends the payment input")
     for node in nodes:
         result = accept(node, payment.raw)
         require(result.get("allowed") is True and result.get("txid") == payment.txid and result.get("wtxid") == wtxid

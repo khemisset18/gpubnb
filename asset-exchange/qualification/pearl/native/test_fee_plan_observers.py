@@ -26,6 +26,7 @@ class Observer:
         self.pool = []
         self.previous = {"bestblock": TIP, "confirmations": 4, "coinbase": False,
                          "value": Decimal("0.01"), "scriptPubKey": {"hex": SCRIPT}}
+        self.input_spend = {"txid": FUNDING, "vout": 0}
         self.admission = {"allowed": True, "txid": REFUND, "wtxid": WTXID,
                           "vsize": 138, "fees": {"base": Decimal("0.00001500")}}
         self.after_admission = lambda: None
@@ -42,6 +43,10 @@ class Observer:
             if params != (FUNDING, 0, False):
                 raise AssertionError("expected chain-only lookup of the exact funding output")
             return self.previous
+        if method == "gettxspendingprevout":
+            if params != ([{"txid": FUNDING, "vout": 0}],):
+                raise AssertionError("expected mempool spending status for the exact funding output")
+            return [self.input_spend]
         if method == "testmempoolaccept":
             self.after_admission()
             return [self.admission]
@@ -133,6 +138,15 @@ class ObserverAdmissionTests(unittest.TestCase):
     def test_candidate_must_not_be_treated_as_background(self):
         with self.assertRaisesRegex(RuntimeError, "payment included in workload"):
             self.submit(background=frozenset({REFUND}))
+        self.assert_no_send()
+
+    def test_even_known_background_cannot_spend_the_funding_output(self):
+        first = "1" * 64
+        self.a.pool = [first]
+        self.b.pool = [first]
+        self.b.input_spend["spendingtxid"] = first
+        with self.assertRaisesRegex(RuntimeError, "workload spends the payment input"):
+            self.submit(background=frozenset({first}))
         self.assert_no_send()
 
     def test_relay_floor_changed_after_admission_stops_submission(self):

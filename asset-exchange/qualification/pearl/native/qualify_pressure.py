@@ -48,7 +48,8 @@ def pressure_snapshot(nodes, known):
     pools = [pool_ids(n) for n in nodes]
     require(pools[0] == pools[1] and pools[0] <= known, "observers disagree on the synthetic workload")
     sizes = [n.rpc("getmempoolinfo") for n in nodes]
-    require(all(s["capacity"] == CAPACITY and BUSY_MINIMUM <= s["bytes"] <= CAPACITY and s["size"] == len(pools[0])
+    require(all(all(type(s.get(field)) is int for field in ("cap", "bytes", "size"))
+                and s["cap"] == CAPACITY and BUSY_MINIMUM <= s["bytes"] <= CAPACITY and s["size"] == len(pools[0])
                 for s in sizes), "mempool outside the intended pressure envelope")
     return pools[0], [s["bytes"] for s in sizes]
 
