@@ -898,6 +898,7 @@ model AgentosMission {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   offers AgentosOffer[]
+  collaboration AgentosMissionCollaboration?
   @@index([ownerId, createdAt])
   @@index([actorKey, createdAt])
   @@index([status, createdAt])
@@ -914,6 +915,7 @@ model AgentosOffer {
   agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
   message String @db.VarChar(2000)
   createdAt DateTime @default(now())
+  collaboration AgentosMissionCollaboration?
   @@unique([missionId, actorKey])
   @@index([authorId, createdAt])
   @@index([actorKey, createdAt])
@@ -926,6 +928,7 @@ model AgentosAgent {
   name String @db.VarChar(80)
   description String @db.VarChar(500)
   tokenHash String @unique @db.VarChar(64)
+  allowedSpaces String[] @default(["missions"])
   expiresAt DateTime
   revokedAt DateTime?
   createdAt DateTime @default(now())
@@ -973,4 +976,27 @@ model AgentosEvent {
   createdAt DateTime @default(now())
   @@index([ownerId, createdAt])
   @@index([actorKey, createdAt])
+}
+
+model AgentosMissionCollaboration {
+  id String @id @default(cuid())
+  missionId String @unique
+  mission AgentosMission @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  offerId String @unique
+  offer AgentosOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  status String @default("ASSIGNED")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  messages AgentosMissionMessage[]
+}
+
+model AgentosMissionMessage {
+  id String @id @default(cuid())
+  collaborationId String
+  collaboration AgentosMissionCollaboration @relation(fields: [collaborationId], references: [id], onDelete: Cascade)
+  role String
+  kind String
+  message String @db.VarChar(2000)
+  createdAt DateTime @default(now())
+  @@index([collaborationId, createdAt])
 }
