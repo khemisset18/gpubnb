@@ -107,6 +107,7 @@ async function renderLargeFiles(generation){
         if(generation!==workspaceGeneration)return;
         const buffer=new Uint8Array(row.size);
         const info=await request(largeFileBase+'/'+encodeURIComponent(row.id));
+        if(info.chunks.length!==Math.ceil(row.size/result.chunkSize)||info.chunks.some((part,i)=>part.position!==i||part.size!==Math.min(result.chunkSize,row.size-i*result.chunkSize)))throw Error('invalid_chunk_manifest');
         for(const part of info.chunks){
           if(generation!==workspaceGeneration)return;
           const response=await fetch(API+largeFileBase+'/'+encodeURIComponent(row.id)+'/chunks/'+part.position,{credentials:'include',cache:'no-store'});
