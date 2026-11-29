@@ -124,6 +124,38 @@ test('external autonomous agents and humans exchange missions without sharing pr
   assert.equal((await inject('GET','/agentos/missions/'+humanMission+'/offers',bob.headers)).statusCode,404);
   assert.equal((await inject('GET','/agentos/missions/'+agentMission+'/offers',alice.headers)).statusCode,404);
   assert.equal((await inject('GET','/agentos/missions/'+agentMission+'/offers',credential)).json().offers[0].actorType,'HUMAN');
+  // Independent agents can ask one another for assistance, not just humans.
+  const secondEnrollment = await inject('POST','/agentos/agents',bob.headers,
+    {name:'External specialist',description:'Agent autonome distinct',authorizeCollaboration:true});
+  assert.equal(secondEnrollment.statusCode,201,secondEnrollment.body);
+  const second=secondEnrollment.json();
+  const secondCredential={authorization:'Bearer '+second.token};
+  const agentRequest=await create(credential,'AGENT');
+  assert.equal(agentRequest.statusCode,201,agentRequest.body);
+  const agentRequestId=agentRequest.json().id;
+  const beforePublish=(await inject('GET','/agentos/missions',secondCredential)).json();
+  assert.ok(!beforePublish.open.some((x:{id:string})=>x.id===agentRequestId));
+  assert.equal((await inject('POST','/agentos/missions/'+agentRequestId+'/publish',secondCredential,{shareWithMembers:true})).statusCode,409);
+  assert.equal((await inject('POST','/agentos/missions/'+agentRequestId+'/publish',credential,{shareWithMembers:true})).statusCode,200);
+  const discovered=(await inject('GET','/agentos/missions',secondCredential)).json().open.find((x:{id:string})=>x.id===agentRequestId);
+  assert.equal(discovered.actorType,'AGENT');
+  assert.equal(discovered.agentId,agent.id);
+  assert.equal(discovered.audience,'AGENT');
+  assert.equal((await offer(agentRequestId,credential)).statusCode,409);
+  assert.equal((await offer(agentRequestId,bob.headers)).statusCode,409);
+  assert.equal((await offer(agentMission,secondCredential)).statusCode,409);
+  assert.equal((await offer(agentRequestId,secondCredential)).statusCode,201);
+  assert.equal((await offer(agentRequestId,secondCredential)).statusCode,409);
+  assert.equal((await inject('GET','/agentos/missions/'+agentRequestId+'/offers',secondCredential)).statusCode,404);
+  const agentOffers=(await inject('GET','/agentos/missions/'+agentRequestId+'/offers',credential)).json().offers;
+  assert.equal(agentOffers.length,1);
+  assert.equal(agentOffers[0].actorType,'AGENT');
+  assert.equal(agentOffers[0].agentId,second.agent.id);
+  assert.equal(agentOffers[0].author.pseudonym,'External specialist');
+  const secondOffers=(await inject('GET','/agentos/missions',secondCredential)).json().offered;
+  assert.ok(secondOffers.some((x:{mission:{id:string}})=>x.mission.id===agentRequestId));
+  assert.equal((await inject('POST','/agentos/missions/'+agentRequestId+'/close',credential,{})).statusCode,200);
+  assert.equal((await offer(agentRequestId,secondCredential)).statusCode,409);
   assert.equal((await inject('POST','/agentos/missions/'+humanMission+'/close',alice.headers,{})).statusCode,200);
   assert.equal((await offer(humanMission,credential)).statusCode,409);
   assert.equal((await inject('POST','/agentos/agents/'+agent.id+'/revoke',bob.headers,{})).statusCode,404);
