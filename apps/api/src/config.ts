@@ -5,6 +5,8 @@ const publicGatewayHost = z.string().min(1).max(253).regex(/^[A-Za-z0-9.-]+$/);
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  // Collaboration pilot: explicit deployment approval required before activation.
+  AGENTOS_COLLABORATION_ENABLED: z.enum(['true','false']).default('false'),
   PORT: z.coerce.number().int().min(1).max(65535).default(8787),
   // Default preserved as 0.0.0.0 because the production deployment runs the
   // API inside a container (Render) - Docker's own port publishing requires

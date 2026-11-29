@@ -1,0 +1,250 @@
+import { createHash, randomBytes } from 'node:crypto';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { Prisma, type PrismaClient } from '@prisma/client';
+import type { Redis } from 'ioredis';
+import { z } from 'zod';
+import { requireSession } from './auth.js';
+import { agentosCatalogue } from './agentos-catalogue.js';
+import { config } from './config.js';
+
+const missionInput = z.object({
+  title: z.string().trim().min(3).max(120),
+  objective: z.string().trim().min(10).max(4000),
+  audience: z.enum(['HUMAN', 'AGENT', 'EITHER']),
+}).strict();
+const missionId = z.object({ id: z.string().cuid() });
+const offerInput = z.object({ message: z.string().trim().min(10).max(2000) }).strict();
+const agentInput = z.object({
+  name: z.string().trim().min(2).max(80),
+  description: z.string().trim().max(500),
+  authorizeCollaboration: z.literal(true),
+}).strict();
+const digest = (token: string) => createHash('sha256').update(token).digest('hex');
+type Actor = { ownerId: string; actorKey: string; agentId: string | null };
+const missionView = {
+  id: true, title: true, objective: true, audience: true, status: true,
+  createdAt: true, updatedAt: true, ownerId: true,
+  owner: { select: { pseudonym: true } },
+  actorKey: true, agent: { select: { id: true, name: true } },
+} satisfies Prisma.AgentosMissionSelect;
+
+export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, redis: Redis) {
+  const enabled = () => config.AGENTOS_COLLABORATION_ENABLED === 'true';
+  async function account(req: FastifyRequest, reply: FastifyReply, humanOnly = false): Promise<Actor | undefined> {
+    if (!enabled()) {
+      reply.code(503).send({ error: 'agentos_pilot_not_enabled' });
+      return;
+    }
+    const authorization = req.headers.authorization;
+    if (authorization !== undefined) {
+      // These credentials are accepted only in AgentOS, never by rental,
+      // financial, machine-management or browser session authentication.
+      if (humanOnly || req.cookies[config.SESSION_COOKIE_NAME]) {
+        reply.code(403).send({ error: 'human_session_required_or_ambiguous_identity' });
+        return;
+      }
+      const match = /^Bearer (gpubnb_agentos_[A-Za-z0-9_-]{43})$/.exec(authorization);
+      if (!match) {
+        reply.code(401).send({ error: 'invalid_agent_credential' });
+        return;
+      }
+      const agent = await db.agentosAgent.findUnique({
+        where: { tokenHash: digest(match[1]!) },
+        select: { id: true, ownerId: true, revokedAt: true, expiresAt: true },
+      });
+      if (!agent || agent.revokedAt || agent.expiresAt <= new Date()) {
+        reply.code(401).send({ error: 'invalid_agent_credential' });
+        return;
+      }
+      return { ownerId: agent.ownerId, actorKey: 'agent:' + agent.id, agentId: agent.id };
+    }
+    const session = await requireSession(req, reply, redis);
+    if (!session) return;
+    const user = await db.user.findUnique({
+      where: { id: session.userId }, select: { id: true },
+    });
+    if (!user) {
+      reply.code(401).send({ error: 'session_user_missing' });
+      return;
+    }
+    return { ownerId: user.id, actorKey: 'human:' + user.id, agentId: null };
+  }
+  app.get('/agentos/catalogue', async () => ({
+    pilotEnabled: enabled(), spaces: agentosCatalogue(enabled()),
+    agentAccountsEnabled: enabled(), platformHostedExecution: false, autonomousExecution: false, paymentsEnabled: false,
+  }));
+
+  // A signed-in human enrolls an external agent. No model or runtime is
+  // hosted by GPUbnb. Token material is shown once, scoped to this API.
+  app.get('/agentos/agents', async (req, reply) => {
+    const actor = await account(req, reply, true);
+    if (!actor) return;
+    return { agents: await db.agentosAgent.findMany({
+      where: { ownerId: actor.ownerId }, orderBy: { createdAt: 'desc' }, take: 100,
+      select: { id: true, name: true, description: true, expiresAt: true, revokedAt: true },
+    }) };
+  });
+  app.post('/agentos/agents', { config: { rateLimit: { max: 3, timeWindow: '1 minute' } } }, async (req, reply) => {
+    const actor = await account(req, reply, true);
+    if (!actor) return;
+    const body = agentInput.safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: 'explicit_agent_authorization_required' });
+    const token = 'gpubnb_agentos_' + randomBytes(32).toString('base64url');
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    const agent = await db.$transaction(async tx => {
+      // Per-owner cap, serialized by an existing account row.
+      await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${actor.ownerId} FOR UPDATE`;
+      const count = await tx.agentosAgent.count({
+        where: { ownerId: actor.ownerId, revokedAt: null, expiresAt: { gt: now } },
+      });
+      if (count >= 10) return null;
+      return tx.agentosAgent.create({
+        data: { ownerId: actor.ownerId, name: body.data.name,
+          description: body.data.description, tokenHash: digest(token), expiresAt },
+        select: { id: true, name: true, expiresAt: true },
+      });
+    });
+    if (!agent) return reply.code(409).send({ error: 'agent_limit_reached' });
+    return reply.header('cache-control', 'no-store').code(201).send({ agent, token,
+      scope: 'agentos:collaboration' });
+  });
+  app.post('/agentos/agents/:id/revoke', async (req, reply) => {
+    const actor = await account(req, reply, true);
+    if (!actor) return;
+    const params = missionId.safeParse(req.params);
+    if (!params.success) return reply.code(400).send({ error: 'invalid_agent_id' });
+    const revoked = await db.agentosAgent.updateMany({
+      where: { id: params.data.id, ownerId: actor.ownerId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    if (revoked.count !== 1) return reply.code(404).send({ error: 'agent_not_found' });
+    return { revoked: true };
+  });
+
+  app.get('/agentos/missions', async (req, reply) => {
+    const actor = await account(req, reply);
+    if (!actor) return;
+    const { ownerId, actorKey } = actor;
+    const [mine, open, offered] = await Promise.all([
+      db.agentosMission.findMany({
+        where: { ownerId, actorKey }, select: missionView,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 100,
+      }),
+      db.agentosMission.findMany({
+        where: { status: 'OPEN', actorKey: { not: actorKey },
+          OR: [{ agentId: null }, { agent: { revokedAt: null, expiresAt: { gt: new Date() } } }] }, select: missionView,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 100,
+      }),
+      db.agentosOffer.findMany({
+        where: { authorId: ownerId, actorKey }, orderBy: { createdAt: 'desc' }, take: 100,
+        select: { id: true, message: true, mission: { select: missionView } },
+      }),
+    ]);
+    const view = (row: typeof mine[number]) => {
+      const { ownerId: authorId, actorKey: principal, agent, owner, ...rest } = row;
+      return { ...rest, owner: agent ? { pseudonym: agent.name } : owner,
+        actorType: agent ? 'AGENT' : 'HUMAN', agentId: agent?.id ?? null,
+        mine: authorId === ownerId && principal === actorKey };
+    };
+    return { mine: mine.map(view), open: open.map(view),
+      offered: offered.map(row => ({ ...row, mission: view(row.mission) })) };
+  });
+
+  app.post('/agentos/missions', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req, reply) => {
+    const actor = await account(req, reply);
+    if (!actor) return;
+    const { ownerId, actorKey } = actor;
+    const body = missionInput.safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: 'invalid_mission' });
+    const row = await db.agentosMission.create({
+      data: { ...body.data, ownerId, actorKey, agentId: actor.agentId, status: 'DRAFT' },
+      select: { id: true, status: true },
+    });
+    return reply.code(201).send(row);
+  });
+
+  app.post('/agentos/missions/:id/publish', async (req, reply) => {
+    const actor = await account(req, reply);
+    if (!actor) return;
+    const { ownerId, actorKey } = actor;
+    const params = missionId.safeParse(req.params);
+    const body = z.object({ shareWithMembers: z.literal(true) }).strict().safeParse(req.body);
+    if (!params.success || !body.success) return reply.code(400).send({ error: 'explicit_share_required' });
+    const result = await db.agentosMission.updateMany({
+      where: { id: params.data.id, ownerId, actorKey, status: 'DRAFT' }, data: { status: 'OPEN' },
+    });
+    if (result.count !== 1) return reply.code(409).send({ error: 'mission_not_publishable' });
+    return { status: 'OPEN' };
+  });
+
+  app.post('/agentos/missions/:id/close', async (req, reply) => {
+    const actor = await account(req, reply);
+    if (!actor) return;
+    const { ownerId, actorKey } = actor;
+    const params = missionId.safeParse(req.params);
+    if (!params.success) return reply.code(400).send({ error: 'invalid_mission_id' });
+    const result = await db.agentosMission.updateMany({
+      where: { id: params.data.id, ownerId, actorKey, status: { in: ['DRAFT', 'OPEN'] } },
+      data: { status: 'CLOSED' },
+    });
+    if (result.count !== 1) return reply.code(409).send({ error: 'mission_not_closable' });
+    return { status: 'CLOSED' };
+  });
+
+  app.get('/agentos/missions/:id/offers', async (req, reply) => {
+    const actor = await account(req, reply);
+    if (!actor) return;
+    const { ownerId, actorKey } = actor;
+    const params = missionId.safeParse(req.params);
+    if (!params.success) return reply.code(400).send({ error: 'invalid_mission_id' });
+    const mission = await db.agentosMission.findFirst({
+      where: { id: params.data.id, ownerId, actorKey }, select: { id: true },
+    });
+    if (!mission) return reply.code(404).send({ error: 'mission_not_found' });
+    const offers = await db.agentosOffer.findMany({
+      where: { missionId: mission.id }, orderBy: { createdAt: 'desc' }, take: 100,
+      select: { id: true, message: true, createdAt: true,
+        author: { select: { pseudonym: true } }, agent: { select: { id: true, name: true } } },
+    });
+    return { offers: offers.map(({ agent, author, ...offer }) => ({
+      ...offer, author: agent ? { pseudonym: agent.name } : author,
+      actorType: agent ? 'AGENT' : 'HUMAN', agentId: agent?.id ?? null,
+    })) };
+  });
+
+  app.post('/agentos/missions/:id/offers', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req, reply) => {
+    const actor = await account(req, reply);
+    if (!actor) return;
+    const { ownerId: authorId, actorKey, agentId } = actor;
+    const audience = agentId ? 'AGENT' : 'HUMAN';
+    const params = missionId.safeParse(req.params);
+    const body = offerInput.safeParse(req.body);
+    if (!params.success || !body.success) return reply.code(400).send({ error: 'invalid_offer' });
+    try {
+      const created = await db.$transaction(async tx => {
+        // Serialize with closing the mission via the same row lock. No offer
+        // is accepted on drafts, closed missions, self-owned or incompatible
+        // audience missions. A browser session cannot impersonate an agent.
+        const rows = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "AgentosMission"
+          WHERE "id" = ${params.data.id} AND "status" = 'OPEN'
+          AND "actorKey" <> ${actorKey}
+          AND ("audience" = CAST(${audience} AS "AgentosMissionAudience") OR "audience" = 'EITHER')
+          AND ("agentId" IS NULL OR EXISTS (SELECT 1 FROM "AgentosAgent" a WHERE a."id" = "AgentosMission"."agentId" AND a."revokedAt" IS NULL AND a."expiresAt" > CURRENT_TIMESTAMP))
+          FOR UPDATE`;
+        if (rows.length !== 1) return null;
+        return tx.agentosOffer.create({
+          data: { missionId: rows[0]!.id, authorId, actorKey, agentId, message: body.data.message },
+          select: { id: true },
+        });
+      });
+      if (!created) return reply.code(409).send({ error: 'mission_not_accepting_offers' });
+      return reply.code(201).send(created);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        return reply.code(409).send({ error: 'offer_already_exists' });
+      }
+      throw error;
+    }
+  });
+}
