@@ -283,6 +283,7 @@ model User {
   agentosSchedules AgentosSchedule[]
   agentosWorkflows AgentosWorkflow[]
   agentosReadQuota AgentosReadQuota?
+  agentosModelQuota AgentosModelQuota?
   agentosUploads AgentosUpload[]
   agentosReleases AgentosRelease[]
 }
@@ -970,6 +971,7 @@ model AgentosRecord {
   version Int @default(1)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  embedding AgentosMemoryEmbedding?
   @@index([ownerId, space])
   @@index([actorKey, space, updatedAt])
 }
@@ -1098,6 +1100,22 @@ model AgentosReadQuota {
   day String @db.VarChar(10)
   count Int
   updatedAt DateTime @updatedAt
+}
+
+model AgentosModelQuota {
+  ownerId String @id
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  day String @db.VarChar(10)
+  count Int
+}
+
+model AgentosMemoryEmbedding {
+  recordId String @id
+  record AgentosRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  recordVersion Int
+  modelId String @db.VarChar(40)
+  revision String @db.VarChar(64)
+  vector Float[]
 }
 
 model AgentosUpload {

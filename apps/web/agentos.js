@@ -403,6 +403,86 @@ function submitLocal(form,label,handler,generation){
     finally{button.disabled=false;}
   });
 }
+const modelRuntimeSpaces=new Set(['models','memory']);
+async function renderModelRuntime(space,generation){
+  const panel=el('modelRuntime'),base='/agentos/workspaces/'+space.id+'/local-models';
+  const {models,dailyLimit}=await request(base);
+  if(generation!==workspaceGeneration)return;
+  if(!models.length){
+    panel.replaceChildren(make('p','Aucun modèle local approuvé pour cet espace.'));
+    return;
+  }
+  const modelSelect=(name,optional=false)=>{
+    const select=make('select');select.name=name;select.required=!optional;
+    if(optional){const empty=make('option','Aucune comparaison');empty.value='';select.append(empty);}
+    for(const model of models){const entry=make('option',model.label);entry.value=model.id;select.append(entry);}
+    return select;
+  };
+  const invoke=(model,action,body)=>post(base+'/'+encodeURIComponent(model)+'/'+action,{...body,authorizeLocalModel:true});
+  const output=make('div',undefined,'agentos-list');
+  output.setAttribute('aria-live','polite');
+  const form=make('form',undefined,'agentos-form');
+  labeled(form,'Modèle',modelSelect('model'));
+  panel.replaceChildren(make('p',dailyLimit+' appels quotidiens partagés entre le compte et ses agents.'));
+  if(space.id==='models'){
+    if(models.length>1)labeled(form,'Comparer avec',modelSelect('compare',true));
+    localTextarea(form,'prompt','Instruction transmise au modèle',8000).required=true;
+    localNumber(form,'maxTokens','Nombre maximal de jetons générés',1,512,256);
+    const temperature=localNumber(form,'temperature','Température',0,2,0.5);temperature.step='0.1';
+    submitLocal(form,'Autoriser et lancer l’inférence',async data=>{
+      const chosen=[...new Set([data.get('model'),data.get('compare')].filter(Boolean))];
+      const input={prompt:data.get('prompt'),maxTokens:Number(data.get('maxTokens')),temperature:Number(data.get('temperature'))};
+      output.replaceChildren(make('p','Inférence en cours…'));
+      const results=await Promise.allSettled(chosen.map(model=>invoke(model,'infer',input)));
+      if(generation!==workspaceGeneration)return;
+      output.replaceChildren(...results.map((result,i)=>{
+        const card=make('article',undefined,'agentos-card');
+        card.append(make('h4',models.find(model=>model.id===chosen[i]).label));
+        if(result.status==='fulfilled'){
+          const {text,latencyMs,usage}=result.value;
+          card.append(make('p',latencyMs+' ms'+(usage?' · '+usage.outputTokens+' jetons générés':'')),make('pre',text));
+        }else{
+          card.append(make('p',result.reason.status===429?'Quota ou limite de débit atteint.':'Inférence indisponible.'));
+        }
+        return card;
+      }));
+    },generation);
+    panel.append(form,output);
+    return;
+  }
+
+  panel.append(make('p','Indexez les notes à rechercher avec le même modèle. Toute modification exige une nouvelle indexation.'));
+  const indexForm=make('form',undefined,'agentos-form');
+  labeled(indexForm,'Modèle d’indexation',modelSelect('model'));
+  const notes=make('select');notes.name='record';notes.required=true;
+  labeled(indexForm,'Note à transmettre au modèle',notes);
+  const refresh=async()=>{
+    const {records}=await request(workspaceBase(space));
+    if(generation!==workspaceGeneration)return;
+    const placeholder=make('option','Sélectionner une note');placeholder.value='';
+    notes.replaceChildren(placeholder,...records.map(record=>{
+      const entry=make('option',record.title+' · version '+record.version);
+      entry.value=record.id;entry.dataset.version=record.version;
+      return entry;
+    }));
+  };
+  submitLocal(indexForm,'Autoriser et indexer la note',async data=>{
+    await invoke(data.get('model'),'index',{recordId:data.get('record'),version:Number(notes.selectedOptions[0].dataset.version)});
+    if(generation===workspaceGeneration)output.replaceChildren(make('p','Note indexée.'));
+  },generation);
+  localTextarea(form,'query','Recherche sémantique transmise au modèle',1000).required=true;
+  submitLocal(form,'Autoriser et rechercher',async data=>{
+    const {matches}=await invoke(data.get('model'),'search',{query:data.get('query')});
+    if(generation!==workspaceGeneration)return;
+    output.replaceChildren(...(matches.length?matches.map(match=>{
+      const card=make('article',undefined,'agentos-card');
+      card.append(make('h4',match.title),make('p','Similarité '+match.score.toFixed(3)),make('p',match.content));
+      return card;
+    }):[make('p','Aucune note indexée avec ce modèle.')]));
+  },generation);
+  panel.append(indexForm,action('Actualiser les notes',refresh),form,output);
+  await refresh();
+}
 async function renderLocalEngine(space,generation){
   if(generation!==workspaceGeneration||!localSpaces.has(space.id))return;
   const panel=el('localEngine');panel.replaceChildren();
@@ -596,6 +676,7 @@ async function openWorkspace(space){
   el('workspaceEvents').replaceChildren();renderFields(space);resetWorkspaceForm();
   el('runtimePanel').hidden=!runtimeSpaces.has(space.id);el('runtimeSessions').replaceChildren();
   el('localEnginePanel').hidden=!localSpaces.has(space.id);el('localEngine').replaceChildren();
+  el('modelRuntimePanel').hidden=!modelRuntimeSpaces.has(space.id);el('modelRuntime').replaceChildren();
   el('teamWorkflowPanel').hidden=space.id!=='multiagent';el('teamWorkflows').replaceChildren();
   el('approvedReadPanel').hidden=!approvedReadSpaces.has(space.id);el('approvedReadContent').replaceChildren();
   el('largeFilePanel').hidden=space.id!=='files';el('largeFileContent').replaceChildren();
@@ -605,6 +686,7 @@ async function openWorkspace(space){
   try{await loadWorkspaceRecords();if(generation===workspaceGeneration)workspaceMessage('')}catch{if(generation===workspaceGeneration)workspaceMessage('Impossible de charger cet espace.')}
   if(generation===workspaceGeneration&&runtimeSpaces.has(space.id))try{await loadRuntimeSessions(space,generation)}catch{if(generation===workspaceGeneration)el('runtimeSessions').replaceChildren(make('p','Sessions GPUbnb indisponibles.'));}
   if(generation===workspaceGeneration&&localSpaces.has(space.id))try{await renderLocalEngine(space,generation)}catch{if(generation===workspaceGeneration)el('localEngine').replaceChildren(make('p','Moteur local indisponible.'));}
+  if(generation===workspaceGeneration&&modelRuntimeSpaces.has(space.id))try{await renderModelRuntime(space,generation)}catch{if(generation===workspaceGeneration)el('modelRuntime').replaceChildren(make('p','Modèles locaux indisponibles.'));}
   if(generation===workspaceGeneration&&space.id==='multiagent')try{await renderTeamWorkflows(generation)}catch{if(generation===workspaceGeneration)el('teamWorkflows').replaceChildren(make('p','Équipes indisponibles.'));}
   if(generation===workspaceGeneration&&approvedReadSpaces.has(space.id))try{await renderApprovedReads(space,generation)}catch{if(generation===workspaceGeneration)el('approvedReadContent').replaceChildren(make('p','Lecture contrôlée indisponible.'));}
   if(generation===workspaceGeneration&&space.id==='files')try{await renderLargeFiles(generation)}catch{if(generation===workspaceGeneration)el('largeFileContent').replaceChildren(make('p','Stockage par blocs indisponible.'));}
