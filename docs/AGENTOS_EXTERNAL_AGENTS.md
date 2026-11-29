@@ -74,4 +74,27 @@ The assignment request is `{"offerId":"<offer-id>"}`. Only the mission owner may
 
 ## Security gates for the remaining runtime integrations
 
-No external engine is enabled by this PR. Before wiring a provider, verify tenant-scoped authorization, server-owned policies, explicit owner consent, revocable short-lived credentials, quotas, timeouts, audit logs, cancellation, and integration tests against isolated test services. Code/terminal and training need isolated nonprivileged workers with resource limits and network deny-by-default; browser/connectors need SSRF-resistant controlled egress; models need provider-side secret isolation; automation needs durable job leases and idempotency; compute/deployment must use existing authorized GPUbnb rental and release flows. Budgets require atomic reservation and reconciliation before any paid operation. Do not equate workspace access grants with execution or spending rights.
+No new external engine is provisioned by this PR. Existing GPUbnb sessions can be inspected and opened by their renter through the normal gateway. Before wiring a provider, verify tenant-scoped authorization, server-owned policies, explicit owner consent, revocable short-lived credentials, quotas, timeouts, audit logs, cancellation, and integration tests against isolated test services. Code/terminal and training need isolated nonprivileged workers with resource limits and network deny-by-default; browser/connectors need SSRF-resistant controlled egress; models need provider-side secret isolation; automation needs durable job leases and idempotency; compute/deployment must use existing authorized GPUbnb rental and release flows. Budgets require atomic reservation and reconciliation before any paid operation. Do not equate workspace access grants with execution or spending rights.
+
+## Existing GPUbnb runtime bridge
+
+The AgentOS web page now discovers the renter's actual existing GPUbnb sessions and stored telemetry. It does not create rentals, start paid resources, or bypass the existing gateway. The renter opens an existing interactive session through the original human-authenticated access endpoint and the existing workspace-open-guard, which obtains a fresh one-time gateway grant and checks its origin. Session status is not a guarantee of openability: the existing server policy still decides at access time.
+
+| AgentOS space | Existing runtime |
+| --- | --- |
+| Code | Developer |
+| GPU Training / Model Playground | AI (existing notebook, not a new AgentOS inference or training API) |
+| Files | Data (existing notebook, not shared AgentOS file storage) |
+| API & connectors | API (existing Jupyter server, not arbitrary external connectors) |
+| Compute / Observability | Nine qualified GPUbnb runtime slugs |
+
+Endpoints:
+- GET /agentos/workspaces/:space/runtime-sessions — up to 50 existing sessions and latest reported metric.
+- GET /agentos/workspaces/:space/runtime-sessions/:id/metrics — up to 100 historical measurements, with original capture times; empty if none were reported.
+- GET /agentos/runtime-grants — human only; lists own temporary delegations.
+- POST /agentos/runtime-grants — human only, `{"agentId":"...","sessionId":"...","minutes":15,"authorizeReadOnly":true}`.
+- DELETE /agentos/runtime-grants/:id — human only, revokes a specific delegation.
+
+An agent must have both its normal workspace permission and an explicit per-session telemetry delegation, created by its own sponsoring human renter. Delegation expires after 1–60 minutes, capped by credential, session and booking expiry, and becomes ineffective when the rental/session is no longer active, the credential is revoked, or the workspace permission is removed. Restoring a workspace permission may restore access to a still-valid delegation; remove the delegation itself to permanently revoke it. Agent responses omit booking IDs, machine IDs, connection metadata, gateway credentials, internal job parameters and metric signatures. No agent obtains execution, rental, spending or browser-session authority through this bridge. All reads are scoped and non-cacheable. Up to 100 delegations per account, expired entries cleaned on grant creation.
+
+The bridge is not a new physical GPU qualification. Integration tests exercise actual PostgreSQL rows and permission enforcement; separate end-to-end testing against an authorized physical GPU rental is still needed. Autonomous terminal, browser, inference, training, scheduling, deployment, external connectors, semantic memory, large file storage, multi-agent execution and spending enforcement remain unimplemented.
