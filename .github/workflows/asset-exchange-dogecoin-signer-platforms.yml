@@ -51,9 +51,12 @@ jobs:
           tree = git("rev-parse", "HEAD^{tree}")
           assert tree == git("rev-parse", harness + "^{tree}")
           baseline = "5bc136a0246fa74a68b60d49e9ffc43a0ce618e1"
-          assert git("diff", "--name-only", baseline, execution).splitlines() == [
-              ".github/workflows/asset-exchange-dogecoin-signer-platforms.yml"
-          ]
+          assert set(git("diff", "--name-only", baseline, execution).splitlines()) == {
+              ".github/workflows/artifact-storage-s3-integration.yml",
+              ".github/workflows/asset-exchange-dogecoin-signer-platforms.yml",
+              "asset-exchange/qualification/dogecoin/d2/test_signer.py",
+              "asset-exchange/wallet-agent/dogecoin/test_external_transport.py",
+          }
           assert platform.system() == {"macOS": "Darwin", "Windows": "Windows"}[os.environ["RUNNER_OS"]]
           lab = Path(os.environ["RUNNER_TEMP"]) / "doge-signer-platform"
           lab.mkdir()

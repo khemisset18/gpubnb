@@ -29,8 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      MINIO_IMAGE: cgr.dev/chainguard/minio@sha256:68aab277f9748c7c3eb85f178744adba1655c8e33a86987b22d2879ca507c332
-      MINIO_AMD64_IMAGE: cgr.dev/chainguard/minio@sha256:7cf811b382510dc44cda32f659a198a58a99fddf4209c86f4c0f968306219ca3
+      MINIO_IMAGE: cgr.dev/chainguard/minio@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4
+      MINIO_AMD64_IMAGE: cgr.dev/chainguard/minio@sha256:88e2b464ffd72f2a5eec94afcbeae1d55f4c42b806389955dac1dcaca6dafd86
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6

@@ -126,14 +126,20 @@ sys.stdout.buffer.write(b'ok')
     def test_private_cwd_minimal_environment_and_isolated_interpreter(self):
         code = '''import json,os,sys
 sys.stdout.write(json.dumps({'isolated':sys.flags.isolated,'noSite':sys.flags.no_site,
-    'files':os.listdir('.'),'env':sorted(os.environ)}))
+    'files':os.listdir('.'),'env':dict(os.environ)}))
 '''
-        with patch.dict(os.environ, {'PYTHONPATH':'/untrusted', 'GPUBNB_FAKE_SECRET':'private'}):
+        with patch.dict(os.environ, {'PYTHONPATH':'/untrusted', 'GPUBNB_FAKE_SECRET':'private',
+                                     '__CF_USER_TEXT_ENCODING':'untrusted-parent-encoding'}):
             value = json.loads(transport.exchange(package(code), b''))
         self.assertEqual(value['isolated'], 1)
         self.assertEqual(value['noSite'], 1)
         self.assertEqual(value['files'], [])
-        self.assertEqual(value['env'], ['LANG', 'PATH'])
+        if sys.platform == 'darwin':
+            encoding = value['env'].pop('__CF_USER_TEXT_ENCODING', None)
+            if encoding is not None:
+                token = r'(?:0[xX][a-fA-F0-9]+|[0-9]+)'
+                self.assertRegex(encoding, r'^' + ':'.join([token] * 3) + r'$')
+        self.assertEqual(value['env'], {'LANG': 'C.UTF-8', 'PATH': '/usr/bin:/bin'})
 
     def test_limits_and_types_reject_before_any_process_starts(self):
         valid = package('pass\n')
