@@ -20,18 +20,22 @@ jobs:
       github.repository == 'khemisset18/gpubnb' && github.repository_id == '1305325878' && github.ref == 'refs/heads/qual/prl-postgres-native-397' && startsWith(github.event.head_commit.message, 'qualify(prl): check private observers')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    env:
-      LAB: ${{ runner.temp }}/prl-observer-check
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Create the private workspace
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/prl-observer-check"
+          mkdir -m 700 "$lab" "$lab/evidence"
+          echo "LAB=$lab" >> "$GITHUB_ENV"
+
       - name: Verify source and authorize archived Regtest checks
         run: |
           set -euo pipefail
-          mkdir -m 700 "$LAB" "$LAB/evidence"
           python3 - <<'PY'
           import json, os, re, subprocess
           from pathlib import Path
@@ -130,6 +134,6 @@ jobs:
         if: always()
         with:
           name: pearl-private-observer-evidence-${{ github.sha }}
-          path: ${{ env.LAB }}/evidence/
+          path: ${{ runner.temp }}/prl-observer-check/evidence/
           if-no-files-found: error
           retention-days: 30
