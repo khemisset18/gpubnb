@@ -1,5 +1,6 @@
 """Replay a locally prepared private chain on two independent pinned pearld processes."""
 import argparse
+from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
@@ -60,7 +61,10 @@ def verified_fee_quote(verifier, capsule, refund_txid):
 
 
 def relay_rate(node):
-    rate = node.rpc("getnetworkinfo")["relayfee"] * 100_000_000
+    value = node.rpc("getnetworkinfo")["relayfee"]
+    require(type(value) in (int, Decimal) and (type(value) is int or value.is_finite()),
+            "invalid relay fee from private observer")
+    rate = value * 100_000_000
     require(rate == int(rate) and rate >= 0, "invalid relay fee from private observer")
     return int(rate)
 
