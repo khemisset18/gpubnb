@@ -1,0 +1,13 @@
+{
+  "executionCommit": "0ea3f031573f16d8783368c5f8006b04406c9dfc",
+  "harnessCommit": "b7249f0b63e9cd6ba43cd0465c4d7599536ad3cc",
+  "tree": "d81a96e97ff9a64f1c938551bd815e975a4633e1",
+  "baseline": "e8c6bff4ffb235882f11066e28219376b7f79a45",
+  "profile": "ZEC_TRANSPARENT_V1",
+  "network": "regtest",
+  "version": 5,
+  "beforeBranch": "37a5165b",
+  "afterBranch": "77190ad9",
+  "upgradeHeight": 105,
+  "processes": 3
+}

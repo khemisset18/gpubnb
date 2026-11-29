@@ -1,0 +1,197 @@
+{
+  "candidate": {
+    "baseline": "5bc136a0246fa74a68b60d49e9ffc43a0ce618e1",
+    "consensusBranch": "77190ad9",
+    "executionCommit": "a2dc7c9dadc277404787b8c9d5c24dcc4d8ce29a",
+    "harnessCommit": "7c82cd7f46cd7cc610f040f7e69324e6a0167c93",
+    "network": "regtest",
+    "nodes": 2,
+    "profile": "ZEC_TRANSPARENT_V1",
+    "tree": "e5eeb2ac5940fc46cefe3abd97d38fb825c81651",
+    "version": 5
+  },
+  "canonicalArchiveAudit": {
+    "heightCount": 105,
+    "recomputedWith": "zebra-chain 16.0.0 at the release source commit",
+    "scriptVerifier": "zebra-script 15.0.0 at the release source commit"
+  },
+  "downloads": [
+    {
+      "bytes": 25745,
+      "files": [
+        {
+          "bytes": 491,
+          "path": "SHA256SUMS",
+          "sha256": "9af383a65df28c7596e40c7e9de6a93920f95bd77ee2d8463d0f6db7ef704f38"
+        },
+        {
+          "bytes": 147,
+          "path": "binaries.sha256",
+          "sha256": "abcec18264c1296e5e49e67d956ae8b464a58b9f0dc9a08f775336811526d0e9"
+        },
+        {
+          "bytes": 2085,
+          "path": "native.jsonl",
+          "sha256": "6f25ea8ead85cfc07c5dfb0c5a768201ac6206448fff17d2d1d2a2d53c70ec9f"
+        },
+        {
+          "bytes": 25,
+          "path": "provenance.txt",
+          "sha256": "70b5bb184085642e8859f52f38c8b7ec793c0fbccb8c993c7223e531d48d4665"
+        },
+        {
+          "bytes": 354027,
+          "path": "public-blocks.jsonl",
+          "sha256": "1d0173dc8a6c89064af2dc7687a684c536686dc6d3000146ff962e7b15d077e8"
+        },
+        {
+          "bytes": 2180,
+          "path": "public-fixture.json",
+          "sha256": "131fa743db53fcaa26dc10fd904d6e7565fd16c694eae377454e09d1343adbcd"
+        },
+        {
+          "bytes": 365,
+          "path": "scope.json",
+          "sha256": "334a50d32854810488c82836216983432b5de3b623b8a4fa5b9fefd9546ebcd5"
+        }
+      ],
+      "head": "a2dc7c9dadc277404787b8c9d5c24dcc4d8ce29a",
+      "id": 15289252662,
+      "name": "zec-private-regtest-a2dc7c9dadc277404787b8c9d5c24dcc4d8ce29a",
+      "run": 46210864533,
+      "sha256": "102e60db5799390af6f1b3e89621d0cad2bf047f7f136e9685676efee53fa0c6",
+      "verified": true,
+      "zipCrc": "PASS"
+    },
+    {
+      "bytes": 94364,
+      "files": [
+        {
+          "bytes": 1017974,
+          "path": "trivy-results.json",
+          "sha256": "8915921ca553cf305351bb946abc21ee65c0e74fe82774a5fed8d5ca812ab483"
+        }
+      ],
+      "head": "a2dc7c9dadc277404787b8c9d5c24dcc4d8ce29a",
+      "id": 15290011678,
+      "name": "trivy-filesystem-report",
+      "run": 46210878315,
+      "sha256": "9830715483b97295d84318a79da67d5f5ac3d79c366538235b16b40c324b7094",
+      "verified": true,
+      "zipCrc": "PASS"
+    },
+    {
+      "bytes": 8863,
+      "files": [
+        {
+          "bytes": 2765,
+          "path": "apps/host-desktop/desktop-security-tests.log",
+          "sha256": "4b1e23b158a554d5a3c162456825513d969254143b59e1cf112436a8eb5857b2"
+        },
+        {
+          "bytes": 52,
+          "path": "apps/host-desktop/desktop-typescript.log",
+          "sha256": "deefebfb9a18a5f9e33b1bef875ff3e217d8cd9214f37587d70d4bd5a2e5f9ea"
+        },
+        {
+          "bytes": 898,
+          "path": "apps/host-desktop/desktop-frontend-build.log",
+          "sha256": "2f110401b6e15fca1420dd99c86486a2547cb050986755a97cf7f8bf7064ec18"
+        },
+        {
+          "bytes": 361,
+          "path": "apps/host-desktop/desktop-npm-audit.json",
+          "sha256": "079bad8a1030ea878feca2613d0597680df305a0ec14b8c34f9f0884850c7ec6"
+        },
+        {
+          "bytes": 51928,
+          "path": "desktop-native-tests.log",
+          "sha256": "c9877a4c92911a6eb1bec93498b439c64288ff0545a8122e0e56d2d3c092b6c5"
+        }
+      ],
+      "head": "a2dc7c9dadc277404787b8c9d5c24dcc4d8ce29a",
+      "id": 15289786862,
+      "name": "desktop-security-validation",
+      "run": 46210878315,
+      "sha256": "70829c57297ce18a3012bdd94375c26c542dd5440ecafffe96c246a933ad6269",
+      "verified": true,
+      "zipCrc": "PASS"
+    },
+    {
+      "bytes": 618,
+      "files": [
+        {
+          "bytes": 364,
+          "path": "npm-audit-root.json",
+          "sha256": "22659f649088e25f16ec41ffdcb2473d9d04f190ed452d78408e0277e0bc92e4"
+        },
+        {
+          "bytes": 364,
+          "path": "npm-audit-api.json",
+          "sha256": "22659f649088e25f16ec41ffdcb2473d9d04f190ed452d78408e0277e0bc92e4"
+        }
+      ],
+      "head": "a2dc7c9dadc277404787b8c9d5c24dcc4d8ce29a",
+      "id": 15289432352,
+      "name": "npm-audit-report",
+      "run": 46210878315,
+      "sha256": "34bb941bbb37220c2f58b6e49fb23314da93fd774f7678aa199729579844a0d6",
+      "verified": true,
+      "zipCrc": "PASS"
+    }
+  ],
+  "exchangeFoundation": {
+    "failed": 0,
+    "passed": 277,
+    "runId": 46210878363,
+    "tests": 277
+  },
+  "gitHubTestMerge": "80ea6c34f8bece3076925c6300b4864c6f39f374",
+  "gitHubTestMergeTree": "e5eeb2ac5940fc46cefe3abd97d38fb825c81651",
+  "npmAudit": {
+    "desktop-npm-audit.json": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    },
+    "npm-audit-api.json": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    },
+    "npm-audit-root.json": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    }
+  },
+  "release": {
+    "checksumManifestSha256": "eb42542404ac675ba6a44c965c277eb3d4714ff046c74304e16220ab979cf7a8",
+    "checksumSignatureBundleSha256": "3ebc882311c440ead23c48b40ad746d4fa93db70c0c9d2fb0172167475c8af5d",
+    "daemonSha256": "6341e1f2f3acb53896d0163584092cd9c52ac906e5833cd202eac56bc1434e2c",
+    "name": "Zebra 7.1.0",
+    "signedChecksumVerification": {
+      "identity": "https://github.com/ZcashFoundation/zebra/.github/workflows/zfnd-release-binaries.yml@refs/tags/v7.1.0",
+      "issuer": "https://token.actions.githubusercontent.com",
+      "result": "Verified OK",
+      "tool": "cosign v3.1.6"
+    },
+    "sourceCommit": "534549fe6b4c851b4785515fd03380cbea9e1a23",
+    "tagObject": "3114775f157d809b8cd7c679edbaa82a904e7b8a",
+    "archiveSha256": "4b42a23e67fcce27f923882d369dad47f694aa608858f1cbbad70e4298e2ecae"
+  },
+  "trivy": {
+    "reportedVulnerabilities": 0,
+    "runId": 46210878315,
+    "targets": 8
+  }
+}

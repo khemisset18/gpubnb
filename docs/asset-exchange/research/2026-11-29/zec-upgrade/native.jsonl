@@ -1,0 +1,14 @@
+{"case": "private-regtest-namespace", "interfaces": ["lo"], "routes": 0}
+{"case": "node-started", "genesis": "029f11d80ef9765602235e1bc9727e3eb6ba20839319f761fee920d63401e327", "observer": "source", "peers": 0}
+{"case": "all-authorizations-verified-before-funding", "expiry_height": 0, "fee_zat": 2000, "refunds": 3, "signing_process_exited": true, "transaction_version": 5}
+{"case": "node-stopped", "code": 0, "observer": "source"}
+{"case": "node-started", "genesis": "029f11d80ef9765602235e1bc9727e3eb6ba20839319f761fee920d63401e327", "observer": "pressure", "peers": 0}
+{"case": "wrong-branch-refused", "chain_tip_branch": "37a5165b", "next_block_branch": "77190ad9", "reason": "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction uses an incorrect consensus branch id"}
+{"case": "underpaid-refused", "conventional_fee_zat": 2000, "fee_zat": 1999, "reason": "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: failed to verify ZIP-317 transaction rules, transaction was not inserted to mempool: Unpaid actions is higher than the limit"}
+{"admitted_candidates": 2, "case": "zip401-native-eviction", "cost_limit": 10000, "pending_transactions": ["e0ea13383d4bacdcadcd2afaa9730a156afe0e4ccb892fcb37945a944f5e0b00"], "refund_retained": false, "retained": 1}
+{"case": "node-stopped", "code": 0, "observer": "pressure"}
+{"case": "node-started", "genesis": "029f11d80ef9765602235e1bc9727e3eb6ba20839319f761fee920d63401e327", "observer": "recover", "peers": 0}
+{"case": "fresh-node-restored-public-funding", "fresh_signatures": 0, "height": 104, "prior_processes_stopped": true, "tip": "a16df8b1f6ffd31ef06c1f0d558f89413c063902114e781101e91bd8fba1d8ee"}
+{"amount_zat": 998000, "block": "d9354af0486d627971236b7640e8f3bcf6a1d5a92db0276110098907ac7419d0", "case": "presigned-upgrade-refund-confirmed", "fee_zat": 2000, "fresh_signatures": 0, "height": 105, "txid": "62eb9d518fc0ecfe146b4376af4cfe8741a0a55687843683c921cb9487bcb6bc"}
+{"case": "node-stopped", "code": 0, "observer": "recover"}
+{"case": "upgrade-campaign-complete", "laboratory": "regtest", "new_branch": "77190ad9", "pre_upgrade_blocks": 104, "private_data_removed": true, "processes": 3, "restored_observers": 2, "signing_processes": 1}

@@ -1,0 +1,128 @@
+name: Zcash private upgrade and recovery qualification
+
+on:
+  push:
+    branches: [qual/zec-transparent-20261129]
+    paths:
+      - asset-exchange/qualification/zcash/**
+      - .github/workflows/asset-exchange-zcash-upgrade.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zcash-private-upgrade-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  upgrade-regtest:
+    if: >-
+      github.repository == 'khemisset18/gpubnb' && github.repository_id == '1305325878' && github.ref == 'refs/heads/qual/zec-transparent-20261129' && startsWith(github.event.head_commit.message, 'qualify(zec): run private upgrade')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the exact test scope
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/zec-upgrade"
+          mkdir -m 700 "$lab" "$lab/evidence"
+          echo "LAB=$lab" >> "$GITHUB_ENV"
+          export LAB="$lab"
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          assert event["repository"]["id"] == 1305325878 and event["repository"]["owner"]["id"] == 103233875
+          marker = re.fullmatch(
+              r"qualify\(zec\): run private upgrade\n\nHarness-Commit: ([a-f0-9]{40})\nAuthorization: AUTHORIZE_ZEC_PRIVATE_UPGRADE\n?",
+              event["head_commit"]["message"],
+          )
+          assert marker, "explicit private upgrade execution required"
+          execution, harness = os.environ["GITHUB_SHA"], marker[1]
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").split() == [execution, harness]
+          tree = git("rev-parse", "HEAD^{tree}")
+          assert git("rev-parse", harness + "^{tree}") == tree
+          baseline = "e8c6bff4ffb235882f11066e28219376b7f79a45"
+          targets = {
+              ".github/workflows/asset-exchange-zcash-upgrade.yml",
+              "asset-exchange/qualification/zcash/fixture.rs",
+              "asset-exchange/qualification/zcash/qualify.py",
+              "asset-exchange/qualification/zcash/qualify_transition.py",
+          }
+          assert set(git("diff", "--name-only", baseline, execution).splitlines()) == targets
+          receipt = {"executionCommit": execution, "harnessCommit": harness, "tree": tree,
+                     "baseline": baseline, "profile": "ZEC_TRANSPARENT_V1", "network": "regtest",
+                     "version": 5, "beforeBranch": "37a5165b", "afterBranch": "77190ad9",
+                     "upgradeHeight": 105, "processes": 3}
+          (Path(os.environ["LAB"]) / "evidence" / "scope.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
+
+      - name: Verify the Zebra release and compile the fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$LAB"
+          dist=zebrad-7.1.0-x86_64-unknown-linux-gnu.tar.gz
+          upstream=534549fe6b4c851b4785515fd03380cbea9e1a23
+          curl -fsSL --retry 2 --max-time 120 "https://github.com/ZcashFoundation/zebra/releases/download/v7.1.0/$dist" -o "$dist"
+          echo "4b42a23e67fcce27f923882d369dad47f694aa608858f1cbbad70e4298e2ecae  $dist" | sha256sum -c
+          gh attestation verify "$dist" --repo ZcashFoundation/zebra \
+            --signer-workflow ZcashFoundation/zebra/.github/workflows/zfnd-release-binaries.yml \
+            --source-ref refs/tags/v7.1.0 --source-digest "$upstream" 2>&1 | tee evidence/provenance.txt
+          tar -xzf "$dist" zebrad
+          echo "6341e1f2f3acb53896d0163584092cd9c52ac906e5833cd202eac56bc1434e2c  zebrad" | sha256sum -c
+          ./zebrad --version | tee -a evidence/provenance.txt
+          git clone --depth 1 --branch v7.1.0 https://github.com/ZcashFoundation/zebra.git source
+          test "$(git -C source rev-parse HEAD)" = "$upstream"
+          test "$(git -C source rev-parse refs/tags/v7.1.0)" = 3114775f157d809b8cd7c679edbaa82a904e7b8a
+          if ! ldconfig -p | grep -E 'libclang(-[0-9]+)?\.so' >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y libclang-dev
+          fi
+          rustup toolchain install 1.91.0 --profile minimal
+          cd source
+          mkdir -p zebra-script/examples
+          cp "$GITHUB_WORKSPACE/asset-exchange/qualification/zcash/fixture.rs" zebra-script/examples/gpubnb_zec_fixture.rs
+          CARGO_PROFILE_DEV_DEBUG=0 cargo +1.91.0 build --locked -p zebra-script --example gpubnb_zec_fixture
+          cp target/debug/examples/gpubnb_zec_fixture "$LAB/fixture"
+          cd "$LAB"
+          sha256sum zebrad fixture > evidence/binaries.sha256
+
+      - name: Test consensus transition, fee refusal, eviction and recovery
+        run: |
+          set -euo pipefail
+          parent=$(readlink /proc/self/ns/net)
+          sudo unshare --net -- /bin/bash -c '
+            set -euo pipefail
+            ip link set lo up
+            umask 077
+            exec /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin TMPDIR="$1" timeout 500s /usr/bin/python3 -B "${@:2}"
+          ' zec "$LAB" "$GITHUB_WORKSPACE/asset-exchange/qualification/zcash/qualify_transition.py" \
+            --authorization AUTHORIZE_ZEC_PRIVATE_UPGRADE --parent-namespace "$parent" \
+            --zebrad "$LAB/zebrad" --fixture "$LAB/fixture" --evidence "$LAB/evidence" | tee "$LAB/evidence/native.jsonl"
+
+      - name: Check evidence files
+        if: always()
+        run: |
+          set -euo pipefail
+          sudo chown "$(id -u):$(id -g)" "$LAB/evidence/"*
+          cd "$LAB/evidence"
+          sha256sum -- * > SHA256SUMS
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: zec-upgrade-regtest-${{ github.sha }}
+          path: ${{ runner.temp }}/zec-upgrade/evidence/
+          if-no-files-found: error
+          retention-days: 30
