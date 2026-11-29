@@ -84,6 +84,115 @@ function recordCard(space,row,generation){
     }));
   return card;
 }
+const localSpaces=new Set(['memory','skills','evolution','automation']);
+const localOperations=[
+  ['normalize-text','Normaliser le texte'],['sha256','Calculer SHA-256'],['json-validate','Vérifier JSON'],
+  ['word-count','Compter les mots'],['keywords','Extraire les mots-clés'],
+];
+function localOperationSelect(name,selected){
+  const input=make('select');input.name=name;
+  for(const [value,label] of localOperations){const option=make('option',label);option.value=value;input.append(option);}
+  input.value=selected;return input;
+}
+function labeled(form,label,input){const node=make('label',label);node.append(input);form.append(node);return input;}
+function localTextarea(form,name,label,maxLength){
+  const input=make('textarea');input.name=name;input.rows=4;input.maxLength=maxLength;
+  return labeled(form,label,input);
+}
+function localNumber(form,name,label,min,max,value){
+  const input=make('input');input.type='number';input.name=name;input.min=String(min);input.max=String(max);input.value=String(value);input.required=true;
+  return labeled(form,label,input);
+}
+function submitLocal(form,label,handler,generation){
+  const button=make('button',label);button.type='submit';form.append(button);
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();if(generation!==workspaceGeneration)return;
+    button.disabled=true;
+    try{await handler(new FormData(form));}
+    catch(error){if(generation===workspaceGeneration)workspaceMessage(error.status===403?'Autorisation insuffisante.':'Exécution impossible : vérifiez les données.');}
+    finally{button.disabled=false;}
+  });
+}
+async function renderLocalEngine(space,generation){
+  if(generation!==workspaceGeneration||!localSpaces.has(space.id))return;
+  const panel=el('localEngine');panel.replaceChildren();
+  const base='/agentos/workspaces/'+encodeURIComponent(space.id);
+  const form=make('form',undefined,'agentos-form');
+  const output=make('div',undefined,'agentos-list');
+  const show=value=>{if(generation===workspaceGeneration)output.replaceChildren(make('pre',typeof value==='string'?value:JSON.stringify(value,null,2)));};
+  if(space.id==='memory'){
+    panel.append(make('p','Recherche privée pondérée par mots-clés. Elle ne contacte aucun modèle externe.'));
+    const input=make('input');input.name='query';input.maxLength=200;input.required=true;
+    labeled(form,'Recherche',input);
+    submitLocal(form,'Rechercher dans ma mémoire',async data=>{
+      const result=await post(base+'/execute',{query:data.get('query')});
+      if(generation!==workspaceGeneration)return;
+      output.replaceChildren(...(result.matches.length?result.matches.map(({row,score})=>{
+        const item=make('article',undefined,'agentos-card');item.append(make('h3',row.title),make('p','Score lexical : '+score),make('p',row.payload.content||''));return item;
+      }):[make('p','Aucun résultat.')]));
+    },generation);
+  }else if(space.id==='skills'){
+    panel.append(make('p','Exécution locale réelle : uniquement les opérations approuvées ci-dessous. Aucun shell, fichier externe ni réseau.'));
+    labeled(form,'Opération',localOperationSelect('operation','normalize-text'));
+    localTextarea(form,'text','Texte à traiter (sans secret)',8000);
+    submitLocal(form,'Exécuter le skill',async data=>show(await post(base+'/execute',{operation:data.get('operation'),text:data.get('text')})),generation);
+  }else if(space.id==='evolution'){
+    panel.append(make('p','Comparer deux opérations locales avec des cas et des résultats attendus. Score exact, sans entraînement de modèle.'));
+    labeled(form,'Référence',localOperationSelect('baseline','word-count'));
+    labeled(form,'Candidat',localOperationSelect('candidate','normalize-text'));
+    const cases=localTextarea(form,'cases','Cas JSON : tableau de 1 à 20 objets text / expected',100000);
+    cases.value=JSON.stringify([{text:'Bonjour monde',expected:'2'}],null,2);cases.required=true;
+    submitLocal(form,'Évaluer réellement',async data=>{
+      const parsed=JSON.parse(String(data.get('cases')));
+      show(await post(base+'/execute',{baseline:data.get('baseline'),candidate:data.get('candidate'),cases:parsed}));
+    },generation);
+  }else if(space.id==='automation'){
+    panel.append(make('p','Planification persistante des skills locaux. Aucun appel réseau, commande système, paiement ou lancement de GPU.'));
+    const title=make('input');title.name='title';title.required=true;title.maxLength=120;labeled(form,'Titre',title);
+    labeled(form,'Opération',localOperationSelect('operation','word-count'));
+    localTextarea(form,'text','Texte à traiter (sans secret)',8000);
+    localNumber(form,'delay','Premier lancement dans (minutes)',1,43200,1);
+    localNumber(form,'interval','Intervalle en secondes (0 = une fois)',0,86400,0);
+    localNumber(form,'runs','Nombre maximal d’exécutions',1,100,1);
+    const refresh=async()=>{
+      const result=await request(base+'/schedules');
+      if(generation!==workspaceGeneration)return;
+      output.replaceChildren(...(result.schedules.length?result.schedules.map(row=>{
+        const card=make('article',undefined,'agentos-card');
+        card.append(make('h3',row.title),make('p',row.operation+' · '+row.status+' · '+row.runCount+'/'+row.maxRuns+' exécutions'));
+        if(row.nextRunAt)card.append(make('p','Prochain lancement : '+new Date(row.nextRunAt).toLocaleString()));
+        const history=make('div');
+        card.append(action('Résultats réels',async()=>{
+          const data=await request(base+'/schedules/'+encodeURIComponent(row.id)+'/runs');
+          if(generation===workspaceGeneration)history.replaceChildren(...(data.runs.length?data.runs.map(run=>{
+            const item=make('div');item.append(make('p','#'+run.sequence+' · '+new Date(run.executedAt).toLocaleString()),make('pre',run.output));return item;
+          }):[make('p','Aucune exécution enregistrée.')]));
+        }),history);
+        if(row.status==='ACTIVE')card.append(action('Mettre en pause',async()=>{
+          await post(base+'/schedules/'+encodeURIComponent(row.id)+'/pause');await refresh();
+        }));
+        if(row.status==='PAUSED')card.append(action('Reprendre dans une minute',async()=>{
+          if(!window.confirm('Réactiver la planification locale ?'))return;
+          await post(base+'/schedules/'+encodeURIComponent(row.id)+'/resume',{firstRunAt:new Date(Date.now()+60000).toISOString(),authorizeLocalExecution:true});await refresh();
+        }));
+        card.append(action('Supprimer',async()=>{
+          if(!window.confirm('Supprimer cette planification et ses résultats ?'))return;
+          await request(base+'/schedules/'+encodeURIComponent(row.id),{method:'DELETE'});await refresh();
+        }));
+        return card;
+      }):[make('p','Aucune planification.')]));
+    };
+    submitLocal(form,'Créer la planification',async data=>{
+      const interval=Number(data.get('interval')),maxRuns=Number(data.get('runs'));
+      if((interval>0&&interval<60)||(interval===0&&maxRuns!==1)){workspaceMessage('Une répétition nécessite au moins 60 secondes d’intervalle.');return;}
+      if(!window.confirm('Autoriser cette exécution locale planifiée ?'))return;
+      await post(base+'/schedules',{title:data.get('title'),operation:data.get('operation'),text:data.get('text'),firstRunAt:new Date(Date.now()+Number(data.get('delay'))*60000).toISOString(),intervalSeconds:interval||null,maxRuns,authorizeLocalExecution:true});
+      if(generation===workspaceGeneration){form.reset();await refresh();}
+    },generation);
+    panel.append(action('Actualiser les planifications',refresh));await refresh();
+  }
+  if(generation===workspaceGeneration)panel.append(form,output);
+}
 const runtimeSpaces=new Set(['code','training','models','tools','compute','observability','files']);
 const openableRuntimeSlugs=new Set(['developer','data','ai','api','video','audio','mobile','security-lab']);
 function renderMetric(metric){
@@ -196,10 +305,12 @@ async function openWorkspace(space){
   el('workspaceSearch').reset();el('workspaceRecords').replaceChildren();
   el('workspaceEvents').replaceChildren();renderFields(space);resetWorkspaceForm();
   el('runtimePanel').hidden=!runtimeSpaces.has(space.id);el('runtimeSessions').replaceChildren();
+  el('localEnginePanel').hidden=!localSpaces.has(space.id);el('localEngine').replaceChildren();
   workspaceMessage('Chargement…');el('workspacePanel').scrollIntoView({block:'start'});
   const generation=workspaceGeneration;
   try{await loadWorkspaceRecords();if(generation===workspaceGeneration)workspaceMessage('')}catch{if(generation===workspaceGeneration)workspaceMessage('Impossible de charger cet espace.')}
   if(generation===workspaceGeneration&&runtimeSpaces.has(space.id))try{await loadRuntimeSessions(space,generation)}catch{if(generation===workspaceGeneration)el('runtimeSessions').replaceChildren(make('p','Sessions GPUbnb indisponibles.'));}
+  if(generation===workspaceGeneration&&localSpaces.has(space.id))try{await renderLocalEngine(space,generation)}catch{if(generation===workspaceGeneration)el('localEngine').replaceChildren(make('p','Moteur local indisponible.'));}
 }
 el('workspaceCancelEdit').addEventListener('click',()=>{resetWorkspaceForm();workspaceMessage('Modification annulée.')});
 el('workspaceSearch').addEventListener('submit',async event=>{
@@ -250,7 +361,7 @@ function action(text, fn) {
   button.type='button';
   button.addEventListener('click',async()=>{
     button.disabled=true;
-    try{await fn()}catch(error){message(error.status===409?'Action impossible : la mission a changé ou une proposition existe déjà.':'Action impossible. Vérifiez votre connexion et réessayez.')}
+    try{await fn()}catch(error){(currentWorkspace?workspaceMessage:message)(error.status===409?'Action impossible : conflit ou quota atteint.':'Action impossible. Vérifiez votre connexion et réessayez.')}
     finally{button.disabled=false}
   });
   return button;

@@ -97,4 +97,22 @@ Endpoints:
 
 An agent must have both its normal workspace permission and an explicit per-session telemetry delegation, created by its own sponsoring human renter. Delegation expires after 1–60 minutes, capped by credential, session and booking expiry, and becomes ineffective when the rental/session is no longer active, the credential is revoked, or the workspace permission is removed. Restoring a workspace permission may restore access to a still-valid delegation; remove the delegation itself to permanently revoke it. Agent responses omit booking IDs, machine IDs, connection metadata, gateway credentials, internal job parameters and metric signatures. No agent obtains execution, rental, spending or browser-session authority through this bridge. All reads are scoped and non-cacheable. Up to 100 delegations per account, expired entries cleaned on grant creation.
 
-The bridge is not a new physical GPU qualification. Integration tests exercise actual PostgreSQL rows and permission enforcement; separate end-to-end testing against an authorized physical GPU rental is still needed. Autonomous terminal, browser, inference, training, scheduling, deployment, external connectors, semantic memory, large file storage, multi-agent execution and spending enforcement remain unimplemented.
+The bridge is not a new physical GPU qualification. Integration tests exercise actual PostgreSQL rows and permission enforcement; separate end-to-end testing against an authorized physical GPU rental is still needed. Autonomous terminal, browser, inference, training, deployment, external connectors, semantic memory, large file storage, multi-agent execution and spending enforcement remain unimplemented. Bounded local scheduling is described below.
+
+## Local execution, memory, evaluation and scheduling
+
+The local engine executes a closed set of deterministic CPU operations (normalization, SHA-256, JSON syntax validation, word count, keyword extraction). There is no shell, user-supplied executable code, external network call, file access or paid provider. The input is capped at 8000 characters.
+
+- POST /agentos/workspaces/skills/execute — `{"operation":"word-count","text":"un deux trois"}` returns the actual output.
+- POST /agentos/workspaces/memory/execute — `{"query":"recherche"}` ranks up to 100 private memory records by weighted lexical match; returns up to 10. This is not vector/semantic search.
+- POST /agentos/workspaces/evolution/execute — `{"baseline":"word-count","candidate":"normalize-text","cases":[{"text":"abc","expected":"abc"}]}` compares exact matches on 1–20 bounded cases. This is a deterministic evaluation, not automatic model improvement or training.
+- GET /agentos/workspaces/automation/schedules — own schedules.
+- POST /agentos/workspaces/automation/schedules — `{"title":"count","operation":"word-count","text":"abc","firstRunAt":"<future ISO timestamp>","intervalSeconds":null,"maxRuns":1,"authorizeLocalExecution":true}`. For repetitions, interval is 60–86400 seconds and at most 100 runs; initial time is at most 30 days ahead.
+- GET /agentos/workspaces/automation/schedules/:id/runs — persisted outputs and execution timestamps.
+- POST /agentos/workspaces/automation/schedules/:id/pause — pause.
+- POST /agentos/workspaces/automation/schedules/:id/resume — explicit `{"firstRunAt":"<future ISO timestamp>","authorizeLocalExecution":true}` to resume.
+- DELETE /agentos/workspaces/automation/schedules/:id — remove the private schedule and its history.
+
+The existing API process polls every 10 seconds only when the pilot feature is enabled. A distributed task lease plus the responsible account's transactional lock protects concurrent execution. Each run and next-run state commit atomically; missed intervals coalesce rather than trigger a catch-up storm. Agent credentials and both automation/skills grants are checked before every run. Losing either permission pauses the schedule at its next due tick; revocation blocks execution. A human-created schedule is an explicitly authorized persistent task, independent of browser login. Up to 20 schedules per account, 100 recorded results per schedule. No new paid service. The UI provides all four local functions.
+
+Tests exercise known outputs, real PostgreSQL persistence, tenant isolation, concurrent scheduler invocations, feature flag, bounds, lost permissions and revocation. Autonomous external actions remain blocked.

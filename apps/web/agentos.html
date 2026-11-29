@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="agentos.css">
   <script defer src="config.js"></script>
   <script defer src="workspace-open-guard.js"></script>
-  <script defer src="agentos.js?v=20261129-runtime-bridge-1"></script>
+  <script defer src="agentos.js?v=20261129-local-engine-1"></script>
 </head>
 <body>
   <header class="site-header">
@@ -76,6 +76,10 @@
         <h3 id="runtimeTitle">Moteurs GPUbnb et mesures réelles</h3>
         <p>Sessions existantes de vos réservations. L'ouverture utilise les contrôles GPUbnb actuels. Aucun lancement, réservation ou paiement automatique. Les agents ne reçoivent que les mesures expressément autorisées.</p>
         <div id="runtimeSessions" class="agentos-list"></div>
+      </section>
+      <section id="localEnginePanel" hidden aria-labelledby="localEngineTitle">
+        <h3 id="localEngineTitle">Moteur local contrôlé</h3>
+        <div id="localEngine" class="agentos-list"></div>
       </section>
       <form id="workspaceForm" class="agentos-form">
         <label>Titre <input name="title" required maxlength="120"></label>
