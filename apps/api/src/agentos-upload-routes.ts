@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest,FastifyReply} from 'fastify';
 import type {Prisma,PrismaClient} from '@prisma/client';
 import {z} from 'zod';
-import {lockAgentosActor,type AgentosActor} from './agentos-access.js';
+import {lockAgentosActor,lockAgentosOwner,type AgentosActor} from './agentos-access.js';
 
 export const chunkSize=131072;
 export const maxUploadBytes=8388608;
@@ -21,6 +21,33 @@ const hash=(data:Uint8Array)=>createHash('sha256').update(data).digest('hex');
 export function expectedChunkSize(size:number,position:number):number{
   return position>=0&&Number.isInteger(position)?Math.max(0,Math.min(chunkSize,size-position*chunkSize)):0;
 }
+
+export async function purgeExpiredAgentosUploads(db: PrismaClient, now = new Date(), signal?: AbortSignal): Promise<number> {
+  const expiry = { status: 'UPLOADING', expiresAt: { lte: now } };
+  const expired = await db.agentosUpload.findMany({
+    where: expiry, select: { id: true, ownerId: true },
+    orderBy: { expiresAt: 'asc' }, take: 100,
+  });
+  const batches = new Map<string, string[]>();
+  for (const { id, ownerId } of expired) {
+    const ids = batches.get(ownerId) ?? [];
+    ids.push(id);
+    batches.set(ownerId, ids);
+  }
+  let total = 0;
+  for (const [ownerId, ids] of batches) {
+    if (signal?.aborted) break;
+    total += await db.$transaction(async tx => {
+      if (!await lockAgentosOwner(tx, ownerId)) return 0;
+      const deleted = await tx.agentosUpload.deleteMany({
+        where: { ...expiry, ownerId, id: { in: ids } },
+      });
+      return deleted.count;
+    });
+  }
+  return total;
+}
+
 type Authenticate=(req:FastifyRequest,reply:FastifyReply)=>Promise<AgentosActor|undefined>;
 const options={bodyLimit:196608,config:{rateLimit:{max:90,timeWindow:'1 minute'}}};
 export function registerAgentosUploadRoutes(app:FastifyInstance,db:PrismaClient,account:Authenticate){

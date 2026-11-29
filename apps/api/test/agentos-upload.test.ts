@@ -14,7 +14,7 @@ process.env.INTERNAL_SERVICE_TOKEN??='test-internal-token-0123456789abcdef';
 process.env.PLATFORM_WALLET??='11111111111111111111111111111111';
 const {config}=await import('../src/config.js');
 const {registerAgentosRoutes}=await import('../src/agentos-routes.js');
-const {chunkSize,maxUploadBytes,expectedChunkSize}=await import('../src/agentos-upload-routes.js');
+const {chunkSize,maxUploadBytes,expectedChunkSize,purgeExpiredAgentosUploads}=await import('../src/agentos-upload-routes.js');
 const hash=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex');
 test('chunk geometry bounds',()=>{
   assert.equal(expectedChunkSize(chunkSize+1,0),chunkSize);
@@ -69,6 +69,8 @@ test('chunked uploads verify content, resume, isolate principals and reserve quo
   assert.equal(finalized.statusCode,200,finalized.body);
   assert.equal(finalized.json().status,'READY');
   assert.equal((await inject('POST',route+'/finalize',agent,{})).statusCode,200);
+  await purgeExpiredAgentosUploads(db,new Date(Date.now()+2*3600000));
+  assert.equal((await inject('GET',route,agent)).json().status,'READY');
   assert.equal((await inject('PUT',route+'/chunks/0',agent,first)).statusCode,404);
   const part=await inject('GET',route+'/chunks/0',agent);
   assert.equal(part.statusCode,200);
@@ -89,6 +91,13 @@ test('chunked uploads verify content, resume, isolate principals and reserve quo
   assert.equal((await inject('GET',badRoute+'/chunks/0',alice.headers)).statusCode,404);
   await db.agentosUpload.update({where:{id:bad.json().id},data:{expiresAt:new Date(0)}});
   assert.equal((await inject('GET',badRoute,alice.headers)).statusCode,404);
+  const next=await inject('POST',base,bob.headers,manifest);
+  assert.equal(next.statusCode,201,next.body);
+  const purges=await Promise.all([purgeExpiredAgentosUploads(db),purgeExpiredAgentosUploads(db)]);
+  assert.equal(purges[0]+purges[1],1);
+  assert.equal(await db.agentosUpload.count({where:{id:bad.json().id}}),0);
+  assert.equal(await db.agentosUploadChunk.count({where:{uploadId:bad.json().id}}),0);
+  assert.equal((await inject('GET',base+'/'+next.json().id,bob.headers)).statusCode,200);
   const large={name:'large.bin',size:maxUploadBytes,sha256:'a'.repeat(64)};
   const reservations=await Promise.all(Array.from({length:5},()=>inject('POST',base,alice.headers,large)));
   assert.deepEqual(reservations.map(x=>x.statusCode).sort(),[201,201,201,201,409]);

@@ -16,6 +16,7 @@ import { listOwnerMachineAccelerators, listPublicMachineAccelerators } from './a
 import { registerDeviceAuthorizationRoutes } from './device-authorization-routes.js';
 import { registerAgentosRoutes } from './agentos-routes.js';
 import { runDueAgentosSchedules } from './agentos-local-routes.js';
+import { purgeExpiredAgentosUploads } from './agentos-upload-routes.js';
 import { registerRentalResourceAuthorityRoutes } from './rental-resource-routes.js';
 import { requestSettlement, confirmSettlement } from './settlement-transactions.js';
 import { allocateBookingResources, ResourceAllocationError } from './resource-allocation-service.js';
@@ -286,6 +287,29 @@ const agentosScheduleIntervalId=setInterval(()=>{
   agentosScheduling=true;
   void runWithDistributedTaskLease(redis,'agentos-local-schedules',async()=>{await runDueAgentosSchedules(db);},{ttlMs:30000,renewalMs:10000}).catch(()=>app.log.error('agentos_local_scheduler_failed')).finally(()=>{agentosScheduling=false;});
 },10000);
-const shutdown=async(signal:string)=>{app.log.info({signal},'shutdown');clearInterval(reconcileIntervalId);clearInterval(sweepIntervalId);clearInterval(agentosScheduleIntervalId);await app.close();await db.$disconnect();redis.disconnect();process.exit(0)};
+const agentosUploadCleanupStop = new AbortController();
+let agentosUploadCleanup: Promise<unknown> | undefined;
+const agentosUploadCleanupIntervalId = setInterval(() => {
+  if (agentosUploadCleanup) return;
+  agentosUploadCleanup = runWithDistributedTaskLease(redis, 'agentos-upload-expiry', async () => {
+    const removed = await purgeExpiredAgentosUploads(db, new Date(), agentosUploadCleanupStop.signal);
+    if (removed > 0) app.log.info({ removed }, 'agentos_expired_uploads_purged');
+  }, { ttlMs: 60_000, renewalMs: 15_000 }).catch(() => {
+    app.log.error('agentos_upload_expiry_failed');
+  }).finally(() => { agentosUploadCleanup = undefined; });
+}, 60_000);
+const shutdown = async (signal: string) => {
+  app.log.info({ signal }, 'shutdown');
+  clearInterval(reconcileIntervalId);
+  clearInterval(sweepIntervalId);
+  clearInterval(agentosScheduleIntervalId);
+  clearInterval(agentosUploadCleanupIntervalId);
+  agentosUploadCleanupStop.abort();
+  await agentosUploadCleanup;
+  await app.close();
+  await db.$disconnect();
+  redis.disconnect();
+  process.exit(0);
+};
 process.once('SIGTERM',()=>void shutdown('SIGTERM'));process.once('SIGINT',()=>void shutdown('SIGINT'));
 await app.listen({host:config.API_BIND_HOST,port:config.PORT});
