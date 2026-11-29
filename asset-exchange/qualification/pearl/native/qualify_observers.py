@@ -44,8 +44,8 @@ def digest(path, expected, max_bytes):
         require(hashlib.file_digest(stream, "sha256").hexdigest() == expected, "evidence SHA-256 mismatch")
 
 
-def read_blocks(path):
-    digest(path, ARCHIVE_SHA, 8 * 1024 * 1024)
+def read_blocks(path, expected_sha=ARCHIVE_SHA):
+    digest(path, expected_sha, 8 * 1024 * 1024)
     with ZipFile(path) as archive:
         common = {}
         successor = None

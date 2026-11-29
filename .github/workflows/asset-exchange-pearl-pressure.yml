@@ -1,0 +1,163 @@
+name: Pearl private pressure and signer checks
+
+on:
+  push:
+    branches: [qual/prl-postgres-native-397]
+    paths:
+      - asset-exchange/qualification/pearl/native/**
+      - .github/workflows/asset-exchange-pearl-pressure.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pearl-private-pressure-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  private-pressure:
+    if: >-
+      github.repository == 'khemisset18/gpubnb' && github.repository_id == '1305325878' && github.ref == 'refs/heads/qual/prl-postgres-native-397' && startsWith(github.event.head_commit.message, 'qualify(prl): check private pressure')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify source and make a disposable workspace
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/prl-pressure"
+          mkdir -m 700 "$lab" "$lab/evidence" "$lab/bin"
+          echo "LAB=$lab" >> "$GITHUB_ENV"
+          export LAB="$lab"
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          assert event["repository"]["id"] == 1305325878 and event["repository"]["owner"]["id"] == 103233875
+          match = re.fullmatch(
+              r"qualify\(prl\): check private pressure\n\nHarness-Commit: ([a-f0-9]{40})\nAuthorization: AUTHORIZE_PRL_PRIVATE_PRESSURE_CHECK\n?",
+              event["head_commit"]["message"],
+          )
+          assert match, "explicit private pressure qualification commit required"
+          execution, harness = os.environ["GITHUB_SHA"], match[1]
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").split() == [execution, harness]
+          tree = git("rev-parse", "HEAD^{tree}")
+          assert tree == git("rev-parse", harness + "^{tree}")
+          baseline = "1f943cb17b840ce8b2f999e836b7bbbcba297def"
+          dirname = "asset-exchange/qualification/pearl/native/"
+          targets = {dirname + name for name in (
+              "private_node.py", "qualify_fee_plan.py", "qualify_observers.py",
+              "qualify_pressure.py", "test_fee_plan_observers.py", "cmd/traffic/main.go", "probe_oyster.py",
+          )}
+          targets.add(".github/workflows/asset-exchange-pearl-pressure.yml")
+          assert set(git("diff", "--name-only", baseline, harness).splitlines()) == targets
+          receipt = {"executionCommit": execution, "harnessCommit": harness, "tree": tree,
+                     "baseline": baseline, "network": "simnet", "pressureNodes": 2, "walletNodes": 1,
+                     "maxTrafficPayments": 69, "maxNewSimnetBlocks": 109, "contractSignatureBudget": 0}
+          (Path(os.environ["LAB"]) / "evidence" / "scope.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
+
+      - name: Check the changed observer logic
+        run: |
+          set -euo pipefail
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s asset-exchange/qualification/pearl/native -p test_fee_plan_observers.py -v 2>&1 | tee "$LAB/evidence/software.log"
+
+      - name: Verify the official tools and compile the private traffic fixture
+        id: official-tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          url=https://github.com/pearl-research-labs/pearl/releases/download/v1.5.8
+          archive=pearl-linux-amd64-v1.5.8.tar.gz
+          curl -fsSL --retry 2 --max-time 90 "$url/$archive" -o "$LAB/$archive"
+          curl -fsSL --retry 2 --max-time 40 "$url/checksums.txt" -o "$LAB/checksums.txt"
+          curl -fsSL --retry 2 --max-time 90 https://go.dev/dl/go1.26.10.linux-amd64.tar.gz -o "$LAB/go.tar.gz"
+          echo "ccfe7ae822d2c2f41f4fe7c956199967a4dac22d0ee0d2b2bfdb440aab3b20c5  $LAB/go.tar.gz" | sha256sum -c
+          tar -xzf "$LAB/go.tar.gz" -C "$LAB"
+          gh attestation trusted-root > "$LAB/roots.jsonl"
+          evidence=docs/asset-exchange/research/2026-11-24/prl-native
+          /usr/bin/python3 -I "$evidence/verify_release.py" "$LAB/$archive" "$LAB/checksums.txt" \
+            "$evidence/release-bundle.jsonl" "$LAB/roots.jsonl" | tee "$LAB/evidence/provenance.txt"
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import hashlib, os, tarfile
+          lab = Path(os.environ["LAB"])
+          expected = {
+              "pearld": "bd025be5b17dbe9b1f224f5bd5aadd1bd74406073e956a7847dc9d07782bcca9",
+              "oyster": "d37d95efcc227bf0a4ed75b10920bf9c3e0c3ddf400c6ffbc0748059dbdc804f",
+          }
+          with tarfile.open(lab / "pearl-linux-amd64-v1.5.8.tar.gz") as archive:
+              for name, digest in expected.items():
+                  member, = (m for m in archive.getmembers() if PurePosixPath(m.name).name == name)
+                  assert member.isfile() and 0 < member.size <= 96 * 1024 * 1024
+                  data = archive.extractfile(member).read()
+                  assert hashlib.sha256(data).hexdigest() == digest
+                  path = lab / "bin" / name
+                  with path.open("xb") as out:
+                      out.write(data)
+                  path.chmod(0o500)
+          PY
+          git clone --depth 1 --branch v1.5.8 https://github.com/pearl-research-labs/pearl.git "$LAB/pearl"
+          test "$(git -C "$LAB/pearl" rev-parse HEAD)" = 3db05e0de0ca90c3a043abd927b968cf53bcd4c8
+          export PATH="$LAB/go/bin:$PATH" GOTOOLCHAIN=local CGO_ENABLED=0
+          cd "$LAB/pearl"
+          for name in verifyrefund traffic; do
+            go build -mod=readonly -trimpath -buildvcs=false -o "$LAB/bin/$name" \
+              "$GITHUB_WORKSPACE/asset-exchange/qualification/pearl/native/cmd/$name/main.go"
+          done
+          cd "$LAB/bin"
+          echo "26ce02ccbb1d2065b7ceb54c29d726fe17f26a6186c64c5ec97651615e027ed3  verifyrefund" | sha256sum -c
+          sha256sum pearld oyster verifyrefund traffic > "$LAB/evidence/tools.sha256"
+
+      - name: Exercise recovery across six loaded blocks
+        run: |
+          set -euo pipefail
+          parent=$(readlink /proc/self/ns/net)
+          prior="$GITHUB_WORKSPACE/docs/asset-exchange/research/2026-11-29/prl-fee-plan"
+          sudo unshare --net -- /bin/bash -c '
+            set -euo pipefail
+            ip link set lo up
+            exec /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin TMPDIR="$1" timeout 480s /usr/bin/python3 -B "${@:2}"
+          ' prl "$LAB" "$GITHUB_WORKSPACE/asset-exchange/qualification/pearl/native/qualify_pressure.py" \
+            --authorization AUTHORIZE_PRL_PRIVATE_PRESSURE_CHECK --parent-namespace "$parent" \
+            --pearld "$LAB/bin/pearld" --verifier "$LAB/bin/verifyrefund" --traffic "$LAB/bin/traffic" \
+            --plan "$prior/simnet-plan.json" --archive "$prior/simnet-public.zip" | tee "$LAB/evidence/pressure.jsonl"
+
+      - name: Check the official wallet on the exact unsigned refund
+        if: ${{ !cancelled() && steps.official-tools.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          parent=$(readlink /proc/self/ns/net)
+          prior="$GITHUB_WORKSPACE/docs/asset-exchange/research/2026-11-29/prl-fee-plan"
+          sudo unshare --net -- /bin/bash -c '
+            set -euo pipefail
+            ip link set lo up
+            exec /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin TMPDIR="$1" timeout 150s /usr/bin/python3 -B "${@:2}"
+          ' prl "$LAB" "$GITHUB_WORKSPACE/asset-exchange/qualification/pearl/native/probe_oyster.py" \
+            --authorization AUTHORIZE_PRL_PRIVATE_PRESSURE_CHECK --parent-namespace "$parent" \
+            --pearld "$LAB/bin/pearld" --verifier "$LAB/bin/verifyrefund" --oyster "$LAB/bin/oyster" \
+            --plan "$prior/simnet-plan.json" --archive "$prior/simnet-public.zip" | tee "$LAB/evidence/oyster.jsonl"
+
+      - name: Record the evidence SHA-256 inventory
+        if: ${{ !cancelled() && steps.official-tools.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          cd "$LAB/evidence"
+          sha256sum -- * > SHA256SUMS
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() && steps.official-tools.outcome == 'success' }}
+        with:
+          name: pearl-private-pressure-evidence-${{ github.sha }}
+          path: ${{ runner.temp }}/prl-pressure/evidence/
+          if-no-files-found: error
+          retention-days: 30

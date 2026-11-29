@@ -59,9 +59,9 @@ class ObserverAdmissionTests(unittest.TestCase):
         self.b = Observer("b", self.trace)
         self.payment = Payment(RAW, REFUND, (FUNDING, 1_000_000, SCRIPT), 138, 1_500)
 
-    def submit(self, *, replaceable=None):
+    def submit(self, *, replaceable=None, background=frozenset()):
         submit_payment([self.a, self.b], "regtest", 104, TIP, [1_000, 1_000], self.payment,
-                       replaceable=replaceable)
+                       replaceable=replaceable, background=background)
 
     def assert_no_send(self):
         self.assertFalse(any(method == "sendrawtransaction" for _, method in self.trace))
@@ -110,6 +110,29 @@ class ObserverAdmissionTests(unittest.TestCase):
         self.b.after_admission = self.a.pool.clear
         with self.assertRaisesRegex(RuntimeError, "mempool changed after admission"):
             self.submit(replaceable=REPLACED)
+        self.assert_no_send()
+
+    def test_known_background_order_does_not_change_the_observed_state(self):
+        first, second = "1" * 64, "2" * 64
+        self.a.pool = [first, second]
+        self.b.pool = [second, first]
+        self.b.after_admission = self.a.pool.reverse
+        self.submit(background=frozenset({first, second}))
+        self.assertEqual(self.a.pool, [REFUND])
+        self.assertEqual(self.b.pool, [REFUND])
+
+    def test_background_change_after_admission_refuses_before_any_send(self):
+        first = "1" * 64
+        self.a.pool = [first]
+        self.b.pool = [first]
+        self.b.after_admission = self.a.pool.clear
+        with self.assertRaisesRegex(RuntimeError, "unexpected payment"):
+            self.submit(background=frozenset({first}))
+        self.assert_no_send()
+
+    def test_candidate_must_not_be_treated_as_background(self):
+        with self.assertRaisesRegex(RuntimeError, "payment included in workload"):
+            self.submit(background=frozenset({REFUND}))
         self.assert_no_send()
 
     def test_relay_floor_changed_after_admission_stops_submission(self):

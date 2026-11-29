@@ -57,13 +57,21 @@ def selected_pair(nodes, quotes):
     return choose_quote(quotes, max(rates)), rates
 
 
-def observer_views(nodes, network, height, tip, rates, replaceable=None):
+def pool_ids(node):
+    pool = node.rpc("getrawmempool")
+    require(type(pool) is list and all(type(txid) is str for txid in pool), "invalid private observer mempool")
+    ids = frozenset(pool)
+    require(len(ids) == len(pool), "duplicate transaction in private observer mempool")
+    return ids
+
+
+def observer_views(nodes, network, height, tip, rates, replaceable=None, *, background=frozenset()):
     require(1 <= len(nodes) <= 2 and len({id(node) for node in nodes}) == len(nodes),
             "distinct private observers required")
     views = []
     for node, rate in zip(nodes, rates, strict=True):
-        pool = node.rpc("getrawmempool")
-        require(type(pool) is list and (pool == [] or (replaceable is not None and pool == [replaceable])),
+        pool = pool_ids(node)
+        require(pool == background or (replaceable is not None and pool == background | {replaceable}),
                 "unexpected payment in private observer mempool")
         require(relay_rate(node) == rate, "private observer relay floor changed")
         # Read the chain tip last, including just before the first submission.
@@ -71,7 +79,7 @@ def observer_views(nodes, network, height, tip, rates, replaceable=None):
         require(info["chain"] == network and type(info["blocks"]) is int and type(info["headers"]) is int
                 and info["blocks"] == info["headers"] == height and info["bestblockhash"] == tip,
                 "private observer tip differs from the expected chain checkpoint")
-        views.append(tuple(pool))
+        views.append(pool)
     return views
 
 
@@ -85,11 +93,12 @@ def check_previous(node, previous, height, tip):
             "private observer does not confirm the exact payment prevout")
 
 
-def check_payment(nodes, network, height, tip, rates, payment, *, replaceable=None):
+def check_payment(nodes, network, height, tip, rates, payment, *, replaceable=None, background=frozenset()):
+    require(payment.txid not in background and replaceable not in background, "payment included in workload")
     # Pearl's witness hash covers exactly the complete bytes given to the node.
     raw = bytes.fromhex(payment.raw)
     wtxid = hashlib.sha256(hashlib.sha256(raw).digest()).digest()[::-1].hex()
-    initial = observer_views(nodes, network, height, tip, rates, replaceable)
+    initial = observer_views(nodes, network, height, tip, rates, replaceable, background=background)
     for node in nodes:
         if payment.previous is None:
             require(node.rpc("gettxout", payment.txid, 0, False) is None, "private contract already funded")
@@ -105,19 +114,21 @@ def check_payment(nodes, network, height, tip, rates, payment, *, replaceable=No
             require(result["vsize"] == payment.vsize and type(fee) in (int, Decimal)
                     and fee * 100_000_000 == payment.fee, "private admission differs from verified payment fee or size")
     # Finish the second round at the observer that will receive the first write.
-    final = observer_views(nodes[::-1], network, height, tip, rates[::-1], replaceable)
+    final = observer_views(nodes[::-1], network, height, tip, rates[::-1], replaceable, background=background)
     require(final[::-1] == initial,
             "private observer mempool changed after admission")
 
 
-def submit_payment(nodes, network, height, tip, rates, payment, *, replaceable=None):
-    check_payment(nodes, network, height, tip, rates, payment, replaceable=replaceable)
+def submit_payment(nodes, network, height, tip, rates, payment, *, replaceable=None, background=frozenset()):
+    check_payment(nodes, network, height, tip, rates, payment, replaceable=replaceable, background=background)
     # Every observer must pass admission before the first write. The node still
     # applies its own policy at submission. An uncertain write is not retried here.
     destinations = nodes[:1] if payment.previous is None else nodes
     for node in destinations:
         require(node.rpc("sendrawtransaction", payment.raw) == payment.txid, "submitted payment ID changed")
-        require(node.rpc("getrawmempool") == [payment.txid], "submitted payment did not become the sole pending transaction")
+        remaining = pool_ids(node)
+        require(payment.txid in remaining and remaining <= background | {payment.txid},
+                "submitted payment missing or unexpected transactions in the mempool")
 
 
 def try_funding(nodes, plan, quotes, tip):
