@@ -1,0 +1,15 @@
+# Experimental open-source Android tooling. No Google SDK archives, automatic
+# SDK EULA acceptance, Play services, system images, or proprietary extras.
+# Not a drop-in replacement for the existing mobile Workspace or Android 36 SDK.
+# Exact base digest, package/source inventory and licenses remain release gates.
+FROM debian:trixie-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+    android-sdk-build-tools android-sdk-platform-tools android-framework-res default-jdk-headless \
+ && rm -rf /var/lib/apt/lists/* \
+ && install -d -m 755 /opt/gpubnb
+COPY open-tools-smoke.sh /opt/gpubnb/open-tools-smoke.sh
+RUN chmod 555 /opt/gpubnb/open-tools-smoke.sh
+ENV HOME=/tmp
+USER 65532:65532
+ENTRYPOINT ["/bin/sh", "/opt/gpubnb/open-tools-smoke.sh"]

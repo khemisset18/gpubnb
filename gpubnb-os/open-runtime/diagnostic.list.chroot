@@ -1,0 +1,13 @@
+live-boot
+live-config
+ca-certificates
+pciutils
+usbutils
+mesa-utils
+vulkan-tools
+clinfo
+libgl1-mesa-dri
+mesa-vulkan-drivers
+docker.io
+qemu-system-x86
+qemu-utils
