@@ -1,10 +1,13 @@
 import { Resolver } from 'node:dns/promises';
-import { request } from 'node:https';
+import { Agent, request } from 'node:https';
 import { isIP } from 'node:net';
 import { checkServerIdentity } from 'node:tls';
 import { z } from 'zod';
 
 const maxBytes=131072;
+const approvedReadAgent=new Agent({keepAlive:false});
+export const providerBearerToken=z.string().min(8).max(2048).regex(/^[A-Za-z0-9._~+/\-]+=*$/)
+  .refine(token=>!token.startsWith('gpubnb_agentos_'));
 const endpointSchema=z.object({
   id:z.string().regex(/^[a-z][a-z0-9-]{0,39}$/),
   label:z.string().trim().min(1).max(100),
@@ -74,16 +77,17 @@ export function decodeReadBody(type:ReadEndpoint['type'],status:number|undefined
   catch{throw new AgentosReadError('read_invalid_body');}
   return {contentType,text,bytes:body.length};
 }
-async function httpsTransport(target:URL,address:string,type:ReadEndpoint['type']):Promise<ReadResponse>{
+async function httpsTransport(target:URL,address:string,type:ReadEndpoint['type'],bearerToken?:string):Promise<ReadResponse>{
   return new Promise((resolve,reject)=>{
     // Connect directly to the vetted IP (no second DNS lookup). Preserve TLS
     // SNI and certificate verification for the configured hostname.
     const req=request({
       protocol:'https:',hostname:address,port:443,servername:target.hostname,
       checkServerIdentity:(_host,cert)=>checkServerIdentity(target.hostname,cert),
-      rejectUnauthorized:true,agent:false,family:4,method:'GET',path:target.pathname,
+      rejectUnauthorized:true,agent:approvedReadAgent,family:4,method:'GET',path:target.pathname,
       signal:AbortSignal.timeout(6000),
-      headers:{host:target.hostname,accept:type==='json'?'application/json':'text/plain, text/html','accept-encoding':'identity','user-agent':'GPUbnb-AgentOS-Read/1'},
+      headers:{host:target.hostname,accept:type==='json'?'application/json':'text/plain, text/html','accept-encoding':'identity','user-agent':'GPUbnb-AgentOS-Read/1',
+        ...(bearerToken===undefined?{}:{authorization:'Bearer '+bearerToken})},
     },res=>{
       const rejectResponse=(code:string)=>{reject(new AgentosReadError(code));res.destroy();};
       res.on('error',()=>reject(new AgentosReadError('read_transport_failed')));
@@ -114,4 +118,11 @@ export async function readApprovedEndpoint(endpoint:ReadEndpoint,resolve:Resolve
   if(!addresses.length||addresses.length>32||addresses.some(ip=>!isPublicReadAddress(ip)))
     throw new AgentosReadError('read_address_denied');
   return transport(target,addresses[0]!,endpoint.type);
+}
+
+export async function readApprovedConnector(endpoint:ReadEndpoint,bearerToken:string):Promise<ReadResponse>{
+  if(endpoint.type!=='json'||!providerBearerToken.safeParse(bearerToken).success){
+    throw new AgentosReadError('connector_credential_unavailable');
+  }
+  return readApprovedEndpoint(endpoint,resolvePublic,(target,address,type)=>httpsTransport(target,address,type,bearerToken));
 }

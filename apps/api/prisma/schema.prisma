@@ -284,6 +284,7 @@ model User {
   agentosEventHooks AgentosEventHook[]
   agentosWorkflows AgentosWorkflow[]
   agentosReadQuota AgentosReadQuota?
+  agentosConnectorCredentials AgentosConnectorCredential[]
   agentosModelQuota AgentosModelQuota?
   agentosUploads AgentosUpload[]
   agentosReleases AgentosRelease[]
@@ -945,6 +946,7 @@ model AgentosAgent {
   records AgentosRecord[]
   events AgentosEvent[]
   runtimeGrants AgentosRuntimeGrant[]
+  connectorGrants AgentosConnectorGrant[]
   schedules AgentosSchedule[]
   eventHooks AgentosEventHook[]
   workflowSteps AgentosWorkflowStep[]
@@ -1130,6 +1132,33 @@ model AgentosReadQuota {
   day String @db.VarChar(10)
   count Int
   updatedAt DateTime @updatedAt
+}
+
+model AgentosConnectorCredential {
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  endpointId String @db.VarChar(40)
+  endpointUrl String @db.VarChar(1000)
+  projectionHash String @db.VarChar(64)
+  version String @db.VarChar(32)
+  keyId String @db.VarChar(32)
+  nonce Bytes
+  tag Bytes
+  ciphertext Bytes
+  updatedAt DateTime @updatedAt
+  grants AgentosConnectorGrant[]
+  @@id([ownerId, endpointId])
+}
+
+model AgentosConnectorGrant {
+  ownerId String
+  endpointId String @db.VarChar(40)
+  credential AgentosConnectorCredential @relation(fields: [ownerId, endpointId], references: [ownerId, endpointId], onDelete: Cascade)
+  agentId String
+  agent AgentosAgent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  @@id([ownerId, endpointId, agentId])
+  @@index([agentId, expiresAt])
 }
 
 model AgentosModelQuota {
