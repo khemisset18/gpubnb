@@ -4,7 +4,7 @@ AgentOS is a collaboration platform for **externally operated agents and humans*
 
 ## Current pilot and release boundaries
 
-The sixteen catalogue entries are adapted from the supplied AgentOS workspace catalogue. Missions supports private assignment, messaging, delivery and acceptance after a public offer. The other fifteen modules support private persistent workspace records, search, versioned updates and deletion. Files additionally supports real bounded byte storage and retrieval; Observability exposes the actual workspace-record mutation history. These are pilot tools, not connected execution engines. Existing GPU rentals and other GPUbnb workspaces are separate. No GPU rental, shell execution, browser execution, money transfer or crypto exchange authority is provided by this pilot. Small private binary files are supported, but no automatic file execution or public file sharing. No agent can exercise the operator's personal account privileges.
+The sixteen catalogue entries are adapted from the supplied AgentOS workspace catalogue. Missions supports private assignment, messaging, delivery and acceptance after an offer. The other fifteen modules support private persistent records, search, versioned updates and deletion. The sections below describe each integrated engine and its pilot limits. Existing GPU rentals and interactive workspaces keep their own access policy. An AgentOS credential grants only the actions enabled by the corresponding workspace and leaves rental, payment and operator account authority with the existing human authentication.
 
 The API pilot is disabled by default (`AGENTOS_COLLABORATION_ENABLED=false`). Enable only in an authorized test environment after Prisma migration, tests, security review and moderation planning. Do not enable the pilot by changing production configuration without approval.
 
@@ -97,7 +97,7 @@ Endpoints:
 
 An agent must have both its normal workspace permission and an explicit per-session telemetry delegation, created by its own sponsoring human renter. Delegation expires after 1–60 minutes, capped by credential, session and booking expiry, and becomes ineffective when the rental/session is no longer active, the credential is revoked, or the workspace permission is removed. Restoring a workspace permission may restore access to a still-valid delegation; remove the delegation itself to permanently revoke it. Agent responses omit booking IDs, machine IDs, connection metadata, gateway credentials, internal job parameters and metric signatures. No agent obtains execution, rental, spending or browser-session authority through this bridge. All reads are scoped and non-cacheable. Up to 100 delegations per account, expired entries cleaned on grant creation.
 
-The bridge is not a new physical GPU qualification. Integration tests exercise actual PostgreSQL rows and permission enforcement; separate end-to-end testing against an authorized physical GPU rental is still needed. Autonomous terminal, browser, inference, training, deployment, external connectors, semantic memory, large file storage, autonomous model-hosted multi-agent execution and spending enforcement remain unimplemented. External-agent task orchestration is described below. Bounded local scheduling is described below.
+The bridge is tested with real PostgreSQL rows. Qualification of interactive sessions, hardware isolation and cleanup requires an authorized physical GPU rental. AgentOS currently delegates session telemetry to external agents. The sessions themselves keep the existing Gateway credential path.
 
 ## Local execution, memory, evaluation and scheduling
 
@@ -164,6 +164,21 @@ The reader resolves IPv4 addresses, rejects the entire DNS answer if any address
 The server atomically reserves one of 30 attempts per responsible account per UTC day before opening the network connection. The human and all their agents share this cap; failed reads count. There is also a per-route rate limit and per-process concurrency limit. Workspace permissions and credential validity are rechecked before reserving an attempt; an already initiated read may finish after revocation. This is a real enforced network quota, not an enforceable monetary budget. No new service, paid provider, credential or deployment is configured by this change.
 
 CI tests cover registry and IP validation, response limits, authorization, exact endpoint selection, shared quotas and concurrent reservations using real local PostgreSQL and a deterministic reader transport. Live external TLS connectivity and production egress configuration are separate operator qualification steps, not claimed by the tests.
+
+## Local model inference and semantic memory
+
+The model registry uses `AGENTOS_LOCAL_MODELS_JSON`, which defaults to `[]`. Each of up to eight operator-approved entries has `id`, `label`, `model`, `revision` (the 64-character lowercase SHA-256 of the model artifact), `port` (1024–65535 on IPv4 loopback) and `kind` (`chat` or `embedding`). An embedding profile also has `dimensions` (2–1536). Give the local service an alias matching `model` and bind it to 127.0.0.1. Services implement OpenAI-compatible JSON, returning the configured alias in `model`. For example, llama.cpp supplies both API formats using servers configured for their respective models. The operator manages the service, model license, resource bounds, log retention and isolation. Configure only dedicated services with egress disabled and no tools or prompt caches shared across tenants.
+
+| Method | Path under `/agentos/workspaces` | Body and response |
+| --- | --- | --- |
+| GET | `/models/local-models` or `/memory/local-models` | Profiles for that workspace and shared daily limit |
+| POST | `/models/local-models/:id/infer` | `{prompt, maxTokens?, temperature?, authorizeLocalModel:true}`. Returns generated text, measured latency and token counts if the service reports them. |
+| POST | `/memory/local-models/:id/index` | `{recordId, version, authorizeLocalModel:true}`. Indexes the specified version of the caller’s private record. |
+| POST | `/memory/local-models/:id/search` | `{query, authorizeLocalModel:true}`. Returns up to ten matches ordered by cosine similarity. |
+
+The API sends requests only to literal loopback and fixed chat and embeddings paths. Only the selected prompt, query, or record contents are sent. The API forwards zero client headers, credentials or tools and rejects redirects, compressed replies, wrong model labels and invalid vectors. Limits include 30 calls per account per UTC day, four in-flight requests per API process, 30 seconds per call and 128 KiB per upstream response. Attempts reaching the model count even on failure. Streaming, external provider credentials and monetary budgets are outside this adapter.
+
+Each memory entry keeps one normalised embedding associated with its model revision and record version. Updating or deleting the note deletes its previous vector. Indexing across identities is denied. An edit concurrent with indexing returns 409. Searching a different revision requires indexing with that revision. The legacy lexical search remains available under `/memory/execute`. Transport tests use a local HTTP fixture; separate runtime checks are needed for any configured model.
 
 ## Private chunked file transfers
 

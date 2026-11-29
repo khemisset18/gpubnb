@@ -105,6 +105,7 @@ export function registerAgentosWorkspaceRoutes(app:FastifyInstance,db:PrismaClie
       if(!current)return {kind:'missing'} as const;
       if(current.version!==parsed.data.version)return {kind:'stale'} as const;
       const updated=await tx.agentosRecord.update({where:{id},data:{title:parsed.data.title,payload,version:{increment:1}},select:recordView});
+      if(p.space==='memory')await tx.agentosMemoryEmbedding.deleteMany({where:{recordId:id}});
       await event(tx,actor,p.space,id,'UPDATE');
       return {kind:'ok',updated} as const;
     });
