@@ -1,0 +1,36 @@
+# Isolated clean-room development environment, not a production migration.
+# Do not reuse the previous Redis data volume. Set unique passwords before use.
+name: gpubnb-open-runtime-lab
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: gpubnb
+      POSTGRES_DB: gpubnb
+      POSTGRES_PASSWORD: "${GPUBNB_LAB_DB_PASSWORD:?Set a unique lab database password}"
+    volumes:
+      - open_runtime_postgres:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:15432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gpubnb -d gpubnb"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: valkey/valkey:8.1.12-alpine
+    command: ["valkey-server", "--appendonly", "yes", "--requirepass", "${GPUBNB_LAB_CACHE_PASSWORD:?Set a unique lab cache password}"]
+    volumes:
+      - open_runtime_valkey:/data
+    ports:
+      - "127.0.0.1:16379:6379"
+    environment:
+      VALKEYCLI_AUTH: "${GPUBNB_LAB_CACHE_PASSWORD:?Set a unique lab cache password}"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  open_runtime_postgres: {}
+  open_runtime_valkey: {}

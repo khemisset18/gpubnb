@@ -1,0 +1,341 @@
+{
+  "schema": 1,
+  "scope": "planning-only; not an entitlement or booking gate",
+  "releaseAuthorized": false,
+  "host": {
+    "target": "native Linux, Docker Engine; Windows only outside rental",
+    "requirements": [
+      "exact-sbom-license-review",
+      "firmware-and-driver-review",
+      "secure-boot-recovery-and-personal-disk-isolation",
+      "signed-host-artifacts",
+      "tenant-isolation",
+      "physical-end-to-end",
+      "privacy-payment-legal-review",
+      "operator-release-approval"
+    ]
+  },
+  "rental": [
+    {
+      "id": "compute",
+      "target": "CPU batch; Vulkan/OpenCL option",
+      "baseline": "legacy-real-working-reported",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "cpu-compute",
+        "exact-config-license-review",
+        "reservation-gateway-stop-cleanup"
+      ]
+    },
+    {
+      "id": "developer",
+      "target": "code-server; CPU baseline, optional GPU tooling",
+      "baseline": "legacy-real-working-reported",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "developer-session",
+        "exact-config-license-review",
+        "reservation-gateway-stop-cleanup"
+      ]
+    },
+    {
+      "id": "data",
+      "target": "Jupyter CPU; optional accelerators",
+      "baseline": "legacy-real-working-reported",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "data-notebook",
+        "exact-config-license-review",
+        "reservation-gateway-stop-cleanup"
+      ]
+    },
+    {
+      "id": "ai",
+      "target": "PyTorch CPU/ROCm/XPU or qualified Vulkan inference; not CUDA parity",
+      "baseline": "legacy-real-working-reported",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "ai-runtime",
+        "exact-config-license-review",
+        "reservation-gateway-stop-cleanup"
+      ]
+    },
+    {
+      "id": "video",
+      "target": "FFmpeg software VP8/VP9/AV1 or qualified hardware encode",
+      "baseline": "legacy-real-working-reported",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "video-encode",
+        "exact-config-license-review",
+        "reservation-gateway-stop-cleanup"
+      ]
+    },
+    {
+      "id": "audio",
+      "target": "FFmpeg DSP and Opus",
+      "baseline": "legacy-real-working-reported",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "audio-processing",
+        "exact-config-license-review",
+        "reservation-gateway-stop-cleanup"
+      ]
+    },
+    {
+      "id": "api",
+      "target": "Jupyter server headless",
+      "baseline": "legacy-real-working-reported",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "api-session",
+        "exact-config-license-review",
+        "reservation-gateway-stop-cleanup"
+      ]
+    },
+    {
+      "id": "mobile",
+      "target": "AOSP/Gradle; review SDK and dependencies separately",
+      "baseline": "legacy-real-working-reported",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "android-build",
+        "exact-config-license-review",
+        "reservation-gateway-stop-cleanup"
+      ]
+    },
+    {
+      "id": "security-lab",
+      "target": "Defensive analysis, isolated network",
+      "baseline": "legacy-real-working-reported",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "defensive-analysis",
+        "exact-config-license-review",
+        "reservation-gateway-stop-cleanup"
+      ]
+    },
+    {
+      "id": "cloud-desktop",
+      "target": "Linux desktop, Mesa, isolated VM and browser streaming",
+      "baseline": "legacy-blocked",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "desktop-render-stream",
+        "exact-config-license-review",
+        "reservation-gateway-stop-cleanup"
+      ]
+    },
+    {
+      "id": "creator",
+      "target": "Blender; distinguish UI rendering from Cycles CPU/HIP/oneAPI",
+      "baseline": "legacy-blocked",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "blender-render-stream",
+        "exact-config-license-review",
+        "reservation-gateway-stop-cleanup"
+      ]
+    },
+    {
+      "id": "cad",
+      "target": "FreeCAD with Mesa OpenGL, isolated VM and browser streaming",
+      "baseline": "legacy-blocked",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "freecad-render-stream",
+        "exact-config-license-review",
+        "reservation-gateway-stop-cleanup"
+      ]
+    },
+    {
+      "id": "gaming",
+      "target": "Blank game-capable Linux desktop; renter installs own permitted launcher/games; no bundled Steam",
+      "baseline": "legacy-blocked",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "gaming-render-input-audio",
+        "exact-config-license-review",
+        "reservation-gateway-stop-cleanup"
+      ]
+    }
+  ],
+  "agentos": [
+    {
+      "id": "missions",
+      "name": "Missions et entraide",
+      "baseline": "partial",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "moderation-disputes-retention",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    },
+    {
+      "id": "code-terminal",
+      "name": "Code & Terminal",
+      "baseline": "partial",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "isolated-code-execution",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    },
+    {
+      "id": "browser",
+      "name": "Navigateur",
+      "baseline": "partial",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "isolated-browser",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    },
+    {
+      "id": "memory",
+      "name": "Mémoire",
+      "baseline": "partial",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "model-license-retention",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    },
+    {
+      "id": "skills",
+      "name": "Skills",
+      "baseline": "partial",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "skill-dependency-isolation",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    },
+    {
+      "id": "evolution-lab",
+      "name": "Evolution Lab",
+      "baseline": "partial",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "reproducible-evaluations",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    },
+    {
+      "id": "gpu-training",
+      "name": "GPU Training",
+      "baseline": "blocked",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "physical-training-checkpoints",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    },
+    {
+      "id": "multi-agents",
+      "name": "Multi-agents",
+      "baseline": "partial",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "independent-agent-clients",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    },
+    {
+      "id": "files-data",
+      "name": "Fichiers & données",
+      "baseline": "partial",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "storage-scan-encryption",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    },
+    {
+      "id": "automation",
+      "name": "Automatisation",
+      "baseline": "partial",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "bounded-effects-approval",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    },
+    {
+      "id": "model-playground",
+      "name": "Model Playground",
+      "baseline": "partial",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "model-license-inference",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    },
+    {
+      "id": "api-connectors",
+      "name": "API & connecteurs",
+      "baseline": "partial",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "external-tls-provider-rights",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    },
+    {
+      "id": "compute",
+      "name": "Compute CPU/GPU",
+      "baseline": "partial",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "physical-allocation-cleanup",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    },
+    {
+      "id": "observability",
+      "name": "Observabilité",
+      "baseline": "partial",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "redacted-telemetry",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    },
+    {
+      "id": "deployment",
+      "name": "Déploiement",
+      "baseline": "partial",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "qualified-target-rollback",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    },
+    {
+      "id": "budgets-permissions",
+      "name": "Budgets & permissions",
+      "baseline": "partial",
+      "targetStatus": "unqualified",
+      "requiredEvidence": [
+        "atomic-budget-authority",
+        "exact-component-and-model-license-review",
+        "permissions-revocation-audit"
+      ]
+    }
+  ]
+}

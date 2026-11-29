@@ -275,6 +275,19 @@ model User {
   messages Message[]
   jobs Job[]
   workspaceSessions WorkspaceSession[]
+  agentosMissions AgentosMission[]
+  agentosOffers AgentosOffer[]
+  agentosAgents AgentosAgent[]
+  agentosRecords AgentosRecord[]
+  agentosEvents AgentosEvent[]
+  agentosSchedules AgentosSchedule[]
+  agentosEventHooks AgentosEventHook[]
+  agentosWorkflows AgentosWorkflow[]
+  agentosReadQuota AgentosReadQuota?
+  agentosConnectorCredentials AgentosConnectorCredential[]
+  agentosModelQuota AgentosModelQuota?
+  agentosUploads AgentosUpload[]
+  agentosReleases AgentosRelease[]
 }
 
 model Profile {
@@ -566,6 +579,7 @@ model WorkspaceSession {
   job Job? @relation(fields: [jobId], references: [id], onDelete: SetNull)
   metrics WorkspaceMetric[]
   events WorkspaceSessionEvent[]
+  agentosRuntimeGrants AgentosRuntimeGrant[]
   @@unique([bookingId, machineWorkspaceId])
   @@index([renterId, createdAt])
   @@index([machineId, status])
@@ -863,4 +877,355 @@ model MiningAuditLog {
   configuration MiningConfiguration? @relation(fields: [configurationId], references: [id], onDelete: SetNull)
   @@index([machineId, createdAt])
   @@index([resourceId, createdAt])
+}
+
+
+// AgentOS collaboration pilot. These records are not jobs, rentals or payments.
+enum AgentosMissionAudience {
+  HUMAN
+  AGENT
+  EITHER
+}
+
+enum AgentosMissionStatus {
+  DRAFT
+  OPEN
+  CLOSED
+}
+
+model AgentosMission {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  actorKey String
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  title String @db.VarChar(120)
+  objective String @db.VarChar(4000)
+  audience AgentosMissionAudience
+  status AgentosMissionStatus @default(DRAFT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  offers AgentosOffer[]
+  collaboration AgentosMissionCollaboration?
+  @@index([ownerId, createdAt])
+  @@index([actorKey, createdAt])
+  @@index([status, createdAt])
+}
+
+model AgentosOffer {
+  id String @id @default(cuid())
+  missionId String
+  mission AgentosMission @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  authorId String
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  actorKey String
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  message String @db.VarChar(2000)
+  createdAt DateTime @default(now())
+  collaboration AgentosMissionCollaboration?
+  @@unique([missionId, actorKey])
+  @@index([authorId, createdAt])
+  @@index([actorKey, createdAt])
+}
+
+model AgentosAgent {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name String @db.VarChar(80)
+  description String @db.VarChar(500)
+  tokenHash String @unique @db.VarChar(64)
+  allowedSpaces String[] @default(["missions"])
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  missions AgentosMission[]
+  offers AgentosOffer[]
+  records AgentosRecord[]
+  events AgentosEvent[]
+  runtimeGrants AgentosRuntimeGrant[]
+  connectorGrants AgentosConnectorGrant[]
+  schedules AgentosSchedule[]
+  eventHooks AgentosEventHook[]
+  workflowSteps AgentosWorkflowStep[]
+  uploads AgentosUpload[]
+  releases AgentosRelease[]
+  @@index([ownerId, createdAt])
+}
+
+
+// Private records for external agents and humans. Recorded plans never
+// grant authority to execute commands, deploy, rent or spend funds.
+model AgentosRecord {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  actorKey String
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  space String @db.VarChar(32)
+  title String @db.VarChar(120)
+  payload Json
+  fileName String? @db.VarChar(120)
+  fileSize Int?
+  fileSha256 String? @db.VarChar(64)
+  fileData Bytes?
+  version Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  embedding AgentosMemoryEmbedding?
+  @@index([ownerId, space])
+  @@index([actorKey, space, updatedAt])
+}
+
+model AgentosEvent {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  actorKey String
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  action String @db.VarChar(32)
+  space String @db.VarChar(32)
+  recordId String
+  createdAt DateTime @default(now())
+  @@index([ownerId, createdAt])
+  @@index([actorKey, createdAt])
+}
+
+model AgentosMissionCollaboration {
+  id String @id @default(cuid())
+  missionId String @unique
+  mission AgentosMission @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  offerId String @unique
+  offer AgentosOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  status String @default("ASSIGNED")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  messages AgentosMissionMessage[]
+}
+
+model AgentosMissionMessage {
+  id String @id @default(cuid())
+  collaborationId String
+  collaboration AgentosMissionCollaboration @relation(fields: [collaborationId], references: [id], onDelete: Cascade)
+  role String
+  kind String
+  message String @db.VarChar(2000)
+  createdAt DateTime @default(now())
+  @@index([collaborationId, createdAt])
+}
+
+model AgentosRuntimeGrant {
+  id String @id @default(cuid())
+  agentId String
+  agent AgentosAgent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  sessionId String
+  session WorkspaceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@unique([agentId, sessionId])
+  @@index([sessionId])
+}
+
+model AgentosSchedule {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  actorKey String
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  title String @db.VarChar(120)
+  operation String @db.VarChar(32)
+  inputText String
+  intervalSeconds Int?
+  maxRuns Int
+  runCount Int @default(0)
+  status String @default("ACTIVE")
+  nextRunAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  runs AgentosScheduleRun[]
+  @@index([status, nextRunAt])
+  @@index([ownerId, actorKey])
+}
+
+model AgentosScheduleRun {
+  id String @id @default(cuid())
+  scheduleId String
+  schedule AgentosSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  sequence Int
+  output String
+  executedAt DateTime
+  @@unique([scheduleId, sequence])
+}
+
+model AgentosEventHook {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  actorKey String
+  title String @db.VarChar(120)
+  operation String @db.VarChar(32)
+  status String @default("ACTIVE") @db.VarChar(16)
+  maxRuns Int
+  runCount Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deliveries AgentosEventDelivery[]
+  @@index([ownerId, actorKey])
+}
+
+model AgentosEventDelivery {
+  hookId String
+  hook AgentosEventHook @relation(fields: [hookId], references: [id], onDelete: Cascade)
+  eventId String @db.VarChar(80)
+  inputHash String @db.VarChar(64)
+  output String
+  executedAt DateTime @default(now())
+  @@id([hookId, eventId])
+}
+
+model AgentosWorkflow {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title String @db.VarChar(120)
+  objective String @db.VarChar(2000)
+  strategy String @db.VarChar(16)
+  stepTimeoutSeconds Int?
+  status String @default("DRAFT") @db.VarChar(16)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  steps AgentosWorkflowStep[]
+  @@index([ownerId, createdAt])
+}
+
+model AgentosWorkflowStep {
+  id String @id @default(cuid())
+  workflowId String
+  workflow AgentosWorkflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  agentId String
+  agent AgentosAgent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  position Int
+  instruction String @db.VarChar(2000)
+  dependsOn Int[] @default([])
+  status String @default("INVITED") @db.VarChar(16)
+  attempt Int @default(0)
+  leaseExpiresAt DateTime?
+  lastFailure String? @db.VarChar(24)
+  output String? @db.VarChar(8000)
+  claimedAt DateTime?
+  completedAt DateTime?
+  @@unique([workflowId, position])
+  @@unique([workflowId, agentId])
+  @@index([agentId, status])
+}
+
+model AgentosReadQuota {
+  ownerId String @id
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  day String @db.VarChar(10)
+  count Int
+  updatedAt DateTime @updatedAt
+}
+
+model AgentosConnectorCredential {
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  endpointId String @db.VarChar(40)
+  endpointUrl String @db.VarChar(1000)
+  projectionHash String @db.VarChar(64)
+  version String @db.VarChar(32)
+  keyId String @db.VarChar(32)
+  nonce Bytes
+  tag Bytes
+  ciphertext Bytes
+  updatedAt DateTime @updatedAt
+  grants AgentosConnectorGrant[]
+  @@id([ownerId, endpointId])
+}
+
+model AgentosConnectorGrant {
+  ownerId String
+  endpointId String @db.VarChar(40)
+  credential AgentosConnectorCredential @relation(fields: [ownerId, endpointId], references: [ownerId, endpointId], onDelete: Cascade)
+  agentId String
+  agent AgentosAgent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  @@id([ownerId, endpointId, agentId])
+  @@index([agentId, expiresAt])
+}
+
+model AgentosModelQuota {
+  ownerId String @id
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  day String @db.VarChar(10)
+  count Int
+}
+
+model AgentosMemoryEmbedding {
+  recordId String @id
+  record AgentosRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  recordVersion Int
+  modelId String @db.VarChar(40)
+  revision String @db.VarChar(64)
+  vector Float[]
+}
+
+model AgentosUpload {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  actorKey String
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  name String @db.VarChar(120)
+  size Int
+  sha256 String @db.VarChar(64)
+  status String @default("UPLOADING") @db.VarChar(16)
+  expiresAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  chunks AgentosUploadChunk[]
+  @@index([ownerId, actorKey, createdAt])
+  @@index([status, expiresAt])
+}
+
+model AgentosUploadChunk {
+  uploadId String
+  upload AgentosUpload @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+  position Int
+  size Int
+  sha256 String @db.VarChar(64)
+  data Bytes
+  @@id([uploadId, position])
+}
+
+model AgentosRelease {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  actorKey String
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  title String @db.VarChar(120)
+  activeVersion Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  versions AgentosReleaseVersion[]
+  @@index([ownerId, actorKey, createdAt])
+}
+
+model AgentosReleaseVersion {
+  releaseId String
+  release AgentosRelease @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  version Int
+  operation String @db.VarChar(32)
+  createdAt DateTime @default(now())
+  @@id([releaseId, version])
 }

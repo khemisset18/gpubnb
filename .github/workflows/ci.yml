@@ -20,7 +20,7 @@ jobs:
           --health-cmd "pg_isready -U postgres" --health-interval 10s
           --health-timeout 5s --health-retries 5
       redis:
-        image: redis:7-alpine
+        image: valkey/valkey:8.1.12-alpine
         ports: ["6379:6379"]
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gpubnb
@@ -154,6 +154,7 @@ jobs:
       - run: node --check apps/web/config.js
       - run: node --check apps/web/account.js
       - run: node --check apps/web/workspaces.js
+      - run: node --check apps/web/agentos.js
       - run: node --check apps/web/publish.js
       - run: node --check apps/web/choose-workspace.js
       - run: node --check apps/web/rental-owner.js
@@ -257,3 +258,26 @@ jobs:
         run: bash -n sandbox/*.sh scripts/*.sh
       - name: Python compile
         run: python3 -m py_compile agent/agent.py agent/gpubnb_agent/*.py
+
+  open-runtime-candidates:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate isolated Compose configuration
+        env:
+          GPUBNB_LAB_DB_PASSWORD: fixture-db-not-production
+          GPUBNB_LAB_CACHE_PASSWORD: fixture-cache-not-production
+        run: docker compose -f infra/docker-compose.open-runtime.yml config --quiet
+      - name: Check Linux diagnostic recipe
+        run: |
+          bash -n gpubnb-os/open-runtime/prepare-live.sh
+          python3 -m json.tool workspaces/open-runtime-plan.json >/dev/null
+      - name: Build and exercise AOSP tools candidate (not a release)
+        run: |
+          docker build --tag gpubnb-mobile-open:ci --file workspaces/mobile/Dockerfile.open-tools workspaces/mobile
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m --cap-drop ALL --security-opt no-new-privileges gpubnb-mobile-open:ci
+      - name: Record npm lock metadata
+        run: node scripts/open-runtime-inventory.mjs > "${RUNNER_TEMP}/open-runtime-inventory.json"

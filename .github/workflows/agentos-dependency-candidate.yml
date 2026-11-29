@@ -1,0 +1,62 @@
+name: AgentOS dependency remediation candidate
+on:
+  pull_request:
+    branches:
+      - feat/agentos-collaboration-foundation-20261129
+permissions:
+  contents: read
+jobs:
+  resolve-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Resolve patched dependencies in disposable checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          for directory in . apps/api; do
+            (
+              cd "$directory"
+              npm pkg set 'dependencies.fastify=5.12.2' 'dependencies.zod=4.6.7' 'overrides.brace-expansion=5.0.11' 'overrides.effect=3.22.1'
+              npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+            )
+          done
+      - name: Record exact candidate package metadata
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          for (const dir of ['','apps/api/']) {
+            const file=dir+'package-lock.json';
+            const original=JSON.parse(execFileSync('git',['show','HEAD:'+file],{encoding:'utf8'}));
+            const candidate=JSON.parse(fs.readFileSync(file,'utf8'));
+            const changes=Object.fromEntries(Object.entries(candidate.packages).filter(([k,v])=>JSON.stringify(original.packages[k])!==JSON.stringify(v)));
+            const removed=Object.keys(original.packages).filter(k=>!(k in candidate.packages));
+            console.log('AGENTOS_LOCK_DELTA '+JSON.stringify({file,changes,removed}));
+          }
+          NODE
+      - name: Audit candidate (root)
+        run: npm audit --audit-level=high
+      - name: Audit candidate (API)
+        if: always()
+        working-directory: apps/api
+        run: npm audit --audit-level=high
+      - name: Preserve proposed changes for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-remediation-candidate-not-approved
+          path: |
+            package.json
+            package-lock.json
+            apps/api/package.json
+            apps/api/package-lock.json
+          retention-days: 3
