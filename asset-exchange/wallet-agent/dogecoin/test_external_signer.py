@@ -94,9 +94,7 @@ assert envelope['requestDigest']==REQUEST
 pairing=broker.validate_pairing(envelope['pairing'],envelope['pairingDigest'])
 signer=EphemeralSigner.__new__(EphemeralSigner)
 signer.path=Path(KEY)
-public=signer._run(['ec','-in',KEY,'-pubout','-conv_form','compressed','-outform','DER'])
-assert public.startswith(broker.policy.SPKI_PREFIX)
-signer.public=public[len(broker.policy.SPKI_PREFIX):]
+signer.public=signer.read_public_key()
 assert signer.public.hex()==pairing['refundPublicHex']==review['refundPublicHex']
 # This is disposable software-test approval, never a physical device/display claim.
 assert b'PRIVATE KEY' not in raw

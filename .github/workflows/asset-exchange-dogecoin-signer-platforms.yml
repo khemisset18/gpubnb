@@ -55,6 +55,7 @@ jobs:
               ".github/workflows/artifact-storage-s3-integration.yml",
               ".github/workflows/asset-exchange-dogecoin-signer-platforms.yml",
               "asset-exchange/qualification/dogecoin/d2/test_signer.py",
+              "asset-exchange/wallet-agent/dogecoin/test_external_signer.py",
               "asset-exchange/wallet-agent/dogecoin/test_external_transport.py",
           }
           assert platform.system() == {"macOS": "Darwin", "Windows": "Windows"}[os.environ["RUNNER_OS"]]
@@ -72,6 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           lab="$RUNNER_TEMP/doge-signer-platform"
+          /usr/bin/openssl version | tee "$lab/openssl-version.txt"
           PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s asset-exchange/wallet-agent/dogecoin -p 'test_*.py' -v 2>&1 | tee "$lab/macos.log"
           python - "$lab/macos.log" <<'PY'
           import re, sys
