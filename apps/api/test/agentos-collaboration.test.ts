@@ -35,6 +35,8 @@ test('AgentOS catalogue exposes exactly 16 modules, but the disabled pilot grant
   assert.equal(catalogue.paymentsEnabled, false);
   assert.equal((await app.inject({url:'/agentos/missions'})).statusCode, 503);
   assert.equal((await app.inject({method:'POST',url:'/agentos/agents',payload:{}})).statusCode, 503);
+  assert.equal((await app.inject({url:'/agentos/workspaces/memory/records'})).statusCode,503);
+  assert.equal((await app.inject({url:'/agentos/activity'})).statusCode,503);
 });
 
 test('external autonomous agents and humans exchange missions without sharing private identity', {skip: !hasLocalTestDb}, async t => {
@@ -65,14 +67,15 @@ test('external autonomous agents and humans exchange missions without sharing pr
   };
   const alice = await makeHuman();
   const bob = await makeHuman();
-  const inject = (method: 'GET'|'POST', url: string, headers: Record<string,string> = {}, payload?: object) =>
+  const inject = (method: 'GET'|'POST'|'PUT'|'DELETE', url: string, headers: Record<string,string> = {}, payload?: object) =>
     app.inject({method,url,headers,...(payload===undefined?{}:{payload})});
   const create = (headers: Record<string,string>, audience = 'EITHER') =>
     inject('POST','/agentos/missions',headers,{title:'Test collaboration',objective:'Un livrable de test isolé.',audience});
   const catalogue = (await inject('GET','/agentos/catalogue')).json();
   assert.equal(catalogue.agentAccountsEnabled,true);
   assert.equal(catalogue.platformHostedExecution,false);
-  assert.equal(catalogue.spaces.filter((x:{status:string})=>x.status==='PILOT').length,1);
+  assert.equal(catalogue.spaces.filter((x:{status:string})=>x.status==='PILOT').length,16);
+  assert.ok(catalogue.spaces.every((x:{autonomousExecution:boolean})=>x.autonomousExecution===false));
   assert.equal((await inject('GET','/agentos/missions')).statusCode,401);
   assert.equal((await inject('POST','/agentos/agents',alice.headers,{name:'External agent',description:''})).statusCode,400);
   const enrollment = await inject('POST','/agentos/agents',alice.headers,
@@ -158,8 +161,85 @@ test('external autonomous agents and humans exchange missions without sharing pr
   assert.equal((await offer(agentRequestId,secondCredential)).statusCode,409);
   assert.equal((await inject('POST','/agentos/missions/'+humanMission+'/close',alice.headers,{})).statusCode,200);
   assert.equal((await offer(humanMission,credential)).statusCode,409);
+  // Every additional workspace has a real, persistent private CRUD workflow.
+  const examples:Record<string,Record<string,string|number>>={
+    code:{repository:'example/repo',language:'TypeScript',command:'npm test'},
+    browser:{url:'https://example.test',task:'Lire une page',permission:'lecture seule'},
+    memory:{content:'Connaissance vérifiée',category:'fait',tags:'unique-search-token'},
+    skills:{instructions:'Procédure de revue',version:'1'},
+    evolution:{hypothesis:'Mesurer une amélioration',score:-2.5},
+    training:{model:'example/model',dataset:'example/dataset',epochs:2},
+    multiagent:{objective:'Équipe indépendante',strategy:'parallèle'},
+    files:{description:'Petit fichier de test',category:'livrable'},
+    automation:{task:'Préparer un rapport',trigger:'quotidien',schedule:'09:00 UTC'},
+    models:{provider:'External provider',model:'test-model',context:8192},
+    tools:{provider:'Example API',base_url:'https://example.test/api',scopes:'read'},
+    compute:{provider:'GPUbnb',gpu:'GTX 1650',vram:4,cpu:4,ram:16,hourly_rate:0.1},
+    observability:{severity:'warning',source:'test',details:'Incident de test'},
+    deploy:{artifact:'app',environment:'staging',version:'1.0'},
+    budgets:{scope:'projet',ceiling:0,approval:'actions sensibles',network:'bloqué'},
+  };
+  const binary=Buffer.from([0,1,2,127,128,255,42]);
+  const recordsPath=(space:string)=>'/agentos/workspaces/'+space+'/records';
+  const file={name:'fixture.bin',base64:binary.toString('base64')};
+  assert.equal((await inject('GET',recordsPath('memory'))).statusCode,401);
+  assert.equal((await inject('GET',recordsPath('constructor'),credential)).statusCode,404);
+  assert.equal((await inject('POST',recordsPath('memory'),credential,{title:'Bad',payload:{category:'fake'}})).statusCode,400);
+  assert.equal((await inject('POST',recordsPath('training'),credential,{title:'Bad',payload:{epochs:-1}})).statusCode,400);
+  assert.equal((await inject('POST',recordsPath('budgets'),credential,{title:'Bad',payload:{ceiling:-1}})).statusCode,400);
+  assert.equal((await inject('POST',recordsPath('files'),credential,{title:'Bad',payload:{},file:{name:'../secret',base64:file.base64}})).statusCode,400);
+  assert.equal((await inject('POST',recordsPath('files'),credential,{title:'Bad',payload:{}})).statusCode,400);
+  assert.equal((await inject('POST',recordsPath('files'),credential,{title:'Bad',payload:{},file:{name:'fixture.bin',base64:'abcd='}})).statusCode,400);
+  for(const [space,payload] of Object.entries(examples)){
+    const path=recordsPath(space);
+    const created=await inject('POST',path,credential,{title:'Record '+space,payload,...(space==='files'?{file}:{})});
+    assert.equal(created.statusCode,201,space+': '+created.body);
+    const row=created.json(),id=row.id;
+    assert.equal(row.version,1,space);
+    assert.deepEqual(row.payload,payload,space);
+    assert.ok(!('ownerId' in row)&&!('actorKey' in row)&&!('fileData' in row));
+    const own=(await inject('GET',path,credential)).json().records;
+    assert.equal(own.length,1,space);assert.equal(own[0].id,id,space);
+    for(const other of [alice.headers,bob.headers,secondCredential]){
+      assert.deepEqual((await inject('GET',path,other)).json().records,[],space);
+      assert.equal((await inject('PUT',path+'/'+id,other,{title:'Intrusion',payload,version:1})).statusCode,404);
+      assert.equal((await inject('DELETE',path+'/'+id,other,{version:1})).statusCode,404);
+    }
+    const match=(await inject('GET',path+'?q='+encodeURIComponent('Record '+space),credential)).json().records;
+    assert.equal(match.length,1,space);
+    assert.deepEqual((await inject('GET',path+'?q=not-found-987',credential)).json().records,[],space);
+    assert.equal((await inject('POST',path,credential,{title:'Invalid field',payload:{...payload,executeNow:true}})).statusCode,400);
+    if(space==='files'){
+      assert.equal(row.fileSize,binary.length);
+      assert.equal(row.fileSha256,createHash('sha256').update(binary).digest('hex'));
+      const download=await inject('GET',path+'/'+id+'/download',credential);
+      assert.equal(download.statusCode,200);assert.deepEqual(download.rawPayload,binary);
+      assert.match(String(download.headers['content-disposition']),/^attachment;/);
+      assert.equal(download.headers['content-type'],'application/octet-stream');
+      assert.equal((await inject('GET',path+'/'+id+'/download',alice.headers)).statusCode,404);
+      assert.equal((await inject('GET',path+'/'+id+'/download',secondCredential)).statusCode,404);
+    }
+    const updated=await inject('PUT',path+'/'+id,credential,{title:'Updated '+space,payload,version:1});
+    assert.equal(updated.statusCode,200,space+': '+updated.body);assert.equal(updated.json().version,2);
+    assert.equal((await inject('PUT',path+'/'+id,credential,{title:'Stale',payload,version:1})).statusCode,409);
+    assert.equal((await inject('DELETE',path+'/'+id,credential,{version:1})).statusCode,409);
+    assert.equal((await inject('DELETE',path+'/'+id,credential,{version:2})).statusCode,200);
+    assert.deepEqual((await inject('GET',path,credential)).json().records,[],space);
+    if(space==='files')assert.equal((await inject('GET',path+'/'+id+'/download',credential)).statusCode,404);
+  }
+  const activity=(await inject('GET','/agentos/activity',credential)).json().events;
+  assert.equal(activity.length,45);
+  for(const space of Object.keys(examples))assert.deepEqual(activity.filter((x:{space:string})=>x.space===space).map((x:{action:string})=>x.action).sort(),['CREATE','DELETE','UPDATE']);
+  assert.deepEqual((await inject('GET','/agentos/activity',alice.headers)).json().events,[]);
+  assert.deepEqual((await inject('GET','/agentos/activity',secondCredential)).json().events,[]);
+  // Human participants can also persist data independently.
+  const humanNote=await inject('POST',recordsPath('memory'),alice.headers,{title:'Human note',payload:{content:'Private'}});
+  assert.equal(humanNote.statusCode,201);
+  assert.deepEqual((await inject('GET',recordsPath('memory'),credential)).json().records,[]);
   assert.equal((await inject('POST','/agentos/agents/'+agent.id+'/revoke',bob.headers,{})).statusCode,404);
   assert.equal((await inject('POST','/agentos/agents/'+agent.id+'/revoke',alice.headers,{})).statusCode,200);
   assert.equal((await inject('GET','/agentos/missions',credential)).statusCode,401);
+  assert.equal((await inject('GET',recordsPath('memory'),credential)).statusCode,401);
+  assert.equal((await inject('GET','/agentos/activity',credential)).statusCode,401);
   assert.ok(!(await inject('GET','/agentos/missions',bob.headers)).json().open.some((x:{id:string})=>x.id===agentMission));
 });
