@@ -14,6 +14,9 @@ import { sweepStaleJobs } from './job-staleness-sweep.js';
 import { processAcceleratorHeartbeat } from './accelerator-heartbeat-service.js';
 import { listOwnerMachineAccelerators, listPublicMachineAccelerators } from './accelerator-public-view.js';
 import { registerDeviceAuthorizationRoutes } from './device-authorization-routes.js';
+import { registerAgentosRoutes } from './agentos-routes.js';
+import { runDueAgentosSchedules } from './agentos-local-routes.js';
+import { purgeExpiredAgentosUploads } from './agentos-upload-routes.js';
 import { registerRentalResourceAuthorityRoutes } from './rental-resource-routes.js';
 import { requestSettlement, confirmSettlement } from './settlement-transactions.js';
 import { allocateBookingResources, ResourceAllocationError } from './resource-allocation-service.js';
@@ -34,6 +37,7 @@ redis.on('error',(err:Error)=>app.log.error({err},'redis_error'));
 await app.register(cookie); await app.register(helmet,{contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'",'https://cdn.jsdelivr.net'],styleSrc:["'self'"],imgSrc:["'self'",'data:','https:'],connectSrc:["'self'",'https:'],objectSrc:["'none'"],baseUri:["'self'"],frameAncestors:["'none'"],formAction:["'self'"]}}}); await app.register(rateLimit,{max:120,timeWindow:'1 minute'});
 app.addHook('onRequest',async(req,reply)=>{reply.header('cache-control','no-store');reply.header('x-request-id',req.id);if(!assertTrustedOrigin(req,reply,config.PUBLIC_APP_DOMAIN))return reply;});
 registerDeviceAuthorizationRoutes(app, db, redis);
+registerAgentosRoutes(app, db, redis);
 app.setErrorHandler((err,req,reply)=>{if(err instanceof ZodError)return reply.code(400).send({error:'invalid_request',issues:err.issues.map(x=>({path:x.path.join('.'),message:x.message}))});const clientError=publicClientError(err);if(clientError){req.log.warn({err},'client_request_error');return reply.code(clientError.statusCode).send({error:clientError.code});}req.log.error(err);return reply.code(500).send({error:'internal_error'});});
 app.get('/health',async()=>({ok:true,cluster:config.SOLANA_CLUSTER,mainnetEnabled:config.ALLOW_MAINNET==='true',escrowConfigured:config.ESCROW_PROGRAM_ID!=='NOT_DEPLOYED_YET'}));
 app.get('/ready',async(req,reply)=>{try{await db.$queryRaw`SELECT 1`;await redis.ping();await verifyRedisReadiness();return {ok:true}}catch(err){req.log.error(err);return reply.code(503).send({ok:false})}});
@@ -277,6 +281,35 @@ let reconciling=false;
 const reconcileIntervalId=setInterval(()=>{if(reconciling)return;reconciling=true;const now=new Date();runWithDistributedTaskLease(redis,'api-reconciliation-tick',()=>Promise.all([reconcileDevelopmentBookingsScheduled(redis,db,now).then(({result,leaseLost})=>{if(leaseLost)app.log.warn({task:'development-bookings'},'distributed_task_lease_lost');if(Object.values(result).some(v=>v>0))app.log.info({...result},'gpu_booking_reconciled');}).catch(err=>app.log.error({err},'gpu_booking_reconcile_failed')),reconcileStalledActivations(db,now).then(result=>{if(result.degraded>0)app.log.info({...result},'stalled_booking_activation_degraded');}).catch(err=>app.log.error({err},'stalled_activation_reconcile_failed')),reconcileOrphanedDepositBookings(db,now).then(result=>{if(result.cancelled>0)app.log.info({...result},'orphaned_deposit_bookings_cancelled');}).catch(err=>app.log.error({err},'orphaned_deposit_reconcile_failed')),reconcileDevBypassSettlements(db,now).then(result=>{if(result.settled>0)app.log.info({settled:result.settled},'dev_bypass_bookings_settled');if(result.failed.length>0)app.log.warn({failed:result.failed},'dev_bypass_settlement_attempt_failed');}).catch(err=>app.log.error({err},'dev_bypass_settlement_reconcile_failed')),reconcileExpiredActiveDeveloperBookings(db,now).then(result=>{if(result.completed>0)app.log.info({...result},'expired_active_developer_bookings_completed');}).catch(err=>app.log.error({err},'expired_active_developer_bookings_reconcile_failed'))]),{ttlMs:30_000,renewalMs:10_000}).then(lease=>{if(lease.status==='executed'&&lease.leaseLost)app.log.warn({task:'api-reconciliation-tick'},'distributed_task_lease_lost');}).catch(err=>app.log.error({err},'api_reconciliation_tick_failed')).finally(()=>{reconciling=false});},10_000);
 let sweeping=false;
 const sweepIntervalId=setInterval(()=>{if(sweeping)return;sweeping=true;runWithDistributedTaskLease(redis,'api-sweep-tick',async()=>{const offline=await sweepOfflineMachines(db,new Date(),config.HEARTBEAT_OFFLINE_SECONDS);const staleJobs=await sweepStaleJobs(db,new Date(),config.JOB_STALE_AFTER_SECONDS);if(offline.machinesOffline>0||staleJobs.jobsTimedOut>0||staleJobs.jobsFailed>0)app.log.info({offline:{...offline,cutoff:offline.cutoff.toISOString()},staleJobs:{...staleJobs,cutoff:staleJobs.cutoff.toISOString()}},'offline_sweep_completed');},{ttlMs:120_000,renewalMs:30_000}).then(lease=>{if(lease.status==='executed'&&lease.leaseLost)app.log.warn({task:'api-sweep-tick'},'distributed_task_lease_lost');}).catch(err=>app.log.error({err},'offline_sweep_failed')).finally(()=>{sweeping=false});},Math.max(config.HEARTBEAT_OFFLINE_SECONDS,30)*1000);
-const shutdown=async(signal:string)=>{app.log.info({signal},'shutdown');clearInterval(reconcileIntervalId);clearInterval(sweepIntervalId);await app.close();await db.$disconnect();redis.disconnect();process.exit(0)};
+let agentosScheduling=false;
+const agentosScheduleIntervalId=setInterval(()=>{
+  if(agentosScheduling||config.AGENTOS_COLLABORATION_ENABLED!=='true')return;
+  agentosScheduling=true;
+  void runWithDistributedTaskLease(redis,'agentos-local-schedules',async()=>{await runDueAgentosSchedules(db);},{ttlMs:30000,renewalMs:10000}).catch(()=>app.log.error('agentos_local_scheduler_failed')).finally(()=>{agentosScheduling=false;});
+},10000);
+const agentosUploadCleanupStop = new AbortController();
+let agentosUploadCleanup: Promise<unknown> | undefined;
+const agentosUploadCleanupIntervalId = setInterval(() => {
+  if (agentosUploadCleanup) return;
+  agentosUploadCleanup = runWithDistributedTaskLease(redis, 'agentos-upload-expiry', async () => {
+    const removed = await purgeExpiredAgentosUploads(db, new Date(), agentosUploadCleanupStop.signal);
+    if (removed > 0) app.log.info({ removed }, 'agentos_expired_uploads_purged');
+  }, { ttlMs: 60_000, renewalMs: 15_000 }).catch(() => {
+    app.log.error('agentos_upload_expiry_failed');
+  }).finally(() => { agentosUploadCleanup = undefined; });
+}, 60_000);
+const shutdown = async (signal: string) => {
+  app.log.info({ signal }, 'shutdown');
+  clearInterval(reconcileIntervalId);
+  clearInterval(sweepIntervalId);
+  clearInterval(agentosScheduleIntervalId);
+  clearInterval(agentosUploadCleanupIntervalId);
+  agentosUploadCleanupStop.abort();
+  await agentosUploadCleanup;
+  await app.close();
+  await db.$disconnect();
+  redis.disconnect();
+  process.exit(0);
+};
 process.once('SIGTERM',()=>void shutdown('SIGTERM'));process.once('SIGINT',()=>void shutdown('SIGINT'));
 await app.listen({host:config.API_BIND_HOST,port:config.PORT});

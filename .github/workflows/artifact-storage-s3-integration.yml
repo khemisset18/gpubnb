@@ -25,7 +25,7 @@ permissions:
   contents: read
 
 jobs:
-  minio-roundtrip:
+  s3-roundtrip:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -38,29 +38,70 @@ jobs:
       - name: Install locked API dependencies
         working-directory: apps/api
         run: npm ci
-      - name: Start S3-compatible MinIO
+      # MinIO Community's former Docker Hub image is no longer pullable.
+      # Use the maintained upstream SeaweedFS release solely as a disposable
+      # real S3 fixture; no production storage migration is implied.
+      # https://github.com/seaweedfs/seaweedfs/releases/tag/4.55
+      - name: Generate isolated S3 test credentials
+        shell: bash
         run: |
-          docker run -d --rm --name gpubnb-minio \
-            -p 9000:9000 \
-            -e MINIO_ROOT_USER=gpubnb-ci-access \
-            -e MINIO_ROOT_PASSWORD=gpubnb-ci-secret-key \
-            minio/minio:latest server /data --address :9000
-          for attempt in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:9000/minio/health/live >/dev/null; then
-              exit 0
-            fi
-            sleep 1
-          done
-          docker logs gpubnb-minio
-          exit 1
+          set -euo pipefail
+          access="$(openssl rand -hex 12)"
+          secret="$(openssl rand -hex 32)"
+          echo "::add-mask::$access"
+          echo "::add-mask::$secret"
+          echo "ARTIFACT_S3_ACCESS_KEY_ID=$access" >> "$GITHUB_ENV"
+          echo "ARTIFACT_S3_SECRET_ACCESS_KEY=$secret" >> "$GITHUB_ENV"
+      - name: Start versioned S3-compatible SeaweedFS
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=chrislusf/seaweedfs:4.55
+          docker pull "$image"
+          docker image inspect --format '{{json .RepoDigests}}' "$image"
+          image_id="$(docker image inspect --format '{{.Id}}' "$image")"
+          export AWS_ACCESS_KEY_ID="$ARTIFACT_S3_ACCESS_KEY_ID"
+          export AWS_SECRET_ACCESS_KEY="$ARTIFACT_S3_SECRET_ACCESS_KEY"
+          docker run -d --name gpubnb-s3 \
+            -p 127.0.0.1:9000:8333 \
+            -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
+            "$image_id"
+      - name: Verify authenticated S3 readiness and deny invalid credentials
+        working-directory: apps/api
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { S3Client, ListBucketsCommand } from '@aws-sdk/client-s3';
+          import { setTimeout as delay } from 'node:timers/promises';
+          const options = { endpoint: 'http://127.0.0.1:9000', region: 'us-east-1', forcePathStyle: true, maxAttempts: 1 };
+          const client = new S3Client({ ...options, credentials: {
+            accessKeyId: process.env.ARTIFACT_S3_ACCESS_KEY_ID,
+            secretAccessKey: process.env.ARTIFACT_S3_SECRET_ACCESS_KEY,
+          } });
+          try {
+            let ready = false;
+            for (let attempt = 0; attempt < 30; attempt++) {
+              try {
+                await client.send(new ListBucketsCommand({}), { abortSignal: AbortSignal.timeout(2000) });
+                ready = true;
+                break;
+              } catch { await delay(1000); }
+            }
+            assert.ok(ready, 'S3 fixture did not become ready with valid credentials');
+          } finally { client.destroy(); }
+          const invalid = new S3Client({ ...options, credentials: { accessKeyId: 'invalid-test-access', secretAccessKey: 'invalid-test-secret' } });
+          try {
+            await assert.rejects(() => invalid.send(new ListBucketsCommand({}), { abortSignal: AbortSignal.timeout(5000) }),
+              error => error?.$metadata?.httpStatusCode === 403);
+          } finally { invalid.destroy(); }
+          NODE
       - name: Real S3 put/get round trip
         working-directory: apps/api
         env:
           ARTIFACT_S3_INTEGRATION: '1'
           ARTIFACT_S3_ENDPOINT: http://127.0.0.1:9000
           ARTIFACT_S3_REGION: us-east-1
-          ARTIFACT_S3_ACCESS_KEY_ID: gpubnb-ci-access
-          ARTIFACT_S3_SECRET_ACCESS_KEY: gpubnb-ci-secret-key
         run: npx tsx --test test/artifact-storage-s3.integration.test.ts
       - name: Real historical migration round trip
         working-directory: apps/api
@@ -68,12 +109,10 @@ jobs:
           ARTIFACT_S3_INTEGRATION: '1'
           ARTIFACT_S3_ENDPOINT: http://127.0.0.1:9000
           ARTIFACT_S3_REGION: us-east-1
-          ARTIFACT_S3_ACCESS_KEY_ID: gpubnb-ci-access
-          ARTIFACT_S3_SECRET_ACCESS_KEY: gpubnb-ci-secret-key
         run: npx tsx --test test/artifact-storage-migration-s3.integration.test.ts
-      - name: MinIO diagnostics
+      - name: S3 fixture diagnostics
         if: failure()
-        run: docker logs gpubnb-minio || true
-      - name: Stop MinIO
+        run: docker logs gpubnb-s3 || true
+      - name: Remove S3 test fixture
         if: always()
-        run: docker stop gpubnb-minio || true
+        run: docker rm -f gpubnb-s3 || true
