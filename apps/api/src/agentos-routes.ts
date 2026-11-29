@@ -14,6 +14,7 @@ import { registerAgentosLocalRoutes } from './agentos-local-routes.js';
 import { registerAgentosWorkflowRoutes } from './agentos-workflow-routes.js';
 import { registerAgentosReadRoutes } from './agentos-read-routes.js';
 import { registerAgentosUploadRoutes } from './agentos-upload-routes.js';
+import { registerAgentosReleaseRoutes } from './agentos-release-routes.js';
 import { parseReadEndpoints, type ReadEndpoint, type ReadResponse } from './agentos-read-engine.js';
 
 const missionInput = z.object({
@@ -95,6 +96,7 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
 
   registerAgentosWorkspaceRoutes(app,db,account);
   registerAgentosUploadRoutes(app,db,account);
+  registerAgentosReleaseRoutes(app,db,account);
   registerAgentosMissionCollaboration(app,db,account);
   registerAgentosRuntimeRoutes(app,db,account);
   registerAgentosLocalRoutes(app,db,account);

@@ -284,6 +284,7 @@ model User {
   agentosWorkflows AgentosWorkflow[]
   agentosReadQuota AgentosReadQuota?
   agentosUploads AgentosUpload[]
+  agentosReleases AgentosRelease[]
 }
 
 model Profile {
@@ -945,6 +946,7 @@ model AgentosAgent {
   schedules AgentosSchedule[]
   workflowSteps AgentosWorkflowStep[]
   uploads AgentosUpload[]
+  releases AgentosRelease[]
   @@index([ownerId, createdAt])
 }
 
@@ -1120,4 +1122,28 @@ model AgentosUploadChunk {
   sha256 String @db.VarChar(64)
   data Bytes
   @@id([uploadId, position])
+}
+
+model AgentosRelease {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  actorKey String
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  title String @db.VarChar(120)
+  activeVersion Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  versions AgentosReleaseVersion[]
+  @@index([ownerId, actorKey, createdAt])
+}
+
+model AgentosReleaseVersion {
+  releaseId String
+  release AgentosRelease @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  version Int
+  operation String @db.VarChar(32)
+  createdAt DateTime @default(now())
+  @@id([releaseId, version])
 }
