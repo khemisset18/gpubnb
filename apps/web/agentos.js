@@ -84,6 +84,61 @@ function recordCard(space,row,generation){
     }));
   return card;
 }
+async function renderLocalReleases(generation){
+  if(generation!==workspaceGeneration)return;
+  const panel=el('localReleaseContent'),base='/agentos/workspaces/deploy/releases';
+  panel.replaceChildren(make('p','Services privés versionnés pour les cinq opérations locales autorisées. Aucun conteneur, domaine public, fournisseur payant ou déploiement externe.'));
+  const form=make('form',undefined,'agentos-form'),title=make('input');
+  title.name='title';title.required=true;title.maxLength=120;labeled(form,'Nom du service',title);
+  labeled(form,'Opération initiale',localOperationSelect('operation','word-count'));
+  const list=make('div',undefined,'agentos-list');
+  const refresh=async()=>{
+    const result=await request(base);
+    if(generation!==workspaceGeneration)return;
+    list.replaceChildren(...(result.releases.length?result.releases.map(row=>{
+      const card=make('article',undefined,'agentos-card'),route=base+'/'+encodeURIComponent(row.id);
+      card.append(make('h3',row.title),make('p',row.activeVersion===null?'Inactif':'Version active : '+row.activeVersion),make('p','Endpoint privé : POST '+route+'/invoke'));
+      for(const version of row.versions){
+        const item=make('div',undefined,'agentos-card');
+        item.append(make('p','Version '+version.version+' · '+version.operation+(version.version===row.activeVersion?' · active':'')));
+        if(version.version!==row.activeVersion)item.append(action('Activer cette version',async()=>{
+          if(generation!==workspaceGeneration||!window.confirm('Activer cette version locale, en remplacement de la version actuelle ?'))return;
+          await post(route+'/activate',{version:version.version,authorizeLocalActivation:true});await refresh();
+        }));
+        card.append(item);
+      }
+      if(row.versions.length<10){
+        const update=make('form',undefined,'agentos-form');
+        labeled(update,'Nouvelle opération',localOperationSelect('operation','normalize-text'));
+        submitLocal(update,'Créer une nouvelle version inactive',async data=>{
+          await post(route+'/versions',{operation:data.get('operation')});await refresh();
+        },generation);
+        card.append(update);
+      }
+      if(row.activeVersion!==null){
+        const invoke=make('form',undefined,'agentos-form'),output=make('div');
+        localTextarea(invoke,'text','Entrée du service (sans secret)',8000);
+        submitLocal(invoke,'Appeler réellement le service',async data=>{
+          const result=await post(route+'/invoke',{text:data.get('text')});
+          if(generation===workspaceGeneration)output.replaceChildren(make('p','Version exécutée : '+result.version),make('pre',result.output));
+        },generation);
+        card.append(invoke,output,action('Désactiver',async()=>{
+          if(generation!==workspaceGeneration||!window.confirm('Désactiver ce service ?'))return;
+          await post(route+'/disable');await refresh();
+        }));
+      }else card.append(action('Supprimer',async()=>{
+        if(generation!==workspaceGeneration||!window.confirm('Supprimer ce service et toutes ses versions ?'))return;
+        await request(route,{method:'DELETE'});await refresh();
+      }));
+      return card;
+    }):[make('p','Aucun service local créé.')]));
+  };
+  submitLocal(form,'Créer le service inactif',async data=>{
+    await post(base,{title:data.get('title'),operation:data.get('operation')});
+    if(generation===workspaceGeneration){form.reset();await refresh();}
+  },generation);
+  panel.append(form,action('Actualiser les services',refresh),list);await refresh();
+}
 const largeFileBase='/agentos/workspaces/files/uploads';
 async function hashBuffer(bytes){
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -497,6 +552,7 @@ async function openWorkspace(space){
   el('teamWorkflowPanel').hidden=space.id!=='multiagent';el('teamWorkflows').replaceChildren();
   el('approvedReadPanel').hidden=!approvedReadSpaces.has(space.id);el('approvedReadContent').replaceChildren();
   el('largeFilePanel').hidden=space.id!=='files';el('largeFileContent').replaceChildren();
+  el('localReleasePanel').hidden=space.id!=='deploy';el('localReleaseContent').replaceChildren();
   workspaceMessage('Chargement…');el('workspacePanel').scrollIntoView({block:'start'});
   const generation=workspaceGeneration;
   try{await loadWorkspaceRecords();if(generation===workspaceGeneration)workspaceMessage('')}catch{if(generation===workspaceGeneration)workspaceMessage('Impossible de charger cet espace.')}
@@ -505,6 +561,7 @@ async function openWorkspace(space){
   if(generation===workspaceGeneration&&space.id==='multiagent')try{await renderTeamWorkflows(generation)}catch{if(generation===workspaceGeneration)el('teamWorkflows').replaceChildren(make('p','Équipes indisponibles.'));}
   if(generation===workspaceGeneration&&approvedReadSpaces.has(space.id))try{await renderApprovedReads(space,generation)}catch{if(generation===workspaceGeneration)el('approvedReadContent').replaceChildren(make('p','Lecture contrôlée indisponible.'));}
   if(generation===workspaceGeneration&&space.id==='files')try{await renderLargeFiles(generation)}catch{if(generation===workspaceGeneration)el('largeFileContent').replaceChildren(make('p','Stockage par blocs indisponible.'));}
+  if(generation===workspaceGeneration&&space.id==='deploy')try{await renderLocalReleases(generation)}catch{if(generation===workspaceGeneration)el('localReleaseContent').replaceChildren(make('p','Services locaux indisponibles.'));}
 }
 el('workspaceCancelEdit').addEventListener('click',()=>{resetWorkspaceForm();workspaceMessage('Modification annulée.')});
 el('workspaceSearch').addEventListener('submit',async event=>{
