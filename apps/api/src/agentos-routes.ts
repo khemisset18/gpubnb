@@ -18,6 +18,8 @@ import { registerAgentosReleaseRoutes } from './agentos-release-routes.js';
 import { registerAgentosModelRoutes } from './agentos-model-routes.js';
 import { parseAgentosModelProfiles } from './agentos-model-runtime.js';
 import { parseReadEndpoints, type ReadEndpoint, type ReadResponse } from './agentos-read-engine.js';
+import { registerAgentosConnectorRoutes } from './agentos-connector-routes.js';
+import { parseConnectorKeyring, parseConnectorProfiles, type ConnectorReader } from './agentos-connectors.js';
 
 const missionInput = z.object({
   title: z.string().trim().min(3).max(120),
@@ -44,7 +46,10 @@ const missionView = {
   actorKey: true, agent: { select: { id: true, name: true } },
 } satisfies Prisma.AgentosMissionSelect;
 
-export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, redis: Redis, readEndpoint?: (endpoint:ReadEndpoint)=>Promise<ReadResponse>) {
+export function registerAgentosRoutes(
+  app: FastifyInstance, db: PrismaClient, redis: Redis,
+  readEndpoint?: (endpoint:ReadEndpoint)=>Promise<ReadResponse>, connectorReader?: ConnectorReader,
+) {
   const enabled = () => config.AGENTOS_COLLABORATION_ENABLED === 'true';
   async function account(req: FastifyRequest, reply: FastifyReply, humanOnly = false): Promise<Actor | undefined> {
     reply.header('cache-control','no-store');
@@ -105,6 +110,9 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
   registerAgentosLocalRoutes(app,db,account);
   registerAgentosWorkflowRoutes(app,db,account);
   registerAgentosReadRoutes(app,db,account,parseReadEndpoints(config.AGENTOS_READ_ENDPOINTS_JSON),readEndpoint);
+  const connectors = parseConnectorProfiles(config.AGENTOS_CONNECTORS_JSON);
+  registerAgentosConnectorRoutes(app,db,account,connectors,
+    parseConnectorKeyring(config.AGENTOS_CONNECTOR_KEYRING_JSON, connectors.length > 0),connectorReader);
 
   // A signed-in human enrolls an external agent. No model or runtime is
   // hosted by GPUbnb. Token material is shown once, scoped to this API.

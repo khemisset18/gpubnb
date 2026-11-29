@@ -218,6 +218,85 @@ async function renderLargeFiles(generation){
   await refresh();
 }
 const approvedReadSpaces=new Set(['browser','tools','budgets']);
+async function renderAuthenticatedConnectors(generation){
+  const panel=el('connectorContent'),base='/agentos/workspaces/tools/connectors';
+  const refresh=async()=>{
+    const {connectors,retired,dailyLimit}=await request(base);
+    if(generation!==workspaceGeneration)return;
+    panel.replaceChildren(make('p',dailyLimit+' lectures HTTPS par jour à partager entre ce compte et ses agents.'));
+    if(!connectors.length)panel.append(make('p','Aucun connecteur authentifié approuvé.'));
+    for(const profile of connectors){
+      const route=base+'/'+encodeURIComponent(profile.id),credential=profile.credential;
+      const card=make('article',undefined,'agentos-card'),output=make('div');
+      output.setAttribute('aria-live','polite');
+      card.append(make('h4',profile.label),make('p',profile.url),make('p','Champs autorisés · '+profile.fields.join(', ')));
+      const form=make('form',undefined,'agentos-form');
+      const input=make('input');input.type='password';input.autocomplete='off';input.name='token';
+      input.minLength=8;input.maxLength=2048;input.required=true;
+      labeled(form,'Jeton du fournisseur en lecture seule',input);
+      submitLocal(form,credential?'Remplacer le jeton':'Chiffrer et autoriser le jeton',async data=>{
+        const token=data.get('token');form.reset();
+        if(credential&&!window.confirm('Remplacer le jeton de '+profile.label+' et révoquer les délégations existantes ?'))return;
+        await request(route+'/credential',{method:'PUT',body:JSON.stringify({
+          token,version:credential?.version??null,authorizeCredentialUse:true,
+        })});
+        await refresh();
+      },generation);
+      card.append(form);
+      if(credential){
+        if(!credential.ready)card.append(make('p','Le jeton doit être remplacé pour cette configuration.'));
+        card.append(action('Retirer le jeton',async()=>{
+          if(!window.confirm('Retirer ce jeton et toutes ses délégations ?'))return;
+          await request(route+'/credential',{method:'DELETE',body:JSON.stringify({version:credential.version})});
+          await refresh();
+        }));
+      }
+      if(credential?.ready){
+        card.append(action('Lire '+profile.label,async()=>{
+          if(!window.confirm('Autoriser la lecture authentifiée de '+profile.url+' ?'))return;
+          const result=await post(route+'/read',{authorizeRead:true});
+          if(generation===workspaceGeneration)output.replaceChildren(make('pre',JSON.stringify(result.values,null,2)));
+        }),action('Choisir un agent à autoriser',async()=>{
+          const {agents}=await request('/agentos/agents');
+          if(generation!==workspaceGeneration)return;
+          const grant=make('form',undefined,'agentos-form'),select=make('select');
+          select.name='agentId';select.required=true;
+          const prompt=make('option','Sélectionner un agent');prompt.value='';select.append(prompt);
+          for(const agent of agents.filter(item=>!item.revokedAt&&Date.parse(item.expiresAt)>Date.now()&&item.allowedSpaces.includes('tools'))){
+            const choice=make('option',agent.name);choice.value=agent.id;select.append(choice);
+          }
+          labeled(grant,'Agent avec accès API & connecteurs',select);
+          localNumber(grant,'minutes','Durée en minutes',1,60,15);
+          submitLocal(grant,'Autoriser la lecture de cette destination',async data=>{
+            await post(route+'/grants',{agentId:data.get('agentId'),minutes:Number(data.get('minutes')),
+              version:credential.version,authorizeReadOnly:true});
+            await refresh();
+          },generation);
+          output.replaceChildren(grant);
+        }));
+        for(const grant of credential.grants){
+          const row=make('div');
+          row.append(make('p',grant.agent.name+' · '+new Date(grant.expiresAt).toLocaleString()),action('Révoquer la délégation',async()=>{
+            await request(route+'/grants/'+encodeURIComponent(grant.agentId),{method:'DELETE'});await refresh();
+          }));
+          card.append(row);
+        }
+      }
+      card.append(output);panel.append(card);
+    }
+    for(const entry of retired){
+      const card=make('article',undefined,'agentos-card');
+      card.append(make('p','Connecteur retiré · '+entry.id),action('Supprimer son ancien jeton',async()=>{
+        if(!window.confirm('Supprimer le jeton de cette destination retirée ?'))return;
+        await request(base+'/'+encodeURIComponent(entry.id)+'/credential',{method:'DELETE',
+          body:JSON.stringify({version:entry.version})});
+        await refresh();
+      }));
+      panel.append(card);
+    }
+  };
+  await refresh();
+}
 async function renderApprovedReads(space,generation){
   if(generation!==workspaceGeneration)return;
   const panel=el('approvedReadContent'),base='/agentos/workspaces/'+encodeURIComponent(space.id);
@@ -735,7 +814,7 @@ async function openWorkspace(space){
   }
   workspaceGeneration++;currentWorkspace=space;
   el('workspaceTitle').textContent=space.name;
-  el('workspaceMode').textContent=space.runtimeIntegrationPending?'Fiches et suivi disponibles. Moteur externe non connecté.':space.mode==='PRIVATE_FILES'?'Stockage de petits fichiers privés. Analyse antivirus et gros datasets non intégrés.':'Fonctions de gestion privées disponibles.';
+  el('workspaceMode').textContent=space.id==='tools'?'Connecteurs et lectures HTTPS approuvés par l’opérateur.':space.runtimeIntegrationPending?'Fiches et suivi disponibles. Moteur externe non connecté.':space.mode==='PRIVATE_FILES'?'Stockage de petits fichiers privés. Analyse antivirus et gros datasets non intégrés.':'Fonctions de gestion privées disponibles.';
   el('missionPanel').hidden=true;el('workspacePanel').hidden=false;
   el('workspaceAudit').hidden=space.id!=='observability';
   el('workspaceSearch').reset();el('workspaceRecords').replaceChildren();
@@ -745,6 +824,7 @@ async function openWorkspace(space){
   el('modelRuntimePanel').hidden=!modelRuntimeSpaces.has(space.id);el('modelRuntime').replaceChildren();
   el('teamWorkflowPanel').hidden=space.id!=='multiagent';el('teamWorkflows').replaceChildren();
   el('approvedReadPanel').hidden=!approvedReadSpaces.has(space.id);el('approvedReadContent').replaceChildren();
+  el('connectorPanel').hidden=space.id!=='tools';el('connectorContent').replaceChildren();
   el('largeFilePanel').hidden=space.id!=='files';el('largeFileContent').replaceChildren();
   el('localReleasePanel').hidden=space.id!=='deploy';el('localReleaseContent').replaceChildren();
   workspaceMessage('Chargement…');el('workspacePanel').scrollIntoView({block:'start'});
@@ -755,6 +835,7 @@ async function openWorkspace(space){
   if(generation===workspaceGeneration&&modelRuntimeSpaces.has(space.id))try{await renderModelRuntime(space,generation)}catch{if(generation===workspaceGeneration)el('modelRuntime').replaceChildren(make('p','Modèles locaux indisponibles.'));}
   if(generation===workspaceGeneration&&space.id==='multiagent')try{await renderTeamWorkflows(generation)}catch{if(generation===workspaceGeneration)el('teamWorkflows').replaceChildren(make('p','Équipes indisponibles.'));}
   if(generation===workspaceGeneration&&approvedReadSpaces.has(space.id))try{await renderApprovedReads(space,generation)}catch{if(generation===workspaceGeneration)el('approvedReadContent').replaceChildren(make('p','Lecture contrôlée indisponible.'));}
+  if(generation===workspaceGeneration&&space.id==='tools')try{await renderAuthenticatedConnectors(generation)}catch{if(generation===workspaceGeneration)el('connectorContent').replaceChildren(make('p','Connecteurs authentifiés indisponibles.'));}
   if(generation===workspaceGeneration&&space.id==='files')try{await renderLargeFiles(generation)}catch{if(generation===workspaceGeneration)el('largeFileContent').replaceChildren(make('p','Stockage par blocs indisponible.'));}
   if(generation===workspaceGeneration&&space.id==='deploy')try{await renderLocalReleases(generation)}catch{if(generation===workspaceGeneration)el('localReleaseContent').replaceChildren(make('p','Services locaux indisponibles.'));}
 }
@@ -969,7 +1050,7 @@ el('missionForm').addEventListener('submit',async event=>{
   try{
     const data=await request('/agentos/catalogue');catalogue(data.spaces);
     if(!data.pilotEnabled){el('pilotStatus').textContent='Pas prêt — pilote AgentOS non activé.';return;}
-    el('pilotStatus').textContent='Pilote AgentOS : seize espaces de gestion. Les moteurs externes ne sont pas connectés.';
+    el('pilotStatus').textContent='Pilote AgentOS · seize espaces.';
     try{await Promise.all([loadMissions(),loadAgents()]);authenticated=true;catalogue(data.spaces);el('missionPanel').hidden=false}
     catch(error){if(error.status===401)el('loginNotice').hidden=false;else el('pilotStatus').textContent='Pilote temporairement indisponible.';}
   }catch{el('pilotStatus').textContent='Catalogue AgentOS indisponible.';}

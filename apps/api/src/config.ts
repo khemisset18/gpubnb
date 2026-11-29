@@ -9,6 +9,8 @@ const schema = z.object({
   AGENTOS_COLLABORATION_ENABLED: z.enum(['true','false']).default('false'),
   // Operator-defined fixed public read endpoints. No destination is enabled by default.
   AGENTOS_READ_ENDPOINTS_JSON: z.string().max(32768).default('[]'),
+  AGENTOS_CONNECTORS_JSON: z.string().max(32768).default('[]'),
+  AGENTOS_CONNECTOR_KEYRING_JSON: z.string().max(4096).default(''),
   AGENTOS_LOCAL_MODELS_JSON: z.string().max(8192).default('[]'),
   PORT: z.coerce.number().int().min(1).max(65535).default(8787),
   // Default preserved as 0.0.0.0 because the production deployment runs the

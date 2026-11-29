@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="agentos.css">
   <script defer src="config.js"></script>
   <script defer src="workspace-open-guard.js"></script>
-  <script defer src="agentos.js?v=20261129-event-hooks-1"></script>
+  <script defer src="agentos.js?v=20261129-connectors-1"></script>
 </head>
 <body>
   <header class="site-header">
@@ -92,6 +92,10 @@
       <section id="approvedReadPanel" hidden aria-labelledby="approvedReadTitle">
         <h3 id="approvedReadTitle">Accès réseau contrôlé et quota</h3>
         <div id="approvedReadContent" class="agentos-list"></div>
+      </section>
+      <section id="connectorPanel" hidden aria-labelledby="connectorTitle">
+        <h3 id="connectorTitle">Connecteurs authentifiés</h3>
+        <div id="connectorContent" class="agentos-list"></div>
       </section>
       <section id="largeFilePanel" hidden aria-labelledby="largeFileTitle">
         <h3 id="largeFileTitle">Transferts privés par blocs</h3>
