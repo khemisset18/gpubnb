@@ -1,0 +1,126 @@
+name: DOGE signer software platform qualification
+
+on:
+  push:
+    branches: [integration/doge-qualification-20261115]
+    paths:
+      - .github/workflows/asset-exchange-dogecoin-signer-platforms.yml
+
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    if: >-
+      github.repository == 'khemisset18/gpubnb' && github.repository_id == '1305325878' && github.ref == 'refs/heads/integration/doge-qualification-20261115' && startsWith(github.event.head_commit.message, 'qualify(doge): check signer platforms')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+
+      - name: Verify exact source and platform
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, platform, re, subprocess, sys
+          from pathlib import Path
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+          assert event["repository"]["id"] == 1305325878 and event["repository"]["owner"]["id"] == 103233875
+          marker = re.fullmatch(
+              r"qualify\(doge\): check signer platforms\n\nHarness-Commit: ([a-f0-9]{40})\nAuthorization: AUTHORIZE_DOGE_SIGNER_PLATFORM_CHECKS\n?",
+              event["head_commit"]["message"],
+          )
+          assert marker
+          execution, harness = os.environ["GITHUB_SHA"], marker[1]
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").split() == [execution, harness]
+          tree = git("rev-parse", "HEAD^{tree}")
+          assert tree == git("rev-parse", harness + "^{tree}")
+          baseline = "5bc136a0246fa74a68b60d49e9ffc43a0ce618e1"
+          assert git("diff", "--name-only", baseline, execution).splitlines() == [
+              ".github/workflows/asset-exchange-dogecoin-signer-platforms.yml"
+          ]
+          assert platform.system() == {"macOS": "Darwin", "Windows": "Windows"}[os.environ["RUNNER_OS"]]
+          lab = Path(os.environ["RUNNER_TEMP"]) / "doge-signer-platform"
+          lab.mkdir()
+          receipt = {"executionCommit": execution, "harnessCommit": harness, "tree": tree, "baseline": baseline,
+                     "os": platform.system(), "osRelease": platform.release(), "python": sys.version.split()[0],
+                     "chains": 0, "rpc": 0, "broadcasts": 0, "physicalDevices": 0}
+          (lab / "scope.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Exercise signatory transport and recovery on macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/doge-signer-platform"
+          PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s asset-exchange/wallet-agent/dogecoin -p 'test_*.py' -v 2>&1 | tee "$lab/macos.log"
+          python - "$lab/macos.log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          report = Path(sys.argv[1]).read_text(encoding="utf-8")
+          assert re.search(r"^Ran 60 tests in ", report, re.M)
+          skipped = [line for line in report.splitlines() if " ... skipped " in line]
+          assert len(skipped) == 1 and skipped[0].startswith("test_real_cli_sign_refuses_outside_distinct_private_namespace_before_driver ")
+          assert report.rstrip().endswith("OK (skipped=1)")
+          PY
+
+      - name: Verify fail-closed behavior on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, subprocess, sys, tempfile
+          from pathlib import Path
+
+          cli = Path("asset-exchange/wallet-agent/dogecoin/external_cli.py").resolve()
+          auth = ["--authorization", "AUTHORIZE_DOGE_REGTEST_EXTERNAL_SOFTWARE_SIGNER"]
+          req = ["--request", "unavailable-request", "--terms-digest", "0"*64, "--request-digest", "0"*64]
+          paired = ["--pairing", "unavailable-pairing", "--pairing-digest", "0"*64,
+                    "--journal-directory", "unused-journal", "--bundle-out", "unused-bundle"]
+          commands = {
+              "pair": ["--adapter-package", "unavailable-adapter", "--adapter-sha256", "0"*64,
+                       "--refund-public-hex", "unavailable-key", "--signer-id", "lab", "--pairing-out", "unused-pair", *auth],
+              "review": [*req, "--current-height", "104"],
+              "recover": [*req, *paired],
+              "sign": [*req, *paired, "--adapter-package", "unavailable-adapter", *auth,
+                       "--rpc-cli", "unavailable-rpc", "--rpc-datadir", "unused-chain", "--rpc-port", "18332",
+                       "--parent-net-ns", "unused-namespace"],
+          }
+          expected = {"status": "REFUSED", "reason": "external software signer CLI requires POSIX"}
+          evidence = {}
+          with tempfile.TemporaryDirectory(prefix="doge-windows-refusal-") as private:
+              for command, args in commands.items():
+                  result = subprocess.run([sys.executable, "-I", "-B", str(cli), command, *args],
+                                          cwd=private, timeout=15, text=True, capture_output=True)
+                  assert result.returncode == 2 and not result.stdout
+                  assert json.loads(result.stderr) == expected
+                  assert not list(Path(private).iterdir())
+                  evidence[command] = {"exitCode": result.returncode, "refusal": expected["reason"]}
+          lab = Path(os.environ["RUNNER_TEMP"]) / "doge-signer-platform"
+          (lab / "windows.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: doge-signer-${{ matrix.os }}-${{ github.sha }}
+          path: ${{ runner.temp }}/doge-signer-platform/
+          if-no-files-found: error
+          retention-days: 30
