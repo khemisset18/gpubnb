@@ -571,6 +571,7 @@ model WorkspaceSession {
   job Job? @relation(fields: [jobId], references: [id], onDelete: SetNull)
   metrics WorkspaceMetric[]
   events WorkspaceSessionEvent[]
+  agentosRuntimeGrants AgentosRuntimeGrant[]
   @@unique([bookingId, machineWorkspaceId])
   @@index([renterId, createdAt])
   @@index([machineId, status])
@@ -936,6 +937,7 @@ model AgentosAgent {
   offers AgentosOffer[]
   records AgentosRecord[]
   events AgentosEvent[]
+  runtimeGrants AgentosRuntimeGrant[]
   @@index([ownerId, createdAt])
 }
 
@@ -999,4 +1001,16 @@ model AgentosMissionMessage {
   message String @db.VarChar(2000)
   createdAt DateTime @default(now())
   @@index([collaborationId, createdAt])
+}
+
+model AgentosRuntimeGrant {
+  id String @id @default(cuid())
+  agentId String
+  agent AgentosAgent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  sessionId String
+  session WorkspaceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@unique([agentId, sessionId])
+  @@index([sessionId])
 }

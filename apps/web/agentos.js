@@ -84,6 +84,87 @@ function recordCard(space,row,generation){
     }));
   return card;
 }
+const runtimeSpaces=new Set(['code','training','models','tools','compute','observability','files']);
+const openableRuntimeSlugs=new Set(['developer','data','ai','api','video','audio','mobile','security-lab']);
+function renderMetric(metric){
+  if(!metric)return make('p','Aucune mesure reçue de cette session.');
+  const result=make('div');
+  result.append(make('p','Mesure reçue le '+new Date(metric.capturedAt).toLocaleString()),
+    make('p','GPU : '+metric.gpuUtilization+' % · CPU : '+metric.cpuUtilization+' %'),
+    make('p','VRAM : '+metric.memoryUsedMiB+' Mio · RAM : '+metric.ramUsedMiB+' Mio · '+metric.temperatureC+' °C'),
+    make('p','Disponible : '+(metric.available?'oui':'non')+' · preuve de charge : '+(metric.workloadProof?'oui':'non')));
+  return result;
+}
+async function loadRuntimeSessions(space,generation){
+  if(!runtimeSpaces.has(space.id))return;
+  const panel=el('runtimeSessions');
+  const route='/agentos/workspaces/'+encodeURIComponent(space.id)+'/runtime-sessions';
+  const data=await request(route);
+  if(generation!==workspaceGeneration)return;
+  panel.replaceChildren();
+  const bookingLink=make('a','Gérer mes réservations GPUbnb');bookingLink.href='bookings.html';
+  panel.append(bookingLink,action('Actualiser les sessions',()=>loadRuntimeSessions(space,generation)));
+  if(!data.sessions.length)panel.append(make('p','Aucune session GPUbnb associée à cet espace.'));
+  for(const row of data.sessions){
+    const card=make('article',undefined,'agentos-card');
+    const slug=row.machineWorkspace.workspace.slug;
+    card.append(make('h3',row.machineWorkspace.workspace.name),
+      make('p','Session : '+row.status+' · Réservation : '+row.booking.status),
+      make('p','Expiration : '+new Date(row.expiresAt).toLocaleString()),
+      make('p','Préparation : '+row.preparationProgress+' %'),renderMetric(row.metrics[0]));
+    if(row.bookingId&&openableRuntimeSlugs.has(slug)&&['READY','RUNNING'].includes(row.status)){
+      // Existing workspace-open-guard handles the user click, obtains a fresh
+      // one-time gateway grant through the original renter route and validates
+      // its origin. Never fabricate a gateway URL or expose the grant to agents.
+      const button=make('button','Ouvrir le moteur GPUbnb existant');button.type='button';
+      button.setAttribute('data-open-'+slug,row.bookingId);card.append(button);
+    }
+    const metrics=make('div');
+    card.append(action('Historique des mesures',async()=>{
+      const result=await request(route+'/'+encodeURIComponent(row.id)+'/metrics');
+      if(generation===workspaceGeneration)metrics.replaceChildren(...(result.metrics.length?result.metrics.map(renderMetric):[make('p','Aucune mesure.')]));
+    }),metrics);
+    if(space.id==='compute'&&['RESERVED','PREPARING','READY','RUNNING'].includes(row.status)&&['FUNDED','STARTING','ACTIVE'].includes(row.booking.status)&&Date.parse(row.expiresAt)>Date.now()){
+      card.append(action('Autoriser un agent en lecture seule',async()=>{
+        const result=await request('/agentos/agents');
+        if(generation!==workspaceGeneration)return;
+        const form=make('form',undefined,'agentos-form');
+        const label=make('label','Agent actif');const select=make('select');select.required=true;
+        const placeholder=make('option','Choisir un agent');placeholder.value='';select.append(placeholder);
+        for(const agent of result.agents.filter(a=>!a.revokedAt&&Date.parse(a.expiresAt)>Date.now())){
+          const option=make('option',agent.name);option.value=agent.id;select.append(option);
+        }
+        label.append(select);
+        const durationLabel=make('label','Durée en minutes (1–60)');const duration=make('input');duration.type='number';duration.min='1';duration.max='60';duration.value='15';duration.required=true;durationLabel.append(duration);
+        const submit=make('button','Autoriser les mesures uniquement');submit.type='submit';form.append(label,durationLabel,submit);
+        form.addEventListener('submit',async e=>{
+          e.preventDefault();if(generation!==workspaceGeneration||!window.confirm('Partager uniquement le suivi de cette session avec cet agent ?'))return;
+          submit.disabled=true;
+          try{await post('/agentos/runtime-grants',{agentId:select.value,sessionId:row.id,minutes:Number(duration.value),authorizeReadOnly:true});
+            if(generation===workspaceGeneration){await loadRuntimeSessions(space,generation);workspaceMessage('Accès temporaire accordé.');}}
+          catch{if(generation===workspaceGeneration)workspaceMessage('Autorisation impossible. Vérifiez les permissions de l’agent.');}
+          finally{submit.disabled=false;}
+        });
+        card.append(form);
+      }));
+    }
+    panel.append(card);
+  }
+  if(space.id==='compute'){
+    const grants=await request('/agentos/runtime-grants');
+    if(generation!==workspaceGeneration)return;
+    panel.append(make('h3','Accès de suivi accordés aux agents'));
+    for(const grant of grants.grants){
+      const entry=make('article',undefined,'agentos-card');
+      entry.append(make('p','Agent '+grant.agentId+' · session '+grant.sessionId),make('p','Expiration : '+new Date(grant.expiresAt).toLocaleString()),
+        action('Retirer cet accès',async()=>{
+          if(generation!==workspaceGeneration||!window.confirm('Retirer cet accès de lecture ?'))return;
+          await request('/agentos/runtime-grants/'+encodeURIComponent(grant.id),{method:'DELETE'});
+          await loadRuntimeSessions(space,generation);
+        }));panel.append(entry);
+    }
+  }
+}
 async function loadWorkspaceRecords(){
   if(!currentWorkspace)return;
   const space=currentWorkspace,generation=workspaceGeneration;
@@ -114,8 +195,11 @@ async function openWorkspace(space){
   el('workspaceAudit').hidden=space.id!=='observability';
   el('workspaceSearch').reset();el('workspaceRecords').replaceChildren();
   el('workspaceEvents').replaceChildren();renderFields(space);resetWorkspaceForm();
+  el('runtimePanel').hidden=!runtimeSpaces.has(space.id);el('runtimeSessions').replaceChildren();
   workspaceMessage('Chargement…');el('workspacePanel').scrollIntoView({block:'start'});
-  try{await loadWorkspaceRecords();workspaceMessage('')}catch{workspaceMessage('Impossible de charger cet espace.')}
+  const generation=workspaceGeneration;
+  try{await loadWorkspaceRecords();if(generation===workspaceGeneration)workspaceMessage('')}catch{if(generation===workspaceGeneration)workspaceMessage('Impossible de charger cet espace.')}
+  if(generation===workspaceGeneration&&runtimeSpaces.has(space.id))try{await loadRuntimeSessions(space,generation)}catch{if(generation===workspaceGeneration)el('runtimeSessions').replaceChildren(make('p','Sessions GPUbnb indisponibles.'));}
 }
 el('workspaceCancelEdit').addEventListener('click',()=>{resetWorkspaceForm();workspaceMessage('Modification annulée.')});
 el('workspaceSearch').addEventListener('submit',async event=>{
