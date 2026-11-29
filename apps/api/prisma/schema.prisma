@@ -280,6 +280,7 @@ model User {
   agentosAgents AgentosAgent[]
   agentosRecords AgentosRecord[]
   agentosEvents AgentosEvent[]
+  agentosSchedules AgentosSchedule[]
 }
 
 model Profile {
@@ -938,6 +939,7 @@ model AgentosAgent {
   records AgentosRecord[]
   events AgentosEvent[]
   runtimeGrants AgentosRuntimeGrant[]
+  schedules AgentosSchedule[]
   @@index([ownerId, createdAt])
 }
 
@@ -1013,4 +1015,36 @@ model AgentosRuntimeGrant {
   createdAt DateTime @default(now())
   @@unique([agentId, sessionId])
   @@index([sessionId])
+}
+
+model AgentosSchedule {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  actorKey String
+  agentId String?
+  agent AgentosAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  title String @db.VarChar(120)
+  operation String @db.VarChar(32)
+  inputText String
+  intervalSeconds Int?
+  maxRuns Int
+  runCount Int @default(0)
+  status String @default("ACTIVE")
+  nextRunAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  runs AgentosScheduleRun[]
+  @@index([status, nextRunAt])
+  @@index([ownerId, actorKey])
+}
+
+model AgentosScheduleRun {
+  id String @id @default(cuid())
+  scheduleId String
+  schedule AgentosSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  sequence Int
+  output String
+  executedAt DateTime
+  @@unique([scheduleId, sequence])
 }
