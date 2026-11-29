@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="agentos.css">
   <script defer src="config.js"></script>
   <script defer src="workspace-open-guard.js"></script>
-  <script defer src="agentos.js?v=20261129-chunked-files-1"></script>
+  <script defer src="agentos.js?v=20261129-local-releases-1"></script>
 </head>
 <body>
   <header class="site-header">
@@ -92,6 +92,10 @@
       <section id="largeFilePanel" hidden aria-labelledby="largeFileTitle">
         <h3 id="largeFileTitle">Transferts privés par blocs</h3>
         <div id="largeFileContent" class="agentos-list"></div>
+      </section>
+      <section id="localReleasePanel" hidden aria-labelledby="localReleaseTitle">
+        <h3 id="localReleaseTitle">Services locaux versionnés</h3>
+        <div id="localReleaseContent" class="agentos-list"></div>
       </section>
       <form id="workspaceForm" class="agentos-form">
         <label>Titre <input name="title" required maxlength="120"></label>
