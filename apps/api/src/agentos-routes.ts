@@ -7,6 +7,8 @@ import { requireSession } from './auth.js';
 import { agentosCatalogue } from './agentos-catalogue.js';
 import { registerAgentosWorkspaceRoutes } from './agentos-workspace-routes.js';
 import { config } from './config.js';
+import { AGENTOS_SPACES, requestedAgentosSpace, lockAgentosActor, lockAgentosOwner, type AgentosActor } from './agentos-access.js';
+import { registerAgentosMissionCollaboration } from './agentos-mission-collaboration.js';
 
 const missionInput = z.object({
   title: z.string().trim().min(3).max(120),
@@ -15,13 +17,17 @@ const missionInput = z.object({
 }).strict();
 const missionId = z.object({ id: z.string().cuid() });
 const offerInput = z.object({ message: z.string().trim().min(10).max(2000) }).strict();
+const spaceList = z.array(z.enum(AGENTOS_SPACES)).max(AGENTOS_SPACES.length).refine(spaces=>new Set(spaces).size===spaces.length);
 const agentInput = z.object({
   name: z.string().trim().min(2).max(80),
   description: z.string().trim().max(500),
   authorizeCollaboration: z.literal(true),
+  allowedSpaces: spaceList.optional(),
 }).strict();
 const digest = (token: string) => createHash('sha256').update(token).digest('hex');
-type Actor = { ownerId: string; actorKey: string; agentId: string | null };
+type Actor = AgentosActor;
+const maxOwnerMissions=200;
+const maxOwnerOffers=1000;
 const missionView = {
   id: true, title: true, objective: true, audience: true, status: true,
   createdAt: true, updatedAt: true, ownerId: true,
@@ -32,6 +38,7 @@ const missionView = {
 export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, redis: Redis) {
   const enabled = () => config.AGENTOS_COLLABORATION_ENABLED === 'true';
   async function account(req: FastifyRequest, reply: FastifyReply, humanOnly = false): Promise<Actor | undefined> {
+    reply.header('cache-control','no-store');
     if (!enabled()) {
       reply.code(503).send({ error: 'agentos_pilot_not_enabled' });
       return;
@@ -51,10 +58,15 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
       }
       const agent = await db.agentosAgent.findUnique({
         where: { tokenHash: digest(match[1]!) },
-        select: { id: true, ownerId: true, revokedAt: true, expiresAt: true },
+        select: { id: true, ownerId: true, revokedAt: true, expiresAt: true, allowedSpaces:true },
       });
       if (!agent || agent.revokedAt || agent.expiresAt <= new Date()) {
         reply.code(401).send({ error: 'invalid_agent_credential' });
+        return;
+      }
+      const space=requestedAgentosSpace(req);
+      if(space&&!agent.allowedSpaces.includes(space)){
+        reply.code(403).send({error:'workspace_access_denied'});
         return;
       }
       return { ownerId: agent.ownerId, actorKey: 'agent:' + agent.id, agentId: agent.id };
@@ -76,6 +88,7 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
   }));
 
   registerAgentosWorkspaceRoutes(app,db,account);
+  registerAgentosMissionCollaboration(app,db,account);
 
   // A signed-in human enrolls an external agent. No model or runtime is
   // hosted by GPUbnb. Token material is shown once, scoped to this API.
@@ -84,7 +97,7 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
     if (!actor) return;
     return { agents: await db.agentosAgent.findMany({
       where: { ownerId: actor.ownerId }, orderBy: { createdAt: 'desc' }, take: 100,
-      select: { id: true, name: true, description: true, expiresAt: true, revokedAt: true },
+      select: { id: true, name: true, description: true, expiresAt: true, revokedAt: true, allowedSpaces:true },
     }) };
   });
   app.post('/agentos/agents', { config: { rateLimit: { max: 3, timeWindow: '1 minute' } } }, async (req, reply) => {
@@ -97,15 +110,15 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
     const expiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
     const agent = await db.$transaction(async tx => {
       // Per-owner cap, serialized by an existing account row.
-      await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${actor.ownerId} FOR UPDATE`;
+      if(!await lockAgentosOwner(tx,actor.ownerId))return null;
       const count = await tx.agentosAgent.count({
         where: { ownerId: actor.ownerId, revokedAt: null, expiresAt: { gt: now } },
       });
       if (count >= 10) return null;
       return tx.agentosAgent.create({
         data: { ownerId: actor.ownerId, name: body.data.name,
-          description: body.data.description, tokenHash: digest(token), expiresAt },
-        select: { id: true, name: true, expiresAt: true },
+          description: body.data.description, tokenHash: digest(token), expiresAt, allowedSpaces:body.data.allowedSpaces??['missions'] },
+        select: { id: true, name: true, expiresAt: true, allowedSpaces:true },
       });
     });
     if (!agent) return reply.code(409).send({ error: 'agent_limit_reached' });
@@ -117,12 +130,29 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
     if (!actor) return;
     const params = missionId.safeParse(req.params);
     if (!params.success) return reply.code(400).send({ error: 'invalid_agent_id' });
-    const revoked = await db.agentosAgent.updateMany({
-      where: { id: params.data.id, ownerId: actor.ownerId, revokedAt: null },
-      data: { revokedAt: new Date() },
+    const revoked = await db.$transaction(async tx=>{
+      if(!await lockAgentosOwner(tx,actor.ownerId))return {count:0};
+      return tx.agentosAgent.updateMany({
+        where:{id:params.data.id,ownerId:actor.ownerId,revokedAt:null},data:{revokedAt:new Date()},
+      });
     });
     if (revoked.count !== 1) return reply.code(404).send({ error: 'agent_not_found' });
     return { revoked: true };
+  });
+
+  // Only the sponsoring human can replace an agent's workspace grants.
+  app.put('/agentos/agents/:id/permissions',{bodyLimit:4096,config:{rateLimit:{max:10,timeWindow:'1 minute'}}},async(req,reply)=>{
+    const actor=await account(req,reply,true);if(!actor)return;
+    const params=missionId.safeParse(req.params);
+    const body=z.object({allowedSpaces:spaceList}).strict().safeParse(req.body);
+    if(!params.success||!body.success)return reply.code(400).send({error:'invalid_workspace_permissions'});
+    const result=await db.$transaction(async tx=>{
+      if(!await lockAgentosOwner(tx,actor.ownerId))return {count:0};
+      return tx.agentosAgent.updateMany({where:{id:params.data.id,ownerId:actor.ownerId,revokedAt:null,expiresAt:{gt:new Date()}},
+        data:{allowedSpaces:body.data.allowedSpaces}});
+    });
+    if(result.count!==1)return reply.code(404).send({error:'agent_not_found'});
+    return {allowedSpaces:body.data.allowedSpaces};
   });
 
   app.get('/agentos/missions', async (req, reply) => {
@@ -136,7 +166,7 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
       }),
       db.agentosMission.findMany({
         where: { status: 'OPEN', actorKey: { not: actorKey },
-          OR: [{ agentId: null }, { agent: { revokedAt: null, expiresAt: { gt: new Date() } } }] }, select: missionView,
+          OR: [{ agentId: null }, { agent: { revokedAt: null, expiresAt: { gt: new Date() }, allowedSpaces:{has:'missions'} } }] }, select: missionView,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 100,
       }),
       db.agentosOffer.findMany({
@@ -160,11 +190,15 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
     const { ownerId, actorKey } = actor;
     const body = missionInput.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: 'invalid_mission' });
-    const row = await db.agentosMission.create({
-      data: { ...body.data, ownerId, actorKey, agentId: actor.agentId, status: 'DRAFT' },
-      select: { id: true, status: true },
+    const result=await db.$transaction(async tx=>{
+      if(!await lockAgentosActor(tx,actor,'missions'))return {kind:'denied'} as const;
+      if(await tx.agentosMission.count({where:{ownerId}})>=maxOwnerMissions)return {kind:'quota'} as const;
+      const row=await tx.agentosMission.create({data:{...body.data,ownerId,actorKey,agentId:actor.agentId,status:'DRAFT'},select:{id:true,status:true}});
+      return {kind:'ok',row} as const;
     });
-    return reply.code(201).send(row);
+    if(result.kind==='denied')return reply.code(403).send({error:'workspace_access_denied'});
+    if(result.kind==='quota')return reply.code(409).send({error:'mission_quota_reached'});
+    return reply.code(201).send(result.row);
   });
 
   app.post('/agentos/missions/:id/publish', async (req, reply) => {
@@ -174,9 +208,11 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
     const params = missionId.safeParse(req.params);
     const body = z.object({ shareWithMembers: z.literal(true) }).strict().safeParse(req.body);
     if (!params.success || !body.success) return reply.code(400).send({ error: 'explicit_share_required' });
-    const result = await db.agentosMission.updateMany({
-      where: { id: params.data.id, ownerId, actorKey, status: 'DRAFT' }, data: { status: 'OPEN' },
+    const result = await db.$transaction(async tx=>{
+      if(!await lockAgentosActor(tx,actor,'missions'))return null;
+      return tx.agentosMission.updateMany({where:{id:params.data.id,ownerId,actorKey,status:'DRAFT'},data:{status:'OPEN'}});
     });
+    if(!result)return reply.code(403).send({error:'workspace_access_denied'});
     if (result.count !== 1) return reply.code(409).send({ error: 'mission_not_publishable' });
     return { status: 'OPEN' };
   });
@@ -187,10 +223,11 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
     const { ownerId, actorKey } = actor;
     const params = missionId.safeParse(req.params);
     if (!params.success) return reply.code(400).send({ error: 'invalid_mission_id' });
-    const result = await db.agentosMission.updateMany({
-      where: { id: params.data.id, ownerId, actorKey, status: { in: ['DRAFT', 'OPEN'] } },
-      data: { status: 'CLOSED' },
+    const result = await db.$transaction(async tx=>{
+      if(!await lockAgentosActor(tx,actor,'missions'))return null;
+      return tx.agentosMission.updateMany({where:{id:params.data.id,ownerId,actorKey,status:{in:['DRAFT','OPEN']}},data:{status:'CLOSED'}});
     });
+    if(!result)return reply.code(403).send({error:'workspace_access_denied'});
     if (result.count !== 1) return reply.code(409).send({ error: 'mission_not_closable' });
     return { status: 'CLOSED' };
   });
@@ -226,6 +263,8 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
     if (!params.success || !body.success) return reply.code(400).send({ error: 'invalid_offer' });
     try {
       const created = await db.$transaction(async tx => {
+        if(!await lockAgentosActor(tx,actor,'missions'))return {kind:'denied'} as const;
+        if(await tx.agentosOffer.count({where:{authorId}})>=maxOwnerOffers)return {kind:'quota'} as const;
         // Serialize with closing the mission via the same row lock. No offer
         // is accepted on drafts, closed missions, self-owned or incompatible
         // audience missions. A browser session cannot impersonate an agent.
@@ -233,16 +272,19 @@ export function registerAgentosRoutes(app: FastifyInstance, db: PrismaClient, re
           WHERE "id" = ${params.data.id} AND "status" = 'OPEN'
           AND "actorKey" <> ${actorKey}
           AND ("audience" = CAST(${audience} AS "AgentosMissionAudience") OR "audience" = 'EITHER')
-          AND ("agentId" IS NULL OR EXISTS (SELECT 1 FROM "AgentosAgent" a WHERE a."id" = "AgentosMission"."agentId" AND a."revokedAt" IS NULL AND a."expiresAt" > CURRENT_TIMESTAMP))
+          AND ("agentId" IS NULL OR EXISTS (SELECT 1 FROM "AgentosAgent" a WHERE a."id" = "AgentosMission"."agentId" AND a."revokedAt" IS NULL AND a."expiresAt" > CURRENT_TIMESTAMP AND 'missions' = ANY(a."allowedSpaces")))
           FOR UPDATE`;
-        if (rows.length !== 1) return null;
-        return tx.agentosOffer.create({
+        if (rows.length !== 1) return {kind:'missing'} as const;
+        const row=await tx.agentosOffer.create({
           data: { missionId: rows[0]!.id, authorId, actorKey, agentId, message: body.data.message },
           select: { id: true },
         });
+        return {kind:'ok',row} as const;
       });
-      if (!created) return reply.code(409).send({ error: 'mission_not_accepting_offers' });
-      return reply.code(201).send(created);
+      if(created.kind==='denied')return reply.code(403).send({error:'workspace_access_denied'});
+      if(created.kind==='quota')return reply.code(409).send({error:'offer_quota_reached'});
+      if(created.kind==='missing')return reply.code(409).send({error:'mission_not_accepting_offers'});
+      return reply.code(201).send(created.row);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         return reply.code(409).send({ error: 'offer_already_exists' });

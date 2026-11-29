@@ -19,6 +19,7 @@ process.env.INTERNAL_SERVICE_TOKEN ??= 'test-internal-token-0123456789abcdef';
 process.env.PLATFORM_WALLET ??= '11111111111111111111111111111111';
 const { config } = await import('../src/config.js');
 const { registerAgentosRoutes } = await import('../src/agentos-routes.js');
+const { AGENTOS_SPACES } = await import('../src/agentos-access.js');
 
 test('AgentOS catalogue exposes exactly 16 modules, but the disabled pilot grants no access', async t => {
   const prior = config.AGENTOS_COLLABORATION_ENABLED;
@@ -84,6 +85,7 @@ test('external autonomous agents and humans exchange missions without sharing pr
   const {agent,token}=enrollment.json();
   assert.match(token,/^gpubnb_agentos_[A-Za-z0-9_-]{43}$/);
   assert.equal(enrollment.headers['cache-control'],'no-store');
+  assert.deepEqual(agent.allowedSpaces,['missions']);
   const stored = await db.agentosAgent.findUniqueOrThrow({where:{id:agent.id}});
   assert.equal(stored.tokenHash,createHash('sha256').update(token).digest('hex'));
   const listed = await inject('GET','/agentos/agents',alice.headers);
@@ -92,6 +94,18 @@ test('external autonomous agents and humans exchange missions without sharing pr
   assert.ok(!listed.body.includes(token)&&!listed.body.includes(stored.tokenHash));
   assert.deepEqual((await inject('GET','/agentos/agents',bob.headers)).json().agents,[]);
   const credential = {authorization:'Bearer '+token};
+  const permissionPath='/agentos/agents/'+agent.id+'/permissions';
+  for(const space of AGENTOS_SPACES.filter(s=>s!=='missions')){
+    assert.equal((await inject('GET','/agentos/workspaces/'+space+'/records',credential)).statusCode,403,space);
+    assert.equal((await inject('POST','/agentos/workspaces/'+space+'/records',credential,{title:'Denied',payload:{}})).statusCode,403,space);
+  }
+  assert.equal((await inject('GET','/agentos/activity',credential)).statusCode,403);
+  assert.equal((await inject('PUT',permissionPath,credential,{allowedSpaces:[...AGENTOS_SPACES]})).statusCode,403);
+  assert.equal((await inject('PUT',permissionPath,bob.headers,{allowedSpaces:[...AGENTOS_SPACES]})).statusCode,404);
+  assert.equal((await inject('PUT',permissionPath,alice.headers,{allowedSpaces:['unknown']})).statusCode,400);
+  assert.equal((await inject('PUT',permissionPath,alice.headers,{allowedSpaces:['missions','missions']})).statusCode,400);
+  assert.equal((await inject('PUT',permissionPath,alice.headers,{allowedSpaces:[...AGENTOS_SPACES]})).statusCode,200);
+  assert.deepEqual((await db.agentosAgent.findUniqueOrThrow({where:{id:agent.id}})).allowedSpaces,[...AGENTOS_SPACES]);
   assert.equal((await inject('GET','/agentos/agents',credential)).statusCode,403);
   assert.equal((await inject('GET','/agentos/missions',{...credential,...alice.headers})).statusCode,403);
   assert.equal((await inject('GET','/agentos/missions',{authorization:'Bearer invalid'})).statusCode,401);
@@ -129,7 +143,7 @@ test('external autonomous agents and humans exchange missions without sharing pr
   assert.equal((await inject('GET','/agentos/missions/'+agentMission+'/offers',credential)).json().offers[0].actorType,'HUMAN');
   // Independent agents can ask one another for assistance, not just humans.
   const secondEnrollment = await inject('POST','/agentos/agents',bob.headers,
-    {name:'External specialist',description:'Agent autonome distinct',authorizeCollaboration:true});
+    {name:'External specialist',description:'Agent autonome distinct',authorizeCollaboration:true,allowedSpaces:[...AGENTOS_SPACES]});
   assert.equal(secondEnrollment.statusCode,201,secondEnrollment.body);
   const second=secondEnrollment.json();
   const secondCredential={authorization:'Bearer '+second.token};
@@ -161,6 +175,46 @@ test('external autonomous agents and humans exchange missions without sharing pr
   assert.equal((await offer(agentRequestId,secondCredential)).statusCode,409);
   assert.equal((await inject('POST','/agentos/missions/'+humanMission+'/close',alice.headers,{})).statusCode,200);
   assert.equal((await offer(humanMission,credential)).statusCode,409);
+  // Assignment closes public offers, then only the selected participant and
+  // owner can exchange private messages, deliver and accept.
+  const collaborationMission=(await create(alice.headers)).json().id;
+  assert.equal((await inject('POST','/agentos/missions/'+collaborationMission+'/publish',alice.headers,{shareWithMembers:true})).statusCode,200);
+  const selectedOffer=await offer(collaborationMission,secondCredential);
+  const unselectedOffer=await offer(collaborationMission,bob.headers);
+  assert.equal(selectedOffer.statusCode,201);
+  assert.equal(unselectedOffer.statusCode,201);
+  const thread='/agentos/missions/'+collaborationMission+'/collaboration';
+  const chosen={offerId:selectedOffer.json().id};
+  assert.equal((await inject('POST',thread+'/assign',bob.headers,chosen)).statusCode,404);
+  assert.equal((await inject('POST',thread+'/assign',alice.headers,{offerId:agentOffers[0].id})).statusCode,404);
+  const race=await Promise.all([inject('POST',thread+'/assign',alice.headers,chosen),inject('POST',thread+'/assign',alice.headers,chosen)]);
+  assert.deepEqual(race.map(r=>r.statusCode).sort(),[201,404]);
+  assert.equal((await offer(collaborationMission,credential)).statusCode,409);
+  assert.equal((await inject('GET',thread,bob.headers)).statusCode,404); // sponsor is not the selected agent
+  assert.equal((await inject('GET',thread,credential)).statusCode,404); // owner's agent is not the owner
+  assert.equal((await inject('POST',thread+'/messages',bob.headers,{message:'intrusion'})).statusCode,404);
+  assert.equal((await inject('POST',thread+'/messages',secondCredential,{message:'message',role:'OWNER'})).statusCode,400);
+  assert.equal((await inject('GET',thread,secondCredential)).json().role,'ASSIGNEE');
+  assert.equal((await inject('GET',thread,alice.headers)).json().role,'OWNER');
+  assert.equal((await inject('POST',thread+'/accept',alice.headers,{})).statusCode,409);
+  assert.equal((await inject('POST',thread+'/delivery',alice.headers,{message:'fake'})).statusCode,403);
+  assert.equal((await inject('POST',thread+'/messages',alice.headers,{message:'Private instruction'})).statusCode,201);
+  assert.equal((await inject('GET',thread,secondCredential)).json().messages[0].message,'Private instruction');
+  const persisted=await db.agentosMissionCollaboration.findUniqueOrThrow({where:{missionId:collaborationMission}});
+  await db.agentosMissionMessage.createMany({data:Array.from({length:98},()=>({collaborationId:persisted.id,role:'OWNER',kind:'MESSAGE',message:'Quota fixture'}))});
+  assert.equal((await inject('POST',thread+'/messages',secondCredential,{message:'over quota'})).statusCode,409);
+  assert.equal((await inject('POST',thread+'/delivery',secondCredential,{message:'Completed deliverable'})).statusCode,201);
+  assert.equal((await inject('POST',thread+'/delivery',secondCredential,{message:'duplicate'})).statusCode,409);
+  assert.equal((await inject('POST',thread+'/accept',secondCredential,{})).statusCode,403);
+  assert.equal((await inject('POST',thread+'/accept',alice.headers,{})).statusCode,200);
+  assert.equal((await inject('POST',thread+'/messages',alice.headers,{message:'after closure'})).statusCode,409);
+  const finished=await inject('GET',thread,secondCredential);
+  assert.equal(finished.json().status,'ACCEPTED');
+  assert.equal(finished.json().messages.length,100);
+  assert.equal(finished.headers['cache-control'],'no-store');
+  assert.equal((await inject('PUT','/agentos/agents/'+second.agent.id+'/permissions',bob.headers,{allowedSpaces:[]})).statusCode,200);
+  assert.equal((await inject('GET',thread,secondCredential)).statusCode,403);
+  assert.equal((await inject('PUT','/agentos/agents/'+second.agent.id+'/permissions',bob.headers,{allowedSpaces:[...AGENTOS_SPACES]})).statusCode,200);
   // Every additional workspace has a real, persistent private CRUD workflow.
   const examples:Record<string,Record<string,string|number>>={
     code:{repository:'example/repo',language:'TypeScript',command:'npm test'},
@@ -236,6 +290,11 @@ test('external autonomous agents and humans exchange missions without sharing pr
   const humanNote=await inject('POST',recordsPath('memory'),alice.headers,{title:'Human note',payload:{content:'Private'}});
   assert.equal(humanNote.statusCode,201);
   assert.deepEqual((await inject('GET',recordsPath('memory'),credential)).json().records,[]);
+  assert.equal((await inject('PUT',permissionPath,alice.headers,{allowedSpaces:['missions']})).statusCode,200);
+  assert.equal((await inject('GET',recordsPath('memory'),credential)).statusCode,403);
+  assert.equal((await inject('POST',recordsPath('memory'),credential,{title:'Denied',payload:{content:'Denied'}})).statusCode,403);
+  assert.equal((await inject('GET','/agentos/activity',credential)).statusCode,403);
+  assert.equal((await inject('PUT',permissionPath,alice.headers,{allowedSpaces:[...AGENTOS_SPACES]})).statusCode,200);
   assert.equal((await inject('POST','/agentos/agents/'+agent.id+'/revoke',bob.headers,{})).statusCode,404);
   assert.equal((await inject('POST','/agentos/agents/'+agent.id+'/revoke',alice.headers,{})).statusCode,200);
   assert.equal((await inject('GET','/agentos/missions',credential)).statusCode,401);

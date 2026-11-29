@@ -4,7 +4,8 @@ import { Prisma, type PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import { fieldsFor, parseWorkspacePayload } from './agentos-workspace-fields.js';
 
-type Actor = { ownerId:string; actorKey:string; agentId:string|null };
+import { isAgentosSpace, lockAgentosActor, type AgentosActor } from './agentos-access.js';
+type Actor = AgentosActor;
 type Authenticate = (req:FastifyRequest, reply:FastifyReply)=>Promise<Actor|undefined>;
 const maxFileBytes=131072;
 const maxOwnerRecords=1000;
@@ -26,9 +27,6 @@ const recordView={
 } satisfies Prisma.AgentosRecordSelect;
 const scope=(actor:Actor)=>({ownerId:actor.ownerId,actorKey:actor.actorKey});
 const identity=(actor:Actor)=>({...scope(actor),agentId:actor.agentId});
-async function lockOwner(tx:Prisma.TransactionClient,actor:Actor) {
-  await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${actor.ownerId} FOR UPDATE`;
-}
 async function event(tx:Prisma.TransactionClient,actor:Actor,space:string,recordId:string,action:string){
   await tx.agentosEvent.create({data:{...identity(actor),space,recordId,action}});
   // Bounded metadata-only activity history. No private payload or credentials in logs.
@@ -79,7 +77,7 @@ export function registerAgentosWorkspaceRoutes(app:FastifyInstance,db:PrismaClie
       fileFields={fileName:parsed.data.file.name,fileSize:bytes.length,fileSha256:createHash('sha256').update(bytes).digest('hex'),fileData:new Uint8Array(bytes)};
     }
     const row=await db.$transaction(async tx=>{
-      await lockOwner(tx,actor);
+      if(!isAgentosSpace(p.space)||!await lockAgentosActor(tx,actor,p.space))return 'denied' as const;
       const total=await tx.agentosRecord.count({where:{ownerId:actor.ownerId}});
       const count=await tx.agentosRecord.count({where:{...scope(actor),space:p.space}});
       if(total>=maxOwnerRecords||count>=maxSpaceRecords)return null;
@@ -88,6 +86,7 @@ export function registerAgentosWorkspaceRoutes(app:FastifyInstance,db:PrismaClie
       await event(tx,actor,p.space,created.id,'CREATE');
       return created;
     });
+    if(row==='denied')return reply.code(403).send({error:'workspace_access_denied'});
     if(!row)return reply.code(409).send({error:'workspace_quota_reached'});
     return reply.code(201).send(row);
   });
@@ -100,7 +99,7 @@ export function registerAgentosWorkspaceRoutes(app:FastifyInstance,db:PrismaClie
     if(!payload)return reply.code(400).send({error:'invalid_workspace_payload'});
     const id=p.id;
     const row=await db.$transaction(async tx=>{
-      await lockOwner(tx,actor);
+      if(!isAgentosSpace(p.space)||!await lockAgentosActor(tx,actor,p.space))return {kind:'denied'} as const;
       const where={...scope(actor),space:p.space,id};
       const current=await tx.agentosRecord.findFirst({where,select:{version:true}});
       if(!current)return {kind:'missing'} as const;
@@ -109,6 +108,7 @@ export function registerAgentosWorkspaceRoutes(app:FastifyInstance,db:PrismaClie
       await event(tx,actor,p.space,id,'UPDATE');
       return {kind:'ok',updated} as const;
     });
+    if(row.kind==='denied')return reply.code(403).send({error:'workspace_access_denied'});
     if(row.kind==='missing')return reply.code(404).send({error:'record_not_found'});
     if(row.kind==='stale')return reply.code(409).send({error:'record_version_conflict'});
     return row.updated;
@@ -120,7 +120,7 @@ export function registerAgentosWorkspaceRoutes(app:FastifyInstance,db:PrismaClie
     if(!parsed.success)return reply.code(400).send({error:'invalid_record_version'});
     const id=p.id;
     const result=await db.$transaction(async tx=>{
-      await lockOwner(tx,actor);
+      if(!isAgentosSpace(p.space)||!await lockAgentosActor(tx,actor,p.space))return 'denied';
       const where={...scope(actor),space:p.space,id};
       const current=await tx.agentosRecord.findFirst({where,select:{version:true}});
       if(!current)return 'missing';
@@ -129,6 +129,7 @@ export function registerAgentosWorkspaceRoutes(app:FastifyInstance,db:PrismaClie
       await event(tx,actor,p.space,id,'DELETE');
       return 'ok';
     });
+    if(result==='denied')return reply.code(403).send({error:'workspace_access_denied'});
     if(result==='missing')return reply.code(404).send({error:'record_not_found'});
     if(result==='stale')return reply.code(409).send({error:'record_version_conflict'});
     return {deleted:true};
@@ -139,6 +140,8 @@ export function registerAgentosWorkspaceRoutes(app:FastifyInstance,db:PrismaClie
     if(p.space!=='files')return reply.code(404).send({error:'file_not_found'});
     const row=await db.agentosRecord.findFirst({where:{...scope(actor),space:'files',id:p.id},select:{fileName:true,fileSize:true,fileSha256:true,fileData:true}});
     if(!row?.fileData||!row.fileName||!row.fileSha256)return reply.code(404).send({error:'file_not_found'});
+    // Validate persisted metadata again before using it as a response header.
+    if(!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$/.test(row.fileName)||row.fileName.endsWith('.'))return reply.code(500).send({error:'file_integrity_failed'});
     const bytes=Buffer.from(row.fileData);
     if(bytes.length!==row.fileSize||createHash('sha256').update(bytes).digest('hex')!==row.fileSha256)
       return reply.code(500).send({error:'file_integrity_failed'});
