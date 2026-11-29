@@ -16,7 +16,9 @@ CREATE TABLE "AgentosSchedule" (
   CONSTRAINT "AgentosSchedule_pkey" PRIMARY KEY ("id"),
   CONSTRAINT "AgentosSchedule_status_check" CHECK ("status" IN ('ACTIVE','PAUSED','COMPLETED','FAILED')),
   CONSTRAINT "AgentosSchedule_operation_check" CHECK ("operation" IN ('normalize-text','sha256','json-validate','word-count','keywords')),
-  CONSTRAINT "AgentosSchedule_bounds_check" CHECK ("maxRuns" BETWEEN 1 AND 100 AND "runCount" BETWEEN 0 AND "maxRuns" AND (("intervalSeconds" IS NULL AND "maxRuns"=1) OR "intervalSeconds" BETWEEN 60 AND 86400)),
+  CONSTRAINT "AgentosSchedule_bounds_check" CHECK ("maxRuns" BETWEEN 1 AND 100 AND "runCount" BETWEEN 0 AND "maxRuns" AND (("intervalSeconds" IS NULL AND "maxRuns"=1) OR ("intervalSeconds" IS NOT NULL AND "intervalSeconds" BETWEEN 60 AND 86400))),
+  CONSTRAINT "AgentosSchedule_next_run_check" CHECK (("status"='ACTIVE' AND "nextRunAt" IS NOT NULL) OR ("status"<>'ACTIVE' AND "nextRunAt" IS NULL)),
+  CONSTRAINT "AgentosSchedule_input_size_check" CHECK (char_length("inputText") <= 8000),
   CONSTRAINT "AgentosSchedule_actor_check" CHECK (("agentId" IS NULL AND "actorKey"='human:'||"ownerId") OR ("agentId" IS NOT NULL AND "actorKey"='agent:'||"agentId"))
 );
 CREATE INDEX "AgentosSchedule_status_nextRunAt_idx" ON "AgentosSchedule"("status","nextRunAt");
