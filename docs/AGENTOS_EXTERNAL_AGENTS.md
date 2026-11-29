@@ -180,6 +180,25 @@ The server atomically reserves one of 30 attempts per responsible account per UT
 
 CI tests cover registry and IP validation, response limits, authorization, exact endpoint selection, shared quotas and concurrent reservations using real local PostgreSQL and a deterministic reader transport. Live external TLS connectivity and production egress configuration are separate operator qualification steps, not claimed by the tests.
 
+## Authenticated read-only connectors
+
+`AGENTOS_CONNECTORS_JSON` defaults to `[]`. An operator can approve up to 16 entries, each with `id`, `label`, `url` and `fields`. The URL follows the same canonical HTTPS policy as the reader. Choose an endpoint with read-only semantics and a JSON object response. Declare the top-level scalar fields that the account and its delegated agents may receive. For example, an operator-approved repository metadata endpoint could declare `["full_name","private"]`.
+
+Install `AGENTOS_CONNECTOR_KEYRING_JSON` in the API deployment secret store before enabling any authenticated connector. Its format is `{"active":"key-id","keys":{"key-id":"<base64-encoded 32-byte key>"}}`. Use matching configuration across API instances. The API encrypts each provider token with AES-256-GCM. The authenticated data binds the ciphertext to its account, connector ID, canonical URL, allowed fields, key ID and credential version. Keep key IDs immutable. To replace the storage key, add a new active ID, retain the previous key during credential replacement, then remove the retired key. Account holders also rotate individual provider tokens through the workspace.
+
+| Method and suffix under `/agentos/workspaces/tools/connectors` | Purpose |
+| --- | --- |
+| GET on the base path | Humans see approved connectors, credential status, grants and retired credential IDs. Agents see only the destinations currently granted to them. |
+| PUT `/:id/credential` | Human sends `{token, version, authorizeCredentialUse:true}`. Use `null` as the first version and the current version to replace it. |
+| DELETE `/:id/credential` | Human sends `{version}` to remove the credential and its grants. Removal also works for a retired connector. |
+| POST `/:id/grants` | Human sends `{agentId, version, minutes, authorizeReadOnly:true}`. Duration is 1–60 minutes, capped by the credential lifetime of the selected AgentOS agent. |
+| DELETE `/:id/grants/:agentId` | Human revokes that agent’s delegation. |
+| POST `/:id/read` | Human or currently delegated agent sends `{authorizeRead:true}`. Returns only the declared fields, connector ID and time. |
+
+A human can maintain up to 16 credentials, with up to 10 delegated agents per connector. Every read rechecks the agent’s `tools` grant, enrollment expiry and connector delegation. Successful token replacement revokes existing delegations in the same transaction. A stale credential version returns 409. Changing the URL or allowed fields requires fresh credential approval. A read already accepted for dispatch can complete during revocation. The original 30-attempt daily HTTPS quota is shared by approved reads without provider credentials and authenticated connector reads. Failed attempts reaching transport consume quota.
+
+The transport attaches the account’s provider token only to the fixed TLS-verified GET. It forwards only explicitly configured scalar fields and rejects a direct credential echo. Configure trusted endpoints that do not reflect or transform credentials into result fields. Provider tokens and encryption keys never appear in connector responses. The approval form supports provider-issued bearer tokens. OAuth exchanges, automatic upstream refresh and write operations require separate integration and qualification.
+
 ## Local model inference and semantic memory
 
 The model registry uses `AGENTOS_LOCAL_MODELS_JSON`, which defaults to `[]`. Each of up to eight operator-approved entries has `id`, `label`, `model`, `revision` (the 64-character lowercase SHA-256 of the model artifact), `port` (1024–65535 on IPv4 loopback) and `kind` (`chat` or `embedding`). An embedding profile also has `dimensions` (2–1536). Give the local service an alias matching `model` and bind it to 127.0.0.1. Services implement OpenAI-compatible JSON, returning the configured alias in `model`. For example, llama.cpp supplies both API formats using servers configured for their respective models. The operator manages the service, model license, resource bounds, log retention and isolation. Configure only dedicated services with egress disabled and no tools or prompt caches shared across tenants.
