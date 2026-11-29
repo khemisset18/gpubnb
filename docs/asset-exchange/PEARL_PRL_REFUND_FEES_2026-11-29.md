@@ -2,6 +2,8 @@
 
 **Décision de laboratoire, 29 novembre 2026.** Un remboursement PRL déjà financé peut être confirmé après les hausses de frais mesurées en Regtest PoUW et en Simnet. Le modèle testé exige trois autorisations signées avant financement et un plafond de 3 000 grains pour le remboursement. Une sortie sous un plancher supérieur au budget reste **BLOCKED**. PRL conserve `MARKETPLACE_ONLY / RESTRICTED`. [PR brouillon #399](https://github.com/khemisset18/gpubnb/pull/399) · [Matrice P0–P9 et comparaison DOGE](PEARL_PRL_REGTEST_NATIVE_2026-11-24.md)
 
+Le contrôle ultérieur a vérifié l'accord des deux nœuds avant envoi, le refus sur désaccord de frais et le refus après changement de tête Regtest. [Suivi et preuves des observateurs](PEARL_PRL_OBSERVER_QUALIFICATION_2026-11-29.md)
+
 ## Contrat et autorisations
 
 Le contrat fictif porte sur 1 000 000 grains. Chaque variante dépense le même outpoint par la même feuille Taproot à hauteur 104, en séquence `0xfffffffd`, avec une signature Schnorr `SIGHASH_ALL`. Le bénéficiaire logiciel indépendant signe à l'avance une dépense distincte liée au txid de chaque remboursement. Les deux signataires quittent avant le financement. L'outil de récupération n'emploie que ces transactions publiques et l'empreinte du plan, conservée séparément. [Constructeur](../../asset-exchange/qualification/pearl/native/cmd/fixture/main.go) · [Signataire du bénéficiaire](../../asset-exchange/qualification/pearl/native/cmd/recipient/main.go) · [Vérificateur indépendant](../../asset-exchange/qualification/pearl/native/cmd/verifyrefund/main.go)
