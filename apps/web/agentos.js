@@ -84,6 +84,42 @@ function recordCard(space,row,generation){
     }));
   return card;
 }
+const approvedReadSpaces=new Set(['browser','tools','budgets']);
+async function renderApprovedReads(space,generation){
+  if(generation!==workspaceGeneration)return;
+  const panel=el('approvedReadContent'),base='/agentos/workspaces/'+encodeURIComponent(space.id);
+  panel.replaceChildren();
+  if(space.id==='budgets'){
+    const quota=await request(base+'/read-quota');
+    if(generation!==workspaceGeneration)return;
+    const card=make('article',undefined,'agentos-card');
+    card.append(make('h3','Quota réseau appliqué par le serveur'),make('p',quota.used+' / '+quota.limit+' tentatives consommées aujourd’hui (UTC)'),
+      make('p',quota.remaining+' tentatives restantes pour le compte et tous ses agents. Les échecs sont comptabilisés.'),
+      make('p','Ce quota ne constitue pas un plafond financier. Aucune dépense automatique n’est autorisée.'),
+      action('Actualiser',()=>renderApprovedReads(space,generation)));
+    panel.append(card);return;
+  }
+  const result=await request(base+'/read-endpoints');
+  if(generation!==workspaceGeneration)return;
+  panel.append(make('p','Lecture HTTPS uniquement des destinations fixes autorisées par l’administrateur. Aucun formulaire distant, identifiant, redirection ou script exécuté.'));
+  if(!result.endpoints.length){panel.append(make('p','Aucune destination approuvée configurée. Le moteur reste fermé aux connexions externes.'));return;}
+  for(const endpoint of result.endpoints){
+    const card=make('article',undefined,'agentos-card'),output=make('div');
+    card.append(make('h3',endpoint.label),make('p',endpoint.url),action('Lire la destination approuvée',async()=>{
+      if(generation!==workspaceGeneration||!window.confirm('Effectuer cette lecture HTTPS ? Une tentative sera décomptée du quota réseau quotidien.'))return;
+      output.replaceChildren(make('p','Lecture en cours…'));
+      try{
+        const data=await post(base+'/read-endpoints/'+encodeURIComponent(endpoint.id)+'/read',{authorizeRead:true});
+        if(generation!==workspaceGeneration)return;
+        // Never render untrusted upstream HTML as markup or execute scripts.
+        output.replaceChildren(make('p',data.contentType+' · '+data.bytes+' octets · '+new Date(data.fetchedAt).toLocaleString()),make('pre',data.text));
+      }catch(error){
+        if(generation===workspaceGeneration)output.replaceChildren(make('p',error.status===429?'Quota réseau quotidien ou limite de débit atteint.':'Lecture refusée ou destination indisponible.'));
+      }
+    }),output);
+    panel.append(card);
+  }
+}
 async function renderTeamWorkflows(generation){
   if(generation!==workspaceGeneration)return;
   const panel=el('teamWorkflows'),base='/agentos/workspaces/multiagent/workflows';
@@ -381,12 +417,14 @@ async function openWorkspace(space){
   el('runtimePanel').hidden=!runtimeSpaces.has(space.id);el('runtimeSessions').replaceChildren();
   el('localEnginePanel').hidden=!localSpaces.has(space.id);el('localEngine').replaceChildren();
   el('teamWorkflowPanel').hidden=space.id!=='multiagent';el('teamWorkflows').replaceChildren();
+  el('approvedReadPanel').hidden=!approvedReadSpaces.has(space.id);el('approvedReadContent').replaceChildren();
   workspaceMessage('Chargement…');el('workspacePanel').scrollIntoView({block:'start'});
   const generation=workspaceGeneration;
   try{await loadWorkspaceRecords();if(generation===workspaceGeneration)workspaceMessage('')}catch{if(generation===workspaceGeneration)workspaceMessage('Impossible de charger cet espace.')}
   if(generation===workspaceGeneration&&runtimeSpaces.has(space.id))try{await loadRuntimeSessions(space,generation)}catch{if(generation===workspaceGeneration)el('runtimeSessions').replaceChildren(make('p','Sessions GPUbnb indisponibles.'));}
   if(generation===workspaceGeneration&&localSpaces.has(space.id))try{await renderLocalEngine(space,generation)}catch{if(generation===workspaceGeneration)el('localEngine').replaceChildren(make('p','Moteur local indisponible.'));}
   if(generation===workspaceGeneration&&space.id==='multiagent')try{await renderTeamWorkflows(generation)}catch{if(generation===workspaceGeneration)el('teamWorkflows').replaceChildren(make('p','Équipes indisponibles.'));}
+  if(generation===workspaceGeneration&&approvedReadSpaces.has(space.id))try{await renderApprovedReads(space,generation)}catch{if(generation===workspaceGeneration)el('approvedReadContent').replaceChildren(make('p','Lecture contrôlée indisponible.'));}
 }
 el('workspaceCancelEdit').addEventListener('click',()=>{resetWorkspaceForm();workspaceMessage('Modification annulée.')});
 el('workspaceSearch').addEventListener('submit',async event=>{
