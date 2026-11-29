@@ -83,11 +83,13 @@ def port():
 
 
 @contextmanager
-def node(binary, directory, miner):
+def node(binary, directory, miner, *, transition=False, mempool_cost=None):
     directory.mkdir(mode=0o700)
     rpc_port, p2p_port = port(), port()
     require(rpc_port != p2p_port, "distinct lab ports required")
     config = directory / "zebrad.toml"
+    activation = '"NU6.3" = 2\nNU7 = 105' if transition else "NU7 = 2"
+    policy = f"\n[mempool]\ntx_cost_limit = {mempool_cost}\n" if mempool_cost is not None else ""
     config.write_text(f"""
 [network]
 network = "Regtest"
@@ -97,7 +99,7 @@ initial_testnet_peers = []
 
 [network.testnet_parameters.activation_heights]
 NU5 = 1
-NU7 = 2
+{activation}
 
 [state]
 ephemeral = true
@@ -110,7 +112,7 @@ enable_cookie_auth = true
 
 [mining]
 miner_address = "{miner}"
-""")
+{policy}""")
     environment = {"HOME": str(directory), "TMPDIR": str(directory), "PATH": "/usr/bin:/bin", "RAYON_NUM_THREADS": "2"}
     with (directory / "console.log").open("w+") as log, subprocess.Popen(
         [str(binary), "-c", str(config), "start"], stdout=log, stderr=log, cwd=directory, env=environment,
@@ -143,9 +145,9 @@ miner_address = "{miner}"
             record("node-stopped", observer=directory.name, code=process.returncode)
 
 
-def tip(observer, height, expected=None):
+def tip(observer, height, expected=None, *, branch=BRANCH, next_branch=None):
     info = observer.rpc("getblockchaininfo")
-    require(info["chain"] == "test" and info["consensus"] == {"chaintip": BRANCH, "nextblock": BRANCH}
+    require(info["chain"] == "test" and info["consensus"] == {"chaintip": branch, "nextblock": next_branch or branch}
             and info["blocks"] == info["headers"] == height, "unexpected NU7 Regtest chain state")
     block_hash = observer.rpc("getblockhash", height)
     require(info["bestblockhash"] == block_hash and (expected is None or block_hash == expected), "nodes disagree")

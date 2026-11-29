@@ -19,9 +19,11 @@ use zebra_chain::{
 use zebra_script::CachedFfiTransaction;
 
 const NU: NetworkUpgrade = NetworkUpgrade::Nu7;
+const BEFORE: NetworkUpgrade = NetworkUpgrade::Nu6_3;
 const LOCK: u32 = 104;
 const CONTRACT: u64 = 1_000_000;
 const FEE: u64 = 10_000;
+const CONVENTIONAL: u64 = 2_000;
 
 fn key() -> SecretKey {
     loop {
@@ -80,12 +82,18 @@ fn redeem(preimage: &[u8; 32], claim: &SecretKey, refund: &SecretKey) -> Vec<u8>
 }
 
 fn accepts(tx: &Transaction, previous: &Output) -> bool {
-    CachedFfiTransaction::new(Arc::new(tx.clone()), Arc::new(vec![previous.clone()]), NU)
-        .and_then(|checked| checked.is_valid(0))
-        .is_ok()
+    let upgrade = tx.network_upgrade().expect("pinned V5 branch");
+    CachedFfiTransaction::new(
+        Arc::new(tx.clone()),
+        Arc::new(vec![previous.clone()]),
+        upgrade,
+    )
+    .and_then(|checked| checked.is_valid(0))
+    .is_ok()
 }
 
 fn signed(
+    upgrade: NetworkUpgrade,
     point: OutPoint,
     previous: &Output,
     outputs: Vec<Output>,
@@ -96,7 +104,7 @@ fn signed(
 ) -> Transaction {
     let make = |script: &[u8]| {
         Transaction::test_v5(
-            NU,
+            upgrade,
             vec![Input::PrevOut {
                 outpoint: point,
                 unlock_script: Script::new(script),
@@ -110,7 +118,7 @@ fn signed(
     let unsigned = make(&[]);
     let digest = unsigned
         .sighash(
-            NU,
+            upgrade,
             HashType::ALL,
             Arc::new(vec![previous.clone()]),
             Some((0, code.to_vec())),
@@ -136,7 +144,7 @@ fn print_tx(name: &str, tx: &Transaction) {
     println!("{name} {} {}", Hash::from(tx), hex::encode(raw));
 }
 
-fn make_fixture(request: impl BufRead) {
+fn make_fixture(request: impl BufRead, transition: bool) {
     let miner = key();
     let miner_address = receiver(&miner);
     let miner_script = miner_address.script();
@@ -165,13 +173,12 @@ fn make_fixture(request: impl BufRead) {
     let preimage = rand::random::<[u8; 32]>();
     let leaf = redeem(&preimage, &claim_key, &refund_key);
     let escrow = output(CONTRACT, contract_script(&leaf));
+    let change = output(value - CONTRACT - FEE, miner_script.clone());
     let funding = signed(
+        if transition { BEFORE } else { NU },
         point,
         &coinbase,
-        vec![
-            escrow.clone(),
-            output(value - CONTRACT - FEE, miner_script.clone()),
-        ],
+        vec![escrow.clone(), change.clone()],
         0,
         miner_script.as_raw_bytes(),
         &miner,
@@ -181,38 +188,71 @@ fn make_fixture(request: impl BufRead) {
         hash: Hash::from(&funding),
         index: 0,
     };
-    let claim = signed(
-        point,
-        &escrow,
-        vec![output(CONTRACT - FEE, claim_dest.clone())],
-        0,
-        &leaf,
-        &claim_key,
-        |script| {
-            push(script, &preimage);
-            script.push(0x51); // OP_TRUE
-            push(script, &leaf);
-        },
-    );
-    let refund = signed(
-        point,
-        &escrow,
-        vec![output(CONTRACT - FEE, refund_dest.clone())],
-        LOCK,
-        &leaf,
-        &refund_key,
-        |script| {
-            script.push(0); // OP_FALSE
-            push(script, &leaf);
-        },
-    );
+    let refund = |upgrade, fee| {
+        signed(
+            upgrade,
+            point,
+            &escrow,
+            vec![output(CONTRACT - fee, refund_dest.clone())],
+            LOCK,
+            &leaf,
+            &refund_key,
+            |script| {
+                script.push(0); // OP_FALSE
+                push(script, &leaf);
+            },
+        )
+    };
     println!("terms {} {claim_dest} {refund_dest}", escrow.lock_script);
     print_tx("funding", &funding);
-    print_tx("claim", &claim);
-    print_tx("refund", &refund);
+    if transition {
+        let old = refund(BEFORE, FEE);
+        let exact = refund(NU, CONVENTIONAL);
+        let underpaid = refund(NU, CONVENTIONAL - 1);
+        for tx in [&exact, &underpaid] {
+            assert_eq!(
+                u64::from(zebra_chain::transaction::zip317::conventional_fee(tx)),
+                CONVENTIONAL
+            );
+        }
+        let traffic = signed(
+            NU,
+            OutPoint {
+                hash: point.hash,
+                index: 1,
+            },
+            &change,
+            vec![output(u64::from(change.value) - FEE, miner_script.clone())],
+            0,
+            miner_script.as_raw_bytes(),
+            &miner,
+            |script| push(script, &PublicKey::from_secret_key(&miner).serialize()),
+        );
+        print_tx("old_refund", &old);
+        print_tx("refund", &exact);
+        print_tx("underpaid", &underpaid);
+        print_tx("traffic", &traffic);
+    } else {
+        let claim = signed(
+            NU,
+            point,
+            &escrow,
+            vec![output(CONTRACT - FEE, claim_dest.clone())],
+            0,
+            &leaf,
+            &claim_key,
+            |script| {
+                push(script, &preimage);
+                script.push(0x51); // OP_TRUE
+                push(script, &leaf);
+            },
+        );
+        print_tx("claim", &claim);
+        print_tx("refund", &refund(NU, FEE));
+    }
 }
 
-fn verify_refund(request: impl BufRead) {
+fn verify_refund(request: impl BufRead, upgrade: NetworkUpgrade, fee: u64) {
     let line = request
         .lines()
         .next()
@@ -232,7 +272,7 @@ fn verify_refund(request: impl BufRead) {
             tx.raw_lock_time(),
             tx.expiry_height()
         ),
-        (5, Some(NU), LOCK, None)
+        (5, Some(upgrade), LOCK, None)
     );
     assert!(!tx.has_shielded_inputs() && !tx.has_shielded_outputs());
     let inputs = tx.inputs();
@@ -257,14 +297,14 @@ fn verify_refund(request: impl BufRead) {
     let destination = Script::new(&hex::decode(destination).expect("destination script"));
     assert_eq!(
         tx.outputs(),
-        vec![output(CONTRACT - FEE, destination.clone())]
+        vec![output(CONTRACT - fee, destination.clone())]
     );
     assert!(
         accepts(&tx, &previous),
         "public refund refused by Zebra script engine"
     );
     let id = Hash::from(&tx);
-    let altered = tx.with_transparent_outputs(vec![output(CONTRACT - FEE - 1, destination)]);
+    let altered = tx.with_transparent_outputs(vec![output(CONTRACT - fee - 1, destination)]);
     assert!(
         !accepts(&altered, &previous),
         "altered refund amount retained its signature"
@@ -275,8 +315,12 @@ fn verify_refund(request: impl BufRead) {
 fn main() {
     let stdin = io::stdin();
     match std::env::args().nth(1).as_deref() {
-        Some("fixture") => make_fixture(stdin.lock()),
-        Some("verify") => verify_refund(stdin.lock()),
-        _ => panic!("expected fixture or verify"),
+        Some("fixture") => make_fixture(stdin.lock(), false),
+        Some("transition") => make_fixture(stdin.lock(), true),
+        Some("verify") => verify_refund(stdin.lock(), NU, FEE),
+        Some("verify-before") => verify_refund(stdin.lock(), BEFORE, FEE),
+        Some("verify-upgrade") => verify_refund(stdin.lock(), NU, CONVENTIONAL),
+        Some("verify-underpaid") => verify_refund(stdin.lock(), NU, CONVENTIONAL - 1),
+        _ => panic!("unsupported private fixture command"),
     }
 }
