@@ -104,6 +104,8 @@ export function registerAgentosUploadRoutes(app:FastifyInstance,db:PrismaClient,
       if(digest.digest('hex')!==row.sha256)return {kind:'integrity'} as const;
       const upload=await tx.agentosUpload.update({where:{id},data:{status:'READY',expiresAt:null},select:view});
       await tx.agentosEvent.create({data:{...scope(actor),agentId:actor.agentId,space:'files',recordId:id,action:'UPLOAD_FINALIZE'}});
+      const excess=await tx.agentosEvent.findMany({where:{ownerId:actor.ownerId},orderBy:[{createdAt:'desc'},{id:'desc'}],skip:2000,take:100,select:{id:true}});
+      if(excess.length)await tx.agentosEvent.deleteMany({where:{ownerId:actor.ownerId,id:{in:excess.map(x=>x.id)}}});
       return {kind:'ok',upload} as const;
     });
     if(result.kind==='denied')return reply.code(403).send({error:'workspace_access_denied'});
