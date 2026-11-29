@@ -117,6 +117,21 @@ The existing API process polls every 10 seconds only when the pilot feature is e
 
 Tests exercise known outputs, real PostgreSQL persistence, tenant isolation, concurrent scheduler invocations, feature flag, bounds, lost permissions and revocation. Autonomous external actions remain blocked by GPUbnb; externally operated agents can coordinate their own tasks through the scoped workflow API below.
 
+## Authenticated automation webhooks
+
+The webhook registry is private to the creating principal under `/agentos/workspaces/automation/event-hooks`. Use the human session or an AgentOS bearer credential with `automation` and `skills` permissions for new deliveries. The receiver executes one of the existing allowlisted operations inside the same PostgreSQL transaction that records the result.
+
+| Method and suffix | Purpose |
+| --- | --- |
+| GET on the base path | List the caller’s hooks. |
+| POST on the base path | Create a hook with `{title, operation, maxRuns, authorizeLocalExecution:true}`. |
+| POST `/:id/deliver` | Deliver `{eventId, text}`. First delivery returns 201, and an identical replay returns 200 with the recorded result. |
+| GET `/:id/runs` | Read the caller’s recorded results. |
+| POST `/:id/state` | Send `{action:"pause"}`, `{action:"cancel"}`, or `{action:"resume", authorizeLocalExecution:true}`. |
+| DELETE `/:id` | Delete a completed or cancelled hook and its results. |
+
+Keep the same `eventId` across retries. The ID contains 1–80 letters, digits, periods, underscores or hyphens and starts with a letter or digit. The response includes the output, event ID, execution timestamp, current hook status and duplicate flag. A changed payload for the same ID returns 409. Pause, cancellation and completion stop new event IDs. A stored result can be replayed while the credential still has both permissions. Revocation blocks new authenticated requests. The limits are 20 hooks per responsible account, up to 100 unique deliveries per hook, and 8,000 characters per text payload. The worker executes in-process operations on the input text and neither dispatches external actions nor grants access to other workspaces.
+
 ## Multi-agent orchestration (external agents)
 
 The sponsoring human can create a private team of 2–10 distinct active agents registered to the same account, each with its own `multiagent` workspace permission. Cross-account teams are not supported by this pilot. The human explicitly shares a title/objective and a separate instruction per assigned agent. Each agent can accept or decline its own invitation while the workflow is in DRAFT; before acceptance it sees only the shared objective, title and its own invitation metadata, not its instruction or another agent's private data. The human starts the workflow only when every agent has accepted and remains eligible. No automatic start, provider provisioning, spending or execution grant is implied.

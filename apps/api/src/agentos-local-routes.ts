@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { lockAgentosActor, lockAgentosOwner, type AgentosActor } from './agentos-access.js';
 import { executeLocalSkill, evaluateLocalSkills, rankMemory, localOperations, localSkillInput, evaluationInput } from './agentos-local-engine.js';
 import {config} from './config.js';
+import {registerAgentosEventHooks} from './agentos-event-hooks.js';
 
 type Authenticate=(req:FastifyRequest,reply:FastifyReply)=>Promise<AgentosActor|undefined>;
 const scope=(actor:AgentosActor)=>({ownerId:actor.ownerId,actorKey:actor.actorKey});
@@ -23,10 +24,11 @@ const validStart=(value:string,now:Date)=>{
   const date=new Date(value);
   return Number.isFinite(date.getTime())&&date.getTime()>=now.getTime()+1000&&date.getTime()<=now.getTime()+30*86400000?date:null;
 };
-async function canRunSchedule(tx:Prisma.TransactionClient,actor:AgentosActor){
+async function lockLocalAutomationActor(tx:Prisma.TransactionClient,actor:AgentosActor){
   return await lockAgentosActor(tx,actor,'automation')&&await lockAgentosActor(tx,actor,'skills');
 }
 export function registerAgentosLocalRoutes(app:FastifyInstance,db:PrismaClient,account:Authenticate){
+  registerAgentosEventHooks(app,db,account,lockLocalAutomationActor);
   app.post('/agentos/workspaces/:space/execute',limits,async(req,reply)=>{
     const actor=await account(req,reply);if(!actor)return;
     const p=routeParams.safeParse(req.params);
@@ -74,7 +76,7 @@ export function registerAgentosLocalRoutes(app:FastifyInstance,db:PrismaClient,a
     const body=scheduleInput.safeParse(req.body);
     if(!body.success)return reply.code(400).send({error:'invalid_local_schedule'});
     const result=await db.$transaction(async tx=>{
-      if(!await canRunSchedule(tx,actor))return {kind:'denied'} as const;
+      if(!await lockLocalAutomationActor(tx,actor))return {kind:'denied'} as const;
       const nextRunAt=validStart(body.data.firstRunAt,new Date());
       if(!nextRunAt)return {kind:'invalid'} as const;
       if(await tx.agentosSchedule.count({where:{ownerId:actor.ownerId}})>=20)return {kind:'quota'} as const;
@@ -112,7 +114,7 @@ export function registerAgentosLocalRoutes(app:FastifyInstance,db:PrismaClient,a
     if(!p.success||!p.data.id||!isAutomation(req))return reply.code(404).send({error:'schedule_not_found'});
     if(!body.success)return reply.code(400).send({error:'explicit_local_execution_required'});
     const result=await db.$transaction(async tx=>{
-      if(!await canRunSchedule(tx,actor))return {kind:'denied'} as const;
+      if(!await lockLocalAutomationActor(tx,actor))return {kind:'denied'} as const;
       const nextRunAt=validStart(body.data.firstRunAt,new Date());
       if(!nextRunAt)return {kind:'invalid'} as const;
       const row=await tx.agentosSchedule.findFirst({where:{...scope(actor),id:p.data.id!,status:'PAUSED'},select:{id:true,runCount:true,maxRuns:true}});
@@ -154,7 +156,7 @@ export async function runDueAgentosSchedules(db:PrismaClient,now=new Date()){
       if(!row)return 'skipped';
       if(config.AGENTOS_COLLABORATION_ENABLED!=='true')return 'skipped';
       const actor={ownerId:row.ownerId,agentId:row.agentId,actorKey:row.actorKey};
-      if(!await canRunSchedule(tx,actor)){
+      if(!await lockLocalAutomationActor(tx,actor)){
         await tx.agentosSchedule.update({where:{id:row.id},data:{status:'PAUSED',nextRunAt:null}});
         return 'paused';
       }
