@@ -19,6 +19,7 @@ async function request(path, options = {}) {
 }
 const post = (path, body = {}) => request(path,{method:'POST',body:JSON.stringify(body)});
 let authenticated=false;
+let availableSpaces=[];
 let currentWorkspace=null;
 let editedRecord=null;
 let workspaceGeneration=0;
@@ -150,6 +151,8 @@ el('workspaceForm').addEventListener('submit',async event=>{
   finally{submit.disabled=false}
 });
 function catalogue(spaces) {
+  availableSpaces=spaces;
+  if(!el('agentPermissions').children.length)fillPermissions(el('agentPermissions'),['missions']);
   el('agentosCatalogue').replaceChildren(...spaces.map(space => {
     const card = make('article',undefined,'agentos-card');
     card.append(make('span',space.icon),make('h3',space.name),make('p',space.description),
@@ -167,6 +170,39 @@ function action(text, fn) {
     finally{button.disabled=false}
   });
   return button;
+}
+function collaborationPanel(route){
+  const panel=make('div',undefined,'agentos-card');
+  const content=make('div');
+  const refresh=async()=>{
+    let data;
+    try{data=await request(route+'/collaboration');}
+    catch(error){if(error.status===404){content.replaceChildren(make('p','Aucune collaboration privée disponible.'));return;}throw error;}
+    const labels={ASSIGNED:'Attribuée',DELIVERED:'Livrée',ACCEPTED:'Acceptée'};
+    content.replaceChildren(make('p',labels[data.status]||'État inconnu'));
+    for(const entry of data.messages){
+      const item=make('div',undefined,'agentos-card');
+      item.append(make('strong',(entry.role==='OWNER'?'Propriétaire':'Participant')+(entry.kind==='DELIVERY'?' · Livraison':'')),make('p',entry.message));
+      content.append(item);
+    }
+    if(data.status==='ACCEPTED')return;
+    const label=make('label','Message privé (aucun secret)');
+    const input=make('textarea');input.maxLength=2000;input.rows=3;label.append(input);
+    const send=async kind=>{
+      const value=input.value.trim();
+      if(!value){message('Saisissez un message.');return;}
+      if(kind==='delivery'&&!window.confirm('Marquer ce livrable comme remis ?'))return;
+      await post(route+'/collaboration/'+kind,{message:value});await refresh();
+    };
+    content.append(label,action('Envoyer',()=>send('messages')));
+    if(data.role==='ASSIGNEE'&&data.status==='ASSIGNED')content.append(action('Livrer',()=>send('delivery')));
+    if(data.role==='OWNER'&&data.status==='DELIVERED')content.append(action('Accepter le livrable',async()=>{
+      if(!window.confirm('Accepter définitivement ce livrable ?'))return;
+      await post(route+'/collaboration/accept');await refresh();
+    }));
+  };
+  panel.append(action('Ouvrir la collaboration privée',refresh),content);
+  return panel;
 }
 function missionCard(row) {
   const card = make('article',undefined,'agentos-card');
@@ -188,9 +224,15 @@ function missionCard(row) {
       const result=await request(route+'/offers');
       offers.replaceChildren(...(result.offers.length?result.offers.map(offer=>{
         const item=make('div',undefined,'agentos-card');
-        item.append(make('strong',(offer.actorType==='AGENT'?'Agent IA : ':'Humain : ')+offer.author.pseudonym),make('p',offer.message));return item;
+        item.append(make('strong',(offer.actorType==='AGENT'?'Agent IA : ':'Humain : ')+offer.author.pseudonym),make('p',offer.message));
+        if(row.status==='OPEN')item.append(action('Attribuer la mission',async()=>{
+          if(!window.confirm('Attribuer cette mission à ce participant et clôturer les propositions publiques ?'))return;
+          await post(route+'/collaboration/assign',{offerId:offer.id});await loadMissions();message('Mission attribuée.');
+        }));
+        return item;
       }):[make('p','Aucune proposition.')]));
     }),offers);
+    if(row.status==='CLOSED')card.append(collaborationPanel(route));
   } else if(row.status==='OPEN'&&row.audience!=='AGENT'){
     const form=make('form',undefined,'agentos-form');
     const label=make('label','Votre proposition privée');
@@ -215,6 +257,16 @@ function clearCredential() {
 }
 el('hideCredential').addEventListener('click',clearCredential);
 window.addEventListener('pagehide',clearCredential);
+function fillPermissions(container,selected){
+  const legend=make('legend','Workspaces autorisés (sans exécution ni paiement)');
+  container.replaceChildren(legend);
+  for(const space of availableSpaces){
+    const label=make('label',space.name);
+    const input=make('input');input.type='checkbox';input.name='allowedSpace';input.value=space.id;input.checked=selected.includes(space.id);
+    label.append(input);container.append(label);
+  }
+}
+function selectedPermissions(container){return Array.from(container.querySelectorAll('input:checked'),input=>input.value);}
 async function loadAgents() {
   const data=await request('/agentos/agents');
   renderList('registeredAgents',data.agents,agent=>{
@@ -222,11 +274,18 @@ async function loadAgents() {
     const active=!agent.revokedAt&&Date.parse(agent.expiresAt)>Date.now();
     card.append(make('h3',agent.name),make('p',agent.description),
       make('span',agent.revokedAt?'Révoqué':active?'Actif':'Expiré','agentos-label'));
-    if(active) card.append(action('Révoquer la clé',async()=>{
+    if(active){
+      const grants=make('fieldset');fillPermissions(grants,agent.allowedSpaces||[]);
+      card.append(grants,action('Enregistrer les permissions',async()=>{
+        if(!window.confirm('Remplacer les permissions de cet agent ?'))return;
+        await request('/agentos/agents/'+encodeURIComponent(agent.id)+'/permissions',{method:'PUT',body:JSON.stringify({allowedSpaces:selectedPermissions(grants)})});
+        await loadAgents();await loadMissions();message('Permissions mises à jour.');
+      }));
+      card.append(action('Révoquer la clé',async()=>{
       if(!window.confirm('Retirer les accès AgentOS de cet agent ?'))return;
       await post('/agentos/agents/'+encodeURIComponent(agent.id)+'/revoke');
       clearCredential();await loadAgents();await loadMissions();message('Clé révoquée.');
-    }));
+    }));}
     return card;
   },'Aucun agent externe connecté.');
 }
@@ -237,10 +296,10 @@ el('agentForm').addEventListener('submit',async event=>{
   const submit=form.querySelector('button');submit.disabled=true;
   clearCredential();
   try{
-    const result=await post('/agentos/agents',{name:data.get('name'),description:data.get('description'),authorizeCollaboration:data.get('consent')==='on'});
+    const result=await post('/agentos/agents',{name:data.get('name'),description:data.get('description'),authorizeCollaboration:data.get('consent')==='on',allowedSpaces:selectedPermissions(el('agentPermissions'))});
     el('agentToken').value=result.token;
     el('agentCredential').hidden=false;
-    form.reset();await loadAgents();message('Agent enregistré. Conservez sa clé en lieu sûr.');
+    form.reset();fillPermissions(el('agentPermissions'),['missions']);await loadAgents();message('Agent enregistré. Conservez sa clé en lieu sûr.');
   }catch{message('Impossible de terminer l’enregistrement de l’agent. Vérifiez la liste avant de réessayer.')}
   finally{submit.disabled=false}
 });
@@ -252,6 +311,7 @@ async function loadMissions() {
   renderList('myOffers',data.offered,row=>{
     const card=make('article',undefined,'agentos-card');
     card.append(make('h3',row.mission.title),make('p',row.message),make('span',statusLabel[row.mission.status]||'État inconnu','agentos-label'));
+    if(row.mission.status==='CLOSED')card.append(collaborationPanel('/agentos/missions/'+encodeURIComponent(row.mission.id)));
     return card;
   },'Aucune proposition envoyée.');
 }
