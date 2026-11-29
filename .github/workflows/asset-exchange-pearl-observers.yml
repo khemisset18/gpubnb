@@ -1,0 +1,139 @@
+name: Pearl private observer qualification
+
+on:
+  push:
+    branches: [qual/prl-postgres-native-397]
+    paths:
+      - asset-exchange/qualification/pearl/native/**
+      - .github/workflows/asset-exchange-pearl-observers.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pearl-private-observers-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  private-observers:
+    if: >-
+      github.repository == 'khemisset18/gpubnb' && github.repository_id == '1305325878' && github.ref == 'refs/heads/qual/prl-postgres-native-397' && startsWith(github.event.head_commit.message, 'qualify(prl): check private observers')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Create the private workspace
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/prl-observer-check"
+          mkdir -m 700 "$lab" "$lab/evidence"
+          echo "LAB=$lab" >> "$GITHUB_ENV"
+
+      - name: Verify source and authorize archived Regtest checks
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          assert event["repository"]["id"] == 1305325878 and event["repository"]["owner"]["id"] == 103233875
+          match = re.fullmatch(
+              r"qualify\(prl\): check private observers\n\nHarness-Commit: ([a-f0-9]{40})\nAuthorization: AUTHORIZE_PRL_PRIVATE_OBSERVER_CHECK\n?",
+              event["head_commit"]["message"],
+          )
+          assert match, "explicit private observer qualification commit required"
+          execution, harness = os.environ["GITHUB_SHA"], match[1]
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").split() == [execution, harness]
+          tree = git("rev-parse", "HEAD^{tree}")
+          assert tree == git("rev-parse", harness + "^{tree}")
+          baseline = "015e7486fb1f61335318fb847f26879e27ec688f"
+          targets = {
+              "asset-exchange/qualification/pearl/native/qualify.py",
+              "asset-exchange/qualification/pearl/native/qualify_fee_plan.py",
+              "asset-exchange/qualification/pearl/native/qualify_observers.py",
+              "asset-exchange/qualification/pearl/native/test_fee_plan_observers.py",
+              ".github/workflows/asset-exchange-pearl-observers.yml",
+          }
+          assert set(git("diff", "--name-only", baseline, harness).splitlines()) == targets
+          receipt = {"executionCommit": execution, "harnessCommit": harness, "tree": tree,
+                     "baseline": baseline, "nativeNodes": 2, "archivedBlocksToReplay": 210,
+                     "generateBudget": 0, "broadcastBudget": 0, "signatureBudget": 0}
+          (Path(os.environ["LAB"]) / "evidence" / "scope.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
+
+      - name: Run the new software regressions
+        run: |
+          set -euo pipefail
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s asset-exchange/qualification/pearl/native -p test_fee_plan_observers.py -v 2>&1 | tee "$LAB/evidence/software.log"
+
+      - name: Reverify Pearl release and rebuild the public verifier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          url=https://github.com/pearl-research-labs/pearl/releases/download/v1.5.8
+          name=pearl-linux-amd64-v1.5.8.tar.gz
+          curl -fsSL --retry 2 --max-time 90 "$url/$name" -o "$LAB/$name"
+          curl -fsSL --retry 2 --max-time 40 "$url/checksums.txt" -o "$LAB/checksums.txt"
+          curl -fsSL --retry 2 --max-time 90 https://go.dev/dl/go1.26.10.linux-amd64.tar.gz -o "$LAB/go.tar.gz"
+          echo "ccfe7ae822d2c2f41f4fe7c956199967a4dac22d0ee0d2b2bfdb440aab3b20c5  $LAB/go.tar.gz" | sha256sum -c
+          tar -xzf "$LAB/go.tar.gz" -C "$LAB"
+          gh attestation trusted-root > "$LAB/roots.jsonl"
+          evidence=docs/asset-exchange/research/2026-11-24/prl-native
+          /usr/bin/python3 -I "$evidence/verify_release.py" "$LAB/$name" "$LAB/checksums.txt" \
+            "$evidence/release-bundle.jsonl" "$LAB/roots.jsonl" | tee "$LAB/evidence/provenance.txt"
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import hashlib, os, tarfile
+          lab = Path(os.environ["LAB"])
+          with tarfile.open(lab / "pearl-linux-amd64-v1.5.8.tar.gz") as archive:
+              member, = (m for m in archive.getmembers() if PurePosixPath(m.name).name == "pearld")
+              assert member.isfile() and 0 < member.size <= 96 * 1024 * 1024
+              data = archive.extractfile(member).read()
+          assert hashlib.sha256(data).hexdigest() == "bd025be5b17dbe9b1f224f5bd5aadd1bd74406073e956a7847dc9d07782bcca9"
+          path = lab / "pearld"
+          with path.open("xb") as out:
+              out.write(data)
+          path.chmod(0o500)
+          PY
+          git clone --depth 1 --branch v1.5.8 https://github.com/pearl-research-labs/pearl.git "$LAB/pearl"
+          test "$(git -C "$LAB/pearl" rev-parse HEAD)" = 3db05e0de0ca90c3a043abd927b968cf53bcd4c8
+          PATH="$LAB/go/bin:$PATH" bash asset-exchange/qualification/pearl/native/build_helpers.sh "$LAB/pearl" "$LAB/bin"
+          echo "26ce02ccbb1d2065b7ceb54c29d726fe17f26a6186c64c5ec97651615e027ed3  $LAB/bin/verifyrefund" | sha256sum -c
+
+      - name: Exercise two nodes with archived states in an isolated namespace
+        run: |
+          set -euo pipefail
+          parent=$(readlink /proc/self/ns/net)
+          prior="$GITHUB_WORKSPACE/docs/asset-exchange/research/2026-11-29/prl-fee-plan"
+          sudo unshare --net -- /bin/bash -c '
+            set -euo pipefail
+            ip link set lo up
+            exec /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin TMPDIR="$1" timeout 400s /usr/bin/python3 -B "${@:2}"
+          ' prl "$LAB" "$GITHUB_WORKSPACE/asset-exchange/qualification/pearl/native/qualify_observers.py" \
+            --authorization AUTHORIZE_PRL_PRIVATE_OBSERVER_CHECK --parent-namespace "$parent" \
+            --pearld "$LAB/pearld" --verifier "$LAB/bin/verifyrefund" \
+            --plan "$prior/regtest-plan.json" --archive "$prior/regtest-public.zip" | tee "$LAB/evidence/native.jsonl"
+
+      - name: Keep the public results and hashes
+        if: always()
+        run: |
+          set -euo pipefail
+          cd "$LAB/evidence"
+          sha256sum -- * > SHA256SUMS
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: pearl-private-observer-evidence-${{ github.sha }}
+          path: ${{ runner.temp }}/prl-observer-check/evidence/
+          if-no-files-found: error
+          retention-days: 30

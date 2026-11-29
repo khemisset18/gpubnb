@@ -1,0 +1,17 @@
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c53", "network": "simnet", "peers": 0, "rejectnonstd": true, "restart": false}
+{"block": "e0a5e8fe65aa8bfe4581f3b8efeb82eca05d6aaca82291de3cf51b6394abdfb3", "case": "public-plan-payment-replayed", "grains": 998500, "height": 105, "rate": 1000, "txid": "9ba0cbcf7bfda0f70b467e8c2f4ebddf8ea04545ba7d08bed58f29a6bfb507fb"}
+{"block": "dae283d7fac3bc928be4711a5756bf4b28fb776d84f99ef6818ecb9ea7059b44", "case": "public-plan-payment-replayed", "grains": 996500, "height": 106, "rate": 1000, "txid": "80aa0c7492fed17a4f2b5ae88262bf4c64d8464347fb575cb95fd1a4e81bdb5c"}
+{"case": "node-stopped", "exit": 0, "network": "simnet"}
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c53", "network": "simnet", "peers": 0, "rejectnonstd": true, "restart": false}
+{"block": "79dcaf7ad44d2a8ed5402be47ab7556e7534f72a23c9ed34cea72ca56d46e075", "case": "public-plan-payment-replayed", "grains": 998000, "height": 105, "rate": 11000, "txid": "85574c6325a799fedf794ecc73906f972e594b8404daaba0a32f3de28b36a535"}
+{"block": "81243240e947a7b3d811b39cdd09f1c0a75fb49bd5dbc1bfde4ce4efb238af77", "case": "public-plan-payment-replayed", "grains": 995000, "height": 106, "rate": 11000, "txid": "4480157e03fb1376e6a3ba70d10f595ec559bec30c5c8360e0867b842aea963c"}
+{"case": "node-stopped", "exit": 0, "network": "simnet"}
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c53", "network": "simnet", "peers": 0, "rejectnonstd": true, "restart": false}
+{"block": "bee710dfc052cbc7a2302ed23348f32ea414dc40720f0fecb2fc831db750246a", "case": "public-plan-payment-replayed", "grains": 997000, "height": 105, "rate": 20000, "txid": "d6a7868957ee3fafdafd6cefc9fdd26ebd7a4a9636ea0dacd7468c8c63bf5f69"}
+{"block": "26cb54a74d90c9f9010adf20dffda91d1e7a22d62d07424a05b26c04b9c0033d", "case": "public-plan-payment-replayed", "grains": 994000, "height": 106, "rate": 20000, "txid": "75deb638ced8722072df5190309c56b7bbbdf841359ef56ad93a18d30973cf58"}
+{"case": "node-stopped", "exit": 0, "network": "simnet"}
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c53", "network": "simnet", "peers": 0, "rejectnonstd": true, "restart": false}
+{"block": "bee710dfc052cbc7a2302ed23348f32ea414dc40720f0fecb2fc831db750246a", "case": "public-plan-payment-replayed", "grains": 997000, "height": 105, "rate": 21746, "txid": "d6a7868957ee3fafdafd6cefc9fdd26ebd7a4a9636ea0dacd7468c8c63bf5f69"}
+{"block": "26cb54a74d90c9f9010adf20dffda91d1e7a22d62d07424a05b26c04b9c0033d", "case": "public-plan-payment-replayed", "grains": 994000, "height": 106, "rate": 21746, "txid": "75deb638ced8722072df5190309c56b7bbbdf841359ef56ad93a18d30973cf58"}
+{"case": "node-stopped", "exit": 0, "network": "simnet"}
+{"case": "fee-plan-run-complete", "network": "simnet", "passive": true, "private_data_removed": true}

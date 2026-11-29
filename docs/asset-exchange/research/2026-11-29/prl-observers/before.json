@@ -1,0 +1,26 @@
+{
+  "base": "015e7486fb1f61335318fb847f26879e27ec688f",
+  "case": "second_observer_refuses",
+  "transport": "IN_PROCESS_RPC_MODEL",
+  "observedCalls": [
+    [
+      "a",
+      "testmempoolaccept"
+    ],
+    [
+      "a",
+      "sendrawtransaction"
+    ],
+    [
+      "a",
+      "getrawmempool"
+    ],
+    [
+      "b",
+      "testmempoolaccept"
+    ]
+  ],
+  "refusal": "signed payment failed node admission",
+  "mockSubmissionBeforeAllAdmissions": true,
+  "realNodeCalls": 0
+}

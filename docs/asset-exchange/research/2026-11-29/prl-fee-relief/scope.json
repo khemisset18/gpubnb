@@ -1,0 +1,11 @@
+{
+  "executionCommit": "3c997f3704edeef8658dd05bba8613917be3dc88",
+  "harnessCommit": "164961c5388b68ce5a28302ede8310264e93e4a6",
+  "tree": "a4b70e3bb2ee6af2b2f8b354e32776604a19fce1",
+  "baseline": "cdecf76e76ba51e4fccdb4b35c45d59f50d60091",
+  "nativeProcesses": 3,
+  "archivedBlocksToReplay": 316,
+  "generateBudget": 0,
+  "sendBudget": 5,
+  "signatureBudget": 0
+}

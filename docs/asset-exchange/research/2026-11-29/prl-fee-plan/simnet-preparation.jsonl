@@ -1,0 +1,17 @@
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c53", "network": "simnet", "peers": 0, "rejectnonstd": true, "restart": false}
+{"case": "presigned-fee-plan", "fees_grains": [1500, 2000, 3000], "funding_submitted": false, "network": "simnet", "recipient_exited": 0, "refund_signer_exited": 0, "sha256": "b6cb5ffd452a0b4cd399f06a7d098d8ce7e79b919b8237952518ee822e0d8e76"}
+{"case": "recovery-intent-commitment", "network": "simnet", "sha256": "de91f2d4bbecbb65099d8b760cd6579ca98a0b8d3c2f56a8a51b40dc0aad5be0"}
+{"case": "refund-verified-before-funding", "funding": "c4d6de95af824bba374a539fb2fced6cd22c37f83063c956beecb22a1a1abebd", "network": "simnet", "refund": "e748251a7899f850d2caef722e41b9c58f9c3a7d48a9e08ca2298162dafe3223", "signer_exited": 0, "submitted": false}
+{"block": "20591722af2c7c4c311ac2167952f3d1ed6f845d14e604dc61e3ccfe61b48f27", "case": "generated", "height": 1, "network": "simnet"}
+{"block": "6bf8e4085cbe71d297d1c3de4830effcba1b8db213b71fa8e20ebf80a2a3782b", "case": "generated", "height": 10, "network": "simnet"}
+{"block": "b9d3e5e4aebcb9468d93ed60f0e73ffa090d528200312836f5c5f0cb57894f46", "case": "generated", "height": 20, "network": "simnet"}
+{"block": "ecc04e078fb50be16166108c201cba0c9f3ee45e4553b661818c7ddcd98ab305", "case": "generated", "height": 30, "network": "simnet"}
+{"block": "a22b83922568a08e1d44991f113d488642ec2cfc69ec9ece7881a8d417c488ba", "case": "generated", "height": 40, "network": "simnet"}
+{"block": "3bc976a5d8b9207dd2d5d32d601f077553268c893e23888a3ce4cc0dea44d985", "case": "generated", "height": 50, "network": "simnet"}
+{"block": "120245eb6588766b54c7baab2c24eda219c1d3ff5a835cd055b955e21471b4a2", "case": "generated", "height": 60, "network": "simnet"}
+{"block": "5412726a42599ce978ba6ab20e66e3d81283f6d1775340024fc112ea6152293c", "case": "generated", "height": 70, "network": "simnet"}
+{"block": "17e303c45853d76ecd7dc00948a5263d0d58ed070f267d62d71c304600d80185", "case": "generated", "height": 80, "network": "simnet"}
+{"block": "0346306559745403fb38ef852686d3cb8d1c86ba3ad336dc71331d0fd26125ab", "case": "generated", "height": 90, "network": "simnet"}
+{"block": "53a17922765d62b69eca9792e1c300814e47eec3db481248d05ff0d1901abba8", "case": "generated", "height": 100, "network": "simnet"}
+{"case": "node-stopped", "exit": 0, "network": "simnet"}
+{"case": "preparation-complete", "data_removed": true, "network": "simnet"}

@@ -1,0 +1,5 @@
+{"case": "fee-plan-checkpoint-verified", "network": "regtest", "sha256": "d8f97ea198a09ae3d2cea1aa8cef29c386ca22ae49bf51bd2aac6136e7a76b48"}
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c52", "network": "regtest", "peers": 0, "rejectnonstd": true, "restart": false}
+{"case": "resumed-from-public-blocks", "commitment": "dbd757325e8c4a22f1faed39cc1029cf57bc5d1619095e7c8634768e6dce4eca", "height": 100, "network": "regtest"}
+{"case": "node-stopped", "exit": 0, "network": "regtest"}
+{"case": "preparation-complete", "data_removed": true, "network": "regtest"}

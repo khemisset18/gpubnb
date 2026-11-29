@@ -1,0 +1,5 @@
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c53", "network": "simnet", "peers": 0, "rejectnonstd": true, "restart": false}
+{"case": "checkpoint-prefix-refused", "check": "other-tip", "height": 2, "network": "simnet", "reason": "observer prefix differs from the public checkpoint"}
+{"case": "checkpoint-prefix-refused", "check": "short-checkpoint", "height": 2, "network": "simnet", "reason": "observer tip is beyond the archived checkpoint"}
+{"case": "partial-prefix-restored", "final_height": 4, "initial_height": 2, "network": "simnet", "tip": "4416810642dd4832c79b718e410e7aa5eb7ef650d991b41fd962f228edbb089e"}
+{"case": "node-stopped", "exit": 0, "network": "simnet"}
