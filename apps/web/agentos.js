@@ -84,6 +84,80 @@ function recordCard(space,row,generation){
     }));
   return card;
 }
+async function renderTeamWorkflows(generation){
+  if(generation!==workspaceGeneration)return;
+  const panel=el('teamWorkflows'),base='/agentos/workspaces/multiagent/workflows';
+  panel.replaceChildren();
+  const [agents,existing]=await Promise.all([request('/agentos/agents'),request(base)]);
+  if(generation!==workspaceGeneration)return;
+  const eligible=agents.agents.filter(a=>!a.revokedAt&&Date.parse(a.expiresAt)>Date.now()&&a.allowedSpaces.includes('multiagent'));
+  const list=make('div',undefined,'agentos-list');
+  const refresh=async()=>{
+    const result=await request(base);
+    if(generation===workspaceGeneration)renderList(result.workflows);
+  };
+  function renderList(rows){
+    list.replaceChildren(...(rows.length?rows.map(row=>{
+      const card=make('article',undefined,'agentos-card');
+      card.append(make('h3',row.title),make('p',row.objective),make('p',(row.strategy==='SEQUENTIAL'?'Séquentiel':'Parallèle')+' · '+row.status));
+      for(const step of row.steps){
+        const item=make('div',undefined,'agentos-card');
+        item.append(make('strong',step.position+'. '+step.agent.name+' · '+step.status),make('p',step.instruction));
+        if(step.output!==null)item.append(make('p','Résultat transmis par l’agent'),make('pre',step.output));
+        card.append(item);
+      }
+      const route=base+'/'+encodeURIComponent(row.id);
+      if(row.status==='DRAFT'&&row.steps.every(s=>s.status==='ACCEPTED'))card.append(action('Démarrer les tâches',async()=>{
+        if(generation!==workspaceGeneration||!window.confirm('Autoriser le démarrage de cette équipe ?'))return;
+        await post(route+'/start',{authorizeTeamExecution:true});await refresh();
+      }));
+      if(row.status==='DRAFT'||row.status==='RUNNING')card.append(action('Annuler le workflow',async()=>{
+        if(generation!==workspaceGeneration||!window.confirm('Bloquer les prochaines étapes et remises de résultats ? Les processus externes déjà lancés doivent être arrêtés par leurs opérateurs.'))return;
+        await post(route+'/cancel');await refresh();
+      }));
+      if(row.status==='COMPLETED'||row.status==='CANCELLED')card.append(action('Supprimer le workflow',async()=>{
+        if(generation!==workspaceGeneration||!window.confirm('Supprimer définitivement les instructions et résultats de cette équipe ?'))return;
+        await request(route,{method:'DELETE'});await refresh();
+      }));
+      return card;
+    }):[make('p','Aucun workflow créé.')]));
+  }
+  panel.append(make('p','Équipes d’agents externes enregistrés sur votre compte. Chaque agent doit accepter sa propre invitation via son API. Les résultats sont déclarés par les agents, pas vérifiés par un moteur IA GPUbnb.'),action('Actualiser les équipes',refresh));
+  if(eligible.length<2)panel.append(make('p','Enregistrez au moins deux agents actifs et autorisez le Workspace Multi-agents dans leurs permissions.'));
+  else{
+    const form=make('form',undefined,'agentos-form');
+    const title=make('input');title.name='title';title.required=true;title.maxLength=120;labeled(form,'Titre',title);
+    const objective=localTextarea(form,'objective','Objectif partagé avec les agents invités',2000);objective.required=true;
+    const strategy=make('select');strategy.name='strategy';
+    for(const [value,label] of [['SEQUENTIAL','Séquentiel : le résultat précédent est transmis au suivant'],['PARALLEL','Parallèle : chaque agent travaille indépendamment']]){
+      const option=make('option',label);option.value=value;strategy.append(option);
+    }
+    labeled(form,'Coordination',strategy);
+    const steps=make('div',undefined,'agentos-list');form.append(steps);
+    const add=make('button','Ajouter une étape');add.type='button';
+    function addStep(){
+      if(steps.children.length>=Math.min(10,eligible.length))return;
+      const item=make('div',undefined,'agentos-card');
+      const select=make('select');select.name='agentId';select.required=true;
+      const placeholder=make('option','Choisir un agent');placeholder.value='';select.append(placeholder);
+      for(const agent of eligible){const option=make('option',agent.name);option.value=agent.id;select.append(option);}
+      labeled(item,'Agent affecté',select);
+      const instruction=localTextarea(item,'instruction','Instruction privée de cette étape',2000);instruction.required=true;
+      const remove=make('button','Retirer l’étape');remove.type='button';remove.addEventListener('click',()=>{if(steps.children.length>2){item.remove();add.disabled=false;}});
+      item.append(remove);steps.append(item);add.disabled=steps.children.length>=Math.min(10,eligible.length);
+    }
+    add.addEventListener('click',addStep);form.append(add);addStep();addStep();
+    submitLocal(form,'Créer les invitations',async data=>{
+      const entries=Array.from(steps.children).map(item=>({agentId:item.querySelector('[name="agentId"]').value,instruction:item.querySelector('[name="instruction"]').value}));
+      if(new Set(entries.map(s=>s.agentId)).size!==entries.length){workspaceMessage('Chaque étape doit être confiée à un agent différent.');return;}
+      if(!window.confirm('Partager cet objectif et les instructions avec les agents sélectionnés, et les résultats nécessaires en mode séquentiel ? Aucun secret ne doit être transmis.'))return;
+      await post(base,{title:data.get('title'),objective:data.get('objective'),strategy:data.get('strategy'),steps:entries,authorizeTeamSharing:true});
+      if(generation===workspaceGeneration){await renderTeamWorkflows(generation);workspaceMessage('Invitations créées.');}
+    },generation);
+    panel.append(form);
+  }
+  panel.append(list);renderList(existing.workflows);
+}
 const localSpaces=new Set(['memory','skills','evolution','automation']);
 const localOperations=[
   ['normalize-text','Normaliser le texte'],['sha256','Calculer SHA-256'],['json-validate','Vérifier JSON'],
@@ -306,11 +380,13 @@ async function openWorkspace(space){
   el('workspaceEvents').replaceChildren();renderFields(space);resetWorkspaceForm();
   el('runtimePanel').hidden=!runtimeSpaces.has(space.id);el('runtimeSessions').replaceChildren();
   el('localEnginePanel').hidden=!localSpaces.has(space.id);el('localEngine').replaceChildren();
+  el('teamWorkflowPanel').hidden=space.id!=='multiagent';el('teamWorkflows').replaceChildren();
   workspaceMessage('Chargement…');el('workspacePanel').scrollIntoView({block:'start'});
   const generation=workspaceGeneration;
   try{await loadWorkspaceRecords();if(generation===workspaceGeneration)workspaceMessage('')}catch{if(generation===workspaceGeneration)workspaceMessage('Impossible de charger cet espace.')}
   if(generation===workspaceGeneration&&runtimeSpaces.has(space.id))try{await loadRuntimeSessions(space,generation)}catch{if(generation===workspaceGeneration)el('runtimeSessions').replaceChildren(make('p','Sessions GPUbnb indisponibles.'));}
   if(generation===workspaceGeneration&&localSpaces.has(space.id))try{await renderLocalEngine(space,generation)}catch{if(generation===workspaceGeneration)el('localEngine').replaceChildren(make('p','Moteur local indisponible.'));}
+  if(generation===workspaceGeneration&&space.id==='multiagent')try{await renderTeamWorkflows(generation)}catch{if(generation===workspaceGeneration)el('teamWorkflows').replaceChildren(make('p','Équipes indisponibles.'));}
 }
 el('workspaceCancelEdit').addEventListener('click',()=>{resetWorkspaceForm();workspaceMessage('Modification annulée.')});
 el('workspaceSearch').addEventListener('submit',async event=>{

@@ -281,6 +281,7 @@ model User {
   agentosRecords AgentosRecord[]
   agentosEvents AgentosEvent[]
   agentosSchedules AgentosSchedule[]
+  agentosWorkflows AgentosWorkflow[]
 }
 
 model Profile {
@@ -940,6 +941,7 @@ model AgentosAgent {
   events AgentosEvent[]
   runtimeGrants AgentosRuntimeGrant[]
   schedules AgentosSchedule[]
+  workflowSteps AgentosWorkflowStep[]
   @@index([ownerId, createdAt])
 }
 
@@ -1047,4 +1049,35 @@ model AgentosScheduleRun {
   output String
   executedAt DateTime
   @@unique([scheduleId, sequence])
+}
+
+model AgentosWorkflow {
+  id String @id @default(cuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title String @db.VarChar(120)
+  objective String @db.VarChar(2000)
+  strategy String @db.VarChar(16)
+  status String @default("DRAFT") @db.VarChar(16)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  steps AgentosWorkflowStep[]
+  @@index([ownerId, createdAt])
+}
+
+model AgentosWorkflowStep {
+  id String @id @default(cuid())
+  workflowId String
+  workflow AgentosWorkflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  agentId String
+  agent AgentosAgent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  position Int
+  instruction String @db.VarChar(2000)
+  status String @default("INVITED") @db.VarChar(16)
+  output String? @db.VarChar(8000)
+  claimedAt DateTime?
+  completedAt DateTime?
+  @@unique([workflowId, position])
+  @@unique([workflowId, agentId])
+  @@index([agentId, status])
 }
