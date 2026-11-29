@@ -7,6 +7,8 @@ const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   // Collaboration pilot: explicit deployment approval required before activation.
   AGENTOS_COLLABORATION_ENABLED: z.enum(['true','false']).default('false'),
+  // Operator-defined fixed public read endpoints. No destination is enabled by default.
+  AGENTOS_READ_ENDPOINTS_JSON: z.string().max(32768).default('[]'),
   PORT: z.coerce.number().int().min(1).max(65535).default(8787),
   // Default preserved as 0.0.0.0 because the production deployment runs the
   // API inside a container (Render) - Docker's own port publishing requires
