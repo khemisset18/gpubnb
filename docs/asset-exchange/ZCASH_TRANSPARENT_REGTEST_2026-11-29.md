@@ -1,5 +1,7 @@
 # Qualification Zcash transparent sur Zebra
 
+Le suivi a testé la bascule NU6.3 → NU7, l'ancienne signature, la frontière de frais, l'éviction et la récupération sur un nœud neuf. [Preuves du scénario de mise à niveau](ZCASH_TRANSPARENT_UPGRADE_2026-11-29.md)
+
 **29 novembre 2026 · Cycle de verrouillage et remboursement PASS en Regtest · Qualification interne complète BLOCKED.** Deux nœuds Zebra 7.1.0 ont confirmé le financement, exercé les deux branches de dépense et convergé sur le remboursement après une réorganisation. Le périmètre couvre les transactions transparentes V5 dans la branche NU7 `77190ad9`. [PR brouillon #429](https://github.com/khemisset18/gpubnb/pull/429) · [Run Regtest](https://github.com/khemisset18/gpubnb/actions/runs/46210864533)
 
 Le harnais applique ZIP 244 avec les bibliothèques épinglées de Zebra. Il finance un verrou P2SH à deux branches, l'une exigeant un préimage et l'autre un remboursement à partir d'une hauteur fixée. Chaque dépense utilise `SIGHASH_ALL`. Le vérificateur relit les termes et les octets publics après l'arrêt du processus signataire, avant la soumission du financement. [Harnais](../../asset-exchange/qualification/zcash/qualify.py) · [Construction et vérification](../../asset-exchange/qualification/zcash/fixture.rs) · [ZIP 244](https://zips.z.cash/zip-0244) · [ZIP 259](https://zips.z.cash/zip-0259)
