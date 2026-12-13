@@ -27,6 +27,13 @@ export async function issueSession(redis:Redis,reply:FastifyReply,session:Omit<S
  reply.setCookie(config.SESSION_COOKIE_NAME,token,{httpOnly:true,secure:config.NODE_ENV==='production',sameSite:'strict',path:'/',maxAge:config.SESSION_TTL_SECONDS});
 }
 export async function revokeSession(redis:Redis,token:string){await redis.del(`session:${tokenHash(token)}`)}
+// Reads the caller's session without answering the request and without touching
+// the session's idle timer: for checks that run before a route authenticates.
+export async function peekSession(req:FastifyRequest,redis:Redis):Promise<Session|undefined>{
+ const token=req.cookies?.[config.SESSION_COOKIE_NAME]; if(!token)return;
+ const raw=await redis.get(`session:${tokenHash(token)}`); if(!raw)return;
+ try{const session=JSON.parse(raw) as Session; const last=Date.parse(session.lastSeenAt); if(!Number.isFinite(last)||Date.now()-last>config.SESSION_IDLE_TTL_SECONDS*1000)return; return session}catch{return}
+}
 export async function requireSession(req:FastifyRequest,reply:FastifyReply,redis:Redis):Promise<Session|undefined>{
  const token=req.cookies[config.SESSION_COOKIE_NAME]; if(!token){reply.code(401).send({error:'authentication_required'});return}
  const key=`session:${tokenHash(token)}`; const raw=await redis.get(key); if(!raw){reply.code(401).send({error:'session_expired'});return}

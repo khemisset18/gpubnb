@@ -4,6 +4,9 @@ Pinned digests make a fresh or upgraded Host immediately usable without asking t
 owner to find, paste, or trust a mutable Docker tag.
 """
 
+import re
+
+
 DEFAULT_DEVELOPER_IMAGE = (
     "ghcr.io/khemisset18/gpubnb-developer@sha256:"
     "bd99f5f169a83adc649e73c3b52d1685548b209eb071ad251baa2f87e1fa8bc4"
@@ -227,3 +230,22 @@ def workspace_image(config: dict, slug: str) -> str:
     if slug == "gaming":
         return DEFAULT_GAMING_IMAGE
     return str(config.get("diagnosticImage") or "")
+
+
+_ADMITTED_DIGEST = re.compile(r"^sha256:[a-f0-9]{64}$")
+
+
+def image_digest(image: str) -> str | None:
+    """The content digest an image reference is pinned to, or None if unpinned."""
+    _, separator, digest = image.rpartition("@")
+    return digest if separator and _ADMITTED_DIGEST.fullmatch(digest) else None
+
+
+def assert_admitted_image(image: str, admitted_digest: object) -> None:
+    """Refuse to start a rental workload whose image is not the one the GPUbnb
+    admission authority admitted for this session (profile, hardware, driver,
+    engine, image and licences). A missing admission is a refusal, not a pass."""
+    if not isinstance(admitted_digest, str) or not _ADMITTED_DIGEST.fullmatch(admitted_digest):
+        raise RuntimeError("workspace_image_admission_missing")
+    if image_digest(image) != admitted_digest:
+        raise RuntimeError("workspace_image_not_admitted")

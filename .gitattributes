@@ -5,3 +5,4 @@ config/license-guard/evidence/** -text
 config/license-guard/spdx/** -text
 apps/api/THIRD-PARTY-NOTICES*.txt -text
 apps/host-desktop/THIRD-PARTY-NOTICES.txt -text
+apps/api/admission/evidence/** -text

@@ -1,3 +1,4 @@
+import { admitLaunch, AdmissionDeniedError } from './admission-authority.js';
 import {
   BookingStatus,
   JobStatus,
@@ -98,9 +99,20 @@ export async function completeGpuProofJob(
       });
       let developerPreparationQueued = false;
 
+      // A launch the admission authority refuses is not created; the booking then
+      // follows the stalled-activation path like any workspace that never opens.
+      let admissionDecisionId: string | null = null;
       if (!developerSession) {
+        try {
+          admissionDecisionId = await admitLaunch(tx, { bookingId, machineWorkspaceId: developerWorkspaceCompatible.id });
+        } catch (error) {
+          if (!(error instanceof AdmissionDeniedError)) throw error;
+        }
+      }
+      if (!developerSession && admissionDecisionId) {
         const created = await tx.workspaceSession.create({
           data: {
+            admissionDecisionId,
             bookingId,
             renterId: booking.buyerId,
             machineId,
@@ -160,7 +172,7 @@ export async function completeGpuProofJob(
       return {
         bookingStatus: BookingStatus.STARTING,
         machineReleased: false,
-        developerWorkspaceSessionId: developerSession.id,
+        developerWorkspaceSessionId: developerSession?.id ?? null,
         developerPreparationQueued,
         changed: true,
       };

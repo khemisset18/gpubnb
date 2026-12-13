@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "profiles": {
+    "OPEN": { "commercial": true, "hardware": [], "drivers": [], "engines": [], "images": [] },
+    "LICENSED": { "commercial": true, "hardware": [], "drivers": [], "engines": [], "images": [] },
+    "EXPERIMENTAL": { "commercial": false, "hardware": [], "drivers": [], "engines": [], "images": [] }
+  },
+  "revocations": []
+}

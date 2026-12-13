@@ -32,6 +32,7 @@ const { allocateBookingResources } = await import('../src/resource-allocation-se
 const { syncGpuMiningResourcesFromAccelerators } = await import('../src/mining-resource-inventory.js');
 const { createExactGpuListing } = await import('../src/rental-listing-service.js');
 const { ensureCompatibleMachineWorkspace } = await import('../src/machine-workspace-catalog.js');
+const { admitBookingForTest } = await import('./helpers/admission.js');
 import type { AcceleratorTelemetry } from '../src/accelerator-telemetry.js';
 
 // Real-DB integration tests for completeGpuProofJob (called from
@@ -103,6 +104,7 @@ async function seedBookedMachine(prisma: PrismaClient, suffix: string) {
   });
   const booking = await prisma.booking.create({
     data: {
+      ...await admitBookingForTest(prisma, { buyerId: renter.id, listingId: listing.id }),
       buyerId: renter.id,
       listingId: listing.id,
       idempotencyKey: `idem_fin_${suffix}`,
@@ -259,6 +261,7 @@ withPrisma('a second booking cannot claim the same accelerator while the first i
 
     const secondBooking = await prisma.booking.create({
       data: {
+        ...await admitBookingForTest(prisma, { buyerId: seed.renter.id, listingId: seed.listing.id }),
         buyerId: seed.renter.id,
         listingId: seed.listing.id,
         idempotencyKey: `idem_fin2_${suffix}`,

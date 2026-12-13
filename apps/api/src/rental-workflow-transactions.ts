@@ -1,3 +1,5 @@
+import { admitLaunch } from './admission-authority.js';
+import { runBookingTransaction } from './booking-transaction-retry.js';
 import {
   BookingStatus,
   JobStatus,
@@ -57,7 +59,9 @@ export async function prepareComputeRental(
   bookingId: string,
   renterId: string,
 ): Promise<PreparationResult> {
-  return db.$transaction(async (tx) => {
+  // DB-only callback (reads, admission decision, job/session/outbox/command rows):
+  // a serialization failure rolls all of it back and the whole callback is retried.
+  return runBookingTransaction(db, async (tx) => {
     const booking = await tx.booking.findFirst({
       where: {
         id: bookingId,
@@ -106,8 +110,10 @@ export async function prepareComputeRental(
       ...(isPlainObject(machineWorkspace.configuration) ? machineWorkspace.configuration : {}),
     } satisfies Prisma.InputJsonObject;
 
+    const admissionDecisionId = await admitLaunch(tx, { bookingId, machineWorkspaceId: machineWorkspace.id });
     const created = await tx.workspaceSession.create({
       data: {
+        admissionDecisionId,
         bookingId,
         renterId,
         machineId: booking.listing.machineId,
@@ -174,7 +180,8 @@ export async function stopRentalSession(
   sessionId: string,
   actorId: string,
 ): Promise<{ id: string; status: WorkspaceSessionStatus }> {
-  return db.$transaction(async (tx) => {
+  // DB-only callback, retried as a whole like prepareComputeRental.
+  return runBookingTransaction(db, async (tx) => {
     const session = await tx.workspaceSession.findFirst({
       where: {
         id: sessionId,

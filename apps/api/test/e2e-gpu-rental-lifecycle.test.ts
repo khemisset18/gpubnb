@@ -22,6 +22,7 @@ import { allocateBookingResources, releaseBookingResources } from '../src/resour
 import { buildRentalResourceAuthority } from '../src/rental-resource-authority.js';
 import { ensureCompatibleMachineWorkspace } from '../src/machine-workspace-catalog.js';
 import type { AcceleratorTelemetry } from '../src/accelerator-telemetry.js';
+import { admitBookingForTest, admitLaunchForTest } from './helpers/admission.js';
 
 // Logical end-to-end walkthrough of the full GPU rental lifecycle against a real
 // Postgres+Redis, calling the real production functions at every hop (not fakes,
@@ -180,6 +181,7 @@ test('full GPU rental lifecycle: heartbeat -> inventory -> publish -> booking ->
   const endsAt = new Date(now.getTime() + 3_660_000);
   const booking = await prisma.booking.create({
     data: {
+      ...await admitBookingForTest(prisma, { buyerId: renter.id, listingId: listing.id }),
       buyerId: renter.id,
       listingId: listing.id,
       idempotencyKey: `idem_${suffix}`,
@@ -221,6 +223,7 @@ test('full GPU rental lifecycle: heartbeat -> inventory -> publish -> booking ->
   cleanup.push(() => prisma.job.delete({ where: { id: job.id } }).catch(() => {}));
   const session = await prisma.workspaceSession.create({
     data: {
+      admissionDecisionId: await admitLaunchForTest(prisma, { bookingId: booking.id, machineWorkspaceId: machineWorkspace.id }),
       bookingId: booking.id,
       renterId: renter.id,
       machineId: machine.id,
@@ -264,6 +267,7 @@ test('full GPU rental lifecycle: heartbeat -> inventory -> publish -> booking ->
   // second, non-overlapping booking succeeding, not merely by reading a status enum ---
   const secondBooking = await prisma.booking.create({
     data: {
+      ...await admitBookingForTest(prisma, { buyerId: renter.id, listingId: listing.id }),
       buyerId: renter.id,
       listingId: listing.id,
       idempotencyKey: `idem2_${suffix}`,

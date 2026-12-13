@@ -1,6 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { prepareComputeRental, stopRentalSession } from '../src/rental-workflow-transactions.js';
+import { parseAdmissionRegistry } from '../src/admission-registry.js';
+import { setAdmissionRegistryForTests } from '../src/admission-authority.js';
+
+const evidence = { sha256: 'a'.repeat(64), uri: 'test:fixture' };
+const emptyProfile = { commercial: true, hardware: [], drivers: [], engines: [], images: [] };
+// The fixture GPU, its driver, the Compute engine and an Open image are qualified for
+// the Open profile only.
+function qualifyFixture() {
+  setAdmissionRegistryForTests(parseAdmissionRegistry(Buffer.from(JSON.stringify({
+    schema: 1,
+    profiles: {
+      OPEN: {
+        commercial: true,
+        hardware: [{ id: 'hw-fixture', vendor: 'NVIDIA', model: 'Fixture GPU', minVramMiB: 8192, evidence }],
+        drivers: [{ id: 'drv-fixture', vendor: 'NVIDIA', version: '550.10', hardware: ['hw-fixture'], evidence }],
+        engines: [{ id: 'engine-compute', workspace: 'compute', version: '1', hardware: ['hw-fixture'], drivers: ['drv-fixture'], evidence }],
+        images: [{ id: 'image-compute', workspace: 'compute', engine: 'engine-compute', digest: `sha256:${'b'.repeat(64)}`, licences: { policy: 'open', report: evidence, grants: [] }, evidence }],
+      },
+      LICENSED: emptyProfile,
+      EXPERIMENTAL: { ...emptyProfile, commercial: false },
+    },
+    revocations: [],
+  })), null));
+}
+const fixtureAccelerator = { id: 'acc-fixture', vendor: 'NVIDIA', model: 'Fixture GPU', vramMiB: 16384, driverVersion: '550.10', status: 'RESERVED', moderationStatus: 'CLEAR' };
 
 const ids = {
   booking: 'cm000000000000000000001',
@@ -39,9 +64,20 @@ test('prepareComputeRental writes session, job, outbox and machine command in on
         expectedSeconds: 1800,
         listing: { id: ids.listing, machineId: ids.machine },
       }),
+      findUnique: async () => ({
+        id: ids.booking, buyerId: ids.renter, listingId: ids.listing, endsAt, quotedLamports: 1_000_000n,
+        admissionProfile: 'OPEN', admissionDecision: { revokedAt: null, expiresAt: endsAt },
+      }),
     },
     machineWorkspace: {
       findFirst: async () => ({ id: ids.workspace, configuration: null }),
+      findUnique: async () => ({ workspace: { slug: 'compute' } }),
+    },
+    acceleratorAllocation: {
+      findMany: async () => [{ accelerator: fixtureAccelerator }],
+    },
+    admissionDecision: {
+      create: async ({ data }: { data: { scope: string; imageDigest: string | null } }) => { writes.push(`admission.${data.scope}:${data.imageDigest}`); return { id: 'decision-launch' }; },
     },
     job: {
       create: async () => { writes.push('job.create'); return { id: ids.job }; },
@@ -55,10 +91,11 @@ test('prepareComputeRental writes session, job, outbox and machine command in on
   };
   const db = { $transaction: async (handler: (value: typeof tx) => unknown) => handler(tx) };
 
+  qualifyFixture();
   const result = await prepareComputeRental(db as never, ids.booking, ids.renter);
 
   assert.equal(result.id, ids.session);
-  assert.deepEqual(writes, ['job.create', 'session.update', 'outbox', 'command']);
+  assert.deepEqual(writes, [`admission.LAUNCH:sha256:${'b'.repeat(64)}`, 'job.create', 'session.update', 'outbox', 'command']);
 });
 
 test('prepareComputeRental is idempotent for an existing renter session', async () => {
@@ -143,4 +180,31 @@ test('stopRentalSession atomically requests cancellation and emits a runtime-bou
   assert.equal(result.status, 'STOP_REQUESTED');
   assert.deepEqual(writes, ['session.stop', 'job.cancel', 'outbox', 'command']);
   assert(values.some((value) => typeof value === 'string' && value.includes('developer')));
+});
+
+test('prepareComputeRental retries the whole transaction after a serialization failure', async () => {
+  const { Prisma } = await import('@prisma/client');
+  const endsAt = new Date(Date.now() + 3_600_000);
+  let attempts = 0;
+  const conflict = new Prisma.PrismaClientKnownRequestError('write conflict', { code: 'P2034', clientVersion: 'test' });
+  const tx = {
+    workspaceSession: {
+      findFirst: async () => ({ id: ids.session, renterId: ids.renter, status: 'PREPARING', expiresAt: endsAt, resourceLimits: {}, preparationProgress: 5, preparationStep: 'RESERVATION_CONFIRMED' }),
+    },
+    booking: {
+      findFirst: async () => ({ id: ids.booking, buyerId: ids.renter, listingId: ids.listing, startsAt: new Date(), endsAt, expectedSeconds: 1800, listing: { id: ids.listing, machineId: ids.machine } }),
+    },
+    machineWorkspace: { findFirst: async () => ({ id: ids.workspace, configuration: null }) },
+  };
+  const db = {
+    $transaction: async (handler: (value: typeof tx) => unknown, options?: { isolationLevel?: string }) => {
+      attempts += 1;
+      assert.equal(options?.isolationLevel, 'Serializable');
+      if (attempts === 1) throw conflict;
+      return handler(tx);
+    },
+  };
+  const result = await prepareComputeRental(db as never, ids.booking, ids.renter);
+  assert.equal(result.id, ids.session);
+  assert.equal(attempts, 2);
 });

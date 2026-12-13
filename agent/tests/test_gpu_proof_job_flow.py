@@ -7,7 +7,7 @@ from nacl.signing import SigningKey
 
 from gpubnb_agent.cli import run_next_job
 from gpubnb_agent.client import agent_request
-from gpubnb_agent.runtime_images import DEFAULT_COMPUTE_IMAGE
+from gpubnb_agent.runtime_images import DEFAULT_COMPUTE_IMAGE, image_digest
 
 
 class GpuProofJobFlowTests(unittest.TestCase):
@@ -28,7 +28,7 @@ class GpuProofJobFlowTests(unittest.TestCase):
             "attemptId": attempt_id,
             "leaseToken": lease_token,
             "parameters": {"durationSeconds": 30, "workspaceSlug": "compute"},
-            "workspaceSession": {"id": session_id},
+            "workspaceSession": {"id": session_id, "admittedImageDigest": image_digest(DEFAULT_COMPUTE_IMAGE)},
         }
 
         rental_authority = {
@@ -172,7 +172,7 @@ class GpuProofJobFlowTests(unittest.TestCase):
             "attemptId": attempt_id,
             "leaseToken": lease_token,
             "parameters": {"durationSeconds": 30, "workspaceSlug": "compute"},
-            "workspaceSession": {"id": session_id},
+            "workspaceSession": {"id": session_id, "admittedImageDigest": image_digest(DEFAULT_COMPUTE_IMAGE)},
         }
 
         def fake_agent_request(

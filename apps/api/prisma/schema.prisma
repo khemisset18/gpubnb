@@ -178,6 +178,20 @@ enum MachineWorkspaceState {
   OWNER_DISABLED
 }
 
+// Admission profiles (docs/qualification/admission.md). A booking or a workspace
+// session exists only with an unrevoked AdmissionDecision for its profile; database
+// triggers enforce it (migration 20261213120000_admission_authority).
+enum AdmissionProfile {
+  OPEN
+  LICENSED
+  EXPERIMENTAL
+}
+
+enum AdmissionScope {
+  BOOKING
+  LAUNCH
+}
+
 enum WorkspaceSessionStatus {
   RESERVED
   PREPARING
@@ -478,6 +492,9 @@ model Booking {
   reviews Review[]
   jobs Job[]
   workspaceSessions WorkspaceSession[]
+  admissionProfile AdmissionProfile?
+  admissionDecisionId String? @unique
+  admissionDecision AdmissionDecision? @relation("BookingAdmission", fields: [admissionDecisionId], references: [id], onDelete: Restrict)
   @@unique([buyerId, idempotencyKey])
   @@index([listingId, startsAt, endsAt])
 }
@@ -572,6 +589,8 @@ model WorkspaceSession {
   terminationReason SessionTerminationReason?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  admissionDecisionId String? @unique
+  admissionDecision AdmissionDecision? @relation("SessionAdmission", fields: [admissionDecisionId], references: [id], onDelete: Restrict)
   booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   renter User @relation(fields: [renterId], references: [id], onDelete: Cascade)
   machine Machine @relation(fields: [machineId], references: [id], onDelete: Restrict)
@@ -1228,4 +1247,26 @@ model AgentosReleaseVersion {
   operation String @db.VarChar(32)
   createdAt DateTime @default(now())
   @@id([releaseId, version])
+}
+
+model AdmissionDecision {
+  id String @id @default(cuid())
+  scope AdmissionScope
+  profile AdmissionProfile
+  buyerId String
+  listingId String
+  bookingId String?
+  machineWorkspaceId String?
+  workspaceSlug String? @db.VarChar(64)
+  imageDigest String? @db.VarChar(80)
+  registrySha256 String @db.Char(64)
+  subject Json
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+  revocationReason String? @db.VarChar(120)
+  booking Booking? @relation("BookingAdmission")
+  session WorkspaceSession? @relation("SessionAdmission")
+  @@index([revokedAt, expiresAt])
+  @@index([bookingId])
 }

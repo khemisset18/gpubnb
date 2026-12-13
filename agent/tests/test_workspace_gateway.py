@@ -16,6 +16,7 @@ from unittest.mock import patch
 from gpubnb_agent.workspace_gateway import (
     CONTAINER_PREFIX,
     GATEWAY_NETWORK_NAME,
+    GATEWAY_WORKSPACE_SLUGS,
     PROXY_PREFIX,
     VOLUME_PREFIX,
     GatewaySupervisor,
@@ -24,6 +25,7 @@ from gpubnb_agent.workspace_gateway import (
     network_name_for_session,
     proxy_name_for_session,
 )
+from gpubnb_agent.runtime_images import image_digest, workspace_image
 
 OFFICIAL_IMAGE = "ghcr.io/khemisset18/gpubnb-developer@sha256:" + ("d" * 64)
 
@@ -149,6 +151,15 @@ class FakeDocker:
         return subprocess.CompletedProcess(args, returncode, stdout, stderr)
 
 
+def _admitted(session: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]:
+    if "admittedImageDigest" in session:
+        return session
+    slug = str(session.get("workspaceSlug") or "developer")
+    if slug not in GATEWAY_WORKSPACE_SLUGS:
+        slug = "developer"
+    return {**session, "admittedImageDigest": image_digest(workspace_image(config, slug))}
+
+
 class FakeApi:
     """Scriptable stand-in for the agent<->API traffic GatewaySupervisor drives
     through self._request. Tests set .sessions directly; every request/response is
@@ -158,6 +169,10 @@ class FakeApi:
         self.sessions: list[dict[str, Any]] = []
         self.calls: list[tuple[str, str, dict[str, Any] | None]] = []
         self.raise_on_desired: Exception | None = None
+        # Like the API (workspace-gateway.ts), /desired carries the image digest the
+        # admission authority admitted for each session; tests that exercise refusals
+        # set admittedImageDigest on the session explicitly.
+        self.config: dict[str, Any] = {"workspaceImages": {"developer": OFFICIAL_IMAGE}}
 
     def __call__(self, path: str, method: str = "GET", body: dict[str, Any] | None = None) -> dict[str, Any]:
         self.calls.append((path, method, body))
@@ -165,7 +180,7 @@ class FakeApi:
             if self.raise_on_desired is not None:
                 exc, self.raise_on_desired = self.raise_on_desired, None
                 raise exc
-            return {"sessions": self.sessions}
+            return {"sessions": [_admitted(session, self.config) for session in self.sessions]}
         return {"ok": True}
 
 
@@ -193,6 +208,7 @@ def make_supervisor(docker: FakeDocker, api: FakeApi, config: dict[str, Any] | N
         # overrides this per-test to actually exercise the gate.
         mining_guard=lambda: True,
     )
+    api.config = supervisor.config
     supervisor._request = api  # type: ignore[method-assign]
     return supervisor
 
@@ -1132,3 +1148,45 @@ class GatewayErrorVisibilityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AdmittedImageTests(unittest.TestCase):
+    """The gateway runs a session only with the image digest the API's admission
+    authority admitted for it (apps/api/src/admission-authority.ts)."""
+
+    def _session(self, **extra: Any) -> dict[str, Any]:
+        return {"id": "sess-adm", "status": "READY", "expiresAt": _future(), "connectionMetadata": {}, **extra}
+
+    def _assert_refused(self, session: dict[str, Any], reason: str) -> None:
+        docker, api = FakeDocker(), FakeApi()
+        api.sessions = [session]
+        supervisor = make_supervisor(docker, api)
+        with self.assertRaises(RuntimeError) as ctx:
+            supervisor._reconcile_sessions()
+        self.assertEqual(str(ctx.exception), reason)
+        self.assertFalse(any(call[0] == "run" for call in docker.calls))
+        self.assertNotIn("sess-adm", supervisor.runtimes)
+        self.assertFalse(any(call[0].endswith("/register") for call in api.calls))
+
+    def test_a_session_without_admission_is_never_started(self) -> None:
+        self._assert_refused(self._session(admittedImageDigest=None), "workspace_image_admission_missing")
+
+    def test_a_malformed_admission_is_never_started(self) -> None:
+        self._assert_refused(self._session(admittedImageDigest="latest"), "workspace_image_admission_missing")
+
+    def test_an_image_other_than_the_admitted_one_is_never_started(self) -> None:
+        self._assert_refused(self._session(admittedImageDigest="sha256:" + "e" * 64), "workspace_image_not_admitted")
+
+    def test_a_running_container_is_not_adopted_for_a_session_that_lost_its_admission(self) -> None:
+        docker, api = FakeDocker(), FakeApi()
+        api.sessions = [self._session()]
+        make_supervisor(docker, api)._reconcile_sessions()
+        container, _ = names_for_session("sess-adm")
+        self.assertIn(container, docker.containers)
+        # A new agent process (restart) finds the container but the admission is gone.
+        restarted_api = FakeApi()
+        restarted_api.sessions = [self._session(admittedImageDigest=None)]
+        restarted = make_supervisor(docker, restarted_api)
+        with self.assertRaises(RuntimeError):
+            restarted._reconcile_sessions()
+        self.assertNotIn("sess-adm", restarted.runtimes)

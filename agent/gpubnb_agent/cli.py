@@ -41,7 +41,7 @@ from .storage import (
     config_dir, fingerprint, generate_key, key_path, load_config, load_key,
     log_path, pid_path, public_key, save_config,
 )
-from .runtime_images import DEFAULT_DEVELOPER_IMAGE, workspace_image
+from .runtime_images import DEFAULT_DEVELOPER_IMAGE, assert_admitted_image, workspace_image
 from .runtime_cleanliness import inspect_runtime_cleanliness
 
 DEFAULT_API = "https://gpubnb.netlify.app/api"
@@ -700,6 +700,10 @@ def run_next_job(
     lease_thread.start()
     try:
         if job.get("type") in {"WORKSPACE_PREPARE", "GPU_PROOF"}:
+            # A rental launch runs only the image the API's admission authority
+            # admitted for its session; without that admission nothing is pulled.
+            admitted_session = job.get("workspaceSession")
+            assert_admitted_image(image, admitted_session.get("admittedImageDigest") if isinstance(admitted_session, dict) else None)
             update_job(api, key, machine_id, job_id, attempt_id, lease_token, "DOWNLOADING")
         else:
             update_job(api, key, machine_id, job_id, attempt_id, lease_token, "PREPARING")

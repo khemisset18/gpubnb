@@ -1,3 +1,4 @@
+import { admitLaunch } from './admission-authority.js';
 import type { FastifyInstance } from 'fastify';
 import { BookingStatus, JobStatus, JobType, MachineWorkspaceState, Prisma, WorkspaceSessionStatus } from '@prisma/client';
 import type { PrismaClient } from '@prisma/client';
@@ -93,8 +94,9 @@ export function registerWorkspaceRenterRoutes(app: FastifyInstance, db: PrismaCl
           data:{buyerId:session.userId},
         });
         if(stillEligible.count!==1) throw new BookingNoLongerEligibleForWorkspaceError();
+        const admissionDecisionId=await admitLaunch(tx,{bookingId,machineWorkspaceId:machineWorkspace.id});
         const created=await tx.workspaceSession.create({data:{
-          bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
+          admissionDecisionId,bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
           status:WorkspaceSessionStatus.PREPARING,isolationType:'DOCKER',
           resourceLimits:{maxRamMiB:4096,maxCpuCores:2,storageQuotaMiB:10240,networkAccess:'RESTRICTED',autoStopMinutes:60},
           connectionType:'GPUBNB_GATEWAY',preparationProgress:5,preparationStep:'DEVELOPER_REQUESTED',
@@ -180,8 +182,9 @@ export function registerWorkspaceRenterRoutes(app: FastifyInstance, db: PrismaCl
     if(existing)return existing;
     try{
       return await db.$transaction(async tx=>{
+        const admissionDecisionId=await admitLaunch(tx,{bookingId,machineWorkspaceId:machineWorkspace.id});
         const created=await tx.workspaceSession.create({data:{
-          bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
+          admissionDecisionId,bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
           status:WorkspaceSessionStatus.PREPARING,isolationType:'DOCKER',
           resourceLimits:{maxRamMiB:4096,maxCpuCores:2,storageQuotaMiB:10240,networkAccess:'RESTRICTED',autoStopMinutes:60},
           connectionType:'GPUBNB_GATEWAY',preparationProgress:5,preparationStep:'DATA_REQUESTED',
@@ -308,8 +311,9 @@ export function registerWorkspaceRenterRoutes(app: FastifyInstance, db: PrismaCl
     if(existing)return existing;
     try{
       return await db.$transaction(async tx=>{
+        const admissionDecisionId=await admitLaunch(tx,{bookingId,machineWorkspaceId:machineWorkspace.id});
         const created=await tx.workspaceSession.create({data:{
-          bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
+          admissionDecisionId,bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
           status:WorkspaceSessionStatus.PREPARING,isolationType:'DOCKER',
           resourceLimits:{maxRamMiB:8192,maxCpuCores:2,storageQuotaMiB:30720,networkAccess:'RESTRICTED',autoStopMinutes:60},
           connectionType:'GPUBNB_GATEWAY',preparationProgress:5,preparationStep:'AI_REQUESTED',
@@ -435,8 +439,9 @@ export function registerWorkspaceRenterRoutes(app: FastifyInstance, db: PrismaCl
     if(existing)return existing;
     try{
       return await db.$transaction(async tx=>{
+        const admissionDecisionId=await admitLaunch(tx,{bookingId,machineWorkspaceId:machineWorkspace.id});
         const created=await tx.workspaceSession.create({data:{
-          bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
+          admissionDecisionId,bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
           status:WorkspaceSessionStatus.PREPARING,isolationType:'DOCKER',
           resourceLimits:{maxRamMiB:8192,maxCpuCores:2,storageQuotaMiB:102400,networkAccess:'RESTRICTED',autoStopMinutes:60},
           connectionType:'GPUBNB_GATEWAY',preparationProgress:5,preparationStep:'VIDEO_REQUESTED',
@@ -559,8 +564,9 @@ export function registerWorkspaceRenterRoutes(app: FastifyInstance, db: PrismaCl
     if(existing)return existing;
     try{
       return await db.$transaction(async tx=>{
+        const admissionDecisionId=await admitLaunch(tx,{bookingId,machineWorkspaceId:machineWorkspace.id});
         const created=await tx.workspaceSession.create({data:{
-          bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
+          admissionDecisionId,bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
           status:WorkspaceSessionStatus.PREPARING,isolationType:'DOCKER',
           resourceLimits:{maxRamMiB:4096,maxCpuCores:2,storageQuotaMiB:40960,networkAccess:'RESTRICTED',autoStopMinutes:60},
           connectionType:'GPUBNB_GATEWAY',preparationProgress:5,preparationStep:'AUDIO_REQUESTED',
@@ -683,8 +689,9 @@ export function registerWorkspaceRenterRoutes(app: FastifyInstance, db: PrismaCl
     if(existing)return existing;
     try{
       return await db.$transaction(async tx=>{
+        const admissionDecisionId=await admitLaunch(tx,{bookingId,machineWorkspaceId:machineWorkspace.id});
         const created=await tx.workspaceSession.create({data:{
-          bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
+          admissionDecisionId,bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
           status:WorkspaceSessionStatus.PREPARING,isolationType:'DOCKER',
           resourceLimits:{maxRamMiB:4096,maxCpuCores:2,storageQuotaMiB:10240,networkAccess:'RESTRICTED',autoStopMinutes:60},
           connectionType:'GPUBNB_GATEWAY',preparationProgress:5,preparationStep:'API_REQUESTED',
@@ -807,8 +814,9 @@ export function registerWorkspaceRenterRoutes(app: FastifyInstance, db: PrismaCl
     if(existing)return existing;
     try{
       return await db.$transaction(async tx=>{
+        const admissionDecisionId=await admitLaunch(tx,{bookingId,machineWorkspaceId:machineWorkspace.id});
         const created=await tx.workspaceSession.create({data:{
-          bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
+          admissionDecisionId,bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
           status:WorkspaceSessionStatus.PREPARING,isolationType:'DOCKER',
           resourceLimits:{maxRamMiB:6144,maxCpuCores:2,storageQuotaMiB:61440,networkAccess:'RESTRICTED',autoStopMinutes:60},
           connectionType:'GPUBNB_GATEWAY',preparationProgress:5,preparationStep:'MOBILE_REQUESTED',
@@ -934,8 +942,9 @@ export function registerWorkspaceRenterRoutes(app: FastifyInstance, db: PrismaCl
     if(existing)return existing;
     try{
       return await db.$transaction(async tx=>{
+        const admissionDecisionId=await admitLaunch(tx,{bookingId,machineWorkspaceId:machineWorkspace.id});
         const created=await tx.workspaceSession.create({data:{
-          bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
+          admissionDecisionId,bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
           status:WorkspaceSessionStatus.PREPARING,isolationType:'DOCKER',
           resourceLimits:{maxRamMiB:4096,maxCpuCores:2,storageQuotaMiB:20480,networkAccess:'RESTRICTED',autoStopMinutes:60},
           connectionType:'GPUBNB_GATEWAY',preparationProgress:5,preparationStep:'SECURITY_LAB_REQUESTED',

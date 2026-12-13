@@ -44,6 +44,7 @@ COPY --from=build /app/api/package.json /app/api/package-lock.json ./
 COPY --from=build /app/api/node_modules ./node_modules
 COPY --from=build /app/api/dist ./dist
 COPY --from=build /app/api/prisma ./prisma
+COPY apps/api/admission ./admission
 COPY apps/api/THIRD-PARTY-NOTICES.txt apps/api/THIRD-PARTY-NOTICES.rust.txt ./
 COPY apps/web /app/web
 
