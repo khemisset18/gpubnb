@@ -30,6 +30,13 @@ jobs:
       - name: Check the entire npm inventory for Open distribution
         if: github.event_name == 'workflow_dispatch'
         run: node scripts/license-guard.mjs release "$RUNNER_TEMP/npm-licenses"
+      - name: Generate the npm dependency graphs
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir "$RUNNER_TEMP/npm-sboms"
+          npm sbom --package-lock-only --sbom-format=cyclonedx > "$RUNNER_TEMP/npm-sboms/root.cdx.json"
+          npm --prefix apps/api sbom --package-lock-only --sbom-format=cyclonedx > "$RUNNER_TEMP/npm-sboms/api.cdx.json"
+          npm --prefix apps/host-desktop sbom --package-lock-only --sbom-format=cyclonedx > "$RUNNER_TEMP/npm-sboms/host-desktop.cdx.json"
       - name: Generate repository SPDX SBOM
         if: ${{ !cancelled() }}
         uses: anchore/sbom-action@28d71544de8eaf1b958d335707167c5f783590ad # v0.22.2
@@ -49,5 +56,6 @@ jobs:
           name: license-guard
           path: |
             ${{ runner.temp }}/npm-licenses
+            ${{ runner.temp }}/npm-sboms
             ${{ runner.temp }}/repository.spdx.json
           if-no-files-found: error

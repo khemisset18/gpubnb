@@ -282,3 +282,10 @@ jobs:
           docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m --cap-drop ALL --security-opt no-new-privileges gpubnb-mobile-open:ci
       - name: Record npm lock metadata
         run: node scripts/open-runtime-inventory.mjs > "${RUNNER_TEMP}/open-runtime-inventory.json"
+      - name: Generate the Android tools image SBOM
+        uses: anchore/sbom-action@28d71544de8eaf1b958d335707167c5f783590ad # v0.22.2
+        with:
+          image: gpubnb-mobile-open:ci
+          format: spdx-json
+          artifact-name: android-open-tools.spdx.json
+          upload-release-assets: false

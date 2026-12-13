@@ -45,3 +45,10 @@ jobs:
           done
           docker inspect --format '{{json .State.Health}}' "$container"
           exit 1
+      - name: Generate the Gaming candidate image SBOM
+        uses: anchore/sbom-action@28d71544de8eaf1b958d335707167c5f783590ad # v0.22.2
+        with:
+          image: gpubnb-gaming:ci
+          format: spdx-json
+          artifact-name: gaming-open-candidate.spdx.json
+          upload-release-assets: false

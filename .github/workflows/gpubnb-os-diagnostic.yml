@@ -37,9 +37,18 @@ jobs:
       - name: Boot the ISO without network or a writable disk
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends qemu-system-x86
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 xorriso squashfs-tools
           qemu-system-x86_64 --version > "$RUNNER_TEMP/os-evidence/qemu-version.txt"
           bash gpubnb-os/open-runtime/boot-probe.sh "$RUNNER_TEMP/os-evidence/gpubnb-diagnostic.iso" "$RUNNER_TEMP/os-evidence/boot"
+      - uses: anchore/sbom-action/download-syft@28d71544de8eaf1b958d335707167c5f783590ad # v0.22.2
+      - name: Generate the SPDX SBOM from the exact booted ISO
+        run: |
+          xorriso -osirrox on -indev "$RUNNER_TEMP/os-evidence/gpubnb-diagnostic.iso" \
+            -extract /live/filesystem.squashfs "$RUNNER_TEMP/diagnostic.squashfs"
+          sudo unsquashfs -no-xattrs -processors 2 -d "$RUNNER_TEMP/os-rootfs" "$RUNNER_TEMP/diagnostic.squashfs"
+          sudo "$(command -v syft)" scan "dir:$RUNNER_TEMP/os-rootfs" -o spdx-json > "$RUNNER_TEMP/os-evidence/os.spdx.json"
+          cd "$RUNNER_TEMP/os-evidence"
+          sha256sum os.spdx.json >> SHA256SUMS
       - name: Upload diagnostics and fingerprints
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
