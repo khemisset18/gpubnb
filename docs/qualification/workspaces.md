@@ -58,6 +58,10 @@ Les trois jobs relèvent les mêmes contrôles :
 
 Ces essais qualifient le parcours logiciel sur CPU. L’OS GPUbnb, le matériel loué et les licences de l’image Jupyter restent à qualifier.
 
+Le parcours est vert sur chaque commit poussé depuis, sauf sur `6d11c48` : la job `audio` y est restée bloquée 28 minutes, jusqu’au délai de la job ([job](https://github.com/khemisset18/gpubnb/actions/runs/49154814001/job/151209759043)). Image téléchargée, conteneur durci et sans sortie directe, mais aucune réponse du noyau à l’exécution. L’échéance de 240 s du harnais n’était jamais vérifiée, car `ws.recv()` répond lui-même aux pings du serveur Jupyter et reste bloqué tant que le noyau se tait. Ce comportement est reproduit dans la session contre jupyter_server 2.21.2 avec des pings toutes les 3 s.
+
+Le harnais lit désormais trame par trame avec l’échéance comme délai du socket. Il échoue avec `kernel_execute_timeout` (et l’historique d’état du noyau) ou `kernel_dead` / `kernel_restarting`, joint les journaux du conteneur et arrête la session. Les quatre cas ont été rejoués contre le serveur réel : calcul, cellule en erreur, noyau muet et noyau qui meurt.
+
 | Workspaces | Blocage de l’exécution de bout en bout | Preuve |
 |---|---|---|
 | `api`, `data`, `audio` | Parcours logiciel réussi sur CPU (ci-dessus). Restent l’OS GPUbnb, le matériel loué et le rapport de licences de l’image `quay.io/jupyter/datascience-notebook` par digest | [Exécution CI](https://github.com/khemisset18/gpubnb/actions/runs/49150916020) |

@@ -58,6 +58,9 @@ PROBES = {
 }
 
 
+KERNEL_EXECUTE_TIMEOUT_SECONDS = 240
+
+
 def docker(*args: str, check: bool = True, timeout: int = 900) -> subprocess.CompletedProcess[str]:
     result = subprocess.run(["docker", *args], capture_output=True, text=True, timeout=timeout)
     if check and result.returncode != 0:
@@ -98,11 +101,30 @@ def execute(port: int, code: str, slug: str) -> str:
         "content": {"code": code, "silent": False, "store_history": False,
                     "user_expressions": {}, "allow_stdin": False, "stop_on_error": True},
     }))
-    stdout, status = "", None
-    deadline = time.time() + 240
-    while time.time() < deadline and status is None:
-        message = json.loads(ws.recv())
+    stdout, status, states = "", None, []
+    deadline = time.time() + KERNEL_EXECUTE_TIMEOUT_SECONDS
+    while status is None:
+        # ws.recv() answers the server's pings itself and would wait forever on a
+        # silent kernel: read frame by frame so the deadline is always checked.
+        remaining = deadline - time.time()
+        if remaining <= 0:
+            raise RuntimeError(f"kernel_execute_timeout:states={states[-10:]}")
+        ws.settimeout(remaining)
+        try:
+            opcode, frame = ws.recv_data_frame(True)
+        except websocket.WebSocketTimeoutException:
+            raise RuntimeError(f"kernel_execute_timeout:states={states[-10:]}") from None
+        if opcode == websocket.ABNF.OPCODE_CLOSE:
+            raise RuntimeError("kernel_channel_closed")
+        if opcode != websocket.ABNF.OPCODE_TEXT:
+            continue
+        message = json.loads(frame.data)
         if message.get("parent_header", {}).get("msg_id") != msg_id:
+            if message.get("msg_type") == "status":
+                state = message["content"].get("execution_state")
+                states.append(state)
+                if state in {"dead", "restarting"}:
+                    raise RuntimeError(f"kernel_{state}")
             continue
         kind = message.get("msg_type")
         if kind == "stream" and message["content"].get("name") == "stdout":
@@ -139,6 +161,7 @@ def main() -> int:
     image = supervisor._workspace_image(slug)
     proxy_image = supervisor._developer_image()
     evidence: dict = {"workspace": slug, "image": image, "proxyImage": proxy_image, "steps": []}
+    runtime, session, stop_pending = None, "", False
 
     def step(name: str, **data: object) -> None:
         evidence["steps"].append({"step": name, "at": datetime.now(timezone.utc).isoformat(), **data})
@@ -168,6 +191,7 @@ def main() -> int:
         session = f"e2e{uuid.uuid4().hex}"
         started = time.time()
         runtime = supervisor._start_runtime(session, slug)
+        stop_pending = True
         step("started_and_healthy", seconds=round(time.time() - started, 1), port=runtime.port,
              container=runtime.container_name, network=runtime.network_name)
 
@@ -202,6 +226,7 @@ def main() -> int:
             raise RuntimeError(f"workload_output_unexpected:{output[:300]}")
         step("workload_executed_through_proxy", output=output, seconds=round(time.time() - started, 1))
 
+        stop_pending = False
         if not supervisor._stop_runtime(session):
             raise RuntimeError("stop_reported_incomplete_cleanup")
         after = leftovers()
@@ -214,6 +239,15 @@ def main() -> int:
         evidence["result"] = "failed"
         evidence["error"] = str(error)[:1000]
         print(f"{slug}: FAILED {error}", file=sys.stderr, flush=True)
+        if runtime is not None:
+            try:
+                logs = docker("logs", "--tail", "80", runtime.container_name, check=False, timeout=60)
+                evidence["containerLogs"] = (logs.stdout + logs.stderr)[-8000:]
+                print(evidence["containerLogs"], file=sys.stderr, flush=True)
+                if stop_pending:
+                    evidence["stoppedAfterFailure"] = supervisor._stop_runtime(session)
+            except Exception as cleanup_error:
+                evidence["cleanupError"] = str(cleanup_error)[:500]
         return 1
     finally:
         evidence_path.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
