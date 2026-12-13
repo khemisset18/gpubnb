@@ -1,0 +1,3 @@
+[Unit]
+Description=GPUbnb rental workloads (limits written at boot by gpubnb-resources)
+Before=slices.target

@@ -13,7 +13,7 @@ permissions:
 jobs:
   diagnostic-iso:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v6
         with:
@@ -40,6 +40,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends qemu-system-x86 xorriso squashfs-tools
           qemu-system-x86_64 --version > "$RUNNER_TEMP/os-evidence/qemu-version.txt"
           bash gpubnb-os/open-runtime/boot-probe.sh "$RUNNER_TEMP/os-evidence/gpubnb-diagnostic.iso" "$RUNNER_TEMP/os-evidence/boot"
+      - name: Boot the ISO as a rental host (storage, limits, isolation, recovery)
+        run: |
+          if [ -e /dev/kvm ]; then sudo chmod 0666 /dev/kvm; fi
+          bash gpubnb-os/open-runtime/rental-probe.sh "$RUNNER_TEMP/os-evidence/gpubnb-diagnostic.iso" "$RUNNER_TEMP/os-evidence/rental"
       - uses: anchore/sbom-action/download-syft@28d71544de8eaf1b958d335707167c5f783590ad # v0.22.2
       - name: Generate the SPDX SBOM from the exact booted ISO
         run: |
@@ -61,4 +65,19 @@ jobs:
             ${{ runner.temp }}/os-evidence/SHA256SUMS
             ${{ runner.temp }}/os-evidence/os.spdx.sha256
             ${{ runner.temp }}/os-evidence/boot/*.log
+            ${{ runner.temp }}/os-evidence/rental/*.log
+            ${{ runner.temp }}/os-evidence/rental/*.txt
           if-no-files-found: error
+
+  rental-host-tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Storage, resources, signed updates and recovery on loop devices
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xfsprogs fdisk nftables openssl
+          sudo bash gpubnb-os/open-runtime/rental/test/local.sh

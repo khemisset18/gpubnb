@@ -1,0 +1,47 @@
+#!/bin/bash
+# Recovery mode and factory reset.
+#
+#   gpubnb.recovery          on the kernel command line: rentals (Docker, agent) do
+#                            not start; the data disk is mounted for inspection
+#   gpubnb.factory-reset=ID  in recovery mode only: erase every renter artefact
+#                            (containers, images, volumes, workspaces) on the data
+#                            disk whose identity is ID; OS slots and state are kept
+set -euo pipefail
+. "$(dirname -- "$(readlink -f -- "$0")")/gpubnb-common"
+
+boot() {
+  local recovery reset
+  recovery=$(cmdline_value recovery) || die RECOVERY_REFUSED invalid_argument
+  reset=$(cmdline_value factory-reset) || die RECOVERY_REFUSED invalid_argument
+  install -d -m 0755 -- "$GPUBNB_RUN"
+  if [[ -z $recovery ]]; then
+    [[ -z $reset ]] || die RECOVERY_REFUSED factory_reset_requires_recovery_mode
+    rm -f -- "$GPUBNB_RUN/recovery"
+    return 0
+  fi
+  : > "$GPUBNB_RUN/recovery"
+  # The reset itself runs later (gpubnb-factory-reset.service), once the data
+  # disk is mounted.
+  marker RECOVERY_MODE rentals_disabled
+}
+
+factory_reset() {
+  local wanted=$1 part disk id
+  [[ -e $GPUBNB_RUN/recovery ]] || die RECOVERY_REFUSED not_in_recovery_mode
+  findmnt -n -- "$GPUBNB_DATA" >/dev/null || die RECOVERY_REFUSED data_not_mounted
+  part=$(findmnt -nro SOURCE -- "$GPUBNB_DATA")
+  disk=/dev/$(lsblk -nso PKNAME -- "$part" | grep -v '^$' | tail -n1)
+  id=$("$(dirname -- "$(readlink -f -- "$0")")/gpubnb-storage" identity "$disk") || die RECOVERY_REFUSED no_disk_identity
+  [[ $id == "$wanted" ]] || die RECOVERY_REFUSED identity_mismatch
+  if systemctl is-active --quiet docker.service 2>/dev/null; then systemctl stop docker.service docker.socket; fi
+  find "$GPUBNB_DATA/docker" "$GPUBNB_DATA/workspaces" -mindepth 1 -maxdepth 1 -exec rm -rf --one-file-system -- {} +
+  date -u +%Y-%m-%dT%H:%M:%SZ > "$GPUBNB_DATA/state/factory-reset"
+  sync -f -- "$GPUBNB_DATA/state/factory-reset"
+  marker "FACTORY_RESET_DONE $id"
+}
+
+case ${1:-} in
+  boot) boot ;;
+  factory-reset) [[ $# == 2 ]] || exit 2; factory_reset "$2" ;;
+  *) echo 'usage: gpubnb-recovery boot|factory-reset IDENTITY' >&2; exit 2 ;;
+esac

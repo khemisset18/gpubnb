@@ -1,0 +1,128 @@
+#!/bin/bash
+# Dedicated rental storage: one XFS filesystem labelled GPUBNB-DATA, with project
+# quotas so every container root and workspace volume can be size-limited.
+#
+#   gpubnb-storage boot                 provision (if asked on the kernel command
+#                                       line) then mount; used by gpubnb-storage.service
+#   gpubnb-storage provision DEV ID     format DEV only if it is a blank whole disk
+#                                       whose identity (serial) is exactly ID
+#   gpubnb-storage mount                mount the data filesystem and lay it out
+#   gpubnb-storage identity DEV         print the identity used for confirmation
+#
+# Provisioning never touches a disk that holds a partition table, a filesystem
+# signature or any non-zero byte in its first or last MiB, the live medium, or a
+# disk in use. There is no "force" option.
+set -euo pipefail
+. "$(dirname -- "$(readlink -f -- "$0")")/gpubnb-common"
+
+identity() {
+  local dev=$1 type serial
+  type=$(lsblk -dno TYPE -- "$dev")
+  if [[ $type == loop && ${GPUBNB_ALLOW_LOOP:-0} == 1 ]]; then
+    basename -- "$(losetup -nO BACK-FILE -- "$dev" | tr -d ' ')"
+    return
+  fi
+  [[ $type == disk ]] || return 1
+  serial=$(lsblk -dno SERIAL -- "$dev" | tr -d ' ')
+  [[ -n $serial ]] || return 1
+  printf '%s\n' "$serial"
+}
+
+blank_region() { # DEV OFFSET_MIB
+  cmp -s -n 1048576 <(dd if="$1" bs=1M skip="$2" count=1 status=none) <(head -c 1048576 /dev/zero)
+}
+
+refuse() { die STORAGE_PROVISION_REFUSED "$1"; }
+
+provision() {
+  local dev=$1 expected=$2 actual size_mib part
+  [[ -b $dev ]] || refuse not_a_block_device
+  actual=$(identity "$dev") || refuse not_a_whole_disk_with_identity
+  [[ $actual == "$expected" ]] || refuse identity_mismatch
+  [[ $(lsblk -nro NAME -- "$dev" | wc -l) == 1 ]] || refuse has_partitions
+  [[ -z $(lsblk -nro MOUNTPOINTS -- "$dev" | tr -d '[:space:]') ]] || refuse mounted
+  [[ -z $(ls -A "/sys/class/block/$(basename -- "$dev")/holders" 2>/dev/null) ]] || refuse in_use
+  if live=$(findmnt -nro SOURCE /run/live/medium 2>/dev/null) && [[ -n $live ]]; then
+    [[ $(lsblk -nso PKNAME -- "$live" 2>/dev/null | tail -n1) != "$(basename -- "$dev")" && $live != "$dev" ]] || refuse live_medium
+  fi
+  [[ -z $(wipefs -n -- "$dev" 2>/dev/null) ]] || refuse existing_signature
+  size_mib=$(( $(blockdev --getsize64 "$dev") / 1048576 ))
+  (( size_mib >= 256 )) || refuse too_small
+  blank_region "$dev" 0 || refuse not_blank
+  blank_region "$dev" $(( size_mib - 1 )) || refuse not_blank
+
+  sfdisk -q --wipe always -- "$dev" >/dev/null <<SFDISK
+label: gpt
+start=2048, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name="$DATA_LABEL"
+SFDISK
+  partx -u -- "$dev" 2>/dev/null || partx -a -- "$dev" 2>/dev/null || true
+  command -v udevadm >/dev/null && udevadm settle 2>/dev/null || true
+  part=$(lsblk -nrpo NAME,TYPE -- "$dev" | awk '$2=="part"{print $1; exit}')
+  [[ -n $part && -b $part ]] || die STORAGE_PROVISION_FAILED partition_missing
+  mkfs.xfs -q -f -L "$DATA_LABEL" -m crc=1,reflink=1 -- "$part"
+  marker "STORAGE_PROVISIONED $expected"
+}
+
+data_partition() {
+  # Probe devices directly (no blkid cache): only a GPT partition named
+  # GPUBNB-DATA holding an XFS filesystem labelled GPUBNB-DATA qualifies, so a
+  # removable disk merely labelled like it is never mounted as rental storage.
+  local candidates dev found=()
+  candidates=$(blkid -c /dev/null -t LABEL="$DATA_LABEL" -o device 2>/dev/null || true)
+  while read -r dev; do
+    [[ -n $dev && -b $dev ]] || continue
+    [[ $(blkid -c /dev/null -o value -s TYPE -- "$dev") == xfs ]] || continue
+    [[ $(blkid -c /dev/null -p -o value -s PART_ENTRY_NAME -- "$dev" 2>/dev/null) == "$DATA_LABEL" ]] || continue
+    found+=("$dev")
+  done <<<"$candidates"
+  (( ${#found[@]} > 0 )) || return 1
+  (( ${#found[@]} == 1 )) || die STORAGE_AMBIGUOUS "${found[*]}"
+  printf '%s\n' "${found[0]}"
+}
+
+mount_data() {
+  local part
+  part=$(data_partition) || die STORAGE_MISSING no_disk_labelled_$DATA_LABEL
+  mkdir -p -- "$GPUBNB_DATA"
+  if ! findmnt -n -- "$GPUBNB_DATA" >/dev/null; then
+    # Without project quotas Docker cannot cap a rental's disk: refuse to mount
+    # rather than run rentals without a storage limit. No nodev: Docker reads
+    # the quotas through a device node it creates in its own root (refused
+    # otherwise: "Filesystem does not support Project Quota", seen in the VM
+    # qualification). Containers stay confined by no-new-privileges and the
+    # device cgroup, not by this mount's flags.
+    mount -t xfs -o noatime,prjquota -- "$part" "$GPUBNB_DATA" 2>/dev/null \
+      || die STORAGE_MOUNT_FAILED project_quota_unavailable
+  fi
+  [[ $(findmnt -nro FSTYPE -- "$GPUBNB_DATA") == xfs ]] || die STORAGE_MOUNT_FAILED not_xfs
+  findmnt -nro OPTIONS -- "$GPUBNB_DATA" | grep -qE '(^|,)(prjquota|pquota)(,|$)' || die STORAGE_MOUNT_FAILED no_project_quota
+  install -d -m 0711 -- "$GPUBNB_DATA"/{docker,workspaces,os,state,recovery}
+  local boots=0
+  [[ -r $GPUBNB_DATA/state/boots ]] && boots=$(<"$GPUBNB_DATA/state/boots")
+  [[ $boots =~ ^[0-9]+$ ]] || boots=0
+  printf '%s\n' $(( boots + 1 )) > "$GPUBNB_DATA/state/boots.tmp" && mv -f -- "$GPUBNB_DATA/state/boots.tmp" "$GPUBNB_DATA/state/boots"
+  sync -f -- "$GPUBNB_DATA/state/boots"
+  marker "STORAGE_MOUNTED boots=$(( boots + 1 ))"
+}
+
+boot() {
+  local wanted dev
+  wanted=$(cmdline_value provision) || die STORAGE_PROVISION_REFUSED invalid_argument
+  if [[ -n $wanted ]] && ! data_partition >/dev/null; then
+    dev=""
+    while read -r name; do
+      [[ $(identity "$name" 2>/dev/null || true) == "$wanted" ]] && { dev=$name; break; }
+    done < <(lsblk -dnpo NAME)
+    [[ -n $dev ]] || refuse no_disk_with_identity
+    provision "$dev" "$wanted"
+  fi
+  mount_data
+}
+
+case ${1:-} in
+  boot) boot ;;
+  provision) [[ $# == 3 ]] || { echo 'usage: gpubnb-storage provision DEVICE IDENTITY' >&2; exit 2; }; provision "$2" "$3" ;;
+  mount) mount_data ;;
+  identity) [[ $# == 2 ]] || exit 2; identity "$2" ;;
+  *) echo 'usage: gpubnb-storage boot|provision DEVICE IDENTITY|mount|identity DEVICE' >&2; exit 2 ;;
+esac

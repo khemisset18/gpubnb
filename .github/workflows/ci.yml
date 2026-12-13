@@ -275,6 +275,8 @@ jobs:
       - name: Check Linux diagnostic recipe
         run: |
           bash -n gpubnb-os/open-runtime/prepare-live.sh
+          for f in gpubnb-os/open-runtime/*.sh gpubnb-os/open-runtime/rental/*.sh gpubnb-os/open-runtime/rental/bin/* gpubnb-os/open-runtime/rental/test/*.sh gpubnb-os/open-runtime/rental/test/vmcheck; do bash -n "$f"; done
+          python3 -m json.tool gpubnb-os/open-runtime/rental/etc/daemon.json >/dev/null
           python3 -m json.tool workspaces/open-runtime-plan.json >/dev/null
       - name: Build and exercise AOSP tools candidate (not a release)
         run: |

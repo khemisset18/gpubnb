@@ -28,4 +28,21 @@ mkdir -p "$units/multi-user.target.wants"
 cp -- "$src/gpubnb-diagnostic-ready.service" "$units"
 install -D -m 0755 "$src/diagnostic-ready.sh" config/includes.chroot/usr/local/libexec/gpubnb-diagnostic-ready
 ln -s ../gpubnb-diagnostic-ready.service "$units/multi-user.target.wants/gpubnb-diagnostic-ready.service"
+# Rental host layer: dedicated storage, resource slices, isolation, signed
+# updates and recovery. Units are enabled inside the chroot by the hook.
+cp -- "$src/rental/packages.list.chroot" config/package-lists/gpubnb-rental.list.chroot
+bash "$src/rental/install.sh" config/includes.chroot
+mkdir -p config/hooks/normal
+cat > config/hooks/normal/9100-gpubnb-rental.hook.chroot <<'HOOK'
+#!/bin/sh
+set -eu
+# The configuration is prepared by an unprivileged user: whatever the copy kept,
+# every file run or read by root belongs to root.
+chown -R root:root /usr/local/sbin /usr/local/libexec /usr/local/share/gpubnb \
+  /etc/docker/daemon.json /etc/nftables.conf /etc/sysctl.d/99-gpubnb.conf \
+  /etc/systemd/system/gpubnb-* /etc/systemd/system/docker.service.d /etc/systemd/system/docker.socket.d
+chmod -R go-w /usr/local/sbin /usr/local/libexec /etc/systemd/system/docker.service.d /etc/systemd/system/docker.socket.d
+systemctl enable $(cat /usr/local/share/gpubnb/units.enabled)
+HOOK
+chmod 0755 config/hooks/normal/9100-gpubnb-rental.hook.chroot
 printf '%s\n' 'Configured only. Build in a disposable VM; do not install or write to a physical disk.'

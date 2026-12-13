@@ -1,0 +1,71 @@
+#!/bin/bash
+# On-device self-test of the rental host, run when gpubnb.selftest is on the
+# kernel command line (QEMU qualification). It builds a local BusyBox image (no
+# network), then proves storage quotas, memory limits, the rental cgroup and the
+# network isolation on the real kernel, Docker and nftables of this image.
+set -uo pipefail
+. "$(dirname -- "$(readlink -f -- "$0")")/gpubnb-common"
+fail() { marker "SELFTEST_FAILED $1"; exit 1; }
+[[ -n $(cmdline_value selftest) ]] || exit 0
+
+# Where rentals must not run, prove that they do not.
+if [[ -e $GPUBNB_RUN/recovery ]]; then
+  ! systemctl is-active -q docker.service docker.socket || fail docker_running_in_recovery
+  marker "SELFTEST_RECOVERY_OK docker=inactive"
+  exit 0
+fi
+if ! findmnt -n /var/lib/gpubnb >/dev/null; then
+  ! systemctl is-active -q docker.service docker.socket || fail docker_running_without_data_disk
+  marker "SELFTEST_NO_STORAGE_OK docker=inactive"
+  exit 0
+fi
+systemctl is-active -q docker.service || fail docker_not_running
+[[ $(findmnt -nro FSTYPE /var/lib/gpubnb) == xfs ]] || fail data_not_xfs
+[[ $(docker info -f '{{.DockerRootDir}}') == /var/lib/gpubnb/docker ]] || fail docker_root_not_on_data_disk
+[[ $(docker info -f '{{.CgroupDriver}}') == systemd ]] || fail docker_cgroup_driver
+nft list table inet gpubnb >/dev/null || fail firewall_not_loaded
+security=$(docker info -f '{{json .SecurityOptions}}')
+[[ $security == *name=seccomp* ]] || fail seccomp_disabled
+[[ $security == *name=apparmor* ]] || fail apparmor_disabled
+[[ $(docker info -f '{{.Driver}}') == overlay2 ]] || fail storage_driver_not_overlay2
+
+root=$(mktemp -d)
+install -d "$root/bin" "$root/tmp" "$root/proc" "$root/sys" "$root/dev"
+cp /bin/busybox "$root/bin/busybox"
+for applet in sh dd head cat wget nc sleep echo; do ln -s busybox "$root/bin/$applet"; done
+tar -C "$root" -c . | docker import -q - gpubnb/selftest:local >/dev/null || fail import
+rm -rf "$root"
+run() { docker run --rm --network none "$@" gpubnb/selftest:local; }
+
+# Disk: the container root is limited by the XFS project quota.
+run --storage-opt size=32m /bin/sh -c 'dd if=/dev/zero of=/fill bs=1M count=16 2>/dev/null' || fail quota_blocks_small_write
+if run --storage-opt size=32m /bin/sh -c 'dd if=/dev/zero of=/fill bs=1M count=64 2>/dev/null'; then fail quota_not_enforced; fi
+# Memory: tmpfs pages count against the container's memory limit.
+run --memory 64m --memory-swap 64m --shm-size 256m /bin/sh -c 'dd if=/dev/zero of=/dev/shm/fill bs=1M count=160 2>/dev/null'
+[[ $? == 137 ]] || fail memory_limit_not_enforced
+# cgroup: rental containers live under gpubnb-rental.slice.
+id=$(docker run -d --network none gpubnb/selftest:local /bin/sleep 30) || fail start
+pid=$(docker inspect -f '{{.State.Pid}}' "$id")
+grep -q 'gpubnb-rental.slice' "/proc/$pid/cgroup" || { docker rm -f "$id" >/dev/null; fail not_in_rental_slice; }
+docker rm -f "$id" >/dev/null
+# Network: a container reaches neither the host nor private networks. Without the
+# firewall a closed port answers at once (refused); with it the packet is dropped.
+gateway=$(ip -4 route show default | awk '{print $3; exit}')
+host=$(ip -4 route get "${gateway:-1.1.1.1}" 2>/dev/null | awk '{for(i=1;i<NF;i++) if($i=="src"){print $(i+1); exit}}')
+if [[ -n $gateway && -n $host ]]; then
+  # Control: from the host itself the closed port answers at once, so a slow
+  # answer from a container can only come from the firewall dropping it.
+  start=$(date +%s)
+  timeout 6 bash -c "exec 3<>/dev/tcp/$gateway/9" 2>/dev/null
+  (( $(date +%s) - start < 3 )) || fail "network_control_inconclusive:$gateway"
+  for target in "$gateway" "$host"; do
+    start=$(date +%s)
+    docker run --rm gpubnb/selftest:local /bin/sh -c "nc -w 4 $target 9 </dev/null" >/dev/null 2>&1
+    (( $(date +%s) - start >= 3 )) || fail "private_network_reachable:$target"
+  done
+  network=checked
+else
+  network=no_uplink
+fi
+docker image rm -f gpubnb/selftest:local >/dev/null
+marker "SELFTEST_OK storage_quota memory_limit rental_slice seccomp apparmor network=$network"

@@ -1,0 +1,25 @@
+# Shared helpers for the GPUbnb OS rental host (sourced, not executed).
+# GPUBNB_ROOT prefixes configuration and state paths for tests; block devices
+# are never redirected.
+GPUBNB_ROOT=${GPUBNB_ROOT:-}
+GPUBNB_DATA=${GPUBNB_DATA:-$GPUBNB_ROOT/var/lib/gpubnb}
+GPUBNB_RUN=${GPUBNB_RUN:-$GPUBNB_ROOT/run/gpubnb}
+GPUBNB_ETC=${GPUBNB_ETC:-$GPUBNB_ROOT/etc/gpubnb}
+GPUBNB_CMDLINE=${GPUBNB_CMDLINE:-/proc/cmdline}
+DATA_LABEL=GPUBNB-DATA
+
+marker() { printf 'GPUBNB_%s\n' "$*"; }
+die() { marker "$1 ${2:-}"; exit "${3:-1}"; }
+
+# Value of a gpubnb.KEY=VALUE kernel argument; empty when absent. Values are
+# restricted to a safe character set.
+cmdline_value() {
+  local key=$1 word value
+  for word in $(cat -- "$GPUBNB_CMDLINE"); do
+    case $word in
+      "gpubnb.$key="*) value=${word#*=}; [[ $value =~ ^[A-Za-z0-9._:-]{1,64}$ ]] || return 1; printf '%s' "$value"; return 0 ;;
+      "gpubnb.$key") printf '1'; return 0 ;;
+    esac
+  done
+  return 0
+}
