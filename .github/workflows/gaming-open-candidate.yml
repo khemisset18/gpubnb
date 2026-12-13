@@ -1,0 +1,47 @@
+name: GPUbnb Gaming candidate
+
+on:
+  pull_request:
+    paths: ['workspaces/gaming/**', '.github/workflows/gaming-open-candidate.yml']
+  push:
+    paths: ['workspaces/gaming/**', '.github/workflows/gaming-open-candidate.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  blank-desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build and verify the experimental Gaming desktop
+        shell: bash
+        run: |
+          docker build --tag gpubnb-gaming:ci workspaces/gaming
+          docker image inspect --format '{{.Id}}' gpubnb-gaming:ci
+          container="$(docker run --detach --network none --security-opt=no-new-privileges \
+            --pids-limit=1024 --memory=4g --cpus=2 --shm-size=512m gpubnb-gaming:ci)"
+          cleanup() {
+            docker logs --tail 120 "$container"
+            docker rm --force --volumes "$container"
+          }
+          trap cleanup EXIT
+          docker exec "$container" sh -ec '
+            if command -v steam >/dev/null || test -e /usr/games/steam; then
+              echo "Unexpected Steam executable in Gaming image" >&2
+              exit 1
+            fi
+          '
+          for attempt in {1..30}; do
+            if [[ "$(docker inspect --format '{{.State.Health.Status}}' "$container")" == healthy ]]; then
+              docker exec "$container" /bin/sh /opt/gpubnb/gaming-healthcheck.sh
+              exit 0
+            fi
+            sleep 4
+          done
+          docker inspect --format '{{json .State.Health}}' "$container"
+          exit 1
