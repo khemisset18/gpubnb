@@ -40,7 +40,7 @@ jobs:
             pattern: '*.deb'
             asset: gpubnb-host-linux-x64.deb
             tauri_config: ''
-          - os: macos-14
+          - os: macos-26
             label: macOS arm64
             bundle: dmg
             pattern: '*.dmg'
