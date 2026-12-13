@@ -1,0 +1,512 @@
+{
+  "@aws-sdk/credential-provider-http@3.972.72": [
+    {
+      "url": "https://raw.githubusercontent.com/aws/aws-sdk-js-v3/v3.1127.0/LICENSE",
+      "sha256": "edea91454b811f127fbdea3d86f378f6719bd372ed440abf82b232f6fca06c3d",
+      "note": "Repository licence at release tag v3.1127.0, where packages-internal/<package>/package.json declares this exact name and version; the package directory has no licence file of its own."
+    }
+  ],
+  "@aws-sdk/credential-provider-login@3.972.77": [
+    {
+      "url": "https://raw.githubusercontent.com/aws/aws-sdk-js-v3/v3.1127.0/LICENSE",
+      "sha256": "edea91454b811f127fbdea3d86f378f6719bd372ed440abf82b232f6fca06c3d",
+      "note": "Repository licence at release tag v3.1127.0, where packages-internal/<package>/package.json declares this exact name and version; the package directory has no licence file of its own."
+    }
+  ],
+  "@aws-sdk/nested-clients@3.997.44": [
+    {
+      "url": "https://raw.githubusercontent.com/aws/aws-sdk-js-v3/v3.1127.0/LICENSE",
+      "sha256": "edea91454b811f127fbdea3d86f378f6719bd372ed440abf82b232f6fca06c3d",
+      "note": "Repository licence at release tag v3.1127.0, where packages-internal/<package>/package.json declares this exact name and version; the package directory has no licence file of its own."
+    }
+  ],
+  "@esbuild/aix-ppc64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/android-arm64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/android-arm@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/android-x64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/darwin-arm64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/darwin-x64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/freebsd-arm64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/freebsd-x64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/linux-arm64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/linux-arm@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/linux-ia32@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/linux-loong64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/linux-mips64el@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/linux-ppc64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/linux-riscv64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/linux-s390x@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/linux-x64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/netbsd-arm64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/netbsd-x64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/openbsd-arm64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/openbsd-x64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/openharmony-arm64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/sunos-x64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/win32-arm64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/win32-ia32@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@esbuild/win32-x64@0.28.1": [
+    {
+      "url": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-android-arm-eabi@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-android-arm64@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-darwin-arm64@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-darwin-x64@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-freebsd-arm64@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-freebsd-x64@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-linux-arm-gnueabihf@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-linux-arm-musleabihf@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-linux-arm64-gnu@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-linux-arm64-musl@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-linux-loong64-gnu@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-linux-loong64-musl@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-linux-ppc64-gnu@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-linux-ppc64-musl@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-linux-riscv64-gnu@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-linux-riscv64-musl@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-linux-s390x-gnu@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-linux-x64-gnu@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-linux-x64-musl@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-openbsd-x64@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-openharmony-arm64@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-win32-arm64-msvc@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-win32-ia32-msvc@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-win32-x64-gnu@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@rollup/rollup-win32-x64-msvc@4.62.2": [
+    {
+      "url": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/LICENSE.md",
+      "sha256": "fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8",
+      "note": "Licence at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@tauri-apps/cli-darwin-arm64@2.0.0": [
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_MIT",
+      "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_APACHE-2.0",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@tauri-apps/cli-darwin-x64@2.0.0": [
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_MIT",
+      "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_APACHE-2.0",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@tauri-apps/cli-linux-arm-gnueabihf@2.0.0": [
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_MIT",
+      "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_APACHE-2.0",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@tauri-apps/cli-linux-arm64-gnu@2.0.0": [
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_MIT",
+      "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_APACHE-2.0",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@tauri-apps/cli-linux-arm64-musl@2.0.0": [
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_MIT",
+      "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_APACHE-2.0",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@tauri-apps/cli-linux-x64-gnu@2.0.0": [
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_MIT",
+      "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_APACHE-2.0",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@tauri-apps/cli-linux-x64-musl@2.0.0": [
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_MIT",
+      "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_APACHE-2.0",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@tauri-apps/cli-win32-arm64-msvc@2.0.0": [
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_MIT",
+      "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_APACHE-2.0",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@tauri-apps/cli-win32-ia32-msvc@2.0.0": [
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_MIT",
+      "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_APACHE-2.0",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@tauri-apps/cli-win32-x64-msvc@2.0.0": [
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_MIT",
+      "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/packages/cli/LICENSE_APACHE-2.0",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "note": "Licence of packages/cli at the gitHead recorded by the npm registry for this version."
+    }
+  ],
+  "@tauri-apps/plugin-opener@2.5.4": [
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/plugins-workspace/5c7668b6bb7c9a509f394d584568b3a922161e50/plugins/opener/LICENSE_MIT",
+      "sha256": "89ff9689dcf9dd53968785d05a26f7898bb169dbfcada8d032b3e68cf0d55607",
+      "note": "Licence of plugins/opener at the gitHead recorded by the npm registry for this version; the archive ships only an SPDX document."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/tauri-apps/plugins-workspace/5c7668b6bb7c9a509f394d584568b3a922161e50/plugins/opener/LICENSE_APACHE-2.0",
+      "sha256": "0cec06e0e55fbc3dc5cee4fca9b607f66cb8f4e4dbcf3b3c013594dd156732e9",
+      "note": "Licence of plugins/opener at the gitHead recorded by the npm registry for this version; the archive ships only an SPDX document."
+    }
+  ]
+}

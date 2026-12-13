@@ -19,17 +19,29 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - name: Test policy enforcement
-        run: node --test scripts/license-guard.test.mjs
-      - name: Check npm dependency changes
-        if: github.event_name != 'workflow_dispatch'
+      - name: Test policy enforcement and qualification tooling
+        run: node --test scripts/license-guard.test.mjs scripts/npm-qualify.test.mjs
+      - name: Restore verified npm archives
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/npm-archives
+          key: npm-archives-${{ hashFiles('package-lock.json', 'apps/api/package-lock.json', 'apps/host-desktop/package-lock.json') }}
+          restore-keys: npm-archives-
+      - name: Re-derive every npm qualification from the archives
+        # Downloads each locked archive, verifies its integrity, re-matches the licence texts
+        # against the pinned SPDX templates, re-reads binaries and install scripts, and fails
+        # if the inventory, the policy reviews, the evidence or the notices would change.
         run: |
-          # Anchor reviews to the inherited #437 inventory, independently of previous pushes.
-          baseline="$(git merge-base HEAD e4738ca17b3210f6df22df7428fe6ec97a844d49)"
-          node scripts/license-guard.mjs changes "$RUNNER_TEMP/npm-licenses" "$baseline"
+          node scripts/npm-binary-review.mjs --check
+          node scripts/npm-qualify.mjs check --cache "$RUNNER_TEMP/npm-archives"
       - name: Check the entire npm inventory for Open distribution
-        if: github.event_name == 'workflow_dispatch'
         run: node scripts/license-guard.mjs release "$RUNNER_TEMP/npm-licenses"
+      - name: Verify the pinned Prisma engines and crate notices
+        run: |
+          node scripts/prisma-engines-verify.mjs fetch
+          node scripts/crate-notices.mjs apps/api/THIRD-PARTY-NOTICES.rust.txt "$(head -n 1 apps/api/THIRD-PARTY-NOTICES.rust.txt | sed 's/^THIRD-PARTY NOTICES · //')" \
+            config/license-guard/components/prisma-engines-c2990dca-wasm.json \
+            config/license-guard/components/prisma-engines-c2990dca-native.json --check
       - name: Generate the npm dependency graphs
         if: ${{ !cancelled() }}
         run: |

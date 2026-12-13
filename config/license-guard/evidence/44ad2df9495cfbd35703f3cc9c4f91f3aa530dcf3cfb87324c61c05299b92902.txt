@@ -1,0 +1,4 @@
+@rollup/rollup-openharmony-arm64@4.62.2 · binaries distributed in the archive
+rollup.openharmony-arm64.node elf 1747080 bytes sha256 501ed1d6286be422e1b4a60e26a9f145f7a717d718a8d4ccc78d0752a0b1580d
+
+Review (reviewed): Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.

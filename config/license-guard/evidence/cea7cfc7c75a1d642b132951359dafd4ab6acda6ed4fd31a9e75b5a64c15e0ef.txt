@@ -1,0 +1,7 @@
+@esbuild/linux-arm64@0.28.1 · binaries distributed in the archive
+bin/esbuild elf 10289264 bytes sha256 51e829ba36f36be6d9aea6e329ddc4f9350302339b16aaca96a3cb97f64a8ebb go=go1.26.4 main=github.com/evanw/esbuild/cmd/esbuild deps=golang.org/x/sys@v0.0.0-20220715151400-c0bba94af5f8
+
+Review (reviewed): Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.
+component github.com/evanw/esbuild v0.28.1 licence MIT source https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md
+component Go runtime and standard library go1.26.4 licence BSD-3-Clause source https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE
+component golang.org/x/sys v0.0.0-20220715151400-c0bba94af5f8 licence BSD-3-Clause source https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE

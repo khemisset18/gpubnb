@@ -1,0 +1,4 @@
+@rollup/rollup-linux-s390x-gnu@4.62.2 · binaries distributed in the archive
+rollup.linux-s390x-gnu.node elf 2223080 bytes sha256 c63efdfd5b6bc3ea3eec95d7815bf47633d17248845cf3b116b580a02c1dbcf7
+
+Review (reviewed): Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.

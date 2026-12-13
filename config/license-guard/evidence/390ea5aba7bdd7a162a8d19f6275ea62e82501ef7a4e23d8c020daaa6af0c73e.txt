@@ -1,0 +1,4 @@
+@rollup/rollup-linux-arm64-gnu@4.62.2 · binaries distributed in the archive
+rollup.linux-arm64-gnu.node elf 1829648 bytes sha256 dc6c9e319b50a0f3656da82b6a8bf23fdd6b00b5f061ef1fe91b73bf8e4bce5a
+
+Review (reviewed): Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.

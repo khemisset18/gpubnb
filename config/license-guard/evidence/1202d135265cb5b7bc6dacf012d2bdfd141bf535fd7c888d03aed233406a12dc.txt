@@ -1,0 +1,12 @@
+@prisma/engines@6.19.3 · install-time scripts
+postinstall: node scripts/postinstall.js
+pinned file scripts/postinstall.js sha256 c4219fdab06232498675a5372968a9eed209696a1a825c88ccc4f247a922f1b0
+pinned file dist/scripts/postinstall.js sha256 14bb8640afbce8a9cd1e7f05cf8676069a05d2058f704dfd1a272507a78f419e
+
+Review: postinstall calls @prisma/fetch-engine to download, for the detected platform, the schema engine and the query engine Node-API library built from prisma/prisma-engines at c2990dca591cba766e3b7ef5d9e8a84796e47ab7 from binaries.prisma.sh, checking each against the .sha256 file published beside it. That check comes from the same server, so GPUbnb pins the expected artefacts itself in config/license-guard/components/prisma-engines-c2990dca-downloads.json: scripts/prisma-engines-verify.mjs fetch re-downloads them, checks both digests, the embedded engines commit and that every crate path compiled into them belongs to the reviewed inventory; scripts/prisma-engines-verify.mjs installed refuses any other engine file after npm ci, in CI and in the API image build. Licence: Apache-2.0 for prisma-engines; the crate notices are in apps/api/THIRD-PARTY-NOTICES.rust.txt, which the API image ships.
+
+Artefacts downloaded at install time, pinned in config/license-guard/components/prisma-engines-c2990dca-downloads.json (sha256 b222c62ed417351bf03a360c7a97bcc5e67f8c06e8a385c01dad589eddd9c087):
+debian-openssl-3.0.x/libquery_engine.so.node sha256 a2924eab1c78a0a7bb67edac5738939fa10589ef073af5542f53812a22e4a7d8
+debian-openssl-3.0.x/schema-engine sha256 5d42b181631fd20bb0ecc5abcdba72575e7f467a0d52f4d5ef1ff28f0c74e6e9
+linux-arm64-openssl-3.0.x/libquery_engine.so.node sha256 3de76598179b95c6910e28547ee3af9236d978cd3e0917b63a3b531f84bfb8d0
+linux-arm64-openssl-3.0.x/schema-engine sha256 95ebf7a1c1b2378d66c9e0974e929736344381f82e0a1fb1b9a7e7fef91cef22

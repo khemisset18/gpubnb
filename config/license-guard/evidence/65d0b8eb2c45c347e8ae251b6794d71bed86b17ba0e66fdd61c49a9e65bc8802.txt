@@ -1,0 +1,6 @@
+source-map-js@1.2.1 · licence determination
+Declared in package.json: BSD-3-Clause
+Determined licence: BSD-3-Clause
+Archive: https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.1.tgz (sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==)
+Files examined: LICENSE sha256 6cb0631f71c7749763fd3dd1d5bee52dd1070ec17f2edc1710079ad070bd2fbd
+LICENSE is the Mozilla source-map BSD-3-Clause text. It differs from the SPDX template only in clause 3 wording ("Neither the names of the Mozilla Foundation nor the names of project contributors may be used"), which keeps the same non-endorsement condition. Development dependency of the Host Desktop build (vite); not shipped.

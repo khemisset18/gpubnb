@@ -1,0 +1,5 @@
+@aws-sdk/client-s3@3.1127.0 · Apache-2.0 section 4(d) NOTICE review
+Archive: https://registry.npmjs.org/@aws-sdk/client-s3/-/client-s3-3.1127.0.tgz
+Archive tree sha256: bd9f0dd6f213f20da9836a1090f0f4f59ebccd39a42c7ae016c9c9faac0e9541
+The archive distributed by the licensor contains no NOTICE file. Section 4(d) therefore adds no attribution text; the licence text and copyright notices are reproduced in the package notice.
+Redistribution keeps the archive unmodified; GPUbnb does not add a NOTICE of its own to this component.

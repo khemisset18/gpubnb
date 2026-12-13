@@ -1,0 +1,5 @@
+@aws-sdk/credential-provider-process@3.972.70 · Apache-2.0 section 4(d) NOTICE review
+Archive: https://registry.npmjs.org/@aws-sdk/credential-provider-process/-/credential-provider-process-3.972.70.tgz
+Archive tree sha256: 7ecbd91eefd7c272a15c61481b649fe022d3e7833322a47a1364e8ece7c59ff5
+The archive distributed by the licensor contains no NOTICE file. Section 4(d) therefore adds no attribution text; the licence text and copyright notices are reproduced in the package notice.
+Redistribution keeps the archive unmodified; GPUbnb does not add a NOTICE of its own to this component.

@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inventoryLock, npmLockPaths } from './open-runtime-inventory.mjs';
+import { parseSpdxExpression } from './lib/license-text.mjs';
 
 const digest = value => createHash('sha256').update(value).digest('hex');
 const sha256 = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
@@ -12,6 +13,24 @@ const https = value => typeof value === 'string' && URL.canParse(value) && new U
   && !new URL(value).username && !new URL(value).password;
 const packageIdentity = entry => JSON.stringify([entry.name, entry.version, entry.source, entry.integrity, entry.declaredLicense]);
 const baselineIdentity = (lock, entry) => JSON.stringify([lock.path, entry.path, entry.devOnly, packageIdentity(entry)]);
+
+// The reviewed licence may be an SPDX expression. For a disjunction the review names the
+// elected licence, which must be one of its options; every licence that applies (the elected
+// one, or each conjunct) must be approved, and the obligations of all of them are required.
+export function licenseObligations(review, requirements) {
+  const parsed = parseSpdxExpression(review.license);
+  if (!parsed) return null;
+  let applied;
+  if (parsed.operator === 'OR') {
+    if (!review.electedLicense || !parsed.licenses.includes(review.electedLicense)) return null;
+    applied = [review.electedLicense];
+  } else {
+    if (review.electedLicense && review.electedLicense !== parsed.licenses.join(' AND ')) return null;
+    applied = parsed.licenses;
+  }
+  if (!applied.every(id => Object.hasOwn(requirements, id) && Array.isArray(requirements[id]))) return null;
+  return [...new Set(applied.flatMap(id => requirements[id]))];
+}
 
 export function auditNpmLocks({ locks, baseline = [], policy, readEvidence }) {
   if (policy.schema !== 1 || policy.profile !== 'open' || !policy.licenseRequirements || !Array.isArray(policy.reviews)) {
@@ -41,14 +60,27 @@ export function auditNpmLocks({ locks, baseline = [], policy, readEvidence }) {
       }
       if (!review) reasons.push(entry.declaredLicense ? 'package-review-required' : 'license-unknown');
       if (review) {
-        const requires = Object.hasOwn(policy.licenseRequirements, review.license) && policy.licenseRequirements[review.license];
-        if (!Array.isArray(requires)) reasons.push('license-not-approved-for-open');
-        if (entry.declaredLicense && review.license !== entry.declaredLicense) reasons.push('license-conflicts-with-lock');
+        const requires = licenseObligations(review, policy.licenseRequirements);
+        if (!requires) reasons.push('license-not-approved-for-open');
+        // The lock may omit the licence; the review then carries the one declared in the
+        // archive's package.json (checked against the archive by npm-qualify). A licence other
+        // than the declared one, or a lock that disagrees with the archive, needs a recorded
+        // determination.
+        const manifest = review.manifestLicense ?? null;
+        const declared = entry.declaredLicense ?? manifest;
+        const determined = declared !== review.license || (entry.declaredLicense != null && manifest != null && entry.declaredLicense !== manifest);
+        if (determined && !Object.hasOwn(review.evidence ?? {}, 'license-determination')) reasons.push('license-conflicts-with-lock');
+        const contents = review.contents ?? {};
+        const extra = [
+          ...(determined ? ['license-determination'] : []),
+          ...(contents.binaries > 0 ? ['binary-components'] : []),
+          ...(contents.installScripts > 0 ? ['install-scripts'] : []),
+        ];
         if (review.commercialUse !== true || review.hosting !== true || review.redistribution !== true || review.mandatoryRoyalties !== false) {
           reasons.push('rights-incomplete-or-restricted');
         }
         if (!https(review.upstreamEvidence)) reasons.push('upstream-evidence-required');
-        for (const obligation of ['notice', ...(Array.isArray(requires) ? requires : [])]) {
+        for (const obligation of ['notice', ...(requires ?? []), ...extra]) {
           const hash = Object.hasOwn(review.evidence ?? {}, obligation) && review.evidence[obligation];
           const content = sha256(hash) ? readEvidence(hash) : null;
           if (!content?.length || digest(content) !== hash || !content.toString('utf8').trim()) {

@@ -1,0 +1,6 @@
+glob@14.0.6 · licence determination
+Declared in package.json: BlueOak-1.0.0
+Determined licence: BlueOak-1.0.0
+Archive: https://registry.npmjs.org/glob/-/glob-14.0.6.tgz (sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==)
+Files examined: LICENSE.md sha256 a49c9ba464796f65b59fca3f1e6ca40912df1e859f575383223f7ec6c5baae09
+LICENSE.md states that packages under src/ follow their own LICENSE files and that the remainder is under the Blue Oak Model License 1.0.0, whose full text follows. The archive's src/ directory contains only glob's own TypeScript sources (glob.ts, has-magic.ts, ignore.ts, index.ts, pattern.ts, processor.ts, walker.ts) and no other licence file, so the whole archive is BlueOak-1.0.0.

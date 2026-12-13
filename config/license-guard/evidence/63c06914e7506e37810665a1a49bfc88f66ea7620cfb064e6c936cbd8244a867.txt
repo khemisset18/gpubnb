@@ -1,0 +1,5 @@
+@aws-sdk/nested-clients@3.997.44 · Apache-2.0 section 4(d) NOTICE review
+Archive: https://registry.npmjs.org/@aws-sdk/nested-clients/-/nested-clients-3.997.44.tgz
+Archive tree sha256: b09e2183e76280ae84d4f83afb81cd259ad85b948217301a1a8086144299471c
+The archive distributed by the licensor contains no NOTICE file. Section 4(d) therefore adds no attribution text; the licence text and copyright notices are reproduced in the package notice.
+Redistribution keeps the archive unmodified; GPUbnb does not add a NOTICE of its own to this component.

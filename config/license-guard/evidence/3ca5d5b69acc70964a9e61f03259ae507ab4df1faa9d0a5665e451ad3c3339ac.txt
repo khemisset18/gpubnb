@@ -1,0 +1,15 @@
+prisma@6.19.3 · binaries distributed in the archive
+build/prisma_schema_build_bg.wasm wasm 2966822 bytes sha256 bca8b35bd5ebe0164323d5f761a7a5075fa6ad00e1dfc7906e9da5d4c13c0287
+build/query_compiler_bg.cockroachdb.wasm wasm 1976344 bytes sha256 0c0be7c7f30f8eb39660af59618c25c4a71c528da2123e949354874dee15700b
+build/query_compiler_bg.mysql.wasm wasm 1915620 bytes sha256 81b9f421679c368d5bb4704610694fb572be6fc0f17e4ef21f02e38e3f59b01c
+build/query_compiler_bg.postgresql.wasm wasm 1950269 bytes sha256 8ad65dab5c22d8ce70db4bcb6c8c0a5069feb9841d9154cfb59f2003c2bd0236
+build/query_compiler_bg.sqlite.wasm wasm 1871962 bytes sha256 7c60fa27fea5d94e15c4e1c790fd462c9f0d71200b59599bfd4a585a995d5cc0
+build/query_compiler_bg.sqlserver.wasm wasm 1948247 bytes sha256 7fb7970d603ce31a70f36b017f3a7b01c00b05b1f5256282bbf546b231eff4bf
+build/query_engine_bg.cockroachdb.wasm wasm 2320630 bytes sha256 df78ca5bd883dc3fb56a72e84002a862a1196053956547c3c2fc89d9e1d945ed
+build/query_engine_bg.mysql.wasm wasm 2263426 bytes sha256 730698cc82e65a39a8335c0b8752fa86412c2735deecf030045b0cfdc4dc6da0
+build/query_engine_bg.postgresql.wasm wasm 2297601 bytes sha256 b199ed8bf8f3610c20a3f7398b3cbb875f99b7d6565f4887fc0af2b47dceb30f
+build/query_engine_bg.sqlite.wasm wasm 2171299 bytes sha256 7ec8cd57e69e5e061c71accb0ae4ea5a258b074e51da112c6d871d398e259eba
+build/query_engine_bg.sqlserver.wasm wasm 2232836 bytes sha256 9bb7cbcae46069b0a02483798bf6667993c011a90e48d655a08c63ae3ff8436d
+build/schema_engine_bg.wasm wasm 4094567 bytes sha256 af2f6040f6ee6d2da252669091526247c15c846b871c25ddafa1102599aabd8a
+
+Review (reviewed): Rust crates compiled to WebAssembly by prisma-engines: 608 crates reachable from prisma-schema-build, query-compiler-wasm, query-engine-wasm, schema-engine-wasm in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 605, weak-copyleft 3.

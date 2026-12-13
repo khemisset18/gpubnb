@@ -1,0 +1,6 @@
+abstract-logging@2.0.1 · licence determination
+Declared in package.json: MIT
+Determined licence: MIT
+Archive: https://registry.npmjs.org/abstract-logging/-/abstract-logging-2.0.1.tgz (sha512-2BjRTZxTPvheOvGbBslFSYOUkr+SjPtOnrLP33f+VIWLzezQpZcqVg7ja3L4dBXmzzgwT+a029jRx5PCi3JuiA==)
+Files examined: package.json sha256 33f6c3a8ec869b76fba4173cd688d1865ae74d746cc3f3b5d85abf9f40ab4038, Readme.md sha256 e1a86711fb5055c0e66901276b7d2c843554bf5f1dab218c069c8b9d17148e81
+The archive (index.js, package.json, Readme.md, test.js) carries no licence file, and the upstream repository github.com/jsumners/abstract-logging has none at the root of its master branch (raw LICENSE and LICENSE.md return 404 on 2026-12-13). The author declares MIT twice in the published archive: package.json "license": "MIT" and the Readme.md "License" section linking to the MIT licence. The grant is therefore MIT; the notice reproduces the SPDX MIT text attributed to the declared author. The package is a no-op logger required by fastify.

@@ -1,6 +1,12 @@
-Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>
-Copyright (c) 2013 Arnout Kazemier and contributors
-Copyright (c) 2016 Luigi Pinca and contributors
+postcss@8.5.26
+Archive: https://registry.npmjs.org/postcss/-/postcss-8.5.26.tgz
+Integrity: sha512-u82N74LFzG8ca+dD8puPnplTXoGH4fTPpVGuIbt36G3qvNlkvfD0lEAZSxaly3KX8TS/L1A1gsCEmvKmBcVbkQ== (verified)
+License: MIT
+
+--- package/LICENSE (sha256 5be1f3465bba68a626777f984878814aaf35e7ef8e9fd314d469bcf887050fb8)
+The MIT License (MIT)
+
+Copyright 2013 Andrey Sitnik <andrey@sitnik.es>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
 this software and associated documentation files (the "Software"), to deal in

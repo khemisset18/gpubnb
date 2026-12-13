@@ -1,0 +1,4 @@
+@tauri-apps/cli-linux-arm64-gnu@2.0.0 · binaries distributed in the archive
+cli.linux-arm64-gnu.node elf 15955320 bytes sha256 c996628535fba4a316a11258932173b5b79f197447f617d977b327cc7b2e208f
+
+Review (reviewed): Rust Node-API addon: 844 crates reachable from tauri-cli-node in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 825, weak-copyleft 19.
