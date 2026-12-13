@@ -1,0 +1,46 @@
+# Qualification des 29 Workspaces
+
+Base catalogue et moteur de référence `e4738ca17b3210f6df22df7428fe6ec97a844d49`. Les preuves historiques ci-dessous portent sur les versions et environnements de leurs rapports. Le catalogue commercial Open de cette campagne compte zéro espace autorisé. Les colonnes OS, matériel et licences indiquent les résultats sur le profil Open candidat.
+
+## Location
+
+Les identifiants viennent des [manifestes de location](../../apps/api/src/workspace-manifests.ts). Le [catalogue](../../apps/api/src/machine-workspace-catalog.ts) applique les règles historiques de compatibilité et de publication. Les preuves historiques de tests sont détaillées dans [Workspaces Overview](../WORKSPACES_OVERVIEW.md).
+
+| Catalogue | Interface / API historiques | Moteur branché ou candidat | Preuve logicielle | OS | Matériel | Licences | Réservation Open |
+|---|---|---|---|---|---|---|---|
+| `compute` | Catalogue, réservation, sessions et jobs | Agent batch GPU Proof | Parcours historique de location. Sonde OpenCL CPU autonome dans cette campagne | À faire | À faire | À faire | Refusée |
+| `developer` | Interface et API d’ouverture après réservation | code-server via Gateway | Parcours historique via Gateway | À faire | À faire | À faire | Refusée |
+| `data` | Interface et API de session | Jupyter Data Science | Pile historique exercée via Gateway | À faire | À faire | À faire | Refusée |
+| `ai` | Interface et API de session | Jupyter PyTorch, CUDA historique | GPU réel observé dans le conteneur historique | À faire | À faire | À faire | Refusée |
+| `video` | Interface et API de session | FFmpeg NVENC historique | Encodage matériel effectué dans le runtime historique | À faire | À faire | À faire | Refusée |
+| `audio` | Interface et API de session | FFmpeg DSP | Filtre loudnorm effectué dans le runtime historique | À faire | À faire | À faire | Refusée |
+| `api` | API de session et accès REST/WebSocket | Jupyter Server sans interface | Exécution via noyau Jupyter historique | À faire | À faire | À faire | Refusée |
+| `mobile` | Interface et API de session | SDK Android/Gradle historique, outils Debian candidats | Build Gradle historique. APK de ressources Debian vérifié dans cette campagne | À faire | À faire | À faire | Refusée |
+| `security-lab` | Interface et API de session | tshark, YARA, radare2 | Analyse défensive de fichiers exercée dans le runtime historique | À faire | À faire | À faire | Refusée |
+| `cloud-desktop` | Carte et compatibilité via API | Webtop/Selkies candidat | Préparation et essai historique, qualification de location en attente | À faire | À faire | À faire | Refusée |
+| `creator` | Carte et compatibilité via API | Webtop/Selkies et Blender candidat | Préparation et essai historique, qualification de location en attente | À faire | À faire | À faire | Refusée |
+| `cad` | Carte et compatibilité via API | Webtop/Selkies et FreeCAD candidat | Préparation et essai historique, qualification de location en attente | À faire | À faire | À faire | Refusée |
+| `gaming` | Carte expérimentale et compatibilité via API | Webtop/Selkies, bureau sans Steam | Test de démarrage du candidat, parcours de jeu à qualifier | À faire | À faire | À faire | Refusée |
+
+## AgentOS
+
+Les identifiants viennent du [catalogue AgentOS](../../apps/api/src/agentos-catalogue.ts). L’[interface pilote](../../apps/web/agentos.js) et l’[API des espaces](../../apps/api/src/agentos-workspace-routes.ts) sont complétées par les moteurs de la [qualification AgentOS de novembre](../AGENTOS_QUALIFICATION_2026-11-29.md). Les lignes de cette section décrivent des pilotes AgentOS dont le déploiement Open reste bloqué.
+
+| Catalogue | Interface / API pilotes | Moteur branché ou candidat | Preuve logicielle | OS | Matériel | Licences | Réservation Open |
+|---|---|---|---|---|---|---|---|
+| `missions` | Fiches, offres et conversations | Workflow de collaboration et PostgreSQL | Offres, attribution, livraison et acceptation | À faire | À faire | À faire | Refusée |
+| `code` | Fiches, liens vers sessions et ordres locaux | Gateway Developer, exécution locale bornée | Accès délégué à une session existante | À faire | À faire | À faire | Refusée |
+| `browser` | Fiches et lecture HTTPS | Lecteur limité et sandbox Chromium de test | Lecture autorisée avec transport de test ; sandbox exercée en CI historique | À faire | À faire | À faire | Refusée |
+| `memory` | Notes, recherche | PostgreSQL, recherche vectorielle et modèles locaux | Embeddings CPU et recherche depuis Chromium | À faire | À faire | À faire | Refusée |
+| `skills` | Gestion de fiches et exécution locale | Opérations déterministes et quotas | Opérations, limites et permissions éprouvées | À faire | À faire | À faire | Refusée |
+| `evolution` | Fiches et évaluations | Moteur d’évaluation locale | Cas déterministes et score vérifié | À faire | À faire | À faire | Refusée |
+| `training` | Suivi de fiches et lien vers sessions AI | Accès aux sessions et métriques existantes | Pipeline d’entraînement à réaliser | À faire | À faire | À faire | Refusée |
+| `multiagent` | Rôles, consentements et dépendances | Orchestrateur DAG et baux | Lancements, dépendances, tentatives et reprise exercés | À faire | À faire | À faire | Refusée |
+| `files` | Fichiers et transferts | Blocs PostgreSQL avec SHA-256 | Reprise, quotas et purge vérifiés | À faire | À faire | À faire | Refusée |
+| `automation` | Calendriers et déclencheurs | Planificateur et webhooks authentifiés | Exécution persistée et rejeux idempotents | À faire | À faire | À faire | Refusée |
+| `models` | Profils et essais | Connecteur local llama.cpp | Inférence CPU réelle via l’API et Chromium | À faire | À faire | À faire | Refusée |
+| `tools` | Connecteurs, secrets et délégations | Lecteur HTTPS, stockage chiffré et quotas | Parcours Chromium avec fournisseur de test | À faire | À faire | À faire | Refusée |
+| `compute` | Sessions et métriques | Gateway et moteur de location existants | Lecture déléguée, allocation physique Open à vérifier | À faire | À faire | À faire | Refusée |
+| `observability` | Mesures et événements | Mesures de session et journaux persistés | Données persistées, corrélation de traces en attente | À faire | À faire | À faire | Refusée |
+| `deploy` | Versions et actions locales | Moteur de publications locales privées | Activation, invocation et retour de version testés | À faire | À faire | À faire | Refusée |
+| `budgets` | Quotas et permissions des agents | Contrôles serveur, scopes et révocation | Limites d’usage et révocation testées, budget monétaire à réaliser | À faire | À faire | À faire | Refusée |

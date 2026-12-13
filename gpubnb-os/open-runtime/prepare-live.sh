@@ -26,5 +26,6 @@ cp -- "$src/diagnostic.list.chroot" config/package-lists/gpubnb-diagnostic.list.
 units=config/includes.chroot/etc/systemd/system
 mkdir -p "$units/multi-user.target.wants"
 cp -- "$src/gpubnb-diagnostic-ready.service" "$units"
+install -D -m 0755 "$src/diagnostic-ready.sh" config/includes.chroot/usr/local/libexec/gpubnb-diagnostic-ready
 ln -s ../gpubnb-diagnostic-ready.service "$units/multi-user.target.wants/gpubnb-diagnostic-ready.service"
 printf '%s\n' 'Configured only. Build in a disposable VM; do not install or write to a physical disk.'

@@ -1,0 +1,7 @@
+backend=opencl-gpu
+device=NVIDIA GeForce GTX 1650
+vendor=NVIDIA Corporation
+driver=610.91
+reported_device_memory_bytes=4294639616
+verified_elements=1048576
+kernel_duration_ns=1379264

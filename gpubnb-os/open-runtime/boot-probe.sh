@@ -32,7 +32,12 @@ while kill -0 "$vm" 2>/dev/null; do
     printf '%s\n' 'Diagnostic ISO reached live userspace in an offline QEMU VM.'
     exit 0
   fi
+  if grep -qa '^GPUBNB_DIAGNOSTIC_FAILED ' "$serial"; then
+    break
+  fi
   sleep 2
 done
+tail -n 75 "$serial" >&2
+cat "$2/qemu.log" >&2
 echo 'Diagnostic boot marker missing' >&2
 exit 1

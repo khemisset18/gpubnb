@@ -9,5 +9,6 @@ clinfo
 libgl1-mesa-dri
 mesa-vulkan-drivers
 docker.io
+docker-cli
 qemu-system-x86
 qemu-utils
