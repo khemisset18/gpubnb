@@ -73,6 +73,46 @@ def no_miner() -> bool:
     return not any(name in {"xmrig", "t-rex", "lolminer", "nbminer", "gminer", "trex"} for name in names)
 
 
+def _send(ws: websocket.WebSocket, session: str, msg_type: str, content: dict) -> str:
+    msg_id = uuid.uuid4().hex
+    ws.send(json.dumps({
+        "header": {"msg_id": msg_id, "username": "gpubnb-e2e", "session": session,
+                   "msg_type": msg_type, "version": "5.3",
+                   "date": datetime.now(timezone.utc).isoformat()},
+        "parent_header": {}, "metadata": {}, "channel": "shell", "buffers": [], "content": content,
+    }))
+    return msg_id
+
+
+def _next_message(ws: websocket.WebSocket, until: float, trace: list[str]) -> dict | None:
+    """Next kernel message, or None once `until` has passed.
+
+    ws.recv() answers the server's pings itself and would wait forever on a
+    silent kernel, so frames are read one by one with the deadline as timeout.
+    """
+    while True:
+        remaining = until - time.time()
+        if remaining <= 0:
+            return None
+        ws.settimeout(remaining)
+        try:
+            opcode, frame = ws.recv_data_frame(True)
+        except websocket.WebSocketTimeoutException:
+            return None
+        if opcode == websocket.ABNF.OPCODE_CLOSE:
+            raise RuntimeError(f"kernel_channel_closed:trace={trace[-20:]}")
+        if opcode != websocket.ABNF.OPCODE_TEXT:
+            continue
+        message = json.loads(frame.data)
+        kind = message.get("msg_type")
+        parent = message.get("parent_header", {}).get("msg_type", "-")
+        state = message.get("content", {}).get("execution_state") if kind == "status" else None
+        trace.append(f"{parent}>{kind}" + (f":{state}" if state else ""))
+        if state in {"dead", "restarting"}:
+            raise RuntimeError(f"kernel_{state}:trace={trace[-20:]}")
+        return message
+
+
 def execute(port: int, code: str, slug: str) -> str:
     base = f"http://127.0.0.1:{port}"
     jar = CookieJar()
@@ -92,48 +132,47 @@ def execute(port: int, code: str, slug: str) -> str:
         f"ws://127.0.0.1:{port}/api/kernels/{kernel['id']}/channels",
         timeout=180, header=[f"Cookie: {cookie}"] if cookie else None,
     )
-    msg_id = uuid.uuid4().hex
-    ws.send(json.dumps({
-        "header": {"msg_id": msg_id, "username": "gpubnb-e2e", "session": uuid.uuid4().hex,
-                   "msg_type": "execute_request", "version": "5.3",
-                   "date": datetime.now(timezone.utc).isoformat()},
-        "parent_header": {}, "metadata": {}, "channel": "shell", "buffers": [],
-        "content": {"code": code, "silent": False, "store_history": False,
-                    "user_expressions": {}, "allow_stdin": False, "stop_on_error": True},
-    }))
-    stdout, status, states = "", None, []
+    session, trace = uuid.uuid4().hex, []
     deadline = time.time() + KERNEL_EXECUTE_TIMEOUT_SECONDS
-    while status is None:
-        # ws.recv() answers the server's pings itself and would wait forever on a
-        # silent kernel: read frame by frame so the deadline is always checked.
-        remaining = deadline - time.time()
-        if remaining <= 0:
-            raise RuntimeError(f"kernel_execute_timeout:states={states[-10:]}")
-        ws.settimeout(remaining)
-        try:
-            opcode, frame = ws.recv_data_frame(True)
-        except websocket.WebSocketTimeoutException:
-            raise RuntimeError(f"kernel_execute_timeout:states={states[-10:]}") from None
-        if opcode == websocket.ABNF.OPCODE_CLOSE:
-            raise RuntimeError("kernel_channel_closed")
-        if opcode != websocket.ABNF.OPCODE_TEXT:
-            continue
-        message = json.loads(frame.data)
-        if message.get("parent_header", {}).get("msg_id") != msg_id:
-            if message.get("msg_type") == "status":
-                state = message["content"].get("execution_state")
-                states.append(state)
-                if state in {"dead", "restarting"}:
-                    raise RuntimeError(f"kernel_{state}")
-            continue
-        kind = message.get("msg_type")
-        if kind == "stream" and message["content"].get("name") == "stdout":
-            stdout += message["content"]["text"]
-        elif kind == "error":
-            stdout += "ERROR " + message["content"].get("ename", "")
-        elif kind == "execute_reply":
-            status = message["content"].get("status")
-    ws.close()
+    try:
+        # As JupyterLab does, use the connection only once the kernel has
+        # answered a kernel_info_request sent on it (asked again every 5 s).
+        ready = False
+        while not ready:
+            if time.time() >= deadline:
+                raise RuntimeError(f"kernel_info_timeout:trace={trace[-20:]}")
+            info_id = _send(ws, session, "kernel_info_request", {})
+            retry = min(deadline, time.time() + 5)
+            while (message := _next_message(ws, retry, trace)) is not None:
+                if (message.get("msg_type") == "kernel_info_reply"
+                        and message.get("parent_header", {}).get("msg_id") == info_id):
+                    ready = True
+                    break
+        msg_id = _send(ws, session, "execute_request", {
+            "code": code, "silent": False, "store_history": False,
+            "user_expressions": {}, "allow_stdin": False, "stop_on_error": True,
+        })
+        stdout, status = "", None
+        while status is None:
+            message = _next_message(ws, deadline, trace)
+            if message is None:
+                state = "unknown"
+                try:
+                    state = json.loads(opener.open(f"{base}/api/kernels/{kernel['id']}", timeout=10).read()).get("execution_state")
+                except Exception as error:  # the timeout is the finding; the state only explains it
+                    state = f"unreadable:{error}"
+                raise RuntimeError(f"kernel_execute_timeout:kernel_state={state}:trace={trace[-20:]}")
+            if message.get("parent_header", {}).get("msg_id") != msg_id:
+                continue
+            kind = message.get("msg_type")
+            if kind == "stream" and message["content"].get("name") == "stdout":
+                stdout += message["content"]["text"]
+            elif kind == "error":
+                stdout += "ERROR " + message["content"].get("ename", "")
+            elif kind == "execute_reply":
+                status = message["content"].get("status")
+    finally:
+        ws.close()
     delete = urllib.request.Request(f"{base}/api/kernels/{kernel['id']}", headers=headers, method="DELETE")
     opener.open(delete, timeout=30).read()
     if status != "ok":
@@ -244,6 +283,10 @@ def main() -> int:
                 logs = docker("logs", "--tail", "80", runtime.container_name, check=False, timeout=60)
                 evidence["containerLogs"] = (logs.stdout + logs.stderr)[-8000:]
                 print(evidence["containerLogs"], file=sys.stderr, flush=True)
+                ps = docker("exec", runtime.container_name, "ps", "-eo", "pid,ppid,stat,etime,args",
+                            check=False, timeout=30)
+                evidence["containerProcesses"] = (ps.stdout + ps.stderr)[-4000:]
+                print(evidence["containerProcesses"], file=sys.stderr, flush=True)
                 if stop_pending:
                     evidence["stoppedAfterFailure"] = supervisor._stop_runtime(session)
             except Exception as cleanup_error:

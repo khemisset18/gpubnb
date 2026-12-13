@@ -60,7 +60,15 @@ Ces essais qualifient le parcours logiciel sur CPU. L’OS GPUbnb, le matériel 
 
 Le parcours est vert sur chaque commit poussé depuis, sauf sur `6d11c48` : la job `audio` y est restée bloquée 28 minutes, jusqu’au délai de la job ([job](https://github.com/khemisset18/gpubnb/actions/runs/49154814001/job/151209759043)). Image téléchargée, conteneur durci et sans sortie directe, mais aucune réponse du noyau à l’exécution. L’échéance de 240 s du harnais n’était jamais vérifiée, car `ws.recv()` répond lui-même aux pings du serveur Jupyter et reste bloqué tant que le noyau se tait. Ce comportement est reproduit dans la session contre jupyter_server 2.21.2 avec des pings toutes les 3 s.
 
-Le harnais lit désormais trame par trame avec l’échéance comme délai du socket. Il échoue avec `kernel_execute_timeout` (et l’historique d’état du noyau) ou `kernel_dead` / `kernel_restarting`, joint les journaux du conteneur et arrête la session. Les quatre cas ont été rejoués contre le serveur réel : calcul, cellule en erreur, noyau muet et noyau qui meurt.
+Le harnais lit désormais trame par trame avec l’échéance comme délai du socket. Il échoue avec `kernel_execute_timeout` ou `kernel_dead` / `kernel_restarting`, joint les journaux du conteneur et arrête la session. Les quatre cas ont été rejoués contre le serveur réel : calcul, cellule en erreur, noyau muet et noyau qui meurt.
+
+Sur `084fb3e`, `api` et `data` réussissent ; `audio` échoue en 240 s au lieu de bloquer ([job](https://github.com/khemisset18/gpubnb/actions/runs/49158373519/job/151221170917)). Le noyau démarre et répond aux `kernel_info_request` du serveur, mais aucun message n’arrive pour la requête d’exécution. Trois hypothèses ont été écartées :
+
+- **Requête précoce.** jupyter_server 2.21.0 attend son propre échange `kernel_info` avant de traiter les messages du client, selon le code de cette version téléchargé depuis PyPI.
+- **Relais.** Le relais de l’agent est un `pipe` TCP Node.
+- **FFmpeg.** Il hérite d’une entrée standard fermée, et son exécution est bornée à 120 s dans la sonde.
+
+Le harnais attend maintenant, comme JupyterLab, la réponse à sa propre `kernel_info_request` avant d’exécuter. En cas d’échéance, il relève l’état du noyau par l’API REST, la trace des messages reçus et la liste des processus du conteneur. La cause reste à établir : `audio` est réussi sur cinq commits, et a échoué sur les deux derniers avant ce changement.
 
 | Workspaces | Blocage de l’exécution de bout en bout | Preuve |
 |---|---|---|
