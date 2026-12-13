@@ -16,10 +16,15 @@ out=$1
 mkdir -- "$out"
 cd -- "$out"
 lb config --ignore-system-defaults --mode debian --distribution trixie \
-  --architectures amd64 --binary-images iso-hybrid --archive-areas main \
-  --parent-archive-areas main --debian-installer false \
+  --architectures amd64 --binary-image iso-hybrid --archive-areas main \
+  --parent-archive-areas main --debian-installer none \
   --firmware-binary false --firmware-chroot false --apt-secure true \
-  --apt-recommends false --uefi-secure-boot enable --checksums sha256
+  --apt-recommends false --uefi-secure-boot enable --checksums sha256 \
+  --bootappend-live 'boot=live components console=tty0 console=ttyS0,115200n8'
 mkdir -p config/package-lists
 cp -- "$src/diagnostic.list.chroot" config/package-lists/gpubnb-diagnostic.list.chroot
+units=config/includes.chroot/etc/systemd/system
+mkdir -p "$units/multi-user.target.wants"
+cp -- "$src/gpubnb-diagnostic-ready.service" "$units"
+ln -s ../gpubnb-diagnostic-ready.service "$units/multi-user.target.wants/gpubnb-diagnostic-ready.service"
 printf '%s\n' 'Configured only. Build in a disposable VM; do not install or write to a physical disk.'

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the live GPUbnb diagnostic environment
+ConditionKernelCommandLine=boot=live
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -ec 'test "$(findmnt -n -o FSTYPE /)" = overlay; test -r /run/live/medium/live/filesystem.squashfs; command -v lspci; command -v vulkaninfo; command -v docker; command -v qemu-system-x86_64; echo GPUBNB_DIAGNOSTIC_READY'
+StandardOutput=tty
+TTYPath=/dev/ttyS0
+StandardError=journal

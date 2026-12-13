@@ -1,0 +1,54 @@
+name: GPUbnb OS diagnostic
+
+on:
+  pull_request:
+    paths: ['gpubnb-os/open-runtime/**', '.github/workflows/gpubnb-os-diagnostic.yml']
+  push:
+    paths: ['gpubnb-os/open-runtime/**', '.github/workflows/gpubnb-os-diagnostic.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostic-iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build Debian diagnostic ISO in an ephemeral builder
+        run: |
+          mkdir "$RUNNER_TEMP/os-evidence"
+          docker pull debian:trixie-slim
+          docker image inspect --format '{{json .RepoDigests}}' debian:trixie-slim > "$RUNNER_TEMP/os-evidence/builder-image.json"
+          docker run --rm --privileged \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/gpubnb-os/open-runtime,dst=/recipe,readonly" \
+            --mount "type=bind,src=$RUNNER_TEMP/os-evidence,dst=/evidence" \
+            debian:trixie-slim bash -euc '
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends ca-certificates live-build debootstrap \
+                squashfs-tools xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin dosfstools mtools
+              dpkg-query -W > /evidence/builder-packages.txt
+              bash /recipe/build-diagnostic.sh /evidence
+            '
+      - name: Boot the ISO without network or a writable disk
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86
+          qemu-system-x86_64 --version > "$RUNNER_TEMP/os-evidence/qemu-version.txt"
+          bash gpubnb-os/open-runtime/boot-probe.sh "$RUNNER_TEMP/os-evidence/gpubnb-diagnostic.iso" "$RUNNER_TEMP/os-evidence/boot"
+      - name: Upload diagnostics and fingerprints
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpubnb-os-diagnostic-evidence
+          path: |
+            ${{ runner.temp }}/os-evidence/*.log
+            ${{ runner.temp }}/os-evidence/*.json
+            ${{ runner.temp }}/os-evidence/*.txt
+            ${{ runner.temp }}/os-evidence/SHA256SUMS
+            ${{ runner.temp }}/os-evidence/boot/*.log
+          if-no-files-found: error
