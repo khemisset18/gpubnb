@@ -17,7 +17,14 @@ rental_mib=$(( total_mib - reserve_mib ))
 (( rental_mib >= 1024 )) || die RESOURCES_FAILED insufficient_memory_total_${total_mib}MiB
 if (( CPUS > 1 )); then rental_cpu=$(( (CPUS - 1) * 100 )); else rental_cpu=50; fi
 
-install -d -- "$UNITS/gpubnb-rental.slice.d" "$UNITS/gpubnb-host.slice.d"
+install -d -- "$UNITS/gpubnb-rental.slice.d" "$UNITS/gpubnb-host.slice.d" "$UNITS/gpubnb.slice.d"
+# Both slices are children of gpubnb.slice: cgroup v2 bounds a child's
+# memory.min by its parent's, so the reserve is set on the parent too.
+cat > "$UNITS/gpubnb.slice.d/50-limits.conf" <<CONF
+[Slice]
+MemoryAccounting=yes
+MemoryMin=${reserve_mib}M
+CONF
 cat > "$UNITS/gpubnb-rental.slice.d/50-limits.conf" <<CONF
 [Slice]
 MemoryAccounting=yes
@@ -46,6 +53,8 @@ if [[ -z $GPUBNB_ROOT && -z ${GPUBNB_UNIT_DIR:-} ]]; then
     MemoryHigh=$(( rental_mib * 95 / 100 ))M MemoryMax=${rental_mib}M MemorySwapMax=0 \
     CPUAccounting=yes CPUQuota=${rental_cpu}% CPUWeight=100 TasksAccounting=yes TasksMax=16384 \
     IOAccounting=yes IOWeight=100 || die RESOURCES_FAILED rental_slice_not_applied
+  systemctl set-property --runtime gpubnb.slice MemoryAccounting=yes MemoryMin=${reserve_mib}M \
+    || die RESOURCES_FAILED parent_slice_not_applied
   systemctl set-property --runtime gpubnb-host.slice MemoryAccounting=yes MemoryMin=${reserve_mib}M \
     CPUWeight=1000 IOWeight=1000 || die RESOURCES_FAILED host_slice_not_applied
 fi

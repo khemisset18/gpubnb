@@ -96,7 +96,8 @@ expect_marker 'FACTORY_RESET_DONE gpubnb-blank' "$bin/gpubnb-recovery" factory-r
 printf 'MemTotal:       16384000 kB\n' > "$work/meminfo"
 GPUBNB_MEMINFO=$work/meminfo GPUBNB_CPUS=8 expect_marker 'RESOURCES_APPLIED memory_total=16000M rental_max=13952M host_reserve=2048M rental_cpu=700%' "$bin/gpubnb-resources"
 grep -qx 'MemoryMax=13952M' "$GPUBNB_ROOT/run/systemd/system/gpubnb-rental.slice.d/50-limits.conf"
-grep -qx 'MemoryMin=2048M' "$GPUBNB_ROOT/run/systemd/system/gpubnb-host.slice.d/50-limits.conf"; ok 'rental slice capped, host reserve guaranteed'
+grep -qx 'MemoryMin=2048M' "$GPUBNB_ROOT/run/systemd/system/gpubnb-host.slice.d/50-limits.conf"
+grep -qx 'MemoryMin=2048M' "$GPUBNB_ROOT/run/systemd/system/gpubnb.slice.d/50-limits.conf"; ok 'rental slice capped, host reserve guaranteed up to the parent slice'
 printf 'MemTotal:       2048000 kB\n' > "$work/meminfo"
 GPUBNB_MEMINFO=$work/meminfo GPUBNB_CPUS=2 expect_marker 'RESOURCES_FAILED insufficient_memory' "$bin/gpubnb-resources"; ok 'a machine without room for rentals is refused'
 

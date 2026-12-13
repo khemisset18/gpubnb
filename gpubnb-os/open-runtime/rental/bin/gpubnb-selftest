@@ -33,7 +33,7 @@ root=$(mktemp -d)
 install -d "$root/bin" "$root/tmp" "$root/proc" "$root/sys" "$root/dev"
 cp /bin/busybox "$root/bin/busybox"
 for applet in sh dd head cat wget nc sleep echo; do ln -s busybox "$root/bin/$applet"; done
-tar -C "$root" -c . | docker import -q - gpubnb/selftest:local >/dev/null || fail import
+tar -C "$root" -c . | docker import - gpubnb/selftest:local >/dev/null || fail import
 rm -rf "$root"
 run() { docker run --rm --network none "$@" gpubnb/selftest:local; }
 

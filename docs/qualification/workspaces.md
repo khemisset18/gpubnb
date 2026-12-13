@@ -40,11 +40,27 @@ Le protocole Jupyter du harnais a été exécuté dans cette session contre Jupy
 - `api`, en serveur sans interface : sortie `332833500` ;
 - un POST sans jeton XSRF est refusé en 403 et une cellule en erreur est détectée.
 
-Le parcours complet avec les images épinglées n’a pas pu tourner ici : `quay.io` et le stockage des couches GHCR (`pkg-containers.githubusercontent.com`) sont refusés par le proxy de la session. Le workflow [`workspace-runtime-e2e.yml`](../../.github/workflows/workspace-runtime-e2e.yml) l’exécute pour `api`, `data` et `audio` dès que la branche peut être poussée.
+Le parcours complet avec les images épinglées ne peut pas tourner dans la session : `quay.io` et le stockage des couches GHCR (`pkg-containers.githubusercontent.com`) y sont refusés par le proxy. Le workflow [`workspace-runtime-e2e.yml`](../../.github/workflows/workspace-runtime-e2e.yml) l’a exécuté sur des runners GitHub Ubuntu 24.04 (CPU, sans GPU) au commit `5b944af775b3e259d14812002688ffa720ad1265`. Les trois Workspaces réussissent ([exécution](https://github.com/khemisset18/gpubnb/actions/runs/49150916020)) :
+
+| Workspace | Démarrage et santé | Charge exécutée via le proxy | Résultat |
+|---|---|---|---|
+| `api` ([job](https://github.com/khemisset18/gpubnb/actions/runs/49150916020/job/151197347715)) | 2,6 s, serveur Jupyter sans interface | `sum(i*i)` → `332833500` | Réussi |
+| `data` ([job](https://github.com/khemisset18/gpubnb/actions/runs/49150916020/job/151197347608)) | 6,8 s, JupyterLab avec XSRF | pandas → `332833500` | Réussi |
+| `audio` ([job](https://github.com/khemisset18/gpubnb/actions/runs/49150916020/job/151197347297)) | 2,1 s | FFmpeg `loudnorm` sur une sinusoïde → `loudnorm_ok` | Réussi |
+
+Les trois jobs relèvent les mêmes contrôles :
+
+- **Porte d’image admise.** Le digest `sha256:20cbe280…3dc4` est accepté et tout autre digest est refusé.
+- **Images.** L’image Jupyter et le proxy `gpubnb-developer@sha256:bd99f5f1…8bc4` sont téléchargés par digest, et leurs `RepoDigests` sont vérifiés.
+- **Durcissement effectif.** Racine en lecture seule, `CapDrop ALL`, `no-new-privileges`, 512 processus, 4 Gio, 2 CPU. Le seul réseau est `--internal`, sans port publié ni périphérique.
+- **Réseau.** Aucune sortie directe vers Internet.
+- **Arrêt.** Il ne reste ni conteneur, ni volume, ni réseau de session.
+
+Ces essais qualifient le parcours logiciel sur CPU. L’OS GPUbnb, le matériel loué et les licences de l’image Jupyter restent à qualifier.
 
 | Workspaces | Blocage de l’exécution de bout en bout | Preuve |
 |---|---|---|
-| `api`, `data`, `audio` | Première exécution CI en attente | Harnais validé sur Jupyter réel ; images `quay.io` inaccessibles depuis la session |
+| `api`, `data`, `audio` | Parcours logiciel réussi sur CPU (ci-dessus). Restent l’OS GPUbnb, le matériel loué et le rapport de licences de l’image `quay.io/jupyter/datascience-notebook` par digest | [Exécution CI](https://github.com/khemisset18/gpubnb/actions/runs/49150916020) |
 | `developer` | Le lancement historique ajoute toujours `--gpus=device=0` (ou `/dev/dri`) : aucun démarrage sur hôte sans GPU | `gpu_passthrough_flags` dans [`runner.py`](../../agent/gpubnb_agent/runner.py) |
 | `compute`, `ai`, `video` | GPU NVIDIA requis (`official_gpu_diagnostic_supports_nvidia_only`, `--gpus`, NVENC) ; aucun GPU dans les environnements disponibles | [`runtime_images.py`](../../agent/gpubnb_agent/runtime_images.py), [`workspace_gateway.py`](../../agent/gpubnb_agent/workspace_gateway.py) |
 | `mobile`, `security-lab`, `cloud-desktop`, `creator`, `cad`, `gaming` | Le digest épinglé désigne une image construite localement et jamais publiée : aucun hôte ne peut l’obtenir. Il faut une image construite en CI avec provenance et SBOM, publiée par digest, avant toute admission ou exécution | `PINNED_*_IMAGE` sans registre dans [`workspace_gateway.py`](../../agent/gpubnb_agent/workspace_gateway.py) |

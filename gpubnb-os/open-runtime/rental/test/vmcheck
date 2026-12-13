@@ -11,7 +11,7 @@ reset=no; [[ -e $data/state/factory-reset ]] && reset=yes
 nft=no; nft list table inet gpubnb >/dev/null 2>&1 && nft=yes
 echo "GPUBNB_VMCHECK docker=$(systemctl is-active docker.service) data_mounted=$mounted boots=$(cat $data/state/boots 2>/dev/null || echo none)" \
   "rental_memory_max=$(state gpubnb-rental.slice MemoryMax) rental_cpu=$(state gpubnb-rental.slice CPUQuotaPerSecUSec)" \
-  "host_memory_min=$(state gpubnb-host.slice MemoryMin) firewall=$nft recovery=$([[ -e /run/gpubnb/recovery ]] && echo yes || echo no)" \
+  "host_memory_min=$(state gpubnb-host.slice MemoryMin) parent_memory_min=$(state gpubnb.slice MemoryMin) firewall=$nft recovery=$([[ -e /run/gpubnb/recovery ]] && echo yes || echo no)" \
   "factory_reset=$reset renter_volume=$renter" > /dev/console
 if grep -qw gpubnb.vmcheck=leave-renter-data /proc/cmdline && systemctl is-active -q docker.service; then
   docker volume create gpubnb-vm-renter >/dev/null && echo 'GPUBNB_VMCHECK renter_volume_created' > /dev/console

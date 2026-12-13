@@ -76,7 +76,7 @@ has 2-provision 'GPUBNB_STORAGE_PROVISIONED gpubnb-vm-data'; ok 'the blank disk 
 has 2-provision 'GPUBNB_STORAGE_MOUNTED boots=1'; ok 'the data disk is mounted with project quotas'
 has 2-provision 'GPUBNB_RESOURCES_APPLIED'; ok 'rental and host slices are sized from the hardware'
 has 2-provision 'GPUBNB_SELFTEST_OK storage_quota memory_limit rental_slice seccomp apparmor network=checked'; ok 'self-test: quota, memory limit, rental slice, seccomp, AppArmor, network isolation'
-has 2-provision 'GPUBNB_VMCHECK docker=active data_mounted=yes boots=1 rental_memory_max=[0-9]+ rental_cpu=1s host_memory_min=[0-9]+ firewall=yes recovery=no'; ok 'Docker runs only on the mounted data disk, firewall loaded'
+has 2-provision 'GPUBNB_VMCHECK docker=active data_mounted=yes boots=1 rental_memory_max=[0-9]+ rental_cpu=1s host_memory_min=2147483648 parent_memory_min=2147483648 firewall=yes recovery=no'; ok 'Docker runs only on the mounted data disk, host reserve guaranteed, firewall loaded'
 has 2-provision 'GPUBNB_VMCHECK renter_volume_created'
 
 boot 3-reboot 2400 'gpubnb.provision=gpubnb-vm-data gpubnb.selftest gpubnb.vmcheck' "$work/data.raw" gpubnb-vm-data
