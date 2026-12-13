@@ -1,0 +1,53 @@
+name: License Guard
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  npm-licenses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Test policy enforcement
+        run: node --test scripts/license-guard.test.mjs
+      - name: Check npm dependency changes
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          # Anchor reviews to the inherited #437 inventory, independently of previous pushes.
+          baseline="$(git merge-base HEAD e4738ca17b3210f6df22df7428fe6ec97a844d49)"
+          node scripts/license-guard.mjs changes "$RUNNER_TEMP/npm-licenses" "$baseline"
+      - name: Check the entire npm inventory for Open distribution
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/license-guard.mjs release "$RUNNER_TEMP/npm-licenses"
+      - name: Generate repository SPDX SBOM
+        if: ${{ !cancelled() }}
+        uses: anchore/sbom-action@28d71544de8eaf1b958d335707167c5f783590ad # v0.22.2
+        with:
+          path: .
+          format: spdx-json
+          upload-release-assets: false
+          upload-artifact: false
+          output-file: ${{ runner.temp }}/repository.spdx.json
+          exclude: |
+            ./.git/**
+            ./.claude/worktrees/**
+      - name: Upload license diagnostics and SBOM
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: license-guard
+          path: |
+            ${{ runner.temp }}/npm-licenses
+            ${{ runner.temp }}/repository.spdx.json
+          if-no-files-found: error

@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "profile": "open",
+  "licenseRequirements": {
+    "MIT": [],
+    "Apache-2.0": [
+      "upstream-notice-review"
+    ],
+    "BSD-2-Clause": [],
+    "BSD-3-Clause": [],
+    "ISC": [],
+    "GPL-2.0-only": [
+      "copyleft-review",
+      "corresponding-source"
+    ],
+    "GPL-2.0-or-later": [
+      "copyleft-review",
+      "corresponding-source"
+    ],
+    "GPL-3.0-only": [
+      "copyleft-review",
+      "corresponding-source"
+    ],
+    "GPL-3.0-or-later": [
+      "copyleft-review",
+      "corresponding-source"
+    ],
+    "LGPL-2.1-only": [
+      "copyleft-review",
+      "relinking-review",
+      "corresponding-source"
+    ],
+    "LGPL-2.1-or-later": [
+      "copyleft-review",
+      "relinking-review",
+      "corresponding-source"
+    ],
+    "LGPL-3.0-only": [
+      "copyleft-review",
+      "relinking-review",
+      "corresponding-source"
+    ],
+    "LGPL-3.0-or-later": [
+      "copyleft-review",
+      "relinking-review",
+      "corresponding-source"
+    ],
+    "MPL-2.0": [
+      "copyleft-review",
+      "corresponding-source"
+    ],
+    "AGPL-3.0-only": [
+      "copyleft-review",
+      "corresponding-source",
+      "network-source-offer"
+    ],
+    "AGPL-3.0-or-later": [
+      "copyleft-review",
+      "corresponding-source",
+      "network-source-offer"
+    ]
+  },
+  "reviews": [
+    {
+      "name": "ws",
+      "version": "7.5.14",
+      "source": "https://registry.npmjs.org/ws/-/ws-7.5.14.tgz",
+      "integrity": "sha512-u9Oi2nQ8SZnTUAf6spLLKF5TyqoG3Nbbrd4ai6Sjo4P24bycDewhQqtNMIg4bFpnpH/TD4qk4IuAVhT0HIIqug==",
+      "declaredLicense": "MIT",
+      "license": "MIT",
+      "commercialUse": true,
+      "hosting": true,
+      "redistribution": true,
+      "mandatoryRoyalties": false,
+      "upstreamEvidence": "https://registry.npmjs.org/ws/-/ws-7.5.14.tgz",
+      "evidence": {
+        "notice": "3de284c8e6fa7e8437eff6f53695471e0332129a5b42a79361e17b7637de94b3"
+      }
+    },
+    {
+      "name": "ws",
+      "version": "8.23.0",
+      "source": "https://registry.npmjs.org/ws/-/ws-8.23.0.tgz",
+      "integrity": "sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==",
+      "declaredLicense": "MIT",
+      "license": "MIT",
+      "commercialUse": true,
+      "hosting": true,
+      "redistribution": true,
+      "mandatoryRoyalties": false,
+      "upstreamEvidence": "https://registry.npmjs.org/ws/-/ws-8.23.0.tgz",
+      "evidence": {
+        "notice": "2b29dcfe0d6471f7e8c92c5fb38c9f93edee10330937055440192f1832b1ecef"
+      }
+    }
+  ]
+}
