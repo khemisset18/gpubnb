@@ -1,0 +1,56 @@
+name: GPUbnb Compute OpenCL
+
+on:
+  pull_request:
+    paths: ['services/compute/**', '.github/workflows/compute-opencl.yml']
+  push:
+    paths: ['services/compute/**', '.github/workflows/compute-opencl.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  opencl-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install OpenCL development and PoCL CPU runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ocl-icd-opencl-dev opencl-clhpp-headers pocl-opencl-icd
+      - name: Compile and run the numerical workload
+        shell: bash
+        run: |
+          set -o pipefail
+          output="$RUNNER_TEMP/compute"
+          mkdir "$output"
+          c++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror services/compute/opencl-probe.cpp -lOpenCL -o "$output/opencl-probe"
+          export OCL_ICD_VENDORS=/etc/OpenCL/vendors/pocl.icd
+          "$output/opencl-probe" cpu | tee "$output/cpu.log"
+          "$output/opencl-probe" auto | tee "$output/auto.log"
+          for proof in "$output/cpu.log" "$output/auto.log"; do
+            grep -Fx 'backend=opencl-cpu' "$proof"
+            grep -Fx 'verified_elements=1048576' "$proof"
+          done
+          if "$output/opencl-probe" gpu; then
+            echo 'CPU-only ICD unexpectedly satisfied a GPU request' >&2
+            exit 1
+          fi
+          if "$output/opencl-probe" cpu 4294967295; then
+            echo 'An invalid device index was accepted' >&2
+            exit 1
+          fi
+          dpkg-query -W ocl-icd-opencl-dev opencl-clhpp-headers pocl-opencl-icd > "$output/runtime-packages.txt"
+      - name: Upload Compute evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: compute-opencl-evidence
+          path: |
+            ${{ runner.temp }}/compute/*.log
+            ${{ runner.temp }}/compute/runtime-packages.txt
+          if-no-files-found: warn
