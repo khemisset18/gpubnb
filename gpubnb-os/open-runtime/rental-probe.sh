@@ -79,4 +79,6 @@ has 4-dirty '^GPUBNB_STORAGE_PROVISION_REFUSED not_blank'
 has 4-dirty '^GPUBNB_SELFTEST_NO_STORAGE_OK docker=inactive'
 [[ $(sha256sum "$work/dirty.raw" | cut -d' ' -f1) == "$dirty_sum" ]] || { echo 'FAILED: the refused disk was modified' >&2; exit 1; }
 
+# The markers are the evidence: keep them in the job log as well as the artifact.
+for f in "$ev"/*.markers.txt; do echo "== $(basename -- "$f" .markers.txt)"; cat -- "$f"; done
 echo 'GPUbnb OS rental host qualified in QEMU: provisioning, self-test, persistence, recovery, refusal.'

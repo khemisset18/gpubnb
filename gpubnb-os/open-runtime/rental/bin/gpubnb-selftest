@@ -24,6 +24,10 @@ systemctl is-active -q docker.service || fail docker_not_running
 [[ $(docker info -f '{{.DockerRootDir}}') == /var/lib/gpubnb/docker ]] || fail docker_root_not_on_data_disk
 [[ $(docker info -f '{{.CgroupDriver}}') == systemd ]] || fail docker_cgroup_driver
 nft list table inet gpubnb >/dev/null || fail firewall_not_loaded
+# One network manager: a second DHCP client on the same link takes its own lease.
+if systemctl list-units --no-legend --state=active networking.service 'ifup@*.service' | grep -q .; then
+  fail second_network_manager
+fi
 security=$(docker info -f '{{json .SecurityOptions}}')
 [[ $security == *name=seccomp* ]] || fail seccomp_disabled
 [[ $security == *name=apparmor* ]] || fail apparmor_disabled

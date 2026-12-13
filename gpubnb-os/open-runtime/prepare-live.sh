@@ -46,6 +46,12 @@ chown -R root:root /usr/local/sbin /usr/local/libexec /usr/local/share/gpubnb \
   /etc/systemd/system/systemd-networkd-wait-online.service.d
 chmod -R go-w /usr/local/sbin /usr/local/libexec /etc/systemd/system/docker.service.d /etc/systemd/system/docker.socket.d \
   /etc/systemd/system/systemd-networkd-wait-online.service.d
+# systemd-networkd is the only network manager. live-boot writes DHCP stanzas
+# for ifupdown at boot, which would start a second DHCP client on the same link.
+# dpkg refuses the removal if another installed package still depends on it.
+if dpkg-query -W -f '${Status}' ifupdown 2>/dev/null | grep -q 'ok installed'; then
+  dpkg --purge ifupdown
+fi
 systemctl enable $(cat /usr/local/share/gpubnb/units.enabled)
 HOOK
 chmod 0755 config/hooks/normal/9100-gpubnb-rental.hook.chroot

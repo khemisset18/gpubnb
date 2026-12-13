@@ -9,6 +9,7 @@ L’ISO diagnostique Debian devient un hôte de location : stockage dédié, par
 | 1 | `gpubnb-recovery.service` | `gpubnb.recovery` sur la ligne du noyau crée `/run/gpubnb/recovery` : Docker et son socket ne démarrent pas. |
 | 2 | `gpubnb-storage.service` | Provisionne si demandé, puis monte le disque de données sur `/var/lib/gpubnb`. |
 | 3 | `nftables.service`, `gpubnb-resources.service` | Pare-feu `inet gpubnb`, plafonds des tranches systemd calculés sur le matériel réel. |
+| 3 | `systemd-networkd`, `systemd-resolved` | DHCP sur chaque interface filaire, DNS de l’hôte par le résolveur local. Une seule liaison suffit à `network-online.target`, attendue 60 s au plus. |
 | 4 | `docker.service` | Démarre seulement si le disque de données est monté, les limites et le pare-feu en place, hors récupération. |
 | 5 | `gpubnb-factory-reset.service` | En récupération seulement, avec `gpubnb.factory-reset=IDENTITÉ`. |
 | — | `gpubnb-selftest.service` | Seulement avec `gpubnb.selftest` : contrôle sur l’appareil, utilisé par les essais QEMU. |
@@ -67,22 +68,44 @@ La job CI `rental-host-tools` de [`gpubnb-os-diagnostic.yml`](../../.github/work
 
 [`vm.sh`](../../gpubnb-os/open-runtime/rental/test/vm.sh) installe la couche avec `install.sh` dans l’image cloud Ubuntu 24.04 du 17 octobre 2026, vérifiée par `SHA256SUMS` : noyau `6.8.0-147-generic`, Docker `29.1.3`, containerd `2.2.1`, runc `1.3.4`. Elle démarre ensuite six fois sous QEMU avec un disque vierge identifié par son numéro de série.
 
-Premier passage :
+Quatre passages ont été nécessaires. Chaque défaut trouvé a été corrigé dans la couche, puis le scénario a été rejoué depuis l’image vierge.
 
-- **Validé.** Installation, provisionnement du disque nommé, montage XFS avec quotas de projet (`boots=1`) et tranches dimensionnées sur la VM : `memory_total=3914M rental_max=1866M host_reserve=2048M rental_cpu=100%`, lues ensuite par systemd (`MemoryMax=1956642816`, `MemoryMin=2147483648`). Le pare-feu est chargé.
-- **Défaut trouvé.** Docker refusait de démarrer : `Storage option overlay2.size not supported. Filesystem does not support Project Quota`. Pour lire les quotas, Docker crée un nœud de périphérique dans sa racine, ce que l’option `nodev` du montage interdisait.
-- **Correction.** Le montage est désormais en `noatime,prjquota`.
+| Passage | Défaut constaté | Correction |
+|---|---|---|
+| 1 | Docker refusait de démarrer : `Storage option overlay2.size not supported. Filesystem does not support Project Quota`. Pour lire les quotas, Docker crée un nœud de périphérique dans sa racine, ce que l’option `nodev` du montage interdisait. | Montage en `noatime,prjquota`. |
+| 2 | L’auto-test échouait à l’import de son image (`docker import -q` n’existe pas). Une revue a aussi montré que `MemoryMin` de `gpubnb-host.slice` était borné par sa tranche parente `gpubnb.slice`, sans réserve propre. | Import sans `-q`. `MemoryMin` posé aussi sur `gpubnb.slice`, vérifié par `parent_memory_min`. |
+| 3 | `invalid reference format` : les options de `docker run` de l’auto-test étaient placées après l’image. | Séparateur `--` entre options et commande. |
+| 4 | Aucun. | — |
 
-Le second passage, sur le code de ce commit, est en cours ; ses résultats sont ajoutés au commit suivant.
+Quatrième passage, noyau `Linux version 6.8.0-147-generic … #147-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep 24 11:33:16 UTC 2026` :
+
+| Démarrage | Durée | Résultat |
+|---|---|---|
+| 1. Installation | 315 s | Docker et la couche installés dans l’image par `install.sh`, unités activées. |
+| 2. Provisionnement | 250 s | `STORAGE_PROVISIONED gpubnb-vm-data`, `STORAGE_MOUNTED boots=1`, `RESOURCES_APPLIED memory_total=3914M rental_max=1866M host_reserve=2048M rental_cpu=100%`, `SELFTEST_OK storage_quota memory_limit rental_slice seccomp apparmor network=checked`. Systemd relit `MemoryMax=1956642816`, `MemoryMin=2147483648` sur `gpubnb-host.slice` et sur `gpubnb.slice`, pare-feu chargé. |
+| 3. Redémarrage | 226 s | Pas de second formatage, `boots=2`, auto-test réussi, volume du locataire conservé. |
+| 4. Récupération | 160 s | `RECOVERY_MODE rentals_disabled`, `FACTORY_RESET_DONE gpubnb-vm-data`, `SELFTEST_RECOVERY_OK docker=inactive`, volume du locataire supprimé. |
+| 5. Après réinitialisation | 225 s | `boots=4`, Docker actif, auto-test réussi : l’hôte revient en service. |
+| 6. Disque non vierge | 165 s | `STORAGE_PROVISION_REFUSED not_blank`, `SELFTEST_NO_STORAGE_OK docker=inactive`, aucun montage ; empreinte SHA-256 du disque inchangée. |
+
+Résultat : **11/11** sur le code de `5ba4002`. La configuration réseau ajoutée ensuite pour l’ISO (DHCP par `systemd-networkd`) est prouvée par la sonde ISO ci-dessous ; dans la VM Ubuntu, le réseau vient de netplan.
 
 ### ISO Debian réelle (`rental-probe.sh`)
 
-[`rental-probe.sh`](../../gpubnb-os/open-runtime/rental-probe.sh) démarre l’ISO construite par la CI en QEMU, avec un disque vierge identifié et la ligne de noyau de l’ISO. Il enchaîne les mêmes scénarios : provisionnement et auto-test, redémarrage, récupération avec réinitialisation, refus d’un disque non vierge. L’auto-test prouve aussi l’arrêt de Docker en récupération et sans disque de données. L’étape est ajoutée au workflow de l’ISO. **Elle n’a pas encore tourné** : la branche ne peut pas être poussée depuis cette session (voir les blocages).
+[`rental-probe.sh`](../../gpubnb-os/open-runtime/rental-probe.sh) démarre l’ISO construite par la CI en QEMU, avec un disque vierge identifié et la ligne de noyau de l’ISO. Il enchaîne quatre démarrages : provisionnement et auto-test, redémarrage, récupération avec réinitialisation, refus d’un disque non vierge. L’auto-test prouve aussi l’arrêt de Docker en récupération et sans disque de données.
+
+| Commit | Exécution | Résultat |
+|---|---|---|
+| `3cbceeb` | [run 49151041988](https://github.com/khemisset18/gpubnb/actions/runs/49151041988) | L’ISO Debian trixie provisionne le disque, le monte (`boots=1`), applique les tranches et démarre Docker sous KVM. La sonde cherchait ses marqueurs en début de ligne, alors que la console les préfixe de l’horodatage du noyau et du nom de l’unité. Extraction corrigée. |
+| `5ba4002` | [run 49152310623](https://github.com/khemisset18/gpubnb/actions/runs/49152310623) | Quota, plafond mémoire, tranche de location, seccomp et AppArmor validés sur l’ISO. Le contrôle réseau rendait `network=no_uplink`, alors que l’[exécution PR du même commit](https://github.com/khemisset18/gpubnb/actions/runs/49152316217) le validait : rien n’ordonnait l’auto-test après le réseau, et seul `ifupdown` avec `dhcpcd` pouvait obtenir un bail. Ajout de `systemd-networkd` en DHCP, de `systemd-resolved`, et attente de `network-online.target` par l’auto-test. |
+| `056b84f` | [run 49153659611](https://github.com/khemisset18/gpubnb/actions/runs/49153659611) | **Réussi.** Provisionnement 27 s, redémarrage 23 s, récupération 11 s, refus 11 s. `SELFTEST_OK storage_quota memory_limit rental_slice seccomp apparmor network=checked` : un conteneur loué n’atteint ni la passerelle ni l’adresse de l’hôte, alors que l’hôte joint la passerelle. Le disque refusé reste identique octet pour octet. |
+
+Dans l’image de `056b84f`, `ifupdown` restait installé à côté de `systemd-networkd` : deux clients DHCP pouvaient prendre chacun un bail sur la même liaison. Le hook de l’image retire `ifupdown` avec `dpkg --purge`, refusé si un autre paquet en dépend. L’auto-test échoue (`second_network_manager`) si `networking.service` ou une unité `ifup@` est active. La sonde recopie aussi ses marqueurs dans le journal de la job, les artefacts n’étant pas lisibles depuis la session.
 
 ## Blocages restants
 
-1. **Activation A/B au démarrage.** Les lots sont vérifiés et préparés dans l’emplacement inactif, mais l’ISO démarre toujours son propre système. Démarrer `os/slot-X` demande une chaîne d’amorçage installée : GRUB sur disque ou un `configfile` lu sur `GPUBNB-DATA`, avec décompte des essais et retour automatique. Elle ne peut être validée qu’avec une ISO Debian construite, et `deb.debian.org` est refusé par le proxy de cette session.
+1. **Activation A/B au démarrage.** Les lots sont vérifiés et préparés dans l’emplacement inactif, mais l’ISO démarre toujours son propre système. Démarrer `os/slot-X` demande une chaîne d’amorçage installée : GRUB sur disque ou un `configfile` lu sur `GPUBNB-DATA`, avec décompte des essais et retour automatique. L’ISO se construit désormais en CI, mais la chaîne d’amorçage A/B n’est pas écrite ; `deb.debian.org` reste refusé par le proxy de cette session.
 2. **Clé de signature de production.** Aucune clé publique n’est livrée dans l’image : `gpubnb-update` refuse tout lot (`signing_key_not_provisioned`) tant que la clé, sa garde et sa rotation ne sont pas décidées.
-3. **ISO non rejouée.** `rental-probe.sh` et la job `rental-host-tools` attendent la première exécution CI.
+3. **Mise en service sur machine réelle.** Les preuves viennent de VM QEMU (Ubuntu en émulation, Debian sous KVM en CI). Aucun hôte physique n’a démarré l’ISO de location avec un disque de données dédié.
 4. **Matériel.** GPU, pilotes, firmwares, passage du GPU au conteneur loué, IOMMU, chiffrement du disque de données et effacement sur SSD réel (TRIM, blocs réservés) ne sont pas qualifiés. L’isolation par espace de noms utilisateur (`userns-remap`) n’est pas activée, sa compatibilité avec l’accès GPU devant être testée sur matériel.
 5. **Installateur.** Le disque de données est provisionné par paramètre de démarrage ; aucun installateur interactif ni effacement contrôlé de disque usagé n’est fourni.
