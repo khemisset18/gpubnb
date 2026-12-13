@@ -1,0 +1,6620 @@
+{
+ "schema": 1,
+ "profile": "OPEN_ZERO_ROYALTY",
+ "asOf": "2026-12-13",
+ "note": "Components whose twelve rights are established for the exact digest. Generated; never edited by hand.",
+ "artifacts": [
+  {
+   "id": "cargo:adler2@2.0.1",
+   "digest": "sha256:320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:ahash@0.8.12",
+   "digest": "sha256:5a15f179cd60c4584b8a8c596927aadc462e27f2ca70c04e0071964a73ba7a75",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:aho-corasick@1.1.4",
+   "digest": "sha256:ddd31a130427c27518df266943a5308ed92d4b226cc639f5a8f1002816174301",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:aho-corasick@1.1.5",
+   "digest": "sha256:c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:alloc-no-stdlib@2.0.4",
+   "digest": "sha256:cc7bb162ec39d46ab1ca8c77bf72e890535becd1751bb45f64c597edb4c8c6b3",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:alloc-stdlib@0.2.4",
+   "digest": "sha256:0e76a019e91224d279006ff972f1e984179a6e9feb050adba6ce8274aef23195",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:anchor-attribute-access-control@0.31.1",
+   "digest": "sha256:3f70fd141a4d18adf11253026b32504f885447048c7494faf5fa83b01af9c0cf",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:anchor-attribute-account@0.31.1",
+   "digest": "sha256:715a261c57c7679581e06f07a74fa2af874ac30f86bd8ea07cca4a7e5388a064",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:anchor-attribute-constant@0.31.1",
+   "digest": "sha256:730d6df8ae120321c5c25e0779e61789e4b70dc8297102248902022f286102e4",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:anchor-attribute-error@0.31.1",
+   "digest": "sha256:27e6e449cc3a37b2880b74dcafb8e5a17b954c0e58e376432d7adc646fb333ef",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:anchor-attribute-event@0.31.1",
+   "digest": "sha256:d7710e4c54adf485affcd9be9adec5ef8846d9c71d7f31e16ba86ff9fc1dd49f",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:anchor-attribute-program@0.31.1",
+   "digest": "sha256:05ecfd49b2aeadeb32f35262230db402abed76ce87e27562b34f61318b2ec83c",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:anchor-derive-accounts@0.31.1",
+   "digest": "sha256:be89d160793a88495af462a7010b3978e48e30a630c91de47ce2c1d3cb7a6149",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:anchor-derive-serde@0.31.1",
+   "digest": "sha256:abc6ee78acb7bfe0c2dd2abc677aaa4789c0281a0c0ef01dbf6fe85e0fd9e6e4",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:anchor-derive-space@0.31.1",
+   "digest": "sha256:134a01c0703f6fd355a0e472c033f6f3e41fac1ef6e370b20c50f4c8d022cea7",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:anchor-lang-idl-spec@0.1.0",
+   "digest": "sha256:2bdf143115440fe621bdac3a29a1f7472e09f6cd82b2aa569429a0c13f103838",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:anchor-lang-idl@0.1.4",
+   "digest": "sha256:47914b4290ae2bdf4ec203aa821e6eba86d7c78ef497918938038dcc6919f953",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:anchor-lang@0.31.1",
+   "digest": "sha256:e6bab117055905e930f762c196e08f861f8dfe7241b92cee46677a3b15561a0a",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:anchor-syn@0.31.1",
+   "digest": "sha256:5dc7a6d90cc643df0ed2744862cdf180587d1e5d28936538c18fc8908489ed67",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:android_system_properties@0.1.5",
+   "digest": "sha256:819e7219dbd41043ac279b19830f2efc897156490d7fd6ea916720117ee66311",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:anyhow@1.0.104",
+   "digest": "sha256:330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:arrayref@0.3.9",
+   "digest": "sha256:76a2e8124351fda1ef8aaaa3bbd7ebbcb486bbcd4225aca0aa0d84bb2db8fecb",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:arrayvec@0.7.8",
+   "digest": "sha256:d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:async-broadcast@0.7.2",
+   "digest": "sha256:435a87a52755b8f27fcf321ac4f04b2802e337c8c4872923137471ec39c37532",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:async-channel@2.5.0",
+   "digest": "sha256:924ed96dd52d1b75e9c1a3e6275715fd320f5f9439fb5a4a11fa51f4221158d2",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:async-executor@1.14.0",
+   "digest": "sha256:c96bf972d85afc50bf5ab8fe2d54d1586b4e0b46c97c50a0c9e71e2f7bcd812a",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:async-io@2.6.0",
+   "digest": "sha256:456b8a8feb6f42d237746d4b3e9a178494627745c3c56c6ea55d92ba50d026fc",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:async-lock@3.4.2",
+   "digest": "sha256:290f7f2596bd5b78a9fec8088ccd89180d7f9f55b94b0576823bbbdc72ee8311",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:async-process@2.5.0",
+   "digest": "sha256:fc50921ec0055cdd8a16de48773bfeec5c972598674347252c0399676be7da75",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:async-recursion@1.1.1",
+   "digest": "sha256:3b43422f69d8ff38f95f1b2bb76517c91589a924d1559a0e935d7c8ce0274c11",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:async-signal@0.2.14",
+   "digest": "sha256:52b5aaafa020cf5053a01f2a60e8ff5dccf550f0f77ec54a4e47285ac2bab485",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:async-task@4.7.1",
+   "digest": "sha256:8b75356056920673b02621b35afd0f7dda9306d03c79a30f5c56c44cf256e3de",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:async-trait@0.1.91",
+   "digest": "sha256:ae36dc4177970ef04fde5178d3e2429882def40e57a451f919c098f72baa6cec",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:atk-sys@0.18.2",
+   "digest": "sha256:c5e48b684b0ca77d2bbadeef17424c2ea3c897d44d566a1617e7e8f30614d086",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:atk@0.18.2",
+   "digest": "sha256:241b621213072e993be4f6f3a9e4b45f65b7e6faad43001be957184b7bb1824b",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:atomic-waker@1.1.2",
+   "digest": "sha256:1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:autocfg@1.5.1",
+   "digest": "sha256:f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:axum-core@0.5.6",
+   "digest": "sha256:08c78f31d7b1291f7ee735c1c6780ccde7785daae9a9206026862dab7d8792d1",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:axum@0.8.9",
+   "digest": "sha256:31b698c5f9a010f6573133b09e0de5408834d0c82f8d7475a89fc1867a71cd90",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:base64@0.12.3",
+   "digest": "sha256:3441f0f7b02788e948e47f457ca01f1d7e6d92c693bc132c22b087d3141c03ff",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:base64@0.21.7",
+   "digest": "sha256:9d297deb1925b89f2ccc13d7635fa0714f12c87adce1c75356b39ca9b7178567",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:base64@0.22.1",
+   "digest": "sha256:72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:base64ct@1.8.3",
+   "digest": "sha256:2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:bincode@1.3.3",
+   "digest": "sha256:b1f45e9417d87227c7a56d22e471c6206462cba514c7590c09aff4cf6d1ddcad",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:bit-set@0.8.0",
+   "digest": "sha256:08807e080ed7f9d5433fa9b275196cfc35414f66a0c79d864dc51a0d825231a3",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:bit-vec@0.8.0",
+   "digest": "sha256:5e764a1d40d510daf35e07be9eb06e75770908c27d411ee6c92109c9840eaaf7",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:bitflags@1.3.2",
+   "digest": "sha256:bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:bitflags@2.13.1",
+   "digest": "sha256:b588b76d00fde79687d7646a9b5bdf3cc0f655e0bbd080335a95d7e96f3587da",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:blake3@1.8.5",
+   "digest": "sha256:0aa83c34e62843d924f905e0f5c866eb1dd6545fc4d719e803d9ba6030371fce",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:block-buffer@0.10.4",
+   "digest": "sha256:3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:block-buffer@0.12.1",
+   "digest": "sha256:d2f6c7dbe95a6ed67ad9f18e57daf93a2f034c524b99fd2b76d18fdfeb6660aa",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:block-buffer@0.9.0",
+   "digest": "sha256:4152116fd6e9dadb291ae18fc1ec3575ed6d84c29642d97890f4b4a3417297e4",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:block2@0.6.2",
+   "digest": "sha256:cdeb9d870516001442e364c5220d3574d2da8dc765554b4a617230d33fa58ef5",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:blocking@1.6.2",
+   "digest": "sha256:e83f8d02be6967315521be875afa792a316e28d57b5a2d401897e2a7921b7f21",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:borsh-derive-internal@0.10.4",
+   "digest": "sha256:65d6ba50644c98714aa2a70d13d7df3cd75cd2b523a2b452bf010443800976b3",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:borsh-derive@0.10.4",
+   "digest": "sha256:831213f80d9423998dd696e2c5345aba6be7a0bd8cd19e31c5243e13df1cef89",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:borsh-derive@1.8.0",
+   "digest": "sha256:d8f347189c62a579b8cd5f80714efa178f52e461dc2e6d701d264f5ff22e566c",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:borsh-schema-derive-internal@0.10.4",
+   "digest": "sha256:276691d96f063427be83e6692b86148e488ebba9f48f77788724ca027ba3b6d4",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:borsh@0.10.4",
+   "digest": "sha256:115e54d64eb62cdebad391c19efc9dce4981c690c85a33a12199d99bb9546fee",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:borsh@1.8.0",
+   "digest": "sha256:a88b7ea17d208c4193f2c1e6de3c35fe71f98c96982d5ced308bdcc749ff6e1f",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:brotli-decompressor@5.0.3",
+   "digest": "sha256:3a32acac15fe1967bc3986b2a6347dffc965602354ea6f450ad07e8bfd253583",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:brotli@8.0.4",
+   "digest": "sha256:5cc91aac060a7a1e25823bdccbfb6af1875b88f17c6daac97894eed8207166b3",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:bs58@0.5.1",
+   "digest": "sha256:bf88ba1141d185c399bee5288d850d63b8369520c1eafc32a0430b5b6c287bf4",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:bumpalo@3.20.3",
+   "digest": "sha256:72f5acc6cb2ba439de613abc23857ec3d78374d8ed5ac84e9d11336e87da8649",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:bv@0.11.1",
+   "digest": "sha256:8834bb1d8ee5dc048ee3124f2c7c1afcc6bc9aed03f11e9dfd8c69470a5db340",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:bytemuck_derive@1.11.0",
+   "digest": "sha256:f65693059b6b9c588b9f62fed1cedbf0a8b805631457ea162d68f0de186f3de5",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:bytemuck@1.25.2",
+   "digest": "sha256:95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:byteorder@1.5.0",
+   "digest": "sha256:1fd0f2584146f6f2ef48085050886acf353beff7305ebd1ae69500e27c67f64b",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:bytes@1.12.1",
+   "digest": "sha256:fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:cairo-rs@0.18.5",
+   "digest": "sha256:8ca26ef0159422fb77631dc9d17b102f253b876fe1586b03b803e63a309b4ee2",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:cairo-sys-rs@0.18.2",
+   "digest": "sha256:685c9fa8e590b8b3d678873528d83411db17242a73fccaed827770ea0fedda51",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:camino@1.2.5",
+   "digest": "sha256:bb1307f12aa967b5a58416e87b3653360e0fd614a016b6e970db08fecbb1b80d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:cargo_metadata@0.19.2",
+   "digest": "sha256:dd5eb614ed4c27c5d706420e4320fbe3216ab31fa1c33cd8246ac36dae4479ba",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:cargo_toml@0.22.3",
+   "digest": "sha256:374b7c592d9c00c1f4972ea58390ac6b18cbb6ab79011f3bdc90a0b82ca06b77",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:cargo-platform@0.1.9",
+   "digest": "sha256:e35af189006b9c0f00a064685c727031e3ed2d8020f7ba284d78cc2671bd36ea",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:cc@1.4.0",
+   "digest": "sha256:5add81bb678e6cb321aff7fa0dc7689ad82b112dbc032cea19f91d6b8e3582b9",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:cc@1.4.3",
+   "digest": "sha256:509591b7bcd67f4ef775afad7662703b4935daaa6ec0e5605cfb1090b32a2b6d",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:cesu8@1.1.0",
+   "digest": "sha256:6d43a04d8753f35258c91f8ec639f792891f748a1edbd759cf1dcea3382ad83c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:cfb@0.7.3",
+   "digest": "sha256:d38f2da7a0a2c4ccf0065be06397cc26a81f4e528be095826eee9d4adbb8c60f",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:cfg_aliases@0.2.2",
+   "digest": "sha256:f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527",
+   "contexts": [
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:cfg-expr@0.15.8",
+   "digest": "sha256:d067ad48b8650848b989a59a86c6c36a995d02d2bf778d45c3c5d57bc2718f02",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:cfg-if@1.0.4",
+   "digest": "sha256:9330f8b2ff13f34540b44e946ef35111825727b38d33286ef986142615121801",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:chacha20@0.10.1",
+   "digest": "sha256:d524456ba66e72eb8b115ff89e01e497f8e6d11d78b70b1aa13c0fbd97540a81",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:chrono@0.4.45",
+   "digest": "sha256:1aa79e62e7697b8e29b513a68abacf485adcd1fe8284a4316c5ae868e6633327",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:cmov@0.5.4",
+   "digest": "sha256:0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:combine@4.6.7",
+   "digest": "sha256:ba5a308b75df32fe02788e748662718f03fde005016435c444eea572398219fd",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:concurrent-queue@2.5.0",
+   "digest": "sha256:4ca0197aee26d1ae37445ee532fefce43251d24cc7c166799f4d46817f1d3973",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:console_error_panic_hook@0.1.7",
+   "digest": "sha256:a06aeb73f470f66dcdbf7223caeebb85984942f22f1adb2a088cf9668146bbbc",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:console_log@0.2.2",
+   "digest": "sha256:e89f72f65e8501878b8a004d5a1afb780987e2ce2b4532c562e367a72c57499f",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:const-oid@0.9.6",
+   "digest": "sha256:c2459377285ad874054d797f3ccebf984978aa39129f6eafde5cdc8315b612f8",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:constant_time_eq@0.4.2",
+   "digest": "sha256:3d52eff69cd5e647efe296129160853a42795992097e8af39800e1060caeea9b",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:cookie@0.18.1",
+   "digest": "sha256:4ddef33a339a91ea89fb53151bd0a4689cfce27055c291dfa69945475d22c747",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:core-foundation-sys@0.8.7",
+   "digest": "sha256:773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:core-foundation@0.10.1",
+   "digest": "sha256:b2a6cd9ae233e7f62ba4e9353e81a88df7fc8a5987b8d445b4d90c879bd156f6",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:core-graphics-types@0.2.0",
+   "digest": "sha256:3d44a101f213f6c4cdc1853d4b78aef6db6bdfa3468798cc1d9912f4735013eb",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:core-graphics@0.25.0",
+   "digest": "sha256:064badf302c3194842cf2c5d61f56cc88e54a759313879cdf03abdd27d0c3b97",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:cpufeatures@0.2.17",
+   "digest": "sha256:59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:cpufeatures@0.3.0",
+   "digest": "sha256:8b2a41393f66f16b0823bb79094d54ac5fbd34ab292ddafb9a0456ac9f87d201",
+   "contexts": [
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:crc32fast@1.5.0",
+   "digest": "sha256:9481c1c90cbf2ac953f07c8d4a58aa3945c425b7185c9154d67a65e4230da511",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:crossbeam-channel@0.5.16",
+   "digest": "sha256:d85363c37faeca707aef026efa9f3b34d077bce547e48f770770625c6013679e",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:crossbeam-utils@0.8.22",
+   "digest": "sha256:61803da095bee82a81bb1a452ecc25d3b2f1416d1897eb86430c6159ef717c17",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:crunchy@0.2.4",
+   "digest": "sha256:460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:crypto-common@0.1.7",
+   "digest": "sha256:78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:crypto-common@0.2.2",
+   "digest": "sha256:ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:cssparser-macros@0.6.1",
+   "digest": "sha256:13b588ba4ac1a99f7f2964d24b3d896ddc6bf847ee3855dbd4366f058cfcd331",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:cssparser@0.36.0",
+   "digest": "sha256:dae61cf9c0abb83bd659dab65b7e4e38d8236824c85f0f804f173567bda257d2",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:ctor-proc-macro@0.0.7",
+   "digest": "sha256:52560adf09603e58c9a7ee1fe1dcb95a16927b17c127f0ac02d6e768a0e25bc1",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:ctor@0.8.0",
+   "digest": "sha256:352d39c2f7bef1d6ad73db6f5160efcaed66d94ef8c6c573a8410c00bf909a98",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:ctutils@0.4.2",
+   "digest": "sha256:7d5515a3834141de9eafb9717ad39eea8247b5674e6066c404e8c4b365d2a29e",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:curve25519-dalek-derive@0.1.1",
+   "digest": "sha256:f46882e17999c6cc590af592290432be3bce0428cb0d5f8b6715e4dc7b383eb3",
+   "contexts": [
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:curve25519-dalek@4.1.3",
+   "digest": "sha256:97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be",
+   "contexts": [
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:darling_core@0.23.0",
+   "digest": "sha256:9865a50f7c335f53564bb694ef660825eb8610e0a53d3e11bf1b0d3df31e03b0",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:darling_macro@0.23.0",
+   "digest": "sha256:ac3984ec7bd6cfa798e62b4a642426a5be0e68f9401cfc2a01e3fa9ea2fcdb8d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:darling@0.23.0",
+   "digest": "sha256:25ae13da2f202d56bd7f91c25fba009e7717a1e4a1cc98a76d844b65ae912e9d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:dbus@0.9.12",
+   "digest": "sha256:3ab69f03cc8c4340c9c8e315114e1658e6775a9b16a04357973aa21cec22b32e",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:der@0.7.10",
+   "digest": "sha256:e7c1832837b905bbfb5101e07cc24c8deddf52f93225eee6ead5f4d63d53ddcb",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:deranged@0.5.8",
+   "digest": "sha256:7cd812cc2bc1d69d4764bd80df88b4317eaef9e773c75226407d9bc0876b211c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:derive_more-impl@2.1.1",
+   "digest": "sha256:799a97264921d8623a957f6c3b9011f3b5492f557bbb7a5a19b7fa6d06ba8dcb",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:derive_more@2.1.1",
+   "digest": "sha256:d751e9e49156b02b44f9c1815bcb94b984cdcc4396ecc32521c739452808b134",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:digest@0.10.7",
+   "digest": "sha256:9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:digest@0.11.3",
+   "digest": "sha256:f1dd6dbb5841937940781866fa1281a1ff7bd3bf827091440879f9994983d5c2",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:digest@0.9.0",
+   "digest": "sha256:d3dd60d1080a57a05ab032377049e0591415d2b31afd7028356dbf3cc6dcb066",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:dirs-sys@0.5.0",
+   "digest": "sha256:e01a3366d27ee9890022452ee61b2b63a67e6f13f58900b651ff5665f0bb1fab",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:dirs@6.0.0",
+   "digest": "sha256:c3e8aa94d75141228480295a7d0e7feb620b1a5ad9f12bc40be62411e38cce4e",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:dispatch2@0.3.1",
+   "digest": "sha256:1e0e367e4e7da84520dedcac1901e4da967309406d1e51017ae1abfb97adbd38",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:displaydoc@0.2.7",
+   "digest": "sha256:c6232dd377dcc64799954cbd3a9bb882e9cdc1308ccd87b1c098f1fb2eaf82a8",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:dlopen2_derive@0.4.3",
+   "digest": "sha256:0fbbb781877580993a8707ec48672673ec7b81eeba04cfd2310bd28c08e47c8f",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:dlopen2@0.8.2",
+   "digest": "sha256:5e2c5bd4158e66d1e215c49b837e11d62f3267b30c92f1d171c4d3105e3dc4d4",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:dom_query@0.27.0",
+   "digest": "sha256:521e380c0c8afb8d9a1e83a1822ee03556fc3e3e7dbc1fd30be14e37f9cb3f89",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:dpi@0.1.2",
+   "digest": "sha256:d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:dtoa-short@0.3.5",
+   "digest": "sha256:cd1511a7b6a56299bd043a9c167a6d2bfb37bf84a6dfceaba651168adfb43c87",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:dtoa@1.0.11",
+   "digest": "sha256:4c3cf4824e2d5f025c7b531afcb2325364084a16806f6d47fbc1f5fbd9960590",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:dtor-proc-macro@0.0.6",
+   "digest": "sha256:f678cf4a922c215c63e0de95eb1ff08a958a81d47e485cf9da1e27bf6305cfa5",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:dtor@0.3.0",
+   "digest": "sha256:f1057d6c64987086ff8ed0fd3fbf377a6b7d205cc7715868cd401705f715cbe4",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:dunce@1.0.5",
+   "digest": "sha256:92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:dyn-clone@1.0.20",
+   "digest": "sha256:d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:ed25519-dalek@2.2.0",
+   "digest": "sha256:70e796c081cee67dc755e1a36a0a172b897fab85fc3f6bc48307991f64e4eca9",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:ed25519@2.2.3",
+   "digest": "sha256:115531babc129696a58c64a4fef0a8bf9e9698629fb97e9e40767d235cfbcd53",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:embed_plist@1.2.2",
+   "digest": "sha256:4ef6b89e5b37196644d8796de5268852ff179b44e96276cf4290264843743bb7",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:embed-resource@3.0.11",
+   "digest": "sha256:fbfdaacccebec3b28e4866b8973543c7647797db5ada1bdab552e48fe665fbbd",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:endi@1.1.1",
+   "digest": "sha256:66b7e2430c6dff6a955451e2cfc438f09cea1965a9d6f87f7e3b90decc014099",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:enumflags2_derive@0.7.12",
+   "digest": "sha256:67c78a4d8fdf9953a5c9d458f9efe940fd97a0cab0941c075a813ac594733827",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:enumflags2@0.7.12",
+   "digest": "sha256:1027f7680c853e056ebcec683615fb6fbbc07dbaa13b4d5d9442b146ded4ecef",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:equivalent@1.0.2",
+   "digest": "sha256:877a4ace8713b0bcf2a4e7eec82529c029f1d0619886d18145fea96c3ffe5c0f",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:erased-serde@0.4.10",
+   "digest": "sha256:d2add8a07dd6a8d93ff627029c51de145e12686fbc36ecb298ac22e74cf02dec",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:errno@0.3.14",
+   "digest": "sha256:39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:event-listener-strategy@0.5.4",
+   "digest": "sha256:8be9f3dfaaffdae2972880079a491a1a8bb7cbed0b8dd7a347f668b4150a3b93",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:event-listener@5.4.2",
+   "digest": "sha256:5a23add41df1562121a9393cb065eab5146a1242410f23a644851e90cfd669d2",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:fastrand@2.5.0",
+   "digest": "sha256:da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:fdeflate@0.3.7",
+   "digest": "sha256:1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:feature-probe@0.1.1",
+   "digest": "sha256:835a3dc7d1ec9e75e2b5fb4ba75396837112d2060b03f7d43bc1897c7f7211da",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:fiat-crypto@0.2.9",
+   "digest": "sha256:28dea519a9695b9977216879a3ebfddf92f1c08c05d984f8996aecd6ecdc811d",
+   "contexts": [
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:field-offset@0.3.6",
+   "digest": "sha256:38e2275cc4e4fc009b0669731a1e5ab7ebf11f469eaede2bab9309a5b4d6057f",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:find-msvc-tools@0.1.11",
+   "digest": "sha256:d45db016d36b838f563236e9193d0ee6ce38f3f68b6c94e914b4929c96bbb890",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:find-msvc-tools@0.1.9",
+   "digest": "sha256:5baebc0774151f905a1a2cc41989300b1e6fbb29aff0ceffa1064fdd3088d582",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:five8_const@0.1.4",
+   "digest": "sha256:26dec3da8bc3ef08f2c04f61eab298c3ab334523e55f076354d6d6f613799a7b",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:five8_core@0.1.2",
+   "digest": "sha256:2551bf44bc5f776c15044b9b94153a00198be06743e262afaaa61f11ac7523a5",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:five8@0.2.1",
+   "digest": "sha256:a75b8549488b4715defcb0d8a8a1c1c76a80661b5fa106b4ca0e7fce59d7d875",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:flate2@1.1.9",
+   "digest": "sha256:843fba2746e448b37e26a819579957415c8cef339bf08564fe8b7ddbd959573c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:fnv@1.0.7",
+   "digest": "sha256:3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:foldhash@0.2.0",
+   "digest": "sha256:77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:foreign-types-macros@0.2.4",
+   "digest": "sha256:ea5190182e6915eb873ddbc16e23b711b6eb1f9c00a0d0a3a91b5f6228475225",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:foreign-types-shared@0.3.1",
+   "digest": "sha256:aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:foreign-types@0.5.0",
+   "digest": "sha256:d737d9aa519fb7b749cbc3b962edcf310a8dd1f4b67c91c4f83975dbdd17d965",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:form_urlencoded@1.2.2",
+   "digest": "sha256:cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:futures-channel@0.3.33",
+   "digest": "sha256:262590f4fe6afeb0bc83be1daa64e52657fe185690a958af7f3ad0e92085c5ae",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:futures-channel@0.3.34",
+   "digest": "sha256:b1f9e3d69d39e4862ffed03ed071a76f9a13ba1d9109d355b0f0aa6b15e393c4",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:futures-core@0.3.33",
+   "digest": "sha256:2cd50c473c80f6d7c3670a752354b8e569b1a7cbfdc0419ec88e5edad85e0dc7",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:futures-core@0.3.34",
+   "digest": "sha256:92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:futures-executor@0.3.33",
+   "digest": "sha256:6754879cc9f2c66f88c6e5c35344bb0bdb0708b0352b1201815667c7eabc7458",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:futures-io@0.3.33",
+   "digest": "sha256:4577ecaa3c4f96589d473f679a71b596316f6641bc350038b962a5daf0085d7a",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:futures-lite@2.6.1",
+   "digest": "sha256:f78e10609fe0e0b3f4157ffab1876319b5b0db102a2c60dc4626306dc46b44ad",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:futures-macro@0.3.33",
+   "digest": "sha256:2d6d3cde68c518367be28956066ddfef33813991b77a55005a69dae04bf3b10b",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:futures-sink@0.3.33",
+   "digest": "sha256:e34418ac499d6305c2fb5ad0ed2f6ac998c5f8ca209b4510f7f94242c647e307",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:futures-sink@0.3.34",
+   "digest": "sha256:1944426bf7d03f1d14f708785e4b33efd750b36d48a157b836b3efc15ede8e1d",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:futures-task@0.3.33",
+   "digest": "sha256:b231ed28831efb4a61a08580c4bc233ec56bc009f4cd8f52da2c3cb97df0c109",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:futures-task@0.3.34",
+   "digest": "sha256:cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:futures-util@0.3.33",
+   "digest": "sha256:a77a90a256fce34da66415271e30f94ee91c57b04b8a2c042d9cf3220179deaa",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:futures-util@0.3.34",
+   "digest": "sha256:0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:gdk-pixbuf-sys@0.18.0",
+   "digest": "sha256:3f9839ea644ed9c97a34d129ad56d38a25e6756f99f3a88e15cd39c20629caf7",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:gdk-pixbuf@0.18.5",
+   "digest": "sha256:50e1f5f1b0bfb830d6ccc8066d18db35c487b1b2b1e8589b5dfe9f07e8defaec",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:gdk-sys@0.18.2",
+   "digest": "sha256:5c2d13f38594ac1e66619e188c6d5a1adb98d11b2fcf7894fc416ad76aa2f3f7",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:gdk@0.18.2",
+   "digest": "sha256:d9f245958c627ac99d8e529166f9823fb3b838d1d41fd2b297af3075093c2691",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:gdkwayland-sys@0.18.2",
+   "digest": "sha256:140071d506d223f7572b9f09b5e155afbd77428cd5cc7af8f2694c41d98dfe69",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:gdkx11-sys@0.18.2",
+   "digest": "sha256:6e2e7445fe01ac26f11601db260dd8608fe172514eb63b3b5e261ea6b0f4428d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:gdkx11@0.18.2",
+   "digest": "sha256:3caa00e14351bebbc8183b3c36690327eb77c49abc2268dd4bd36b856db3fbfe",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:generic-array@0.14.7",
+   "digest": "sha256:85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:getrandom@0.1.16",
+   "digest": "sha256:8fc3cb4d91f53b50155bdcfd23f6a4c39ae1969c2ae85982b135750cccaf5fce",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:getrandom@0.2.17",
+   "digest": "sha256:ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:getrandom@0.3.4",
+   "digest": "sha256:899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:getrandom@0.4.3",
+   "digest": "sha256:300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:gio-sys@0.18.1",
+   "digest": "sha256:37566df850baf5e4cb0dfb78af2e4b9898d817ed9263d1090a2df958c64737d2",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:gio@0.18.4",
+   "digest": "sha256:d4fc8f532f87b79cbc51a79748f16a6828fb784be93145a322fa14d06d354c73",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:glib-macros@0.18.5",
+   "digest": "sha256:0bb0228f477c0900c880fd78c8759b95c7636dbd7842707f49e132378aa2acdc",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:glib-sys@0.18.1",
+   "digest": "sha256:063ce2eb6a8d0ea93d2bf8ba1957e78dbab6be1c2220dd3daca57d5a9d869898",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:glib@0.18.5",
+   "digest": "sha256:233daaf6e83ae6a12a52055f568f9d7cf4671dabb78ff9560ab6da230ce00ee5",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:glob@0.3.4",
+   "digest": "sha256:e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:gobject-sys@0.18.0",
+   "digest": "sha256:0850127b514d1c4a4654ead6dedadb18198999985908e6ffe4436f53c785ce44",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:gtk-sys@0.18.2",
+   "digest": "sha256:8f29a1c21c59553eb7dd40e918be54dccd60c52b049b75119d5d96ce6b624414",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:gtk@0.18.2",
+   "digest": "sha256:fd56fb197bfc42bd5d2751f4f017d44ff59fbb58140c6b49f9b3b2bdab08506a",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:gtk3-macros@0.18.2",
+   "digest": "sha256:52ff3c5b21f14f0736fed6dcfc0bfb4225ebf5725f3c0209edeec181e4d73e9d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:hashbrown@0.12.3",
+   "digest": "sha256:8a9ee70c43aaf417c914396645a0fa852624801b24ebb7ae78fe8272889ac888",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:hashbrown@0.13.2",
+   "digest": "sha256:43a3c133739dddd0d2990f9a4bdf8eb4b21ef50e4851ca85ab661199821d510e",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:hashbrown@0.17.1",
+   "digest": "sha256:ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:heck@0.3.3",
+   "digest": "sha256:6d621efb26863f0e9924c6ac577e8275e5e6b77455db64ffa6c65c904e9e132c",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:heck@0.4.1",
+   "digest": "sha256:95505c38b4572b2d910cecb0281560f54b440a19336cbbcb27bf6ce6adc6f5a8",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:heck@0.5.0",
+   "digest": "sha256:2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:hermit-abi@0.5.2",
+   "digest": "sha256:fc0fef456e4baa96da950455cd02c081ca953b141298e41db3fc7e36b1da849c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:hex@0.4.3",
+   "digest": "sha256:7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:html5ever@0.38.0",
+   "digest": "sha256:1054432bae2f14e0061e33d23402fbaa67a921d319d56adc6bcf887ddad1cbc2",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:http-body-util@0.1.4",
+   "digest": "sha256:e9f41fd6a08e4d4ec69df65976da761afd5ad5e58a9d4acb46bd1c953a9e3ff2",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:http-body-util@0.1.5",
+   "digest": "sha256:23169fe34a5fbcdd3f3862e78fb9b6fccd5f02a6dc6f732547005d45631ce71c",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:http-body@1.1.0",
+   "digest": "sha256:ca2a8f2913ee65f60facd6a5905613afaa448497a0230cc41ce022d93290bc2c",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:http@1.5.0",
+   "digest": "sha256:918d3568bebf352712bc2ef3d46a8bcf1a75b373be6539de198e9105cbbf9ce0",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:httparse@1.10.1",
+   "digest": "sha256:6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:httpdate@1.0.3",
+   "digest": "sha256:df3b46402a9d5adb4c86a0cf463f42e19994e3ee891101b1841f30a545cb49a9",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:hybrid-array@0.4.13",
+   "digest": "sha256:818356c5132c1fede50f837ca96afbe78ff42413047f4abb886217845e1b6c8c",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:hyper-util@0.1.20",
+   "digest": "sha256:96547c2556ec9d12fb1578c4eaf448b04993e7fb79cbaad930a656880a6bdfa0",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:hyper@1.11.0",
+   "digest": "sha256:d22053281f852e11534f5198498373cbb59295120a20771d90f7ed1897490a72",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:iana-time-zone-haiku@0.1.2",
+   "digest": "sha256:f31827a206f56af32e590ba56d5d2d085f558508192593743f16b2306495269f",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:iana-time-zone@0.1.65",
+   "digest": "sha256:e31bc9ad994ba00e440a8aa5c9ef0ec67d5cb5e5cb0cc7f8b744a35b389cc470",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:ico@0.5.0",
+   "digest": "sha256:3e795dff5605e0f04bff85ca41b51a96b83e80b281e96231bcaaf1ac35103371",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:icu_collections@2.2.0",
+   "digest": "sha256:2984d1cd16c883d7935b9e07e44071dca8d917fd52ecc02c04d5fa0b5a3f191c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:icu_collections@2.3.0",
+   "digest": "sha256:fa68d21081c4a05d5a901a1c62add574c77048b6a1c67be3b50ce0b60d4ca513",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:icu_locale_core@2.2.0",
+   "digest": "sha256:92219b62b3e2b4d88ac5119f8904c10f8f61bf7e95b640d25ba3075e6cac2c29",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:icu_locale_core@2.3.0",
+   "digest": "sha256:d56e28588da92eee5c3201a6eff33fabdd49b62269c8938d4ff050ce4d900deb",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:icu_normalizer_data@2.2.0",
+   "digest": "sha256:da3be0ae77ea334f4da67c12f149704f19f81d1adf7c51cf482943e84a2bad38",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:icu_normalizer_data@2.3.0",
+   "digest": "sha256:1563da1ed3e0b3bf3d74c9b85917ac9c56464d2f57242270c09c9e752f8021a0",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:icu_normalizer@2.2.0",
+   "digest": "sha256:c56e5ee99d6e3d33bd91c5d85458b6005a22140021cc324cea84dd0e72cff3b4",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:icu_normalizer@2.3.0",
+   "digest": "sha256:12f9cf5f235641ed274641dd81c3f28d870e276763d0797aeeab72317b1c646f",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:icu_properties_data@2.2.0",
+   "digest": "sha256:8e2bbb201e0c04f7b4b3e14382af113e17ba4f63e2c9d2ee626b720cbce54a14",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:icu_properties_data@2.3.0",
+   "digest": "sha256:e590f038c1464a96894fd6d10127e90a8be4509f56ff7ecef851b15cee0b7caa",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:icu_properties@2.2.0",
+   "digest": "sha256:bee3b67d0ea5c2cca5003417989af8996f8604e34fb9ddf96208a033901e70de",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:icu_properties@2.3.0",
+   "digest": "sha256:7e7ca276ad3145661a65914e6daf131ca5120cd3dcee8f8f3214b8875184a148",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:icu_provider@2.2.0",
+   "digest": "sha256:139c4cf31c8b5f33d7e199446eff9c1e02decfc2f0eec2c8d71f65befa45b421",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:icu_provider@2.3.0",
+   "digest": "sha256:92a7ed671a6aad807a8651a2e1782a6598fda9ce5185dd8158549e95a91c6428",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:ident_case@1.0.1",
+   "digest": "sha256:b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:idna_adapter@1.2.2",
+   "digest": "sha256:cb68373c0d6620ef8105e855e7745e18b0d00d3bdb07fb532e434244cdb9a714",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:idna@1.1.0",
+   "digest": "sha256:3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:indexmap@1.9.3",
+   "digest": "sha256:bd070e393353796e801d209ad339e89596eb4c8d430d18ede6a1cced8fafbd99",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:indexmap@2.14.0",
+   "digest": "sha256:d466e9454f08e4a911e14806c24e16fba1b4c121d1ea474396f396069cf949d9",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:infer@0.19.0",
+   "digest": "sha256:a588916bfdfd92e71cacef98a63d9b1f0d74d6599980d11894290e7ddefffcf7",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:ipnet@2.12.0",
+   "digest": "sha256:d98f6fed1fde3f8c21bc40a1abb88dd75e67924f9cffc3ef95607bad8017f8e2",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:is-docker@0.2.0",
+   "digest": "sha256:928bae27f42bc99b60d9ac7334e3a21d10ad8f1835a4e12ec3ec0464765ed1b3",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:is-wsl@0.4.0",
+   "digest": "sha256:173609498df190136aa7dea1a91db051746d339e18476eed5ca40521f02d7aa5",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:itoa@1.0.18",
+   "digest": "sha256:8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:javascriptcore-rs-sys@1.1.1",
+   "digest": "sha256:af1be78d14ffa4b75b66df31840478fef72b51f8c2465d4ca7c194da9f7a5124",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:javascriptcore-rs@1.1.2",
+   "digest": "sha256:ca5671e9ffce8ffba57afc24070e906da7fc4b1ba66f2cabebf61bf2ea257fcc",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:jni-sys-macros@0.4.1",
+   "digest": "sha256:38c0b942f458fe50cdac086d2f946512305e5631e720728f2a61aabcd47a6264",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:jni-sys@0.3.1",
+   "digest": "sha256:41a652e1f9b6e0275df1f15b32661cf0d4b78d4d87ddec5e0c3c20f097433258",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:jni-sys@0.4.1",
+   "digest": "sha256:c6377a88cb3910bee9b0fa88d4f42e1d2da8e79915598f65fb0c7ee14c878af2",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:jni@0.21.1",
+   "digest": "sha256:1a87aa2bb7d2af34197c04845522473242e1aa17c12f4935d5856491a7fb8c97",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:js-sys@0.3.103",
+   "digest": "sha256:53b44bfcdb3f8d5837a46dae1ca9660a837176eee74a28b229bc626816589102",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:js-sys@0.3.104",
+   "digest": "sha256:0e0c1080212aad755ea003d18543e8768dd432c48819efd73a7bf1e39b7a5a3a",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:json-patch@3.0.1",
+   "digest": "sha256:863726d7afb6bc2590eeff7135d923545e5e964f004c2ccf8716c25e70a86f08",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:jsonptr@0.6.3",
+   "digest": "sha256:5dea2b27dd239b2556ed7a25ba842fe47fd602e7fc7433c2a8d6106d4d9edd70",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:keccak@0.1.6",
+   "digest": "sha256:cb26cec98cce3a3d96cbb7bced3c4b16e3d13f27ec56dbd62cbc8f39cfb9d653",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:keyboard-types@0.7.0",
+   "digest": "sha256:b750dcadc39a09dbadd74e118f6dd6598df77fa01df0cfcdc52c28dece74528a",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:lazy_static@1.5.0",
+   "digest": "sha256:bbd2bcb4c963f2ddae06a2efc7e9f3591312473c50c6685e1f298068316e66fe",
+   "contexts": [
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:libappindicator-sys@0.9.0",
+   "digest": "sha256:6e9ec52138abedcc58dc17a7c6c0c00a2bdb4f3427c7f63fa97fd0d859155caf",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:libappindicator@0.9.0",
+   "digest": "sha256:03589b9607c868cc7ae54c0b2a22c8dc03dd41692d48f2d7df73615c6a95dc0a",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:libc@0.2.189",
+   "digest": "sha256:3eaf3ede3fee6db1a4c2ee091bf8a8b4dccdc6d17f656fb07896ee72867612f2",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:libdbus-sys@0.2.7",
+   "digest": "sha256:328c4789d42200f1eeec05bd86c9c13c7f091d2ba9a6ea35acdf51f31bc0f043",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:libloading@0.7.4",
+   "digest": "sha256:b67380fd3b2fbe7527a606e18729d21c6f3951633d0500574c4dc22d2d638b9f",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:libredox@0.1.18",
+   "digest": "sha256:c943259e342f1e06ff2da7a83eabdfe7f92ce10262688dbf1895ff0b3e6e4652",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:libsecp256k1-core@0.2.2",
+   "digest": "sha256:d0f6ab710cec28cef759c5f18671a27dae2a5f952cdaaee1d8e2908cb2478a80",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:libsecp256k1-gen-ecmult@0.2.1",
+   "digest": "sha256:ccab96b584d38fac86a83f07e659f0deafd0253dc096dab5a36d53efe653c5c3",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:libsecp256k1-gen-genmult@0.2.1",
+   "digest": "sha256:67abfe149395e3aa1c48a2beb32b068e2334402df8181f818d3aee2b304c4f5d",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:libsecp256k1@0.6.0",
+   "digest": "sha256:c9d220bc1feda2ac231cb78c3d26f27676b8cf82c96971f7aeef3d0cf2797c73",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:linux-raw-sys@0.12.1",
+   "digest": "sha256:32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:litemap@0.8.2",
+   "digest": "sha256:92daf443525c4cce67b150400bc2316076100ce0b3686209eb8cf3c31612e6f0",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:litemap@0.8.3",
+   "digest": "sha256:47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:lock_api@0.4.14",
+   "digest": "sha256:224399e74b87b5f3557511d98dff8b14089b3dadafcab6bb93eab67d3aace965",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:log@0.4.33",
+   "digest": "sha256:0ceec5bc11778974d1bcb055b18002eba7f4b3518b6a0081b3af5f21666da9ad",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:lru-slab@0.1.2",
+   "digest": "sha256:112b39cec0b298b6c1999fee3e31427f74f676e4cb9879ed1a121b43661a4154",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:markup5ever@0.38.0",
+   "digest": "sha256:8983d30f2915feeaaab2d6babdd6bc7e9ed1a00b66b5e6d74df19aa9c0e91862",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:matchers@0.2.0",
+   "digest": "sha256:d1525a2a28c7f4fa0fc98bb91ae755d1e2d1505079e05539e35bc876b5d65ae9",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:matchit@0.8.4",
+   "digest": "sha256:47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:memchr@2.8.3",
+   "digest": "sha256:cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:memoffset@0.9.1",
+   "digest": "sha256:488016bfae457b036d996092f6cb448677611ce4449e970ceaf42695203f218a",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:mime@0.3.17",
+   "digest": "sha256:6877bb514081ee2a7ff5ef9de3281f14a4dd4bceac4c09388074a6b5df8a139a",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:miniz_oxide@0.8.9",
+   "digest": "sha256:1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:mio@1.2.2",
+   "digest": "sha256:30d65c71f1ce40ab09135ce117d742b9f8a19ff91a41a8b57ed50bc2de59c427",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:muda@0.19.3",
+   "digest": "sha256:1dd04e60bc0b07438a6771710ee1698f98f6ebbc7f89b61264af1563b8aeb878",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:ndk-sys@0.6.0+11769913",
+   "digest": "sha256:ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:ndk@0.9.0",
+   "digest": "sha256:c3f42e7bbe13d351b6bead8286a43aac9534b82bd3cc43e47037f012ebfd62d4",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:new_debug_unreachable@1.0.6",
+   "digest": "sha256:650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:nu-ansi-term@0.50.3",
+   "digest": "sha256:7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:num_enum_derive@0.7.6",
+   "digest": "sha256:680998035259dcfcafe653688bf2aa6d3e2dc05e98be6ab46afb089dc84f1df8",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:num_enum@0.7.6",
+   "digest": "sha256:5d0bca838442ec211fa11de3a8b0e0e8f3a4522575b5c4c06ed722e005036f26",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:num-bigint@0.4.8",
+   "digest": "sha256:c89e69e7e0f03bea5ef08013795c25018e101932225a656383bd384495ecc367",
+   "contexts": [
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:num-conv@0.2.2",
+   "digest": "sha256:521739c6d2bac4aa25192232afe6841231376b2b26d4d9fae5ecf8ca5772e441",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:num-derive@0.4.2",
+   "digest": "sha256:ed3955f1a9c7c0c15e092f9c887db08b1fc683305fdf6eb6684f22555355e202",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:num-integer@0.1.46",
+   "digest": "sha256:7969661fd2958a5cb096e56c8e1ad0444ac2bbcd0061bd28660485a44879858f",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:num-integer@0.1.47",
+   "digest": "sha256:7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:num-traits@0.2.19",
+   "digest": "sha256:071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:objc2-app-kit@0.3.2",
+   "digest": "sha256:d49e936b501e5c5bf01fda3a9452ff86dc3ea98ad5f283e1455153142d97518c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2-cloud-kit@0.3.2",
+   "digest": "sha256:73ad74d880bb43877038da939b7427bba67e9dd42004a18b809ba7d87cee241c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2-core-data@0.3.2",
+   "digest": "sha256:0b402a653efbb5e82ce4df10683b6b28027616a2715e90009947d50b8dd298fa",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2-core-foundation@0.3.2",
+   "digest": "sha256:2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2-core-graphics@0.3.2",
+   "digest": "sha256:e022c9d066895efa1345f8e33e584b9f958da2fd4cd116792e15e07e4720a807",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2-core-image@0.3.2",
+   "digest": "sha256:e5d563b38d2b97209f8e861173de434bd0214cf020e3423a52624cd1d989f006",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2-core-location@0.3.2",
+   "digest": "sha256:ca347214e24bc973fc025fd0d36ebb179ff30536ed1f80252706db19ee452009",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2-core-text@0.3.2",
+   "digest": "sha256:0cde0dfb48d25d2b4862161a4d5fcc0e3c24367869ad306b0c9ec0073bfed92d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2-encode@4.1.0",
+   "digest": "sha256:ef25abbcd74fb2609453eb695bd2f860d389e457f67dc17cafc8b8cbc89d0c33",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2-exception-helper@0.1.1",
+   "digest": "sha256:c7a1c5fbb72d7735b076bb47b578523aedc40f3c439bea6dfd595c089d79d98a",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2-foundation@0.3.2",
+   "digest": "sha256:e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2-io-surface@0.3.2",
+   "digest": "sha256:180788110936d59bab6bd83b6060ffdfffb3b922ba1396b312ae795e1de9d81d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2-quartz-core@0.3.2",
+   "digest": "sha256:96c1358452b371bf9f104e21ec536d37a650eb10f7ee379fff67d2e08d537f1f",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2-ui-kit@0.3.2",
+   "digest": "sha256:d87d638e33c06f577498cbcc50491496a3ed4246998a7fbba7ccb98b1e7eab22",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2-user-notifications@0.3.2",
+   "digest": "sha256:9df9128cbbfef73cda168416ccf7f837b62737d748333bfe9ab71c245d76613e",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2-web-kit@0.3.2",
+   "digest": "sha256:b2e5aaab980c433cf470df9d7af96a7b46a9d892d521a2cbbb2f8a4c16751e7f",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:objc2@0.6.4",
+   "digest": "sha256:3a12a8ed07aefc768292f076dc3ac8c48f3781c8f2d5851dd3d98950e8c5a89f",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:once_cell@1.21.4",
+   "digest": "sha256:9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:opaque-debug@0.3.1",
+   "digest": "sha256:c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:open@5.4.0",
+   "digest": "sha256:a0b3d059e795d52b8a72fef45658620edd4d9c359b338564aa14391ffa511ed5",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:option-ext@0.2.0",
+   "digest": "sha256:04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:ordered-stream@0.2.0",
+   "digest": "sha256:9aa2b01e1d916879f73a53d01d1d6cee68adbb31d6d9177a8cfce093cced1d50",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:pango-sys@0.18.0",
+   "digest": "sha256:436737e391a843e5933d6d9aa102cb126d501e815b83601365a948a518555dc5",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:pango@0.18.3",
+   "digest": "sha256:7ca27ec1eb0457ab26f3036ea52229edbdb74dee1edd29063f5b9b010e7ebee4",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:parking_lot_core@0.9.12",
+   "digest": "sha256:2621685985a2ebf1c516881c026032ac7deafcda1a2c9b7850dc81e3dfcb64c1",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:parking_lot@0.12.5",
+   "digest": "sha256:93857453250e3077bd71ff98b6a65ea6621a19bb0f559a85248955ac12c45a1a",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:parking@2.2.1",
+   "digest": "sha256:f38d5652c16fde515bb1ecef450ab0f6a219d619a7274976324d5e377f7dceba",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:percent-encoding@2.3.2",
+   "digest": "sha256:9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:phf_codegen@0.13.1",
+   "digest": "sha256:49aa7f9d80421bca176ca8dbfebe668cc7a2684708594ec9f3c0db0805d5d6e1",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:phf_generator@0.13.1",
+   "digest": "sha256:135ace3a761e564ec88c03a77317a7c6b80bb7f7135ef2544dbe054243b89737",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:phf_macros@0.13.1",
+   "digest": "sha256:812f032b54b1e759ccd5f8b6677695d5268c588701effba24601f6932f8269ef",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:phf_shared@0.13.1",
+   "digest": "sha256:e57fef6bc5981e38c2ce2d63bfa546861309f875b8a75f092d1d54ae2d64f266",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:phf@0.13.1",
+   "digest": "sha256:c1562dc717473dbaa4c1f85a36410e03c047b2e7df7f45ee938fbef64ae7fadf",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:pin-project-lite@0.2.17",
+   "digest": "sha256:a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:piper@0.2.5",
+   "digest": "sha256:c835479a4443ded371d6c535cbfd8d31ad92c5d23ae9770a61bc155e4992a3c1",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:pkcs8@0.10.2",
+   "digest": "sha256:f950b2377845cebe5cf8b5165cb3cc1a5e0fa5cfa3e1f7f55707d8fd82e0a7b7",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:pkg-config@0.3.33",
+   "digest": "sha256:19f132c84eca552bf34cab8ec81f1c1dcc229b811638f9d283dceabe58c5569e",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:plist@1.10.0",
+   "digest": "sha256:7da1d65da6dd5d1e44199ac0f58712d241c0f439f80adea8924d832384087f85",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:png@0.17.16",
+   "digest": "sha256:82151a2fc869e011c153adc57cf2789ccb8d9906ce52c0b39a6b5697749d7526",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:png@0.18.1",
+   "digest": "sha256:60769b8b31b2a9f263dae2776c37b1b28ae246943cf719eb6946a1db05128a61",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:polling@3.11.0",
+   "digest": "sha256:5d0e4f59085d47d8241c88ead0f274e8a0cb551f3625263c05eb8dd897c34218",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:potential_utf@0.1.5",
+   "digest": "sha256:0103b1cef7ec0cf76490e969665504990193874ea05c85ff9bab8b911d0a0564",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:potential_utf@0.1.6",
+   "digest": "sha256:d83eb9bc6d8e5cf568e7a1101d60ee05e81ed50ea106026f3d18deeb046d7661",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:powerfmt@0.2.0",
+   "digest": "sha256:439ee305def115ba05938db6eb1644ff94165c5ab5e9420d1c1bcedbba909391",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:ppv-lite86@0.2.21",
+   "digest": "sha256:85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9",
+   "contexts": [
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:precomputed-hash@0.1.1",
+   "digest": "sha256:925383efa346730478fb4838dbe9137d2a47675ad789c546d150a6e1dd4ab31c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:proc-macro-crate@0.1.5",
+   "digest": "sha256:1d6ea3c4595b96363c13943497db34af4460fb474a95c43f4446ad341b8c9785",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:proc-macro-crate@1.3.1",
+   "digest": "sha256:7f4c021e1093a56626774e81216a4ce732a735e5bad4868a03f3ed65ca0c3919",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:proc-macro-crate@2.0.2",
+   "digest": "sha256:b00f26d3400549137f92511a46ac1cd8ce37cb5598a96d382381458b992a5d24",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:proc-macro-crate@3.5.0",
+   "digest": "sha256:e67ba7e9b2b56446f1d419b1d807906278ffa1a658a8a5d8a39dcb1f5a78614f",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:proc-macro-error-attr@1.0.4",
+   "digest": "sha256:a1be40180e52ecc98ad80b184934baf3d0d29f979574e439af5a55274b35f869",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:proc-macro-error@1.0.4",
+   "digest": "sha256:da25490ff9892aab3fcf7c36f08cfb902dd3e71ca0f9f9517bea02a73a5ce38c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:proc-macro2@1.0.107",
+   "digest": "sha256:985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:quick-xml@0.41.0",
+   "digest": "sha256:e660451e55124f798a69a5af3f49ccfbefbd41910eefd25caf2393e1f3473ec1",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:quinn-proto@0.11.16",
+   "digest": "sha256:2f4bfc015262b9df63c8845072ce59068853ff5872180c2ce2f13038b970e560",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:quinn-udp@0.5.15",
+   "digest": "sha256:35a133f956daabe89a61a685c2649f13d82d5aa4bd5d12d1277e1072a21c0694",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:quinn@0.11.11",
+   "digest": "sha256:0c1a41e437b6bbd489372cd4971de128e85c855f56c57f283d20ff016cf7c0a8",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:quote@1.0.47",
+   "digest": "sha256:1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:r-efi@5.3.0",
+   "digest": "sha256:69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:r-efi@6.0.0",
+   "digest": "sha256:f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:rand_chacha@0.2.2",
+   "digest": "sha256:f4c8ed856279c9737206bf725bf36935d8666ead7aa69b52be55af369d193402",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:rand_chacha@0.3.1",
+   "digest": "sha256:e6c10a63a0fa32252be49d21e7709d4d4baf8d231c2dbce1eaa8141b9b127d88",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:rand_chacha@0.9.0",
+   "digest": "sha256:d3022b5f1df60f26e1ffddd6c66e8aa15de382ae63b3a0c1bfc0e4d3e3f325cb",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:rand_core@0.10.1",
+   "digest": "sha256:63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:rand_core@0.5.1",
+   "digest": "sha256:90bde5296fc891b0cef12a6d03ddccc162ce7b2aff54160af9338f8d40df6d19",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:rand_core@0.6.4",
+   "digest": "sha256:ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c",
+   "contexts": [
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:rand_core@0.9.5",
+   "digest": "sha256:76afc826de14238e6e8c374ddcc1fa19e374fd8dd986b0d2af0d02377261d83c",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:rand_hc@0.2.0",
+   "digest": "sha256:ca3129af7b92a17112d59ad498c6f81eaf463253766b90396d39ea7a39d6613c",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:rand_pcg@0.10.2",
+   "digest": "sha256:caa0f4137e1c0a72f4c651489402276c8e8e1cf081f3b0ba156d2cbeef09e86a",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:rand@0.10.2",
+   "digest": "sha256:c7f5fa3a058cd35567ef9bfa5e75732bee0f9e4c55fa90477bef2dfcdbc4be80",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:rand@0.7.3",
+   "digest": "sha256:6a6b1679d49b24bbfe0c803429aa1874472f50d9b363131f0e89fc356b544d03",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:rand@0.8.7",
+   "digest": "sha256:22f6172bdec972074665ed81ed53b71da00bfc44b65a753cfde883ec4c702a1a",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:rand@0.9.5",
+   "digest": "sha256:b9ef1d0d795eb7d84685bca4f72f3649f064e6641543d3a8c415898726a57b41",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:raw-window-handle@0.6.2",
+   "digest": "sha256:20675572f6f24e9e76ef639bc5552774ed45f1c30e2951e1e99c59888861c539",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:redis@0.32.7",
+   "digest": "sha256:014cc767fefab6a3e798ca45112bccad9c6e0e218fbd49720042716c73cfef44",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:redox_syscall@0.5.18",
+   "digest": "sha256:ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:redox_users@0.5.2",
+   "digest": "sha256:a4e608c6638b9c18977b00b475ac1f28d14e84b27d8d42f70e0bf1e3dec127ac",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:ref-cast-impl@1.0.26",
+   "digest": "sha256:2c9283685feec7d69af75fb0e858d5e7378f33fe4fc699383b2916ab9273e03c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:ref-cast@1.0.26",
+   "digest": "sha256:216e8f773d7923bcba9ceb86a86c93cabb3903a11872fc3f138c49630e50b96d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:regex-automata@0.4.16",
+   "digest": "sha256:8fcfdb36bda0c880c5931cdc7a2bcdc8ba4556847b9d912bca70bc94708711ad",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:regex-automata@0.4.18",
+   "digest": "sha256:ad8553b9b26413251cbf30e620595c7a41b3887f03da04579c0e6b0d6a06b4b2",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:regex-syntax@0.8.11",
+   "digest": "sha256:d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:regex@1.13.1",
+   "digest": "sha256:f020237b6c8eed93db2e2cb53c00c60a8e1bc73da7d073199a1180401450218d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:reqwest@0.13.4",
+   "digest": "sha256:219c5811de6525e5416c7d5d53bb656d3afdbc6c5af816e0802bcfa42dbdc1c3",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:ring@0.17.14",
+   "digest": "sha256:a4689e6c2294d81e88dc6261c768b63bc4fcdb852be6d1352498b114f61383b7",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:rustc_version@0.4.1",
+   "digest": "sha256:cfcb3a22ef46e85b45de6ee7e79d063319ebb6594faafcf1c225ea92ab6e9b92",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:rustc-hash@2.1.3",
+   "digest": "sha256:6b1e7f9a428571be2dc5bc0505c13fb6bf936822b894ec87abf8a08a4e51742d",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:rustix@1.1.4",
+   "digest": "sha256:b6fe4565b9518b83ef4f91bb47ce29620ca828bd32cb7e408f0062e9930ba190",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:rustls-pemfile@2.2.0",
+   "digest": "sha256:dce314e5fee3f39953d46bb63bb8a46d40c2f8fb7cc5a3b6cab2bde9721d6e50",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:rustls-pki-types@1.15.1",
+   "digest": "sha256:2f4925028c7eb5d1fcdaf196971378ed9d2c1c4efc7dc5d011256f76c99c0a96",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:rustls-webpki@0.103.14",
+   "digest": "sha256:0527518605e68109d875e248ea259b6758801cf165e4b2c2733ae3b51f12535a",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:rustls@0.23.43",
+   "digest": "sha256:0283386ce02abc0151e1761d08802dfe86c173b0b494af5cbc086574e453da06",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:rustversion@1.0.23",
+   "digest": "sha256:cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:ryu@1.0.23",
+   "digest": "sha256:9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:same-file@1.0.6",
+   "digest": "sha256:93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:schemars_derive@0.8.22",
+   "digest": "sha256:32e265784ad618884abaea0600a9adf15393368d840e0222d101a072f3f7534d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:schemars@0.8.22",
+   "digest": "sha256:3fbf2ae1b8bc8e02df939598064d22402220cd5bbcca1c76f7d6a310974d5615",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:schemars@0.9.0",
+   "digest": "sha256:4cd191f9397d57d581cddd31014772520aa448f65ef991055d7f61582c65165f",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:schemars@1.2.2",
+   "digest": "sha256:687274d293b6cdc6e73e0fee520bf2049650090d7164f87672d212a3c530cf4a",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:scopeguard@1.2.0",
+   "digest": "sha256:94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:selectors@0.36.1",
+   "digest": "sha256:c5d9c0c92a92d33f08817311cf3f2c29a3538a8240e94a6a3c622ce652d7e00c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:semver@1.0.28",
+   "digest": "sha256:8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:serde_bytes@0.11.19",
+   "digest": "sha256:a5d440709e79d88e51ac01c4b72fc6cb7314017bb7da9eeff678aa94c10e3ea8",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:serde_core@1.0.229",
+   "digest": "sha256:67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:serde_derive_internals@0.29.1",
+   "digest": "sha256:18d26a20a969b9e3fdf2fc2d9f21eda6c40e2de84c9408bb5d3b05d499aae711",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:serde_derive@1.0.229",
+   "digest": "sha256:e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:serde_json@1.0.151",
+   "digest": "sha256:c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:serde_path_to_error@0.1.20",
+   "digest": "sha256:10a9ff822e371bb5403e391ecd83e182e0e77ba7f6fe0160b795797109d1b457",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:serde_repr@0.1.21",
+   "digest": "sha256:8d3b1629de253c70a0508c3899572da79ca359fdab27c7920ff00406df418906",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:serde_spanned@0.6.9",
+   "digest": "sha256:bf41e0cfaf7226dca15e8197172c295a782857fcb97fad1808a166870dee75a3",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:serde_spanned@1.1.1",
+   "digest": "sha256:6662b5879511e06e8999a8a235d848113e942c9124f211511b16466ee2995f26",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:serde_urlencoded@0.7.1",
+   "digest": "sha256:d3491c14715ca2294c4d6a88f15e84739788c1d030eed8c110436aafdaa2f3fd",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:serde_with_macros@3.21.0",
+   "digest": "sha256:84d57bc0c8b9a17920c178daa6bb924850d54a9c97ab45194bb8c17ad66bb660",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:serde_with@3.21.0",
+   "digest": "sha256:76a5c54c7310e7b8b9577c286d7e399ddd876c3e12b3ed917a8aabc4b96e9e8c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:serde-untagged@0.1.9",
+   "digest": "sha256:f9faf48a4a2d2693be24c6289dbe26552776eb7737074e6722891fadbe6c5058",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:serde@1.0.229",
+   "digest": "sha256:4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:serialize-to-javascript-impl@0.1.2",
+   "digest": "sha256:772ee033c0916d670af7860b6e1ef7d658a4629a6d0b4c8c3e67f09b3765b75d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:serialize-to-javascript@0.1.2",
+   "digest": "sha256:04f3666a07a197cdb77cdf306c32be9b7f598d7060d50cfd4d5aa04bfd92f6c5",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:servo_arc@0.4.3",
+   "digest": "sha256:170fb83ab34de17dc69aa7c67482b22218ddb85da56546f9bd6b929e32a05930",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:sha1_smol@1.0.1",
+   "digest": "sha256:bbfa15b3dddfee50a0fff136974b3e1bde555604ba463834a7eb7deb6417705d",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:sha2@0.10.9",
+   "digest": "sha256:a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:sha2@0.9.9",
+   "digest": "sha256:4d58a1e1bf39749807d89cf2d98ac2dfa0ff1cb3faa38fbb64dd88ac8013d800",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:sha3@0.10.9",
+   "digest": "sha256:77fd7028345d415a4034cf8777cd4f8ab1851274233b45f84e3d955502d93874",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:sharded-slab@0.1.7",
+   "digest": "sha256:f40ca3c46823713e0d4209592e8d6e826aa57e928f09752619fc696c499637f6",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:shlex@2.0.1",
+   "digest": "sha256:f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:signal-hook-registry@1.4.8",
+   "digest": "sha256:c4db69cba1110affc0e9f7bcd48bbf87b3f4fc7c61fc9155afd4c469eb3d6c1b",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:signature@2.2.0",
+   "digest": "sha256:77549399552de45a898a580c1b41d445bf730df867cc44e6c0233bbc4b8329de",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:simd-adler32@0.3.10",
+   "digest": "sha256:3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:siphasher@1.0.3",
+   "digest": "sha256:8ee5873ec9cce0195efcb7a4e9507a04cd49aec9c83d0389df45b1ef7ba2e649",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:slab@0.4.12",
+   "digest": "sha256:0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:smallvec@1.15.2",
+   "digest": "sha256:8ed6a63f02c8539c91a8685a86f4099661ba3da017932f6ebbea6de3f0fa7c90",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:socket2@0.6.5",
+   "digest": "sha256:c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:softbuffer@0.4.8",
+   "digest": "sha256:aac18da81ebbf05109ab275b157c22a653bb3c12cf884450179942f81bcbf6c3",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:solana-account-info@2.3.0",
+   "digest": "sha256:c8f5152a288ef1912300fc6efa6c2d1f9bb55d9398eb6c72326360b8063987da",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-account@2.2.1",
+   "digest": "sha256:0f949fe4edaeaea78c844023bfc1c898e0b1f5a100f8a8d2d0f85d0a7b090258",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-address-lookup-table-interface@2.2.2",
+   "digest": "sha256:d1673f67efe870b64a65cb39e6194be5b26527691ce5922909939961a6e6b395",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-atomic-u64@2.2.1",
+   "digest": "sha256:d52e52720efe60465b052b9e7445a01c17550666beec855cce66f44766697bc2",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-big-mod-exp@2.2.1",
+   "digest": "sha256:75db7f2bbac3e62cfd139065d15bcda9e2428883ba61fc8d27ccb251081e7567",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-bincode@2.2.1",
+   "digest": "sha256:19a3787b8cf9c9fe3dd360800e8b70982b9e5a8af9e11c354b6665dd4a003adc",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-blake3-hasher@2.2.1",
+   "digest": "sha256:a1a0801e25a1b31a14494fc80882a036be0ffd290efc4c2d640bfcca120a4672",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-borsh@2.2.1",
+   "digest": "sha256:718333bcd0a1a7aed6655aa66bef8d7fb047944922b2d3a18f49cbc13e73d004",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-clock@2.2.3",
+   "digest": "sha256:f8584296123df8fe229b95e2ebfd37ae637fe9db9b7d4dd677ac5a78e80dbfce",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-cpi@2.2.1",
+   "digest": "sha256:8dc71126edddc2ba014622fc32d0f5e2e78ec6c5a1e0eb511b85618c09e9ea11",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-decode-error@2.3.0",
+   "digest": "sha256:8c781686a18db2f942e70913f7ca15dc120ec38dcab42ff7557db2c70c625a35",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-define-syscall@2.3.0",
+   "digest": "sha256:2ae3e2abcf541c8122eafe9a625d4d194b4023c20adde1e251f94e056bb1aee2",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-epoch-rewards@2.2.1",
+   "digest": "sha256:86b575d3dd323b9ea10bb6fe89bf6bf93e249b215ba8ed7f68f1a3633f384db7",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-epoch-schedule@2.2.1",
+   "digest": "sha256:3fce071fbddecc55d727b1d7ed16a629afe4f6e4c217bc8d00af3b785f6f67ed",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-example-mocks@2.2.1",
+   "digest": "sha256:84461d56cbb8bb8d539347151e0525b53910102e4bced875d49d5139708e39d3",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-feature-gate-interface@2.2.2",
+   "digest": "sha256:43f5c5382b449e8e4e3016fb05e418c53d57782d8b5c30aa372fc265654b956d",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-fee-calculator@2.2.1",
+   "digest": "sha256:d89bc408da0fb3812bc3008189d148b4d3e08252c79ad810b245482a3f70cd8d",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-hash@2.3.0",
+   "digest": "sha256:b5b96e9f0300fa287b545613f007dfe20043d7812bee255f418c1eb649c93b63",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-instruction@2.3.3",
+   "digest": "sha256:bab5682934bd1f65f8d2c16f21cb532526fcc1a09f796e2cacdb091eee5774ad",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-instructions-sysvar@2.2.2",
+   "digest": "sha256:e0e85a6fad5c2d0c4f5b91d34b8ca47118fc593af706e523cdbedf846a954f57",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-keccak-hasher@2.2.1",
+   "digest": "sha256:c7aeb957fbd42a451b99235df4942d96db7ef678e8d5061ef34c9b34cae12f79",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-last-restart-slot@2.2.1",
+   "digest": "sha256:4a6360ac2fdc72e7463565cd256eedcf10d7ef0c28a1249d261ec168c1b55cdd",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-loader-v2-interface@2.2.1",
+   "digest": "sha256:d8ab08006dad78ae7cd30df8eea0539e207d08d91eaefb3e1d49a446e1c49654",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-loader-v3-interface@5.0.0",
+   "digest": "sha256:6f7162a05b8b0773156b443bccd674ea78bb9aa406325b467ea78c06c99a63a2",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-loader-v4-interface@2.2.1",
+   "digest": "sha256:706a777242f1f39a83e2a96a2a6cb034cb41169c6ecbee2cf09cb873d9659e7e",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-message@2.4.0",
+   "digest": "sha256:1796aabce376ff74bf89b78d268fa5e683d7d7a96a0a4e4813ec34de49d5314b",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-msg@2.2.1",
+   "digest": "sha256:f36a1a14399afaabc2781a1db09cb14ee4cc4ee5c7a5a3cfcc601811379a8092",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-native-token@2.3.0",
+   "digest": "sha256:61515b880c36974053dd499c0510066783f0cc6ac17def0c7ef2a244874cf4a9",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-nonce@2.2.1",
+   "digest": "sha256:703e22eb185537e06204a5bd9d509b948f0066f2d1d814a6f475dafb3ddf1325",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-program-entrypoint@2.3.0",
+   "digest": "sha256:32ce041b1a0ed275290a5008ee1a4a6c48f5054c8a3d78d313c08958a06aedbd",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-program-error@2.2.2",
+   "digest": "sha256:9ee2e0217d642e2ea4bee237f37bd61bb02aec60da3647c48ff88f6556ade775",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-program-memory@2.3.1",
+   "digest": "sha256:3a5426090c6f3fd6cfdc10685322fede9ca8e5af43cd6a59e98bfe4e91671712",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-program-option@2.2.1",
+   "digest": "sha256:dc677a2e9bc616eda6dbdab834d463372b92848b2bfe4a1ed4e4b4adba3397d0",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-program-pack@2.2.1",
+   "digest": "sha256:319f0ef15e6e12dc37c597faccb7d62525a509fec5f6975ecb9419efddeb277b",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-program@2.3.0",
+   "digest": "sha256:98eca145bd3545e2fbb07166e895370576e47a00a7d824e325390d33bf467210",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-pubkey@2.4.0",
+   "digest": "sha256:9b62adb9c3261a052ca1f999398c388f1daf558a1b492f60a6d9e64857db4ff1",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-rent@2.2.1",
+   "digest": "sha256:d1aea8fdea9de98ca6e8c2da5827707fb3842833521b528a713810ca685d2480",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-sanitize@2.2.1",
+   "digest": "sha256:61f1bc1357b8188d9c4a3af3fc55276e56987265eb7ad073ae6f8180ee54cecf",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-sdk-ids@2.2.1",
+   "digest": "sha256:5c5d8b9cc68d5c88b062a33e23a6466722467dde0035152d8fb1afbcdf350a5f",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-sdk-macro@2.2.1",
+   "digest": "sha256:86280da8b99d03560f6ab5aca9de2e38805681df34e0bb8f238e69b29433b9df",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-secp256k1-recover@2.2.1",
+   "digest": "sha256:baa3120b6cdaa270f39444f5093a90a7b03d296d362878f7a6991d6de3bbe496",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-serde-varint@2.2.2",
+   "digest": "sha256:2a7e155eba458ecfb0107b98236088c3764a09ddf0201ec29e52a0be40857113",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-serialize-utils@2.2.1",
+   "digest": "sha256:817a284b63197d2b27afdba829c5ab34231da4a9b4e763466a003c40ca4f535e",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-sha256-hasher@2.3.0",
+   "digest": "sha256:5aa3feb32c28765f6aa1ce8f3feac30936f16c5c3f7eb73d63a5b8f6f8ecdc44",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-short-vec@2.2.1",
+   "digest": "sha256:5c54c66f19b9766a56fa0057d060de8378676cb64987533fa088861858fc5a69",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-slot-hashes@2.2.1",
+   "digest": "sha256:0c8691982114513763e88d04094c9caa0376b867a29577939011331134c301ce",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-slot-history@2.2.1",
+   "digest": "sha256:97ccc1b2067ca22754d5283afb2b0126d61eae734fc616d23871b0943b0d935e",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-stable-layout@2.2.1",
+   "digest": "sha256:9f14f7d02af8f2bc1b5efeeae71bc1c2b7f0f65cd75bcc7d8180f2c762a57f54",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-stake-interface@1.2.1",
+   "digest": "sha256:5269e89fde216b4d7e1d1739cf5303f8398a1ff372a81232abbee80e554a838c",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-system-interface@1.0.0",
+   "digest": "sha256:94d7c18cb1a91c6be5f5a8ac9276a1d7c737e39a21beba9ea710ab4b9c63bc90",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-sysvar-id@2.2.1",
+   "digest": "sha256:5762b273d3325b047cfda250787f8d796d781746860d5d0a746ee29f3e8812c1",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-sysvar@2.3.0",
+   "digest": "sha256:b8c3595f95069f3d90f275bb9bd235a1973c4d059028b0a7f81baca2703815db",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-transaction-error@2.2.1",
+   "digest": "sha256:222a9dc8fdb61c6088baab34fc3a8b8473a03a7a5fd404ed8dd502fa79b67cb1",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:solana-vote-interface@2.2.6",
+   "digest": "sha256:b80d57478d6599d30acc31cc5ae7f93ec2361a06aefe8ea79bc81739a08af4c3",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:soup3-sys@0.5.0",
+   "digest": "sha256:7ebe8950a680a12f24f15ebe1bf70db7af98ad242d9db43596ad3108aab86c27",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:soup3@0.5.0",
+   "digest": "sha256:471f924a40f31251afc77450e781cb26d55c0b650842efafc9c6cbd2f7cc4f9f",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:spki@0.7.3",
+   "digest": "sha256:d91ed6c858b01f942cd56b37a94b3e0a1798290327d1236e4d9cf4eaca44d29d",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:stable_deref_trait@1.2.1",
+   "digest": "sha256:6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:string_cache_codegen@0.6.1",
+   "digest": "sha256:585635e46db231059f76c5849798146164652513eb9e8ab2685939dd90f29b69",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:string_cache@0.9.0",
+   "digest": "sha256:a18596f8c785a729f2819c0f6a7eae6ebeebdfffbfe4214ae6b087f690e31901",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:strsim@0.11.1",
+   "digest": "sha256:7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:subtle@2.6.1",
+   "digest": "sha256:13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292",
+   "contexts": [
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:swift-rs@1.0.7",
+   "digest": "sha256:4057c98e2e852d51fdcfca832aac7b571f6b351ad159f9eda5db1655f8d0c4d7",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:syn@1.0.109",
+   "digest": "sha256:72b64191b275b66ffe2469e8af2c1cfe3bafa67b529ead792a6d0160888b4237",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:syn@2.0.119",
+   "digest": "sha256:872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:syn@3.0.3",
+   "digest": "sha256:53e9bae58849f64dfa4f5d5ae372c8341f7305f82a3868709269343628b659a3",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:sync_wrapper@1.0.2",
+   "digest": "sha256:0bf256ce5efdfa370213c1dabab5935a12e49f2c58d15e9eac2870d3b4f27263",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:synstructure@0.13.2",
+   "digest": "sha256:728a70f3dbaf5bab7f0c4b1ac8d7ae5ea60a4b5549c8a5914361c99147a709d2",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:system-deps@6.2.2",
+   "digest": "sha256:a3e535eb8dded36d55ec13eddacd30dec501792ff23a0b1682c38601b8cf2349",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tao-macros@0.1.4",
+   "digest": "sha256:5f7eeb6d99155545da6150a1795945f16ac9c178deb2a5f2e74d776107bd5849",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tao@0.35.3",
+   "digest": "sha256:d1c93047acf68669466a34690ac58cca7010bd1b201e1ec86f1fd0a75d3dd4a9",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:target-lexicon@0.12.16",
+   "digest": "sha256:61c41af27dd6d1e27b1b16b489db798443478cef1f06a660c96db617ba5de3b1",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tauri-build@2.6.3",
+   "digest": "sha256:bc9ce40b16101cb6ea63d3e221567affd1c3a9205f95d7bc574941a10636b632",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tauri-codegen@2.6.3",
+   "digest": "sha256:08279169ff42f8fc45a1dbc9dcae888893ba95288142e5880c59b93a26d2cfc5",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tauri-macros@2.6.3",
+   "digest": "sha256:e8b394794f399a421811d06966343e7933fcae92d59f5180b9388d1174497a45",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tauri-plugin-opener@2.5.4",
+   "digest": "sha256:17e1bea14edce6b793a04e2417e3fd924b9bc4faae83cdee7d714156cceeed29",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tauri-plugin@2.6.3",
+   "digest": "sha256:74be5dd4bed9afbd145e5716b5fa2ec28cbc29c34ffa61c258c9273d896c8020",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tauri-runtime-wry@2.11.4",
+   "digest": "sha256:4e6fac707727b7a2f48e4ded90976324267371073edbb415ffb73bb0458d203f",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tauri-runtime@2.11.3",
+   "digest": "sha256:b0b4bc95aed361b0019067d189a1174a603d460d0f6c72606512d59fc9c12ec8",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tauri-utils@2.9.3",
+   "digest": "sha256:3e176a18e67764923c4f1ce66f25ae4abe5f688384d5eb1a0fa6c77f3d90f887",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tauri-winres@0.3.6",
+   "digest": "sha256:cc65d45c68858bfe420dd29e834b5d15dbecf8a07a8a16cf4d532c7b1f69d4b6",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tauri@2.11.5",
+   "digest": "sha256:667b20e2726d572dea2de7370da16e188eb06008faf9a92fab7cdc46791190b5",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tempfile@3.27.0",
+   "digest": "sha256:32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tendril@0.5.1",
+   "digest": "sha256:5fed54709c5b3a53d09bb1c113ea4f5ceafd1e772ddcb0030a82e1d56c087b08",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:thiserror-impl@1.0.69",
+   "digest": "sha256:4fee6c4efc90059e10f81e6d42c60a18f76588c3d74cb83a0b242a2b6c7504c1",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:thiserror-impl@2.0.19",
+   "digest": "sha256:43cbfe0cf76104d42a574802844187e84a305e531ed54455f11fbde0f10541cd",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:thiserror-impl@2.0.20",
+   "digest": "sha256:bc04cd3e1236dd4a98afca4569f2deb3f120e5422a4023be2cb683f8486292af",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:thiserror@1.0.69",
+   "digest": "sha256:b6aaf5339b578ea85b50e080feb250a3e8ae8cfcdff9a461c9ec2904bc923f52",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:thiserror@2.0.19",
+   "digest": "sha256:09a43598840e33d5b0331f38c5e30d13bb11c11210a4b58f0d9b18a5a5eefcd9",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:thiserror@2.0.20",
+   "digest": "sha256:ec86235f5fcc2a73650310756d2ac5b138a5780bbbdfae3eeccec992c435ba4f",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:thread_local@1.1.10",
+   "digest": "sha256:1ad99c4c6d32803332c548b1af0540b357b3f5fc0be8f6c6bfe8b2e6ae784070",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:time-core@0.1.9",
+   "digest": "sha256:9e1c906769ad99c88eaa54e728060edef082f8e358ff32030cb7c7d315e81109",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:time-macros@0.2.32",
+   "digest": "sha256:7e689342a48d2ea927c87ea50cabf8594854bf940e9310208848d680d668ed85",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:time@0.3.54",
+   "digest": "sha256:3e1d5e639ff6bab73cb6885cc7e7b1de96c3f32c68ec55f3952614bec1092244",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tinystr@0.8.3",
+   "digest": "sha256:c8323304221c2a851516f22236c5722a72eaa19749016521d6dff0824447d96d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tinystr@0.8.4",
+   "digest": "sha256:b1e27c91459209c2986af3dcf603a5a74a4368754ce37414f59acc971167f643",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:tinyvec_macros@0.1.1",
+   "digest": "sha256:1f3ccbac311fea05f86f61904b462b55fb3df8837a366dfc601a0161d0532f20",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:tinyvec@1.12.0",
+   "digest": "sha256:bb4ebadaa0af04fab11ae01eb5f9fdb5f9c5b875506e210e71c07873528baa7f",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:tokio-macros@2.7.2",
+   "digest": "sha256:78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:tokio-util@0.7.19",
+   "digest": "sha256:494815d09bf52b5548659851081238f0ca39ff638363907596da739561c62c52",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:tokio@1.53.1",
+   "digest": "sha256:202caea871b69668250d242070849eb495be178ed697a3e98aebce5bc81a0bed",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:toml_datetime@0.6.3",
+   "digest": "sha256:7cda73e2f1397b1262d6dfdcef8aafae14d1de7748d66822d3bfeeb6d03e5e4b",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:toml_datetime@0.7.5+spec-1.1.0",
+   "digest": "sha256:92e1cfed4a3038bc5a127e35a2d360f145e1f4b971b551a2ba5fd7aedf7e1347",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:toml_datetime@1.1.1+spec-1.1.0",
+   "digest": "sha256:3165f65f62e28e0115a00b2ebdd37eb6f3b641855f9d636d3cd4103767159ad7",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:toml_edit@0.19.15",
+   "digest": "sha256:1b5bb770da30e5cbfde35a2d7b9b8a2c4b8ef89548a7a6aeab5c9a576e3e7421",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:toml_edit@0.20.2",
+   "digest": "sha256:396e4d48bbb2b7554c944bde63101b5ae446cff6ec4a24227428f15eb72ef338",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:toml_edit@0.25.13+spec-1.1.0",
+   "digest": "sha256:6975367e4d2ef766d86af01ffad14b622fecc8d4357a998fbc4deb6e9bacaf9b",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:toml_parser@1.1.3+spec-1.1.0",
+   "digest": "sha256:1d38ac1cf9b95face32296c0a3ede1fdc270627c9d9c02a7274dd6d960dc4d56",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:toml_writer@1.1.2+spec-1.1.0",
+   "digest": "sha256:7d56353a2a665ad0f41a421187180aab746c8c325620617ad883a99a1cbe66d2",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:toml@0.5.11",
+   "digest": "sha256:f4f7f0dd8d50a853a531c426359045b1998f04219d88799810762cd4ad314234",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:toml@0.8.2",
+   "digest": "sha256:185d8ab0dfbb35cf1399a6344d8484209c088f75f8f68230da55d48d95d43e3d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:toml@0.9.12+spec-1.1.0",
+   "digest": "sha256:cf92845e79fc2e2def6a5d828f0801e29a2f8acc037becc5ab08595c7d5e9863",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:toml@1.1.4+spec-1.1.0",
+   "digest": "sha256:3aace63f4bbcdfc2c965b059de67119c89c4017a70d633be6c104910f67056f5",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tower-http@0.6.11",
+   "digest": "sha256:4cfcf7e2740e6fc6d4d688b4ef00650406bb94adf4731e43c096c3a19fe40840",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:tower-layer@0.3.3",
+   "digest": "sha256:121c2a6cda46980bb0fcd1647ffaf6cd3fc79a013de288782836f6df9c48780e",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:tower-service@0.3.3",
+   "digest": "sha256:8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:tower@0.5.3",
+   "digest": "sha256:ebe5ef63511595f1344e2d5cfa636d973292adc0eec1f0ad45fae9f0851ab1d4",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:tracing-attributes@0.1.31",
+   "digest": "sha256:7490cfa5ec963746568740651ac6781f701c9c5ea257c58e057f3ba8cf69e8da",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:tracing-core@0.1.36",
+   "digest": "sha256:db97caf9d906fbde555dd62fa95ddba9eecfd14cb388e4f491a66d74cd5fb79a",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:tracing-log@0.2.0",
+   "digest": "sha256:ee855f1f400bd0e5c02d150ae5de3840039a3f54b025156404e34c23c03f47c3",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:tracing-subscriber@0.3.23",
+   "digest": "sha256:cb7f578e5945fb242538965c2d0b04418d38ec25c79d160cd279bf0731c8d319",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:tracing@0.1.44",
+   "digest": "sha256:63e71662fa4b2a2c3a26f570f037eb95bb1f85397f3cd8076caed2f026a6d100",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:tray-icon@0.24.2",
+   "digest": "sha256:045979e3f037cd18ad1cb2a419dfda133c5c29c9f3453370079f2255d46c257e",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:try-lock@0.2.5",
+   "digest": "sha256:e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:typeid@1.0.3",
+   "digest": "sha256:bc7d623258602320d5c55d1bc22793b57daff0ec7efc270ea7d55ce1d5f5471c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:typenum@1.20.1",
+   "digest": "sha256:b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:uds_windows@1.2.1",
+   "digest": "sha256:f2f6fb2847f6742cd76af783a2a2c49e9375d0a111c7bef6f71cd9e738c72d6e",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:unic-char-property@0.9.0",
+   "digest": "sha256:a8c57a407d9b6fa02b4795eb81c5b6652060a15a7903ea981f3d723e6c0be221",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:unic-char-range@0.9.0",
+   "digest": "sha256:0398022d5f700414f6b899e10b8348231abf9173fa93144cbc1a43b9793c1fbc",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:unic-common@0.9.0",
+   "digest": "sha256:80d7ff825a6a654ee85a63e80f92f054f904f21e7d12da4e22f9834a4aaa35bc",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:unic-ucd-ident@0.9.0",
+   "digest": "sha256:e230a37c0381caa9219d67cf063aa3a375ffed5bf541a452db16e744bdab6987",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:unic-ucd-version@0.9.0",
+   "digest": "sha256:96bd2f2237fe450fcd0a1d2f5f4e91711124f7857ba2e964247776ebeeb7b0c4",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:unicode-ident@1.0.24",
+   "digest": "sha256:e6e4313cd5fcd3dad5cafa179702e2b244f760991f45397d14d4ebf38247da75",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:unicode-segmentation@1.13.3",
+   "digest": "sha256:c6f5d3c3b1bf09027a88a6bc961fc00497d651009560b5463668dc81b0fa87a8",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:untrusted@0.9.0",
+   "digest": "sha256:8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:url@2.5.8",
+   "digest": "sha256:ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:urlpattern@0.3.0",
+   "digest": "sha256:70acd30e3aa1450bc2eece896ce2ad0d178e9c079493819301573dae3c37ba6d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:utf8_iter@1.0.4",
+   "digest": "sha256:b6c140620e7ffbb22c2dee59cafe6084a59b5ffc27a8859a5f0d494b5d52b6be",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:uuid@1.24.0",
+   "digest": "sha256:bf3923a6f5c4c6382e0b653c4117f48d631ea17f38ed86e2a828e6f7412f5239",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:valuable@0.1.1",
+   "digest": "sha256:ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:version_check@0.9.5",
+   "digest": "sha256:0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:version-compare@0.2.1",
+   "digest": "sha256:03c2856837ef78f57382f06b2b8563a2f512f7185d732608fd9176cb3b8edf0e",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:vswhom-sys@0.1.3",
+   "digest": "sha256:fb067e4cbd1ff067d1df46c9194b5de0e98efd2810bbc95c5d5e5f25a3231150",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:vswhom@0.1.0",
+   "digest": "sha256:be979b7f07507105799e854203b470ff7c78a1639e330a58f183b5fea574608b",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:walkdir@2.5.0",
+   "digest": "sha256:29790946404f91d9c5d06f9874efddea1dc06c5efe94541a7d6863108e3a5e4b",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:want@0.3.1",
+   "digest": "sha256:bfa7760aed19e106de2c7c0b581b509f2f25d3dacaf737cb82ac61bc6d760b0e",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:wasi@0.11.1+wasi-snapshot-preview1",
+   "digest": "sha256:ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:wasi@0.9.0+wasi-snapshot-preview1",
+   "digest": "sha256:cccddf32554fecc6acb585f82a32a72e28b48f8c4c1883ddfeeeaa96f7d8e519",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:wasip2@1.0.4+wasi-0.2.12",
+   "digest": "sha256:b67efb37e106e55ce722a510d6b5f9c17f083e5fc79afc2badeb12cc313d9487",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:wasm-bindgen-futures@0.4.76",
+   "digest": "sha256:c62df1340f32221cb9c54d6a27b030e3dba64361d4a95bed55f9aacb44da291d",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:wasm-bindgen-macro-support@0.2.126",
+   "digest": "sha256:f3997c7839262f4ef12cf90b818d6340c18e80f263f1a94bf157d0ec4420380e",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:wasm-bindgen-macro-support@0.2.127",
+   "digest": "sha256:e11d33f857dc2fb11b8bc75aee111aa9cbeb12cd9f25efd3d4c2a3dd4e235284",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:wasm-bindgen-macro@0.2.126",
+   "digest": "sha256:167ce5e579f6bcf889c4f7175a8a5a585de84e8ff93976ce393efa5f2837aab1",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:wasm-bindgen-macro@0.2.127",
+   "digest": "sha256:77775f8f3f7217702089053b94958f8f54061a3f663417df76e19cbdcca29bc1",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:wasm-bindgen-shared@0.2.126",
+   "digest": "sha256:dc1b4cb0cc549fcf58d7dfc081778139b3d283a081644e833e84682ad71cea24",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:wasm-bindgen-shared@0.2.127",
+   "digest": "sha256:7ef64dbcc55df09c7e5a46182d181c2cfa3e925f3da937ea764728b4bbb9dcbf",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:wasm-bindgen@0.2.126",
+   "digest": "sha256:4b067c0c11094aef6b7a801c1e34a26affafdf3d051dba08456b868789aaf9a4",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:wasm-bindgen@0.2.127",
+   "digest": "sha256:1b70935747edd64d89de3efa29d73789b806c15798f8e7dca4d8ac356b50ce70",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:wasm-streams@0.5.0",
+   "digest": "sha256:9d1ec4f6517c9e11ae630e200b2b65d193279042e28edd4a2cda233e46670bbb",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:web_atoms@0.2.5",
+   "digest": "sha256:075474b12bcb3d2e3d4546580e9de478eeeead668a1761e2a8860c836b7ef297",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:web-sys@0.3.103",
+   "digest": "sha256:8622dcb61c0bcc9fffa6938bed81210af2da9a7e4a1a834b2e37a59b6dfb6141",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:web-time@1.1.0",
+   "digest": "sha256:5a6580f308b1fad9207618087a65c04e7a10bc77e02c8e84e9b00dd4b12fa0bb",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:webkit2gtk-sys@2.0.2",
+   "digest": "sha256:916a5f65c2ef0dfe12fff695960a2ec3d4565359fdbb2e9943c974e06c734ea5",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:webkit2gtk@2.0.2",
+   "digest": "sha256:a1027150013530fb2eaf806408df88461ae4815a45c541c8975e61d6f2fc4793",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:webview2-com-macros@0.8.1",
+   "digest": "sha256:67a921c1b6914c367b2b823cd4cde6f96beec77d30a939c8199bb377cf9b9b54",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:webview2-com-sys@0.38.2",
+   "digest": "sha256:381336cfffd772377d291702245447a5251a2ffa5bad679c99e61bc48bacbf9c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:webview2-com@0.38.2",
+   "digest": "sha256:7130243a7a5b33c54a444e54842e6a9e133de08b5ad7b5861cd8ed9a6a5bc96a",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:winapi-i686-pc-windows-gnu@0.4.0",
+   "digest": "sha256:ac3b87c63620426dd9b991e5ce0329eff545bccbbb34f3be09ff6fb6ab51b7b6",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:winapi-util@0.1.11",
+   "digest": "sha256:c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:winapi-x86_64-pc-windows-gnu@0.4.0",
+   "digest": "sha256:712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:winapi@0.3.9",
+   "digest": "sha256:5c839a674fcd7a98952e593242ea400abe93992746761e38641405d28b00f419",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:window-vibrancy@0.6.0",
+   "digest": "sha256:d9bec5a31f3f9362f2258fd0e9c9dd61a9ca432e7306cc78c444258f0dce9a9c",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows_aarch64_gnullvm@0.42.2",
+   "digest": "sha256:597a5118570b68bc08d8d59125332c54f1ba9d9adeedeef5b99b02ba2b0698f8",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows_aarch64_gnullvm@0.52.6",
+   "digest": "sha256:32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:windows_aarch64_msvc@0.42.2",
+   "digest": "sha256:e08e8864a60f06ef0d0ff4ba04124db8b0fb3be5776a5cd47641e942e58c4d43",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows_aarch64_msvc@0.52.6",
+   "digest": "sha256:09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:windows_i686_gnu@0.42.2",
+   "digest": "sha256:c61d927d8da41da96a81f029489353e68739737d3beca43145c8afec9a31a84f",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows_i686_gnu@0.52.6",
+   "digest": "sha256:8e9b5ad5ab802e97eb8e295ac6720e509ee4c243f69d781394014ebfe8bbfa0b",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:windows_i686_gnullvm@0.52.6",
+   "digest": "sha256:0eee52d38c090b3caa76c563b86c3a4bd71ef1a819287c19d586d7334ae8ed66",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:windows_i686_msvc@0.42.2",
+   "digest": "sha256:44d840b6ec649f480a41c8d80f9c65108b92d89345dd94027bfe06ac444d1060",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows_i686_msvc@0.52.6",
+   "digest": "sha256:240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:windows_x86_64_gnu@0.42.2",
+   "digest": "sha256:8de912b8b8feb55c064867cf047dda097f92d51efad5b491dfb98f6bbb70cb36",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows_x86_64_gnu@0.52.6",
+   "digest": "sha256:147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:windows_x86_64_gnullvm@0.42.2",
+   "digest": "sha256:26d41b46a36d453748aedef1486d5c7a85db22e56aff34643984ea85514e94a3",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows_x86_64_gnullvm@0.52.6",
+   "digest": "sha256:24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:windows_x86_64_msvc@0.42.2",
+   "digest": "sha256:9aec5da331524158c6d1a4ac0ab1541149c0b9505fde06423b02f5ef0106b9f0",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows_x86_64_msvc@0.52.6",
+   "digest": "sha256:589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:windows-collections@0.2.0",
+   "digest": "sha256:3beeceb5e5cfd9eb1d76b381630e82c4241ccd0d27f1a39ed41b2760b255c5e8",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-core@0.61.2",
+   "digest": "sha256:c0fdd3ddb90610c7638aa2b3a3ab2904fb9e5cdbecc643ddb3647212781c4ae3",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-core@0.62.2",
+   "digest": "sha256:b8e83a14d34d0623b51dce9581199302a221863196a1dde71a7663a4c2be9deb",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-future@0.2.1",
+   "digest": "sha256:fc6a41e98427b19fe4b73c550f060b59fa592d7d686537eebf9385621bfbad8e",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-implement@0.60.2",
+   "digest": "sha256:053e2e040ab57b9dc951b72c264860db7eb3b0200ba345b4e4c3b14f67855ddf",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-interface@0.59.3",
+   "digest": "sha256:3f316c4a2570ba26bbec722032c4099d8c8bc095efccdc15688708623367e358",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-link@0.1.3",
+   "digest": "sha256:5e6ad25900d524eaabdbbb96d20b4311e1e7ae1699af4fb28c17ae66c80d798a",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-link@0.2.1",
+   "digest": "sha256:f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:windows-numerics@0.2.0",
+   "digest": "sha256:9150af68066c4c5c07ddc0ce30421554771e528bde427614c61038bc2c92c2b1",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-result@0.3.4",
+   "digest": "sha256:56f42bd332cc6c8eac5af113fc0c1fd6a8fd2aa08a0119358686e5160d0586c6",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-result@0.4.1",
+   "digest": "sha256:7781fa89eaf60850ac3d2da7af8e5242a5ea78d1a11c49bf2910bb5a73853eb5",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-strings@0.4.2",
+   "digest": "sha256:56e6c93f3a0c3b36176cb1327a4958a0353d5d166c2a35cb268ace15e91d3b57",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-strings@0.5.1",
+   "digest": "sha256:7837d08f69c77cf6b07689544538e017c1bfcf57e34b4c0ff58e6c2cd3b37091",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-sys@0.45.0",
+   "digest": "sha256:75283be5efb2831d37ea142365f009c02ec203cd29a3ebecbc093d52315b66d0",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-sys@0.52.0",
+   "digest": "sha256:282be5f36a8ce781fad8c8ae18fa3f9beff57ec1b52cb3de0789201425d9a33d",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:windows-sys@0.59.0",
+   "digest": "sha256:1e38bc4d79ed67fd075bcc251a1c39b32a1776bbe92e5bef1f0bf1f8c531853b",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-sys@0.61.2",
+   "digest": "sha256:ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:windows-targets@0.42.2",
+   "digest": "sha256:8e5180c00cd44c9b1c88adb3693291f1cd93605ded80c250a75d472756b4d071",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-targets@0.52.6",
+   "digest": "sha256:9b724f72796e036ab90c1021d4780d4d3d648aca59e491e6b98e725b84e99973",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:windows-threading@0.1.0",
+   "digest": "sha256:b66463ad2e0ea3bbf808b7f1d371311c80e115c0b71d60efc142cafbcfb057a6",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows-version@0.1.7",
+   "digest": "sha256:e4060a1da109b9d0326b7262c8e12c84df67cc0dbc9e33cf49e01ccc2eb63631",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:windows@0.61.3",
+   "digest": "sha256:9babd3a767a4c1aef6900409f85f5d53ce2544ccdfaa86dad48c91782c6d6893",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:winnow@0.5.40",
+   "digest": "sha256:f593a95398737aeed53e489c785df13f3618e41dbcd6718c6addbf1395aa6876",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:winnow@0.7.15",
+   "digest": "sha256:df79d97927682d2fd8adb29682d1140b343be4ac0f08fd68b7765d9c059d3945",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:winnow@1.0.4",
+   "digest": "sha256:23b97319f7b8343df12cc98938e5c3eb436064524c8d2b4e30a1d3a36eecdf81",
+   "contexts": [
+    "host-desktop",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:winreg@0.55.0",
+   "digest": "sha256:cb5a765337c50e9ec252c2069be9bf91c7df47afb103b642ba3a53bf8101be97",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:wit-bindgen@0.57.1",
+   "digest": "sha256:1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:writeable@0.6.3",
+   "digest": "sha256:1ffae5123b2d3fc086436f8834ae3ab053a283cfac8fe0a0b8eaae044768a4c4",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:writeable@0.6.4",
+   "digest": "sha256:3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:wry@0.55.1",
+   "digest": "sha256:186f9871daa55fd9c016578b810d149de58367113db7fb72b462d2323ce19514",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:x11-dl@2.21.0",
+   "digest": "sha256:38735924fedd5314a6e548792904ed8c6de6636285cb9fec04d5b1db85c1516f",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:x11@2.21.0",
+   "digest": "sha256:502da5464ccd04011667b11c435cb992822c2c0dbde1770c988480d312a0db2e",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:yoke-derive@0.8.2",
+   "digest": "sha256:de844c262c8848816172cef550288e7dc6c7b7814b4ee56b3e1553f275f1858e",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:yoke@0.8.3",
+   "digest": "sha256:709fe23a0424b6a435d82152b1bd3fdfb0833487d5fa90d05d42762a9891fef5",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:zbus_macros@5.18.0",
+   "digest": "sha256:fe96480bed92df2b442a1a30df364e12d08eed03aeb061f2b8dc6afb2be91119",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:zbus_names@4.3.4",
+   "digest": "sha256:d8bf88b4a3ff53e883001e0e0115b297a9d53c31b9c1edd2bfdd853e3428624e",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:zbus@5.18.0",
+   "digest": "sha256:fe18fb60dc696039e738717b76eaea21e7a4489bbb1885020b43c94236d7e98a",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:zerocopy-derive@0.8.55",
+   "digest": "sha256:0fe976fb70c78cd64cccfe3a6fc142244e8a77b70959b30faf9d0ac37ee228eb",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:zerocopy-derive@0.8.56",
+   "digest": "sha256:f2ab42fc20575779bd240faa45f94a74256f755c0fa9e89f0ede20d91d0cdfc1",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:zerocopy@0.8.55",
+   "digest": "sha256:b5a105cd7b140f6eeec8acff2ea38135d3cab283ada58540f629fe51e46696eb",
+   "contexts": [
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:zerocopy@0.8.56",
+   "digest": "sha256:556764e583adb45a9f8d413c2a147fa7e8d821e48e12b14fd560b607998b75eb",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:zerofrom-derive@0.1.7",
+   "digest": "sha256:11532158c46691caf0f2593ea8358fed6bbf68a0315e80aae9bd41fbade684a1",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:zerofrom@0.1.8",
+   "digest": "sha256:0ec05a11813ea801ff6d75110ad09cd0824ddba17dfe17128ea0d5f68e6c5272",
+   "contexts": [
+    "host-desktop",
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:zeroize@1.9.0",
+   "digest": "sha256:e13c156562582aa81c60cb29407084cdb54c4164760106ab78e6c5b0858cf64e",
+   "contexts": [
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:zerotrie@0.2.4",
+   "digest": "sha256:0f9152d31db0792fa83f70fb2f83148effb5c1f5b8c7686c3459e361d9bc20bf",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:zerotrie@0.2.5",
+   "digest": "sha256:4ea269c3bd32f0a32c321907a2ae912ba6f4649bb0fc764a15627e99a7095a3f",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:zerovec-derive@0.11.3",
+   "digest": "sha256:625dc425cab0dca6dc3c3319506e6593dcb08a9f387ea3b284dbd52a92c40555",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:zerovec-derive@0.11.4",
+   "digest": "sha256:47402523226a02bfe5230160dc3ccc089aa6f6f19e7fcbb4e6f824bbb1b4aa62",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:zerovec@0.11.6",
+   "digest": "sha256:90f911cbc359ab6af17377d242225f4d75119aec87ea711a880987b18cd7b239",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:zerovec@0.11.7",
+   "digest": "sha256:94b5c6b5976d66c1d703c4fd17d3f5e43c8cedaacf604961b171adc7130896d8",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "cargo:zmij@1.0.23",
+   "digest": "sha256:29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",
+   "contexts": [
+    "host-desktop",
+    "operator-service",
+    "solana-program"
+   ]
+  },
+  {
+   "id": "cargo:zvariant_derive@5.13.1",
+   "digest": "sha256:38a708216a18780796770bfe3f4739c7c83a3e8f789b755534bbbc06e4e23e12",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:zvariant_utils@3.5.0",
+   "digest": "sha256:90cb9383f9b45290407a1258b202d3f8f01db719eb60b4e4055c6375af4fc7c7",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "cargo:zvariant@5.13.1",
+   "digest": "sha256:bee2a0bcd2a907786a456fff45aaaaf54c9ba5f50b71ae9ec1a4edd200c94911",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/checksums@3.1000.29",
+   "digest": "sha256:3a2d676aec07e9a9bad28ba55c3455ed0ec3bfaaba00e6a6faed74e184ee8ec0",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/client-s3@3.1127.0",
+   "digest": "sha256:502a775cc3060146c3c6805ef33908a76335395322a2dfe1d9a9ca1713bd9fea",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/core@3.977.9",
+   "digest": "sha256:553bcc5d5191b751bdf56f21a793f320fa9383c2e026b6dcc3988903e50eab8b",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/credential-provider-env@3.972.70",
+   "digest": "sha256:0a81fd770c8807da5854029f75712627f8ef9ab072789f10fe75bdc388affe35",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/credential-provider-http@3.972.72",
+   "digest": "sha256:2fdfd740abe32d1bf93fd12fe3bc7aecdf253b56ed00de36555178b6eb681a53",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/credential-provider-ini@3.973.15",
+   "digest": "sha256:35541ba7111317142d225fd619bd51060c756dca7c369f40798ebf5066230dd6",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/credential-provider-login@3.972.77",
+   "digest": "sha256:c8f4051ea210213c7bf60fc0c4e757e295c5e33ea3addc1ef98b678690661234",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/credential-provider-node@3.972.82",
+   "digest": "sha256:2f8732219e361edc37fdb26fec538c8037d292daab9e6f30eb7166911a6b200c",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/credential-provider-process@3.972.70",
+   "digest": "sha256:09d70d8a8a3ce2191f4cdcac64b0f509d5a59e9953f915ea5d1736f4ebffda13",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/credential-provider-sso@3.973.14",
+   "digest": "sha256:f6d80983c384e09007dcebc89e465941ffee15d6949ad52a782b6851369ec8de",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/credential-provider-web-identity@3.972.76",
+   "digest": "sha256:633b4cf4eaf7dda2eaeadf67cad5e721982fe2103169911ba7dff18455269235",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/middleware-sdk-s3@3.972.75",
+   "digest": "sha256:d60f51025213fa69fec9a96a6a9f893c5d219d300827fc44bc7d10388ce4b370",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/nested-clients@3.997.44",
+   "digest": "sha256:bfadc489d5343dc2908b9bb8c0a462d85fbca0ed6a41f7cf73b7c67ed5303951",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/signature-v4-multi-region@3.996.46",
+   "digest": "sha256:1c42034f02a90a2cd974903106fd8c282c78e1974f1fe5a66f6cbd93c50083dc",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/token-providers@3.1116.0",
+   "digest": "sha256:a237c326d8b8abdc6e8ee7d8fe0b4a41843e65be6d5a791421d16cd26b1bf001",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/types@3.974.5",
+   "digest": "sha256:a400c9da3fff45f069bf7771c5f911896e9bcc6f2c6912ed652c76e636f2f79a",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws-sdk/xml-builder@3.972.40",
+   "digest": "sha256:2f632bbd74225007cee0ae683284269f643889da03dfbd0f179f6ad9bf45e71a",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@aws/lambda-invoke-store@0.3.0",
+   "digest": "sha256:9ad184d7f16e463ca79668bdb5b16be0c421c1d1a289f6d6c5a26f39658cb667",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/aix-ppc64@0.28.1",
+   "digest": "sha256:a8213e2aab77aa3bac2986f14b063d6a2c73b8e990f912cf3148240779a902f5",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/android-arm@0.28.1",
+   "digest": "sha256:7cdd7bf3b1f32b98e05b2bd3b3d8e6494a609127d4949ccd623158131190bfd6",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/android-arm64@0.28.1",
+   "digest": "sha256:db807d7dc5b874395766752b6a69a19d0f3022dc23cc171967f2348174437046",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/android-x64@0.28.1",
+   "digest": "sha256:a7fe3dd3613a952f85b1a71a2a9a6311e83608f9385738ae0588036c3a5b62f0",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/darwin-arm64@0.28.1",
+   "digest": "sha256:5d64cc9bc527d598450b5f8d47ff293eb9f3aea38dd9eff67fd55d228c5ccb43",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/darwin-x64@0.28.1",
+   "digest": "sha256:4cc582287781c171f5ac2d216dc15ab1c40bc83bff59803211a68b66e0c762cb",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/freebsd-arm64@0.28.1",
+   "digest": "sha256:21d6e2e4354963b883c94295acac811fb5ccae64565add1d2b4800de79e79b88",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/freebsd-x64@0.28.1",
+   "digest": "sha256:4e147967a2e83a37d7940828180b273262b207dbfbb0401210b0f0b8c244613a",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/linux-arm@0.28.1",
+   "digest": "sha256:e561104a2b25e4dc8eeaffd08c7acbe6608d17cb3cf5c10564aff3ef96979993",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/linux-arm64@0.28.1",
+   "digest": "sha256:2145e9e686c95ee47c1181f83f272f0ff95820e52d7736fdcd9eeb106fd6456a",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/linux-ia32@0.28.1",
+   "digest": "sha256:8b14d5baeb1c24af0aa51c264e3baed254c2260f89ef53122aa94990342651ce",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/linux-loong64@0.28.1",
+   "digest": "sha256:da0458e915ed15cbf3ff88e4f6d5915e9acf631e5f5194853c3ed6937abd7a66",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/linux-mips64el@0.28.1",
+   "digest": "sha256:e80871cca79b9ba8cff095a47430bd6966166a8899bc38b14aa1e80e6972809c",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/linux-ppc64@0.28.1",
+   "digest": "sha256:dac8f3063e26d0b2b180ef40fb2c505bfd519ef952959f859940bf406e8b9527",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/linux-riscv64@0.28.1",
+   "digest": "sha256:18da29aadd3e9fca4510c0ce0063a4f78689cf5bca6f9d143f4cfbcf6cecd856",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/linux-s390x@0.28.1",
+   "digest": "sha256:7e1459ff57e4be55f5e025f0f4e322768bfa8cce16e8acd82a746ca02e8a4bb9",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/linux-x64@0.28.1",
+   "digest": "sha256:9ed00ab5330c94386f3273eda99a1fb0e8f37cfd6cb5270e4ad2fe3527da3546",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/netbsd-arm64@0.28.1",
+   "digest": "sha256:152b68aa6cd678348bed45f5415b0ffc704ee71ad6b5cfea60ddd8846df88d82",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/netbsd-x64@0.28.1",
+   "digest": "sha256:5e474fdb102907c0ea126c9fa3cea6515873d00d13298b6f9785f00cf8e70f96",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/openbsd-arm64@0.28.1",
+   "digest": "sha256:1b8f85e4ae38f0f411fb0d8d1d89926223ffc4381fdc168b199be9409317ca5c",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/openbsd-x64@0.28.1",
+   "digest": "sha256:9cc0139b48b4a29915162025e8819a75a903657a98469f5439052516538735ce",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/openharmony-arm64@0.28.1",
+   "digest": "sha256:55da121e57776992e71bf710294af3e949120cb90318e608b72ff095706ef07a",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/sunos-x64@0.28.1",
+   "digest": "sha256:d9dbb698f053dec9d612ac16dec3ec08639ded278fd390673b6050deca1d3989",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/win32-arm64@0.28.1",
+   "digest": "sha256:3eec4af19935fd2264601ec149e90e81b680586856a2b1a5473c762f739ef851",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/win32-ia32@0.28.1",
+   "digest": "sha256:8ca9744a58f8ef3bf5c2f1c2ba035a251c99d5890b545a4543437f49f2c01dd3",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@esbuild/win32-x64@0.28.1",
+   "digest": "sha256:5c5d62da7572b57ddc1fa3caedc36c1218b5d8d02ce9c7ee70e3339fce4453c4",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@fastify/accept-negotiator@2.0.1",
+   "digest": "sha256:3e2d66506b9e69adba083c5986b92b0a6d71dd8f2fe5644c1b55c46987150a0b",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@fastify/ajv-compiler@4.0.5",
+   "digest": "sha256:72598227a44f8d18dccbd234ea74150a1b10b609ecf0a87c77bd663f2a56e278",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@fastify/ajv-compiler@4.0.6",
+   "digest": "sha256:7c65d581bb832775ee0533d6f1f08784ccf3db6d6775f2fc3810bfbe83b6b6ec",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@fastify/cookie@11.1.2",
+   "digest": "sha256:3a89f54381d2f6c1afb91ff23da71c5a5d65fef467a6242853f4c91e0c07fe22",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@fastify/error@4.2.0",
+   "digest": "sha256:58ec6d9b9c29a78cbe98de68cf8d7b648ca4f8791db6c2d32d8a72e26415245f",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@fastify/fast-json-stringify-compiler@5.1.0",
+   "digest": "sha256:ee0b833182a3ef32328c6942c33b610c350ea1cc88a771faa22ce66e56982ae2",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@fastify/forwarded@3.0.1",
+   "digest": "sha256:ed0abdaf68078316129f6f1e58c310d64ab56314c974f1926532faf3f3ff7582",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@fastify/helmet@13.1.0",
+   "digest": "sha256:77613f9ab4c87f86e4102e0825da74bc2ac90ba1a86898713d1acd383e653994",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@fastify/merge-json-schemas@0.2.1",
+   "digest": "sha256:7f040daf23110134ecb74ae4ed9405c05fabfa969a587ea5cd13013329f44c28",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@fastify/proxy-addr@5.1.0",
+   "digest": "sha256:da23aa2f3bd9b3e1f5881287ac3e46363055b63d1add4c059f88515b35d26856",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@fastify/rate-limit@10.3.0",
+   "digest": "sha256:4340fcec045ae4e2822a7f3cf104dcd028d217bf0ed083d52fd77a677f958d27",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@fastify/send@4.2.1",
+   "digest": "sha256:059fe300f8b07c8faad6d9045004f4c44fa5abefdbd6be07a2d702eb8f18b982",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@fastify/static@10.1.12",
+   "digest": "sha256:abff397f14f4d402e0cbcc5cca8b97c8862ec0ab5d7c79670f3a11d01b3e2e78",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@ioredis/commands@1.10.0",
+   "digest": "sha256:a253eaa6685631c780de53b75fa24b0447acfd26dd74186a32820125976d2c50",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@isaacs/nonrecursive-glob-match@1.1.0",
+   "digest": "sha256:d8eab172188bcaa83b950160fcd7c0b9dc68f44f7c470660e5d7f4c8a437d658",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@lukeed/ms@2.0.2",
+   "digest": "sha256:fed80c8ee4923ee7d5a08fe6e30ba9244c45da7e19f7592b72dee235eb65f7d4",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@pinojs/redact@0.4.0",
+   "digest": "sha256:d66004def64efb6c13629b0740639344e0775fe537373674571711a2bb2fc704",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@prisma/client@6.19.3",
+   "digest": "sha256:d742c70dd4ca1b0f103ce14fa31114736f6374b4bee737b026b0826c78fd57dc",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@prisma/config@6.19.3",
+   "digest": "sha256:d083a09df428bc1bc25231f62db18dc36fca7d8980408305ee000d5da22cd1f7",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@prisma/debug@6.19.3",
+   "digest": "sha256:5d37d1e13867e8d88f8aca3f54e3df1b95dcfa4121312a57e2c9a0ee42eb9d8f",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@prisma/engines-version@7.1.1-3.c2990dca591cba766e3b7ef5d9e8a84796e47ab7",
+   "digest": "sha256:2c6fb37fcc1f76e71975946c7f169bea3e38c88f777e61e1ffbf73fc9b26e758",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@prisma/engines@6.19.3",
+   "digest": "sha256:d09aea4ed1e223f3e36d15dca819cfc8eb18b8ed200732200eadae780e425451",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@prisma/fetch-engine@6.19.3",
+   "digest": "sha256:3ab3b839698fb40f8d059d72a3274f55482556d2b65c8862d1d55ae42f692f71",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@prisma/get-platform@6.19.3",
+   "digest": "sha256:8f96ffd09a23f20524e15dc1ab7d9238884102f15bbc2c00d66b9133b583cd18",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-android-arm-eabi@4.62.2",
+   "digest": "sha256:69a97f25f90e28795cf045041732001dc71472af6411713d97ae1424b2336758",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-android-arm64@4.62.2",
+   "digest": "sha256:d397887e52084a7cedf650a2f3e2c6d97f258d0e2272f113b3606f8cae744454",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-darwin-arm64@4.62.2",
+   "digest": "sha256:d88076f79b94bbc7d4b0aa2f15b60d22cc743a32d26bc96b9be261de7306ed4d",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-darwin-x64@4.62.2",
+   "digest": "sha256:9c5a5a78642d0245d8cfb901f3798fafb505e01f16e15987c49533135997b77a",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-freebsd-arm64@4.62.2",
+   "digest": "sha256:78bdfd11de99f06d09c6342edc23177bf7d477602aa1e5ce4370015f9011b6b3",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-freebsd-x64@4.62.2",
+   "digest": "sha256:b04fceb2c63b666597a9389c3874630ef6888b2f73dad087a7f9bd848e7c0588",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-linux-arm-gnueabihf@4.62.2",
+   "digest": "sha256:15d7e7d42d07afdc6c7092d0361d05c5c8bfbee7f4b51a84409d271f3b6919c1",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-linux-arm-musleabihf@4.62.2",
+   "digest": "sha256:e2305229848f5562f76c97b96ca992a7408467fef38355bef7f2948882fd074a",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-linux-arm64-gnu@4.62.2",
+   "digest": "sha256:0f59dcf1c9f6ab3d6faac78f11a1ab2ebf6b94e07f813b291b518cfd1a18e340",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-linux-arm64-musl@4.62.2",
+   "digest": "sha256:c1c9078519802730a489aaf48bf3274ccf0c7651da3396aa10d9707919f3bd2f",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-linux-loong64-gnu@4.62.2",
+   "digest": "sha256:46b40afb65173d1d50097af5135f05ccf629b3f43df96cb925890e8debfa2815",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-linux-loong64-musl@4.62.2",
+   "digest": "sha256:3c4ec108b2f1600c120a63633e70d5008e9e8f23012bd7731f9dfce71ad73594",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-linux-ppc64-gnu@4.62.2",
+   "digest": "sha256:e6ef6caec5f70bc289e591da2251a820ac92e632779694ccbf5a70a3bbb28f9d",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-linux-ppc64-musl@4.62.2",
+   "digest": "sha256:6c983c40d913b7a05986bf15ba243fa11359002ecd858763987655ea5ae35140",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-linux-riscv64-gnu@4.62.2",
+   "digest": "sha256:91e0c4fa1b03d32eb7ab260a4fd417065cc0e5c57d7cf7d18629e32734389ea7",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-linux-riscv64-musl@4.62.2",
+   "digest": "sha256:c9661dcac93bd1577fec413d188579cc180407910dca0e9617fc59542b312d86",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-linux-s390x-gnu@4.62.2",
+   "digest": "sha256:279daaddc3005da171bc23101a04562820da4fdf6f8d43ea1854b860ab87ec0d",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-linux-x64-gnu@4.62.2",
+   "digest": "sha256:5d28e2577c2cded50f62061c3bd7c047d86016bc527ede8552aad0a32147f807",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-linux-x64-musl@4.62.2",
+   "digest": "sha256:0d61c4745bfa74793229f99bdf8ad7d5d88d059d9fe29b2248acab82e7bd4c8b",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-openbsd-x64@4.62.2",
+   "digest": "sha256:5d6e09119ac7022f79571dd1b464f723df606182ad3173f927ce1921d4816383",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-openharmony-arm64@4.62.2",
+   "digest": "sha256:3c8e2ef48ebe8648fdfea8afec3057b21aa39e8060ed500746faa8e3fe20d8a0",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-win32-arm64-msvc@4.62.2",
+   "digest": "sha256:e4d4484653132e5f08ea80c947302b8ea911d9c69d2ce5d4e49161fe984334b3",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-win32-ia32-msvc@4.62.2",
+   "digest": "sha256:833191ed452d8fc4a068002d89593468ffc454024f9bbdfd787a78611ed97214",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-win32-x64-gnu@4.62.2",
+   "digest": "sha256:f530cc6c12c512e7a7725a2b3d21c82f2329ecc8088248c22f34a18d38a05953",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@rollup/rollup-win32-x64-msvc@4.62.2",
+   "digest": "sha256:b945849f90d307d1740b55283bf56b1747406008ae9347d6e2e1e224d4273e15",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@smithy/core@3.33.3",
+   "digest": "sha256:3fdfde668cab2a1cc97e674dc9e93e6f9c49641690a83b6c4abffce0560c4a87",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@smithy/credential-provider-imds@4.5.2",
+   "digest": "sha256:01ce4798200c999ed16b932c90adfa63e83cd9b437bd8809c3ac68ced0310612",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@smithy/fetch-http-handler@5.8.0",
+   "digest": "sha256:e8d08130bff1b3aa99e738b9705fc9b5411dd6ce0f14371108a10ae968d79284",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@smithy/node-http-handler@4.12.1",
+   "digest": "sha256:e9d05919fbdee16d095febc4fb5a88da22a8e9e5bb7afc7fbd9d86e4fccf8eeb",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@smithy/signature-v4@5.7.3",
+   "digest": "sha256:f07d2e1a06b1c2c181ae4bffefc3ed16c20938df87e3b3e08df03e1a3c533c95",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@smithy/types@4.18.0",
+   "digest": "sha256:92b01fccd09d37575cd1f20caa879a986b07f53ad732a03163b98b602948e178",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@standard-schema/spec@1.1.0",
+   "digest": "sha256:a7cb7268be280ab518d450f8c3b07c86f23417225c0ab53691ed59b3067cceaf",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:@tauri-apps/api@2.0.0",
+   "digest": "sha256:cc91a259d974bee95dcc9597c971202c5eae18bfc8aa02a1853d31c0e0f5dcf5",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "npm:@tauri-apps/api@2.11.1",
+   "digest": "sha256:70a6defdbffbe388b3c2715a717bbacbd885c6ceba8b4ac69051a9794a939e0a",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "npm:@tauri-apps/cli-darwin-arm64@2.0.0",
+   "digest": "sha256:56a083fee9d9815f9e14dceb6ccc3f1ea0b85c56f8b069a625755d762e62563c",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@tauri-apps/cli-darwin-x64@2.0.0",
+   "digest": "sha256:3dea6188873dd21d324bf063452f6eab4a57174d975e23c5a8ca01ecec57c0c4",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@tauri-apps/cli-linux-arm-gnueabihf@2.0.0",
+   "digest": "sha256:9b8fc4c4855d137f3e933b56857262d5ce8ff785f60e59bbaeb75904c4bc1a09",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@tauri-apps/cli-linux-arm64-gnu@2.0.0",
+   "digest": "sha256:6899d13eeb6e5b782180265583bcf4aae11b9fe4cc4a82d65355450ac4e3f99d",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@tauri-apps/cli-linux-arm64-musl@2.0.0",
+   "digest": "sha256:dd56c120033bd3d80c3a317c8a1d06313de9b094da10608925cd539f89b7b302",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@tauri-apps/cli-linux-x64-gnu@2.0.0",
+   "digest": "sha256:5d67dcbcbb9b17f74671e1e4c67718afb86fc1cf946823d65f9f90ff1e1cd73a",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@tauri-apps/cli-linux-x64-musl@2.0.0",
+   "digest": "sha256:56a0e5973566753d123a91a1b690ceeed1caa36c6ce9ab125694c1041af6e6e7",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@tauri-apps/cli-win32-arm64-msvc@2.0.0",
+   "digest": "sha256:bc9fa28f706b64a86580415667d1f44f18169fa4c39d281db15d6c52d925865c",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@tauri-apps/cli-win32-ia32-msvc@2.0.0",
+   "digest": "sha256:4a67669af3e649e145a71b9c0215452fdcb6b233a0072219c72b5185c3c3c7f6",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@tauri-apps/cli-win32-x64-msvc@2.0.0",
+   "digest": "sha256:ffe986234fbe5dfa330f5c3d86929be47cd297fcd840be78a1034f39905dda53",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@tauri-apps/cli@2.0.0",
+   "digest": "sha256:f05d3f1e393fd141e3441ee89a2e22e6dee8dfff4875c3a3f2c8903b2721fcd5",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@tauri-apps/plugin-opener@2.5.4",
+   "digest": "sha256:9777de5af5eec927b83ca82709395944702e6edc0e3c17416fb4cb5264c1fdd2",
+   "contexts": [
+    "host-desktop"
+   ]
+  },
+  {
+   "id": "npm:@types/estree@1.0.9",
+   "digest": "sha256:ec8f3c0dfb21497db5a3480c45a6cf6f9b18d3b337b2ea4d03e3ef2a9c2bb358",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@types/node@22.20.1",
+   "digest": "sha256:6f99aae8d4a2bdecdce5a41a922b10943316edd4e6e6d4350f442d6c1688485f",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:@types/ws@7.4.7",
+   "digest": "sha256:146bbc3367d3b6acb667a2e0a9adff9fa40d5d6571efc01afb4f15ceef2fd99f",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:abstract-logging@2.0.1",
+   "digest": "sha256:9a2ab6159e9d3b04e10f1536fab762d18e09d353941a298171e57b6e25640994",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:ajv-formats@3.0.1",
+   "digest": "sha256:f4d6980fd367381fd29199066911e863db8d97496613b6c2c5b91563a150acc5",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:ajv@8.20.0",
+   "digest": "sha256:b2f0b3a893bbb8cc5efb6814f08b1499e19e31d5dd73683f5893382f48f6e7b3",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:atomic-sleep@1.0.0",
+   "digest": "sha256:44749ee4b82d2b5fa66323af77c5b836c08368667015a9c8a966033801a56964",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:avvio@9.3.0",
+   "digest": "sha256:f6045be9f2d859a829f97b4b31be4918bb12751c203bfd2140c426fa783abd2c",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:balanced-match@4.0.4",
+   "digest": "sha256:9025508d9125eee531bbc49ce3ae560183975ad595f058c378bd56af4152fb16",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:base-x@5.0.1",
+   "digest": "sha256:f048e22e388099a0fc4dc4c3b20454f01dba234b8219c2cbdba6661324fc4fb1",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:bowser@2.14.1",
+   "digest": "sha256:9701a257a1e25b0caf9740a48979d4d955e61c0e4dfa7508d4a789eb4e41caa0",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:brace-expansion@5.0.12",
+   "digest": "sha256:ef8448ec78f20b692f04fa6d01f39b5ab34c66404bea3429f5a39c6c9e0be8b4",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:bs58@6.0.0",
+   "digest": "sha256:01e00b90255c6d71698983441a4a04a10bd3cace0aa9d2398745ec9c4efcdbb4",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:c12@3.1.0",
+   "digest": "sha256:cc6af4ef196c8953e796070fabb2a7ab60af162ba200d775d13bccf359766032",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:chokidar@4.0.3",
+   "digest": "sha256:61a29da9d314c2cd33a7be7327014814c4620673e3d4be41b120aa8544868389",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:citty@0.1.6",
+   "digest": "sha256:5c3bf8eeb66e9b9cfa5f62f1c93aa5e835232304a25ba4796ac6e1d8493ae531",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:citty@0.2.2",
+   "digest": "sha256:fe93b8b2e27cc4eb109fd9f4f69f31e4b2887bbb80f6d43a8b1b99a4a9712d01",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:cluster-key-slot@1.1.1",
+   "digest": "sha256:3c82e2750c3287508da2b3b043c53219eeaa4ba5fc27d2e50edb4c3ffb0edb7c",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:confbox@0.2.4",
+   "digest": "sha256:6ea8c09484b07ebc936c93e3718f56af6dafe3463553e5c44dc4d0730940e33e",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:consola@3.4.2",
+   "digest": "sha256:da9fde00a7cf8bc01706872b4b36e4791b6be5e5a3330b539c702aaf51fb0e71",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:content-disposition@3.1.0",
+   "digest": "sha256:ceec325ebca98c3bb4e62e722cefd4fe8b510833aae1b7165ba49082838c68dd",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:cookie@1.1.1",
+   "digest": "sha256:0e9342b066986722098d9b108b238033862eae90b3d53ff90581538264d91b60",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:cookie@2.0.1",
+   "digest": "sha256:8516126668fc55128916561047c055db77d0401dee1db108adce7267b4b06ff0",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:debug@4.4.3",
+   "digest": "sha256:89c1ac9c946ee8905a875837114528e97eeae35e03be3190584b2216af43e4a7",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:deepmerge-ts@8.0.0",
+   "digest": "sha256:f70220296d046cfc7de09123d9e446dbc5b9a1675f5f467b34a57601dd386a82",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:defu@6.1.7",
+   "digest": "sha256:c9a6777f6837633e4eba91ed78dbd0be2d27ab0d9c53948dac6b927c819fbcd3",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:denque@2.1.0",
+   "digest": "sha256:3c904c4fb2d3f496eea55516712dad1cda62963001d44b11d93b73be7e25140e",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:depd@2.0.0",
+   "digest": "sha256:28a58a2056093441f1d00d677d95918d2e4b3e98bac86237159101cae315d4a7",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:dequal@2.0.3",
+   "digest": "sha256:941d90d6629878167d10d2a05d8c6df8f8fa13acc826616abb49db63ac6a5c35",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:destr@2.0.5",
+   "digest": "sha256:74e712f47d901d65965728643865cd47c85a59908f48de042deb96823bd20a64",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:dotenv@16.6.1",
+   "digest": "sha256:7495c5d7f2182736e3c40d280a72486ee93c278463a94f901a47266dffb47a82",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:effect@3.22.1",
+   "digest": "sha256:94d00b7672f53dcb7482c3eea269ae0ce704ff138d07e9103a26433b2bb3d986",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:empathic@2.0.0",
+   "digest": "sha256:52857732e37bf2a49ab9bb36cab34d68a692a3c31df7fcc7a17ab29b96915459",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:esbuild@0.28.1",
+   "digest": "sha256:eb8ef756f8299d16d5c8b35678606d715ba29923f500db7b37c181310eed40a5",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:escape-html@1.0.3",
+   "digest": "sha256:a101155c3cbdfb1e4f98f2f83c8b5e392db6accfa606df0eba8b87a5762b0366",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:exsolve@1.1.0",
+   "digest": "sha256:e01d7a71859cea1fe7699153774ca7ff102f05eeec730d8f0fdc0b5ea30df5f2",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:fast-check@3.23.2",
+   "digest": "sha256:e0dc9a854e04856bd9962fc64001a21d609d44a3ef0f3b1b224de5f488334646",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:fast-decode-uri-component@1.0.1",
+   "digest": "sha256:de015feadef7113b88f0a56a04f8f7b4f3566d43823adc452216fc081ce8d2a7",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:fast-deep-equal@3.1.3",
+   "digest": "sha256:b019a0980f27638dc3f85836b0e478f188e00d7a6e5852c0819fa86f56e47b8f",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:fast-json-stringify@7.0.1",
+   "digest": "sha256:a887740fd16ad88d84b0669ca182cdb06776750739752166d63e184569356a31",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:fast-querystring@1.1.2",
+   "digest": "sha256:f165a9cb6994ee56b985821adcab43d858cbad39cfcd3315424a7552b732a722",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:fast-uri@3.1.9",
+   "digest": "sha256:4f5a67f7b61110aae7b3ad38e806627f5712f4c150bd38eb804a562e69a9ee5e",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:fast-uri@4.2.3",
+   "digest": "sha256:781233dfc458464975bc5d67392aab75503dee65a5d06a7231f702a8cefe97c5",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:fastify-plugin@5.1.0",
+   "digest": "sha256:27c12cf73dd7f2b31d4b5220e572e870eb938570f106cdeeb3bf092f1aba8dc3",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:fastify-plugin@6.0.0",
+   "digest": "sha256:0d07c8759627ca6003c1d497c5919a291abd8f668f5fa30ea3fa27d1d8cf1e4c",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:fastify@5.12.8",
+   "digest": "sha256:459048aabd9311309f4f95b36e8ca065e3a4613ded292bcf50442926931e4748",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:fastq@1.20.1",
+   "digest": "sha256:6603b1b41a0dedbb3dd2e13fbb885a6df366ef83d26f5bf0f781fd9358d5a19f",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:fdir@6.5.0",
+   "digest": "sha256:241ddcd9f31e2a1fca405326017dbb8333ce174198e887f0f96387c29f0d365e",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:find-my-way@9.10.0",
+   "digest": "sha256:6e2e412b9f166f9dabdb3f2266904cccedfd46008ef53cb56a46f29906cfa7cc",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:fsevents@2.3.3",
+   "digest": "sha256:c77e7a5d5ff31dd7acea7c44d4a0455e0528cdacbd24a8cb6c82b66d239b587e",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:giget@2.0.0",
+   "digest": "sha256:9bc6321a9789e115810b206f9cb81c548a9327aa9476d8ea62282db9331d83e3",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:glob@14.0.6",
+   "digest": "sha256:25783530017d408140b709492053f419379b272ecd6ec36b09e23b65bc2e7467",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:helmet@8.3.0",
+   "digest": "sha256:b8a9ed18c15665bf2de38f409468904dd3d4bbb849b946f6b4557ee7e7ab449b",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:http-errors@2.0.1",
+   "digest": "sha256:ad62bbb11baf079699a3f269ed089efdb589be16083ceed94a1117801e1a6c61",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:inherits@2.0.4",
+   "digest": "sha256:d94dbc6c1bb3c5ac0fb12a73ade187108fc60de273a1b754f55044eb5e24afaf",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:ioredis@5.11.1",
+   "digest": "sha256:56b4e71ea1c54d22161a83c5d941f22c9ea53f23ecfbf332e33b7a1157b0f22b",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:ipaddr.js@2.4.0",
+   "digest": "sha256:c44e3cdd05be3747a867233e0c77d0cf950e51b60fc5e1aa72b4514a32073958",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:jiti@2.7.0",
+   "digest": "sha256:8dd0d365fb49c0e7cc42d6a00df6fb2da9056fc24492094346fc34ecdbcf28ca",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:json-schema-ref-resolver@3.0.0",
+   "digest": "sha256:abbcae713d66f530be057b05affde461e0c8041a6f72bdd641eceacb673e9e62",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:json-schema-traverse@1.0.0",
+   "digest": "sha256:023222622df29fc274bde5d3590e47aa1d4a8e3c1d6e2aba029948ed79799b21",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:light-my-request@6.6.0",
+   "digest": "sha256:16270b0b82c7ffff1c1c364bfa161c23ac155aed98d4b09a140e0d80c8789930",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:lru-cache@11.5.4",
+   "digest": "sha256:4d7302945be1fe13be399cfc95a901221a7d9ec45a61d2c381eae5d42cd60923",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:mime@3.0.0",
+   "digest": "sha256:1634d866d08d3aff0b6a5a89d0d794cd54489fd68fc60159ef98385c429f7f54",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:minimatch@11.0.9",
+   "digest": "sha256:fc8a4ba8a9ad37a4c8163fc170336bb22514597d247663d148d5435dda60c661",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:minipass@7.1.3",
+   "digest": "sha256:52ac61be743755e3fdc98e560086d0d4a1e2c7fd3643387792db38e322d27d12",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:ms@2.1.3",
+   "digest": "sha256:f6616e15e530ed552f9daa2d3ce71963947c6bc7c98c9b64fd3e673fd02622c6",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:nanoid@3.3.18",
+   "digest": "sha256:b9dc81cb403ea2510314dd2d1ad8d71934f325db90c1b43805e781b87e3fb009",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:node-fetch-native@1.6.7",
+   "digest": "sha256:f60116b7c99ef401e3c46ec7d3ad97d66f5ccf1fd45eee9a2d95136c981314a7",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:nypm@0.6.8",
+   "digest": "sha256:e958622e501fd9713cc30df651bfeadf9559dfe888f7e54ea7fceec70ec4daca",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:ohash@2.0.11",
+   "digest": "sha256:e41595f63a907331fb7244a182496651a0bc1c3be36a93cbd038189393ae9ee0",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:on-exit-leak-free@2.1.2",
+   "digest": "sha256:1ed10cfc6a8a8807b1c7b7eae520dbd15a104d5d0256202f8b08e1ec56cda1a8",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:path-scurry@3.0.3",
+   "digest": "sha256:04c716229f6826ef24c96592d30a2433f0956bb8df9575ea06b3c8a3c5404157",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:pathe@2.0.3",
+   "digest": "sha256:6e3b73bc5dbb7f8a108ff5d8459b07da04062e822c662339416525510696df36",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:perfect-debounce@1.0.0",
+   "digest": "sha256:cd1661552373ede17a3468b99f8e0322b0997651294ee9b2f7a8c78d4904b7ae",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:picocolors@1.1.1",
+   "digest": "sha256:d3aedb2807967b7eb37fd11b03b7e3701e725af79c650d0812ff7213f8f882d9",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:picomatch@4.0.5",
+   "digest": "sha256:e89c478225a42b3793bb4a39fd576de142c9829c26a5bd71782249e48b112f51",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:pino-abstract-transport@3.0.0",
+   "digest": "sha256:c02acefdad584490119ebd0ce2cdf29dead64971082a7ea74c28d92eef5a3c6a",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:pino-std-serializers@7.1.0",
+   "digest": "sha256:c8ee1578a9fd84a929924515d7572eaeb4a3944d38953eaf8eb3dbd165020763",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:pino@10.3.1",
+   "digest": "sha256:f570202f76745e817d96077bda2243a1420dcf543aea5d0abb1591252e6b06af",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:pkg-types@2.3.1",
+   "digest": "sha256:4a3bfe86d4a2cc13705f01e38805b15fb5bbea7213903b89db8bc4a173cf632f",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:postcss@8.5.26",
+   "digest": "sha256:9ea29f58a51822c17bc7eb198d4f0fb2cd66fa02feb193efb6ece17ce011a882",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:prisma@6.19.3",
+   "digest": "sha256:2f80b9a34fe3a3605469281067ad7990a65f085a1b0551c16757535730b18ab1",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:process-warning@4.0.1",
+   "digest": "sha256:828285e437d503f1e315053aa6bff99e859b5f352878fe7eba171fe824696ca6",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:process-warning@5.1.0",
+   "digest": "sha256:98812059c26360ab9a3908a0de8556be7ef63c71fb76d04285a81e2c5d12451f",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:pure-rand@6.1.0",
+   "digest": "sha256:cb9e5ff9b8f365590b793b63a29941913414285a143ba2ac8313f963f7f06fd7",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:quick-format-unescaped@4.0.4",
+   "digest": "sha256:acba54ec5587ffddfb0811b693aad4844366772f01511291302d3380d431a485",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:rc9@2.1.2",
+   "digest": "sha256:d4d6894c864077f135ad4298ef4a1c84ff61fb54c7e35e5c832c4e1ba10f457b",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:readdirp@4.1.2",
+   "digest": "sha256:766ea2ba6314aefe6b939c9bbe3999cc473286578aeb1c3805338c2dbd655f5a",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:real-require@0.2.0",
+   "digest": "sha256:2aa86d462e4bcec95cca91c935002e102644e1bb2fcd36a9b52e4f4555c73f96",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:real-require@1.0.0",
+   "digest": "sha256:7a12c339665133f4ae2a2f447dfe1521c9969ede6c80dd09e781f600a2da3763",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:redis-errors@1.2.0",
+   "digest": "sha256:e68e10e611083788a7dcb4371334de77c38704f4c8d437e4f95987312ce0a8f4",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:redis-parser@3.0.0",
+   "digest": "sha256:d2232615ea4afeec9ca100650fbd947e569d2c396df7e78687517387da44bd4c",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:require-from-string@2.0.2",
+   "digest": "sha256:cb694a4965908f7775a0c757f00cf4e624d193cd71d77988fbcca0f597b88d82",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:ret@0.5.1",
+   "digest": "sha256:aac8666d14e0b28f987f29895fa204e7f2f509e6097a45793f8106ae1f070b16",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:reusify@1.1.0",
+   "digest": "sha256:2460004412100eea8e96b98f14d3dfb4e22a6628654e5431d14f974c6201ca18",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:rfdc@1.4.1",
+   "digest": "sha256:559af1871d927b198ddfa472da35839ba31b01fdf4645206aae279cab91d566a",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:rollup@4.62.2",
+   "digest": "sha256:027a15633b3bb2daf879ad4002488050b636c2c56dc8a3a71348c87cfd363373",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:safe-regex2@5.1.2",
+   "digest": "sha256:e102fe1f7a3389fc124862eed458fa49decab642ee208c6d24115f45a78619de",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:safe-stable-stringify@2.5.0",
+   "digest": "sha256:acf5b4e0f8e5f0bfd9479eae41a6dd90e175d89eecd98fe1c834eab602073e91",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:secure-json-parse@4.1.0",
+   "digest": "sha256:c60942c81cbd56b695c8a0ddb1558933d5f20c63b8176ad594717fe5aaf842eb",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:semver@7.8.5",
+   "digest": "sha256:d85045d4300d7d57c891336b95df532e73f34c22ffcd222452b6d08b9d127d5d",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:set-cookie-parser@2.7.2",
+   "digest": "sha256:1fdf9181ca54f9cdbd4d6bcfc59d28d9f0495fc2743029169d8213987210596c",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:setprototypeof@1.2.0",
+   "digest": "sha256:c83bcc6ea632567e3f6928a83a1c0c7073519aaca9b88b847a3b404417eadfe2",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:sonic-boom@4.2.1",
+   "digest": "sha256:bf128eca0c2a2ed9eb9f598a69eb374df08f3886dd9c506c5129935487166b87",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:source-map-js@1.2.1",
+   "digest": "sha256:f126a6f9fca487a43219d8cb8c3a955279187a966119d548eb5cd47e999d4853",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:split2@4.2.0",
+   "digest": "sha256:e0061e7f042fc5ff6dcda8afb66619757d92ab1ff514a28a5904f2ebde27bf54",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:standard-as-callback@2.1.0",
+   "digest": "sha256:d769cc0470d53b86d42649ad5e48bd7119cddec05c1b78f5fdd7d65797b73a4f",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:statuses@2.0.2",
+   "digest": "sha256:ca800a24710488b568f4e73e8f570dd6b911c122cbf42b06930dee7c25949fe0",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:thread-stream@4.2.0",
+   "digest": "sha256:e98272ddea88338742f60df3328bcb616efcb7c6184ddb0ee5608058b73f1885",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:tinyexec@1.2.4",
+   "digest": "sha256:ec38cc26184bd21d8f5f88fe434972247b8a9280d1ceaba2cdb14fa6858657cc",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:tinyglobby@0.2.17",
+   "digest": "sha256:afb4afae9175f8b873ac13e1d21cea0997a0bcb40c3598613a834490058cb562",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:toad-cache@3.7.4",
+   "digest": "sha256:fb7f029bae841d6c98fe234c8fa171c1dce6b287a7c4cf9295f772771a30ffc4",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:toidentifier@1.0.1",
+   "digest": "sha256:186fcc77488de327daf911d362d4e773bab9909f1df2a5f0c20b875205b92e08",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:tslib@2.8.1",
+   "digest": "sha256:66f635d5eeabae44807534976913a102cf615b9a045368359c9f79ae6ee2119e",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:tsx@4.23.1",
+   "digest": "sha256:e3905210fa2c05106ab4d75c7477088c34a7db4dec8cc2d9c8f9ef5dde3da344",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:tweetnacl@1.0.3",
+   "digest": "sha256:5f8dc49cb4483e206ba3ebb22abbccfc0218c59b60fc78cce24197ced5b9e102",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:typescript@5.8.3",
+   "digest": "sha256:72e75dbeb92c2e6eb9a34cb59d74fab5c2ee6f32a0324a89405f6165d5a08374",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:typescript@5.9.3",
+   "digest": "sha256:10e108c9cf7d5f2879053dff18515fb405abf2ccef63eaaf017d9c571687a1d3",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:undici-types@6.21.0",
+   "digest": "sha256:cfa1a9a5e18988850e548f4f6b629c58da32dc32bebb116e58ea301e516fd16d",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:vite@7.3.6",
+   "digest": "sha256:c90bd3ea5e6a301d6aac20d22b314fad893a7ac7b010b91a4ac65bb68dd947a6",
+   "contexts": [
+    "build"
+   ]
+  },
+  {
+   "id": "npm:ws@7.5.14",
+   "digest": "sha256:64e7e02ddd98d39a90ced6c9301a4b580102ee1849512fa6cf16c8a5506884bf",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "npm:zod@4.6.7",
+   "digest": "sha256:84efd155bed93270286e793fc951be270b536cbd5b0eeb111f0fa3967201d698",
+   "contexts": [
+    "operator-service"
+   ]
+  },
+  {
+   "id": "pypi:aioquic@1.3.0",
+   "digest": "sha256:396e5f53f6ddb27713d9b5bb11d8f0f842e42857b7e671c5ae203bf618528550",
+   "contexts": [
+    "provider-installed"
+   ]
+  },
+  {
+   "id": "pypi:attrs@26.1.0",
+   "digest": "sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+   "contexts": [
+    "provider-installed"
+   ]
+  },
+  {
+   "id": "pypi:base58@2.1.1",
+   "digest": "sha256:11a36f4d3ce51dfc1043f3218591ac4eb1ceb172919cebe05b52a5bcc8d245c2",
+   "contexts": [
+    "provider-installed"
+   ]
+  },
+  {
+   "id": "pypi:certifi@2026.11.20",
+   "digest": "sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+   "contexts": [
+    "provider-installed"
+   ]
+  },
+  {
+   "id": "pypi:cffi@2.1.1",
+   "digest": "sha256:c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+   "contexts": [
+    "provider-installed"
+   ]
+  },
+  {
+   "id": "pypi:cryptography@51.0.1",
+   "digest": "sha256:da039a0be9bf0d9f45d9993dc73335791f254049fb0acedf83b8af86d6dd99d4",
+   "contexts": [
+    "provider-installed"
+   ]
+  },
+  {
+   "id": "pypi:pycparser@3.12",
+   "digest": "sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+   "contexts": [
+    "provider-installed"
+   ]
+  },
+  {
+   "id": "pypi:pylsqpack@0.3.24",
+   "digest": "sha256:6024854eb16d32803d4890fb90a73b9348c74b61c0770680aefaaa75f8456e8c",
+   "contexts": [
+    "provider-installed"
+   ]
+  },
+  {
+   "id": "pypi:pynacl@1.5.0",
+   "digest": "sha256:06b8f6fa7f5de8d5d2f7573fe8c863c051225a27b61e6860fd047b1775807858",
+   "contexts": [
+    "provider-installed"
+   ]
+  },
+  {
+   "id": "pypi:pyopenssl@26.5.1",
+   "digest": "sha256:4bac4bdf7c4a8004318afbf6291b0a67da0ac5c83c70a277215cd7a846f5df1c",
+   "contexts": [
+    "provider-installed"
+   ]
+  },
+  {
+   "id": "pypi:service-identity@26.1.0",
+   "digest": "sha256:68c32dadbb69135fb951077677e07cd7f6031020f3a8c8f47a28cda8a0742118",
+   "contexts": [
+    "provider-installed"
+   ]
+  },
+  {
+   "id": "pypi:websocket-client@1.9.0",
+   "digest": "sha256:af248a825037ef591efbf6ed20cc5faa03d3b47b9e5a2230a529eeee1c1fc3ef",
+   "contexts": [
+    "provider-installed"
+   ]
+  }
+ ]
+}

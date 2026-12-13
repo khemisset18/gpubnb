@@ -9,6 +9,33 @@ permissions:
   contents: read
 
 jobs:
+  zero-royalty:
+    # OPEN_ZERO_ROYALTY profile (compliance/open-policy.json): the rights registry must
+    # describe the repository exactly; no component is approved by hand.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Test the Zero Royalty guard (positive and negative case per refusal type)
+        run: node --test scripts/zero-royalty.test.mjs
+      - name: Check the rights registry against the repository
+        # Fails on an un-inventoried component, a lockfile, pin, base image or download that
+        # changed, altered or expired evidence, a hand-edited registry or list, or an
+        # admission offer that cites a component that is not ALLOWED.
+        run: node scripts/zero-royalty.mjs check
+      - name: Re-derive the Cargo inventories from the published crate archives
+        run: |
+          node scripts/zero-royalty-inventory.mjs --cargo-only
+          git diff --exit-code -- compliance/inventory
+      - name: Re-derive the Rust notices shipped with the Host Desktop and the escrow program
+        run: |
+          node scripts/crate-notices.mjs apps/host-desktop/THIRD-PARTY-NOTICES.rust.txt "GPUbnb Host Desktop (Rust crates)" compliance/inventory/cargo-host-desktop.json --check
+          node scripts/crate-notices.mjs programs/gpu_escrow/THIRD-PARTY-NOTICES.rust.txt "GPUbnb escrow program (Rust crates)" compliance/inventory/cargo-gpu-escrow.json --check
+
   npm-licenses:
     runs-on: ubuntu-latest
     steps:

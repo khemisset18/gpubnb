@@ -29,6 +29,10 @@
     "targets": "all",
     "icon": ["icons/icon.ico"],
     "category": "Utility",
-    "shortDescription": "Securely share compute capacity with GPUbnb"
+    "shortDescription": "Securely share compute capacity with GPUbnb",
+    "resources": {
+      "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt",
+      "../THIRD-PARTY-NOTICES.rust.txt": "THIRD-PARTY-NOTICES.rust.txt"
+    }
   }
 }

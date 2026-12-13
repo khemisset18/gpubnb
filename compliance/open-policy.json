@@ -1,0 +1,76 @@
+{
+ "schema": 1,
+ "profile": "OPEN_ZERO_ROYALTY",
+ "description": "Strict commercial profile of GPUbnb: a component may be used in the commercial rental offer only when each of the twelve rights below is established by evidence for the exact version and digest in use. Anything unknown is refused. Licensed and Experimental profiles stay available outside this offer and are never used as a fallback for it.",
+ "rights": {
+  "commercialUse": "Use by a company for a commercial activity.",
+  "thirdPartyHosting": "Running the component on hardware operated for third parties (providers' machines, GPUbnb servers).",
+  "rental": "Renting compute time on hardware that runs the component.",
+  "customerWorkloads": "Executing renters' own code and data with the component.",
+  "binaryDistribution": "Distributing the component in binary form (installers, packages).",
+  "imageDistribution": "Distributing the component inside an OCI image or an ISO.",
+  "modification": "Modifying the component.",
+  "modifiedRedistribution": "Distributing a modified version.",
+  "remoteAccess": "Use through virtualisation or remote access (VM, container, browser, SSH).",
+  "noRoyalty": "No royalty, revenue share, per-seat, per-GPU or usage fee, including fees taken in kind (dev fee, donation share).",
+  "noExtraContract": "No commercial contract or subscription beyond the licence itself.",
+  "noPriorAuthorisation": "No individual authorisation, registration or approval required before use."
+ },
+ "values": {
+  "ALLOWED": "Established by the cited evidence.",
+  "DENIED": "Refused by the cited evidence.",
+  "CONDITIONAL": "Allowed only when the listed obligations are met; refused until they are.",
+  "UNKNOWN": "Not established. Always refused.",
+  "NOT_APPLICABLE": "The right is not exercised in any context where the component is used; the justification says why."
+ },
+ "rules": {
+  "unknownRightRefuses": true,
+  "conditionalRequiresMetObligations": true,
+  "notApplicableRequiresJustification": true,
+  "qualifiesFutureVersions": false,
+  "evidenceReviewMaxDays": 365,
+  "fallbackToLicensedOrExperimental": false,
+  "silentExceptions": false
+ },
+ "contexts": {
+  "host-desktop": { "distributed": true, "description": "GPUbnb Host Desktop installers given to providers." },
+  "agent": { "distributed": true, "description": "GPUbnb agent installed on providers' machines." },
+  "solana-program": { "distributed": true, "description": "On-chain escrow program, deployed publicly." },
+  "web-frontend": { "distributed": true, "description": "JavaScript served to browsers." },
+  "operator-service": { "distributed": false, "networkService": true, "description": "Services GPUbnb runs for users (API, control gateway)." },
+  "iso": { "distributed": true, "description": "GPUbnb OS image given to providers." },
+  "workspace-image": { "distributed": true, "networkService": true, "description": "OCI images pulled by providers and used by renters." },
+  "provider-host": { "distributed": false, "description": "Software the provider installs on their own machine, outside GPUbnb distribution (drivers, Docker)." },
+  "provider-installed": { "distributed": false, "description": "Fetched from its upstream index on the provider's machine by a GPUbnb installer (agent dependencies from PyPI); GPUbnb does not redistribute the archive." },
+  "build": { "distributed": false, "description": "Build, test and CI tooling; nothing of it ships." },
+  "external-service": { "distributed": false, "networkService": true, "description": "Third-party service GPUbnb depends on at run time." }
+ },
+ "licenseClasses": {
+  "permissive": {
+   "spdx": ["MIT", "MIT-0", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-1-Clause", "BSD-2-Clause", "BSD-3-Clause", "BSD-3-Clause-Clear", "ISC", "Zlib", "Unicode-3.0", "Unicode-DFS-2016", "BSL-1.0", "0BSD", "CC0-1.0", "Unlicense", "Python-2.0", "PSF-2.0", "BlueOak-1.0.0", "X11", "Libpng", "OpenSSL"],
+   "obligations": { "distributed": ["notice"] }
+  },
+  "weak-copyleft": {
+   "spdx": ["MPL-2.0", "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later", "EPL-2.0"],
+   "obligations": { "distributed": ["notice", "corresponding-source"] }
+  },
+  "strong-copyleft": {
+   "spdx": ["GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-only", "GPL-3.0-or-later", "GPL-2.0-only WITH Linux-syscall-note"],
+   "obligations": { "distributed": ["notice", "corresponding-source"] }
+  },
+  "network-copyleft": {
+   "spdx": ["AGPL-3.0-only", "AGPL-3.0-or-later"],
+   "obligations": { "distributed": ["notice", "corresponding-source"], "networkService": ["network-source-offer"] }
+  }
+ },
+ "blockedLicenses": {
+  "spdx": ["SSPL-1.0", "BUSL-1.1", "Elastic-2.0", "PolyForm-Noncommercial-1.0.0", "PolyForm-Strict-1.0.0", "CC-BY-NC-1.0", "CC-BY-NC-2.0", "CC-BY-NC-2.5", "CC-BY-NC-3.0", "CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "CC-BY-NC-ND-4.0", "CC-BY-ND-4.0", "LicenseRef-Commons-Clause", "LicenseRef-RSALv2", "LicenseRef-NVIDIA-Proprietary", "LicenseRef-Proprietary"],
+  "patterns": ["-NC-", "NonCommercial", "Commons-Clause", "Source-Available", "Proprietary"]
+ },
+ "obligationChecks": {
+  "notice": "The component appears in the THIRD-PARTY notices shipped for each distributed context it is used in.",
+  "corresponding-source": "The registry entry names a source archive (URL and SHA-256) kept by GPUbnb for each distributed version.",
+  "network-source-offer": "The service shows users where to obtain its corresponding source.",
+  "relink": "Users can replace the LGPL library in the distributed artefact."
+ }
+}
