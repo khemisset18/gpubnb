@@ -51,7 +51,8 @@ boot() {
   monitor system_powerdown 2>/dev/null || true
   for _ in $(seq 60); do kill -0 "$vm" 2>/dev/null || break; sleep 2; done
   monitor quit 2>/dev/null || true; wait "$vm" 2>/dev/null || true; vm=''
-  grep -a 'GPUBNB_' "$log" | tr -d '\r' > "$ev/$name.markers.txt" || true
+  # Console lines carry a kernel timestamp and unit prefix: keep the marker.
+  tr -d '\r' < "$log" | grep -aoE 'GPUBNB_[A-Z_]+( .*)?$' | sort -u > "$ev/$name.markers.txt" || true
   echo "$name: $(( $(date +%s) - started ))s"
 }
 has() { grep -qE "$2" "$ev/$1.markers.txt" || { echo "FAILED $1: missing /$2/" >&2; cat "$ev/$1.markers.txt" >&2; tail -n 60 "$ev/$1.serial.log" >&2; exit 1; }; }
