@@ -22,6 +22,35 @@ Les identifiants viennent des [manifestes de location](../../apps/api/src/worksp
 | `cad` | Carte et compatibilité via API | Webtop/Selkies et FreeCAD candidat | Préparation et essai historique, qualification de location en attente | À faire | À faire | À faire | Refusée |
 | `gaming` | Carte expérimentale et compatibilité via API | Webtop/Selkies, bureau sans Steam | Test de démarrage du candidat, parcours de jeu à qualifier | À faire | À faire | À faire | Refusée |
 
+## Exécution de bout en bout (campagne du 13 décembre 2026)
+
+[`workspace_runtime_e2e.py`](../../agent/qualification/workspace_runtime_e2e.py) lance un Workspace par le code de l’agent (`GatewaySupervisor._start_runtime` puis `_stop_runtime`), sur un vrai Docker :
+
+- vérifie la porte d’image admise de l’agent (le digest admis passe, tout autre digest est refusé) ;
+- télécharge l’image et le proxy par digest, puis contrôle les `RepoDigests` ;
+- démarre le conteneur durci et attend la santé à travers le proxy loopback ;
+- relève le durcissement effectif (`docker inspect` : racine en lecture seule, `CapDrop ALL`, `no-new-privileges`, 512 processus, réseau `--internal` seul, aucun port publié ni périphérique) et vérifie l’absence de sortie directe vers Internet ;
+- exécute une charge réelle dans un noyau Jupyter via le proxy, puis arrête et vérifie qu’il ne reste ni conteneur, ni volume, ni réseau de session.
+
+Le seul élément remplacé est la garde anti-minage Windows, par un contrôle des processus Linux.
+
+Le protocole Jupyter du harnais a été exécuté dans cette session contre JupyterLab 4.4.10 / jupyter_server 2.21.2 réels :
+
+- `data`, avec la protection XSRF de Lab : sortie `332833500` ;
+- `api`, en serveur sans interface : sortie `332833500` ;
+- un POST sans jeton XSRF est refusé en 403 et une cellule en erreur est détectée.
+
+Le parcours complet avec les images épinglées n’a pas pu tourner ici : `quay.io` et le stockage des couches GHCR (`pkg-containers.githubusercontent.com`) sont refusés par le proxy de la session. Le workflow [`workspace-runtime-e2e.yml`](../../.github/workflows/workspace-runtime-e2e.yml) l’exécute pour `api`, `data` et `audio` dès que la branche peut être poussée.
+
+| Workspaces | Blocage de l’exécution de bout en bout | Preuve |
+|---|---|---|
+| `api`, `data`, `audio` | Première exécution CI en attente | Harnais validé sur Jupyter réel ; images `quay.io` inaccessibles depuis la session |
+| `developer` | Le lancement historique ajoute toujours `--gpus=device=0` (ou `/dev/dri`) : aucun démarrage sur hôte sans GPU | `gpu_passthrough_flags` dans [`runner.py`](../../agent/gpubnb_agent/runner.py) |
+| `compute`, `ai`, `video` | GPU NVIDIA requis (`official_gpu_diagnostic_supports_nvidia_only`, `--gpus`, NVENC) ; aucun GPU dans les environnements disponibles | [`runtime_images.py`](../../agent/gpubnb_agent/runtime_images.py), [`workspace_gateway.py`](../../agent/gpubnb_agent/workspace_gateway.py) |
+| `mobile`, `security-lab`, `cloud-desktop`, `creator`, `cad`, `gaming` | Le digest épinglé désigne une image construite localement et jamais publiée : aucun hôte ne peut l’obtenir. Il faut une image construite en CI avec provenance et SBOM, publiée par digest, avant toute admission ou exécution | `PINNED_*_IMAGE` sans registre dans [`workspace_gateway.py`](../../agent/gpubnb_agent/workspace_gateway.py) |
+
+La réservation Open reste refusée pour les 29 identifiants : le [registre d’admission](admission.md) est vide tant qu’aucune combinaison matériel, pilote, moteur, image et licences n’est qualifiée sur preuve.
+
 ## AgentOS
 
 Les identifiants viennent du [catalogue AgentOS](../../apps/api/src/agentos-catalogue.ts). L’[interface pilote](../../apps/web/agentos.js) et l’[API des espaces](../../apps/api/src/agentos-workspace-routes.ts) sont complétées par les moteurs de la [qualification AgentOS de novembre](../AGENTOS_QUALIFICATION_2026-11-29.md). Les lignes de cette section décrivent des pilotes AgentOS dont le déploiement Open reste bloqué.

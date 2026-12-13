@@ -1,0 +1,48 @@
+name: Workspace runtime E2E
+
+# Launches each CPU Workspace whose image is published and digest-pinned through
+# the agent's own gateway code on a real Docker host: pull by digest, hardened
+# container on an internal network, loopback proxy, health, a real workload in a
+# Jupyter kernel, stop and cleanup. GPU workspaces and the locally built images
+# (mobile, security-lab, desktop family) are not covered: see
+# docs/qualification/workspaces.md.
+
+on:
+  pull_request:
+    paths:
+      - 'agent/**'
+      - '.github/workflows/workspace-runtime-e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runtime:
+    name: ${{ matrix.workspace }} runtime E2E
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace: [api, data, audio]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check -e agent
+      - name: Run the Workspace through the agent gateway
+        run: |
+          mkdir -p "$RUNNER_TEMP/workspace-e2e"
+          docker version --format '{{.Server.Version}}' > "$RUNNER_TEMP/workspace-e2e/docker-version.txt"
+          python agent/qualification/workspace_runtime_e2e.py "${{ matrix.workspace }}" "$RUNNER_TEMP/workspace-e2e/${{ matrix.workspace }}.json"
+      - name: Upload evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: workspace-runtime-e2e-${{ matrix.workspace }}
+          path: ${{ runner.temp }}/workspace-e2e/
+          if-no-files-found: error
