@@ -5,7 +5,7 @@
 FROM debian:trixie-slim
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-    android-sdk-build-tools android-sdk-platform-tools android-framework-res default-jdk-headless \
+    adb android-sdk-build-tools android-sdk-platform-tools android-framework-res default-jdk-headless \
  && rm -rf /var/lib/apt/lists/* \
  && install -d -m 755 /opt/gpubnb
 COPY open-tools-smoke.sh /opt/gpubnb/open-tools-smoke.sh
