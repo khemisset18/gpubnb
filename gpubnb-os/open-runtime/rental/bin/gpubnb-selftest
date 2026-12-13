@@ -35,13 +35,19 @@ cp /bin/busybox "$root/bin/busybox"
 for applet in sh dd head cat wget nc sleep echo; do ln -s busybox "$root/bin/$applet"; done
 tar -C "$root" -c . | docker import - gpubnb/selftest:local >/dev/null || fail import
 rm -rf "$root"
-run() { docker run --rm --network none "$@" gpubnb/selftest:local; }
+# run [DOCKER RUN OPTIONS...] -- COMMAND...: an isolated container of the test image.
+run() {
+  local opts=()
+  while (( $# )) && [[ $1 != -- ]]; do opts+=("$1"); shift; done
+  shift
+  docker run --rm --network none "${opts[@]}" gpubnb/selftest:local "$@"
+}
 
 # Disk: the container root is limited by the XFS project quota.
-run --storage-opt size=32m /bin/sh -c 'dd if=/dev/zero of=/fill bs=1M count=16 2>/dev/null' || fail quota_blocks_small_write
-if run --storage-opt size=32m /bin/sh -c 'dd if=/dev/zero of=/fill bs=1M count=64 2>/dev/null'; then fail quota_not_enforced; fi
+run --storage-opt size=32m -- /bin/sh -c 'dd if=/dev/zero of=/fill bs=1M count=16 2>/dev/null' || fail quota_blocks_small_write
+if run --storage-opt size=32m -- /bin/sh -c 'dd if=/dev/zero of=/fill bs=1M count=64 2>/dev/null'; then fail quota_not_enforced; fi
 # Memory: tmpfs pages count against the container's memory limit.
-run --memory 64m --memory-swap 64m --shm-size 256m /bin/sh -c 'dd if=/dev/zero of=/dev/shm/fill bs=1M count=160 2>/dev/null'
+run --memory 64m --memory-swap 64m --shm-size 256m -- /bin/sh -c 'dd if=/dev/zero of=/dev/shm/fill bs=1M count=160 2>/dev/null'
 [[ $? == 137 ]] || fail memory_limit_not_enforced
 # cgroup: rental containers live under gpubnb-rental.slice.
 id=$(docker run -d --network none gpubnb/selftest:local /bin/sleep 30) || fail start
