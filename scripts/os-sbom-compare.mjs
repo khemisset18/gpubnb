@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// Compares the packages actually installed in a built GPUbnb OS root filesystem with the
+// reference list that the Zero Royalty registry is built from
+// (compliance/os/gpubnb-os-open.packages.json).
+//
+//   node scripts/os-sbom-compare.mjs ROOTFS [--reference FILE] [--publication] [--write]
+//
+// Always refused: a package outside Debian main (contrib, non-free, non-free-firmware), a
+// package without /usr/share/doc/<package>/copyright, and a package added to or removed
+// from the reference. With --publication a different version is refused as well, so an
+// ISO is only published with exactly the packages, versions and licences the registry
+// describes. --write rewrites the reference from the root filesystem instead.
+import { existsSync, lstatSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
+import { join, posix } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// DEP-5 short names used by Debian copyright files, mapped to SPDX identifiers.
+export const DEP5_TO_SPDX = {
+  'GPL-1+': 'GPL-1.0-or-later', 'GPL-2': 'GPL-2.0-only', 'GPL-2.0': 'GPL-2.0-only', 'GPL-2+': 'GPL-2.0-or-later', 'GPL-2.0+': 'GPL-2.0-or-later', 'GPL-2.0-or-later': 'GPL-2.0-or-later', 'GPL-2.0-only': 'GPL-2.0-only',
+  'GPL-3': 'GPL-3.0-only', 'GPL-3.0': 'GPL-3.0-only', 'GPL-3+': 'GPL-3.0-or-later', 'GPL-3.0+': 'GPL-3.0-or-later', 'GPL-3.0-or-later': 'GPL-3.0-or-later', 'GPL-3.0-only': 'GPL-3.0-only',
+  'LGPL-2': 'LGPL-2.0-only', 'LGPL-2+': 'LGPL-2.0-or-later', 'LGPL-2.1': 'LGPL-2.1-only', 'LGPL-2.1+': 'LGPL-2.1-or-later', 'LGPL-2.1-or-later': 'LGPL-2.1-or-later', 'LGPL-2.1-only': 'LGPL-2.1-only',
+  'LGPL-3': 'LGPL-3.0-only', 'LGPL-3+': 'LGPL-3.0-or-later', 'LGPL-3.0+': 'LGPL-3.0-or-later', 'LGPL-3.0-or-later': 'LGPL-3.0-or-later',
+  'AGPL-3': 'AGPL-3.0-only', 'AGPL-3+': 'AGPL-3.0-or-later', 'MPL-2.0': 'MPL-2.0', 'Expat': 'MIT', 'MIT': 'MIT', 'X11': 'X11', 'ISC': 'ISC', 'Zlib': 'Zlib', 'zlib': 'Zlib',
+  'BSD-2-clause': 'BSD-2-Clause', 'BSD-2-Clause': 'BSD-2-Clause', 'BSD-3-clause': 'BSD-3-Clause', 'BSD-3-Clause': 'BSD-3-Clause', 'BSD-4-clause': 'BSD-4-Clause',
+  'Apache-2.0': 'Apache-2.0', 'Apache-2': 'Apache-2.0', 'CC0-1.0': 'CC0-1.0', 'Unlicense': 'Unlicense', 'BSL-1.0': 'BSL-1.0', 'PSF-2': 'PSF-2.0', 'Python-2.0': 'Python-2.0',
+  'OpenSSL': 'OpenSSL', 'curl': 'curl', 'Artistic': 'Artistic-1.0-Perl', 'Artistic-2.0': 'Artistic-2.0', 'GFDL-1.2+': 'GFDL-1.2-or-later', 'GFDL-1.3+': 'GFDL-1.3-or-later',
+  'public-domain': 'LicenseRef-public-domain', 'MIT-0': 'MIT-0', '0BSD': '0BSD', 'Unicode-DFS-2016': 'Unicode-DFS-2016', 'Unicode-3.0': 'Unicode-3.0',
+};
+
+export function parseStatus(text) {
+  const packages = [];
+  for (const stanza of text.split(/\n\n+/)) {
+    const fields = {};
+    let last = null;
+    for (const line of stanza.split('\n')) {
+      if (/^\s/.test(line) && last) { fields[last] += `\n${line}`; continue; }
+      const m = /^([A-Za-z0-9-]+):\s?(.*)$/.exec(line);
+      if (m) { fields[m[1]] = m[2]; last = m[1]; }
+    }
+    if (fields.Package && /\binstalled$/.test(fields.Status ?? '')) packages.push(fields);
+  }
+  return packages;
+}
+
+export function areaOf(section) {
+  const prefix = (section ?? '').split('/')[0];
+  return ['contrib', 'non-free', 'non-free-firmware', 'restricted', 'multiverse'].includes(prefix) ? prefix : 'main';
+}
+
+// Licence short names of a machine-readable (DEP-5) copyright file; null when the file is
+// free text, which then needs a human reading before any right is established.
+export function dep5Licences(text) {
+  if (!/^Format:\s*https?:\/\/www\.debian\.org\/doc\/packaging-manuals\/copyright-format\/1\.0/m.test(text)) return null;
+  const names = new Set();
+  for (const m of text.matchAll(/^License:\s*(.+)$/gm)) {
+    for (const part of m[1].trim().split(/\s+(?:or|and)\s+|\s*,\s*|\s*\|\s*/i)) {
+      const name = part.replace(/[()]/g, '').replace(/\s+with\s+.*$/i, '').trim();
+      if (name) names.add(name);
+    }
+  }
+  return [...names].sort();
+}
+
+function docDir(rootfs, name) {
+  let dir = join(rootfs, 'usr/share/doc', name);
+  for (let i = 0; i < 4 && existsSync(dir) && lstatSync(dir).isSymbolicLink(); i++) {
+    const target = readlinkSync(dir);
+    dir = target.startsWith('/') ? join(rootfs, target) : join(rootfs, 'usr/share/doc', posix.normalize(target));
+  }
+  return dir;
+}
+
+export function inventory(rootfs) {
+  const status = parseStatus(readFileSync(join(rootfs, 'var/lib/dpkg/status'), 'utf8'));
+  return status.map(fields => {
+    const copyright = join(docDir(rootfs, fields.Package), 'copyright');
+    const has = existsSync(copyright);
+    const dep5 = has ? dep5Licences(readFileSync(copyright, 'utf8')) : null;
+    return {
+      name: fields.Package, version: fields.Version, arch: fields.Architecture, area: areaOf(fields.Section), section: fields.Section ?? null,
+      source: (fields.Source ?? fields.Package).split(' ')[0], copyright: has,
+      licences: dep5 ? [...new Set(dep5.map(n => DEP5_TO_SPDX[n] ?? `LicenseRef-debian-${n.replace(/[^A-Za-z0-9.+-]/g, '-')}`))].sort() : null,
+    };
+  }).sort((a, b) => a.name.localeCompare(b.name) || a.arch.localeCompare(b.arch));
+}
+
+export function compare(actual, reference, { publication = false } = {}) {
+  const problems = [];
+  const warnings = [];
+  for (const p of actual) {
+    if (p.area !== 'main') problems.push(`NON_FREE_AREA: ${p.name} ${p.version} is in ${p.area}`);
+    if (!p.copyright) problems.push(`MISSING_NOTICE: ${p.name} has no /usr/share/doc/${p.name}/copyright`);
+  }
+  if (!reference) return { problems: [...problems, 'NOT_IN_REGISTRY: no reference package list (compliance/os/gpubnb-os-open.packages.json)'], warnings };
+  const key = p => `${p.name}:${p.arch}`;
+  const ref = new Map(reference.packages.map(p => [key(p), p]));
+  const got = new Map(actual.map(p => [key(p), p]));
+  for (const [k, p] of got) {
+    const r = ref.get(k);
+    if (!r) problems.push(`NOT_IN_REGISTRY: ${p.name} ${p.version} (${p.arch})`);
+    else if (r.version !== p.version) (publication ? problems : warnings).push(`DIGEST_CHANGED: ${p.name} ${r.version} -> ${p.version}`);
+    else if (JSON.stringify(r.licences) !== JSON.stringify(p.licences)) problems.push(`LICENCE_CHANGED: ${p.name} ${p.version}`);
+  }
+  for (const [k, r] of ref) if (!got.has(k)) problems.push(`REMOVED: ${r.name} ${r.version} (${r.arch}) is in the reference but not in the image`);
+  return { problems, warnings };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const args = process.argv.slice(2);
+  const rootfs = args[0];
+  const at = args.indexOf('--reference');
+  const referencePath = at >= 0 ? args[at + 1] : fileURLToPath(new URL('../compliance/os/gpubnb-os-open.packages.json', import.meta.url));
+  if (!rootfs) { process.stderr.write('Usage: os-sbom-compare.mjs ROOTFS [--reference FILE] [--publication] [--write]\n'); process.exit(2); }
+  const actual = inventory(rootfs);
+  if (args.includes('--write')) {
+    writeFileSync(referencePath, `${JSON.stringify({ schema: 1, distribution: 'trixie', archiveAreas: ['main'],
+      note: 'Packages of the GPUbnb OS Open root filesystem, read from its dpkg status and copyright files by scripts/os-sbom-compare.mjs. Regenerate from a CI build, never by hand.',
+      packages: actual }, null, 1)}\n`);
+    process.stdout.write(`${actual.length} packages written to ${referencePath}\n`);
+    process.exit(0);
+  }
+  const reference = existsSync(referencePath) ? JSON.parse(readFileSync(referencePath, 'utf8')) : null;
+  const { problems, warnings } = compare(actual, reference, { publication: args.includes('--publication') });
+  process.stdout.write(`${actual.length} packages in the image; ${actual.filter(p => p.area !== 'main').length} outside main; ${actual.filter(p => !p.copyright).length} without copyright file; ${actual.filter(p => !p.licences).length} with a free-text copyright file\n`);
+  for (const w of warnings) process.stdout.write(`::warning::${w}\n`);
+  for (const p of problems) process.stdout.write(`::error::${p}\n`);
+  if (problems.length) process.exit(1);
+}
