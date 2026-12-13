@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Prisma } from '@prisma/client';
-import { ADMISSION_PROFILES, loadAdmissionRegistry, type AdmissionProfileName, type LoadedAdmissionRegistry, type ProfileRegistry } from './admission-registry.js';
+import { ADMISSION_PROFILES, combinationComponents, loadAdmissionRegistry, type AdmissionProfileName, type LoadedAdmissionRegistry, type ProfileRegistry, type ZeroRoyaltyCombination } from './admission-registry.js';
 
 // Admission authority for bookings and workspace launches.
 //
@@ -23,7 +23,7 @@ export type AcceleratorSubject = {
   status: string;
   moderationStatus: string;
 };
-export type AdmissionBound = { hardware: string[]; drivers: string[]; engine?: string; image?: string; imageDigest?: string };
+export type AdmissionBound = { hardware: string[]; drivers: string[]; engine?: string; image?: string; imageDigest?: string; combination?: string };
 export type AdmissionOutcome =
   | { allowed: true; reasons: []; bound: AdmissionBound }
   | { allowed: false; reasons: string[] };
@@ -94,15 +94,55 @@ function qualifiedLaunch(p: ProfileRegistry, profile: AdmissionProfileName, work
   return { engine: engines[0] ?? null, image: null };
 }
 
+// Zero Royalty offer: a paid booking runs only on OPEN and only on a listed combination
+// whose every component still has an approved, unexpired and unrevoked rights decision.
+// Licensed and Experimental are refused for paid bookings instead of being tried next.
+function zeroRoyaltyGate(loaded: LoadedAdmissionRegistry, profile: string, quotedLamports: bigint) {
+  const offer = loaded.registry.offer;
+  if (!offer || quotedLamports <= 0n) return { active: false, reasons: [] as string[] };
+  return { active: true, reasons: profile === 'OPEN' ? [] : [`profile_disabled_in_zero_royalty_offer:${profile}`] };
+}
+function combinationProblems(item: ZeroRoyaltyCombination, revoked: Set<string>, nowMs: number) {
+  const problems: string[] = [];
+  for (const id of [item.id, item.hardware, item.driver, item.engine, item.image]) if (revoked.has(id)) problems.push(`revoked:${id}`);
+  for (const entry of combinationComponents(item)) {
+    if (revoked.has(entry.component)) problems.push(`component_revoked:${entry.component}`);
+    if (Date.parse(entry.rights.reviewBy) <= nowMs) problems.push(`rights_evidence_expired:${entry.component}`);
+  }
+  return problems;
+}
+function zeroRoyaltyCombinations(loaded: LoadedAdmissionRegistry, hardware: string[], drivers: string[], revoked: Set<string>, nowMs: number) {
+  const reasons: string[] = [];
+  const usable: ZeroRoyaltyCombination[] = [];
+  // Every accelerator of the booking must be covered: with several GPUs, each hardware
+  // and driver pair has to appear in a combination that is itself usable.
+  for (const item of loaded.registry.offer?.combinations ?? []) {
+    if (!hardware.includes(item.hardware) || !drivers.includes(item.driver)) continue;
+    const problems = combinationProblems(item, revoked, nowMs);
+    if (problems.length) reasons.push(...problems);
+    else usable.push(item);
+  }
+  const covered = hardware.every(hw => usable.some(item => item.hardware === hw)) && drivers.every(drv => usable.some(item => item.driver === drv));
+  if (!covered) reasons.push('no_zero_royalty_combination');
+  return { reasons: covered ? [] : reasons, usable };
+}
+
 export function decideBooking(loaded: LoadedAdmissionRegistry, profile: string, subject: { accelerators: AcceleratorSubject[]; quotedLamports: bigint }, nowMs: number): AdmissionOutcome {
   const { reasons, p } = profileOf(loaded, profile);
   if (!p) return { allowed: false, reasons };
+  const gate = zeroRoyaltyGate(loaded, profile, subject.quotedLamports);
+  if (gate.reasons.length) return { allowed: false, reasons: gate.reasons };
   const matched = matchAccelerators(p, subject.accelerators, revokedSet(loaded));
   reasons.push(...matched.reasons);
   if (!p.commercial && subject.quotedLamports > 0n) reasons.push('profile_not_commercial');
   if (!matched.reasons.length) {
-    const launch = qualifiedLaunch(p, profile as AdmissionProfileName, null, matched.hardware, matched.drivers, revokedSet(loaded), nowMs);
-    if (!launch.image) reasons.push('no_qualified_workspace_for_hardware');
+    if (gate.active) {
+      const zr = zeroRoyaltyCombinations(loaded, matched.hardware, matched.drivers, revokedSet(loaded), nowMs);
+      reasons.push(...zr.reasons);
+    } else {
+      const launch = qualifiedLaunch(p, profile as AdmissionProfileName, null, matched.hardware, matched.drivers, revokedSet(loaded), nowMs);
+      if (!launch.image) reasons.push('no_qualified_workspace_for_hardware');
+    }
   }
   return reasons.length ? { allowed: false, reasons } : { allowed: true, reasons: [], bound: { hardware: matched.hardware, drivers: matched.drivers } };
 }
@@ -110,11 +150,23 @@ export function decideBooking(loaded: LoadedAdmissionRegistry, profile: string, 
 export function decideLaunch(loaded: LoadedAdmissionRegistry, profile: string, subject: { accelerators: AcceleratorSubject[]; quotedLamports: bigint; workspaceSlug: string }, nowMs: number): AdmissionOutcome {
   const { reasons, p } = profileOf(loaded, profile);
   if (!p) return { allowed: false, reasons };
+  const gate = zeroRoyaltyGate(loaded, profile, subject.quotedLamports);
+  if (gate.reasons.length) return { allowed: false, reasons: gate.reasons };
   const revoked = revokedSet(loaded);
   const matched = matchAccelerators(p, subject.accelerators, revoked);
   reasons.push(...matched.reasons);
   if (!p.commercial && subject.quotedLamports > 0n) reasons.push('profile_not_commercial');
   if (matched.reasons.length) return { allowed: false, reasons };
+  if (gate.active) {
+    // The launch must use the engine and image of combinations covering every GPU.
+    const zr = zeroRoyaltyCombinations(loaded, matched.hardware, matched.drivers, revoked, nowMs);
+    if (zr.reasons.length) return { allowed: false, reasons: zr.reasons };
+    const forWorkspace = zr.usable.filter(item => p.images.some(entry => entry.id === item.image && entry.workspace === subject.workspaceSlug));
+    const chosen = forWorkspace.find(item => matched.hardware.every(hw => forWorkspace.some(other => other.hardware === hw && other.image === item.image)));
+    const image = chosen && p.images.find(entry => entry.id === chosen.image && !revoked.has(entry.id) && licencesValid('OPEN', entry, nowMs));
+    if (!chosen || !image) return { allowed: false, reasons: [`image_not_in_zero_royalty_combination:${subject.workspaceSlug}`] };
+    return { allowed: true, reasons: [], bound: { hardware: matched.hardware, drivers: matched.drivers, engine: chosen.engine, image: image.id, imageDigest: image.digest, combination: chosen.id } };
+  }
   const { engine, image } = qualifiedLaunch(p, profile as AdmissionProfileName, subject.workspaceSlug, matched.hardware, matched.drivers, revoked, nowMs);
   if (!engine) reasons.push(`engine_not_qualified:${subject.workspaceSlug}`);
   else if (!image) reasons.push(`image_or_licence_not_qualified:${subject.workspaceSlug}`);

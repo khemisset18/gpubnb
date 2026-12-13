@@ -1,0 +1,60 @@
+# lolMiner 
+### AMD & Nvidia & Intel Miner for Etchash, Autolykos2, Beam, Grin, Ae, ALPH, Flux, Equihash, Kaspa, Nexa, Ironfish, Conflux, Karlsen and Pyrin and more
+### Best Dual Miner for ALPH and GRAM and KARLSEN and PYRIN and RADIANT with full Unlock LHR in all ALGOs
+
+A git repository for lolMiner release versions
+
+* Downloads releases : https://github.com/Lolliedieb/lolMiner-releases/releases
+* Helpful information in : https://github.com/Lolliedieb/lolMiner-releases/wiki
+* Telegram Group : https://t.me/lolMiner
+* Discord Group :  https://discord.gg/jvfRvK5wTv
+* Youtube Channel : https://www.youtube.com/c/lolMinerSupport
+
+## Supported Algorithm
+
+| Algorithm  | Fee % |
+| ------------- | ------------- |
+| Alephium | 0.75  |
+| Autolykos V2 | 1.5  | 
+| BeamHash III | 1.0  |
+| Cuckoo 29 | 2.0  |
+| CuckarooD 29 | 2.0 |
+| CuckarooM 29 | 2.0 | 
+| Cuckaroo 30 CTXC | 2.5 |
+| Cuckatoo 31 | 2.0 |
+| Cuckatoo 32 | 2.0 |
+| Dual ETC + (KAS/ALEPH) | 1.0 / 0.0 |
+| Dual ETH (ETHW) + (KAS/ALEPH) | 1.0 / 0.0 |
+| Dual RTH + (ALEPH/GRAM//PYI/RXD) | 1.0 / 0.75 - 1.0 |
+| Dual IRON + (ALEPH/GRAM/PYI/RXD) | 1.0 / 0.75 - 1.0 |
+| Equihash 144/5 | 1.0 |     
+| Equihash 192/7 | 1.0 |
+| Equihash 210/9 | 1.0 |
+| Etchash | 0.7 |
+| Ethash (ETHW) | 0.7 |
+| Ironfish | 1.00 |
+| Kaspa | 0.75 |
+| Karlsen | 1.0 |
+| KarlsenV2 | 1.0 |
+| Nexa | 2.0 |
+| Octopus | 2.0 |
+| Pyrin | 1.0 |
+| PyrinV2 | 1.0 |
+| Radiant | 0.75 |
+| Rethereum | 1.00 |
+| Sha3X | 1.00 |
+| TON/GRAM | 1.00 |
+| ZelHash (Flux) | 1.0 / 1.5 |
+
+
+## Options supported by lolMiner
+To see some basic configuration examples, see here: https://github.com/Lolliedieb/lolMiner-releases/wiki/lolMiner-Basic-usage-(English)
+
+### General Options
+
+Parameter | Description
+| ------------- | ------------- |
+|  -h [ --help ]                     |    Help screen |
+|  --config arg (=./lolMiner.cfg)    |    Config file |
+|  --json arg (=./user_config.json)  |    Config file in Json format |
+|  --profile arg                     |    Profile to load from Json file |

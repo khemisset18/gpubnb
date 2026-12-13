@@ -1,0 +1,8 @@
+Quoted excerpt of https://developer.android.com/studio/terms, retrieved 2026-12-13 through the session fetch tool.
+The page bytes were not retained, so no digest of the page itself exists; only these quotes are evidence.
+
+Page title: "Terms and conditions"; footer date "July 27, 2021".
+3.1 (verbatim, read through the fetch tool): "...license to use the SDK solely to develop applications for compatible implementations of Android."
+3.2: "You may not use this SDK to develop applications for other platforms (including non-compatible implementations of Android) or to develop another SDK."
+3.4: "Except to the extent required by applicable third party licenses, you may not copy (except for backup purposes), modify, adapt, redistribute, decompile, reverse engineer, disassemble, or create derivative works of the SDK or any part of the SDK."
+3.5: "Use, reproduction and distribution of components of the SDK licensed under an open source software license are governed solely by the terms of that open source software license and not the License Agreement."

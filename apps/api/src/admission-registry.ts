@@ -38,14 +38,43 @@ const profile = z.object({
   commercial: z.boolean(),
   hardware: z.array(hardware), drivers: z.array(driver), engines: z.array(engine), images: z.array(image),
 }).strict();
+// Zero Royalty commercial offer. When it is present, a paid booking is admitted only on
+// the OPEN profile (Licensed and Experimental are disabled for paid bookings, with no
+// fallback) and only for an exact combination listed here: hardware, firmware, driver,
+// system, engine, image, AI models, codecs, virtualisation mode and usage, each with
+// its digest and the rights decision that qualified it. A rights decision is the
+// APPROVED entry of the component in compliance/license-registry.json (cited by the
+// digest of that registry) with its evidence and the date it must be reviewed again;
+// past that date the component, and every combination using it, is refused.
+const componentId = z.string().regex(/^[a-z0-9][a-z0-9+._:@/-]{0,159}$/);
+const rights = z.object({
+  status: z.literal('APPROVED'), registrySha256: sha256, reviewBy: z.string().datetime(), evidence,
+}).strict();
+const component = z.object({ component: componentId, digest: z.string().regex(/^sha256:[a-f0-9]{64}$/), rights }).strict();
+const combination = z.object({
+  id, hardware: id, driver: id, engine: id, image: id,
+  firmware: z.array(component).max(32), system: component,
+  models: z.array(component).max(16), codecs: z.array(component).max(32),
+  virtualisation: z.enum(['container', 'kvm-vfio']),
+  usage: z.literal('commercial-rental'),
+  evidence,
+}).strict();
+const offer = z.object({
+  mode: z.literal('zero-royalty'),
+  combinations: z.array(combination),
+}).strict();
 const registrySchema = z.object({
   schema: z.literal(1),
   profiles: z.object({ OPEN: profile, LICENSED: profile, EXPERIMENTAL: profile }).strict(),
-  revocations: z.array(z.object({ id, reason: text, evidence }).strict()),
+  // A revocation names a profile entry, a combination or a component of a combination.
+  revocations: z.array(z.object({ id: componentId, reason: text, evidence }).strict()),
+  offer: offer.optional(),
 }).strict();
 
 export type AdmissionRegistry = z.infer<typeof registrySchema>;
 export type ProfileRegistry = AdmissionRegistry['profiles'][AdmissionProfileName];
+export type ZeroRoyaltyCombination = NonNullable<AdmissionRegistry['offer']>['combinations'][number];
+export const combinationComponents = (item: ZeroRoyaltyCombination) => [...item.firmware, item.system, ...item.models, ...item.codecs];
 export type LoadedAdmissionRegistry = {
   registry: AdmissionRegistry;
   sha256: string;
@@ -67,6 +96,7 @@ function evidenceOf(registry: AdmissionRegistry) {
     for (const entry of [...p.hardware, ...p.drivers, ...p.engines]) items.push(entry.evidence);
     for (const entry of p.images) items.push(entry.evidence, entry.licences.report, ...entry.licences.grants.map(item => item.evidence));
   }
+  for (const item of registry.offer?.combinations ?? []) items.push(item.evidence, ...combinationComponents(item).map(entry => entry.rights.evidence));
   return items;
 }
 
@@ -87,6 +117,23 @@ function crossReferences(registry: AdmissionRegistry): string | null {
       if (name === 'OPEN' && (item.licences.policy !== 'open' || item.licences.grants.length)) return 'open_image_requires_open_licences_only';
       if (name === 'LICENSED' && item.licences.policy === 'evaluation') return 'licensed_image_cannot_use_evaluation_licences';
       if (name !== 'EXPERIMENTAL' && item.licences.grants.some(entry => !entry.scopes.includes('commercial-hosting'))) return `grant_without_commercial_hosting_in_${name}`;
+    }
+  }
+  if (registry.offer) {
+    // A Zero Royalty combination may only name OPEN entries, and an OPEN image it names
+    // must carry no licence grant: a paid authorisation is exactly what the offer excludes.
+    const open = registry.profiles.OPEN;
+    const ids = registry.offer.combinations.map(item => item.id);
+    if (new Set(ids).size !== ids.length) return 'duplicate_combination_id';
+    for (const item of registry.offer.combinations) {
+      const image = open.images.find(entry => entry.id === item.image);
+      const engine = open.engines.find(entry => entry.id === item.engine);
+      const driver = open.drivers.find(entry => entry.id === item.driver);
+      if (!open.hardware.some(entry => entry.id === item.hardware) || !driver || !engine || !image) return 'combination_references_entry_outside_open';
+      if (!driver.hardware.includes(item.hardware) || !engine.hardware.includes(item.hardware) || !engine.drivers.includes(item.driver) || image.engine !== item.engine) return 'combination_entries_do_not_match';
+      if (image.licences.policy !== 'open' || image.licences.grants.length) return 'combination_image_requires_open_licences_only';
+      const parts = combinationComponents(item).map(entry => entry.component);
+      if (new Set(parts).size !== parts.length) return 'duplicate_component_in_combination';
     }
   }
   return null;
