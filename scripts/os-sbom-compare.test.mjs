@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { compare, dep5Licences, inventory } from './os-sbom-compare.mjs';
+import { compare, dep5Licences, inventory, spdxOf } from './os-sbom-compare.mjs';
 
 const DEP5 = 'Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/\n\n';
 function rootfs() {
@@ -21,6 +21,9 @@ function rootfs() {
   mkdirSync(join(r, 'usr/share/doc/foo'), { recursive: true });
   writeFileSync(join(r, 'usr/share/doc/foo/copyright'), 'Free-text copyright file.\n');
   symlinkSync('foo', join(r, 'usr/share/doc/libfoo1'));
+  mkdirSync(join(r, 'var/lib/apt/lists'), { recursive: true });
+  writeFileSync(join(r, 'var/lib/apt/lists/deb.debian.org_debian_dists_trixie_main_binary-amd64_Packages'),
+    `Package: bash\nVersion: 5.2.37-2\nArchitecture: amd64\nSHA256: ${'a'.repeat(64)}\n\nPackage: libfoo1\nVersion: 0.9-1\nArchitecture: amd64\nSHA256: ${'b'.repeat(64)}\n`);
   return r;
 }
 
@@ -32,6 +35,8 @@ test('the image inventory reads installed packages, archive areas, copyright fil
     assert.deepEqual(inv[0].licences, ['BSD-3-Clause', 'GPL-3.0-or-later', 'MIT']);
     assert.equal(inv[2].licences, null, 'free-text copyright file needs a human reading');
     assert.equal(inv[2].source, 'foo');
+    assert.equal(inv[0].debSha256, 'a'.repeat(64), 'archive digest of the installed version, from the apt indices');
+    assert.equal(inv[2].debSha256, null, 'an index entry for another version is not the installed archive');
   } finally { rmSync(r, { recursive: true, force: true }); }
 });
 
@@ -62,4 +67,14 @@ test('a different version is a warning on pull requests and a refusal for public
 test('DEP-5 parsing ignores free-text files and splits licence expressions', () => {
   assert.equal(dep5Licences('This package was debianized by someone.'), null);
   assert.deepEqual(dep5Licences(`${DEP5}Files: *\nLicense: LGPL-2.1+ and GPL-2+ with OpenSSL exception\n\nFiles: x\nLicense: (MIT or Apache-2.0)\n`), ['Apache-2.0', 'GPL-2+', 'LGPL-2.1+', 'MIT']);
+});
+
+test('a different archive for the same version always refuses; SPDX names are matched without case, look-alikes are not', () => {
+  const p = { name: 'bash', version: '5.2.37-2', arch: 'amd64', area: 'main', copyright: true, licences: ['GPL-3.0-or-later'], debSha256: 'a'.repeat(64) };
+  assert.deepEqual(compare([p], { packages: [{ ...p, debSha256: 'c'.repeat(64) }] }).problems, [`DIGEST_CHANGED: bash 5.2.37-2 archive ${'c'.repeat(64)} -> ${'a'.repeat(64)}`]);
+  assert.deepEqual(compare([p], { packages: [{ ...p, debSha256: null }] }), { problems: [], warnings: ['DIGEST_NOT_RECORDED: bash 5.2.37-2 (the reference has no archive digest)'] });
+  assert.equal(spdxOf('isc'), 'ISC');
+  assert.equal(spdxOf('bsd-3-clause'), 'BSD-3-Clause');
+  assert.equal(spdxOf('BSD-3-clause-generic'), 'LicenseRef-debian-BSD-3-clause-generic');
+  assert.equal(spdxOf('GPL'), 'LicenseRef-debian-GPL');
 });

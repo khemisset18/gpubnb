@@ -886,6 +886,5907 @@
    ]
   },
   {
+   "id": "deb:adduser@3.152",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:apparmor@4.1.0-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:apt-utils@3.0.4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND MIT AND curl",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:apt@3.0.4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND MIT AND curl",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:base-files@13.8+deb13u8",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LicenseRef-debian-verbatim",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:base-passwd@3.6.7",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-only AND LicenseRef-public-domain",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:bash@5.2.37-2+b10",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND GPL-3.0-or-later AND LicenseRef-debian-BSD-4-clause-UC AND LicenseRef-debian-GFDL-NIV-1.3 AND LicenseRef-debian-Latex2e AND LicenseRef-debian-MIT-like AND LicenseRef-debian-permissive",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:bsdutils@1:2.41.5-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-BSLA AND LicenseRef-debian-LGPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:busybox-static@1:1.37.0-6+b9",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:ca-certificates@20250419+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:clinfo@3.0.25.02.14-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:containerd@1.7.24~ds1-6+deb13u2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND BSD-2-Clause AND LicenseRef-debian-CC-BY-SA-4.0 AND LicenseRef-debian-Go",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:coreutils@9.7-3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-3.0-or-later AND ISC AND LicenseRef-debian-BSD-4-clause-UC AND LicenseRef-debian-FSFULLR AND LicenseRef-debian-GFDL-NIV-1.3",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:cpio@2.15+dfsg-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:cron-daemon-common@3.0pl1-197",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Artistic-1.0-Perl AND GPL-1.0-or-later AND GPL-2.0-or-later AND ISC AND LicenseRef-debian-Paul-Vixie-s-license",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:cron@3.0pl1-197",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Artistic-1.0-Perl AND GPL-1.0-or-later AND GPL-2.0-or-later AND ISC AND LicenseRef-debian-Paul-Vixie-s-license",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:dash@0.5.12-12",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-or-later AND LicenseRef-public-domain",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:dbus-bin@1.16.6-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-AFL-2.1 AND LicenseRef-debian-BSD-3-clause-generic AND LicenseRef-debian-Tcl-BSDish AND LicenseRef-debian-and-Expat AND LicenseRef-debian-g10-permissive AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:dbus-daemon@1.16.6-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-AFL-2.1 AND LicenseRef-debian-BSD-3-clause-generic AND LicenseRef-debian-Tcl-BSDish AND LicenseRef-debian-and-Expat AND LicenseRef-debian-g10-permissive AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:dbus-session-bus-common@1.16.6-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-AFL-2.1 AND LicenseRef-debian-BSD-3-clause-generic AND LicenseRef-debian-Tcl-BSDish AND LicenseRef-debian-and-Expat AND LicenseRef-debian-g10-permissive AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:dbus-system-bus-common@1.16.6-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-AFL-2.1 AND LicenseRef-debian-BSD-3-clause-generic AND LicenseRef-debian-Tcl-BSDish AND LicenseRef-debian-and-Expat AND LicenseRef-debian-g10-permissive AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:dbus@1.16.6-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-AFL-2.1 AND LicenseRef-debian-BSD-3-clause-generic AND LicenseRef-debian-Tcl-BSDish AND LicenseRef-debian-and-Expat AND LicenseRef-debian-g10-permissive AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:debconf-i18n@1.5.91",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:debconf@1.5.91",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:debian-archive-keyring@2025.1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:debianutils@5.23.2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LicenseRef-debian-SMAIL-GPL AND LicenseRef-public-domain",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:dhcpcd-base@1:10.1.0-11+deb13u5",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND GPL-3.0-or-later AND ISC AND LicenseRef-debian-BSD-2-Clause-NetBSD AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:diffutils@1:3.10-4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-FSFAP AND LicenseRef-debian-FSFULLR AND LicenseRef-debian-GFDL-NIV-1.3 AND LicenseRef-debian-LGPL-2.0+ AND LicenseRef-public-domain AND X11",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:dmidecode@3.6-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:dmsetup@2:1.02.205-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:docker-cli@26.1.5+dfsg1-9+deb13u1+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND GPL-2.0-only AND LicenseRef-debian-BSD-3-clause-Generic AND LicenseRef-debian-BSD-3-clause-Google AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:docker.io@26.1.5+dfsg1-9+deb13u1+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND GPL-2.0-only AND LicenseRef-debian-BSD-3-clause-Generic AND LicenseRef-debian-BSD-3-clause-Google AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:dpkg@1.22.22",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LicenseRef-debian-public-domain-s-s-d",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:dracut-install@106-6",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:e2fsprogs@1.47.2-3+b12",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:0BSD AND Apache-2.0 AND BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND ISC AND LGPL-2.0-only AND LicenseRef-debian-BSD-3-Clause-Variant AND LicenseRef-debian-BSD-4-Clause-CMU AND LicenseRef-debian-GPL AND LicenseRef-debian-Kazlib AND LicenseRef-debian-Latex2e AND LicenseRef-debian-MIT-US-export AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:fdisk@2.41.5-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-BSLA AND LicenseRef-debian-LGPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:findutils@4.10.0-3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-only AND LGPL-3.0-or-later AND LicenseRef-debian-FSFAP AND LicenseRef-debian-FSFULLR AND LicenseRef-debian-GFDL-NIV-1.3+ AND LicenseRef-debian-GPL AND LicenseRef-debian-LGPL AND LicenseRef-public-domain AND X11",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:gcc-14-base@14.2.0-19",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:grep@3.11-4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:gzip@1.13-1+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-3.0-or-later AND LicenseRef-debian-FSF-manpages AND LicenseRef-debian-GFDL-1.3+-no-invariant",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:hostname@3.25",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:init-system-helpers@1.69~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:init@1.69~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:initramfs-tools-bin@0.148.4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:initramfs-tools-core@0.148.4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:initramfs-tools@0.148.4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:iproute2@6.15.0-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:iptables@1.8.11-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Artistic-1.0-Perl AND GPL-2.0-only AND GPL-2.0-or-later AND LicenseRef-debian-custom",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:iputils-ping@3:20240905-3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-or-later AND LicenseRef-public-domain",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:ipxe-qemu@1.21.1+git20250501.dad20602+dfsg-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND ISC AND LicenseRef-debian-BSD-2-Clause-Patent AND LicenseRef-debian-GPL AND LicenseRef-debian-MPL-1.1 AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:klibc-utils@2.0.14-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:kmod@34.2-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:less@668-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-3.0-or-later AND LicenseRef-debian-Less AND LicenseRef-debian-Spencer-86 AND LicenseRef-debian-and-X11 AND LicenseRef-public-domain AND X11",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libacl1@2.3.2-2+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LGPL-2.0-or-later",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libaio1t64@0.3.113-8+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libapparmor1@4.1.0-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libapt-pkg7.0@3.0.4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND MIT AND curl",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libasound2-data@1.2.14-1+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libasound2t64@1.2.14-1+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libatomic1@14.2.0-19",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libattr1@1:2.5.2-3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LGPL-2.0-or-later",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libaudit-common@1:4.0.2-2+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libaudit1@1:4.0.2-2+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libblkid1@2.41.5-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-BSLA AND LicenseRef-debian-LGPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libbpf1@1:1.5.0-3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libbrlapi0.8@6.7-3.1+deb13u5",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libbsd0@0.12.2-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND ISC AND LicenseRef-debian-BSD-2-clause-NetBSD AND LicenseRef-debian-BSD-2-clause-author AND LicenseRef-debian-BSD-2-clause-verbatim AND LicenseRef-debian-BSD-3-clause-John-Birrell AND LicenseRef-debian-BSD-3-clause-Regents AND LicenseRef-debian-BSD-3-clause-author AND LicenseRef-debian-BSD-5-clause-Peter-Wemm AND LicenseRef-debian-Beerware AND LicenseRef-debian-ISC-Original AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libbz2-1.0@1.0.8-6",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-only AND LicenseRef-debian-BSD-variant",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libc-bin@2.41-12+deb13u6",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSL-1.0 AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-BSD-3-clause-Berkeley AND LicenseRef-debian-BSD-3-clause-Carnegie AND LicenseRef-debian-BSD-3-clause-Oracle AND LicenseRef-debian-BSD-3-clause-WIDE AND LicenseRef-debian-BSD-like-Spencer AND LicenseRef-debian-CORE-MATH AND LicenseRef-debian-Carnegie AND LicenseRef-debian-DEC AND LicenseRef-debian-FSFAP AND LicenseRef-debian-GPL-2+-with-link-exception AND LicenseRef-debian-IBM AND LicenseRef-debian-Inner-Net AND LicenseRef-debian-LGPL-2.1+-with-link-exception AND LicenseRef-debian-MIT-like-Lord AND LicenseRef-debian-PCRE AND LicenseRef-debian-SunPro AND LicenseRef-debian-Univ-Coimbra AND LicenseRef-public-domain AND Unicode-DFS-2016",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libc6@2.41-12+deb13u6",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSL-1.0 AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-BSD-3-clause-Berkeley AND LicenseRef-debian-BSD-3-clause-Carnegie AND LicenseRef-debian-BSD-3-clause-Oracle AND LicenseRef-debian-BSD-3-clause-WIDE AND LicenseRef-debian-BSD-like-Spencer AND LicenseRef-debian-CORE-MATH AND LicenseRef-debian-Carnegie AND LicenseRef-debian-DEC AND LicenseRef-debian-FSFAP AND LicenseRef-debian-GPL-2+-with-link-exception AND LicenseRef-debian-IBM AND LicenseRef-debian-Inner-Net AND LicenseRef-debian-LGPL-2.1+-with-link-exception AND LicenseRef-debian-MIT-like-Lord AND LicenseRef-debian-PCRE AND LicenseRef-debian-SunPro AND LicenseRef-debian-Univ-Coimbra AND LicenseRef-public-domain AND Unicode-DFS-2016",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libcacard0@1:2.8.0-3+b2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-auto-permissive",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libcap-ng0@0.8.5-4+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libcap2-bin@1:2.75-10+deb13u1+b3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libcap2@1:2.75-10+deb13u1+b3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libcapstone5@5.0.7-1~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-or-later AND LicenseRef-debian-BSD-LLVM",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libcom-err2@1.47.2-3+b12",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:0BSD AND Apache-2.0 AND BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND ISC AND LGPL-2.0-only AND LicenseRef-debian-BSD-3-Clause-Variant AND LicenseRef-debian-BSD-4-Clause-CMU AND LicenseRef-debian-GPL AND LicenseRef-debian-Kazlib AND LicenseRef-debian-Latex2e AND LicenseRef-debian-MIT-US-export AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libcrypt1@1:4.4.38-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libdaxctl1@81-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libdb5.3t64@5.3.28+dfsg2-9",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Artistic-1.0-Perl AND BSD-3-Clause AND GPL-3.0-only AND LicenseRef-debian-BSD-3-clause-fjord AND LicenseRef-debian-GPL AND LicenseRef-debian-MIT-old AND LicenseRef-debian-Ms-PL AND LicenseRef-debian-Sleepycat AND LicenseRef-debian-TCL-like AND X11 AND Zlib",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libdbus-1-3@1.16.6-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-AFL-2.1 AND LicenseRef-debian-BSD-3-clause-generic AND LicenseRef-debian-Tcl-BSDish AND LicenseRef-debian-and-Expat AND LicenseRef-debian-g10-permissive AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libdebconfclient0@0.280",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libdecor-0-0@0.2.2-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libdevmapper1.02.1@2:1.02.205-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libdrm-amdgpu1@2.4.124-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libdrm-common@2.4.124-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libdrm-intel1@2.4.124-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libdrm2@2.4.124-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libedit2@3.1-20250104-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libegl-mesa0@25.0.7-2+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND BSD-2-Clause AND GPL-1.0-or-later AND GPL-2.0-only AND LicenseRef-debian-BSD-3-google AND LicenseRef-debian-BSL AND LicenseRef-debian-GPL AND LicenseRef-debian-Khronos AND LicenseRef-debian-MLAA AND LicenseRef-debian-SGI AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libegl1@1.7.0-1+b2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND GPL-3.0-or-later AND LicenseRef-debian-BSD-1-clause AND LicenseRef-debian-GPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libelf1t64@0.192-4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-GFDL-NIV-1.3",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libexecs1@1.4-2+b2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libexpat1@2.9.0-1~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libext2fs2t64@1.47.2-3+b12",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:0BSD AND Apache-2.0 AND BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND ISC AND LGPL-2.0-only AND LicenseRef-debian-BSD-3-Clause-Variant AND LicenseRef-debian-BSD-4-Clause-CMU AND LicenseRef-debian-GPL AND LicenseRef-debian-Kazlib AND LicenseRef-debian-Latex2e AND LicenseRef-debian-MIT-US-export AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libfdisk1@2.41.5-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-BSLA AND LicenseRef-debian-LGPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libfdt1@1.7.2-2+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libffi8@3.4.8-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-GPL AND LicenseRef-debian-MPL-1.1 AND LicenseRef-public-domain AND MIT AND X11",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libfuse3-4@3.17.2-3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libgbm1@25.0.7-2+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND BSD-2-Clause AND GPL-1.0-or-later AND GPL-2.0-only AND LicenseRef-debian-BSD-3-google AND LicenseRef-debian-BSL AND LicenseRef-debian-GPL AND LicenseRef-debian-Khronos AND LicenseRef-debian-MLAA AND LicenseRef-debian-SGI AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libgcc-s1@14.2.0-19",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libgl1-mesa-dri@25.0.7-2+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND BSD-2-Clause AND GPL-1.0-or-later AND GPL-2.0-only AND LicenseRef-debian-BSD-3-google AND LicenseRef-debian-BSL AND LicenseRef-debian-GPL AND LicenseRef-debian-Khronos AND LicenseRef-debian-MLAA AND LicenseRef-debian-SGI AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libgl1@1.7.0-1+b2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND GPL-3.0-or-later AND LicenseRef-debian-BSD-1-clause AND LicenseRef-debian-GPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libgles2@1.7.0-1+b2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND GPL-3.0-or-later AND LicenseRef-debian-BSD-1-clause AND LicenseRef-debian-GPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libglib2.0-0t64@2.84.4-3~deb13u5",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND CC0-1.0 AND GPL-2.0-or-later AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-AFL-2.0 AND LicenseRef-debian-CC-BY-SA-3.0 AND LicenseRef-debian-FSFULLR AND LicenseRef-debian-Iconv-PD AND LicenseRef-debian-Janik-permissive AND LicenseRef-debian-Kuchling-PD AND LicenseRef-debian-Mingw-PD AND LicenseRef-debian-Plumb-PD AND LicenseRef-debian-bzip2-1.0.6 AND LicenseRef-debian-cmph AND LicenseRef-debian-old-glib-tests AND MIT AND Unicode-DFS-2016",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libglvnd0@1.7.0-1+b2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND GPL-3.0-or-later AND LicenseRef-debian-BSD-1-clause AND LicenseRef-debian-GPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libglx-mesa0@25.0.7-2+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND BSD-2-Clause AND GPL-1.0-or-later AND GPL-2.0-only AND LicenseRef-debian-BSD-3-google AND LicenseRef-debian-BSL AND LicenseRef-debian-GPL AND LicenseRef-debian-Khronos AND LicenseRef-debian-MLAA AND LicenseRef-debian-SGI AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libglx0@1.7.0-1+b2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND GPL-3.0-or-later AND LicenseRef-debian-BSD-1-clause AND LicenseRef-debian-GPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libgmp10@2:6.3.0+dfsg-3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libgnutls30t64@3.8.9-3+deb13u4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libgssapi-krb5-2@1.21.3-5+deb13u2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libhogweed6t64@3.10.1-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-GAP AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libibverbs1@56.1-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND LicenseRef-debian-BSD-MIT AND LicenseRef-debian-CC0 AND LicenseRef-debian-CPL-1.0 AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libicu76@76.1-4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libidn2-0@2.3.8-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-Unicode AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libinih1@59-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libip4tc2@1.8.11-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Artistic-1.0-Perl AND GPL-2.0-only AND GPL-2.0-or-later AND LicenseRef-debian-custom",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libip6tc2@1.8.11-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Artistic-1.0-Perl AND GPL-2.0-only AND GPL-2.0-or-later AND LicenseRef-debian-custom",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libjansson4@2.14-2+b3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libjpeg62-turbo@1:2.1.5-4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND LicenseRef-debian-BSD-BY-LC-NE AND LicenseRef-debian-NTP AND MIT AND Zlib",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libk5crypto3@1.21.3-5+deb13u2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libkeyutils1@1.6.3-6",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LGPL-2.0-or-later",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libklibc@2.0.14-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libkmod2@34.2-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libkrb5-3@1.21.3-5+deb13u2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libkrb5support0@1.21.3-5+deb13u2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:liblastlog2-2@2.41.5-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-BSLA AND LicenseRef-debian-LGPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libllvm19@1:19.1.7-3+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND LicenseRef-debian-APACHE-2-LLVM-EXCEPTIONS AND LicenseRef-debian-Python AND LicenseRef-debian-solar-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:liblocale-gettext-perl@1.07-7+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Artistic-1.0-Perl AND GPL-1.0-or-later",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:liblz4-1@1.10.0-4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:liblzma5@5.8.1-1+deb13u2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:0BSD AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-Different-licenses-apply-to-different-files-in-this-package.-Here AND LicenseRef-debian-FSFUL AND LicenseRef-debian-FSFULLR AND LicenseRef-debian-GPL-3.0-or-later-WITH-Autoconf-exception-macro AND LicenseRef-debian-PD AND LicenseRef-debian-PD-debian AND LicenseRef-debian-noderivs AND LicenseRef-debian-none AND LicenseRef-debian-permissive-nowarranty",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libmd0@1.1.0-2+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND ISC AND LicenseRef-debian-BSD-2-clause-NetBSD AND LicenseRef-debian-BSD-3-clause-Aaron-D-Gifford AND LicenseRef-debian-Beerware AND LicenseRef-debian-public-domain-md4 AND LicenseRef-debian-public-domain-md5 AND LicenseRef-debian-public-domain-sha1",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libmnl0@1.0.5-3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libmount1@2.41.5-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-BSLA AND LicenseRef-debian-LGPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libncursesw6@6.5+20250216-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND LicenseRef-debian-MIT-X11 AND X11",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libndctl6@81-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libnetfilter-conntrack3@1.1.0-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libnettle8t64@3.10.1-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-GAP AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libnewt0.52@0.52.25-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LGPL-2.0-only",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libnfnetlink0@1.0.2-3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libnftables1@1.1.3-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-only AND GPL-2.0-or-later AND LicenseRef-debian-CC-BY-SA-4.0",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libnftnl11@1.2.9-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libnl-3-200@3.7.0-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libnl-route-3-200@3.7.0-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libnspr4@2:4.36-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libnss3@2:3.110-1+deb13u5",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:LicenseRef-debian-BSD-3 AND LicenseRef-public-domain AND MPL-2.0 AND Zlib",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libnuma1@2.0.19-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libp11-kit0@0.25.5-3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND BSD-3-Clause AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.1-or-later AND LicenseRef-debian-FSFAP AND LicenseRef-debian-FSFULLR AND LicenseRef-debian-customFSFUL AND LicenseRef-debian-customFSFULLRWD AND X11",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libpam-modules-bin@1.7.0-5",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LicenseRef-debian-BSD-tcp-wrappers AND LicenseRef-debian-Beerware AND LicenseRef-debian-GPL AND LicenseRef-public-domain",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libpam-modules@1.7.0-5",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LicenseRef-debian-BSD-tcp-wrappers AND LicenseRef-debian-Beerware AND LicenseRef-debian-GPL AND LicenseRef-public-domain",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libpam-runtime@1.7.0-5",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LicenseRef-debian-BSD-tcp-wrappers AND LicenseRef-debian-Beerware AND LicenseRef-debian-GPL AND LicenseRef-public-domain",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libpam0g@1.7.0-5",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LicenseRef-debian-BSD-tcp-wrappers AND LicenseRef-debian-Beerware AND LicenseRef-debian-GPL AND LicenseRef-public-domain",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libpci3@1:3.13.0-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libpciaccess0@0.17-3+b3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libpcre2-8-0@10.46-1~deb13u3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND LicenseRef-debian-BSD-3-clause-Cambridge AND LicenseRef-public-domain AND X11",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libpcsclite1@2.3.3-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libpixman-1-0@0.44.0-3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libpmem1@1.13.1-1.1+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND LicenseRef-debian-CDDL",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libpng16-16t64@1.6.48-1+deb13u6",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND BSD-3-Clause AND GPL-2.0-or-later AND LicenseRef-debian-BSD-like-with-advertising-clause AND LicenseRef-debian-expat AND LicenseRef-debian-libpng",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libpopt0@1.19+dfsg-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LicenseRef-debian-expat AND LicenseRef-public-domain",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libproc2-0@2:4.0.4-9",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-LGPL-2.0+",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libpython3-stdlib@3.13.5-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libpython3.13-minimal@3.13.5-2+deb13u5",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libpython3.13-stdlib@3.13.5-2+deb13u5",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:librdmacm1t64@56.1-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND LicenseRef-debian-BSD-MIT AND LicenseRef-debian-CC0 AND LicenseRef-debian-CPL-1.0 AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libreadline8t64@8.2-6",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND LicenseRef-debian-GFDL-NIV-1.3+ AND LicenseRef-debian-ISC-no-attribution",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libsasl2-2@2.1.28+dfsg1-9",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND GPL-3.0-only AND GPL-3.0-or-later AND LicenseRef-debian-BSD-2.2-clause AND LicenseRef-debian-BSD-3-Clause-Attribution AND LicenseRef-debian-BSD-3-clause-JANET AND LicenseRef-debian-BSD-3-clause-PADL AND LicenseRef-debian-BSD-4-clause-UC AND LicenseRef-debian-FSFULLR AND LicenseRef-debian-IBM-as-is AND LicenseRef-debian-MIT-CMU AND LicenseRef-debian-MIT-Export AND LicenseRef-debian-MIT-OpenVision AND LicenseRef-debian-OpenLDAP AND LicenseRef-debian-RSA-MD",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libsasl2-modules-db@2.1.28+dfsg1-9",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND GPL-3.0-only AND GPL-3.0-or-later AND LicenseRef-debian-BSD-2.2-clause AND LicenseRef-debian-BSD-3-Clause-Attribution AND LicenseRef-debian-BSD-3-clause-JANET AND LicenseRef-debian-BSD-3-clause-PADL AND LicenseRef-debian-BSD-4-clause-UC AND LicenseRef-debian-FSFULLR AND LicenseRef-debian-IBM-as-is AND LicenseRef-debian-MIT-CMU AND LicenseRef-debian-MIT-Export AND LicenseRef-debian-MIT-OpenVision AND LicenseRef-debian-OpenLDAP AND LicenseRef-debian-RSA-MD",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libseccomp2@2.6.0-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libselinux1@3.8.1-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-only AND LicenseRef-public-domain",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libsemanage-common@3.8.1-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libsemanage2@3.8.1-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libsensors-config@1:3.6.2-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-Linux-man-pages-copyleft",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libsensors5@1:3.6.2-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-Linux-man-pages-copyleft",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libsepol2@3.8.1-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libslang2@2.3.3-5+b2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libslirp0@4.8.0-1+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libsmartcols1@2.41.5-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-BSLA AND LicenseRef-debian-LGPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libsqlite3-0@3.46.1-7+deb13u2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LicenseRef-public-domain",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libss2@1.47.2-3+b12",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:0BSD AND Apache-2.0 AND BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND ISC AND LGPL-2.0-only AND LicenseRef-debian-BSD-3-Clause-Variant AND LicenseRef-debian-BSD-4-Clause-CMU AND LicenseRef-debian-GPL AND LicenseRef-debian-Kazlib AND LicenseRef-debian-Latex2e AND LicenseRef-debian-MIT-US-export AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libssl3t64@3.5.10-1~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND Artistic-1.0-Perl AND GPL-1.0-or-later",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libstdc++6@14.2.0-19",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libsystemd-shared@257.13-1~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:CC0-1.0 AND GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libsystemd0@257.13-1~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:CC0-1.0 AND GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libtasn1-6@4.20.0-2+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libtext-charwidth-perl@0.04-11+b4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Artistic-1.0-Perl AND GPL-1.0-or-later",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libtext-iconv-perl@1.7-8+b4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Artistic-1.0-Perl AND GPL-1.0-or-later",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libtext-wrapi18n-perl@0.06-10",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Artistic-1.0-Perl AND GPL-1.0-or-later",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libtinfo6@6.5+20250216-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND LicenseRef-debian-MIT-X11 AND X11",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libtirpc-common@1.3.6+ds-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-only AND LGPL-2.1-or-later AND LicenseRef-debian---AUTO-PERMISSIVE-- AND LicenseRef-debian-BSD-4-Clause AND LicenseRef-debian-PERMISSIVE",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libtirpc3t64@1.3.6+ds-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-only AND LGPL-2.1-or-later AND LicenseRef-debian---AUTO-PERMISSIVE-- AND LicenseRef-debian-BSD-4-Clause AND LicenseRef-debian-PERMISSIVE",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libudev1@257.13-1~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:CC0-1.0 AND GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libunistring5@1.3-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GFDL-1.2-or-later AND GFDL-1.3-or-later AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-only AND LGPL-3.0-or-later AND LicenseRef-debian-FreeSoftware AND LicenseRef-debian-bsd-3-clause AND LicenseRef-debian-gfdl-1.2+ AND LicenseRef-debian-gfdl-1.3+ AND LicenseRef-debian-isc AND LicenseRef-debian-unicode-dfs-2016 AND LicenseRef-public-domain AND MIT AND Unicode-DFS-2016 AND X11",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:liburcu8t64@0.15.2-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND CC0-1.0 AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LicenseRef-debian-CC-BY-4.0 AND LicenseRef-debian-Expat-Boehm AND LicenseRef-debian-FSFAP AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:liburing2@2.9-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libusb-1.0-0@2:1.0.28-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-FSFAP AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libusbredirparser1t64@0.15.0-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libuuid1@2.41.5-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-BSLA AND LicenseRef-debian-LGPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libvdeplug2t64@4.0.1-5.1+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libvulkan1@1.4.309.0-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libwayland-client0@1.23.1-3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libwayland-egl1@1.23.1-3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libwayland-server0@1.23.1-3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libx11-6@2:1.8.12-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libx11-data@2:1.8.12-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libx11-xcb1@2:1.8.12-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxau6@1:1.0.11-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxcb-dri3-0@1.17.0-2+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxcb-glx0@1.17.0-2+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxcb-present0@1.17.0-2+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxcb-randr0@1.17.0-2+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxcb-shm0@1.17.0-2+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxcb-sync1@1.17.0-2+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxcb-xfixes0@1.17.0-2+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxcb-xkb1@1.17.0-2+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxcb1@1.17.0-2+b1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxdmcp6@1:1.1.5-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxext6@2:1.3.4-1+b3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxkbcommon-x11-0@1.7.0-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxkbcommon0@1.7.0-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxml2@2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:ISC AND LicenseRef-debian-MIT-1",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxshmfence1@1.3.3-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxtables12@1.8.11-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Artistic-1.0-Perl AND GPL-2.0-only AND GPL-2.0-or-later AND LicenseRef-debian-custom",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxxf86vm1@1:1.1.4-1+b4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libxxhash0@0.8.3-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libz3-4@4.13.3-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:libzstd1@1.5.7+dfsg-1+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:linux-base@4.12.1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:linux-image-6.12.121+deb13-amd64@6.12.121-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND GPL-2.0-only AND LGPL-2.1-only AND LicenseRef-debian-GPL-2+-or-X11 AND LicenseRef-debian-Unicode-data AND LicenseRef-debian-Xen-interface",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:linux-image-amd64@6.12.121-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND GPL-2.0-only AND LGPL-2.1-only AND LicenseRef-debian-GPL-2+-or-X11 AND LicenseRef-debian-Unicode-data AND LicenseRef-debian-Xen-interface",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:linux-sysctl-defaults@4.12.1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:live-boot-initramfs-tools@1:20250815~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:live-boot@1:20250815~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:live-config-systemd@11.0.5",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:live-config@11.0.5",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:login.defs@1:4.17.4-2+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-or-later AND LicenseRef-debian-GPL-1",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:login@1:4.16.0-2+really2.41.5-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-BSLA AND LicenseRef-debian-LGPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:logrotate@3.22.0-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:logsave@1.47.2-3+b12",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:0BSD AND Apache-2.0 AND BSD-3-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND ISC AND LGPL-2.0-only AND LicenseRef-debian-BSD-3-Clause-Variant AND LicenseRef-debian-BSD-4-Clause-CMU AND LicenseRef-debian-GPL AND LicenseRef-debian-Kazlib AND LicenseRef-debian-Latex2e AND LicenseRef-debian-MIT-US-export AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:mawk@1.3.4.20250131-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-only AND LicenseRef-debian-CC-BY-3.0 AND X11",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:media-types@13.0.0",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:LicenseRef-debian-ad-hoc",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:mesa-libgallium@25.0.7-2+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND BSD-2-Clause AND GPL-1.0-or-later AND GPL-2.0-only AND LicenseRef-debian-BSD-3-google AND LicenseRef-debian-BSL AND LicenseRef-debian-GPL AND LicenseRef-debian-Khronos AND LicenseRef-debian-MLAA AND LicenseRef-debian-SGI AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:mesa-utils-bin@9.0.0-2+b2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:mesa-utils@9.0.0-2+b2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:mesa-vulkan-drivers@25.0.7-2+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND BSD-2-Clause AND GPL-1.0-or-later AND GPL-2.0-only AND LicenseRef-debian-BSD-3-google AND LicenseRef-debian-BSL AND LicenseRef-debian-GPL AND LicenseRef-debian-Khronos AND LicenseRef-debian-MLAA AND LicenseRef-debian-SGI AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:mount@2.41.5-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-BSLA AND LicenseRef-debian-LGPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:nano@8.4-1+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-3.0-or-later AND LicenseRef-debian-GFDL-NIV+",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:ncurses-base@6.5+20250216-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND LicenseRef-debian-MIT-X11 AND X11",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:ncurses-bin@6.5+20250216-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND LicenseRef-debian-MIT-X11 AND X11",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:netbase@6.5",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:nftables@1.1.3-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-only AND GPL-2.0-or-later AND LicenseRef-debian-CC-BY-SA-4.0",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:ocl-icd-libopencl1@2.3.3-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:openssl-provider-legacy@3.5.10-1~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND Artistic-1.0-Perl AND GPL-1.0-or-later",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:openssl@3.5.10-1~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Apache-2.0 AND Artistic-1.0-Perl AND GPL-1.0-or-later",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:passwd@1:4.17.4-2+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-3-Clause AND GPL-2.0-or-later AND LicenseRef-debian-GPL-1",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:pci.ids@0.0~2025.06.09-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:pciutils@1:3.13.0-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:perl-base@5.40.1-6+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:Artistic-1.0-Perl AND BSD-3-Clause AND CC0-1.0 AND GPL-1.0-or-later AND GPL-2.0-or-later AND LGPL-2.1-only AND LicenseRef-debian-Artistic-2 AND LicenseRef-debian-Artistic-dist AND LicenseRef-debian-BSD-3-clause-GENERIC AND LicenseRef-debian-BSD-3-clause-with-weird-numbering AND LicenseRef-debian-BSD-4-clause-POWERDOG AND LicenseRef-debian-BZIP AND LicenseRef-debian-DONT-CHANGE-THE-GPL AND LicenseRef-debian-FSFAP AND LicenseRef-debian-GPL-3+-WITH-BISON-EXCEPTION AND LicenseRef-debian-REGCOMP AND LicenseRef-debian-SDBM-PUBLIC-DOMAIN AND LicenseRef-debian-TEXT-TABS AND LicenseRef-debian-Unicode AND LicenseRef-debian-ZLIB AND LicenseRef-debian-and-BSD-3-clause-GENERIC AND LicenseRef-debian-and-BSD-4-clause-POWERDOG AND LicenseRef-debian-and-Expat AND LicenseRef-debian-and-GPL-1+ AND LicenseRef-debian-and-Unicode AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:procps@2:4.0.4-9",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-LGPL-2.0+",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:python3-dbus@1.4.0-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LicenseRef-debian-AFL-2.1 AND LicenseRef-debian-and-Expat AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:python3-minimal@3.13.5-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:python3.13-minimal@3.13.5-2+deb13u5",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:python3.13@3.13.5-2+deb13u5",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:python3@3.13.5-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:qemu-system-common@1:10.0.13+ds-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:LicenseRef-debian-QEMU-as-a-whole-is-released-under-the-GNU-General-Public-License-version-2.",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:qemu-system-data@1:10.0.13+ds-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:LicenseRef-debian-QEMU-as-a-whole-is-released-under-the-GNU-General-Public-License-version-2.",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:qemu-system-x86@1:10.0.13+ds-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:LicenseRef-debian-QEMU-as-a-whole-is-released-under-the-GNU-General-Public-License-version-2.",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:qemu-utils@1:10.0.13+ds-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:LicenseRef-debian-QEMU-as-a-whole-is-released-under-the-GNU-General-Public-License-version-2.",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:readline-common@8.2-6",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND LicenseRef-debian-GFDL-NIV-1.3+ AND LicenseRef-debian-ISC-no-attribution",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:runc@1.1.15+ds1-2+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:seabios@1.16.3-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:sed@4.9-2+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-3.0-or-later AND ISC AND LicenseRef-debian-BSD-4-clause-UC AND LicenseRef-debian-BSL-1 AND LicenseRef-debian-GFDL-NIV-1.3+ AND LicenseRef-debian-pcre AND X11",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:sensible-utils@0.0.25",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LicenseRef-debian-All-permissive AND LicenseRef-debian-configure AND LicenseRef-debian-installsh",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:sqv@1.3.0-3+b2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:LicenseRef-debian-LGPL-2.0-or-later",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:systemd-resolved@257.13-1~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:CC0-1.0 AND GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:systemd-sysv@257.13-1~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:CC0-1.0 AND GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:systemd@257.13-1~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:CC0-1.0 AND GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:sysvinit-utils@3.14-4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:tar@1.35+dfsg-3.1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:tini@0.19.0-3+b8",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:tzdata@2026f-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:LicenseRef-public-domain",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:udev@257.13-1~deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:CC0-1.0 AND GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:usbutils@1:018-2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:util-linux@2.41.5-0+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND ISC AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND LicenseRef-debian-BSLA AND LicenseRef-debian-LGPL AND LicenseRef-public-domain AND MIT",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:vim-common@2:9.1.1230-2+deb13u2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND GPL-1.0-or-later AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-Apache AND LicenseRef-debian-Artistic-1 AND LicenseRef-debian-Compaq AND LicenseRef-debian-EDL-1 AND LicenseRef-debian-OPL-1+ AND LicenseRef-debian-UC AND LicenseRef-debian-Vim AND LicenseRef-debian-Vim-Regexp AND LicenseRef-debian-XPM AND LicenseRef-public-domain AND MIT AND Unlicense AND X11",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:vim-tiny@2:9.1.1230-2+deb13u2",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:BSD-2-Clause AND BSD-3-Clause AND GPL-1.0-or-later AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LicenseRef-debian-Apache AND LicenseRef-debian-Artistic-1 AND LicenseRef-debian-Compaq AND LicenseRef-debian-EDL-1 AND LicenseRef-debian-OPL-1+ AND LicenseRef-debian-UC AND LicenseRef-debian-Vim AND LicenseRef-debian-Vim-Regexp AND LicenseRef-debian-XPM AND LicenseRef-public-domain AND MIT AND Unlicense AND X11",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:vulkan-tools@1.4.304.0+dfsg1-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:whiptail@0.52.25-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:GPL-2.0-or-later AND LGPL-2.0-only",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:xfsprogs@6.13.0-2+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_SOURCE:corresponding-source",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:xkb-data@2.42-1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "deb:zlib1g@1:1.3.dfsg+really1.3.1-1+deb13u1",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "UNPINNED"
+   ]
+  },
+  {
    "id": "download:https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
    "status": "UNKNOWN",
    "digest": null,

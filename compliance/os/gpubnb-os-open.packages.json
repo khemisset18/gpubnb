@@ -1,0 +1,4407 @@
+{
+ "schema": 1,
+ "distribution": "trixie",
+ "archiveAreas": [
+  "main"
+ ],
+ "note": "Packages of the GPUbnb OS Open root filesystem, read from its dpkg status and copyright files by scripts/os-sbom-compare.mjs. Regenerate from a CI build, never by hand.",
+ "provenance": {
+  "repository": "khemisset18/gpubnb",
+  "commit": "d5a5dd7aeb2c48bb8130ff5b6f760be4901d190b",
+  "run": 49164082938,
+  "job": "diagnostic-iso"
+ },
+ "packages": [
+  {
+   "name": "adduser",
+   "version": "3.152",
+   "arch": "all",
+   "area": "main",
+   "section": "admin",
+   "source": "adduser",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "apparmor",
+   "version": "4.1.0-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "apparmor",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "apt",
+   "version": "3.0.4",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "apt",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "MIT",
+    "curl"
+   ]
+  },
+  {
+   "name": "apt-utils",
+   "version": "3.0.4",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "apt",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "MIT",
+    "curl"
+   ]
+  },
+  {
+   "name": "base-files",
+   "version": "13.8+deb13u8",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "base-files",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-verbatim"
+   ]
+  },
+  {
+   "name": "base-passwd",
+   "version": "3.6.7",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "base-passwd",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "LicenseRef-public-domain"
+   ]
+  },
+  {
+   "name": "bash",
+   "version": "5.2.37-2+b10",
+   "arch": "amd64",
+   "area": "main",
+   "section": "shells",
+   "source": "bash",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "LicenseRef-debian-BSD-4-clause-UC",
+    "LicenseRef-debian-GFDL-NIV-1.3",
+    "LicenseRef-debian-Latex2e",
+    "LicenseRef-debian-MIT-like",
+    "LicenseRef-debian-permissive"
+   ]
+  },
+  {
+   "name": "bsdutils",
+   "version": "1:2.41.5-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "util-linux",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-4-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-BSLA",
+    "LicenseRef-debian-LGPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "busybox-static",
+   "version": "1:1.37.0-6+b9",
+   "arch": "amd64",
+   "area": "main",
+   "section": "shells",
+   "source": "busybox",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "ca-certificates",
+   "version": "20250419+deb13u1",
+   "arch": "all",
+   "area": "main",
+   "section": "misc",
+   "source": "ca-certificates",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "MPL-2.0"
+   ]
+  },
+  {
+   "name": "clinfo",
+   "version": "3.0.25.02.14-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "clinfo",
+   "copyright": true,
+   "licences": [
+    "CC0-1.0",
+    "GPL-3.0-or-later"
+   ]
+  },
+  {
+   "name": "containerd",
+   "version": "1.7.24~ds1-6+deb13u2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "containerd",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "LicenseRef-debian-CC-BY-SA-4.0",
+    "LicenseRef-debian-Go"
+   ]
+  },
+  {
+   "name": "coreutils",
+   "version": "9.7-3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "coreutils",
+   "copyright": true,
+   "licences": [
+    "GPL-3.0-or-later",
+    "ISC",
+    "LicenseRef-debian-BSD-4-clause-UC",
+    "LicenseRef-debian-FSFULLR",
+    "LicenseRef-debian-GFDL-NIV-1.3"
+   ]
+  },
+  {
+   "name": "cpio",
+   "version": "2.15+dfsg-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "cpio",
+   "copyright": true,
+   "licences": [
+    "GPL-3.0-or-later",
+    "LGPL-3.0-or-later"
+   ]
+  },
+  {
+   "name": "cron",
+   "version": "3.0pl1-197",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "cron",
+   "copyright": true,
+   "licences": [
+    "Artistic-1.0-Perl",
+    "GPL-1.0-or-later",
+    "GPL-2.0-or-later",
+    "ISC",
+    "LicenseRef-debian-Paul-Vixie-s-license"
+   ]
+  },
+  {
+   "name": "cron-daemon-common",
+   "version": "3.0pl1-197",
+   "arch": "all",
+   "area": "main",
+   "section": "admin",
+   "source": "cron",
+   "copyright": true,
+   "licences": [
+    "Artistic-1.0-Perl",
+    "GPL-1.0-or-later",
+    "GPL-2.0-or-later",
+    "ISC",
+    "LicenseRef-debian-Paul-Vixie-s-license"
+   ]
+  },
+  {
+   "name": "dash",
+   "version": "0.5.12-12",
+   "arch": "amd64",
+   "area": "main",
+   "section": "shells",
+   "source": "dash",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later",
+    "LicenseRef-public-domain"
+   ]
+  },
+  {
+   "name": "dbus",
+   "version": "1.16.6-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "dbus",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-AFL-2.1",
+    "LicenseRef-debian-BSD-3-clause-generic",
+    "LicenseRef-debian-Tcl-BSDish",
+    "LicenseRef-debian-and-Expat",
+    "LicenseRef-debian-g10-permissive",
+    "MIT"
+   ]
+  },
+  {
+   "name": "dbus-bin",
+   "version": "1.16.6-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "dbus",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-AFL-2.1",
+    "LicenseRef-debian-BSD-3-clause-generic",
+    "LicenseRef-debian-Tcl-BSDish",
+    "LicenseRef-debian-and-Expat",
+    "LicenseRef-debian-g10-permissive",
+    "MIT"
+   ]
+  },
+  {
+   "name": "dbus-daemon",
+   "version": "1.16.6-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "dbus",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-AFL-2.1",
+    "LicenseRef-debian-BSD-3-clause-generic",
+    "LicenseRef-debian-Tcl-BSDish",
+    "LicenseRef-debian-and-Expat",
+    "LicenseRef-debian-g10-permissive",
+    "MIT"
+   ]
+  },
+  {
+   "name": "dbus-session-bus-common",
+   "version": "1.16.6-0+deb13u1",
+   "arch": "all",
+   "area": "main",
+   "section": "admin",
+   "source": "dbus",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-AFL-2.1",
+    "LicenseRef-debian-BSD-3-clause-generic",
+    "LicenseRef-debian-Tcl-BSDish",
+    "LicenseRef-debian-and-Expat",
+    "LicenseRef-debian-g10-permissive",
+    "MIT"
+   ]
+  },
+  {
+   "name": "dbus-system-bus-common",
+   "version": "1.16.6-0+deb13u1",
+   "arch": "all",
+   "area": "main",
+   "section": "admin",
+   "source": "dbus",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-AFL-2.1",
+    "LicenseRef-debian-BSD-3-clause-generic",
+    "LicenseRef-debian-Tcl-BSDish",
+    "LicenseRef-debian-and-Expat",
+    "LicenseRef-debian-g10-permissive",
+    "MIT"
+   ]
+  },
+  {
+   "name": "debconf",
+   "version": "1.5.91",
+   "arch": "all",
+   "area": "main",
+   "section": "admin",
+   "source": "debconf",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause"
+   ]
+  },
+  {
+   "name": "debconf-i18n",
+   "version": "1.5.91",
+   "arch": "all",
+   "area": "main",
+   "section": "localization",
+   "source": "debconf",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause"
+   ]
+  },
+  {
+   "name": "debian-archive-keyring",
+   "version": "2025.1",
+   "arch": "all",
+   "area": "main",
+   "section": "misc",
+   "source": "debian-archive-keyring",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "debianutils",
+   "version": "5.23.2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "debianutils",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-SMAIL-GPL",
+    "LicenseRef-public-domain"
+   ]
+  },
+  {
+   "name": "dhcpcd-base",
+   "version": "1:10.1.0-11+deb13u5",
+   "arch": "amd64",
+   "area": "main",
+   "section": "net",
+   "source": "dhcpcd",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LicenseRef-debian-BSD-2-Clause-NetBSD",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "diffutils",
+   "version": "1:3.10-4",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "diffutils",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-FSFAP",
+    "LicenseRef-debian-FSFULLR",
+    "LicenseRef-debian-GFDL-NIV-1.3",
+    "LicenseRef-debian-LGPL-2.0+",
+    "LicenseRef-public-domain",
+    "X11"
+   ]
+  },
+  {
+   "name": "dmidecode",
+   "version": "3.6-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "dmidecode",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "dmsetup",
+   "version": "2:1.02.205-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "lvm2",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-only"
+   ]
+  },
+  {
+   "name": "docker-cli",
+   "version": "26.1.5+dfsg1-9+deb13u1+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "docker.io",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "GPL-2.0-only",
+    "LicenseRef-debian-BSD-3-clause-Generic",
+    "LicenseRef-debian-BSD-3-clause-Google",
+    "MIT"
+   ]
+  },
+  {
+   "name": "docker.io",
+   "version": "26.1.5+dfsg1-9+deb13u1+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "docker.io",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "GPL-2.0-only",
+    "LicenseRef-debian-BSD-3-clause-Generic",
+    "LicenseRef-debian-BSD-3-clause-Google",
+    "MIT"
+   ]
+  },
+  {
+   "name": "dpkg",
+   "version": "1.22.22",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "dpkg",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-public-domain-s-s-d"
+   ]
+  },
+  {
+   "name": "dracut-install",
+   "version": "106-6",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "dracut",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "e2fsprogs",
+   "version": "1.47.2-3+b12",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "e2fsprogs",
+   "copyright": true,
+   "licences": [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "ISC",
+    "LGPL-2.0-only",
+    "LicenseRef-debian-BSD-3-Clause-Variant",
+    "LicenseRef-debian-BSD-4-Clause-CMU",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-debian-Kazlib",
+    "LicenseRef-debian-Latex2e",
+    "LicenseRef-debian-MIT-US-export",
+    "MIT"
+   ]
+  },
+  {
+   "name": "fdisk",
+   "version": "2.41.5-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "util-linux",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-4-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-BSLA",
+    "LicenseRef-debian-LGPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "findutils",
+   "version": "4.10.0-3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "findutils",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-only",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-FSFAP",
+    "LicenseRef-debian-FSFULLR",
+    "LicenseRef-debian-GFDL-NIV-1.3+",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-debian-LGPL",
+    "LicenseRef-public-domain",
+    "X11"
+   ]
+  },
+  {
+   "name": "gcc-14-base",
+   "version": "14.2.0-19",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "gcc-14",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "grep",
+   "version": "3.11-4",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "grep",
+   "copyright": true,
+   "licences": [
+    "GPL-3.0-or-later"
+   ]
+  },
+  {
+   "name": "gzip",
+   "version": "1.13-1+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "gzip",
+   "copyright": true,
+   "licences": [
+    "GPL-3.0-or-later",
+    "LicenseRef-debian-FSF-manpages",
+    "LicenseRef-debian-GFDL-1.3+-no-invariant"
+   ]
+  },
+  {
+   "name": "hostname",
+   "version": "3.25",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "hostname",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only"
+   ]
+  },
+  {
+   "name": "init",
+   "version": "1.69~deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "metapackages",
+   "source": "init-system-helpers",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "init-system-helpers",
+   "version": "1.69~deb13u1",
+   "arch": "all",
+   "area": "main",
+   "section": "admin",
+   "source": "init-system-helpers",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "initramfs-tools",
+   "version": "0.148.4",
+   "arch": "all",
+   "area": "main",
+   "section": "utils",
+   "source": "initramfs-tools",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "initramfs-tools-bin",
+   "version": "0.148.4",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "initramfs-tools",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "initramfs-tools-core",
+   "version": "0.148.4",
+   "arch": "all",
+   "area": "main",
+   "section": "utils",
+   "source": "initramfs-tools",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "iproute2",
+   "version": "6.15.0-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "net",
+   "source": "iproute2",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only"
+   ]
+  },
+  {
+   "name": "iptables",
+   "version": "1.8.11-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "net",
+   "source": "iptables",
+   "copyright": true,
+   "licences": [
+    "Artistic-1.0-Perl",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-custom"
+   ]
+  },
+  {
+   "name": "iputils-ping",
+   "version": "3:20240905-3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "net",
+   "source": "iputils",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later",
+    "LicenseRef-public-domain"
+   ]
+  },
+  {
+   "name": "ipxe-qemu",
+   "version": "1.21.1+git20250501.dad20602+dfsg-1",
+   "arch": "all",
+   "area": "main",
+   "section": "admin",
+   "source": "ipxe",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "ISC",
+    "LicenseRef-debian-BSD-2-Clause-Patent",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-debian-MPL-1.1",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "klibc-utils",
+   "version": "2.0.14-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "klibc",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "kmod",
+   "version": "34.2-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "kmod",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "less",
+   "version": "668-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "text",
+   "source": "less",
+   "copyright": true,
+   "licences": [
+    "GPL-3.0-or-later",
+    "LicenseRef-debian-Less",
+    "LicenseRef-debian-Spencer-86",
+    "LicenseRef-debian-and-X11",
+    "LicenseRef-public-domain",
+    "X11"
+   ]
+  },
+  {
+   "name": "libacl1",
+   "version": "2.3.2-2+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "acl",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LGPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "libaio1t64",
+   "version": "0.3.113-8+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libaio",
+   "copyright": true,
+   "licences": [
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "libapparmor1",
+   "version": "4.1.0-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "apparmor",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "libapt-pkg7.0",
+   "version": "3.0.4",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "apt",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "MIT",
+    "curl"
+   ]
+  },
+  {
+   "name": "libasound2-data",
+   "version": "1.2.14-1+deb13u1",
+   "arch": "all",
+   "area": "main",
+   "section": "libs",
+   "source": "alsa-lib",
+   "copyright": true,
+   "licences": [
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "libasound2t64",
+   "version": "1.2.14-1+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "alsa-lib",
+   "copyright": true,
+   "licences": [
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "libatomic1",
+   "version": "14.2.0-19",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "gcc-14",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libattr1",
+   "version": "1:2.5.2-3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "attr",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LGPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "libaudit-common",
+   "version": "1:4.0.2-2+deb13u1",
+   "arch": "all",
+   "area": "main",
+   "section": "libs",
+   "source": "audit",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "LGPL-2.1-only"
+   ]
+  },
+  {
+   "name": "libaudit1",
+   "version": "1:4.0.2-2+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "audit",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "LGPL-2.1-only"
+   ]
+  },
+  {
+   "name": "libblkid1",
+   "version": "2.41.5-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "util-linux",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-4-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-BSLA",
+    "LicenseRef-debian-LGPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libbpf1",
+   "version": "1:1.5.0-3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libbpf",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-only"
+   ]
+  },
+  {
+   "name": "libbrlapi0.8",
+   "version": "6.7-3.1+deb13u5",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "brltty",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libbsd0",
+   "version": "0.12.2-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libbsd",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "LicenseRef-debian-BSD-2-clause-NetBSD",
+    "LicenseRef-debian-BSD-2-clause-author",
+    "LicenseRef-debian-BSD-2-clause-verbatim",
+    "LicenseRef-debian-BSD-3-clause-John-Birrell",
+    "LicenseRef-debian-BSD-3-clause-Regents",
+    "LicenseRef-debian-BSD-3-clause-author",
+    "LicenseRef-debian-BSD-5-clause-Peter-Wemm",
+    "LicenseRef-debian-Beerware",
+    "LicenseRef-debian-ISC-Original",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libbz2-1.0",
+   "version": "1.0.8-6",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "bzip2",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "LicenseRef-debian-BSD-variant"
+   ]
+  },
+  {
+   "name": "libc-bin",
+   "version": "2.41-12+deb13u6",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "glibc",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSL-1.0",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-BSD-3-clause-Berkeley",
+    "LicenseRef-debian-BSD-3-clause-Carnegie",
+    "LicenseRef-debian-BSD-3-clause-Oracle",
+    "LicenseRef-debian-BSD-3-clause-WIDE",
+    "LicenseRef-debian-BSD-like-Spencer",
+    "LicenseRef-debian-CORE-MATH",
+    "LicenseRef-debian-Carnegie",
+    "LicenseRef-debian-DEC",
+    "LicenseRef-debian-FSFAP",
+    "LicenseRef-debian-GPL-2+-with-link-exception",
+    "LicenseRef-debian-IBM",
+    "LicenseRef-debian-Inner-Net",
+    "LicenseRef-debian-LGPL-2.1+-with-link-exception",
+    "LicenseRef-debian-MIT-like-Lord",
+    "LicenseRef-debian-PCRE",
+    "LicenseRef-debian-SunPro",
+    "LicenseRef-debian-Univ-Coimbra",
+    "LicenseRef-public-domain",
+    "Unicode-DFS-2016"
+   ]
+  },
+  {
+   "name": "libc6",
+   "version": "2.41-12+deb13u6",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "glibc",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSL-1.0",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-BSD-3-clause-Berkeley",
+    "LicenseRef-debian-BSD-3-clause-Carnegie",
+    "LicenseRef-debian-BSD-3-clause-Oracle",
+    "LicenseRef-debian-BSD-3-clause-WIDE",
+    "LicenseRef-debian-BSD-like-Spencer",
+    "LicenseRef-debian-CORE-MATH",
+    "LicenseRef-debian-Carnegie",
+    "LicenseRef-debian-DEC",
+    "LicenseRef-debian-FSFAP",
+    "LicenseRef-debian-GPL-2+-with-link-exception",
+    "LicenseRef-debian-IBM",
+    "LicenseRef-debian-Inner-Net",
+    "LicenseRef-debian-LGPL-2.1+-with-link-exception",
+    "LicenseRef-debian-MIT-like-Lord",
+    "LicenseRef-debian-PCRE",
+    "LicenseRef-debian-SunPro",
+    "LicenseRef-debian-Univ-Coimbra",
+    "LicenseRef-public-domain",
+    "Unicode-DFS-2016"
+   ]
+  },
+  {
+   "name": "libcacard0",
+   "version": "1:2.8.0-3+b2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libcacard",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-auto-permissive"
+   ]
+  },
+  {
+   "name": "libcap-ng0",
+   "version": "0.8.5-4+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libcap-ng",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "GPL-3.0-only",
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "libcap2",
+   "version": "1:2.75-10+deb13u1+b3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libcap2",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "libcap2-bin",
+   "version": "1:2.75-10+deb13u1+b3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "libcap2",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "libcapstone5",
+   "version": "5.0.7-1~deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "capstone",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-BSD-LLVM"
+   ]
+  },
+  {
+   "name": "libcom-err2",
+   "version": "1.47.2-3+b12",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "e2fsprogs",
+   "copyright": true,
+   "licences": [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "ISC",
+    "LGPL-2.0-only",
+    "LicenseRef-debian-BSD-3-Clause-Variant",
+    "LicenseRef-debian-BSD-4-Clause-CMU",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-debian-Kazlib",
+    "LicenseRef-debian-Latex2e",
+    "LicenseRef-debian-MIT-US-export",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libcrypt1",
+   "version": "1:4.4.38-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxcrypt",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libdaxctl1",
+   "version": "81-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "ndctl",
+   "copyright": true,
+   "licences": [
+    "CC0-1.0",
+    "GPL-2.0-only",
+    "LGPL-2.1-only",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libdb5.3t64",
+   "version": "5.3.28+dfsg2-9",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "db5.3",
+   "copyright": true,
+   "licences": [
+    "Artistic-1.0-Perl",
+    "BSD-3-Clause",
+    "GPL-3.0-only",
+    "LicenseRef-debian-BSD-3-clause-fjord",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-debian-MIT-old",
+    "LicenseRef-debian-Ms-PL",
+    "LicenseRef-debian-Sleepycat",
+    "LicenseRef-debian-TCL-like",
+    "X11",
+    "Zlib"
+   ]
+  },
+  {
+   "name": "libdbus-1-3",
+   "version": "1.16.6-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "dbus",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-AFL-2.1",
+    "LicenseRef-debian-BSD-3-clause-generic",
+    "LicenseRef-debian-Tcl-BSDish",
+    "LicenseRef-debian-and-Expat",
+    "LicenseRef-debian-g10-permissive",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libdebconfclient0",
+   "version": "0.280",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "cdebconf",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "libdecor-0-0",
+   "version": "0.2.2-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libdecor-0",
+   "copyright": true,
+   "licences": [
+    "GPL-3.0-or-later",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libdevmapper1.02.1",
+   "version": "2:1.02.205-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "lvm2",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-only"
+   ]
+  },
+  {
+   "name": "libdrm-amdgpu1",
+   "version": "2.4.124-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libdrm",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libdrm-common",
+   "version": "2.4.124-2",
+   "arch": "all",
+   "area": "main",
+   "section": "libs",
+   "source": "libdrm",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libdrm-intel1",
+   "version": "2.4.124-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libdrm",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libdrm2",
+   "version": "2.4.124-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libdrm",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libedit2",
+   "version": "3.1-20250104-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libedit",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause"
+   ]
+  },
+  {
+   "name": "libegl-mesa0",
+   "version": "25.0.7-2+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "mesa",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "GPL-1.0-or-later",
+    "GPL-2.0-only",
+    "LicenseRef-debian-BSD-3-google",
+    "LicenseRef-debian-BSL",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-debian-Khronos",
+    "LicenseRef-debian-MLAA",
+    "LicenseRef-debian-SGI",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libegl1",
+   "version": "1.7.0-1+b2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libglvnd",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "GPL-3.0-or-later",
+    "LicenseRef-debian-BSD-1-clause",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libelf1t64",
+   "version": "0.192-4",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "elfutils",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-GFDL-NIV-1.3"
+   ]
+  },
+  {
+   "name": "libexecs1",
+   "version": "1.4-2+b2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libexecs",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "libexpat1",
+   "version": "2.9.0-1~deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "expat",
+   "copyright": true,
+   "licences": [
+    "MIT"
+   ]
+  },
+  {
+   "name": "libext2fs2t64",
+   "version": "1.47.2-3+b12",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "e2fsprogs",
+   "copyright": true,
+   "licences": [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "ISC",
+    "LGPL-2.0-only",
+    "LicenseRef-debian-BSD-3-Clause-Variant",
+    "LicenseRef-debian-BSD-4-Clause-CMU",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-debian-Kazlib",
+    "LicenseRef-debian-Latex2e",
+    "LicenseRef-debian-MIT-US-export",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libfdisk1",
+   "version": "2.41.5-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "util-linux",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-4-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-BSLA",
+    "LicenseRef-debian-LGPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libfdt1",
+   "version": "1.7.2-2+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "device-tree-compiler",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "libffi8",
+   "version": "3.4.8-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libffi",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-debian-MPL-1.1",
+    "LicenseRef-public-domain",
+    "MIT",
+    "X11"
+   ]
+  },
+  {
+   "name": "libfuse3-4",
+   "version": "3.17.2-3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "fuse3",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-only"
+   ]
+  },
+  {
+   "name": "libgbm1",
+   "version": "25.0.7-2+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "mesa",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "GPL-1.0-or-later",
+    "GPL-2.0-only",
+    "LicenseRef-debian-BSD-3-google",
+    "LicenseRef-debian-BSL",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-debian-Khronos",
+    "LicenseRef-debian-MLAA",
+    "LicenseRef-debian-SGI",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libgcc-s1",
+   "version": "14.2.0-19",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "gcc-14",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libgl1",
+   "version": "1.7.0-1+b2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libglvnd",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "GPL-3.0-or-later",
+    "LicenseRef-debian-BSD-1-clause",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libgl1-mesa-dri",
+   "version": "25.0.7-2+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "mesa",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "GPL-1.0-or-later",
+    "GPL-2.0-only",
+    "LicenseRef-debian-BSD-3-google",
+    "LicenseRef-debian-BSL",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-debian-Khronos",
+    "LicenseRef-debian-MLAA",
+    "LicenseRef-debian-SGI",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libgles2",
+   "version": "1.7.0-1+b2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libglvnd",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "GPL-3.0-or-later",
+    "LicenseRef-debian-BSD-1-clause",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libglib2.0-0t64",
+   "version": "2.84.4-3~deb13u5",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "glib2.0",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "CC0-1.0",
+    "GPL-2.0-or-later",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-AFL-2.0",
+    "LicenseRef-debian-CC-BY-SA-3.0",
+    "LicenseRef-debian-FSFULLR",
+    "LicenseRef-debian-Iconv-PD",
+    "LicenseRef-debian-Janik-permissive",
+    "LicenseRef-debian-Kuchling-PD",
+    "LicenseRef-debian-Mingw-PD",
+    "LicenseRef-debian-Plumb-PD",
+    "LicenseRef-debian-bzip2-1.0.6",
+    "LicenseRef-debian-cmph",
+    "LicenseRef-debian-old-glib-tests",
+    "MIT",
+    "Unicode-DFS-2016"
+   ]
+  },
+  {
+   "name": "libglvnd0",
+   "version": "1.7.0-1+b2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libglvnd",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "GPL-3.0-or-later",
+    "LicenseRef-debian-BSD-1-clause",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libglx-mesa0",
+   "version": "25.0.7-2+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "mesa",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "GPL-1.0-or-later",
+    "GPL-2.0-only",
+    "LicenseRef-debian-BSD-3-google",
+    "LicenseRef-debian-BSL",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-debian-Khronos",
+    "LicenseRef-debian-MLAA",
+    "LicenseRef-debian-SGI",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libglx0",
+   "version": "1.7.0-1+b2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libglvnd",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "GPL-3.0-or-later",
+    "LicenseRef-debian-BSD-1-clause",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libgmp10",
+   "version": "2:6.3.0+dfsg-3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "gmp",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "LGPL-3.0-or-later"
+   ]
+  },
+  {
+   "name": "libgnutls30t64",
+   "version": "3.8.9-3+deb13u4",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "gnutls28",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libgssapi-krb5-2",
+   "version": "1.21.3-5+deb13u2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "krb5",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libhogweed6t64",
+   "version": "3.10.1-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "nettle",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "LGPL-2.0-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-GAP",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libibverbs1",
+   "version": "56.1-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "rdma-core",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-BSD-MIT",
+    "LicenseRef-debian-CC0",
+    "LicenseRef-debian-CPL-1.0",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libicu76",
+   "version": "76.1-4",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "icu",
+   "copyright": true,
+   "licences": [
+    "GPL-3.0-only",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libidn2-0",
+   "version": "2.3.8-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libidn2",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-Unicode",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libinih1",
+   "version": "59-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libinih",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause"
+   ]
+  },
+  {
+   "name": "libip4tc2",
+   "version": "1.8.11-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "iptables",
+   "copyright": true,
+   "licences": [
+    "Artistic-1.0-Perl",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-custom"
+   ]
+  },
+  {
+   "name": "libip6tc2",
+   "version": "1.8.11-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "iptables",
+   "copyright": true,
+   "licences": [
+    "Artistic-1.0-Perl",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-custom"
+   ]
+  },
+  {
+   "name": "libjansson4",
+   "version": "2.14-2+b3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "jansson",
+   "copyright": true,
+   "licences": [
+    "MIT"
+   ]
+  },
+  {
+   "name": "libjpeg62-turbo",
+   "version": "1:2.1.5-4",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libjpeg-turbo",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "LicenseRef-debian-BSD-BY-LC-NE",
+    "LicenseRef-debian-NTP",
+    "MIT",
+    "Zlib"
+   ]
+  },
+  {
+   "name": "libk5crypto3",
+   "version": "1.21.3-5+deb13u2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "krb5",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libkeyutils1",
+   "version": "1.6.3-6",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "keyutils",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LGPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "libklibc",
+   "version": "2.0.14-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "klibc",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libkmod2",
+   "version": "34.2-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "kmod",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "libkrb5-3",
+   "version": "1.21.3-5+deb13u2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "krb5",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libkrb5support0",
+   "version": "1.21.3-5+deb13u2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "krb5",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "liblastlog2-2",
+   "version": "2.41.5-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "util-linux",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-4-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-BSLA",
+    "LicenseRef-debian-LGPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libllvm19",
+   "version": "1:19.1.7-3+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "llvm-toolchain-19",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "LicenseRef-debian-APACHE-2-LLVM-EXCEPTIONS",
+    "LicenseRef-debian-Python",
+    "LicenseRef-debian-solar-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "liblocale-gettext-perl",
+   "version": "1.07-7+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "perl",
+   "source": "liblocale-gettext-perl",
+   "copyright": true,
+   "licences": [
+    "Artistic-1.0-Perl",
+    "GPL-1.0-or-later"
+   ]
+  },
+  {
+   "name": "liblz4-1",
+   "version": "1.10.0-4",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "lz4",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "liblzma5",
+   "version": "5.8.1-1+deb13u2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "xz-utils",
+   "copyright": true,
+   "licences": [
+    "0BSD",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-Different-licenses-apply-to-different-files-in-this-package.-Here",
+    "LicenseRef-debian-FSFUL",
+    "LicenseRef-debian-FSFULLR",
+    "LicenseRef-debian-GPL-3.0-or-later-WITH-Autoconf-exception-macro",
+    "LicenseRef-debian-PD",
+    "LicenseRef-debian-PD-debian",
+    "LicenseRef-debian-noderivs",
+    "LicenseRef-debian-none",
+    "LicenseRef-debian-permissive-nowarranty"
+   ]
+  },
+  {
+   "name": "libmd0",
+   "version": "1.1.0-2+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libmd",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "LicenseRef-debian-BSD-2-clause-NetBSD",
+    "LicenseRef-debian-BSD-3-clause-Aaron-D-Gifford",
+    "LicenseRef-debian-Beerware",
+    "LicenseRef-debian-public-domain-md4",
+    "LicenseRef-debian-public-domain-md5",
+    "LicenseRef-debian-public-domain-sha1"
+   ]
+  },
+  {
+   "name": "libmnl0",
+   "version": "1.0.5-3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libmnl",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LGPL-2.1-only"
+   ]
+  },
+  {
+   "name": "libmount1",
+   "version": "2.41.5-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "util-linux",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-4-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-BSLA",
+    "LicenseRef-debian-LGPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libncursesw6",
+   "version": "6.5+20250216-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "ncurses",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "LicenseRef-debian-MIT-X11",
+    "X11"
+   ]
+  },
+  {
+   "name": "libndctl6",
+   "version": "81-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "ndctl",
+   "copyright": true,
+   "licences": [
+    "CC0-1.0",
+    "GPL-2.0-only",
+    "LGPL-2.1-only",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libnetfilter-conntrack3",
+   "version": "1.1.0-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libnetfilter-conntrack",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "libnettle8t64",
+   "version": "3.10.1-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "nettle",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "LGPL-2.0-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-GAP",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libnewt0.52",
+   "version": "0.52.25-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "newt",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LGPL-2.0-only"
+   ]
+  },
+  {
+   "name": "libnfnetlink0",
+   "version": "1.0.2-3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libnfnetlink",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "libnftables1",
+   "version": "1.1.3-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "nftables",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-CC-BY-SA-4.0"
+   ]
+  },
+  {
+   "name": "libnftnl11",
+   "version": "1.2.9-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libnftnl",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "libnl-3-200",
+   "version": "3.7.0-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libnl3",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libnl-route-3-200",
+   "version": "3.7.0-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libnl3",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libnspr4",
+   "version": "2:4.36-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "nspr",
+   "copyright": true,
+   "licences": [
+    "MPL-2.0"
+   ]
+  },
+  {
+   "name": "libnss3",
+   "version": "2:3.110-1+deb13u5",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "nss",
+   "copyright": true,
+   "licences": [
+    "LicenseRef-debian-BSD-3",
+    "LicenseRef-public-domain",
+    "MPL-2.0",
+    "Zlib"
+   ]
+  },
+  {
+   "name": "libnuma1",
+   "version": "2.0.19-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "numactl",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libp11-kit0",
+   "version": "0.25.5-3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "p11-kit",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-FSFAP",
+    "LicenseRef-debian-FSFULLR",
+    "LicenseRef-debian-customFSFUL",
+    "LicenseRef-debian-customFSFULLRWD",
+    "X11"
+   ]
+  },
+  {
+   "name": "libpam-modules",
+   "version": "1.7.0-5",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "pam",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+    "LGPL-2.0-or-later",
+    "LicenseRef-debian-BSD-tcp-wrappers",
+    "LicenseRef-debian-Beerware",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-public-domain"
+   ]
+  },
+  {
+   "name": "libpam-modules-bin",
+   "version": "1.7.0-5",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "pam",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+    "LGPL-2.0-or-later",
+    "LicenseRef-debian-BSD-tcp-wrappers",
+    "LicenseRef-debian-Beerware",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-public-domain"
+   ]
+  },
+  {
+   "name": "libpam-runtime",
+   "version": "1.7.0-5",
+   "arch": "all",
+   "area": "main",
+   "section": "admin",
+   "source": "pam",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+    "LGPL-2.0-or-later",
+    "LicenseRef-debian-BSD-tcp-wrappers",
+    "LicenseRef-debian-Beerware",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-public-domain"
+   ]
+  },
+  {
+   "name": "libpam0g",
+   "version": "1.7.0-5",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "pam",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+    "LGPL-2.0-or-later",
+    "LicenseRef-debian-BSD-tcp-wrappers",
+    "LicenseRef-debian-Beerware",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-public-domain"
+   ]
+  },
+  {
+   "name": "libpci3",
+   "version": "1:3.13.0-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "pciutils",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "libpciaccess0",
+   "version": "0.17-3+b3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libpciaccess",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libpcre2-8-0",
+   "version": "10.46-1~deb13u3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "pcre2",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "LicenseRef-debian-BSD-3-clause-Cambridge",
+    "LicenseRef-public-domain",
+    "X11"
+   ]
+  },
+  {
+   "name": "libpcsclite1",
+   "version": "2.3.3-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "pcsc-lite",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-3.0-or-later",
+    "ISC",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libpixman-1-0",
+   "version": "0.44.0-3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "pixman",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libpmem1",
+   "version": "1.13.1-1.1+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "pmdk",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "LicenseRef-debian-CDDL"
+   ]
+  },
+  {
+   "name": "libpng16-16t64",
+   "version": "1.6.48-1+deb13u6",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libpng1.6",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-BSD-like-with-advertising-clause",
+    "LicenseRef-debian-expat",
+    "LicenseRef-debian-libpng"
+   ]
+  },
+  {
+   "name": "libpopt0",
+   "version": "1.19+dfsg-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "popt",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-expat",
+    "LicenseRef-public-domain"
+   ]
+  },
+  {
+   "name": "libproc2-0",
+   "version": "2:4.0.4-9",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "procps",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-LGPL-2.0+"
+   ]
+  },
+  {
+   "name": "libpython3-stdlib",
+   "version": "3.13.5-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "python",
+   "source": "python3-defaults",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libpython3.13-minimal",
+   "version": "3.13.5-2+deb13u5",
+   "arch": "amd64",
+   "area": "main",
+   "section": "python",
+   "source": "python3.13",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libpython3.13-stdlib",
+   "version": "3.13.5-2+deb13u5",
+   "arch": "amd64",
+   "area": "main",
+   "section": "python",
+   "source": "python3.13",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "librdmacm1t64",
+   "version": "56.1-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "rdma-core",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-BSD-MIT",
+    "LicenseRef-debian-CC0",
+    "LicenseRef-debian-CPL-1.0",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libreadline8t64",
+   "version": "8.2-6",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "readline",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+    "LicenseRef-debian-GFDL-NIV-1.3+",
+    "LicenseRef-debian-ISC-no-attribution"
+   ]
+  },
+  {
+   "name": "libsasl2-2",
+   "version": "2.1.28+dfsg1-9",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "cyrus-sasl2",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+    "LicenseRef-debian-BSD-2.2-clause",
+    "LicenseRef-debian-BSD-3-Clause-Attribution",
+    "LicenseRef-debian-BSD-3-clause-JANET",
+    "LicenseRef-debian-BSD-3-clause-PADL",
+    "LicenseRef-debian-BSD-4-clause-UC",
+    "LicenseRef-debian-FSFULLR",
+    "LicenseRef-debian-IBM-as-is",
+    "LicenseRef-debian-MIT-CMU",
+    "LicenseRef-debian-MIT-Export",
+    "LicenseRef-debian-MIT-OpenVision",
+    "LicenseRef-debian-OpenLDAP",
+    "LicenseRef-debian-RSA-MD"
+   ]
+  },
+  {
+   "name": "libsasl2-modules-db",
+   "version": "2.1.28+dfsg1-9",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "cyrus-sasl2",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+    "LicenseRef-debian-BSD-2.2-clause",
+    "LicenseRef-debian-BSD-3-Clause-Attribution",
+    "LicenseRef-debian-BSD-3-clause-JANET",
+    "LicenseRef-debian-BSD-3-clause-PADL",
+    "LicenseRef-debian-BSD-4-clause-UC",
+    "LicenseRef-debian-FSFULLR",
+    "LicenseRef-debian-IBM-as-is",
+    "LicenseRef-debian-MIT-CMU",
+    "LicenseRef-debian-MIT-Export",
+    "LicenseRef-debian-MIT-OpenVision",
+    "LicenseRef-debian-OpenLDAP",
+    "LicenseRef-debian-RSA-MD"
+   ]
+  },
+  {
+   "name": "libseccomp2",
+   "version": "2.6.0-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libseccomp",
+   "copyright": true,
+   "licences": [
+    "LGPL-2.1-only"
+   ]
+  },
+  {
+   "name": "libselinux1",
+   "version": "3.8.1-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libselinux",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "LicenseRef-public-domain"
+   ]
+  },
+  {
+   "name": "libsemanage-common",
+   "version": "3.8.1-1",
+   "arch": "all",
+   "area": "main",
+   "section": "libs",
+   "source": "libsemanage",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "libsemanage2",
+   "version": "3.8.1-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libsemanage",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "libsensors-config",
+   "version": "1:3.6.2-2",
+   "arch": "all",
+   "area": "main",
+   "section": "utils",
+   "source": "lm-sensors",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-Linux-man-pages-copyleft"
+   ]
+  },
+  {
+   "name": "libsensors5",
+   "version": "1:3.6.2-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "lm-sensors",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-Linux-man-pages-copyleft"
+   ]
+  },
+  {
+   "name": "libsepol2",
+   "version": "3.8.1-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libsepol",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "Zlib"
+   ]
+  },
+  {
+   "name": "libslang2",
+   "version": "2.3.3-5+b2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "slang2",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "libslirp0",
+   "version": "4.8.0-1+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libslirp",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libsmartcols1",
+   "version": "2.41.5-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "util-linux",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-4-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-BSLA",
+    "LicenseRef-debian-LGPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libsqlite3-0",
+   "version": "3.46.1-7+deb13u2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "sqlite3",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LicenseRef-public-domain"
+   ]
+  },
+  {
+   "name": "libss2",
+   "version": "1.47.2-3+b12",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "e2fsprogs",
+   "copyright": true,
+   "licences": [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "ISC",
+    "LGPL-2.0-only",
+    "LicenseRef-debian-BSD-3-Clause-Variant",
+    "LicenseRef-debian-BSD-4-Clause-CMU",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-debian-Kazlib",
+    "LicenseRef-debian-Latex2e",
+    "LicenseRef-debian-MIT-US-export",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libssl3t64",
+   "version": "3.5.10-1~deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "openssl",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "Artistic-1.0-Perl",
+    "GPL-1.0-or-later"
+   ]
+  },
+  {
+   "name": "libstdc++6",
+   "version": "14.2.0-19",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "gcc-14",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libsystemd-shared",
+   "version": "257.13-1~deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "systemd",
+   "copyright": true,
+   "licences": [
+    "CC0-1.0",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libsystemd0",
+   "version": "257.13-1~deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "systemd",
+   "copyright": true,
+   "licences": [
+    "CC0-1.0",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libtasn1-6",
+   "version": "4.20.0-2+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libtasn1-6",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libtext-charwidth-perl",
+   "version": "0.04-11+b4",
+   "arch": "amd64",
+   "area": "main",
+   "section": "perl",
+   "source": "libtext-charwidth-perl",
+   "copyright": true,
+   "licences": [
+    "Artistic-1.0-Perl",
+    "GPL-1.0-or-later"
+   ]
+  },
+  {
+   "name": "libtext-iconv-perl",
+   "version": "1.7-8+b4",
+   "arch": "amd64",
+   "area": "main",
+   "section": "perl",
+   "source": "libtext-iconv-perl",
+   "copyright": true,
+   "licences": [
+    "Artistic-1.0-Perl",
+    "GPL-1.0-or-later"
+   ]
+  },
+  {
+   "name": "libtext-wrapi18n-perl",
+   "version": "0.06-10",
+   "arch": "all",
+   "area": "main",
+   "section": "perl",
+   "source": "libtext-wrapi18n-perl",
+   "copyright": true,
+   "licences": [
+    "Artistic-1.0-Perl",
+    "GPL-1.0-or-later"
+   ]
+  },
+  {
+   "name": "libtinfo6",
+   "version": "6.5+20250216-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "ncurses",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "LicenseRef-debian-MIT-X11",
+    "X11"
+   ]
+  },
+  {
+   "name": "libtirpc-common",
+   "version": "1.3.6+ds-1",
+   "arch": "all",
+   "area": "main",
+   "section": "libs",
+   "source": "libtirpc",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian---AUTO-PERMISSIVE--",
+    "LicenseRef-debian-BSD-4-Clause",
+    "LicenseRef-debian-PERMISSIVE"
+   ]
+  },
+  {
+   "name": "libtirpc3t64",
+   "version": "1.3.6+ds-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libtirpc",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian---AUTO-PERMISSIVE--",
+    "LicenseRef-debian-BSD-4-Clause",
+    "LicenseRef-debian-PERMISSIVE"
+   ]
+  },
+  {
+   "name": "libudev1",
+   "version": "257.13-1~deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "systemd",
+   "copyright": true,
+   "licences": [
+    "CC0-1.0",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libunistring5",
+   "version": "1.3-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libunistring",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GFDL-1.2-or-later",
+    "GFDL-1.3-or-later",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-only",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-FreeSoftware",
+    "LicenseRef-debian-bsd-3-clause",
+    "LicenseRef-debian-gfdl-1.2+",
+    "LicenseRef-debian-gfdl-1.3+",
+    "LicenseRef-debian-isc",
+    "LicenseRef-debian-unicode-dfs-2016",
+    "LicenseRef-public-domain",
+    "MIT",
+    "Unicode-DFS-2016",
+    "X11"
+   ]
+  },
+  {
+   "name": "liburcu8t64",
+   "version": "0.15.2-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "liburcu",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "CC0-1.0",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "LGPL-2.1-only",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-CC-BY-4.0",
+    "LicenseRef-debian-Expat-Boehm",
+    "LicenseRef-debian-FSFAP",
+    "MIT"
+   ]
+  },
+  {
+   "name": "liburing2",
+   "version": "2.9-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "liburing",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "LGPL-2.1-or-later",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libusb-1.0-0",
+   "version": "2:1.0.28-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libusb-1.0",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-FSFAP",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libusbredirparser1t64",
+   "version": "0.15.0-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "usbredir",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "libuuid1",
+   "version": "2.41.5-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "util-linux",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-4-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-BSLA",
+    "LicenseRef-debian-LGPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libvdeplug2t64",
+   "version": "4.0.1-5.1+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "vdeplug4",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "libvulkan1",
+   "version": "1.4.309.0-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "vulkan-loader",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libwayland-client0",
+   "version": "1.23.1-3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "wayland",
+   "copyright": true,
+   "licences": [
+    "X11"
+   ]
+  },
+  {
+   "name": "libwayland-egl1",
+   "version": "1.23.1-3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "wayland",
+   "copyright": true,
+   "licences": [
+    "X11"
+   ]
+  },
+  {
+   "name": "libwayland-server0",
+   "version": "1.23.1-3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "wayland",
+   "copyright": true,
+   "licences": [
+    "X11"
+   ]
+  },
+  {
+   "name": "libx11-6",
+   "version": "2:1.8.12-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libx11",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libx11-data",
+   "version": "2:1.8.12-1",
+   "arch": "all",
+   "area": "main",
+   "section": "x11",
+   "source": "libx11",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libx11-xcb1",
+   "version": "2:1.8.12-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libx11",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxau6",
+   "version": "1:1.0.11-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxau",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxcb-dri3-0",
+   "version": "1.17.0-2+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxcb",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxcb-glx0",
+   "version": "1.17.0-2+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxcb",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxcb-present0",
+   "version": "1.17.0-2+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxcb",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxcb-randr0",
+   "version": "1.17.0-2+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxcb",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxcb-shm0",
+   "version": "1.17.0-2+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxcb",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxcb-sync1",
+   "version": "1.17.0-2+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxcb",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxcb-xfixes0",
+   "version": "1.17.0-2+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxcb",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxcb-xkb1",
+   "version": "1.17.0-2+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxcb",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxcb1",
+   "version": "1.17.0-2+b1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxcb",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxdmcp6",
+   "version": "1:1.1.5-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxdmcp",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxext6",
+   "version": "2:1.3.4-1+b3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxext",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxkbcommon-x11-0",
+   "version": "1.7.0-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxkbcommon",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxkbcommon0",
+   "version": "1.7.0-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxkbcommon",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxml2",
+   "version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxml2",
+   "copyright": true,
+   "licences": [
+    "ISC",
+    "LicenseRef-debian-MIT-1"
+   ]
+  },
+  {
+   "name": "libxshmfence1",
+   "version": "1.3.3-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxshmfence",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxtables12",
+   "version": "1.8.11-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "iptables",
+   "copyright": true,
+   "licences": [
+    "Artistic-1.0-Perl",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-custom"
+   ]
+  },
+  {
+   "name": "libxxf86vm1",
+   "version": "1:1.1.4-1+b4",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libxxf86vm",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "libxxhash0",
+   "version": "0.8.3-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "xxhash",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "libz3-4",
+   "version": "4.13.3-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "z3",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "MIT"
+   ]
+  },
+  {
+   "name": "libzstd1",
+   "version": "1.5.7+dfsg-1+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "libzstd",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "MIT",
+    "Zlib"
+   ]
+  },
+  {
+   "name": "linux-base",
+   "version": "4.12.1",
+   "arch": "all",
+   "area": "main",
+   "section": "kernel",
+   "source": "linux-base",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "linux-image-6.12.121+deb13-amd64",
+   "version": "6.12.121-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "kernel",
+   "source": "linux-signed-amd64",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "GPL-2.0-only",
+    "LGPL-2.1-only",
+    "LicenseRef-debian-GPL-2+-or-X11",
+    "LicenseRef-debian-Unicode-data",
+    "LicenseRef-debian-Xen-interface"
+   ]
+  },
+  {
+   "name": "linux-image-amd64",
+   "version": "6.12.121-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "kernel",
+   "source": "linux-signed-amd64",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "GPL-2.0-only",
+    "LGPL-2.1-only",
+    "LicenseRef-debian-GPL-2+-or-X11",
+    "LicenseRef-debian-Unicode-data",
+    "LicenseRef-debian-Xen-interface"
+   ]
+  },
+  {
+   "name": "linux-sysctl-defaults",
+   "version": "4.12.1",
+   "arch": "all",
+   "area": "main",
+   "section": "kernel",
+   "source": "linux-base",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "live-boot",
+   "version": "1:20250815~deb13u1",
+   "arch": "all",
+   "area": "main",
+   "section": "misc",
+   "source": "live-boot",
+   "copyright": true,
+   "licences": [
+    "GPL-3.0-or-later"
+   ]
+  },
+  {
+   "name": "live-boot-initramfs-tools",
+   "version": "1:20250815~deb13u1",
+   "arch": "all",
+   "area": "main",
+   "section": "misc",
+   "source": "live-boot",
+   "copyright": true,
+   "licences": [
+    "GPL-3.0-or-later"
+   ]
+  },
+  {
+   "name": "live-config",
+   "version": "11.0.5",
+   "arch": "all",
+   "area": "main",
+   "section": "misc",
+   "source": "live-config",
+   "copyright": true,
+   "licences": [
+    "GPL-3.0-or-later"
+   ]
+  },
+  {
+   "name": "live-config-systemd",
+   "version": "11.0.5",
+   "arch": "all",
+   "area": "main",
+   "section": "misc",
+   "source": "live-config",
+   "copyright": true,
+   "licences": [
+    "GPL-3.0-or-later"
+   ]
+  },
+  {
+   "name": "login",
+   "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "util-linux",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-4-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-BSLA",
+    "LicenseRef-debian-LGPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "login.defs",
+   "version": "1:4.17.4-2+deb13u1",
+   "arch": "all",
+   "area": "main",
+   "section": "admin",
+   "source": "shadow",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-GPL-1"
+   ]
+  },
+  {
+   "name": "logrotate",
+   "version": "3.22.0-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "logrotate",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-3.0-or-later"
+   ]
+  },
+  {
+   "name": "logsave",
+   "version": "1.47.2-3+b12",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "e2fsprogs",
+   "copyright": true,
+   "licences": [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "ISC",
+    "LGPL-2.0-only",
+    "LicenseRef-debian-BSD-3-Clause-Variant",
+    "LicenseRef-debian-BSD-4-Clause-CMU",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-debian-Kazlib",
+    "LicenseRef-debian-Latex2e",
+    "LicenseRef-debian-MIT-US-export",
+    "MIT"
+   ]
+  },
+  {
+   "name": "mawk",
+   "version": "1.3.4.20250131-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "interpreters",
+   "source": "mawk",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "LicenseRef-debian-CC-BY-3.0",
+    "X11"
+   ]
+  },
+  {
+   "name": "media-types",
+   "version": "13.0.0",
+   "arch": "all",
+   "area": "main",
+   "section": "net",
+   "source": "media-types",
+   "copyright": true,
+   "licences": [
+    "LicenseRef-debian-ad-hoc"
+   ]
+  },
+  {
+   "name": "mesa-libgallium",
+   "version": "25.0.7-2+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "mesa",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "GPL-1.0-or-later",
+    "GPL-2.0-only",
+    "LicenseRef-debian-BSD-3-google",
+    "LicenseRef-debian-BSL",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-debian-Khronos",
+    "LicenseRef-debian-MLAA",
+    "LicenseRef-debian-SGI",
+    "MIT"
+   ]
+  },
+  {
+   "name": "mesa-utils",
+   "version": "9.0.0-2+b2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "x11",
+   "source": "mesa-demos",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "mesa-utils-bin",
+   "version": "9.0.0-2+b2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "x11",
+   "source": "mesa-demos",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "mesa-vulkan-drivers",
+   "version": "25.0.7-2+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "mesa",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "GPL-1.0-or-later",
+    "GPL-2.0-only",
+    "LicenseRef-debian-BSD-3-google",
+    "LicenseRef-debian-BSL",
+    "LicenseRef-debian-GPL",
+    "LicenseRef-debian-Khronos",
+    "LicenseRef-debian-MLAA",
+    "LicenseRef-debian-SGI",
+    "MIT"
+   ]
+  },
+  {
+   "name": "mount",
+   "version": "2.41.5-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "util-linux",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-4-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-BSLA",
+    "LicenseRef-debian-LGPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "nano",
+   "version": "8.4-1+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "editors",
+   "source": "nano",
+   "copyright": true,
+   "licences": [
+    "GPL-3.0-or-later",
+    "LicenseRef-debian-GFDL-NIV+"
+   ]
+  },
+  {
+   "name": "ncurses-base",
+   "version": "6.5+20250216-2",
+   "arch": "all",
+   "area": "main",
+   "section": "misc",
+   "source": "ncurses",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "LicenseRef-debian-MIT-X11",
+    "X11"
+   ]
+  },
+  {
+   "name": "ncurses-bin",
+   "version": "6.5+20250216-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "ncurses",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "LicenseRef-debian-MIT-X11",
+    "X11"
+   ]
+  },
+  {
+   "name": "netbase",
+   "version": "6.5",
+   "arch": "all",
+   "area": "main",
+   "section": "admin",
+   "source": "netbase",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only"
+   ]
+  },
+  {
+   "name": "nftables",
+   "version": "1.1.3-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "net",
+   "source": "nftables",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-CC-BY-SA-4.0"
+   ]
+  },
+  {
+   "name": "ocl-icd-libopencl1",
+   "version": "2.3.3-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "ocl-icd",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "BSD-2-Clause"
+   ]
+  },
+  {
+   "name": "openssl",
+   "version": "3.5.10-1~deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "openssl",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "Artistic-1.0-Perl",
+    "GPL-1.0-or-later"
+   ]
+  },
+  {
+   "name": "openssl-provider-legacy",
+   "version": "3.5.10-1~deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "openssl",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "Artistic-1.0-Perl",
+    "GPL-1.0-or-later"
+   ]
+  },
+  {
+   "name": "passwd",
+   "version": "1:4.17.4-2+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "shadow",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-GPL-1"
+   ]
+  },
+  {
+   "name": "pci.ids",
+   "version": "0.0~2025.06.09-1",
+   "arch": "all",
+   "area": "main",
+   "section": "admin",
+   "source": "pci.ids",
+   "copyright": true,
+   "licences": [
+    "BSD-3-Clause",
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "pciutils",
+   "version": "1:3.13.0-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "pciutils",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "perl-base",
+   "version": "5.40.1-6+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "perl",
+   "source": "perl",
+   "copyright": true,
+   "licences": [
+    "Artistic-1.0-Perl",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "GPL-1.0-or-later",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-only",
+    "LicenseRef-debian-Artistic-2",
+    "LicenseRef-debian-Artistic-dist",
+    "LicenseRef-debian-BSD-3-clause-GENERIC",
+    "LicenseRef-debian-BSD-3-clause-with-weird-numbering",
+    "LicenseRef-debian-BSD-4-clause-POWERDOG",
+    "LicenseRef-debian-BZIP",
+    "LicenseRef-debian-DONT-CHANGE-THE-GPL",
+    "LicenseRef-debian-FSFAP",
+    "LicenseRef-debian-GPL-3+-WITH-BISON-EXCEPTION",
+    "LicenseRef-debian-REGCOMP",
+    "LicenseRef-debian-SDBM-PUBLIC-DOMAIN",
+    "LicenseRef-debian-TEXT-TABS",
+    "LicenseRef-debian-Unicode",
+    "LicenseRef-debian-ZLIB",
+    "LicenseRef-debian-and-BSD-3-clause-GENERIC",
+    "LicenseRef-debian-and-BSD-4-clause-POWERDOG",
+    "LicenseRef-debian-and-Expat",
+    "LicenseRef-debian-and-GPL-1+",
+    "LicenseRef-debian-and-Unicode",
+    "MIT"
+   ]
+  },
+  {
+   "name": "procps",
+   "version": "2:4.0.4-9",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "procps",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-LGPL-2.0+"
+   ]
+  },
+  {
+   "name": "python3",
+   "version": "3.13.5-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "python",
+   "source": "python3-defaults",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "python3-dbus",
+   "version": "1.4.0-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "python",
+   "source": "dbus-python",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-AFL-2.1",
+    "LicenseRef-debian-and-Expat",
+    "MIT"
+   ]
+  },
+  {
+   "name": "python3-minimal",
+   "version": "3.13.5-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "python",
+   "source": "python3-defaults",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "python3.13",
+   "version": "3.13.5-2+deb13u5",
+   "arch": "amd64",
+   "area": "main",
+   "section": "python",
+   "source": "python3.13",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "python3.13-minimal",
+   "version": "3.13.5-2+deb13u5",
+   "arch": "amd64",
+   "area": "main",
+   "section": "python",
+   "source": "python3.13",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "qemu-system-common",
+   "version": "1:10.0.13+ds-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "otherosfs",
+   "source": "qemu",
+   "copyright": true,
+   "licences": [
+    "LicenseRef-debian-QEMU-as-a-whole-is-released-under-the-GNU-General-Public-License-version-2."
+   ]
+  },
+  {
+   "name": "qemu-system-data",
+   "version": "1:10.0.13+ds-0+deb13u1",
+   "arch": "all",
+   "area": "main",
+   "section": "otherosfs",
+   "source": "qemu",
+   "copyright": true,
+   "licences": [
+    "LicenseRef-debian-QEMU-as-a-whole-is-released-under-the-GNU-General-Public-License-version-2."
+   ]
+  },
+  {
+   "name": "qemu-system-x86",
+   "version": "1:10.0.13+ds-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "otherosfs",
+   "source": "qemu",
+   "copyright": true,
+   "licences": [
+    "LicenseRef-debian-QEMU-as-a-whole-is-released-under-the-GNU-General-Public-License-version-2."
+   ]
+  },
+  {
+   "name": "qemu-utils",
+   "version": "1:10.0.13+ds-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "otherosfs",
+   "source": "qemu",
+   "copyright": true,
+   "licences": [
+    "LicenseRef-debian-QEMU-as-a-whole-is-released-under-the-GNU-General-Public-License-version-2."
+   ]
+  },
+  {
+   "name": "readline-common",
+   "version": "8.2-6",
+   "arch": "all",
+   "area": "main",
+   "section": "utils",
+   "source": "readline",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+    "LicenseRef-debian-GFDL-NIV-1.3+",
+    "LicenseRef-debian-ISC-no-attribution"
+   ]
+  },
+  {
+   "name": "runc",
+   "version": "1.1.15+ds1-2+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "runc",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "GPL-3.0-or-later"
+   ]
+  },
+  {
+   "name": "seabios",
+   "version": "1.16.3-2",
+   "arch": "all",
+   "area": "main",
+   "section": "misc",
+   "source": "seabios",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "sed",
+   "version": "4.9-2+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "sed",
+   "copyright": true,
+   "licences": [
+    "GPL-3.0-or-later",
+    "ISC",
+    "LicenseRef-debian-BSD-4-clause-UC",
+    "LicenseRef-debian-BSL-1",
+    "LicenseRef-debian-GFDL-NIV-1.3+",
+    "LicenseRef-debian-pcre",
+    "X11"
+   ]
+  },
+  {
+   "name": "sensible-utils",
+   "version": "0.0.25",
+   "arch": "all",
+   "area": "main",
+   "section": "utils",
+   "source": "sensible-utils",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LicenseRef-debian-All-permissive",
+    "LicenseRef-debian-configure",
+    "LicenseRef-debian-installsh"
+   ]
+  },
+  {
+   "name": "sqv",
+   "version": "1.3.0-3+b2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "rust-sequoia-sqv",
+   "copyright": true,
+   "licences": [
+    "LicenseRef-debian-LGPL-2.0-or-later"
+   ]
+  },
+  {
+   "name": "systemd",
+   "version": "257.13-1~deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "systemd",
+   "copyright": true,
+   "licences": [
+    "CC0-1.0",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "systemd-resolved",
+   "version": "257.13-1~deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "systemd",
+   "copyright": true,
+   "licences": [
+    "CC0-1.0",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "systemd-sysv",
+   "version": "257.13-1~deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "systemd",
+   "copyright": true,
+   "licences": [
+    "CC0-1.0",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "sysvinit-utils",
+   "version": "3.14-4",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "sysvinit",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-only",
+    "LGPL-2.1-or-later"
+   ]
+  },
+  {
+   "name": "tar",
+   "version": "1.35+dfsg-3.1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "tar",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later"
+   ]
+  },
+  {
+   "name": "tini",
+   "version": "0.19.0-3+b8",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "tini",
+   "copyright": true,
+   "licences": [
+    "MIT"
+   ]
+  },
+  {
+   "name": "tzdata",
+   "version": "2026f-0+deb13u1",
+   "arch": "all",
+   "area": "main",
+   "section": "localization",
+   "source": "tzdata",
+   "copyright": true,
+   "licences": [
+    "LicenseRef-public-domain"
+   ]
+  },
+  {
+   "name": "udev",
+   "version": "257.13-1~deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "systemd",
+   "copyright": true,
+   "licences": [
+    "CC0-1.0",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "usbutils",
+   "version": "1:018-2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "usbutils",
+   "copyright": true,
+   "licences": [
+    "CC0-1.0",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-only",
+    "LGPL-2.1-or-later",
+    "MIT"
+   ]
+  },
+  {
+   "name": "util-linux",
+   "version": "2.41.5-0+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "util-linux",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-4-Clause",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "ISC",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "LicenseRef-debian-BSLA",
+    "LicenseRef-debian-LGPL",
+    "LicenseRef-public-domain",
+    "MIT"
+   ]
+  },
+  {
+   "name": "vim-common",
+   "version": "2:9.1.1230-2+deb13u2",
+   "arch": "all",
+   "area": "main",
+   "section": "editors",
+   "source": "vim",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "GPL-1.0-or-later",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-Apache",
+    "LicenseRef-debian-Artistic-1",
+    "LicenseRef-debian-Compaq",
+    "LicenseRef-debian-EDL-1",
+    "LicenseRef-debian-OPL-1+",
+    "LicenseRef-debian-UC",
+    "LicenseRef-debian-Vim",
+    "LicenseRef-debian-Vim-Regexp",
+    "LicenseRef-debian-XPM",
+    "LicenseRef-public-domain",
+    "MIT",
+    "Unlicense",
+    "X11"
+   ]
+  },
+  {
+   "name": "vim-tiny",
+   "version": "2:9.1.1230-2+deb13u2",
+   "arch": "amd64",
+   "area": "main",
+   "section": "editors",
+   "source": "vim",
+   "copyright": true,
+   "licences": [
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "GPL-1.0-or-later",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-or-later",
+    "LGPL-2.1-or-later",
+    "LicenseRef-debian-Apache",
+    "LicenseRef-debian-Artistic-1",
+    "LicenseRef-debian-Compaq",
+    "LicenseRef-debian-EDL-1",
+    "LicenseRef-debian-OPL-1+",
+    "LicenseRef-debian-UC",
+    "LicenseRef-debian-Vim",
+    "LicenseRef-debian-Vim-Regexp",
+    "LicenseRef-debian-XPM",
+    "LicenseRef-public-domain",
+    "MIT",
+    "Unlicense",
+    "X11"
+   ]
+  },
+  {
+   "name": "vulkan-tools",
+   "version": "1.4.304.0+dfsg1-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "graphics",
+   "source": "vulkan-tools",
+   "copyright": true,
+   "licences": [
+    "Apache-2.0",
+    "MIT"
+   ]
+  },
+  {
+   "name": "whiptail",
+   "version": "0.52.25-1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "utils",
+   "source": "newt",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-or-later",
+    "LGPL-2.0-only"
+   ]
+  },
+  {
+   "name": "xfsprogs",
+   "version": "6.13.0-2+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "admin",
+   "source": "xfsprogs",
+   "copyright": true,
+   "licences": [
+    "GPL-2.0-only",
+    "GPL-3.0-or-later",
+    "LGPL-2.1-only"
+   ]
+  },
+  {
+   "name": "xkb-data",
+   "version": "2.42-1",
+   "arch": "all",
+   "area": "main",
+   "section": "x11",
+   "source": "xkeyboard-config",
+   "copyright": true,
+   "licences": null
+  },
+  {
+   "name": "zlib1g",
+   "version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+   "arch": "amd64",
+   "area": "main",
+   "section": "libs",
+   "source": "zlib",
+   "copyright": true,
+   "licences": [
+    "Zlib"
+   ]
+  }
+ ]
+}

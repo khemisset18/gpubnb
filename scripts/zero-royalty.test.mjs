@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { check, classify, decide, RIGHTS } from './zero-royalty.mjs';
+import { buildRegistry, check, classify, decide, RIGHTS } from './zero-royalty.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const policy = JSON.parse(readFileSync(join(ROOT, 'compliance/open-policy.json'), 'utf8'));
@@ -210,4 +210,26 @@ test('Host Desktop notices count only when the installer bundles them', () => {
 test('evidence files are named by the SHA-256 of their bytes', () => {
   const sources = JSON.parse(readFileSync(join(ROOT, 'compliance/evidence/sources.json'), 'utf8'));
   for (const s of sources.sources) assert.equal(createHash('sha256').update(readFileSync(join(ROOT, s.file))).digest('hex'), s.sha256, s.id);
+});
+
+test('GPUbnb OS packages: copyleft needs its source, a missing copyright file or digest refuses, the reference must come from CI', () => {
+  const os = 'compliance/os/gpubnb-os-open.packages.json';
+  const withPackage = (dir, change) => edit(dir, os, t => { const r = JSON.parse(t); change(r.packages.find(p => p.name === 'adduser'), r); return `${JSON.stringify(r, null, 1)}\n`; });
+  const reasonsOf = (dir, id) => buildRegistry(dir, { today: TODAY }).registry.components.find(c => c.id === id).reasons;
+  const scratch = mkdtempSync(join(tmpdir(), 'gpubnb-zr-os-'));
+  try {
+    cpSync(tree, scratch, { recursive: true });
+    const id = `deb:adduser@${JSON.parse(readFileSync(join(scratch, os), 'utf8')).packages.find(p => p.name === 'adduser').version}`;
+    // GPL-2.0-or-later, copyright file in the image, archive digest recorded: only the source is missing.
+    withPackage(scratch, p => { p.licences = ['GPL-2.0-or-later']; p.debSha256 = 'f'.repeat(64); p.copyright = true; });
+    assert.deepEqual(reasonsOf(scratch, id), ['MISSING_SOURCE:corresponding-source']);
+    withPackage(scratch, p => { p.copyright = false; p.debSha256 = null; });
+    assert.deepEqual(reasonsOf(scratch, id), ['MISSING_NOTICE:iso', 'MISSING_SOURCE:corresponding-source', 'UNPINNED']);
+    withPackage(scratch, p => { p.licences = null; p.copyright = true; p.debSha256 = 'f'.repeat(64); });
+    assert.ok(reasonsOf(scratch, id).includes('UNKNOWN_LICENSE:none'), 'a free-text copyright file needs a human reading');
+  } finally { rmSync(scratch, { recursive: true, force: true }); }
+  altered(dir => withPackage(dir, (p, r) => { delete r.provenance; }), ({ problems }) =>
+    assert.ok(problems.includes('compliance/os/gpubnb-os-open.packages.json has no CI provenance (regenerate it from a CI build)'), problems.join('\n')));
+  altered(dir => withPackage(dir, p => { p.version = '9.9'; }), ({ problems }) =>
+    assert.ok(problems.some(p => p.startsWith('stale or edited: compliance/license-registry.json')), problems.join('\n')));
 });

@@ -202,6 +202,25 @@ export function loadInputs(root = ROOT) {
       }
     }
   }
+  // Debian packages of GPUbnb OS Open, as measured in the booted image by CI
+  // (scripts/os-sbom-compare.mjs). The licence expression is every licence the DEP-5
+  // copyright file names, combined with AND; a free-text copyright file gives none.
+  const osPath = 'compliance/os/gpubnb-os-open.packages.json';
+  if (existsSync(join(root, osPath))) {
+    const os = readJson(root, osPath);
+    const built = os.provenance ? `CI run ${os.provenance.run} of ${os.provenance.commit}` : 'no CI provenance';
+    for (const pkg of os.packages) {
+      put(packageEntry(policy, {
+        id: `deb:${pkg.name}@${pkg.version}`, ecosystem: 'debian', name: pkg.name, version: pkg.version, category: 'package', usage: 'in-use',
+        supplier: `Debian ${os.distribution} (${pkg.area})`, rightsHolder: 'as stated in /usr/share/doc/<package>/copyright', spdx: pkg.licences?.length ? pkg.licences.join(' AND ') : null,
+        sourceUrl: `https://sources.debian.org/src/${pkg.source}/`, licenseUrl: `/usr/share/doc/${pkg.name}/copyright`, digest: pkg.debSha256 ? `sha256:${pkg.debSha256}` : null,
+        sourceArchive: null, contexts: ['iso'], copyrightInImage: pkg.copyright === true, area: pkg.area,
+        evidence: [], licenseText: null, evidenceLevel: `DEP-5 copyright file read in the booted image (${built})${pkg.licences ? '' : '; free-text copyright file, no machine-readable licence'}`,
+        justification: `${osPath}: ${pkg.debSha256 ? 'archive digest from the apt indices of the image' : 'no archive digest in the image'}; the ISO is built from the moving Debian mirror, so a rebuild may take other versions; Debian source packages are not yet published with the ISO.`,
+        reviewBy: review, consulted: asOf,
+      }));
+    }
+  }
   // A custom licence (LicenseRef-) has no class: its rights are the curated ones, which
   // must cite evidence; without evidence it stays an unknown licence.
   const curatedClass = item => {
@@ -307,6 +326,8 @@ function noticeIndex(root) {
   const texts = {};
   for (const ctx of Object.keys(NOTICE_FILES)) texts[ctx] = shippedNoticeFiles(root, ctx).map(f => readFileSync(join(root, f), 'utf8')).join('\n');
   return (entry, ctx) => {
+    // The ISO carries each Debian package's copyright file; its presence is measured in CI.
+    if (entry.ecosystem === 'debian' && ctx === 'iso') return entry.copyrightInImage === true;
     const text = texts[ctx];
     if (!text) return false;
     return text.includes(`\n${entry.name}@${entry.version}\n`) || text.includes(`\n${entry.name} ${entry.version} ·`);
@@ -352,7 +373,7 @@ export function buildRegistry(root = ROOT, { today = new Date().toISOString().sl
 // CycloneDX 1.6 and SPDX 2.3 views of the registry (inventory with licence and decision).
 export function sboms(registry) {
   const purl = c => c.ecosystem === 'npm' ? `pkg:npm/${c.name.replace('@', '%40')}@${c.version}` : c.ecosystem === 'cargo' ? `pkg:cargo/${c.name}@${c.version}`
-    : c.ecosystem === 'pypi' ? `pkg:pypi/${c.name}@${c.version}` : c.category === 'workspace-image' && c.image ? `pkg:oci/${c.image.split('/').pop().split('@')[0]}@${c.digest?.replace(':', '%3A')}` : undefined;
+    : c.ecosystem === 'pypi' ? `pkg:pypi/${c.name}@${c.version}` : c.ecosystem === 'debian' ? `pkg:deb/debian/${c.name}@${encodeURIComponent(c.version)}?distro=trixie` : c.category === 'workspace-image' && c.image ? `pkg:oci/${c.image.split('/').pop().split('@')[0]}@${c.digest?.replace(':', '%3A')}` : undefined;
   const cdx = { bomFormat: 'CycloneDX', specVersion: '1.6', version: 1, serialNumber: `urn:uuid:${uuidFrom(registry)}`,
     metadata: { timestamp: `${registry.asOf}T00:00:00Z`, component: { type: 'application', name: 'GPUbnb', 'bom-ref': 'gpubnb' }, properties: [{ name: 'gpubnb:profile', value: registry.profile }] },
     components: registry.components.map(c => ({ type: c.category === 'package' ? 'library' : c.category.includes('firmware') ? 'firmware' : c.category.includes('image') ? 'container' : c.category === 'external-service' ? 'data' : 'application',
@@ -370,7 +391,10 @@ export function sboms(registry) {
       comment: `GPUbnb ${registry.profile}: ${c.status}${c.reasons.length ? ` (${c.reasons.join(', ')})` : ''}` })) };
   return { cdx, spdx };
 }
-function classifyExpressionForCdx(spdx) { return /^[A-Za-z0-9.+\-]+$/.test(spdx) ? { license: { id: spdx } } : { expression: spdx.replace(/\s*\/\s*/g, ' OR ') }; }
+function classifyExpressionForCdx(spdx) {
+  if (spdx.startsWith('LicenseRef-') && !/\s/.test(spdx)) return { license: { name: spdx } };
+  return /^[A-Za-z0-9.+\-]+$/.test(spdx) ? { license: { id: spdx } } : { expression: spdx.replace(/\s*\/\s*/g, ' OR ') };
+}
 function uuidFrom(registry) { const h = sha256(JSON.stringify(registry.components.map(c => [c.id, c.digest, c.status]))); return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`; }
 
 const OUTPUTS = registryParts => ({
@@ -402,6 +426,11 @@ export function check(root = ROOT, options = {}) {
     const inv = readJson(root, `compliance/inventory/${file}`);
     if (inv.lock && sha256(readFileSync(join(root, inv.lock))) !== inv.lockSha256) problems.push(`DIGEST_CHANGED: ${inv.lock} differs from compliance/inventory/${file}`);
     for (const input of inv.inputs ?? []) if (sha256(readFileSync(join(root, input.path))) !== input.sha256) problems.push(`DIGEST_CHANGED: ${input.path} differs from compliance/inventory/${file}`);
+  }
+  const osPath = join(root, 'compliance/os/gpubnb-os-open.packages.json');
+  if (existsSync(osPath)) {
+    const os = JSON.parse(readFileSync(osPath, 'utf8'));
+    if (!/^[a-f0-9]{40}$/.test(os.provenance?.commit ?? '') || !Number.isInteger(os.provenance?.run)) problems.push('compliance/os/gpubnb-os-open.packages.json has no CI provenance (regenerate it from a CI build)');
   }
   const built = buildRegistry(root, options);
   const ids = new Set(built.registry.components.map(c => c.id));

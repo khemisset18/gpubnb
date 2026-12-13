@@ -10,7 +10,7 @@
 // from the reference. With --publication a different version is refused as well, so an
 // ISO is only published with exactly the packages, versions and licences the registry
 // describes. --write rewrites the reference from the root filesystem instead.
-import { existsSync, lstatSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,7 +25,28 @@ export const DEP5_TO_SPDX = {
   'Apache-2.0': 'Apache-2.0', 'Apache-2': 'Apache-2.0', 'CC0-1.0': 'CC0-1.0', 'Unlicense': 'Unlicense', 'BSL-1.0': 'BSL-1.0', 'PSF-2': 'PSF-2.0', 'Python-2.0': 'Python-2.0',
   'OpenSSL': 'OpenSSL', 'curl': 'curl', 'Artistic': 'Artistic-1.0-Perl', 'Artistic-2.0': 'Artistic-2.0', 'GFDL-1.2+': 'GFDL-1.2-or-later', 'GFDL-1.3+': 'GFDL-1.3-or-later',
   'public-domain': 'LicenseRef-public-domain', 'MIT-0': 'MIT-0', '0BSD': '0BSD', 'Unicode-DFS-2016': 'Unicode-DFS-2016', 'Unicode-3.0': 'Unicode-3.0',
+  'LGPL-2.0+': 'LGPL-2.0-or-later', 'LGPL-2.0-or-later': 'LGPL-2.0-or-later', 'BSD-4-Clause': 'BSD-4-Clause',
 };
+// SPDX identifiers are case-insensitive: 'isc' or 'bsd-3-clause' name the same licence.
+// Names that only resemble one (BSD-3-clause-generic, GPL without a version) are not mapped.
+const DEP5_LOWER = Object.fromEntries(Object.entries(DEP5_TO_SPDX).map(([k, v]) => [k.toLowerCase(), v]));
+export const spdxOf = name => DEP5_TO_SPDX[name] ?? DEP5_LOWER[name.toLowerCase()] ?? `LicenseRef-debian-${name.replace(/[^A-Za-z0-9.+-]/g, '-')}`;
+
+// SHA-256 of each .deb as the archive published it, from the apt indices kept in the image
+// (Packages files of /var/lib/apt/lists). Empty when the image dropped its indices.
+export function aptDigests(rootfs) {
+  const dir = join(rootfs, 'var/lib/apt/lists');
+  const digests = new Map();
+  if (!existsSync(dir)) return digests;
+  for (const file of readdirSync(dir).filter(f => f.endsWith('_Packages')).sort()) {
+    for (const stanza of readFileSync(join(dir, file), 'utf8').split(/\n\n+/)) {
+      const field = name => new RegExp(`^${name}: (.+)$`, 'm').exec(stanza)?.[1]?.trim();
+      const [pkg, version, arch, sha] = [field('Package'), field('Version'), field('Architecture'), field('SHA256')];
+      if (pkg && version && arch && /^[a-f0-9]{64}$/.test(sha ?? '')) digests.set(`${pkg}:${version}:${arch}`, sha);
+    }
+  }
+  return digests;
+}
 
 export function parseStatus(text) {
   const packages = [];
@@ -72,6 +93,7 @@ function docDir(rootfs, name) {
 
 export function inventory(rootfs) {
   const status = parseStatus(readFileSync(join(rootfs, 'var/lib/dpkg/status'), 'utf8'));
+  const digests = aptDigests(rootfs);
   return status.map(fields => {
     const copyright = join(docDir(rootfs, fields.Package), 'copyright');
     const has = existsSync(copyright);
@@ -79,7 +101,8 @@ export function inventory(rootfs) {
     return {
       name: fields.Package, version: fields.Version, arch: fields.Architecture, area: areaOf(fields.Section), section: fields.Section ?? null,
       source: (fields.Source ?? fields.Package).split(' ')[0], copyright: has,
-      licences: dep5 ? [...new Set(dep5.map(n => DEP5_TO_SPDX[n] ?? `LicenseRef-debian-${n.replace(/[^A-Za-z0-9.+-]/g, '-')}`))].sort() : null,
+      licences: dep5 ? [...new Set(dep5.map(spdxOf))].sort() : null,
+      debSha256: digests.get(`${fields.Package}:${fields.Version}:${fields.Architecture}`) ?? null,
     };
   }).sort((a, b) => a.name.localeCompare(b.name) || a.arch.localeCompare(b.arch));
 }
@@ -99,6 +122,9 @@ export function compare(actual, reference, { publication = false } = {}) {
     const r = ref.get(k);
     if (!r) problems.push(`NOT_IN_REGISTRY: ${p.name} ${p.version} (${p.arch})`);
     else if (r.version !== p.version) (publication ? problems : warnings).push(`DIGEST_CHANGED: ${p.name} ${r.version} -> ${p.version}`);
+    // Same version, other bytes: never expected from the Debian archive, always refused.
+    else if (r.debSha256 && p.debSha256 && r.debSha256 !== p.debSha256) problems.push(`DIGEST_CHANGED: ${p.name} ${p.version} archive ${r.debSha256} -> ${p.debSha256}`);
+    else if (!r.debSha256 && p.debSha256) warnings.push(`DIGEST_NOT_RECORDED: ${p.name} ${p.version} (the reference has no archive digest)`);
     else if (JSON.stringify(r.licences) !== JSON.stringify(p.licences)) problems.push(`LICENCE_CHANGED: ${p.name} ${p.version}`);
   }
   for (const [k, r] of ref) if (!got.has(k)) problems.push(`REMOVED: ${r.name} ${r.version} (${r.arch}) is in the reference but not in the image`);
@@ -115,13 +141,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (args.includes('--write')) {
     writeFileSync(referencePath, `${JSON.stringify({ schema: 1, distribution: 'trixie', archiveAreas: ['main'],
       note: 'Packages of the GPUbnb OS Open root filesystem, read from its dpkg status and copyright files by scripts/os-sbom-compare.mjs. Regenerate from a CI build, never by hand.',
+      provenance: process.env.GITHUB_RUN_ID ? { repository: process.env.GITHUB_REPOSITORY, commit: process.env.GITHUB_SHA, run: Number(process.env.GITHUB_RUN_ID), job: process.env.GITHUB_JOB } : null,
       packages: actual }, null, 1)}\n`);
     process.stdout.write(`${actual.length} packages written to ${referencePath}\n`);
     process.exit(0);
   }
   const reference = existsSync(referencePath) ? JSON.parse(readFileSync(referencePath, 'utf8')) : null;
   const { problems, warnings } = compare(actual, reference, { publication: args.includes('--publication') });
-  process.stdout.write(`${actual.length} packages in the image; ${actual.filter(p => p.area !== 'main').length} outside main; ${actual.filter(p => !p.copyright).length} without copyright file; ${actual.filter(p => !p.licences).length} with a free-text copyright file\n`);
+  process.stdout.write(`${actual.length} packages in the image; ${actual.filter(p => p.area !== 'main').length} outside main; ${actual.filter(p => !p.copyright).length} without copyright file; ${actual.filter(p => !p.licences).length} with a free-text copyright file; ${actual.filter(p => !p.debSha256).length} without archive digest in the apt indices\n`);
   for (const w of warnings) process.stdout.write(`::warning::${w}\n`);
   for (const p of problems) process.stdout.write(`::error::${p}\n`);
   if (problems.length) process.exit(1);
