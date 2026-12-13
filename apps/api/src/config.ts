@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PublicKey } from '@solana/web3.js';
+import { PublicKey } from './solana-address.js';
 
 const publicGatewayHost = z.string().min(1).max(253).regex(/^[A-Za-z0-9.-]+$/);
 

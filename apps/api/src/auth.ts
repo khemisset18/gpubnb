@@ -3,7 +3,7 @@ import './pairing-code-redis-guard.js';
 import crypto from 'node:crypto';
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import type { Redis } from 'ioredis';
-import bs58 from 'bs58'; import nacl from 'tweetnacl'; import { PublicKey } from '@solana/web3.js';
+import bs58 from 'bs58'; import nacl from 'tweetnacl'; import { PublicKey } from './solana-address.js';
 import { config } from './config.js';
 export type Session={userId:string,wallet:string,createdAt:string,lastSeenAt:string};
 export function walletKey(wallet:string){ return new PublicKey(wallet).toBase58(); }

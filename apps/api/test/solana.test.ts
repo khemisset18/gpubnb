@@ -2,11 +2,33 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
-import { Keypair, PublicKey, Transaction } from '@solana/web3.js';
 import bs58 from 'bs58';
+import nacl from 'tweetnacl';
+import { PublicKey } from '../src/solana-address.js';
 import {
-  bookingDigest, buildOpenEscrowTransaction, deriveEscrowAddresses, verifyOpenEscrowTransaction,
+  bookingDigest, buildOpenEscrowTransaction, decodeCompactU16, deriveEscrowAddresses, verifyOpenEscrowTransaction,
 } from '../src/solana.js';
+
+const Keypair = {
+  generate() {
+    const pair = nacl.sign.keyPair();
+    return { publicKey: new PublicKey(pair.publicKey), secretKey: pair.secretKey };
+  },
+};
+
+// Decodes the legacy wire format produced by buildOpenEscrowTransaction.
+function decodeLegacyTransaction(wire: Buffer) {
+  const [signatureCount, signatureHeader] = decodeCompactU16(wire, 0);
+  const messageStart = signatureHeader + signatureCount * 64;
+  const message = wire.subarray(messageStart);
+  const [keyCount, keyHeader] = decodeCompactU16(message, 3);
+  const keys = Array.from({ length: keyCount }, (_, i) => new PublicKey(message.subarray(3 + keyHeader + i * 32, 3 + keyHeader + (i + 1) * 32)));
+  const afterKeys = 3 + keyHeader + keyCount * 32;
+  const recentBlockhash = new PublicKey(message.subarray(afterKeys, afterKeys + 32)).toBase58();
+  const [, ixHeader] = decodeCompactU16(message, afterKeys + 32);
+  const programIdIndex = message[afterKeys + 32 + ixHeader]!;
+  return { signatureCount, numRequiredSignatures: message[0]!, message, keys, recentBlockhash, programId: keys[programIdIndex]! };
+}
 
 test('booking digest is deterministic and domain separated',()=>{
   assert.equal(bookingDigest('abc').length,32);
@@ -106,15 +128,16 @@ test('Solana HTTP RPC transports escrow blockhash, transaction, and account requ
     amount, expectedSeconds, commitment: 'confirmed' as const,
   };
   const open = await buildOpenEscrowTransaction({ ...input, bookingId, expiresAtUnix: 2_000_000_000n });
-  const tx = Transaction.from(Buffer.from(open.transactionBase64, 'base64'));
+  const tx = decodeLegacyTransaction(Buffer.from(open.transactionBase64, 'base64'));
   assert.equal(tx.recentBlockhash, blockhash);
-  assert.equal(tx.feePayer?.toBase58(), buyer.publicKey.toBase58());
-  assert.equal(tx.instructions[0]?.programId.toBase58(), programId.toBase58());
+  assert.equal(tx.signatureCount, 1);
+  assert.equal(tx.numRequiredSignatures, 1);
+  assert.equal(tx.keys[0]?.toBase58(), buyer.publicKey.toBase58());
+  assert.equal(tx.programId.toBase58(), programId.toBase58());
   assert.equal(open.escrow.toBase58(), escrow.toBase58());
-  tx.partialSign(buyer);
-  assert(tx.signature);
-  assert(tx.verifySignatures());
-  const signature = bs58.encode(tx.signature);
+  const signed = nacl.sign.detached(tx.message, buyer.secretKey);
+  assert(nacl.sign.detached.verify(tx.message, signed, buyer.publicKey.toBytes()));
+  const signature = bs58.encode(signed);
 
   assert.equal(await verifyOpenEscrowTransaction({ ...input, signature, escrow }), true);
   assert.equal(await verifyOpenEscrowTransaction({ ...input, signature, escrow, amount: amount + 1n }), false);
