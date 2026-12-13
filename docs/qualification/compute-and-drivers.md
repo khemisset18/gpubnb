@@ -11,6 +11,8 @@ La sonde [OpenCL](../../services/compute/opencl-probe.cpp) compile un noyau d’
 
 L’essai Windows a utilisé la même source C++ que la CI, les en-têtes Khronos `v2025.07.22` ([C](https://github.com/KhronosGroup/OpenCL-Headers/releases/tag/v2025.07.22), [C++](https://github.com/KhronosGroup/OpenCL-CLHPP/releases/tag/v2025.07.22)) et le compilateur MSVC déjà installé. La bibliothèque d’import a été dérivée de la liste d’exports d’`OpenCL.dll` fournie par l’hôte. Le test porte sur le pilote installé et ses droits doivent être évalués séparément avant une location.
 
+L’Ubuntu WSL de l’hôte expose `/dev/dxg` et un dossier `/dev/dri`. Le compte de travail n’a pas accès à `/dev/kvm` et les outils Vulkan et OpenCL ne sont pas installés dans cette distribution. Les preuves GPU Open demandent un hôte Linux et un pilote Nouveau/NVK ou un autre moteur autorisé, avec l’identité du périphérique effectivement exécutant le calcul.
+
 Sur Debian ou Ubuntu, avec `ocl-icd-opencl-dev`, `opencl-clhpp-headers` et un ICD installé, compiler et sélectionner explicitement le périphérique pour les relevés matériels.
 
 ```sh
