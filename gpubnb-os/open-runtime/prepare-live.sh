@@ -31,6 +31,7 @@ ln -s ../gpubnb-diagnostic-ready.service "$units/multi-user.target.wants/gpubnb-
 # Rental host layer: dedicated storage, resource slices, isolation, signed
 # updates and recovery. Units are enabled inside the chroot by the hook.
 cp -- "$src/rental/packages.list.chroot" config/package-lists/gpubnb-rental.list.chroot
+cp -- "$src/rental/packages-live.list.chroot_live" config/package-lists/gpubnb-rental-live.list.chroot_live
 bash "$src/rental/install.sh" config/includes.chroot
 mkdir -p config/hooks/normal
 cat > config/hooks/normal/9100-gpubnb-rental.hook.chroot <<'HOOK'
@@ -40,8 +41,11 @@ set -eu
 # every file run or read by root belongs to root.
 chown -R root:root /usr/local/sbin /usr/local/libexec /usr/local/share/gpubnb \
   /etc/docker/daemon.json /etc/nftables.conf /etc/sysctl.d/99-gpubnb.conf \
-  /etc/systemd/system/gpubnb-* /etc/systemd/system/docker.service.d /etc/systemd/system/docker.socket.d
-chmod -R go-w /usr/local/sbin /usr/local/libexec /etc/systemd/system/docker.service.d /etc/systemd/system/docker.socket.d
+  /etc/systemd/network/80-gpubnb-wired.network /etc/tmpfiles.d/gpubnb-resolv.conf \
+  /etc/systemd/system/gpubnb-* /etc/systemd/system/docker.service.d /etc/systemd/system/docker.socket.d \
+  /etc/systemd/system/systemd-networkd-wait-online.service.d
+chmod -R go-w /usr/local/sbin /usr/local/libexec /etc/systemd/system/docker.service.d /etc/systemd/system/docker.socket.d \
+  /etc/systemd/system/systemd-networkd-wait-online.service.d
 systemctl enable $(cat /usr/local/share/gpubnb/units.enabled)
 HOOK
 chmod 0755 config/hooks/normal/9100-gpubnb-rental.hook.chroot

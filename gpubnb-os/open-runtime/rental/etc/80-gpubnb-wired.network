@@ -1,0 +1,10 @@
+# Every wired interface gets an address by DHCP: the agent only makes
+# outbound connections, and nothing listens on the host (see nftables.conf).
+[Match]
+Type=ether
+Name=en* eth*
+
+[Network]
+DHCP=yes
+LinkLocalAddressing=no
+IPv6AcceptRA=yes
