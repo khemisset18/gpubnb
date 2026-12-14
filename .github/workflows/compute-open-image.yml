@@ -29,7 +29,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/evidence"
-          docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
+          docker run --rm --network none --read-only --tmpfs /tmp:exec --cap-drop ALL --security-opt no-new-privileges \
             gpubnb-compute-open:ci | tee "$RUNNER_TEMP/evidence/smoke.log"
           grep -Fx 'compute_open_smoke=ok' "$RUNNER_TEMP/evidence/smoke.log"
           test "$(grep -c '^verified_elements=1048576$' "$RUNNER_TEMP/evidence/smoke.log")" -eq 2

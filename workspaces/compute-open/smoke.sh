@@ -2,6 +2,8 @@
 # Smoke test of the open compute Workspace. Without a GPU it runs on the CPU paths
 # (PoCL, Rusticl on llvmpipe, Vulkan on lavapipe); with a GPU passed through it
 # also exercises the hardware drivers. Exit status 0 only when every step passed.
+# PoCL compiles kernels to shared objects in $HOME/.cache and loads them: a tmpfs
+# /tmp must allow exec (docker run --tmpfs /tmp:exec).
 set -eu
 echo "== OpenCL platforms"
 clinfo -l
