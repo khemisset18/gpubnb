@@ -140,7 +140,7 @@ Aucune de ces briques ne demande de redevance, de contrat ni d'autorisation. Il 
 | GPU AMD | **Refusé (strict) ; droits établis sous FW_R1** | Firmware binaire sans droit de modification. Le profil `OPEN_ZERO_ROYALTY_FW_R1`, approuvé le 14 décembre 2026, lève ce seul motif : il ne reste que la notice à livrer dans l'ISO | B-02 · `572872598565` |
 | GPU Intel récents (GuC/HuC requis) | **Refusé (strict) ; droits établis sous FW_R1** | Même motif, même effet du profil firmware | B-02 · `8542aeabf276`, `26b3c946f1f3` |
 | iGPU Intel Gen9 à Gen12 sans GuC | **Inconnu** | Seule voie sans firmware sur le papier ; jamais essayée sur du matériel | B-03 |
-| GPUbnb OS Open (ISO) | **Inconnu** | 290 paquets, tous dans `main` et tous avec copyright ; aucun n'a d'empreinte, 203 ont des licences non SPDX et 72 sources GPL ne sont pas publiées | B-04, B-05, B-18 |
+| GPUbnb OS Open (ISO) | **Inconnu** | 290 paquets, tous dans `main`, avec copyright et empreinte : 15 autorisés, 83 sans source GPL/LGPL publiée, 192 avec une licence non SPDX ou en texte libre | B-04, B-05, B-18 |
 | Virtualisation KVM/QEMU/VFIO | **Inconnu** | Noyau GPL-2.0 ; licences QEMU (GPL-2.0) et libvirt (LGPL-2.1+) lues le 14 décembre 2026 et entrées au registre en CONDITIONAL (notice et source à livrer) ; le paquet QEMU de l'ISO reste UNKNOWN | B-05 · `139c64b7a9ae`, `8177f9751321` |
 | Docker Engine (moby) dans l'ISO | **Inconnu** | moby est sous Apache-2.0 (`7c87873291f2`), mais le paquet Debian `docker.io` cite des licences non SPDX | B-18 |
 | Docker Desktop (agent Windows) | **Refusé** | La licence est payante au-delà de 250 salariés ou de 10 M$ de chiffre d'affaires | B-11 · `44c39c5e346d` |

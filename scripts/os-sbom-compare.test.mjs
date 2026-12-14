@@ -73,6 +73,11 @@ test('a different archive for the same version always refuses; SPDX names are ma
   const p = { name: 'bash', version: '5.2.37-2', arch: 'amd64', area: 'main', copyright: true, licences: ['GPL-3.0-or-later'], debSha256: 'a'.repeat(64) };
   assert.deepEqual(compare([p], { packages: [{ ...p, debSha256: 'c'.repeat(64) }] }).problems, [`DIGEST_CHANGED: bash 5.2.37-2 archive ${'c'.repeat(64)} -> ${'a'.repeat(64)}`]);
   assert.deepEqual(compare([p], { packages: [{ ...p, debSha256: null }] }), { problems: [], warnings: ['DIGEST_NOT_RECORDED: bash 5.2.37-2 (the reference has no archive digest)'] });
+  // A digest finding must not hide a licence change (seen in CI run 49181784171).
+  assert.deepEqual(compare([p], { packages: [{ ...p, debSha256: null, licences: ['LicenseRef-debian-GPL-3+'] }] }),
+    { problems: ['LICENCE_CHANGED: bash 5.2.37-2'], warnings: ['DIGEST_NOT_RECORDED: bash 5.2.37-2 (the reference has no archive digest)'] });
+  assert.deepEqual(compare([p], { packages: [{ ...p, debSha256: 'c'.repeat(64), licences: ['MIT'] }] }).problems,
+    [`DIGEST_CHANGED: bash 5.2.37-2 archive ${'c'.repeat(64)} -> ${'a'.repeat(64)}`, 'LICENCE_CHANGED: bash 5.2.37-2']);
   assert.equal(spdxOf('isc'), 'ISC');
   assert.equal(spdxOf('bsd-3-clause'), 'BSD-3-Clause');
   assert.equal(spdxOf('BSD-3-clause-generic'), 'LicenseRef-debian-BSD-3-clause-generic');

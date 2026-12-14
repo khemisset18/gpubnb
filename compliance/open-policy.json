@@ -106,7 +106,8 @@
     "X11",
     "Libpng",
     "OpenSSL",
-    "NCSA"
+    "NCSA",
+    "curl"
    ],
    "obligations": {
     "distributed": [
@@ -117,6 +118,8 @@
   "weak-copyleft": {
    "spdx": [
     "MPL-2.0",
+    "LGPL-2.0-only",
+    "LGPL-2.0-or-later",
     "LGPL-2.1-only",
     "LGPL-2.1-or-later",
     "LGPL-3.0-only",
@@ -136,7 +139,8 @@
     "GPL-2.0-or-later",
     "GPL-3.0-only",
     "GPL-3.0-or-later",
-    "GPL-2.0-only WITH Linux-syscall-note"
+    "GPL-2.0-only WITH Linux-syscall-note",
+    "GPL-1.0-or-later"
    ],
    "obligations": {
     "distributed": [

@@ -4881,6 +4881,111 @@
    ]
   },
   {
+   "id": "deb:debconf-i18n@1.5.91",
+   "digest": "sha256:5318c589c3a4e8fc0c1b7829ae1f010946d7fc7f7892b20021ea8e5fbbbcf6fb",
+   "contexts": [
+    "iso"
+   ]
+  },
+  {
+   "id": "deb:debconf@1.5.91",
+   "digest": "sha256:1ddc7e6c5925f748eefb7ca811d98e049f18c158bb21fbc7e122262ce6011e49",
+   "contexts": [
+    "iso"
+   ]
+  },
+  {
+   "id": "deb:libedit2@3.1-20250104-1",
+   "digest": "sha256:b002ea172b9c1e34a67bc497c523c67bb74c3f0a4e98113cb083990a1f1d3bfe",
+   "contexts": [
+    "iso"
+   ]
+  },
+  {
+   "id": "deb:libexpat1@2.9.0-1~deb13u1",
+   "digest": "sha256:feff874772cae904ae4d24e917b35664952bec4b4ae9100a4edda5a7fa746832",
+   "contexts": [
+    "iso"
+   ]
+  },
+  {
+   "id": "deb:libinih1@59-1",
+   "digest": "sha256:22e51939acb45906a57851508290782a2a704fce5208e213e951268b3c799c4a",
+   "contexts": [
+    "iso"
+   ]
+  },
+  {
+   "id": "deb:libjansson4@2.14-2+b3",
+   "digest": "sha256:60707a62fe6c1228c3389b12a13ca4efd76defc5532473e547a29e99cf7d2a6e",
+   "contexts": [
+    "iso"
+   ]
+  },
+  {
+   "id": "deb:libslirp0@4.8.0-1+deb13u1",
+   "digest": "sha256:6125698173f8be0d0de01ff897a0df3c5e50fb09f70238b26dd6574aaa0934e1",
+   "contexts": [
+    "iso"
+   ]
+  },
+  {
+   "id": "deb:libvulkan1@1.4.309.0-1",
+   "digest": "sha256:f47da79cd140264fe21cceb08bc87a71bc7fec05819e4a421f3f518d21101a37",
+   "contexts": [
+    "iso"
+   ]
+  },
+  {
+   "id": "deb:libwayland-client0@1.23.1-3",
+   "digest": "sha256:d1607e1db1a7c5378a2e5c6ae7b20f64dc6acf134f953d84a7f5204b74339f33",
+   "contexts": [
+    "iso"
+   ]
+  },
+  {
+   "id": "deb:libwayland-egl1@1.23.1-3",
+   "digest": "sha256:7c5c3429028b39b9432792db08cb218c43891df439ebc648b83ebee676a80ec5",
+   "contexts": [
+    "iso"
+   ]
+  },
+  {
+   "id": "deb:libwayland-server0@1.23.1-3",
+   "digest": "sha256:2967212bd582e0dffca443fdc44f4c660e7368d41f7ee3a7f6314e0c3abfe9ea",
+   "contexts": [
+    "iso"
+   ]
+  },
+  {
+   "id": "deb:ocl-icd-libopencl1@2.3.3-1",
+   "digest": "sha256:99dfd409ae92505ee56742feea4e82a1e052818c5b0036ee618a371b5e28c9d1",
+   "contexts": [
+    "iso"
+   ]
+  },
+  {
+   "id": "deb:tini@0.19.0-3+b8",
+   "digest": "sha256:a443b12107331f67836a64cb6efe1dd92d2765e15568eb4567dccb409a8cd2a0",
+   "contexts": [
+    "iso"
+   ]
+  },
+  {
+   "id": "deb:vulkan-tools@1.4.304.0+dfsg1-1",
+   "digest": "sha256:742d1cd78c333a94b8214e21ba455d47884dc32f110016ffe6998cf88f2a2f94",
+   "contexts": [
+    "iso"
+   ]
+  },
+  {
+   "id": "deb:zlib1g@1:1.3.dfsg+really1.3.1-1+deb13u1",
+   "digest": "sha256:8c27c342230503b73dfde629642c3b352e87b554e06d60cf58772f236a305ceb",
+   "contexts": [
+    "iso"
+   ]
+  },
+  {
    "id": "npm:@aws-sdk/checksums@3.1000.29",
    "digest": "sha256:3a2d676aec07e9a9bad28ba55c3455ed0ec3bfaaba00e6a6faed74e184ee8ec0",
    "contexts": [
