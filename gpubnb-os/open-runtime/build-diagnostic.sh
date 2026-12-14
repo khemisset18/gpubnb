@@ -10,7 +10,7 @@ recipe=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 output=$(cd -- "$1" && pwd -P)
 workspace=$(mktemp -d)
 chown nobody:nogroup "$workspace"
-runuser -u nobody -- bash "$recipe/prepare-live.sh" "$workspace/live"
+runuser -u nobody -- env GPUBNB_FIRMWARE_PROFILE="${GPUBNB_FIRMWARE_PROFILE:-OPEN_ZERO_ROYALTY}" bash "$recipe/prepare-live.sh" "$workspace/live"
 cd -- "$workspace/live"
 lb build 2>&1 | tee "$output/build.log"
 

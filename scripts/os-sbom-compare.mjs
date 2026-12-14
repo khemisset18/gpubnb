@@ -4,7 +4,11 @@
 // (compliance/os/gpubnb-os-open.packages.json).
 //
 //   node scripts/os-sbom-compare.mjs ROOTFS [--reference FILE] [--publication] [--write]
+//                                         [--firmware-profile NAME]
 //
+// --firmware-profile admits, from non-free-firmware, only the packages that
+// compliance/os/firmware-profiles.json names for that profile, and only when every file
+// they install under the firmware directory is in one of their listed subdirectories.
 // Always refused: a package outside Debian main (contrib, non-free, non-free-firmware), a
 // package without /usr/share/doc/<package>/copyright, and a package added to or removed
 // from the reference. With --publication a different version is refused as well, so an
@@ -103,15 +107,45 @@ export function inventory(rootfs) {
       source: (fields.Source ?? fields.Package).split(' ')[0], copyright: has,
       licences: dep5 ? [...new Set(dep5.map(spdxOf))].sort() : null,
       debSha256: digests.get(`${fields.Package}:${fields.Version}:${fields.Architecture}`) ?? null,
+      ...(areaOf(fields.Section) === 'non-free-firmware' ? { firmwareFiles: firmwareFilesOf(rootfs, fields.Package, fields.Architecture) } : {}),
     };
   }).sort((a, b) => a.name.localeCompare(b.name) || a.arch.localeCompare(b.arch));
 }
 
-export function compare(actual, reference, { publication = false } = {}) {
+// Files a package installed under the firmware directory and still present, relative to it.
+export function firmwareFilesOf(root, name, arch) {
+  for (const file of [`${name}.list`, `${name}:${arch}.list`]) {
+    const path = join(root, 'var/lib/dpkg/info', file);
+    if (!existsSync(path)) continue;
+    // Only what is on disk counts: the image build may drop blobs that the profile does
+    // not cover, which leaves their paths in the dpkg list.
+    return readFileSync(path, 'utf8').split('\n')
+      .filter(line => { try { lstatSync(join(root, line)); return true; } catch { return false; } })
+      .map(line => /^\/(?:usr\/)?lib\/firmware\/(.+)$/.exec(line)?.[1])
+      .filter(Boolean).sort();
+  }
+  return null;
+}
+
+// Whether a non-free-firmware package is admitted by a firmware profile.
+export function firmwareAdmitted(p, profile) {
+  const rule = profile?.packages?.[p.name];
+  if (!rule) return `NON_FREE_AREA: ${p.name} ${p.version} is in ${p.area}`;
+  if (!p.firmwareFiles) return `MISSING_NOTICE: ${p.name} ${p.version} has no dpkg file list; its firmware cannot be checked`;
+  const outside = p.firmwareFiles.filter(f => !rule.firmwareDirs.some(dir => f === dir || f.startsWith(`${dir}/`)));
+  if (outside.length) return `FIRMWARE_OUTSIDE_PROFILE: ${p.name} ${p.version} installs ${outside.slice(0, 5).join(', ')}${outside.length > 5 ? ` and ${outside.length - 5} more` : ''} outside ${rule.firmwareDirs.join(', ')}`;
+  return null;
+}
+
+export function compare(actual, reference, { publication = false, firmwareProfile = null } = {}) {
   const problems = [];
   const warnings = [];
   for (const p of actual) {
-    if (p.area !== 'main') problems.push(`NON_FREE_AREA: ${p.name} ${p.version} is in ${p.area}`);
+    if (p.area === 'non-free-firmware' && firmwareProfile) {
+      const refusal = firmwareAdmitted(p, firmwareProfile);
+      if (refusal) problems.push(refusal);
+      else warnings.push(`FIRMWARE_PROFILE: ${p.name} ${p.version} admitted by ${firmwareProfile.name} (${p.firmwareFiles.length} files)`);
+    } else if (p.area !== 'main') problems.push(`NON_FREE_AREA: ${p.name} ${p.version} is in ${p.area}`);
     if (!p.copyright) problems.push(`MISSING_NOTICE: ${p.name} has no /usr/share/doc/${p.name}/copyright`);
   }
   if (!reference) return { problems: [...problems, 'NOT_IN_REGISTRY: no reference package list (compliance/os/gpubnb-os-open.packages.json)'], warnings };
@@ -120,12 +154,13 @@ export function compare(actual, reference, { publication = false } = {}) {
   const got = new Map(actual.map(p => [key(p), p]));
   for (const [k, p] of got) {
     const r = ref.get(k);
-    if (!r) problems.push(`NOT_IN_REGISTRY: ${p.name} ${p.version} (${p.arch})`);
-    else if (r.version !== p.version) (publication ? problems : warnings).push(`DIGEST_CHANGED: ${p.name} ${r.version} -> ${p.version}`);
+    if (!r) { problems.push(`NOT_IN_REGISTRY: ${p.name} ${p.version} (${p.arch})`); continue; }
+    if (r.version !== p.version) { (publication ? problems : warnings).push(`DIGEST_CHANGED: ${p.name} ${r.version} -> ${p.version}`); continue; }
     // Same version, other bytes: never expected from the Debian archive, always refused.
-    else if (r.debSha256 && p.debSha256 && r.debSha256 !== p.debSha256) problems.push(`DIGEST_CHANGED: ${p.name} ${p.version} archive ${r.debSha256} -> ${p.debSha256}`);
+    if (r.debSha256 && p.debSha256 && r.debSha256 !== p.debSha256) problems.push(`DIGEST_CHANGED: ${p.name} ${p.version} archive ${r.debSha256} -> ${p.debSha256}`);
     else if (!r.debSha256 && p.debSha256) warnings.push(`DIGEST_NOT_RECORDED: ${p.name} ${p.version} (the reference has no archive digest)`);
-    else if (JSON.stringify(r.licences) !== JSON.stringify(p.licences)) problems.push(`LICENCE_CHANGED: ${p.name} ${p.version}`);
+    // Checked on its own: a digest finding never hides a licence change.
+    if (JSON.stringify(r.licences) !== JSON.stringify(p.licences)) problems.push(`LICENCE_CHANGED: ${p.name} ${p.version}`);
   }
   for (const [k, r] of ref) if (!got.has(k)) problems.push(`REMOVED: ${r.name} ${r.version} (${r.arch}) is in the reference but not in the image`);
   return { problems, warnings };
@@ -147,7 +182,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(0);
   }
   const reference = existsSync(referencePath) ? JSON.parse(readFileSync(referencePath, 'utf8')) : null;
-  const { problems, warnings } = compare(actual, reference, { publication: args.includes('--publication') });
+  const fp = args.indexOf('--firmware-profile');
+  let firmwareProfile = null;
+  if (fp >= 0) {
+    const name = args[fp + 1];
+    const profiles = JSON.parse(readFileSync(fileURLToPath(new URL('../compliance/os/firmware-profiles.json', import.meta.url)), 'utf8')).profiles;
+    if (!profiles[name]) { process.stderr.write(`Unknown firmware profile ${name}\n`); process.exit(2); }
+    firmwareProfile = { name, ...profiles[name] };
+  }
+  const { problems, warnings } = compare(actual, reference, { publication: args.includes('--publication'), firmwareProfile });
   process.stdout.write(`${actual.length} packages in the image; ${actual.filter(p => p.area !== 'main').length} outside main; ${actual.filter(p => !p.copyright).length} without copyright file; ${actual.filter(p => !p.licences).length} with a free-text copyright file; ${actual.filter(p => !p.debSha256).length} without archive digest in the apt indices\n`);
   for (const w of warnings) process.stdout.write(`::warning::${w}\n`);
   for (const p of problems) process.stdout.write(`::error::${p}\n`);
