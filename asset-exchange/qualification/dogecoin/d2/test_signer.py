@@ -99,10 +99,9 @@ class EphemeralSigner:
         self.public = self.read_public_key()
 
     def read_public_key(self):
-        # Request the named-curve OID explicitly so providers that default to
-        # explicit curve parameters produce the same bounded SPKI format.
-        pub = self._run(['ec', '-in', str(self.path), '-pubout', '-param_enc', 'named_curve',
-                         '-conv_form', 'compressed', '-outform', 'DER'])
+        # LibreSSL's ec -conv_form can return success with an empty stdout.
+        # Export SPKI via pkey and normalize either valid SEC1 encoding below.
+        pub = self._run(['pkey', '-in', str(self.path), '-pubout', '-outform', 'DER'])
         compressed = bytes.fromhex('3036301006072a8648ce3d020106052b8104000a032200')
         uncompressed = bytes.fromhex('3056301006072a8648ce3d020106052b8104000a03420004')
         if pub.startswith(uncompressed) and len(pub) == len(uncompressed) + 64:
