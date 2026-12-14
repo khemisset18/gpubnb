@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import signal
 import subprocess
 import tempfile
 
@@ -80,15 +81,21 @@ def prepare(args, private, archive, intent):
     require(signer.returncode == 0, "signer did not terminate cleanly")
 
 
-def recover(observer, archive, rows):
+def recover(observer, archive, rows, expected_digest):
     checkpoint = None
-    with archive.open() as stream:
-        for height, line in enumerate(stream, 1):
+    with archive.open("rb") as stream:
+        require(hashlib.file_digest(stream, "sha256").hexdigest() == expected_digest,
+                "public history commitment changed")
+        stream.seek(0)
+        for height in range(1, LAST_PRE_UPGRADE + 1):
+            line = stream.readline(400_001)
+            require(0 < len(line) <= 400_000, "truncated or oversized block record")
             row = json.loads(line)
-            require(height <= LAST_PRE_UPGRADE and row["height"] == height and len(line) <= 400_000, "bad archive input")
+            require(type(row["height"]) is int and row["height"] == height, "bad archive input")
             require(observer.rpc("submitblock", row["raw"]) is None, "archived block refused")
             require(observer.rpc("getblockhash", height) == row["hash"], "unexpected block after recovery")
             checkpoint = row["hash"]
+        require(not stream.read(1), "unexpected block after checkpoint")
     current = tip(observer, LAST_PRE_UPGRADE, checkpoint, branch=PREVIOUS, next_branch=BRANCH)
     chain_output(observer, rows["funding"][0], rows["terms"][0], CONTRACT_VALUE, current)
     require(observer.rpc("getnetworkinfo")["connections"] == 0 and not observer.rpc("getrawmempool"),
@@ -135,15 +142,38 @@ def run(args):
     with tempfile.TemporaryDirectory(prefix="zec-upgrade-") as scratch:
         private = Path(scratch)
         prepare(args, private, archive, intent)
-        public = json.loads(intent.read_text())
+        with archive.open("rb") as stream:
+            history_digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        intent_digest = hashlib.sha256(intent.read_bytes()).hexdigest()
+        public = json.loads(intent.read_bytes())
         miner = public["miner"]
         rows = public["transactions"]
         validate_transactions(rows, args.fixture)
         with node(args.zebrad, private / "pressure", miner, transition=True, mempool_cost=MEMPOOL_COST) as congested:
-            recover(congested, archive, rows)
+            recover(congested, archive, rows, history_digest)
             pressure(congested, rows)
+            congested.process.kill()
+            require(congested.process.wait(timeout=12) == -signal.SIGKILL, "expected abrupt Zebra exit")
+            record("pressure-node-crashed", signal="SIGKILL", history_sha256=history_digest,
+                   authorizations_sha256=intent_digest)
+        # Re-read the committed bytes after the crash with the test signer gone.
+        restored = intent.read_bytes()
+        require(hashlib.sha256(restored).hexdigest() == intent_digest, "changed recovery terms")
+        rows = json.loads(restored)["transactions"]
+        validate_transactions(rows, args.fixture)
         with node(args.zebrad, private / "recover", miner, transition=True) as recovery:
-            prior = recover(recovery, archive, rows)
+            damaged = private / "truncated.jsonl"
+            damaged.write_bytes(archive.read_bytes()[:-1])
+            try:
+                recover(recovery, damaged, rows, history_digest)
+            except RuntimeError as error:
+                require(str(error) == "public history commitment changed"
+                        and recovery.rpc("getblockchaininfo")["blocks"] == 0,
+                        "damaged history changed the node")
+            else:
+                raise RuntimeError("truncated recovery archive accepted")
+            record("damaged-history-refused-before-replay", blocks=0)
+            prior = recover(recovery, archive, rows, history_digest)
             record("fresh-node-restored-public-funding", height=LAST_PRE_UPGRADE, tip=prior,
                    prior_processes_stopped=True, fresh_signatures=0)
             submit(recovery, rows["refund"])

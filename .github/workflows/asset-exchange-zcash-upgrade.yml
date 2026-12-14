@@ -2,7 +2,7 @@ name: Zcash private upgrade and recovery qualification
 
 on:
   push:
-    branches: [qual/zec-transparent-20261129]
+    branches: [qual/zec-transparent-20261129, qual/zec-crash-20261214]
     paths:
       - asset-exchange/qualification/zcash/**
       - .github/workflows/asset-exchange-zcash-upgrade.yml
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   upgrade-regtest:
     if: >-
-      github.repository == 'khemisset18/gpubnb' && github.repository_id == '1305325878' && github.ref == 'refs/heads/qual/zec-transparent-20261129' && startsWith(github.event.head_commit.message, 'qualify(zec): run private upgrade')
+      github.repository == 'khemisset18/gpubnb' && github.repository_id == '1305325878' && (github.ref == 'refs/heads/qual/zec-transparent-20261129' || github.ref == 'refs/heads/qual/zec-crash-20261214') && startsWith(github.event.head_commit.message, 'qualify(zec): run private upgrade')
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
@@ -58,6 +58,10 @@ jobs:
               "asset-exchange/qualification/zcash/qualify.py",
               "asset-exchange/qualification/zcash/qualify_transition.py",
           }
+          if os.environ["GITHUB_REF"] == "refs/heads/qual/zec-crash-20261214":
+              baseline = "274b3bd403ecfe1686e8e29d00e6d80355a4d96b"
+              targets = {".github/workflows/asset-exchange-zcash-upgrade.yml",
+                         "asset-exchange/qualification/zcash/qualify_transition.py"}
           assert set(git("diff", "--name-only", baseline, execution).splitlines()) == targets
           receipt = {"executionCommit": execution, "harnessCommit": harness, "tree": tree,
                      "baseline": baseline, "profile": "ZEC_TRANSPARENT_V1", "network": "regtest",
