@@ -139,6 +139,47 @@ Sources des textes : Légifrance et EUR-Lex n'étaient pas lisibles depuis cet e
 
 Constat : aucune de ces plateformes n'affiche d'autorisation NVIDIA ni ne traite publiquement la clause 2.7 ou 2.8 ; toutes reportent sur le client la responsabilité de ses propres logiciels. NVIDIA a déjà fait suspendre une offre GeForce/TITAN chez Sakura Internet en décembre 2017 ([TechPowerUp](https://techpowerup.com/239994/nvidia-forbids-geforce-driver-deployment-in-data-centers)). Leur existence prouve une tolérance, pas un droit.
 
+### 6.1 Comment ils montent concrètement leur offre (recherche du 14 décembre 2026)
+
+Deux familles techniques coexistent. Elles ne sont pas équivalentes au regard des licences.
+
+**Famille A : conteneur sur le pilote de l'hôte.** L'hôte installe lui-même le pilote propriétaire NVIDIA ; le client apporte son image Docker avec son propre CUDA.
+
+| Plateforme | Ce qui est documenté | Source |
+|---|---|---|
+| Vast.ai (mode Docker) | L'hôte installe le pilote NVIDIA avec l'OS ; les images de base sont `nvidia/cuda` ou `rocm`, le pilote vient donc de l'hôte | [docs.vast.ai hosting overview](https://docs.vast.ai/host/hosting-overview), [templates](https://docs.vast.ai/instances/templates) |
+| Clore.ai | Sous HiveOS ou Ubuntu, l'hôte installe le pilote (versions 580/590 recommandées) ; l'installateur Clore ne l'installe pas et exige `nvidia-smi` fonctionnel ; le client apporte CUDA dans son image | [docs.clore.ai, installation](https://docs.clore.ai/gpu-marketplace/install-clore.ai-hosting) |
+| RunPod Community Cloud | Hôtes soumis à KYC ; **le programme n'accepte plus de nouveaux hôtes**, RunPod oriente vers son « Secure Cloud » en datacenter | [docs.runpod.io/hosting](https://docs.runpod.io/hosting) |
+| Salad | Conteneurs sous WSL sur des PC de jeu Windows : pilote Windows de l'hôte | [support.salad.com](https://support.salad.com/article/333-chopping-power) |
+| io.net | Guide Windows : installer Docker puis le pilote NVIDIA de la carte | [developers.io.net](https://developers.io.net/docs/installing-on-windows) |
+| Akash | Le pilote est déployé par le NVIDIA GPU Operator dans Kubernetes plutôt qu'installé à la main ; c'est toujours le pilote NVIDIA, sur l'hôte | [akash.network GPU support](https://akash.network/docs/providers/setup-and-installation/kubespray/gpu-support/) |
+
+Lecture : c'est exactement l'acte que visent les clauses 2.7 (« commercial hosting services ») et 2.8 (datacenter, « you own ») du pilote. Ces plateformes ne le résolvent pas : elles font déclarer au client qu'il détient les licences de **ses** logiciels (Vast.ai, Clore.ai), se présentent comme simples places de marché (Clore.ai : « marketplace only ») et comptent sur la tolérance de NVIDIA. La seule évolution visible va vers les datacenters sous contrat : RunPod a fermé son programme communautaire, Vast.ai certifie des datacenters (au moins 5 serveurs, société enregistrée, accord signé). **GPUbnb ne peut pas reprendre la famille A sous Zero Royalty.**
+
+**Famille B : machine virtuelle avec la carte entière (VFIO).** L'hôte n'utilise pas la carte : il la lie à `vfio-pci` et la passe à une VM. Le pilote tourne dans la VM.
+
+| Plateforme | Ce qui est documenté | Source |
+|---|---|---|
+| Vast.ai (mode VM) | Fonction optionnelle, testée automatiquement par le logiciel hôte ; **réservée aux GPU grand public** (RTX 4090, 5090), refusée sur les GPU datacenter ; accès root du client | [docs.vast.ai/host/vms](https://docs.vast.ai/host/vms), [vast.ai/papers](https://vast.ai/papers) |
+| TensorDock | Hyperviseur maison basé sur libvirt/KVM installé par l'hôte (Ubuntu 22.04) ; VM isolées, GPU dédié en passthrough ; le client n'accède pas à la machine nue | [tensordock.com/host](https://tensordock.com/host) |
+| Golem Network | Image live USB (`golem-gpu-live`) : QEMU/KVM et VFIO passent la carte NVIDIA à la VM du fournisseur ; l'image contient OS, pilotes et logiciel Golem ; runtime `vm-nvidia` côté client | [docs.golem.network](https://docs.golem.network/docs/providers/gpu/gpu-golem-live), [blog Golem](https://blog.golem.network/ai-gpu-roadmap-spotlight-gpu-provider/) |
+
+Lecture : c'est la base technique du modèle 2 (section 2.3), déjà pratiquée à l'échelle sur des cartes GeForce. Mais **aucune de ces plateformes ne documente que le pilote ou le firmware de la VM vient du client** : chez Golem, l'image fournie contient les pilotes ; chez Vast.ai et TensorDock, rien de public ne le précise. Elles résolvent l'isolation, pas la licence.
+
+### 6.2 Ce que GPUbnb reprend, et la différence qui compte
+
+| Reprendre | Origine | Pourquoi c'est compatible |
+|---|---|---|
+| Carte entière en VFIO, hôte sans pilote GPU | Vast.ai VM, TensorDock, Golem | Libre (KVM, QEMU, VFIO, GPL-2.0) ; déjà ALLOWED au registre |
+| Clé USB live qui ne touche pas au disque de l'hôte | Golem `golem-gpu-live` | GPUbnb OS et l'ISO de banc de la PR #443 le font déjà |
+| Test automatique d'éligibilité VFIO de la machine | Vast.ai | À ajouter au banc (`gpubnb_gpu_bench.py`) : groupes IOMMU, reset de la carte |
+| Client responsable des licences de ses logiciels ; plateforme « simple intermédiaire » ; hôtes indépendants | Vast.ai, Clore.ai | Clause utile, mais qui ne suffit pas seule (`NVIDIA_OWNER_RENTAL_STUDY.md` 4.4) |
+| KYC des hôtes ; engagement de ne pas accéder aux charges des clients | RunPod, Salad | Exigé de toute façon par le DSA (art. 30) en B2C et par la sécurité |
+
+**La différence GPUbnb** : dans la famille B, le pilote et le firmware NVIDIA de la VM doivent venir **d'une source choisie par le client** (dépôt de sa distribution), jamais d'une image fournie et facturée par GPUbnb ou par l'hôte. C'est ce qui fait du client le licencié qui utilise le logiciel pour son propre compte, et c'est ce que les concurrents ne garantissent pas publiquement. Ne pas reprendre : le pilote installé par l'hôte (famille A), et toute image GPU préinstallée par GPUbnb avec des fichiers NVIDIA.
+
+Limite : `docs.vast.ai`, `cloud.vast.ai`, `nvidia.com`, `eur-lex.europa.eu` ne sont pas lisibles depuis cet environnement ; les constats viennent des pages publiques indexées par la recherche, et de miroirs pour `golem-gpu-live`. Aucune réponse publique de NVIDIA à ces plateformes n'a été trouvée, hormis l'affaire Sakura Internet de 2017.
+
 ## 7. Matrice d'admission
 
 Fichier : `compliance/marketplace/admission-matrix.json`. Une ligne = modèle × constructeur × génération × pile logicielle × juridiction, avec la licence déterminante, les preuves (empreintes) et un statut parmi :
