@@ -66,6 +66,9 @@ for key, value in g["opencl"].items():
     print("opencl", key, value["ok"], value["platforms"], value["stderrTail"][-800:])
 print("isolation", g["isolation"])
 PY
+for log in "$(dirname "$report")"/logs/*cgroup* "$(dirname "$report")"/logs/*cubecl*; do
+  [[ -e "$log" ]] && { echo "== $log"; head -c 3000 "$log"; echo; }
+done
 ( cd "$(dirname "$report")" && sha256sum -c --quiet SHA256SUMS ) || { echo 'report checksums do not match' >&2; exit 1; }
 grep -q 'GPUBNB_BENCH_DONE rc=0' "$serial" || { echo 'bench exit status not 0' >&2; exit 1; }
 python3 - "$report" <<'PY'

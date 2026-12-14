@@ -140,7 +140,10 @@ export function decideFirmwareProfiles(entry, policy, strict) {
 const NOTICE_FILES = {
   'host-desktop': ['apps/host-desktop/THIRD-PARTY-NOTICES.txt', 'apps/host-desktop/THIRD-PARTY-NOTICES.rust.txt'],
   'solana-program': ['programs/gpu_escrow/THIRD-PARTY-NOTICES.rust.txt'],
+  'workspace-image': ['workspaces/compute-open/THIRD-PARTY-NOTICES.txt'],
 };
+// A Workspace notice only counts when its image copies it (COPY in the Dockerfile).
+const NOTICE_IMAGES = { 'workspaces/compute-open/THIRD-PARTY-NOTICES.txt': 'workspaces/compute-open/Dockerfile' };
 
 function packageEntry(policy, base) {
   const cls = classify(base.spdx, policy);
@@ -333,6 +336,8 @@ export function scanEntries(found, policy, review, asOf) {
 // ---------------------------------------------------------------------------------------
 export function shippedNoticeFiles(root, ctx) {
   const files = (NOTICE_FILES[ctx] ?? []).filter(f => existsSync(join(root, f)));
+  if (ctx === 'workspace-image') return files.filter(f => NOTICE_IMAGES[f] && existsSync(join(root, NOTICE_IMAGES[f]))
+    && new RegExp(`^COPY\\b.*\\s${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$)`, 'm').test(readFileSync(join(root, NOTICE_IMAGES[f]), 'utf8')));
   if (ctx !== 'host-desktop') return files;
   // A notice only counts for the installers when the Tauri bundle carries it.
   const bundled = Object.keys(readJson(root, 'apps/host-desktop/src-tauri/tauri.conf.json').bundle?.resources ?? {});

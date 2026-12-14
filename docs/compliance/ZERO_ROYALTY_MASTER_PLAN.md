@@ -43,7 +43,7 @@ Objectif : rendre GPUbnb indépendant des licences propriétaires payantes, des 
    - un changement de licence ;
    - une autre archive pour une même version.
 
-   La liste de référence vient de l'image du run 49164082938 : 290 paquets, tous dans `main`, aucun sans copyright. Les 290 sont au registre en UNKNOWN (LICENSE_AUDIT.md).
+   La liste de référence vient de l'image du run 49181784171 : 290 paquets, tous dans `main`, tous avec copyright et empreinte `.deb`. Au registre : 15 ALLOWED, 83 CONDITIONAL (source à publier), 192 UNKNOWN (LICENSE_AUDIT.md).
 8. **Images Workspace sans empreinte publiée** : elles sont reconstruites en CI depuis leur Dockerfile, sans publication, avec un SBOM et un inventaire dpkg (workflow « Workspace licence inventory »).
 
 ## Prochaines étapes, par ordre

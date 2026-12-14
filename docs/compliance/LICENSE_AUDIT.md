@@ -23,17 +23,21 @@ ScanCode, ORT et FOSSology n'ont pas été intégrés : ils ne sont pas installa
 | Décisions curées (pilotes, firmware, images, mineurs, codecs, plateformes, services) | 56 | 0 | 15 DENIED, 41 UNKNOWN |
 | Actions GitHub | 22 | 0 | 22 UNKNOWN (licence non lue ; tags mobiles sauf anchore/sbom-action) |
 | Téléchargements dynamiques | 5 | 0 | 5 UNKNOWN, dont 3 sans empreinte vérifiée |
-| Paquets Debian de l'ISO GPUbnb OS Open (`compliance/os/gpubnb-os-open.packages.json`, mesurés dans l'image démarrée en CI, run 49164082938) | 290 | 0 | 290 UNKNOWN (voir ci-dessous) |
+| Paquets Debian de l'ISO GPUbnb OS Open (`compliance/os/gpubnb-os-open.packages.json`, mesurés dans l'image démarrée en CI, run 49181784171) | 290 | 15 | 83 CONDITIONAL, 192 UNKNOWN (voir ci-dessous) |
 
-Total : 1 291 composants, dont 918 ALLOWED, 15 DENIED et 358 UNKNOWN. Les paquets ALLOWED le sont parce que leur licence est permissive (ou MPL-2.0 avec obligations remplies), lue dans l'archive à l'empreinte exacte, et que les notices sont livrées là où le composant est distribué. **Ce chiffre ne mesure pas la conformité du produit** : un seul composant refusé dans une combinaison suffit à la refuser.
+Total : 1 291 composants, dont 933 ALLOWED, 83 CONDITIONAL, 15 DENIED et 260 UNKNOWN. Les paquets ALLOWED le sont parce que leur licence est permissive (ou MPL-2.0 avec obligations remplies), lue dans l'archive à l'empreinte exacte, et que les notices sont livrées là où le composant est distribué. **Ce chiffre ne mesure pas la conformité du produit** : un seul composant refusé dans une combinaison suffit à la refuser.
 
 ### Paquets de l'ISO
 
-L'ISO démarrée contient 290 paquets. Tous viennent de la zone `main` de Debian 13 et tous ont un fichier `/usr/share/doc/<paquet>/copyright` : aucun firmware, aucun paquet `non-free`. Les 290 restent UNKNOWN pour trois raisons mesurées, sans en présumer aucune résolue :
+L'ISO démarrée contient 290 paquets. Tous viennent de la zone `main` de Debian 13 et tous ont un fichier `/usr/share/doc/<paquet>/copyright` : aucun firmware, aucun paquet `non-free`. Le SHA-256 de chaque `.deb` est lu dans les index apt conservés dans l'image. Aucun paquet n'est présumé qualifié :
 
-- **Pas d'empreinte d'archive** (`UNPINNED`, 290). L'image construite par le run 49164082938 n'a pas fourni le SHA-256 de ses `.deb`. Le comparateur lit désormais les index apt de l'image quand ils sont présents. Un miroir daté (snapshot.debian.org) reste nécessaire pour qu'une reconstruction prenne les mêmes versions.
-- **Licences non SPDX** (`UNKNOWN_LICENSE`, 203). 55 fichiers copyright sont en texte libre, par exemple python3.13, busybox-static et seabios. 148 nomment au moins une licence propre à Debian (`BSD-3-clause-Generic`, `GPL` sans version, `Khronos`, `SGI`, `public-domain`…) qui n'est pas traduite d'office en identifiant SPDX. Exemples : linux-image, mesa, systemd, docker.io, containerd et qemu-system-x86.
-- **Source correspondante non publiée** (`MISSING_SOURCE`, 72). Ce sont les 87 paquets aux licences entièrement SPDX, moins les 15 qui ne sont pas copyleft. Ils sont sous GPL ou LGPL et l'ISO n'est pas accompagnée de ses paquets source (B-04).
+- **15 ALLOWED.** Leur fichier copyright ne nomme que des licences permissives SPDX, par exemple zlib1g, libexpat1, tini, libvulkan1 et ocl-icd-libopencl1.
+- **83 CONDITIONAL** (`MISSING_SOURCE`). Leurs licences sont toutes SPDX, mais au moins l'une est GPL ou LGPL, et l'ISO n'est pas accompagnée de ses paquets source (B-04).
+- **192 UNKNOWN** (`UNKNOWN_LICENSE`). 55 fichiers copyright sont en texte libre, par exemple python3.13, busybox-static et seabios. 137 nomment au moins une licence propre à Debian (`BSD-3-clause-Generic`, `GPL` sans version, `Khronos`, `SGI`, `public-domain`…) ou une licence que la politique ne classe pas encore (Artistic-1.0-Perl, BSD-4-Clause avec sa clause de publicité, GFDL). Exemples : linux-image, mesa, systemd, docker.io, containerd et qemu-system-x86.
+
+La politique classe désormais LGPL-2.0 (copyleft faible), GPL-1.0-or-later (copyleft fort) et curl (permissive). Ces trois identifiants SPDX standard figuraient dans l'ISO sans classe.
+
+Même pour les paquets ALLOWED, une reconstruction de l'ISO peut prendre d'autres versions, car le miroir Debian est mobile. Le comparateur le signale (`DIGEST_CHANGED`), et le refus est bloquant en mode publication.
 
 ## Codes de refus et tests
 

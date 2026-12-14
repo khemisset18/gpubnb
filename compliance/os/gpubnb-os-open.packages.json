@@ -7,8 +7,8 @@
  "note": "Packages of the GPUbnb OS Open root filesystem, read from its dpkg status and copyright files by scripts/os-sbom-compare.mjs. Regenerate from a CI build, never by hand.",
  "provenance": {
   "repository": "khemisset18/gpubnb",
-  "commit": "d5a5dd7aeb2c48bb8130ff5b6f760be4901d190b",
-  "run": 49164082938,
+  "commit": "a83f3ae9f96db055daadd7e8410f4b590d295072",
+  "run": 49181784171,
   "job": "diagnostic-iso"
  },
  "packages": [
@@ -22,7 +22,8 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "e50984d2e1ef6300e3fd51303839842189a077b10cb5cadff1923df10c61c493"
   },
   {
    "name": "apparmor",
@@ -37,7 +38,8 @@
     "GPL-2.0-only",
     "GPL-2.0-or-later",
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "a08bf026cde3895f76d27cb5f9ba3d31d0ecf8b5b00cab9b70edaa7473d4b0a1"
   },
   {
    "name": "apt",
@@ -53,7 +55,8 @@
     "GPL-2.0-or-later",
     "MIT",
     "curl"
-   ]
+   ],
+   "debSha256": "15c2030e0fb46580af4f1b4cc303f4bd26da781b004e99763bc9eff7cf8e19b8"
   },
   {
    "name": "apt-utils",
@@ -69,7 +72,8 @@
     "GPL-2.0-or-later",
     "MIT",
     "curl"
-   ]
+   ],
+   "debSha256": "a77b3af564bb5143e7babb6aa6b098c6426be56b3811623748afc700a0af0e8c"
   },
   {
    "name": "base-files",
@@ -82,7 +86,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "LicenseRef-debian-verbatim"
-   ]
+   ],
+   "debSha256": "f5a0546098f38bad5843380521781fe7214e5a283d3bed63f79c505545f262af"
   },
   {
    "name": "base-passwd",
@@ -95,7 +100,8 @@
    "licences": [
     "GPL-2.0-only",
     "LicenseRef-public-domain"
-   ]
+   ],
+   "debSha256": "cf31c6956ab5f65815d9d9ea1615c4f78ecd2893c31119658248a4756cee83e7"
   },
   {
    "name": "bash",
@@ -113,7 +119,8 @@
     "LicenseRef-debian-Latex2e",
     "LicenseRef-debian-MIT-like",
     "LicenseRef-debian-permissive"
-   ]
+   ],
+   "debSha256": "2fd7b04f1b7caa29c4e683f5216e6af354a41e3cdcf6e75394d7cda680f9ab82"
   },
   {
    "name": "bsdutils",
@@ -138,7 +145,8 @@
     "LicenseRef-debian-LGPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "d935a5102752a1108bdf1e815c89a84ac88d1949bf049a784178f946a09b14da"
   },
   {
    "name": "busybox-static",
@@ -148,7 +156,8 @@
    "section": "shells",
    "source": "busybox",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "598a3fd92bdafc34cd81196b2952ad36e910e47a4ecf162f8ce5e8e262598e53"
   },
   {
    "name": "ca-certificates",
@@ -161,7 +170,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "MPL-2.0"
-   ]
+   ],
+   "debSha256": "c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54"
   },
   {
    "name": "clinfo",
@@ -174,7 +184,8 @@
    "licences": [
     "CC0-1.0",
     "GPL-3.0-or-later"
-   ]
+   ],
+   "debSha256": "f6d340110fd4bdfc0b0135f29fef5c739a091de4e25635c5ac4c0e9c3003f0b6"
   },
   {
    "name": "containerd",
@@ -189,7 +200,8 @@
     "BSD-2-Clause",
     "LicenseRef-debian-CC-BY-SA-4.0",
     "LicenseRef-debian-Go"
-   ]
+   ],
+   "debSha256": "34894d09ad2905608dc1a49273d2fb2ef426882f7c68356731c922cd6784f715"
   },
   {
    "name": "coreutils",
@@ -205,7 +217,8 @@
     "LicenseRef-debian-BSD-4-clause-UC",
     "LicenseRef-debian-FSFULLR",
     "LicenseRef-debian-GFDL-NIV-1.3"
-   ]
+   ],
+   "debSha256": "1299ab6f9389a288eb2f5f3dd222c26cc777b9a2d5ecb6ee4cbd340cebcdada2"
   },
   {
    "name": "cpio",
@@ -218,7 +231,8 @@
    "licences": [
     "GPL-3.0-or-later",
     "LGPL-3.0-or-later"
-   ]
+   ],
+   "debSha256": "d8faece250bcf72e91ac15a5fef198be173af18c9f48bae257e7ee937fbc6cdc"
   },
   {
    "name": "cron",
@@ -234,7 +248,8 @@
     "GPL-2.0-or-later",
     "ISC",
     "LicenseRef-debian-Paul-Vixie-s-license"
-   ]
+   ],
+   "debSha256": "32d7fc3e00dc504401c61682ac31c4a60068721b4e267e8439a04754af914c5b"
   },
   {
    "name": "cron-daemon-common",
@@ -250,7 +265,8 @@
     "GPL-2.0-or-later",
     "ISC",
     "LicenseRef-debian-Paul-Vixie-s-license"
-   ]
+   ],
+   "debSha256": "47f7f603a425ad97c1093ff9512328da0b8bfa1ab29c2cddc13f06eab45ed9a6"
   },
   {
    "name": "dash",
@@ -264,7 +280,8 @@
     "BSD-3-Clause",
     "GPL-2.0-or-later",
     "LicenseRef-public-domain"
-   ]
+   ],
+   "debSha256": "a8902cb6d8650134764a25fb80aec8589d858ef71ece1680a62e84816c37bb04"
   },
   {
    "name": "dbus",
@@ -284,7 +301,8 @@
     "LicenseRef-debian-and-Expat",
     "LicenseRef-debian-g10-permissive",
     "MIT"
-   ]
+   ],
+   "debSha256": "52a555806e87c876f4a29918e3cb10e57b245b7b15a4712ec62250a0567096fd"
   },
   {
    "name": "dbus-bin",
@@ -304,7 +322,8 @@
     "LicenseRef-debian-and-Expat",
     "LicenseRef-debian-g10-permissive",
     "MIT"
-   ]
+   ],
+   "debSha256": "749af5481ce26326b6b5febd5d43c2cbeafbe2a989f069e1dffa374863dd215f"
   },
   {
    "name": "dbus-daemon",
@@ -324,7 +343,8 @@
     "LicenseRef-debian-and-Expat",
     "LicenseRef-debian-g10-permissive",
     "MIT"
-   ]
+   ],
+   "debSha256": "37b0bb08391522f51e9fa335eba0a006cccf23798ec87a779c19ebcb7cef25a2"
   },
   {
    "name": "dbus-session-bus-common",
@@ -344,7 +364,8 @@
     "LicenseRef-debian-and-Expat",
     "LicenseRef-debian-g10-permissive",
     "MIT"
-   ]
+   ],
+   "debSha256": "4c4226e33b3b1b9270fe7ee9493d4f5673bf2c6c484e9527417302ad52ee6a88"
   },
   {
    "name": "dbus-system-bus-common",
@@ -364,7 +385,8 @@
     "LicenseRef-debian-and-Expat",
     "LicenseRef-debian-g10-permissive",
     "MIT"
-   ]
+   ],
+   "debSha256": "015d0f220a5e4592e53026b0ffc3e5fd74e2a9297b99ff971dce4f295918ddd6"
   },
   {
    "name": "debconf",
@@ -376,7 +398,8 @@
    "copyright": true,
    "licences": [
     "BSD-2-Clause"
-   ]
+   ],
+   "debSha256": "1ddc7e6c5925f748eefb7ca811d98e049f18c158bb21fbc7e122262ce6011e49"
   },
   {
    "name": "debconf-i18n",
@@ -388,7 +411,8 @@
    "copyright": true,
    "licences": [
     "BSD-2-Clause"
-   ]
+   ],
+   "debSha256": "5318c589c3a4e8fc0c1b7829ae1f010946d7fc7f7892b20021ea8e5fbbbcf6fb"
   },
   {
    "name": "debian-archive-keyring",
@@ -398,7 +422,8 @@
    "section": "misc",
    "source": "debian-archive-keyring",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "9ea7778e443144ca490668737a8ab22dd3e748bb99e805e22ec055abeb3c7fac"
   },
   {
    "name": "debianutils",
@@ -412,7 +437,8 @@
     "GPL-2.0-or-later",
     "LicenseRef-debian-SMAIL-GPL",
     "LicenseRef-public-domain"
-   ]
+   ],
+   "debSha256": "720e43fda316676076498b4224ad3318049deafe60cc7c601011048de03ee97d"
   },
   {
    "name": "dhcpcd-base",
@@ -430,7 +456,8 @@
     "LicenseRef-debian-BSD-2-Clause-NetBSD",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "7b2e713f56991f1ab09a2cae8ca3d4f2fd83a56c1ea8aad3441ec031e77369f4"
   },
   {
    "name": "diffutils",
@@ -443,15 +470,16 @@
    "licences": [
     "GPL-2.0-or-later",
     "GPL-3.0-or-later",
+    "LGPL-2.0-or-later",
     "LGPL-2.1-or-later",
     "LGPL-3.0-or-later",
     "LicenseRef-debian-FSFAP",
     "LicenseRef-debian-FSFULLR",
     "LicenseRef-debian-GFDL-NIV-1.3",
-    "LicenseRef-debian-LGPL-2.0+",
     "LicenseRef-public-domain",
     "X11"
-   ]
+   ],
+   "debSha256": "d3412669f7ae53ba895c3a509620ea7494ec1a36faa204c5215442ced381a479"
   },
   {
    "name": "dmidecode",
@@ -463,7 +491,8 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "6ad5a5483752ea05e425e77adc9ccf58ce9da22cca28d8932ea316d641f199d3"
   },
   {
    "name": "dmsetup",
@@ -478,7 +507,8 @@
     "GPL-2.0-only",
     "GPL-2.0-or-later",
     "LGPL-2.1-only"
-   ]
+   ],
+   "debSha256": "4771f7ab0a907a8e5d02a6358ff016ae7cb49124906bada02fa882e141b615a0"
   },
   {
    "name": "docker-cli",
@@ -494,7 +524,8 @@
     "LicenseRef-debian-BSD-3-clause-Generic",
     "LicenseRef-debian-BSD-3-clause-Google",
     "MIT"
-   ]
+   ],
+   "debSha256": "596647bc4ffaaaf2e2321116b8a10f6a6086ada797c17a7117798cb391a72776"
   },
   {
    "name": "docker.io",
@@ -510,7 +541,8 @@
     "LicenseRef-debian-BSD-3-clause-Generic",
     "LicenseRef-debian-BSD-3-clause-Google",
     "MIT"
-   ]
+   ],
+   "debSha256": "53ae1a99f15113f0a0d2226808ec0d24ee31b3b87b87ab8ec35be09a1a2ee13b"
   },
   {
    "name": "dpkg",
@@ -523,7 +555,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "LicenseRef-debian-public-domain-s-s-d"
-   ]
+   ],
+   "debSha256": "3e800c6d75e8e709007ed1c356e5fa8509a75c1694fb0a1183709abc9cfdc1f3"
   },
   {
    "name": "dracut-install",
@@ -537,7 +570,8 @@
     "BSD-3-Clause",
     "GPL-2.0-or-later",
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "5ef87c15510db933d4ec7617b88012b436b0ebfc248e4c7d3b6baf9aa5acbc76"
   },
   {
    "name": "e2fsprogs",
@@ -562,7 +596,8 @@
     "LicenseRef-debian-Latex2e",
     "LicenseRef-debian-MIT-US-export",
     "MIT"
-   ]
+   ],
+   "debSha256": "e9e638eb3e22b5f14d01ce0b28aa512a5a22fcc0e70d1c733444579b67ea236b"
   },
   {
    "name": "fdisk",
@@ -587,7 +622,8 @@
     "LicenseRef-debian-LGPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "7f37094ca3f63c3a07b4431532b0bcc4aa64291e75c48cabebf41bf42ad706b1"
   },
   {
    "name": "findutils",
@@ -613,7 +649,8 @@
     "LicenseRef-debian-LGPL",
     "LicenseRef-public-domain",
     "X11"
-   ]
+   ],
+   "debSha256": "3edf02b016456b6a98cefdbab99c5ce6f829b786f63affe970badea221aecfc7"
   },
   {
    "name": "gcc-14-base",
@@ -623,7 +660,8 @@
    "section": "libs",
    "source": "gcc-14",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "5b6825de4263824b78c4c51f6476414f3b4e89c2ab63e81dc8b9b5501e867cf6"
   },
   {
    "name": "grep",
@@ -635,7 +673,8 @@
    "copyright": true,
    "licences": [
     "GPL-3.0-or-later"
-   ]
+   ],
+   "debSha256": "2d78ed07d86a530ebf538f05cb2415f37c8daf908596bc32fc2563cc7e88c55a"
   },
   {
    "name": "gzip",
@@ -649,7 +688,8 @@
     "GPL-3.0-or-later",
     "LicenseRef-debian-FSF-manpages",
     "LicenseRef-debian-GFDL-1.3+-no-invariant"
-   ]
+   ],
+   "debSha256": "74cf12212beee4ab8d473bdc0107abf9e8cef737492198e2f4944a19f142b0ac"
   },
   {
    "name": "hostname",
@@ -661,7 +701,8 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-only"
-   ]
+   ],
+   "debSha256": "9c2a27e5d4d87137211fe46631b05b2ee8892ec76aae926304e4485ba02e1015"
   },
   {
    "name": "init",
@@ -674,7 +715,8 @@
    "licences": [
     "BSD-3-Clause",
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "159ed19fb67055f2337c23cf92d6e29040dc969742e8b52fb5fd1b9033a6cce6"
   },
   {
    "name": "init-system-helpers",
@@ -687,7 +729,8 @@
    "licences": [
     "BSD-3-Clause",
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "addf78073e1cbc5a5508937e11d2571055e29835e00ee8fab52a66775649378f"
   },
   {
    "name": "initramfs-tools",
@@ -699,7 +742,8 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "4c65a6c385a3815aa65706066ae3a35395bf4ae7e13c9d4df4c655bd1d1ef956"
   },
   {
    "name": "initramfs-tools-bin",
@@ -711,7 +755,8 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "e4cbca64522133f8a9e23810029b217f496a40dc6d98a6082fc2eece8a95d69b"
   },
   {
    "name": "initramfs-tools-core",
@@ -723,7 +768,8 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "03cb11b8acd188e3b441526698536694f515ea6f2f5a20aef5ae70e5eb485a7a"
   },
   {
    "name": "iproute2",
@@ -735,7 +781,8 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-only"
-   ]
+   ],
+   "debSha256": "7b2dcade4a83ded723fcab21c5a53c47f29352c9c5e1661a089a1e481b3fb48a"
   },
   {
    "name": "iptables",
@@ -750,7 +797,8 @@
     "GPL-2.0-only",
     "GPL-2.0-or-later",
     "LicenseRef-debian-custom"
-   ]
+   ],
+   "debSha256": "95ba166bb68a76ca1513196dd59d91e3c33b2096884c6de80406f302b18a030e"
   },
   {
    "name": "iputils-ping",
@@ -764,7 +812,8 @@
     "BSD-3-Clause",
     "GPL-2.0-or-later",
     "LicenseRef-public-domain"
-   ]
+   ],
+   "debSha256": "a78f6118527796bde8c34d410dda1e5457f4e4e2de080a0b852cd59d7058ef6f"
   },
   {
    "name": "ipxe-qemu",
@@ -785,7 +834,8 @@
     "LicenseRef-debian-MPL-1.1",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "b3b799d90b87ef2d6defa925cd48cf1691a19806f08041733a4f884d4a218b17"
   },
   {
    "name": "klibc-utils",
@@ -795,7 +845,8 @@
    "section": "libs",
    "source": "klibc",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "6d4d6b154f3147771709e47ac2fca84c38d9bd57407cf0bc1f806f9fc082b9fc"
   },
   {
    "name": "kmod",
@@ -808,7 +859,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "d56f9311beb17cd15447d11d91fd4de94d23a47d4619e8806b1b807b40c72e53"
   },
   {
    "name": "less",
@@ -825,7 +877,8 @@
     "LicenseRef-debian-and-X11",
     "LicenseRef-public-domain",
     "X11"
-   ]
+   ],
+   "debSha256": "ba3c216e68298a2d375d4e386baa935e245f0f23ddb74502b12582f8de061d4f"
   },
   {
    "name": "libacl1",
@@ -838,7 +891,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "LGPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "08074f01e384bc07c0c2d79a58cf4a6523f71cf75d1808101c79617656c9a39d"
   },
   {
    "name": "libaio1t64",
@@ -850,7 +904,8 @@
    "copyright": true,
    "licences": [
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "490c8a2d116001a5f3b0a6d7a7aabf6a7b629366590dc5c3f75b078e931dd129"
   },
   {
    "name": "libapparmor1",
@@ -865,7 +920,8 @@
     "GPL-2.0-only",
     "GPL-2.0-or-later",
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "4158976c77038b93021967f425b4cc505df18c4f5e3f444732399e7ed4af4419"
   },
   {
    "name": "libapt-pkg7.0",
@@ -881,7 +937,8 @@
     "GPL-2.0-or-later",
     "MIT",
     "curl"
-   ]
+   ],
+   "debSha256": "577eb8f489de419290102364892dbd13ca256297b61f96d61b114fd4ac18be41"
   },
   {
    "name": "libasound2-data",
@@ -893,7 +950,8 @@
    "copyright": true,
    "licences": [
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "04688afdff3769c0f685541daed7b2f6f0cb946799ddf1d5847ddf11fe245559"
   },
   {
    "name": "libasound2t64",
@@ -905,7 +963,8 @@
    "copyright": true,
    "licences": [
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "5495496142d57e5ad6d581ac5456ec3c87f872c109a2bfb815d154b673eebc67"
   },
   {
    "name": "libatomic1",
@@ -915,7 +974,8 @@
    "section": "libs",
    "source": "gcc-14",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "212b399aae2f7299203d261a57e49372e09565a9a5ea971905f94a3960366c05"
   },
   {
    "name": "libattr1",
@@ -928,7 +988,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "LGPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "606b5ee12ea2786be607a17f40c1fb5e65c76ceaff66665bdf8f8c6c1b71d1fb"
   },
   {
    "name": "libaudit-common",
@@ -941,7 +1002,8 @@
    "licences": [
     "GPL-2.0-only",
     "LGPL-2.1-only"
-   ]
+   ],
+   "debSha256": "b9d32e5ff04fd747aacb7d6b3ebbbbf734ddefb2f1695f0b1b2a4b5e51b1052e"
   },
   {
    "name": "libaudit1",
@@ -954,7 +1016,8 @@
    "licences": [
     "GPL-2.0-only",
     "LGPL-2.1-only"
-   ]
+   ],
+   "debSha256": "3d1dd3f031a56f01b747e2acc0e14575212580e6fa63d800c44cb0a31f1edfd7"
   },
   {
    "name": "libblkid1",
@@ -979,7 +1042,8 @@
     "LicenseRef-debian-LGPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "81535f3c2c0efc732965907c8749103a0a26377c761622c9ce39b4c92dcde52f"
   },
   {
    "name": "libbpf1",
@@ -995,7 +1059,8 @@
     "GPL-2.0-only",
     "GPL-2.0-or-later",
     "LGPL-2.1-only"
-   ]
+   ],
+   "debSha256": "04c96ead3024888d80d08c8d08cc8cf4589f4614627acc69519f87ffb5adc1c2"
   },
   {
    "name": "libbrlapi0.8",
@@ -1005,7 +1070,8 @@
    "section": "libs",
    "source": "brltty",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "5eaf998063001c599a4a8619332b9014528f317d43b169ef3b5033c1879c92c5"
   },
   {
    "name": "libbsd0",
@@ -1030,7 +1096,8 @@
     "LicenseRef-debian-ISC-Original",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "e5a85986fa6bec3307ab1bc860736b478b331882bc45e17675a7bdf88eecb43a"
   },
   {
    "name": "libbz2-1.0",
@@ -1043,7 +1110,8 @@
    "licences": [
     "GPL-2.0-only",
     "LicenseRef-debian-BSD-variant"
-   ]
+   ],
+   "debSha256": "cba4cda04244b5e481bb15524bc3c983a7d1b6f330013b9b381706a2fcb65310"
   },
   {
    "name": "libc-bin",
@@ -1082,7 +1150,8 @@
     "LicenseRef-debian-Univ-Coimbra",
     "LicenseRef-public-domain",
     "Unicode-DFS-2016"
-   ]
+   ],
+   "debSha256": "dd40c7d860e114b554160c0c2834b91dd2d8f01d0ed20c7c429621aee15dd3b0"
   },
   {
    "name": "libc6",
@@ -1121,7 +1190,8 @@
     "LicenseRef-debian-Univ-Coimbra",
     "LicenseRef-public-domain",
     "Unicode-DFS-2016"
-   ]
+   ],
+   "debSha256": "e9bb3497fa0def62266ef6300d07ce830ef52d52922352723417d3719ef87f0e"
   },
   {
    "name": "libcacard0",
@@ -1135,7 +1205,8 @@
     "GPL-2.0-or-later",
     "LGPL-2.1-or-later",
     "LicenseRef-debian-auto-permissive"
-   ]
+   ],
+   "debSha256": "1d6a8d17b893e54dfea8fe78df16c9a8ab4a6e626f9312881784592d480d9317"
   },
   {
    "name": "libcap-ng0",
@@ -1149,7 +1220,8 @@
     "GPL-2.0-or-later",
     "GPL-3.0-only",
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "20a9e4b0619a3eb2566338223bed135dde5a601eaa2f8fdd5f20b94506addcac"
   },
   {
    "name": "libcap2",
@@ -1163,7 +1235,8 @@
     "BSD-3-Clause",
     "GPL-2.0-only",
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "89fc4d34fc7a28ad6f0fcd0c561ab253b9dedf6f77f5a000b47c276c8295bf67"
   },
   {
    "name": "libcap2-bin",
@@ -1177,7 +1250,8 @@
     "BSD-3-Clause",
     "GPL-2.0-only",
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "6404b8ee315ce3eb8e273981650e419ff0e91aed5213d4975a6895f98944ea80"
   },
   {
    "name": "libcapstone5",
@@ -1191,7 +1265,8 @@
     "BSD-3-Clause",
     "GPL-2.0-or-later",
     "LicenseRef-debian-BSD-LLVM"
-   ]
+   ],
+   "debSha256": "775187a7be26bb0b076d1979a02163b943dbc13eb4adb0efc503223a03c75422"
   },
   {
    "name": "libcom-err2",
@@ -1216,7 +1291,8 @@
     "LicenseRef-debian-Latex2e",
     "LicenseRef-debian-MIT-US-export",
     "MIT"
-   ]
+   ],
+   "debSha256": "bd43e020b8fed399db3eebf098111f10fba4c436fff99ccad72cc7e27c9764ec"
   },
   {
    "name": "libcrypt1",
@@ -1226,7 +1302,8 @@
    "section": "libs",
    "source": "libxcrypt",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "0ebc144d662e3197982d1bf3a7b8b35ca845e54c68811de0328b1f0d7c67585c"
   },
   {
    "name": "libdaxctl1",
@@ -1241,7 +1318,8 @@
     "GPL-2.0-only",
     "LGPL-2.1-only",
     "MIT"
-   ]
+   ],
+   "debSha256": "6296eb5c976743ba0defb7a061ef081238ca072cf569c6bb96fd3f9095c58a30"
   },
   {
    "name": "libdb5.3t64",
@@ -1263,7 +1341,8 @@
     "LicenseRef-debian-TCL-like",
     "X11",
     "Zlib"
-   ]
+   ],
+   "debSha256": "18d02510ee78b67e4504ba050176797a200ff24214a7cd318082ab60ad7bf3fc"
   },
   {
    "name": "libdbus-1-3",
@@ -1283,7 +1362,8 @@
     "LicenseRef-debian-and-Expat",
     "LicenseRef-debian-g10-permissive",
     "MIT"
-   ]
+   ],
+   "debSha256": "d31c57efd9f75dbc86732f016ef7fb244edd9d0908186aaeddc7b6fb9109ff99"
   },
   {
    "name": "libdebconfclient0",
@@ -1296,7 +1376,8 @@
    "licences": [
     "BSD-2-Clause",
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "25acadc8b394bc86d05df16e70975e523f8f839a7d8d6d5e22c1cafdcef741aa"
   },
   {
    "name": "libdecor-0-0",
@@ -1309,7 +1390,8 @@
    "licences": [
     "GPL-3.0-or-later",
     "MIT"
-   ]
+   ],
+   "debSha256": "e4f228a9d4a38af23fab00f8e20219790b567e2e1f7804b3a215a26294350f82"
   },
   {
    "name": "libdevmapper1.02.1",
@@ -1324,7 +1406,8 @@
     "GPL-2.0-only",
     "GPL-2.0-or-later",
     "LGPL-2.1-only"
-   ]
+   ],
+   "debSha256": "e924e0df8823987f271b7d3a375dc2f8adcd76db66f09d0273043c885edb0af0"
   },
   {
    "name": "libdrm-amdgpu1",
@@ -1334,7 +1417,8 @@
    "section": "libs",
    "source": "libdrm",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "c1d97a5e32e2bc68e833b8abeae026b6306198e87ee4396a7ffecd4779caefbf"
   },
   {
    "name": "libdrm-common",
@@ -1344,7 +1428,8 @@
    "section": "libs",
    "source": "libdrm",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "9a8a6c65c165e9964f106fb4ac710959b5d33e0790227e3ab6b27c4742d1254a"
   },
   {
    "name": "libdrm-intel1",
@@ -1354,7 +1439,8 @@
    "section": "libs",
    "source": "libdrm",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "188ab1fd74c838b3c8055d62107351e16a4bb7a25d39c30bbb9aac30ddd37238"
   },
   {
    "name": "libdrm2",
@@ -1364,7 +1450,8 @@
    "section": "libs",
    "source": "libdrm",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "fe2276901c7cd7b8079de63072d37fe1cbeb4eb001a3bc1f1d662ad89aa0890e"
   },
   {
    "name": "libedit2",
@@ -1376,7 +1463,8 @@
    "copyright": true,
    "licences": [
     "BSD-3-Clause"
-   ]
+   ],
+   "debSha256": "b002ea172b9c1e34a67bc497c523c67bb74c3f0a4e98113cb083990a1f1d3bfe"
   },
   {
    "name": "libegl-mesa0",
@@ -1398,7 +1486,8 @@
     "LicenseRef-debian-MLAA",
     "LicenseRef-debian-SGI",
     "MIT"
-   ]
+   ],
+   "debSha256": "0ddebd7e91b048aac812611d6bd008343386cb140b51e5e66df74c6b6263be65"
   },
   {
    "name": "libegl1",
@@ -1415,7 +1504,8 @@
     "LicenseRef-debian-GPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "62e7bc8ccd47a60e55aad17f83d8d474310d782eb8589bbce2ab714c31712406"
   },
   {
    "name": "libelf1t64",
@@ -1432,7 +1522,8 @@
     "LGPL-2.1-or-later",
     "LGPL-3.0-or-later",
     "LicenseRef-debian-GFDL-NIV-1.3"
-   ]
+   ],
+   "debSha256": "94497b7e17b6f574a0605b380d454e20d3f01a9c63b70c2a2263f679d30053e1"
   },
   {
    "name": "libexecs1",
@@ -1445,7 +1536,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "05b578fead365a81141fe834c3b3b6df89d17a050784a237f736489fbd426105"
   },
   {
    "name": "libexpat1",
@@ -1457,7 +1549,8 @@
    "copyright": true,
    "licences": [
     "MIT"
-   ]
+   ],
+   "debSha256": "feff874772cae904ae4d24e917b35664952bec4b4ae9100a4edda5a7fa746832"
   },
   {
    "name": "libext2fs2t64",
@@ -1482,7 +1575,8 @@
     "LicenseRef-debian-Latex2e",
     "LicenseRef-debian-MIT-US-export",
     "MIT"
-   ]
+   ],
+   "debSha256": "9f5783fa48239e42260d41846fbc6c8b19c233251063524456096195660eaa09"
   },
   {
    "name": "libfdisk1",
@@ -1507,7 +1601,8 @@
     "LicenseRef-debian-LGPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "7f96d173cc01787201691f80ca9b335b8c7d6cdcc6fb81011302d4a005ff5089"
   },
   {
    "name": "libfdt1",
@@ -1521,7 +1616,8 @@
     "BSD-2-Clause",
     "GPL-2.0-or-later",
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "8e37034d7864807ae2063efcc82fc79aad59069546212e6e0908ed67f9f7e107"
   },
   {
    "name": "libffi8",
@@ -1540,7 +1636,8 @@
     "LicenseRef-public-domain",
     "MIT",
     "X11"
-   ]
+   ],
+   "debSha256": "0ebdc340de33333639c3c63874cd4b15ac2e83dfa1ef3053b7eefaf4919f4f68"
   },
   {
    "name": "libfuse3-4",
@@ -1554,7 +1651,8 @@
     "GPL-2.0-only",
     "GPL-2.0-or-later",
     "LGPL-2.1-only"
-   ]
+   ],
+   "debSha256": "92e2d521ff872755a13aa69dba7b24025a7dc0f0f5aa708c9a86cd3565f570da"
   },
   {
    "name": "libgbm1",
@@ -1576,7 +1674,8 @@
     "LicenseRef-debian-MLAA",
     "LicenseRef-debian-SGI",
     "MIT"
-   ]
+   ],
+   "debSha256": "31fb6d76b9ceaf13848fa617df53f85f62626b4fe7464a93811c720af6d5f2dd"
   },
   {
    "name": "libgcc-s1",
@@ -1586,7 +1685,8 @@
    "section": "libs",
    "source": "gcc-14",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "3c71917b490d1a17aed43196a2787a256ecf060526cdb20216a74bedc061b150"
   },
   {
    "name": "libgl1",
@@ -1603,7 +1703,8 @@
     "LicenseRef-debian-GPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "87fa2f6e5abaed4ed385fac879c8dd735af719ee2300222d901793c66e041678"
   },
   {
    "name": "libgl1-mesa-dri",
@@ -1625,7 +1726,8 @@
     "LicenseRef-debian-MLAA",
     "LicenseRef-debian-SGI",
     "MIT"
-   ]
+   ],
+   "debSha256": "722fad9944bdfd29eb6421576331a2697f83bc4b3551d693edb7aefdde6bb198"
   },
   {
    "name": "libgles2",
@@ -1642,7 +1744,8 @@
     "LicenseRef-debian-GPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "e12c18aa77939d122ee1dea520ba0440b97dc19200b7396e03dff03a3ece74c1"
   },
   {
    "name": "libglib2.0-0t64",
@@ -1672,7 +1775,8 @@
     "LicenseRef-debian-old-glib-tests",
     "MIT",
     "Unicode-DFS-2016"
-   ]
+   ],
+   "debSha256": "e2baf92c57d1db1753e5781a61450d9a01e7833c7bd2dfe87776a6811c11ecc2"
   },
   {
    "name": "libglvnd0",
@@ -1689,7 +1793,8 @@
     "LicenseRef-debian-GPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "887f74008166549ce9e100c906aa937e95d6e5ce1c8d86efe8c95fd953359b9c"
   },
   {
    "name": "libglx-mesa0",
@@ -1711,7 +1816,8 @@
     "LicenseRef-debian-MLAA",
     "LicenseRef-debian-SGI",
     "MIT"
-   ]
+   ],
+   "debSha256": "2e6ab57de9931e890621d3ade04213b06e7142a4ae8a72a1756c44d0271aaeb7"
   },
   {
    "name": "libglx0",
@@ -1728,7 +1834,8 @@
     "LicenseRef-debian-GPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "2721fdca0fe3bd963cb39482eabc253af52b88f4a7f6dbb69e475549daf5af3b"
   },
   {
    "name": "libgmp10",
@@ -1742,7 +1849,8 @@
     "GPL-2.0-or-later",
     "GPL-3.0-or-later",
     "LGPL-3.0-or-later"
-   ]
+   ],
+   "debSha256": "d0d0265eb01770f17afd0f7c8c0622f80479dcfbbe13653a0debeec61464e622"
   },
   {
    "name": "libgnutls30t64",
@@ -1752,7 +1860,8 @@
    "section": "libs",
    "source": "gnutls28",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "18a8bdfd91c7e3bcb01719d55a2b56849c7160b34f1f52b1c4fdfdd41bf1352b"
   },
   {
    "name": "libgssapi-krb5-2",
@@ -1762,7 +1871,8 @@
    "section": "libs",
    "source": "krb5",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "92e4d11b61d702ae5bcb4293c9af69625ea1cd62aac0d87db9b0344217d749be"
   },
   {
    "name": "libhogweed6t64",
@@ -1781,7 +1891,8 @@
     "LicenseRef-debian-GAP",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "b059ed155115ac09da295322de48ee1ed58ef5fa45edcc9e12ff0e94636ef25f"
   },
   {
    "name": "libibverbs1",
@@ -1800,7 +1911,8 @@
     "LicenseRef-debian-CC0",
     "LicenseRef-debian-CPL-1.0",
     "MIT"
-   ]
+   ],
+   "debSha256": "4c3b889607586e6328964a5f98e01ef01daa415be24334d743d6654aab4c47a4"
   },
   {
    "name": "libicu76",
@@ -1813,7 +1925,8 @@
    "licences": [
     "GPL-3.0-only",
     "MIT"
-   ]
+   ],
+   "debSha256": "c1bf762996de9ecba9b9d871e4928a8090f023a3e9e7fa3240b3d90f892a01dc"
   },
   {
    "name": "libidn2-0",
@@ -1829,7 +1942,8 @@
     "LGPL-3.0-or-later",
     "LicenseRef-debian-Unicode",
     "MIT"
-   ]
+   ],
+   "debSha256": "90b039bcdc4578f8e1c4935adf8dbb525e36a164deefdbbb8c45bac347d48278"
   },
   {
    "name": "libinih1",
@@ -1841,7 +1955,8 @@
    "copyright": true,
    "licences": [
     "BSD-3-Clause"
-   ]
+   ],
+   "debSha256": "22e51939acb45906a57851508290782a2a704fce5208e213e951268b3c799c4a"
   },
   {
    "name": "libip4tc2",
@@ -1856,7 +1971,8 @@
     "GPL-2.0-only",
     "GPL-2.0-or-later",
     "LicenseRef-debian-custom"
-   ]
+   ],
+   "debSha256": "762e4d9c7f86b3fdaefee2baf61ce40073d46d7602651433f2cb7a5eabfb47b4"
   },
   {
    "name": "libip6tc2",
@@ -1871,7 +1987,8 @@
     "GPL-2.0-only",
     "GPL-2.0-or-later",
     "LicenseRef-debian-custom"
-   ]
+   ],
+   "debSha256": "d5ecaad5595dc88d08f317997beb53a4906c45ea79ee14ec89103f72573e3f99"
   },
   {
    "name": "libjansson4",
@@ -1883,7 +2000,8 @@
    "copyright": true,
    "licences": [
     "MIT"
-   ]
+   ],
+   "debSha256": "60707a62fe6c1228c3389b12a13ca4efd76defc5532473e547a29e99cf7d2a6e"
   },
   {
    "name": "libjpeg62-turbo",
@@ -1899,7 +2017,8 @@
     "LicenseRef-debian-NTP",
     "MIT",
     "Zlib"
-   ]
+   ],
+   "debSha256": "5504299ad0e3c0a9ca9f962a68a650a040db52f9f416a109e74df48d55601d3f"
   },
   {
    "name": "libk5crypto3",
@@ -1909,7 +2028,8 @@
    "section": "libs",
    "source": "krb5",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "782e113c8186a413b422ff2bf989874f9a5496002fd6f0ca05bd136eaca4b8b3"
   },
   {
    "name": "libkeyutils1",
@@ -1922,7 +2042,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "LGPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "0b11ad17be0300b63ad4eeb4c6450fed24d34b7b740f23e5363dcb29ee6d5eba"
   },
   {
    "name": "libklibc",
@@ -1932,7 +2053,8 @@
    "section": "libs",
    "source": "klibc",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "8c71660ca790ef06f46a4e64febc6ad515499a7364aa9aa98c88b5655f9c5bda"
   },
   {
    "name": "libkmod2",
@@ -1945,7 +2067,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "ee6c50ebac79aa9795e8bf9aa01d94c99984d09d22598c66be0f8ba917b62179"
   },
   {
    "name": "libkrb5-3",
@@ -1955,7 +2078,8 @@
    "section": "libs",
    "source": "krb5",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "cf58784dc2160fbab7968edbfa8a789c7149b5c81ae2e8300286f98763c4d92d"
   },
   {
    "name": "libkrb5support0",
@@ -1965,7 +2089,8 @@
    "section": "libs",
    "source": "krb5",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "b4e2515f3d5ebda994498cee895d7ba3942ac9182570087acbd1638df2b8acf4"
   },
   {
    "name": "liblastlog2-2",
@@ -1990,7 +2115,8 @@
     "LicenseRef-debian-LGPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "abb76aecbf51479e6e193873dfddaa1b88667dc0b1db82a11286a67550ba1557"
   },
   {
    "name": "libllvm19",
@@ -2006,7 +2132,8 @@
     "LicenseRef-debian-Python",
     "LicenseRef-debian-solar-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "db0d614d61345ca710fb73e75105f1ec6e38898fa7b3aa99fa7eb7d8b0a11d57"
   },
   {
    "name": "liblocale-gettext-perl",
@@ -2019,7 +2146,8 @@
    "licences": [
     "Artistic-1.0-Perl",
     "GPL-1.0-or-later"
-   ]
+   ],
+   "debSha256": "764c10c723ccd6e45e5637c0be3c74f20997971da9aad77b8cca73c13494a493"
   },
   {
    "name": "liblz4-1",
@@ -2032,7 +2160,8 @@
    "licences": [
     "BSD-2-Clause",
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "c31ec4c7c82755a38b2f3fe066fc0c5518cc91a601a268fbcd19bdacb1f22e1e"
   },
   {
    "name": "liblzma5",
@@ -2055,7 +2184,8 @@
     "LicenseRef-debian-noderivs",
     "LicenseRef-debian-none",
     "LicenseRef-debian-permissive-nowarranty"
-   ]
+   ],
+   "debSha256": "b38acab30f295bf1066a6632e31cbd0a1980f2924b38040cda131d5dea5384ec"
   },
   {
    "name": "libmd0",
@@ -2075,7 +2205,8 @@
     "LicenseRef-debian-public-domain-md4",
     "LicenseRef-debian-public-domain-md5",
     "LicenseRef-debian-public-domain-sha1"
-   ]
+   ],
+   "debSha256": "7244ec3839b61fac0c1884fe08aaa040f26e8f1f35f1f5d3482eacefd30d1b44"
   },
   {
    "name": "libmnl0",
@@ -2088,7 +2219,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "LGPL-2.1-only"
-   ]
+   ],
+   "debSha256": "4ec9c1096e0b954e3bdb03a62314ee7f49999045d3d55be3e4ded520ffc9baf5"
   },
   {
    "name": "libmount1",
@@ -2113,7 +2245,8 @@
     "LicenseRef-debian-LGPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "6d00f45f2e80e078e906e3eedecd3ba6913e39fef49bff361ee583f17f00ec05"
   },
   {
    "name": "libncursesw6",
@@ -2127,7 +2260,8 @@
     "BSD-3-Clause",
     "LicenseRef-debian-MIT-X11",
     "X11"
-   ]
+   ],
+   "debSha256": "47baa2e11579583654583a066b69bd5a5d2f22423081f707ed6c0c3ba6d538b7"
   },
   {
    "name": "libndctl6",
@@ -2142,7 +2276,8 @@
     "GPL-2.0-only",
     "LGPL-2.1-only",
     "MIT"
-   ]
+   ],
+   "debSha256": "fe60a05d42e61cb9f49a90b872aa5ca569363b13459ee0d405243c37a7de7c93"
   },
   {
    "name": "libnetfilter-conntrack3",
@@ -2154,7 +2289,8 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "ffbac5d06fbe432d5171f2eb5b2504968377f27be133f72c81e71250a9957506"
   },
   {
    "name": "libnettle8t64",
@@ -2173,7 +2309,8 @@
     "LicenseRef-debian-GAP",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "1b03d4a9cd9c8143ba50fe6396f36937e901a317d492d179f4596862c1731cfe"
   },
   {
    "name": "libnewt0.52",
@@ -2186,7 +2323,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "LGPL-2.0-only"
-   ]
+   ],
+   "debSha256": "083faa786377345d00669886b50eb4b3767d572518a668e94cda1ae34d027d28"
   },
   {
    "name": "libnfnetlink0",
@@ -2198,7 +2336,8 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "5e4c3c40a04ffdb4139e4bef1136585e151a8eb8c71efa6c7250b636b3c0d1b1"
   },
   {
    "name": "libnftables1",
@@ -2212,7 +2351,8 @@
     "GPL-2.0-only",
     "GPL-2.0-or-later",
     "LicenseRef-debian-CC-BY-SA-4.0"
-   ]
+   ],
+   "debSha256": "c7cbee3dce8452ae5c3c4269f6f52e96b896d36a46ea3c490e0e11e8ff359896"
   },
   {
    "name": "libnftnl11",
@@ -2225,7 +2365,8 @@
    "licences": [
     "GPL-2.0-only",
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "1b3eae46bfb9c6ab44e404797fb45278045f926d73974a84097ad47a3e27d983"
   },
   {
    "name": "libnl-3-200",
@@ -2235,7 +2376,8 @@
    "section": "libs",
    "source": "libnl3",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "ce5c153953016be42def7b105f37d55eae07a9608d1dfe6bcb03cc017fc384cb"
   },
   {
    "name": "libnl-route-3-200",
@@ -2245,7 +2387,8 @@
    "section": "libs",
    "source": "libnl3",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "1c8c95542688996cff8e954583642b10a3bd78b69954f565fda62144c2bc3897"
   },
   {
    "name": "libnspr4",
@@ -2257,7 +2400,8 @@
    "copyright": true,
    "licences": [
     "MPL-2.0"
-   ]
+   ],
+   "debSha256": "87fc2039ee89cff2b8010fa9535706b1def40031acfc52bf12197dcb3cb7b064"
   },
   {
    "name": "libnss3",
@@ -2272,7 +2416,8 @@
     "LicenseRef-public-domain",
     "MPL-2.0",
     "Zlib"
-   ]
+   ],
+   "debSha256": "7059839165c39e734ff59c712fde83ef5ea01328872819dfbabd1c08e75f3116"
   },
   {
    "name": "libnuma1",
@@ -2282,7 +2427,8 @@
    "section": "libs",
    "source": "numactl",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "e578583f73f8208564e5035b18aa729c441fc7ecb389c666923552e123f4d655"
   },
   {
    "name": "libp11-kit0",
@@ -2304,7 +2450,8 @@
     "LicenseRef-debian-customFSFUL",
     "LicenseRef-debian-customFSFULLRWD",
     "X11"
-   ]
+   ],
+   "debSha256": "784bf2063e166c8bc851a32623b74ebd85c499043a9d57c5bbd64fa63447f45a"
   },
   {
    "name": "libpam-modules",
@@ -2325,7 +2472,8 @@
     "LicenseRef-debian-Beerware",
     "LicenseRef-debian-GPL",
     "LicenseRef-public-domain"
-   ]
+   ],
+   "debSha256": "9679ade117f8775ac0471f48a92652ab8e8dcda4e2ff06de75158cded9cfd83c"
   },
   {
    "name": "libpam-modules-bin",
@@ -2346,7 +2494,8 @@
     "LicenseRef-debian-Beerware",
     "LicenseRef-debian-GPL",
     "LicenseRef-public-domain"
-   ]
+   ],
+   "debSha256": "cc72066d008444317738e8e931d6131b301466b4e2dd5ef5baa75fb1a45d61a7"
   },
   {
    "name": "libpam-runtime",
@@ -2367,7 +2516,8 @@
     "LicenseRef-debian-Beerware",
     "LicenseRef-debian-GPL",
     "LicenseRef-public-domain"
-   ]
+   ],
+   "debSha256": "b02792c9ed6174db695a653b95ef3629fdac3a73ba1eff1754ab161b5711bfbf"
   },
   {
    "name": "libpam0g",
@@ -2388,7 +2538,8 @@
     "LicenseRef-debian-Beerware",
     "LicenseRef-debian-GPL",
     "LicenseRef-public-domain"
-   ]
+   ],
+   "debSha256": "4f5bde27d8df2de6ea8990319b42d9974f56a3ba9907ce7296fd0f8964fc9fb1"
   },
   {
    "name": "libpci3",
@@ -2400,7 +2551,8 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "f8f01883368fe86417b3845aa08ea3508ca59f5e1bb0983673629e227f5ac868"
   },
   {
    "name": "libpciaccess0",
@@ -2410,7 +2562,8 @@
    "section": "libs",
    "source": "libpciaccess",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "d9a0091071635a84e837051e4813005ac445071731becea28fba4d9806df5252"
   },
   {
    "name": "libpcre2-8-0",
@@ -2426,7 +2579,8 @@
     "LicenseRef-debian-BSD-3-clause-Cambridge",
     "LicenseRef-public-domain",
     "X11"
-   ]
+   ],
+   "debSha256": "e226f661d918f04daf38cdbc4806b7ed7d6ef95c7eb0ade692fc350e31970040"
   },
   {
    "name": "libpcsclite1",
@@ -2441,7 +2595,8 @@
     "GPL-3.0-or-later",
     "ISC",
     "MIT"
-   ]
+   ],
+   "debSha256": "a8bc4725549060d1e696d358e32a3699d947d5381871553a290389830bebccbd"
   },
   {
    "name": "libpixman-1-0",
@@ -2451,7 +2606,8 @@
    "section": "libs",
    "source": "pixman",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "3862c87596f6b4b60fc916395fd69aa10af28a875a8e5c081a8cf30ddd120bd6"
   },
   {
    "name": "libpmem1",
@@ -2464,7 +2620,8 @@
    "licences": [
     "BSD-3-Clause",
     "LicenseRef-debian-CDDL"
-   ]
+   ],
+   "debSha256": "7d972d6958e915ce602e4b90debc6b4b91a01dfea1fe003d0b013756e7d9d863"
   },
   {
    "name": "libpng16-16t64",
@@ -2479,9 +2636,10 @@
     "BSD-3-Clause",
     "GPL-2.0-or-later",
     "LicenseRef-debian-BSD-like-with-advertising-clause",
-    "LicenseRef-debian-expat",
-    "LicenseRef-debian-libpng"
-   ]
+    "LicenseRef-debian-libpng",
+    "MIT"
+   ],
+   "debSha256": "0f8034d1c2547760430c81e8d87e5d6acd533a3493c80cf76dbecd0343b6773c"
   },
   {
    "name": "libpopt0",
@@ -2493,9 +2651,10 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-or-later",
-    "LicenseRef-debian-expat",
-    "LicenseRef-public-domain"
-   ]
+    "LicenseRef-public-domain",
+    "MIT"
+   ],
+   "debSha256": "07f649b706852af937654295697dcfc7858f3295718ec18681dce1704663e4f2"
   },
   {
    "name": "libproc2-0",
@@ -2507,9 +2666,10 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-or-later",
-    "LGPL-2.1-or-later",
-    "LicenseRef-debian-LGPL-2.0+"
-   ]
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later"
+   ],
+   "debSha256": "c9d61caab1b2ddfc3f17edb95be31b9809fcb2daf27d853dff615bc4ebd08b4b"
   },
   {
    "name": "libpython3-stdlib",
@@ -2519,7 +2679,8 @@
    "section": "python",
    "source": "python3-defaults",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "7e142ed64a81ccdd39714f213467bd365736ef341adb2be11be981f638b9175f"
   },
   {
    "name": "libpython3.13-minimal",
@@ -2529,7 +2690,8 @@
    "section": "python",
    "source": "python3.13",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "a4aa6a9a8c77f87bfe545e1d14ec42c001d189ace90e3aa75deec882b39dee49"
   },
   {
    "name": "libpython3.13-stdlib",
@@ -2539,7 +2701,8 @@
    "section": "python",
    "source": "python3.13",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "db161322a3481d2c0c3b9a3b9a03c3ab0e2b1718f54b88755fb4a3f939165b84"
   },
   {
    "name": "librdmacm1t64",
@@ -2558,7 +2721,8 @@
     "LicenseRef-debian-CC0",
     "LicenseRef-debian-CPL-1.0",
     "MIT"
-   ]
+   ],
+   "debSha256": "5b56911725905b8e2a8389c99416ca078395c4ca8ce0d516bc758d5be0134687"
   },
   {
    "name": "libreadline8t64",
@@ -2574,7 +2738,8 @@
     "GPL-3.0-or-later",
     "LicenseRef-debian-GFDL-NIV-1.3+",
     "LicenseRef-debian-ISC-no-attribution"
-   ]
+   ],
+   "debSha256": "eeadf2b5e755c9f183883feea2d9b5b28560284275d5f54d3e55d0923b1d0967"
   },
   {
    "name": "libsasl2-2",
@@ -2601,7 +2766,8 @@
     "LicenseRef-debian-MIT-OpenVision",
     "LicenseRef-debian-OpenLDAP",
     "LicenseRef-debian-RSA-MD"
-   ]
+   ],
+   "debSha256": "66e49d7ae026811b49a0050f18b0325960a2625ffd1ff60d91b7844a815fa9d2"
   },
   {
    "name": "libsasl2-modules-db",
@@ -2628,7 +2794,8 @@
     "LicenseRef-debian-MIT-OpenVision",
     "LicenseRef-debian-OpenLDAP",
     "LicenseRef-debian-RSA-MD"
-   ]
+   ],
+   "debSha256": "a5c38659fbd62c33c6d9bfa2be43e75a572d1818531aad32dd74d0a58cc4bd19"
   },
   {
    "name": "libseccomp2",
@@ -2640,7 +2807,8 @@
    "copyright": true,
    "licences": [
     "LGPL-2.1-only"
-   ]
+   ],
+   "debSha256": "89d5138e05fb6a86b9afd8b54dc0fb4b14f4c27c05e6c5f767c2132bdf808531"
   },
   {
    "name": "libselinux1",
@@ -2653,7 +2821,8 @@
    "licences": [
     "GPL-2.0-only",
     "LicenseRef-public-domain"
-   ]
+   ],
+   "debSha256": "68bb8d32bd8d6d7d2f5952a169db03d1484b46ae1e52abccdec42a19dccea5d5"
   },
   {
    "name": "libsemanage-common",
@@ -2666,7 +2835,8 @@
    "licences": [
     "GPL-2.0-only",
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "65375d886749c236bd1da4d9990b7c2469d2fe66019a28e5614f6814376d3dcb"
   },
   {
    "name": "libsemanage2",
@@ -2679,7 +2849,8 @@
    "licences": [
     "GPL-2.0-only",
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "f97da7505d17ad3bdd8fc56302256df7e158e5e0d8b02cb766654199cbc406a9"
   },
   {
    "name": "libsensors-config",
@@ -2694,7 +2865,8 @@
     "GPL-2.0-or-later",
     "LGPL-2.1-or-later",
     "LicenseRef-debian-Linux-man-pages-copyleft"
-   ]
+   ],
+   "debSha256": "3056da80c7d963af795dab480ab6f6f4b154ad4ac39f522dc52d17c834fea253"
   },
   {
    "name": "libsensors5",
@@ -2709,7 +2881,8 @@
     "GPL-2.0-or-later",
     "LGPL-2.1-or-later",
     "LicenseRef-debian-Linux-man-pages-copyleft"
-   ]
+   ],
+   "debSha256": "f0a994a6d7cfa695dea5343d0d1ba7eed796c0ad920c7282998b95f60049c4f6"
   },
   {
    "name": "libsepol2",
@@ -2724,7 +2897,8 @@
     "GPL-2.0-or-later",
     "LGPL-2.1-or-later",
     "Zlib"
-   ]
+   ],
+   "debSha256": "3595d2d3a6d24695e7953f4f00cdfe6974c9242d9a8dfee8998e77fbf7b2ba09"
   },
   {
    "name": "libslang2",
@@ -2736,7 +2910,8 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "49b52a2cbe0f2257f4f7c68a0eaecd90962edabf08097611548b3ea4bd73292e"
   },
   {
    "name": "libslirp0",
@@ -2749,7 +2924,8 @@
    "licences": [
     "BSD-3-Clause",
     "MIT"
-   ]
+   ],
+   "debSha256": "6125698173f8be0d0de01ff897a0df3c5e50fb09f70238b26dd6574aaa0934e1"
   },
   {
    "name": "libsmartcols1",
@@ -2774,7 +2950,8 @@
     "LicenseRef-debian-LGPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "d96bac9c8805685f2734885098a214b82950da6ebb182c27a6b7a124a0323392"
   },
   {
    "name": "libsqlite3-0",
@@ -2787,7 +2964,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "LicenseRef-public-domain"
-   ]
+   ],
+   "debSha256": "0a459adaffd901109f7811ab65f58e7a957b4907d05539cf3d1184efdcde0468"
   },
   {
    "name": "libss2",
@@ -2812,7 +2990,8 @@
     "LicenseRef-debian-Latex2e",
     "LicenseRef-debian-MIT-US-export",
     "MIT"
-   ]
+   ],
+   "debSha256": "c5d38d71984c1bf774c1254238636e605fc4e0dc24d853f709921eb740327f4a"
   },
   {
    "name": "libssl3t64",
@@ -2826,7 +3005,8 @@
     "Apache-2.0",
     "Artistic-1.0-Perl",
     "GPL-1.0-or-later"
-   ]
+   ],
+   "debSha256": "0637cf06d62cb22ef7b285b2e9b43a2ad6c27efcd6cc477e4b17115ded573031"
   },
   {
    "name": "libstdc++6",
@@ -2836,7 +3016,8 @@
    "section": "libs",
    "source": "gcc-14",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "ab1fa05837aa7a92aae748fd07a18a35f7d18bb4a71c4724fe2bbf0e32089de0"
   },
   {
    "name": "libsystemd-shared",
@@ -2853,7 +3034,8 @@
     "LGPL-2.1-or-later",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "2d349824e57f88507e2a33360610d8afc143a4ad5e80ee4bf8f37b826d6f37f9"
   },
   {
    "name": "libsystemd0",
@@ -2870,7 +3052,8 @@
     "LGPL-2.1-or-later",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "ab0d4127b5e46e6f8c015a1db15a62ba9ae274cdefa150083adf90ada0600ea1"
   },
   {
    "name": "libtasn1-6",
@@ -2880,7 +3063,8 @@
    "section": "libs",
    "source": "libtasn1-6",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "23fec6e06583ce2bad9b2c04c9b485e90440e259b1abf8677cd80d3ce60831ad"
   },
   {
    "name": "libtext-charwidth-perl",
@@ -2893,7 +3077,8 @@
    "licences": [
     "Artistic-1.0-Perl",
     "GPL-1.0-or-later"
-   ]
+   ],
+   "debSha256": "3a1d44df306e0252e8a16df07eba457bc9f2ef736ee890a1c35ffdfd548eafa0"
   },
   {
    "name": "libtext-iconv-perl",
@@ -2906,7 +3091,8 @@
    "licences": [
     "Artistic-1.0-Perl",
     "GPL-1.0-or-later"
-   ]
+   ],
+   "debSha256": "542c8500e1742a120d7586eee3157b7240d47f2670ae73fc987ea404df53e875"
   },
   {
    "name": "libtext-wrapi18n-perl",
@@ -2919,7 +3105,8 @@
    "licences": [
     "Artistic-1.0-Perl",
     "GPL-1.0-or-later"
-   ]
+   ],
+   "debSha256": "17f98c7c09af8ac3bdbfd5a5dad32f3f51c71b02cdfc411366f49092a395de85"
   },
   {
    "name": "libtinfo6",
@@ -2933,7 +3120,8 @@
     "BSD-3-Clause",
     "LicenseRef-debian-MIT-X11",
     "X11"
-   ]
+   ],
+   "debSha256": "8b9f6a7983e9418564e48a627518de4c03917b56efe68d7f3e93bd8fffa1cc10"
   },
   {
    "name": "libtirpc-common",
@@ -2946,12 +3134,13 @@
    "licences": [
     "BSD-2-Clause",
     "BSD-3-Clause",
+    "BSD-4-Clause",
     "GPL-2.0-only",
     "LGPL-2.1-or-later",
     "LicenseRef-debian---AUTO-PERMISSIVE--",
-    "LicenseRef-debian-BSD-4-Clause",
     "LicenseRef-debian-PERMISSIVE"
-   ]
+   ],
+   "debSha256": "300f582e2c9151a8d329568c705cadc76252c417147312fe331c4560d2c7a6c3"
   },
   {
    "name": "libtirpc3t64",
@@ -2964,12 +3153,13 @@
    "licences": [
     "BSD-2-Clause",
     "BSD-3-Clause",
+    "BSD-4-Clause",
     "GPL-2.0-only",
     "LGPL-2.1-or-later",
     "LicenseRef-debian---AUTO-PERMISSIVE--",
-    "LicenseRef-debian-BSD-4-Clause",
     "LicenseRef-debian-PERMISSIVE"
-   ]
+   ],
+   "debSha256": "ef4536c09bf5063554310e22d586ae90990100ba66d2fe7c35660e9e658913b6"
   },
   {
    "name": "libudev1",
@@ -2986,7 +3176,8 @@
     "LGPL-2.1-or-later",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "5d41c284f5a93b05bc7d648b61a02dd2bb9ff05b2261ad1a8b7d96044a0cfa88"
   },
   {
    "name": "libunistring5",
@@ -3008,16 +3199,12 @@
     "LGPL-3.0-only",
     "LGPL-3.0-or-later",
     "LicenseRef-debian-FreeSoftware",
-    "LicenseRef-debian-bsd-3-clause",
-    "LicenseRef-debian-gfdl-1.2+",
-    "LicenseRef-debian-gfdl-1.3+",
-    "LicenseRef-debian-isc",
-    "LicenseRef-debian-unicode-dfs-2016",
     "LicenseRef-public-domain",
     "MIT",
     "Unicode-DFS-2016",
     "X11"
-   ]
+   ],
+   "debSha256": "6dd3490bef06ea1096f32d10766b7e016cf579bfae8451d1b7df15ce05b8aa46"
   },
   {
    "name": "liburcu8t64",
@@ -3039,7 +3226,8 @@
     "LicenseRef-debian-Expat-Boehm",
     "LicenseRef-debian-FSFAP",
     "MIT"
-   ]
+   ],
+   "debSha256": "bf6d8fe515004a491947c72af8ce2c015c5f9b4e8d024b81952ee8f372d507e9"
   },
   {
    "name": "liburing2",
@@ -3053,7 +3241,8 @@
     "GPL-2.0-only",
     "LGPL-2.1-or-later",
     "MIT"
-   ]
+   ],
+   "debSha256": "4b589c00c7a51172aace2cb2fb3d3ff32daf86c644023126dcfcaa840cc941ea"
   },
   {
    "name": "libusb-1.0-0",
@@ -3068,7 +3257,8 @@
     "LGPL-2.1-or-later",
     "LicenseRef-debian-FSFAP",
     "MIT"
-   ]
+   ],
+   "debSha256": "bb6467a002915c4ac464aa1b22204907951a30e43bcb86596ebd3539e84458e9"
   },
   {
    "name": "libusbredirparser1t64",
@@ -3081,7 +3271,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "4b039802dac140bae5a6f3fb6341eeeb9ea8c3e4d7b95ad36a07a8c28572f177"
   },
   {
    "name": "libuuid1",
@@ -3106,7 +3297,8 @@
     "LicenseRef-debian-LGPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "c1bf4c4c3ff48c57fabf93307dfb56996b60cfa33927afc4158b5db36fb2721e"
   },
   {
    "name": "libvdeplug2t64",
@@ -3119,7 +3311,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "01291e2c8e28e91eac6b59c983a3a44e29ad0ddb8622699fbb84cbd5f26334a4"
   },
   {
    "name": "libvulkan1",
@@ -3132,7 +3325,8 @@
    "licences": [
     "Apache-2.0",
     "MIT"
-   ]
+   ],
+   "debSha256": "f47da79cd140264fe21cceb08bc87a71bc7fec05819e4a421f3f518d21101a37"
   },
   {
    "name": "libwayland-client0",
@@ -3144,7 +3338,8 @@
    "copyright": true,
    "licences": [
     "X11"
-   ]
+   ],
+   "debSha256": "d1607e1db1a7c5378a2e5c6ae7b20f64dc6acf134f953d84a7f5204b74339f33"
   },
   {
    "name": "libwayland-egl1",
@@ -3156,7 +3351,8 @@
    "copyright": true,
    "licences": [
     "X11"
-   ]
+   ],
+   "debSha256": "7c5c3429028b39b9432792db08cb218c43891df439ebc648b83ebee676a80ec5"
   },
   {
    "name": "libwayland-server0",
@@ -3168,7 +3364,8 @@
    "copyright": true,
    "licences": [
     "X11"
-   ]
+   ],
+   "debSha256": "2967212bd582e0dffca443fdc44f4c660e7368d41f7ee3a7f6314e0c3abfe9ea"
   },
   {
    "name": "libx11-6",
@@ -3178,7 +3375,8 @@
    "section": "libs",
    "source": "libx11",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "b5a3fd3bf8c8fd0364bfb9bea00dcba7fc301229bd02dded084632d31f5b0fb3"
   },
   {
    "name": "libx11-data",
@@ -3188,7 +3386,8 @@
    "section": "x11",
    "source": "libx11",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "c54f87069888f80ba4da586da6147d74c7598ccdd8b90906dbc4271fa414c738"
   },
   {
    "name": "libx11-xcb1",
@@ -3198,7 +3397,8 @@
    "section": "libs",
    "source": "libx11",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "e05f94d21a932fba5b09b9b13d99df776b155d3bc792c0e294451df9ffe1ba25"
   },
   {
    "name": "libxau6",
@@ -3208,7 +3408,8 @@
    "section": "libs",
    "source": "libxau",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "689a9f0e0ba3e2c65431f864871e303ee904de69dd28abfc462663fae030227f"
   },
   {
    "name": "libxcb-dri3-0",
@@ -3218,7 +3419,8 @@
    "section": "libs",
    "source": "libxcb",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "f446d42fb5fcebbb3e347368ba83616769fdb271d85b2f49048e337f3163d267"
   },
   {
    "name": "libxcb-glx0",
@@ -3228,7 +3430,8 @@
    "section": "libs",
    "source": "libxcb",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "cc59a3fa1c4ce376c3a32798179950810bd7b9be9a35bc76de1f5b5e7cc3925e"
   },
   {
    "name": "libxcb-present0",
@@ -3238,7 +3441,8 @@
    "section": "libs",
    "source": "libxcb",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "db95ea4630c55bd7f3281cb60ccf75b1627ef2f4399e1939f8f6161e584a92fb"
   },
   {
    "name": "libxcb-randr0",
@@ -3248,7 +3452,8 @@
    "section": "libs",
    "source": "libxcb",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "f5d9fe5fdf797918f81f0abf6cfd4270bd54659540cddb4da709ab7154523214"
   },
   {
    "name": "libxcb-shm0",
@@ -3258,7 +3463,8 @@
    "section": "libs",
    "source": "libxcb",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "d1777a813f484e89f3dcaadd1d5f2b1a13e9313b6bf70eded16d8ce743208fef"
   },
   {
    "name": "libxcb-sync1",
@@ -3268,7 +3474,8 @@
    "section": "libs",
    "source": "libxcb",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "0ce4770ed1505be9ddc6473045e4662d062aff2f3077ee684265f01cfb543559"
   },
   {
    "name": "libxcb-xfixes0",
@@ -3278,7 +3485,8 @@
    "section": "libs",
    "source": "libxcb",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "f9c1aafc18bf9e4662e34bbaf3bb00f1f4e8c2fc1dd786fdfb6cb9cb6c64fae7"
   },
   {
    "name": "libxcb-xkb1",
@@ -3288,7 +3496,8 @@
    "section": "libs",
    "source": "libxcb",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "a46b8d860fbff32c8021dac6036d83859c24ad8700cd1b977cda116d37a2dd35"
   },
   {
    "name": "libxcb1",
@@ -3298,7 +3507,8 @@
    "section": "libs",
    "source": "libxcb",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "5c222a72d11b866447da31693254f738430726e3e065a384e82687b2fd2f978b"
   },
   {
    "name": "libxdmcp6",
@@ -3308,7 +3518,8 @@
    "section": "libs",
    "source": "libxdmcp",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "0740dc760916b2008b45417a42a8fd7dd5de370fb57d31373f15034cda8acf0b"
   },
   {
    "name": "libxext6",
@@ -3318,7 +3529,8 @@
    "section": "libs",
    "source": "libxext",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "fc618ec40465e5ce48622606299cb47833efc3fb235ba15543b81f850722f443"
   },
   {
    "name": "libxkbcommon-x11-0",
@@ -3328,7 +3540,8 @@
    "section": "libs",
    "source": "libxkbcommon",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "b5cff6287d0d90b66224edfb7208709c5d35511215d87d2836919e4f7d367653"
   },
   {
    "name": "libxkbcommon0",
@@ -3338,7 +3551,8 @@
    "section": "libs",
    "source": "libxkbcommon",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "f75ee544f55acc6a271debfab3ea4ae0458afc89d81cfe1a71137e07d4895b86"
   },
   {
    "name": "libxml2",
@@ -3351,7 +3565,8 @@
    "licences": [
     "ISC",
     "LicenseRef-debian-MIT-1"
-   ]
+   ],
+   "debSha256": "e0c6b63ce4602a036a526f60fe5e6c1586710688058d98fc1001b9b3147b7efd"
   },
   {
    "name": "libxshmfence1",
@@ -3361,7 +3576,8 @@
    "section": "libs",
    "source": "libxshmfence",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "7b339e9e5b2349723d35af4df89bcc7aa456bbdf8ba1754358f9b44c3fe1f964"
   },
   {
    "name": "libxtables12",
@@ -3376,7 +3592,8 @@
     "GPL-2.0-only",
     "GPL-2.0-or-later",
     "LicenseRef-debian-custom"
-   ]
+   ],
+   "debSha256": "4de5aa59faef5e98d6ba9f5f521a915be5641f224f597862f8d29e8319e8db16"
   },
   {
    "name": "libxxf86vm1",
@@ -3386,7 +3603,8 @@
    "section": "libs",
    "source": "libxxf86vm",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "f9f8487e536293e7ecf91fe7feb14e97e02a3aa652e207c661442dce775d3b14"
   },
   {
    "name": "libxxhash0",
@@ -3399,7 +3617,8 @@
    "licences": [
     "BSD-2-Clause",
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "81da7064d56fc044f5db4bb3c1e80ff50a4986dcbbf80d958eeca565b44c157f"
   },
   {
    "name": "libz3-4",
@@ -3412,7 +3631,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "MIT"
-   ]
+   ],
+   "debSha256": "71383373523ef62d47eccf660cf6535c3febcbb3f88e54cb7a43124014b57359"
   },
   {
    "name": "libzstd1",
@@ -3427,7 +3647,8 @@
     "GPL-2.0-only",
     "MIT",
     "Zlib"
-   ]
+   ],
+   "debSha256": "23a6f8a774d5dceda5f759b4ecdcdd652dfbefbf8271912e6a7ab0ee3250dc75"
   },
   {
    "name": "linux-base",
@@ -3440,7 +3661,8 @@
    "licences": [
     "GPL-2.0-only",
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "d86e703aff81f404f2104af9411fd2acbae5fdb65f9264e488bb276a77a562be"
   },
   {
    "name": "linux-image-6.12.121+deb13-amd64",
@@ -3457,7 +3679,8 @@
     "LicenseRef-debian-GPL-2+-or-X11",
     "LicenseRef-debian-Unicode-data",
     "LicenseRef-debian-Xen-interface"
-   ]
+   ],
+   "debSha256": "6f8cdb223dd977ec59e38f39e35bd852cc1195c007e4f78e02f2c5bdb2ee788b"
   },
   {
    "name": "linux-image-amd64",
@@ -3474,7 +3697,8 @@
     "LicenseRef-debian-GPL-2+-or-X11",
     "LicenseRef-debian-Unicode-data",
     "LicenseRef-debian-Xen-interface"
-   ]
+   ],
+   "debSha256": "5239512dcb8f3f3dbad312756e3e188d5106d77bd2775e4a010810d8f8f67a8d"
   },
   {
    "name": "linux-sysctl-defaults",
@@ -3487,7 +3711,8 @@
    "licences": [
     "GPL-2.0-only",
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "025ed30ad079eaad556483db388e6dfb37dfda80dbd251a8a69dadd415fcb27a"
   },
   {
    "name": "live-boot",
@@ -3499,7 +3724,8 @@
    "copyright": true,
    "licences": [
     "GPL-3.0-or-later"
-   ]
+   ],
+   "debSha256": "9a2a1050345f783c31f980c54d15ee7ba66168394189a347f28e8f3d1bb58f41"
   },
   {
    "name": "live-boot-initramfs-tools",
@@ -3511,7 +3737,8 @@
    "copyright": true,
    "licences": [
     "GPL-3.0-or-later"
-   ]
+   ],
+   "debSha256": "145eaa229910351d947ec1c2a009c6aa290d91f1b009123cbe79ce390fbbe65e"
   },
   {
    "name": "live-config",
@@ -3523,7 +3750,8 @@
    "copyright": true,
    "licences": [
     "GPL-3.0-or-later"
-   ]
+   ],
+   "debSha256": "2fba42fd76b60455714f23cfdd2998fcc632de9dd4c3d16f81b5e31855004304"
   },
   {
    "name": "live-config-systemd",
@@ -3535,7 +3763,8 @@
    "copyright": true,
    "licences": [
     "GPL-3.0-or-later"
-   ]
+   ],
+   "debSha256": "74b877b96b3777cbe888ad051e4873d71e9044e26c221e6786343561a535cae7"
   },
   {
    "name": "login",
@@ -3560,7 +3789,8 @@
     "LicenseRef-debian-LGPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "8fc5869532a73d577c4abb5ed917e048bbd72148702ea1dcadd3817064f3e887"
   },
   {
    "name": "login.defs",
@@ -3574,7 +3804,8 @@
     "BSD-3-Clause",
     "GPL-2.0-or-later",
     "LicenseRef-debian-GPL-1"
-   ]
+   ],
+   "debSha256": "5573474d7bdfab60b27abdb6cbd5c5d4bf898e86d17fd8956eed6a4ebf1a4246"
   },
   {
    "name": "logrotate",
@@ -3588,7 +3819,8 @@
     "BSD-3-Clause",
     "GPL-2.0-only",
     "GPL-3.0-or-later"
-   ]
+   ],
+   "debSha256": "6acd9410fb2f2c9b439e7ee83c7095140e56e343ce7bc90d31fd95bf23f296b7"
   },
   {
    "name": "logsave",
@@ -3613,7 +3845,8 @@
     "LicenseRef-debian-Latex2e",
     "LicenseRef-debian-MIT-US-export",
     "MIT"
-   ]
+   ],
+   "debSha256": "aa028720743b79bd054749af34c501c093f0ab5e044e4dc44273765be5e95de5"
   },
   {
    "name": "mawk",
@@ -3627,7 +3860,8 @@
     "GPL-2.0-only",
     "LicenseRef-debian-CC-BY-3.0",
     "X11"
-   ]
+   ],
+   "debSha256": "ade14470c4dff8921bca6ca8b1ea20eadc0f2178b48caff3c74534b17a633292"
   },
   {
    "name": "media-types",
@@ -3639,7 +3873,8 @@
    "copyright": true,
    "licences": [
     "LicenseRef-debian-ad-hoc"
-   ]
+   ],
+   "debSha256": "0788e4b0b72db1bcf74a19cb24c3511e7770ad0b341f0f30e361701c3072f53e"
   },
   {
    "name": "mesa-libgallium",
@@ -3661,7 +3896,8 @@
     "LicenseRef-debian-MLAA",
     "LicenseRef-debian-SGI",
     "MIT"
-   ]
+   ],
+   "debSha256": "3e610f29321cdcc61337c86e6b4031ff60f0c9915fe19e6a862ac06480620ff4"
   },
   {
    "name": "mesa-utils",
@@ -3671,7 +3907,8 @@
    "section": "x11",
    "source": "mesa-demos",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "c2566e84a65e630745a4341518ba40e03d903157a0a54bfcaf563954df1c125d"
   },
   {
    "name": "mesa-utils-bin",
@@ -3681,7 +3918,8 @@
    "section": "x11",
    "source": "mesa-demos",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "26ab6bf7ff781cb903a6b1b3518a1926a799024289853cc3693ee0dd922e1e13"
   },
   {
    "name": "mesa-vulkan-drivers",
@@ -3703,7 +3941,8 @@
     "LicenseRef-debian-MLAA",
     "LicenseRef-debian-SGI",
     "MIT"
-   ]
+   ],
+   "debSha256": "caf2f7d296b7522efe74e40a74bce762a3ce84c33b53b5e54e1248ac2e0a13a5"
   },
   {
    "name": "mount",
@@ -3728,7 +3967,8 @@
     "LicenseRef-debian-LGPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "eb70a615114ac40123768beb20e302554d5cb7edb33290be7e418ebe1075c878"
   },
   {
    "name": "nano",
@@ -3741,7 +3981,8 @@
    "licences": [
     "GPL-3.0-or-later",
     "LicenseRef-debian-GFDL-NIV+"
-   ]
+   ],
+   "debSha256": "38d496c9e432ca38ef386f6d832f5c18d6a0a48c78d6711223ca1541f4306a04"
   },
   {
    "name": "ncurses-base",
@@ -3755,7 +3996,8 @@
     "BSD-3-Clause",
     "LicenseRef-debian-MIT-X11",
     "X11"
-   ]
+   ],
+   "debSha256": "190e775260a38973c415a36ae99f33ad1b37ea6ca99929d7c5d53843fc23e914"
   },
   {
    "name": "ncurses-bin",
@@ -3769,7 +4011,8 @@
     "BSD-3-Clause",
     "LicenseRef-debian-MIT-X11",
     "X11"
-   ]
+   ],
+   "debSha256": "40a525f4761e9ed4b8adcd1783cb9a6467ff8008215ae99b3597825bdefc61e4"
   },
   {
    "name": "netbase",
@@ -3781,7 +4024,8 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-only"
-   ]
+   ],
+   "debSha256": "76bafa92947ebd37b0a6f9ec6570412041f56edebc1c66d323731216d318471e"
   },
   {
    "name": "nftables",
@@ -3795,7 +4039,8 @@
     "GPL-2.0-only",
     "GPL-2.0-or-later",
     "LicenseRef-debian-CC-BY-SA-4.0"
-   ]
+   ],
+   "debSha256": "2ddfa61baaf3a76e2c499db9e521ba6affb226f85af0b6fef739f346ac5f0c39"
   },
   {
    "name": "ocl-icd-libopencl1",
@@ -3808,7 +4053,8 @@
    "licences": [
     "Apache-2.0",
     "BSD-2-Clause"
-   ]
+   ],
+   "debSha256": "99dfd409ae92505ee56742feea4e82a1e052818c5b0036ee618a371b5e28c9d1"
   },
   {
    "name": "openssl",
@@ -3822,7 +4068,8 @@
     "Apache-2.0",
     "Artistic-1.0-Perl",
     "GPL-1.0-or-later"
-   ]
+   ],
+   "debSha256": "e525d011b6f9911b831260b9204e421c0fc1c3bf007b0070d4928ee7f7f4b890"
   },
   {
    "name": "openssl-provider-legacy",
@@ -3836,7 +4083,8 @@
     "Apache-2.0",
     "Artistic-1.0-Perl",
     "GPL-1.0-or-later"
-   ]
+   ],
+   "debSha256": "15c713d20c7a6793d71cd1fc701410d4dd263ca4dd993361387dce1d48bb0bda"
   },
   {
    "name": "passwd",
@@ -3850,7 +4098,8 @@
     "BSD-3-Clause",
     "GPL-2.0-or-later",
     "LicenseRef-debian-GPL-1"
-   ]
+   ],
+   "debSha256": "e7f364ab275542ba9cfdf0c6bec9276fbac3ef6fe27d3a65674bd29ba3d32096"
   },
   {
    "name": "pci.ids",
@@ -3863,7 +4112,8 @@
    "licences": [
     "BSD-3-Clause",
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "132bc7520473e53939e277cbf4512261b8d73ae244d77c277f674ecaf174598c"
   },
   {
    "name": "pciutils",
@@ -3875,7 +4125,8 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-or-later"
-   ]
+   ],
+   "debSha256": "bd0e35ccc3378825b7b5f967e1eae687850025a91a49b055e433f1522bfa80f6"
   },
   {
    "name": "perl-base",
@@ -3905,14 +4156,15 @@
     "LicenseRef-debian-SDBM-PUBLIC-DOMAIN",
     "LicenseRef-debian-TEXT-TABS",
     "LicenseRef-debian-Unicode",
-    "LicenseRef-debian-ZLIB",
     "LicenseRef-debian-and-BSD-3-clause-GENERIC",
     "LicenseRef-debian-and-BSD-4-clause-POWERDOG",
     "LicenseRef-debian-and-Expat",
     "LicenseRef-debian-and-GPL-1+",
     "LicenseRef-debian-and-Unicode",
-    "MIT"
-   ]
+    "MIT",
+    "Zlib"
+   ],
+   "debSha256": "b795464137a0f4d443fc9284f4b93e883fb83883cb533adf300ac660807a352a"
   },
   {
    "name": "procps",
@@ -3924,9 +4176,10 @@
    "copyright": true,
    "licences": [
     "GPL-2.0-or-later",
-    "LGPL-2.1-or-later",
-    "LicenseRef-debian-LGPL-2.0+"
-   ]
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-or-later"
+   ],
+   "debSha256": "4db90bb6776772fc52585d6b1fbfc52ec2a85480e1b4363b743fbb2ffa2a5375"
   },
   {
    "name": "python3",
@@ -3936,7 +4189,8 @@
    "section": "python",
    "source": "python3-defaults",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "c1388174dc7140e6c19a6dd39f8a0dcb38a835cd66c65644e0dded43d5223cb0"
   },
   {
    "name": "python3-dbus",
@@ -3951,7 +4205,8 @@
     "LicenseRef-debian-AFL-2.1",
     "LicenseRef-debian-and-Expat",
     "MIT"
-   ]
+   ],
+   "debSha256": "62d05b99e55dfd06f3cf8a8bd4912d572bd1dfa82bdc9dec5d1e23bdad7c8e46"
   },
   {
    "name": "python3-minimal",
@@ -3961,7 +4216,8 @@
    "section": "python",
    "source": "python3-defaults",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "a5d2371bebf3689f676e3f3bae800371bcc4392a8a51269e23d528249b399615"
   },
   {
    "name": "python3.13",
@@ -3971,7 +4227,8 @@
    "section": "python",
    "source": "python3.13",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "460c1fd72845516ac3ce9d1686916f3ab2e4c86f8a9746e14d26243a47e2b98d"
   },
   {
    "name": "python3.13-minimal",
@@ -3981,7 +4238,8 @@
    "section": "python",
    "source": "python3.13",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "c1fda9e7b1bf15b2fa75a238d8a8710e142fe14c722fc650c5fc614f078c9073"
   },
   {
    "name": "qemu-system-common",
@@ -3993,7 +4251,8 @@
    "copyright": true,
    "licences": [
     "LicenseRef-debian-QEMU-as-a-whole-is-released-under-the-GNU-General-Public-License-version-2."
-   ]
+   ],
+   "debSha256": "3a99dc23c42c66bb7e96dc1f2ba12b1797d154a472fbdb1cfcd822d9fb69e85b"
   },
   {
    "name": "qemu-system-data",
@@ -4005,7 +4264,8 @@
    "copyright": true,
    "licences": [
     "LicenseRef-debian-QEMU-as-a-whole-is-released-under-the-GNU-General-Public-License-version-2."
-   ]
+   ],
+   "debSha256": "a0e03c526cc09d4c2ab20aa19a8c12e916cdc49a170acb16a6563c28f70eafd3"
   },
   {
    "name": "qemu-system-x86",
@@ -4017,7 +4277,8 @@
    "copyright": true,
    "licences": [
     "LicenseRef-debian-QEMU-as-a-whole-is-released-under-the-GNU-General-Public-License-version-2."
-   ]
+   ],
+   "debSha256": "5e841d0723a657fd8bc2e9e1a085d24f47fcb3e4a0f94762e6c38b429f22fbb1"
   },
   {
    "name": "qemu-utils",
@@ -4029,7 +4290,8 @@
    "copyright": true,
    "licences": [
     "LicenseRef-debian-QEMU-as-a-whole-is-released-under-the-GNU-General-Public-License-version-2."
-   ]
+   ],
+   "debSha256": "6d31339b1630153fe7c5f8a51426b8fa6ce35731aeb015a84f2d333c4e4dca30"
   },
   {
    "name": "readline-common",
@@ -4045,7 +4307,8 @@
     "GPL-3.0-or-later",
     "LicenseRef-debian-GFDL-NIV-1.3+",
     "LicenseRef-debian-ISC-no-attribution"
-   ]
+   ],
+   "debSha256": "f77e8aa0bf0de618f11cb0b21658a4ed60f177d63b3cf26d7fc3706b6d0eaaa9"
   },
   {
    "name": "runc",
@@ -4058,7 +4321,8 @@
    "licences": [
     "Apache-2.0",
     "GPL-3.0-or-later"
-   ]
+   ],
+   "debSha256": "011a9400344c6412f8fbb9184c03fd7051faa45612de0d9cfc907ec8a1a20005"
   },
   {
    "name": "seabios",
@@ -4068,7 +4332,8 @@
    "section": "misc",
    "source": "seabios",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "2b590534250b940f43222eeab9a8f57f337a9d9a73fc412a43ab8cd07a7e56f6"
   },
   {
    "name": "sed",
@@ -4086,7 +4351,8 @@
     "LicenseRef-debian-GFDL-NIV-1.3+",
     "LicenseRef-debian-pcre",
     "X11"
-   ]
+   ],
+   "debSha256": "7071270ed4f6adda55bc4f926347fb847bacaffbdee3dff917bc6006ed7e3775"
   },
   {
    "name": "sensible-utils",
@@ -4101,7 +4367,8 @@
     "LicenseRef-debian-All-permissive",
     "LicenseRef-debian-configure",
     "LicenseRef-debian-installsh"
-   ]
+   ],
+   "debSha256": "873a9b73c3478cc3148cdbf5cc2084949a0a8e4fa16131d1cbc895d2f1f3470e"
   },
   {
    "name": "sqv",
@@ -4112,8 +4379,9 @@
    "source": "rust-sequoia-sqv",
    "copyright": true,
    "licences": [
-    "LicenseRef-debian-LGPL-2.0-or-later"
-   ]
+    "LGPL-2.0-or-later"
+   ],
+   "debSha256": "97760aa17acceee0cace13d9edbed781d891b43e0dec0d6ddc4bd5e4c3ac65aa"
   },
   {
    "name": "systemd",
@@ -4130,7 +4398,8 @@
     "LGPL-2.1-or-later",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "ee81302a1d5b7434762b6e784a572854d4b6cf6235e33e2d104ad4e1cae71ab4"
   },
   {
    "name": "systemd-resolved",
@@ -4147,7 +4416,8 @@
     "LGPL-2.1-or-later",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "cd8c1bf424def250b2c289859ee4513ddbe8b103b4fa0211dec21fe0d97e5f69"
   },
   {
    "name": "systemd-sysv",
@@ -4164,7 +4434,8 @@
     "LGPL-2.1-or-later",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "3bed48042b6e40f8a3c439e79b4a4ed6a12102eb3ab66123dc43aa18f0416729"
   },
   {
    "name": "sysvinit-utils",
@@ -4179,7 +4450,8 @@
     "GPL-2.0-or-later",
     "GPL-3.0-only",
     "LGPL-2.1-or-later"
-   ]
+   ],
+   "debSha256": "c7e957360dff89675b491e501b00047cf750695178cabab167c92fc260d358ec"
   },
   {
    "name": "tar",
@@ -4194,7 +4466,8 @@
     "GPL-3.0-or-later",
     "LGPL-2.1-or-later",
     "LGPL-3.0-or-later"
-   ]
+   ],
+   "debSha256": "214c02e1aa291076a3147b8a4c4cae02fadf4c67df629186e3e313726faef1de"
   },
   {
    "name": "tini",
@@ -4206,7 +4479,8 @@
    "copyright": true,
    "licences": [
     "MIT"
-   ]
+   ],
+   "debSha256": "a443b12107331f67836a64cb6efe1dd92d2765e15568eb4567dccb409a8cd2a0"
   },
   {
    "name": "tzdata",
@@ -4218,7 +4492,8 @@
    "copyright": true,
    "licences": [
     "LicenseRef-public-domain"
-   ]
+   ],
+   "debSha256": "2c1c561091402883430d0d47c57a3c0aa00b44afc8a6239265065a87211a5c11"
   },
   {
    "name": "udev",
@@ -4235,7 +4510,8 @@
     "LGPL-2.1-or-later",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "a9d751b4d73a489120ef68a21caedf0b58fba80598fb22a17f85060f308bfe7e"
   },
   {
    "name": "usbutils",
@@ -4252,7 +4528,8 @@
     "GPL-3.0-only",
     "LGPL-2.1-or-later",
     "MIT"
-   ]
+   ],
+   "debSha256": "091e509e62bebf6a08787faa5db1303d7aeaad443f19a4f9c31be2947fb50446"
   },
   {
    "name": "util-linux",
@@ -4277,7 +4554,8 @@
     "LicenseRef-debian-LGPL",
     "LicenseRef-public-domain",
     "MIT"
-   ]
+   ],
+   "debSha256": "7d5b1176cc3d8cc6b290b3ec17af458f362d9200845f30da22057a8198744430"
   },
   {
    "name": "vim-common",
@@ -4308,7 +4586,8 @@
     "MIT",
     "Unlicense",
     "X11"
-   ]
+   ],
+   "debSha256": "39b504410e89a36cdca9f0c6b351c43f3b36d04f4c91122c5b186b6b05b0ecff"
   },
   {
    "name": "vim-tiny",
@@ -4339,7 +4618,8 @@
     "MIT",
     "Unlicense",
     "X11"
-   ]
+   ],
+   "debSha256": "ddf2d4e1e4dbb915619b116930ed34fdc9e78650ab5c512a101f4106cdc25489"
   },
   {
    "name": "vulkan-tools",
@@ -4352,7 +4632,8 @@
    "licences": [
     "Apache-2.0",
     "MIT"
-   ]
+   ],
+   "debSha256": "742d1cd78c333a94b8214e21ba455d47884dc32f110016ffe6998cf88f2a2f94"
   },
   {
    "name": "whiptail",
@@ -4365,7 +4646,8 @@
    "licences": [
     "GPL-2.0-or-later",
     "LGPL-2.0-only"
-   ]
+   ],
+   "debSha256": "8a434b49f4e802958c0a39158e5cb08f769fd107e1fa970894d1f04f975f246f"
   },
   {
    "name": "xfsprogs",
@@ -4379,7 +4661,8 @@
     "GPL-2.0-only",
     "GPL-3.0-or-later",
     "LGPL-2.1-only"
-   ]
+   ],
+   "debSha256": "79e00160bfc45d25a46d2709edd364afb41723d9b96713de8f6c80b6a17f2d74"
   },
   {
    "name": "xkb-data",
@@ -4389,7 +4672,8 @@
    "section": "x11",
    "source": "xkeyboard-config",
    "copyright": true,
-   "licences": null
+   "licences": null,
+   "debSha256": "196ff18533382f64e057ea49df2bb486bd4275a4cc0917361edb560b8756dada"
   },
   {
    "name": "zlib1g",
@@ -4401,7 +4685,8 @@
    "copyright": true,
    "licences": [
     "Zlib"
-   ]
+   ],
+   "debSha256": "8c27c342230503b73dfde629642c3b352e87b554e06d60cf58772f236a305ceb"
   }
  ]
 }
