@@ -65,7 +65,7 @@ Limites techniques connues pour TU116 : pas de matrices coopératives efficaces 
 ## 5. Voies légales qui restent ouvertes
 
 1. **GPU NVIDIA Kepler et Maxwell 1 (GM107, GM108)** : calcul sans aucun fichier NVIDIA (microcode MIT de nouveau), NVK conforme. Candidats même au profil strict, à qualifier sur matériel ; intérêt commercial faible (cartes anciennes, Vulkan 1.3, reclocking expérimental).
-2. **Avis juridique sur « No Rental »** (D-8) : si un juriste conclut par écrit que la location de temps de calcul n'est pas une location du firmware et que l'hôte reste « Customer » dans son entreprise, un profil `OPEN_ZERO_ROYALTY_FW_R2` pourrait admettre `LICENCE.nvidia` pour le seul usage `commercial-rental` de l'hôte. C'est une dépense à approuver.
+2. **Avis juridique sur « No Rental »** (D-8, **refusé le 14 décembre 2026 : aucun budget**) : si un juriste conclut par écrit que la location de temps de calcul n'est pas une location du firmware et que l'hôte reste « Customer » dans son entreprise, un profil `OPEN_ZERO_ROYALTY_FW_R2` pourrait admettre `LICENCE.nvidia` pour le seul usage `commercial-rental` de l'hôte. C'est une dépense à approuver.
 3. **Changement de licence public par NVIDIA** : une nouvelle version de `LICENCE.nvidia` dans linux-firmware s'appliquerait à tous, sans autorisation individuelle. Le registre la relirait automatiquement (empreinte épinglée).
 4. **AMD et Intel** : la voie FW_R1 (D-1) reste la plus courte vers un GO, sans changement.
 
@@ -89,4 +89,8 @@ Ce que l'essai physique doit établir : (a) le mode sans firmware ne fournit auc
 | GTX 1660, pilote propriétaire ou CUDA | **Refusé (licence)**, inchangé |
 | NVIDIA Kepler, GM107, GM108 avec nouveau + NVK | **Inconnu** : candidat strict, jamais essayé sur matériel |
 
-Décision à prendre par le propriétaire : **D-8**, faire relire `LICENCE.nvidia` (2.1.1 et 2.1.3) par un juriste pour l'usage location de temps de calcul. Recommandation : seulement si la GTX 1660 a une valeur commerciale qui justifie la dépense ; sinon, garder NVIDIA hors de l'offre et continuer AMD/Intel.
+Décision du propriétaire, 14 décembre 2026 : **D-8 refusé** (pas de budget pour un juriste). Seules les voies légales et gratuites sont poursuivies :
+
+- la GTX 1660 sert de banc d'essai (mesures, isolation, VFIO, preuve du blocage), pas de carte louable ;
+- NVIDIA : Kepler (GTX 600/700, sauf Tegra) et Maxwell 1 (GM107/GM108 : GTX 750, 750 Ti, 745, MX/9xxM sur GM108) avec nouveau + NVK, mode `nofw` du banc, qui ne charge aucun fichier NVIDIA ;
+- AMD et Intel sous FW_R1 (D-1), sans changement.

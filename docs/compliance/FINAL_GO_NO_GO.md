@@ -41,7 +41,7 @@ Au 14 décembre 2026, 00 h 04 UTC : **49 contrôles réussis, aucun échec, 4 en
 - **Kepler et Maxwell 1 (GM107, GM108)** calculent avec un microcode MIT écrit par nouveau (`82e3f794c8a8`, `dbf3d62b04a0`), NVK conforme : candidats au profil strict, jamais essayés.
 - Banc de qualification et ISO de test USB non destructive : `gpubnb-os/gpu-bench/` (PR #443) ; l'essai physique sur la GTX 1660 du propriétaire est à faire.
 
-**Conséquence** : NVIDIA Maxwell 2 et suivants (dont Turing) restent exclus de l'offre Zero Royalty tant que `LICENCE.nvidia` interdit la location, sauf avis juridique contraire (D-8). Les hôtes NVIDIA restent possibles dans les profils Licensed ou Experimental, hors de cette offre.
+**Conséquence** : NVIDIA Maxwell 2 et suivants (dont Turing) restent exclus de l'offre Zero Royalty tant que `LICENCE.nvidia` interdit la location, D-8 (avis juridique) ayant été refusé faute de budget. La voie NVIDIA gratuite est Kepler et GM107/GM108, sans aucun firmware NVIDIA. Les hôtes NVIDIA restent possibles dans les profils Licensed ou Experimental, hors de cette offre.
 
 ## 6. GPU AMD et Intel : refusés par le profil strict
 
@@ -167,7 +167,7 @@ Aucune de ces briques ne demande de redevance, de contrat ni d'autorisation. Il 
 | D-5 | Licence du code GPUbnb et accord du second contributeur (B-14) | Propriété du code | — |
 | D-6 | Publication des images reconstruites (GHCR ou registre OCI auto-hébergé) | Mise en production, soumise à approbation | Après l'inventaire vert |
 | D-7 | Autoriser l'accès à debian.org, nvidia.com, ffmpeg.org, opus-codec.org et gitlab.freedesktop.org (B-13) | Lecture des sources manquantes | Oui, ou lecture depuis les runners CI |
-| D-8 | Avis juridique sur `LICENCE.nvidia` (2.1.1, 2.1.3) pour la location de temps de calcul | Pourrait ouvrir NVIDIA Maxwell 2 et suivants, dont la GTX 1660, via nouveau + NVK | Dépense à approuver ; seulement si NVIDIA a une valeur commerciale suffisante |
+| D-8 | Avis juridique sur `LICENCE.nvidia` (2.1.1, 2.1.3) pour la location de temps de calcul | Aurait pu ouvrir NVIDIA Maxwell 2 et suivants | **Refusé le 14 décembre 2026 (aucun budget)**. Seules les voies gratuites sont retenues : NVIDIA Kepler et GM107/GM108 sans firmware, AMD/Intel sous FW_R1 |
 
 ## 15. Conditions d'un GO et plan de travail parallèle
 
