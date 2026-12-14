@@ -2,7 +2,7 @@
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
  "version": 1,
- "serialNumber": "urn:uuid:4d759f56-9050-5dce-8303-9c077bea5b21",
+ "serialNumber": "urn:uuid:87b0ef3d-16e3-5349-8995-72e0753f66dd",
  "metadata": {
   "timestamp": "2026-12-13T00:00:00Z",
   "component": {
@@ -49553,6 +49553,95 @@
     {
      "name": "gpubnb:context",
      "value": "host-desktop"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "pypi-wheel:iree-base-compiler@3.14.0",
+   "name": "iree-base-compiler",
+   "version": "3.14.0",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "df19f8598fd90bdbdd5b5bc2aebb96a9b9059cbf2fb740c874eff4baea7c0955"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception AND LicenseRef-iree-bundled-not-inventoried"
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:Apache-2.0 WITH LLVM-exception AND LicenseRef-iree-bundled-not-inventoried"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "workspace-image"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "pypi-wheel:iree-base-runtime@3.14.0",
+   "name": "iree-base-runtime",
+   "version": "3.14.0",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "cfbddc3a53346517327cd0d629842fbfb393f64b4b8743f03a59ec3e95012a52"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception AND LicenseRef-iree-bundled-not-inventoried"
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:Apache-2.0 WITH LLVM-exception AND LicenseRef-iree-bundled-not-inventoried"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "workspace-image"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "pypi-wheel:ml-dtypes@0.7.0",
+   "name": "ml-dtypes",
+   "version": "0.7.0",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "5fb56999e1a03f47af5583af4089e00d04b68f87d4fadd659a5927ecd7687c3d"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "Apache-2.0 AND MPL-2.0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "ALLOWED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "workspace-image"
     }
    ]
   },

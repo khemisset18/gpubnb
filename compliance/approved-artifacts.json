@@ -6533,6 +6533,13 @@
    ]
   },
   {
+   "id": "pypi-wheel:ml-dtypes@0.7.0",
+   "digest": "sha256:5fb56999e1a03f47af5583af4089e00d04b68f87d4fadd659a5927ecd7687c3d",
+   "contexts": [
+    "workspace-image"
+   ]
+  },
+  {
    "id": "pypi:aioquic@1.3.0",
    "digest": "sha256:396e5f53f6ddb27713d9b5bb11d8f0f842e42857b7e671c5ae203bf618528550",
    "contexts": [

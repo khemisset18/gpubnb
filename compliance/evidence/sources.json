@@ -523,6 +523,28 @@
    "sourceSha256": "58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
    "sha256": "951449c2b1db0dbac323ac4dff09120f11593a4d84f1c5e246058fd3287943ab",
    "file": "compliance/evidence/951449c2b1db0dbac323ac4dff09120f11593a4d84f1c5e246058fd3287943ab.txt"
+  },
+  {
+   "id": "ml-dtypes/0.7.0/LICENSE",
+   "url": "https://files.pythonhosted.org/packages/ml_dtypes-0.7.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl#ml_dtypes-0.7.0.dist-info/licenses/LICENSE",
+   "publisher": "ml_dtypes authors (wheel on PyPI)",
+   "subject": "ml_dtypes licence (Apache-2.0)",
+   "retrieved": "2026-12-14",
+   "kind": "excerpt",
+   "sourceSha256": "5fb56999e1a03f47af5583af4089e00d04b68f87d4fadd659a5927ecd7687c3d",
+   "sha256": "de744f9027b165db1f266656266b030191a8fb135ffb8615c60021bb37030351",
+   "file": "compliance/evidence/de744f9027b165db1f266656266b030191a8fb135ffb8615c60021bb37030351.txt"
+  },
+  {
+   "id": "ml-dtypes/0.7.0/LICENSE.eigen",
+   "url": "https://files.pythonhosted.org/packages/ml_dtypes-0.7.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl#ml_dtypes-0.7.0.dist-info/licenses/LICENSE.eigen",
+   "publisher": "ml_dtypes authors (wheel on PyPI)",
+   "subject": "Eigen licence bundled in ml_dtypes (MPL-2.0)",
+   "retrieved": "2026-12-14",
+   "kind": "excerpt",
+   "sourceSha256": "5fb56999e1a03f47af5583af4089e00d04b68f87d4fadd659a5927ecd7687c3d",
+   "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+   "file": "compliance/evidence/3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04.txt"
   }
  ],
  "inaccessible": [

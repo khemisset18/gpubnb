@@ -27,6 +27,7 @@ RUN python3 -m venv --system-site-packages /opt/gpubnb/venv \
  && /opt/gpubnb/venv/bin/pip uninstall -y pip
 COPY --from=probe /opencl-probe /opt/gpubnb/opencl-probe
 COPY workspaces/compute-open/iree_smoke.py workspaces/compute-open/smoke.sh /opt/gpubnb/
+COPY workspaces/compute-open/THIRD-PARTY-NOTICES.txt /usr/share/doc/gpubnb/compute-open/THIRD-PARTY-NOTICES.txt
 RUN chmod 555 /opt/gpubnb/opencl-probe /opt/gpubnb/smoke.sh
 ENV PATH=/opt/gpubnb/venv/bin:$PATH \
     HOME=/tmp \
