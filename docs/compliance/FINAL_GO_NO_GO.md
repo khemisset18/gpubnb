@@ -1,10 +1,106 @@
 # Décision finale · offre commerciale Zero Royalty
 
-**Décision : NO-GO.** Plusieurs conditions essentielles sont refusées par les textes, ou restent inconnues faute de lecture, de source ou d'essai.
+Mise à jour : 14 décembre 2026. Rapport en 15 points. Chaque constat cite une preuve stockée sous `compliance/evidence/` par son empreinte SHA-256, un run de CI ou un fichier du dépôt. Ce document ne donne pas de taux de conformité : un seul composant refusé dans une combinaison suffit à refuser la combinaison.
 
-Les scripts du dépôt établissent les constats ci-dessous et les tests les vérifient. Les textes sont stockés sous `compliance/evidence/` et cités par leur empreinte. Ce document ne donne pas de taux de conformité : il suffit d'un composant refusé dans une combinaison pour refuser la combinaison.
+## 1. Décision
 
-## Décision par périmètre
+**NO-GO.** Aucune combinaison matériel, firmware, pilote, système, moteur, image, modèles, codecs et virtualisation n'est qualifiée sur preuve pour l'usage `commercial-rental`. L'offre `zero-royalty` du registre d'admission est active et vide : toute réservation payante est refusée. Rien n'est fusionné vers `main`, rien n'est déployé et aucun paiement réel n'est activé.
+
+Le NO-GO n'est pas un point d'arrêt. La section 15 donne le plan de travail parallèle qui mène à une première combinaison commercialisable sans redevance.
+
+## 2. Périmètre et méthode
+
+- **Profil** : `OPEN_ZERO_ROYALTY` (`compliance/open-policy.json`), 12 droits par composant ; un droit inconnu refuse le composant ; pas de repli vers les profils Licensed ou Experimental.
+- **Registre** : `compliance/license-registry.json`, généré par `node scripts/zero-royalty.mjs write`, vérifié par `check` en CI. Aucune décision n'est saisie à la main.
+- **Preuves** : textes officiels lus à un commit ou une archive épinglés, nommés par leur SHA-256 ; les sources inaccessibles sont listées dans `sources.json` (`inaccessible`).
+- **Limite** : aucun GPU physique n'était disponible. Aucune colonne « fonctionne » ne repose sur un essai matériel.
+
+## 3. État de la CI (PR #439, commit `a83f3ae9`)
+
+Au 14 décembre 2026, 00 h 04 UTC : **49 contrôles réussis, aucun échec, 4 encore en cours** (installeurs Windows x64 et macOS arm64, `windows-installer`, inventaire de l'image `mobile` côté PR ; ce dernier a déjà réussi côté push).
+
+- Garde `zero-royalty` : réussie (runs 49181784187 et 49181725831).
+- `diagnostic-iso` : réussi (runs 49181784171 et 49181725929). La liste de référence de l'ISO n'a donc pas changé avec la nouvelle traduction des licences Debian.
+- Inventaire des 7 images Workspace : réussi (run 49181725845).
+- Le test E2E Workspace « audio » hérité de la PR #438 reste à confirmer sur un commit stable (B-17).
+
+## 4. Registre des droits
+
+**1 299 composants : 918 ALLOWED, 7 CONDITIONAL, 15 DENIED, 359 UNKNOWN.**
+
+- Les 918 ALLOWED sont les dépendances npm, Cargo et PyPI de l'API, du Host Desktop, de l'agent et du programme d'escrow.
+- Les 8 composants ajoutés le 14 décembre (sections 7 à 9) sont des candidats de remplacement : 7 en CONDITIONAL, en attente de leurs notices et de leur source, et Mesa en UNKNOWN (section 7).
+- Les 290 paquets de l'ISO restent UNKNOWN (section 10).
+
+## 5. GPU NVIDIA : refusé
+
+- Pilote propriétaire 620.73.04 : « you may not sell, rent, sublicense […] or provide commercial hosting services » (2.7) ; GeForce exclu du datacenter (2.8). `d088d505751b`.
+- Firmware GSP de linux-firmware : « No Rental » (2.1.3). `bc5225a57f49`. Il est requis par nouveau et NVK depuis Turing : **la pile ouverte ne lève pas le blocage**.
+- CUDA 12.9 : location, modification et dérivés interdits. `ad6f5853fba0`.
+- Seuls Kepler et antérieurs fonctionnent sans firmware NVIDIA, sans calcul moderne : non retenus.
+
+**Conséquence** : NVIDIA est exclu de l'offre Zero Royalty tant que NVIDIA ne publie pas un firmware sous une licence qui permet la location. Les hôtes NVIDIA restent possibles dans les profils Licensed ou Experimental, hors de cette offre.
+
+## 6. GPU AMD et Intel : refusés par le profil strict
+
+- Firmware amdgpu : gratuit, redistribuable par tous, **sans restriction d'usage, d'hébergement ni de location**, mais sans droit de modification. `572872598565`.
+- Firmware Intel GuC/HuC/GSC : même structure. `8542aeabf276`, `26b3c946f1f3`.
+- iGPU Intel Gen9 à Gen12 sans GuC : seule voie sans firmware, jamais essayée (B-03).
+
+**C'est le blocage principal.** Le profil strict exige le droit de modifier chaque composant. Ces firmwares ne coûtent rien et ne demandent aucune autorisation : ils satisfont l'objectif « sans redevance, sans abonnement, sans autorisation individuelle », mais pas le droit de modification. La décision d'un profil versionné « Zero Royalty + firmware redistribuable » revient au propriétaire (B-02, section 14).
+
+## 7. Pile graphique et de calcul ouverte : Mesa, NVK, Vulkan, OpenCL
+
+- **Mesa 26.2.8** (RADV, ANV, NVK, Rusticl, Gallium) lu fichier par fichier dans l'archive amont (`sha256:58878dba…cbcf`) :
+  - 4 261 fichiers MIT, 60 Apache-2.0, 16 SGI-B-2.0 (GLX), 3 BSL-1.0 ;
+  - du GPL seulement dans les en-têtes noyau, ou en double licence GPL/MIT ;
+  - aucune clause non commerciale, de redevance ou de restriction d'usage.
+  
+  Preuves : `0d1a0472ecc8` (`docs/license.rst`) et `951449c2b1db` (recensement SPDX). L'entrée reste UNKNOWN pour une seule raison de licence : SGI-B-2.0 et GPL-1.0-or-later ne sont pas encore classés par la politique (décision D-3, section 14). Mesa 25.0.7 de l'ISO reste régi par l'inventaire Debian.
+- **Chargeur Vulkan Khronos** : Apache-2.0. `43c0a37e6a0f`. CONDITIONAL (notice).
+- **Chargeur OpenCL ICD Khronos** : Apache-2.0. `c71d239df917`. CONDITIONAL.
+- **PoCL** : MIT. `45fb93fabdc1`. CONDITIONAL. Il complète Rusticl (OpenCL sur CPU, Vulkan et Level Zero).
+- **Intel Compute Runtime et Level Zero** : MIT (`987a002c6c9e`, `f2e82047a47c`), non épinglés.
+- **ROCm** : dépôt méta MIT, avec des composants propriétaires annoncés (`0cfb96900df0`). Il n'est pas retenu, au profit de Mesa RADV et Rusticl.
+
+## 8. Moteurs de calcul : remplacement de CUDA
+
+- **IREE** (compilateur et runtime MLIR, back end Vulkan) : Apache-2.0 WITH LLVM-exception. `579fa63489ca`. CONDITIONAL. Il remplace l'inférence CUDA des Workspaces compute et ai sur tout GPU Vulkan de Mesa. Ses back ends CUDA et ROCm restent exclus.
+- **CubeCL** (noyaux GPU en Rust, back end wgpu/Vulkan) : MIT OR Apache-2.0. `b3b77503e549`, `bdd26d197850`. CONDITIONAL. Il est candidat pour la preuve de calcul GPUbnb et pour un Workspace ai fondé sur Burn.
+- **OpenCL** par Rusticl et PoCL : voir la section 7.
+
+Aucune de ces briques ne demande de redevance, de contrat ni d'autorisation. Il reste à les construire dans une image, avec notices et source, puis à les essayer sur du matériel.
+
+## 9. Virtualisation : KVM, VFIO, QEMU, libvirt
+
+- **KVM et VFIO** : noyau Linux GPL-2.0. `fb5a425bd3b3`.
+- **QEMU** : « as a whole is released under the GNU General Public License, version 2 ». `139c64b7a9ae`. CONDITIONAL : notice et source correspondante à publier avec l'ISO (B-04). Les firmwares embarqués par QEMU (SeaBIOS, iPXE, OVMF) relèvent de leurs propres licences, à lire dans l'inventaire de l'ISO.
+- **libvirt** : LGPL-2.1-or-later. `8177f9751321`. CONDITIONAL. Il est absent de l'ISO ; l'agent peut piloter QEMU directement.
+- **Exclus par conception** : NVIDIA vGPU, VMware, Citrix et RDS (licence payante ou serveur de licences).
+- L'entrée historique `virtualisation:qemu-libvirt` reste UNKNOWN (non épinglée) ; elle est remplacée par les deux entrées épinglées.
+
+## 10. GPUbnb OS Open (ISO)
+
+- 290 paquets, tous dans `main`, tous avec un fichier copyright (run 49164082938, confirmé par le run 49181784171).
+- Ils restent tous UNKNOWN :
+  - aucune empreinte `.deb` n'est relevée ;
+  - le miroir n'est pas daté ;
+  - 203 paquets ont une licence non SPDX ou un copyright en texte libre ;
+  - 72 paquets GPL/LGPL n'ont pas de source publiée.
+- Il faut un miroir `snapshot.debian.org` daté, les index apt conservés, l'image source (`lb config --source true`) et la lecture des 203 copyrights (B-04, B-18).
+
+## 11. Workspaces (29 : 13 de location et 16 espaces AgentOS)
+
+| Workspace | Décision | Voie ouverte |
+|---|---|---|
+| compute, ai | DENIED (CUDA) | Debian main + Mesa (Rusticl, RADV, ANV) + PoCL + IREE ou CubeCL |
+| mobile (SDK Google) | DENIED (redistribution interdite) | `Dockerfile.open-tools`, 295 paquets Debian main, à épingler et publier |
+| cloud-desktop, gaming, creator, cad | DENIED (`i965-va-driver-shaders` non-free, plus de 1 000 composants sans licence) | base Debian : Xfce, TigerVNC, noVNC, websockify ; Blender et FreeCAD de Debian main |
+| data, video, audio, api | UNKNOWN (conda-forge, FFmpeg) | Debian main + FFmpeg de Debian (LGPL/GPL, sans `--enable-nonfree`) |
+| developer, security-lab | UNKNOWN | reconstruction Debian ; code-server est MIT |
+| 16 espaces AgentOS | UNKNOWN (`node:22` et Playwright non épinglés) | images épinglées par empreinte ; Chromium de Debian à la place des navigateurs embarqués par Playwright |
+
+### Décision par périmètre
 
 | Périmètre | Décision | Motif | Référence |
 |---|---|---|---|
@@ -14,7 +110,7 @@ Les scripts du dépôt établissent les constats ci-dessous et les tests les vé
 | GPU Intel récents (GuC/HuC requis) | **Refusé dans le profil strict** | Même motif | B-02 · `8542aeabf276`, `26b3c946f1f3` |
 | iGPU Intel Gen9 à Gen12 sans GuC | **Inconnu** | Seule voie sans firmware sur le papier ; jamais essayée sur du matériel | B-03 |
 | GPUbnb OS Open (ISO) | **Inconnu** | 290 paquets, tous dans `main` et tous avec copyright ; aucun n'a d'empreinte, 203 ont des licences non SPDX et 72 sources GPL ne sont pas publiées | B-04, B-05, B-18 |
-| Virtualisation KVM/QEMU/VFIO | **Inconnu** | Le noyau est GPL-2.0 ; la licence de QEMU n'est pas encore lue ; libvirt est absent de l'ISO | B-05 |
+| Virtualisation KVM/QEMU/VFIO | **Inconnu** | Noyau GPL-2.0 ; licences QEMU (GPL-2.0) et libvirt (LGPL-2.1+) lues le 14 décembre 2026 et entrées au registre en CONDITIONAL (notice et source à livrer) ; le paquet QEMU de l'ISO reste UNKNOWN | B-05 · `139c64b7a9ae`, `8177f9751321` |
 | Docker Engine (moby) dans l'ISO | **Inconnu** | moby est sous Apache-2.0 (`7c87873291f2`), mais le paquet Debian `docker.io` cite des licences non SPDX | B-18 |
 | Docker Desktop (agent Windows) | **Refusé** | La licence est payante au-delà de 250 salariés ou de 10 M$ de chiffre d'affaires | B-11 · `44c39c5e346d` |
 | Location Windows | **Exclue** | Hors de l'offre ; seul GPUbnb OS (Linux) est prévu | B-11 |
@@ -32,18 +128,50 @@ Les scripts du dépôt établissent les constats ci-dessous et les tests les vé
 | Services externes | **Inconnu** | Conditions de Supabase, Netlify, des RPC Solana, de GitHub, de quay.io et de Docker Hub non lues | B-15 |
 | Code propre à GPUbnb | **Inconnu** | Aucune licence déclarée ; un second contributeur sans accord archivé | B-14 |
 
-## Ce que l'offre fait aujourd'hui
+## 12. Codecs et modèles d'IA
 
-`apps/api/admission/registry.json` active le mode `zero-royalty` avec une liste vide de combinaisons. Toute réservation payante est donc refusée (`no_zero_royalty_combination`), et tout lancement aussi (`image_not_in_zero_royalty_combination`).
+- **Codecs** : AV1 (`20678ab10402`) et VP8/VP9 (`cc3273e0694e`) sont couverts par des licences de brevets gratuites. Opus n'est pas lu (opus-codec.org inaccessible). H.264, HEVC et AAC sont exclus de l'offre (pools de brevets, `98e5606cf275`).
+- **Modèles d'IA** : aucun modèle n'est qualifié. Le registre des modèles est fourni par l'opérateur et il est vide (AI_MODEL_LICENSE_MATRIX.md). Un modèle ne sera admis qu'avec une licence sans clause d'usage restreint ni plafond d'utilisateurs : Apache-2.0, MIT ou équivalent. Les licences Llama, Gemma et les licences OpenRAIL à usages restreints sont exclues tant qu'elles ne sont pas lues et classées.
 
-**Si cette branche est fusionnée, aucune réservation payante n'est plus possible** tant qu'aucune combinaison n'est qualifiée. C'est l'effet voulu d'un NO-GO. Rien n'est fusionné ni déployé.
+## 13. Host Desktop, mineurs et services externes
 
-## Conditions d'un GO, toutes à remplir
+- **Host Desktop** : 459 crates et 3 paquets npm ALLOWED, notices livrées. Les installeurs Windows et macOS signés sont refusés, car la signature est payante (B-12). La voie retenue est la distribution Linux.
+- **Docker Desktop** : refusé (abonnement au-delà de 250 salariés ou 10 M$, `44c39c5e346d`). Docker Engine (moby, Apache-2.0) est utilisé sur GPUbnb OS.
+- **Mineurs** : lolMiner est refusé (fermé, avec frais). XMRig officiel est refusé (donation minimale de 1 %, `43db798a411d`). Une compilation GPL depuis la source avec un niveau de donation choisi est possible : c'est la décision D-4.
+- **Services externes** : conditions de Supabase, Netlify, des RPC Solana, de GitHub, de quay.io et de Docker Hub non lues (B-15). Redis 8 est sous RSALv2/SSPL/AGPL ; le remplaçant retenu est Valkey (BSD-3-Clause, `9a67d40ae907`).
 
-1. **Une combinaison complète et testée sur du matériel réel** : matériel, firmware, pilote, système, moteur, image, modèles, codecs et virtualisation, pour l'usage `commercial-rental`. Chaque composant doit être ALLOWED à son empreinte exacte, et le registre d'admission doit citer le SHA-256 de `compliance/license-registry.json`. La CI le vérifie.
-2. **Le choix du propriétaire sur le firmware (B-02)**. Sans exception, seuls les iGPU Intel sans GuC restent possibles, et ils n'ont pas été essayés (B-03).
-3. **Une ISO reproductible et complète (B-04, B-18)** : miroir daté, empreinte de chaque `.deb`, image source publiée, lecture des 203 fichiers copyright non SPDX.
-4. **Au moins une image Workspace reconstruite sur Debian main**, épinglée par empreinte, inventoriée sans paquet non libre, avec ses sources et ses notices, puis publiée sur décision du propriétaire (B-08, B-09).
-5. **La lecture des sources restées inaccessibles (B-13)** et des conditions des services externes (B-15).
-6. **Les décisions du propriétaire** sur la licence du code GPUbnb et l'accord du second contributeur (B-14).
-7. **Une CI complète au vert sur un commit stable**, y compris le test E2E « audio » (B-17).
+## 14. Décisions du propriétaire
+
+| # | Décision | Effet | Recommandation |
+|---|---|---|---|
+| D-1 | Profil « Zero Royalty + firmware redistribuable » (B-02) | Ouvre AMD (toutes générations) et Intel récents : firmwares gratuits, sans restriction de location ni d'autorisation, mais non modifiables | Oui, versionné, après relecture juridique |
+| D-2 | Matériel d'essai : un iGPU Intel Gen9 à Gen12 et un GPU AMD RDNA (B-03) | Premier essai matériel, sans lequel aucun GO n'est possible | Oui (dépense à approuver) |
+| D-3 | Classement de SGI-B-2.0 et GPL-1.0-or-later | Mesa peut devenir ALLOWED | SGI-B-2.0 est reconnue libre par la FSF depuis 2008 ; à confirmer juridiquement |
+| D-4 | Mineurs : retirer lolMiner ; XMRig compilé depuis la source | Supprime la redevance en nature | Oui |
+| D-5 | Licence du code GPUbnb et accord du second contributeur (B-14) | Propriété du code | — |
+| D-6 | Publication des images reconstruites (GHCR ou registre OCI auto-hébergé) | Mise en production, soumise à approbation | Après l'inventaire vert |
+| D-7 | Autoriser l'accès à debian.org, nvidia.com, ffmpeg.org, opus-codec.org et gitlab.freedesktop.org (B-13) | Lecture des sources manquantes | Oui, ou lecture depuis les runners CI |
+
+## 15. Conditions d'un GO et plan de travail parallèle
+
+Un GO exige, ensemble : une combinaison complète testée sur du matériel réel, dont chaque composant est ALLOWED à son empreinte exacte, et que le registre d'admission cite avec le SHA-256 du registre des droits ; une ISO reproductible avec sa source ; au moins une image Workspace épinglée et publiée ; les décisions D-1 à D-7 ; une CI complète au vert sur un commit stable.
+
+Chantiers indépendants, menés en parallèle :
+
+| Chantier | Blocages levés | Livrable vérifiable | Dépend de |
+|---|---|---|---|
+| A. ISO reproductible | B-04, B-05, B-18 | Miroir snapshot daté, empreinte de chaque `.deb`, image source, copyrights extraits en artefact CI et lus | — |
+| B. Image compute ouverte | B-06 | `workspaces/compute/Dockerfile.open` : Debian main + Mesa Rusticl + PoCL + IREE (Vulkan) ; inventaire dpkg vert ; test `clinfo` et `vulkaninfo` sur lavapipe en CI | — |
+| C. Images bureau Debian | cloud-desktop, gaming, creator, cad | Xfce + TigerVNC + noVNC sur Debian main ; inventaire sans paquet non-free | — |
+| D. Images Jupyter Debian | B-08 | data, video, audio, api sans conda-forge ; FFmpeg de Debian | — |
+| E. Mobile open-tools | B-07, B-09 | Image épinglée, SBOM, notices et source | D-6 pour la publication |
+| F. AgentOS | 16 espaces | `node:22` et Playwright épinglés par empreinte ; Chromium de Debian | — |
+| G. Hygiène du dépôt | B-16, Redis | Actions GitHub épinglées par commit ; supabase-js depuis npm ; Valkey à la place de Redis | — |
+| H. Banc matériel | B-03 | Script d'essai : KVM/VFIO, `clinfo`, `vulkaninfo`, IREE et CubeCL ; résultats signés et joints au registre d'admission | D-1, D-2 |
+| I. Sources et services | B-13, B-15 | Textes lus depuis les runners CI et stockés comme preuves ; conditions des services lues ou remplacement auto-hébergé | D-7 |
+| J. Mineurs | B-10 | Build XMRig GPL reproductible ; lolMiner retiré de l'offre | D-4 |
+
+La première combinaison visée est la plus courte vers un GO :
+
+- **Matériel** : AMD RDNA (si D-1) ou iGPU Intel Gen9 à Gen12.
+- **Logiciel** : GPUbnb OS Open, Mesa (RADV et Rusticl), image compute ouverte, mode `container` puis `kvm-vfio`, sans modèle ni codec breveté.

@@ -2,7 +2,7 @@
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
  "version": 1,
- "serialNumber": "urn:uuid:56358edf-0ba7-56f2-8bf6-6494715adf64",
+ "serialNumber": "urn:uuid:761809ff-18fc-545e-856d-a6592e25f134",
  "metadata": {
   "timestamp": "2026-12-13T00:00:00Z",
   "component": {
@@ -41264,6 +41264,179 @@
   },
   {
    "type": "application",
+   "bom-ref": "gpu-compute:cubecl@72de2c76fec9",
+   "name": "CubeCL (Rust GPU kernels: wgpu/Vulkan, HIP, CUDA back ends)",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "CONDITIONAL"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "MISSING_NOTICE:workspace-image"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "workspace-image"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "gpu-compute:iree@d7527a5cff72",
+   "name": "IREE (MLIR compiler and runtime: Vulkan, CPU, ROCm/HIP and CUDA HAL back ends)",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception"
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "CONDITIONAL"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "MISSING_NOTICE:workspace-image"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "workspace-image"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "gpu-compute:opencl-icd-loader@4b6bc7b2b787",
+   "name": "Khronos OpenCL ICD loader",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "CONDITIONAL"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "MISSING_NOTICE:workspace-image"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "workspace-image"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "gpu-compute:pocl@103cf299516b",
+   "name": "PoCL (portable OpenCL: CPU, Vulkan, Level Zero, remote)",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "CONDITIONAL"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "MISSING_NOTICE:workspace-image"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "workspace-image"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "gpu-compute:vulkan-loader@b5ec03ef9a42",
+   "name": "Khronos Vulkan loader",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "CONDITIONAL"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "MISSING_NOTICE:workspace-image"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "workspace-image"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "gpu-driver:mesa@26.2.8",
+   "name": "Mesa 3D 26.2.8 (RADV, ANV, NVK, Rusticl OpenCL, Gallium)",
+   "version": "26.2.8",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf"
+    }
+   ],
+   "licenses": [
+    {
+     "expression": "MIT AND Apache-2.0 AND BSL-1.0 AND SGI-B-2.0 AND GPL-2.0-only WITH Linux-syscall-note AND GPL-1.0-or-later"
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "MISSING_NOTICE:iso"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "MISSING_NOTICE:workspace-image"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "MISSING_SOURCE:corresponding-source"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:MIT AND Apache-2.0 AND BSL-1.0 AND SGI-B-2.0 AND GPL-2.0-only WITH Linux-syscall-note AND GPL-1.0-or-later"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "iso"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "workspace-image"
+    }
+   ]
+  },
+  {
+   "type": "application",
    "bom-ref": "gpu-driver:nvidia-open-kernel-modules",
    "name": "NVIDIA open GPU kernel modules",
    "licenses": [
@@ -50142,6 +50315,36 @@
   },
   {
    "type": "application",
+   "bom-ref": "virtualisation:libvirt@1ee0aa4abda9",
+   "name": "libvirt (VM management for KVM/VFIO)",
+   "licenses": [
+    {
+     "license": {
+      "id": "LGPL-2.1-or-later"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "CONDITIONAL"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "MISSING_NOTICE:iso"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "MISSING_SOURCE:corresponding-source"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "iso"
+    }
+   ]
+  },
+  {
+   "type": "application",
    "bom-ref": "virtualisation:qemu-libvirt",
    "name": "QEMU and libvirt",
    "licenses": [
@@ -50213,6 +50416,36 @@
     {
      "name": "gpubnb:reason",
      "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "iso"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "virtualisation:qemu@20c0565dea3c",
+   "name": "QEMU (KVM user space for VFIO GPU passthrough)",
+   "licenses": [
+    {
+     "license": {
+      "id": "GPL-2.0-only"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "CONDITIONAL"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "MISSING_NOTICE:iso"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "MISSING_SOURCE:corresponding-source"
     },
     {
      "name": "gpubnb:context",

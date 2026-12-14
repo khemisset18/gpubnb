@@ -413,6 +413,116 @@
    "sourceSha256": null,
    "sha256": "3013df6b713382def8ae1c7d3083f3cd27216664ec6be9244d02d6334c565fff",
    "file": "compliance/evidence/3013df6b713382def8ae1c7d3083f3cd27216664ec6be9244d02d6334c565fff.txt"
+  },
+  {
+   "id": "iree/d7527a5cff72",
+   "url": "https://raw.githubusercontent.com/iree-org/iree/d7527a5cff72bee3e268349bf6a2d6a28a01e428/LICENSE",
+   "publisher": "IREE project (LF AI & Data)",
+   "subject": "IREE compiler and runtime licence",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "579fa63489ca4714793e90fa778b320f84527d7ebee37f1798db487e80c13cc0",
+   "sha256": "579fa63489ca4714793e90fa778b320f84527d7ebee37f1798db487e80c13cc0",
+   "file": "compliance/evidence/579fa63489ca4714793e90fa778b320f84527d7ebee37f1798db487e80c13cc0.txt"
+  },
+  {
+   "id": "cubecl-mit/72de2c76fec9",
+   "url": "https://raw.githubusercontent.com/tracel-ai/cubecl/72de2c76fec932f210ef7329ba347092606d78c3/LICENSE-MIT",
+   "publisher": "Tracel AI (CubeCL)",
+   "subject": "CubeCL licence, MIT alternative",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "b3b77503e5498c5fb0a1a0b102d748d7baed9cae9f502086a3cfedad62d503a4",
+   "sha256": "b3b77503e5498c5fb0a1a0b102d748d7baed9cae9f502086a3cfedad62d503a4",
+   "file": "compliance/evidence/b3b77503e5498c5fb0a1a0b102d748d7baed9cae9f502086a3cfedad62d503a4.txt"
+  },
+  {
+   "id": "cubecl-apache/72de2c76fec9",
+   "url": "https://raw.githubusercontent.com/tracel-ai/cubecl/72de2c76fec932f210ef7329ba347092606d78c3/LICENSE-APACHE",
+   "publisher": "Tracel AI (CubeCL)",
+   "subject": "CubeCL licence, Apache-2.0 alternative",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "bdd26d197850a30393da963f01e97c78e91d69245089c543903f96a5dab95930",
+   "sha256": "bdd26d197850a30393da963f01e97c78e91d69245089c543903f96a5dab95930",
+   "file": "compliance/evidence/bdd26d197850a30393da963f01e97c78e91d69245089c543903f96a5dab95930.txt"
+  },
+  {
+   "id": "pocl/103cf299516b",
+   "url": "https://raw.githubusercontent.com/pocl/pocl/103cf299516b4cb8181a8755526731567d90cb43/COPYING",
+   "publisher": "pocl developers",
+   "subject": "PoCL (portable OpenCL) licence",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "45fb93fabdc1d189c427931d14c1b07b66787e12bf3c582a8931164b41f654ef",
+   "sha256": "45fb93fabdc1d189c427931d14c1b07b66787e12bf3c582a8931164b41f654ef",
+   "file": "compliance/evidence/45fb93fabdc1d189c427931d14c1b07b66787e12bf3c582a8931164b41f654ef.txt"
+  },
+  {
+   "id": "opencl-icd/4b6bc7b2b787",
+   "url": "https://raw.githubusercontent.com/KhronosGroup/OpenCL-ICD-Loader/4b6bc7b2b787d5f706287d19f081346a63205c55/LICENSE",
+   "publisher": "Khronos Group",
+   "subject": "OpenCL ICD loader licence",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+   "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+   "file": "compliance/evidence/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt"
+  },
+  {
+   "id": "vulkan-loader/b5ec03ef9a42",
+   "url": "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Loader/b5ec03ef9a427322255d56d6701298574a2050a2/LICENSE.txt",
+   "publisher": "Khronos Group",
+   "subject": "Vulkan loader licence",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "43c0a37e6a0fa7ff3c843b3ec5a4fac84b712558ddac103fbd4c1649662a9ece",
+   "sha256": "43c0a37e6a0fa7ff3c843b3ec5a4fac84b712558ddac103fbd4c1649662a9ece",
+   "file": "compliance/evidence/43c0a37e6a0fa7ff3c843b3ec5a4fac84b712558ddac103fbd4c1649662a9ece.txt"
+  },
+  {
+   "id": "qemu/20c0565dea3c",
+   "url": "https://gitlab.com/qemu-project/qemu/-/raw/20c0565dea3cafee2ac9f1e9e28b4ee2b1df7746/LICENSE",
+   "publisher": "QEMU project",
+   "subject": "QEMU licence statement (GPL-2.0 as a whole)",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "139c64b7a9ae62858ff969aae622ecfcf4f1519655bd92d2e70a1a2fb615690e",
+   "sha256": "139c64b7a9ae62858ff969aae622ecfcf4f1519655bd92d2e70a1a2fb615690e",
+   "file": "compliance/evidence/139c64b7a9ae62858ff969aae622ecfcf4f1519655bd92d2e70a1a2fb615690e.txt"
+  },
+  {
+   "id": "libvirt/1ee0aa4abda9",
+   "url": "https://gitlab.com/libvirt/libvirt/-/raw/1ee0aa4abda91f1d0f28be72c6a005552ffb031a/COPYING",
+   "publisher": "libvirt project",
+   "subject": "libvirt licence (LGPL-2.1)",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+   "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+   "file": "compliance/evidence/8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643.txt"
+  },
+  {
+   "id": "mesa/26.2.8/docs/license.rst",
+   "url": "http://archive.ubuntu.com/ubuntu/pool/main/m/mesa/mesa_26.2.8.orig.tar.xz#mesa-26.2.8/docs/license.rst",
+   "publisher": "Mesa 3D project (upstream tarball as mirrored by Ubuntu)",
+   "subject": "Mesa licence statement",
+   "retrieved": "2026-12-14",
+   "kind": "excerpt",
+   "sourceSha256": "58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
+   "sha256": "0d1a0472ecc81830e75c20d59b0ea02841e3db21255e0ebad97ab682c54d6615",
+   "file": "compliance/evidence/0d1a0472ecc81830e75c20d59b0ea02841e3db21255e0ebad97ab682c54d6615.txt"
+  },
+  {
+   "id": "mesa/26.2.8/spdx-census",
+   "url": "http://archive.ubuntu.com/ubuntu/pool/main/m/mesa/mesa_26.2.8.orig.tar.xz",
+   "publisher": "GPUbnb (derived from the Mesa 26.2.8 source tarball)",
+   "subject": "SPDX identifiers of every Mesa 26.2.8 source file, counted",
+   "retrieved": "2026-12-14",
+   "kind": "derived",
+   "sourceSha256": "58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
+   "sha256": "951449c2b1db0dbac323ac4dff09120f11593a4d84f1c5e246058fd3287943ab",
+   "file": "compliance/evidence/951449c2b1db0dbac323ac4dff09120f11593a4d84f1c5e246058fd3287943ab.txt"
   }
  ],
  "inaccessible": [

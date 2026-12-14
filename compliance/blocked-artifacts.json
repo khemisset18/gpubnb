@@ -6913,6 +6913,76 @@
    ]
   },
   {
+   "id": "gpu-compute:cubecl@72de2c76fec9",
+   "status": "CONDITIONAL",
+   "digest": null,
+   "contexts": [
+    "workspace-image"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:workspace-image"
+   ]
+  },
+  {
+   "id": "gpu-compute:iree@d7527a5cff72",
+   "status": "CONDITIONAL",
+   "digest": null,
+   "contexts": [
+    "workspace-image"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:workspace-image"
+   ]
+  },
+  {
+   "id": "gpu-compute:opencl-icd-loader@4b6bc7b2b787",
+   "status": "CONDITIONAL",
+   "digest": null,
+   "contexts": [
+    "workspace-image"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:workspace-image"
+   ]
+  },
+  {
+   "id": "gpu-compute:pocl@103cf299516b",
+   "status": "CONDITIONAL",
+   "digest": null,
+   "contexts": [
+    "workspace-image"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:workspace-image"
+   ]
+  },
+  {
+   "id": "gpu-compute:vulkan-loader@b5ec03ef9a42",
+   "status": "CONDITIONAL",
+   "digest": null,
+   "contexts": [
+    "workspace-image"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:workspace-image"
+   ]
+  },
+  {
+   "id": "gpu-driver:mesa@26.2.8",
+   "status": "UNKNOWN",
+   "digest": "sha256:58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
+   "contexts": [
+    "iso",
+    "workspace-image"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:iso",
+    "MISSING_NOTICE:workspace-image",
+    "MISSING_SOURCE:corresponding-source",
+    "UNKNOWN_LICENSE:MIT AND Apache-2.0 AND BSL-1.0 AND SGI-B-2.0 AND GPL-2.0-only WITH Linux-syscall-note AND GPL-1.0-or-later"
+   ]
+  },
+  {
    "id": "gpu-driver:nvidia-open-kernel-modules",
    "status": "UNKNOWN",
    "digest": null,
@@ -7404,6 +7474,18 @@
    ]
   },
   {
+   "id": "virtualisation:libvirt@1ee0aa4abda9",
+   "status": "CONDITIONAL",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:iso",
+    "MISSING_SOURCE:corresponding-source"
+   ]
+  },
+  {
    "id": "virtualisation:qemu-libvirt",
    "status": "UNKNOWN",
    "digest": null,
@@ -7426,6 +7508,18 @@
     "RIGHT_UNKNOWN:thirdPartyHosting",
     "UNKNOWN_LICENSE:GPL-2.0-only / LGPL-2.1-or-later (declared; not verified)",
     "UNPINNED"
+   ]
+  },
+  {
+   "id": "virtualisation:qemu@20c0565dea3c",
+   "status": "CONDITIONAL",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:iso",
+    "MISSING_SOURCE:corresponding-source"
    ]
   },
   {
