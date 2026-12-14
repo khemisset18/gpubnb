@@ -1,0 +1,4 @@
+# GPU firmware admitted by the OPEN_ZERO_ROYALTY_FW_R1 profile (compliance/os/firmware-profiles.json).
+# Installed only when GPUBNB_FIRMWARE_PROFILE=OPEN_ZERO_ROYALTY_FW_R1; never any other non-free-firmware package.
+firmware-amd-graphics
+firmware-intel-graphics

@@ -7085,6 +7085,20 @@
    ]
   },
   {
+   "id": "gpu-firmware:radeon-linux-firmware",
+   "status": "DENIED",
+   "digest": null,
+   "contexts": [
+    "iso",
+    "provider-host"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:iso",
+    "RIGHT_DENIED:modification",
+    "RIGHT_DENIED:modifiedRedistribution"
+   ]
+  },
+  {
    "id": "gpu-runtime:intel-compute-runtime",
    "status": "UNKNOWN",
    "digest": null,

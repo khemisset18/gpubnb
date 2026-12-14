@@ -3014,6 +3014,59 @@
    "extraAuthorisations": "none stated",
    "transitive": "not inventoried",
    "notApplicable": {}
+  },
+  {
+   "id": "gpu-firmware:radeon-linux-firmware",
+   "name": "AMD radeon microcode (linux-firmware radeon/, pre-GCN and early GCN GPUs)",
+   "version": null,
+   "category": "gpu-firmware",
+   "usage": "candidate",
+   "supplier": "Advanced Micro Devices via linux-firmware",
+   "rightsHolder": "Advanced Micro Devices, Inc.",
+   "spdx": "LicenseRef-linux-firmware-radeon",
+   "sourceUrl": "https://gitlab.com/kernel-firmware/linux-firmware",
+   "licenseUrl": "https://gitlab.com/kernel-firmware/linux-firmware/-/blob/main/LICENSES/LICENSE.amdgpu",
+   "digest": null,
+   "contexts": [
+    "iso",
+    "provider-host"
+   ],
+   "licenseKind": "firmware",
+   "rights": {
+    "commercialUse": "ALLOWED",
+    "thirdPartyHosting": "ALLOWED",
+    "rental": "ALLOWED",
+    "customerWorkloads": "ALLOWED",
+    "binaryDistribution": "ALLOWED",
+    "imageDistribution": "ALLOWED",
+    "modification": "DENIED",
+    "modifiedRedistribution": "DENIED",
+    "remoteAccess": "ALLOWED",
+    "noRoyalty": "ALLOWED",
+    "noExtraContract": "ALLOWED",
+    "noPriorAuthorisation": "ALLOWED"
+   },
+   "obligations": [
+    "notice"
+   ],
+   "restrictions": {
+    "usage": "No reverse engineering, decompilation or disassembly; binary form only.",
+    "geographic": "US export laws and regulations (EAR, ITAR) apply to the Software."
+   },
+   "evidence": [
+    "linux-firmware/LICENSE.radeon",
+    "linux-firmware/WHENCE#gpu"
+   ],
+   "evidenceLevel": "licence text from the upstream repository at a pinned commit",
+   "justification": "LICENSE.radeon: free of any license fees, binary redistribution by anyone, no reverse engineering or disassembly, notice to be reproduced; no restriction on use, hosting or rental. A US export-control notice applies (EAR/ITAR), to be assessed per jurisdiction by counsel. Pinned to linux-firmware commit bccca66f. Shipped by Debian in firmware-amd-graphics with amdgpu/; under OPEN_ZERO_ROYALTY_FW_R1 only the modification rights are waived.",
+   "reviewBy": "2027-06-13",
+   "patents": "not assessed",
+   "trademarks": "not assessed",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "not inventoried",
+   "notApplicable": {},
+   "gitCommit": "bccca66f16378bc0097dccadf42b64cf08afb8f5"
   }
  ]
 }

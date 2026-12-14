@@ -60,7 +60,17 @@ Résultat au registre, avec les firmwares AMD et Intel épinglés au commit linu
 - **AMD et Intel** : CONDITIONAL sous FW_R1. Seule manque la notice dans l'ISO.
 - **NVIDIA GSP** : DENIED sous FW_R1 (« No Rental »).
 
-Les tests couvrent ces cas. Prochaine étape : les paquets Debian `firmware-amd-graphics` et `firmware-intel-graphics` sont dans la zone `non-free-firmware`. Le comparateur de l'ISO doit les admettre nommément sous FW_R1, et eux seuls.
+Les tests couvrent ces cas.
+
+**Admission dans l'ISO (14 décembre 2026).** `GPUBNB_FIRMWARE_PROFILE=OPEN_ZERO_ROYALTY_FW_R1` construit l'ISO avec la zone `non-free-firmware`, limitée aux paquets `firmware-amd-graphics` et `firmware-intel-graphics` (`firmware-fw-r1.list.chroot`).
+
+Le comparateur (`--firmware-profile`) n'admet que ces deux paquets, nommés dans `compliance/os/firmware-profiles.json`. Chaque fichier qu'ils installent sous `/usr/lib/firmware` doit se trouver dans `amdgpu/`, `radeon/`, `i915/` ou `xe/` : tout autre blob est refusé, y compris un blob NVIDIA.
+
+Le job CI `firmware-fw-r1-iso` construit cette ISO, la démarre et applique ces règles. Le microcode `radeon` (LICENSE.radeon, `fc6223d4bfe9`) entre au registre avec le même résultat que amdgpu. Sa licence porte en plus une mention de contrôle des exportations américain, à examiner par un avocat.
+
+Restent :
+- épingler chaque firmware à l'empreinte du `.deb` mesurée par ce job, plutôt qu'au seul commit de la licence ;
+- livrer la notice firmware dans l'ISO.
 
 ## 7. Pile graphique et de calcul ouverte : Mesa, NVK, Vulkan, OpenCL
 

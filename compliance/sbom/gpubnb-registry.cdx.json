@@ -2,7 +2,7 @@
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
  "version": 1,
- "serialNumber": "urn:uuid:3fe51749-7370-5f13-8b14-e5f4fd69ea17",
+ "serialNumber": "urn:uuid:4d759f56-9050-5dce-8303-9c077bea5b21",
  "metadata": {
   "timestamp": "2026-12-13T00:00:00Z",
   "component": {
@@ -41729,6 +41729,44 @@
     {
      "name": "gpubnb:reason",
      "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "iso"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "provider-host"
+    }
+   ]
+  },
+  {
+   "type": "firmware",
+   "bom-ref": "gpu-firmware:radeon-linux-firmware",
+   "name": "AMD radeon microcode (linux-firmware radeon/, pre-GCN and early GCN GPUs)",
+   "licenses": [
+    {
+     "license": {
+      "name": "LicenseRef-linux-firmware-radeon"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "DENIED"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "MISSING_NOTICE:iso"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_DENIED:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_DENIED:modifiedRedistribution"
     },
     {
      "name": "gpubnb:context",
