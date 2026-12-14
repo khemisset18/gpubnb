@@ -1,18 +1,22 @@
 [Unit]
 Description=GPUbnb VM GPU host: bench (test key) or guest probe (test VM)
 After=multi-user.target systemd-modules-load.service
+# The bench owns tty1: no login prompt competes with it for the terminal.
+Before=getty@tty1.service
+Conflicts=getty@tty1.service
 ConditionKernelCommandLine=|gpubnb.vmbench=1
 ConditionKernelCommandLine=|gpubnb.vmguest=1
 
 [Service]
 Type=idle
 ExecStart=/usr/local/sbin/gpubnb-vmgpu-boot
-StandardInput=tty
+# Output only. StandardInput=tty would make the service wait for the terminal as
+# long as another process controls it (a getty), and the bench would never start.
+# The script reads nothing: it powers off by itself at the end.
+StandardInput=null
 StandardOutput=tty
 StandardError=tty
 TTYPath=/dev/tty1
-TTYReset=yes
-TTYVHangup=yes
 TimeoutStartSec=infinity
 
 [Install]
