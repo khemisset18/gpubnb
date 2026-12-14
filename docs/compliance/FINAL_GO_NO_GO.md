@@ -106,7 +106,7 @@ Aucune de ces briques ne demande de redevance, de contrat ni d'autorisation. Il 
 
 | Workspace | Décision | Voie ouverte |
 |---|---|---|
-| compute, ai | DENIED (CUDA) | Debian main + Mesa (Rusticl, RADV, ANV) + PoCL + IREE ou CubeCL |
+| compute, ai | DENIED (CUDA) | `workspaces/compute-open/` construite et testée en CI (chantier B) ; ai à dériver avec IREE ou CubeCL |
 | mobile (SDK Google) | DENIED (redistribution interdite) | `Dockerfile.open-tools`, 295 paquets Debian main, à épingler et publier |
 | cloud-desktop, gaming, creator, cad | DENIED (`i965-va-driver-shaders` non-free, plus de 1 000 composants sans licence) | base Debian : Xfce, TigerVNC, noVNC, websockify ; Blender et FreeCAD de Debian main |
 | data, video, audio, api | UNKNOWN (conda-forge, FFmpeg) | Debian main + FFmpeg de Debian (LGPL/GPL, sans `--enable-nonfree`) |
@@ -174,7 +174,7 @@ Chantiers indépendants, menés en parallèle :
 | Chantier | Blocages levés | Livrable vérifiable | Dépend de |
 |---|---|---|---|
 | A. ISO reproductible | B-04, B-05, B-18 | Miroir snapshot daté, empreinte de chaque `.deb`, image source, copyrights extraits en artefact CI et lus | — |
-| B. Image compute ouverte | B-06 | **Commencé** : `workspaces/compute-open/` (Debian main, Mesa Rusticl, PoCL, IREE 3.14.0 épinglé par empreinte). Test de fumée réussi en local : OpenCL sur PoCL et Rusticl/llvmpipe, IREE sur CPU et sur Vulkan/lavapipe. Workflow `compute-open-image.yml` et inventaire de licences branchés | — |
+| B. Image compute ouverte | B-06 | **Construite et testée en CI** (commit `067c599`) : `workspaces/compute-open/` (Debian main, Mesa Rusticl 25.0.7, PoCL, IREE 3.14.0 et ml-dtypes épinglés). Test de fumée réussi sans GPU (run 49183915854) : OpenCL vérifié sur 1 048 576 éléments avec PoCL et avec Rusticl, IREE vérifié sur CPU et sur Vulkan (lavapipe). Inventaire (run 49183915851) : 180 paquets dpkg, tous dans `main`, tous avec copyright, 58 copyrights en texte libre à lire, aucun paquet signalé, 9 distributions PyPI. Restent la lecture des 58 copyrights, les notices, la source et un essai sur GPU | — |
 | C. Images bureau Debian | cloud-desktop, gaming, creator, cad | Xfce + TigerVNC + noVNC sur Debian main ; inventaire sans paquet non-free | — |
 | D. Images Jupyter Debian | B-08 | data, video, audio, api sans conda-forge ; FFmpeg de Debian | — |
 | E. Mobile open-tools | B-07, B-09 | Image épinglée, SBOM, notices et source | D-6 pour la publication |
