@@ -86,7 +86,7 @@ Questions toujours ouvertes (aucune ne bloque les essais techniques) : Q-2, Q-3,
 
 ## 7. Ce qui est prouvé, et ce qui ne l'est pas
 
-- **Prouvé en CI (sans GPU physique)** : construction de l'ISO Debian main sans firmware GPU ; démarrage dans QEMU avec un IOMMU émulé et une carte d'affichage émulée ; contrôles IOMMU et remapping ; liaison à `vfio-pci` ; démarrage de VM recevant la carte par VFIO ; panne simulée et récupération ; disque interne émulé inchangé ; rapport sur la clé USB émulée. Run : voir la PR.
+- **Prouvé en CI (sans GPU physique)** : construction de l'ISO Debian main sans firmware GPU ; démarrage dans QEMU avec un IOMMU émulé et une carte d'affichage émulée ; contrôles IOMMU et remapping ; liaison à `vfio-pci` ; démarrage de VM recevant la carte par VFIO ; panne simulée et récupération ; disque interne émulé inchangé ; rapport sur la clé USB émulée. **Réussi le 14 décembre 2026** (run 49363398572, commit `2187505`) : hôte en KVM, IOMMU et remapping PASS, audit firmware PASS, carte vue par la VM de test en 16 s à chaque cycle, panne et récupération PASS, VM complète qui voit la carte (`1234:1111`) avec 0 fichier de firmware GPU, disque interne inchangé.
 - **À prouver sur la GTX 1650 du propriétaire** (procédure `gpubnb-os/vm-gpu/windows/PROCEDURE_WINDOWS.md`) : groupe IOMMU réel, reset réel, VM qui lit la puce (registre PMC_BOOT_0) sans pilote ni firmware, cycles et récupération ; puis installation par le « client » d'un système dans la VM.
 - **Non prouvé** : effacement de la VRAM (B-VM-2) ; cartes AMD et Intel (matériel D-2) ; tenue juridique du modèle (questions section 4).
 
