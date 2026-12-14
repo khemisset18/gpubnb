@@ -1,0 +1,19 @@
+[Unit]
+Description=GPUbnb GPU qualification bench (live test key)
+After=multi-user.target systemd-udev-settle.service
+ConditionKernelCommandLine=!gpubnb.bench=off
+Conflicts=getty@tty1.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gpubnb-gpu-bench-boot
+StandardInput=tty
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,33 @@
+#!/bin/sh
+# Started by gpubnb-gpu-bench.service on the live test key. Runs the bench once,
+# shows where the report went, then waits for Enter and powers off. Everything it
+# changes (firmware masking, nouveau, vfio-pci) lives in RAM and ends at power-off.
+set -u
+serial=/dev/ttyS0
+log() { printf '%s\n' "$*"; [ -w "$serial" ] && printf '%s\n' "$*" > "$serial" 2>/dev/null || true; }
+clear 2>/dev/null || true
+log "=================================================================="
+log " GPUbnb · banc de qualification GPU (clé de test, système en RAM)"
+log " Aucun disque interne n'est monté, formaté ni modifié."
+log " Le rapport sera écrit sur la clé USB, dossier GPUbnb-rapports."
+log "=================================================================="
+ci=0
+grep -qw 'gpubnb.ci=1' /proc/cmdline && ci=1
+wait_usb=600
+[ "$ci" = 1 ] && wait_usb=0
+if [ -w "$serial" ]; then
+  /opt/gpubnb/bench/gpubnb-gpu-bench --from-cmdline --wait-usb "$wait_usb" 2>&1 | tee "$serial"
+else
+  /opt/gpubnb/bench/gpubnb-gpu-bench --from-cmdline --wait-usb "$wait_usb" 2>&1
+fi
+rc=$?
+log "GPUBNB_BENCH_DONE rc=$rc"
+if [ "$ci" = 1 ]; then
+  systemctl poweroff
+  exit 0
+fi
+log ""
+log "Terminé. Le rapport est sur la clé USB : GPUbnb-rapports/."
+log "Appuyez sur Entrée pour éteindre l'ordinateur, puis retirez la clé."
+read -r _ || true
+systemctl poweroff
