@@ -1,0 +1,99 @@
+GPUbnb evidence (derived) - Linux 6.8 drivers/vfio: no firmware loading
+Source: http://archive.ubuntu.com/ubuntu/pool/main/l/linux/linux_6.8.0.orig.tar.gz
+Source sha256: 26512115972bdf017a4ac826cc7d3e9b0ba397d4f85cd330e4e4ff54c78061c8
+Method: every file under linux-6.8/drivers/vfio searched for the kernel firmware loader API
+  (request_firmware, request_firmware_direct, request_firmware_nowait, firmware_request_nowarn,
+   firmware_request_platform, request_partial_firmware_into_buf, <linux/firmware.h>).
+
+Files searched: 74
+Matches: 0
+
+Interrupt remapping guard (vfio_iommu_type1.c):
+  vfio_iommu_type1.c:46: static bool allow_unsafe_interrupts;
+  vfio_iommu_type1.c:47: module_param_named(allow_unsafe_interrupts,
+  vfio_iommu_type1.c:48: allow_unsafe_interrupts, bool, S_IRUGO | S_IWUSR);
+  vfio_iommu_type1.c:49: MODULE_PARM_DESC(allow_unsafe_interrupts,
+  vfio_iommu_type1.c:2263: if (!allow_unsafe_interrupts &&
+  vfio_iommu_type1.c:2265: pr_warn("%s: No interrupt remapping support.  Use the module param \"allow_unsafe_interrupts\" to enable VFIO IOMMU support on this platform\n",
+
+SPDX of the two drivers used by GPUbnb:
+  pci/vfio_pci.c: // SPDX-License-Identifier: GPL-2.0-only
+  pci/vfio_pci_core.c: // SPDX-License-Identifier: GPL-2.0-only
+  vfio_iommu_type1.c: // SPDX-License-Identifier: GPL-2.0-only
+  vfio_main.c: // SPDX-License-Identifier: GPL-2.0-only
+
+File list (path sha256):
+  linux-6.8/drivers/vfio/Kconfig 0af5cdc69aa5e04650e2a53b2df7c9364ea4dcbe6b6a28cf40fd40a465672a4f
+  linux-6.8/drivers/vfio/Makefile 52b9ebc83a4c6fdb8528e8e92cce1fcee97afab0ff287594a3dd584e816ac473
+  linux-6.8/drivers/vfio/cdx/Kconfig 314973192a02c1a3549379ad0b37e054f90da7dd9ae57498dd8748740b390a7a
+  linux-6.8/drivers/vfio/cdx/Makefile eb4c6428d124c5befb92d83ab0ead6ad4e49f7eddbeaf08252d453c2ab66b772
+  linux-6.8/drivers/vfio/cdx/main.c 01c0e6d5a42c77893ee583ac9d484871c364700643c303c770e35787e3ced774
+  linux-6.8/drivers/vfio/cdx/private.h 83ac330b285b2ba1c7f0359daf1331bc05e8e433b558b034021c5fdcb0588fb9
+  linux-6.8/drivers/vfio/container.c 5adbcf7bbddf2dd1aa5dd5a4b7a0706e550557db0949f29cd0899c5a9812832f
+  linux-6.8/drivers/vfio/debugfs.c 6459330b20788398ec675dafa24afe77d7674c24d8eb924640715e23d3e60d97
+  linux-6.8/drivers/vfio/device_cdev.c bb5770174f6424122d5b9bbd70e2c9ade34db61125cfebe4017553c82b72fae4
+  linux-6.8/drivers/vfio/fsl-mc/Kconfig 8b7f7d906cb6ef4d5be1b921a9b8c58cca2d1dd5bdd4d5b7f5bddb08457560fe
+  linux-6.8/drivers/vfio/fsl-mc/Makefile 8288921d4d2f25a8e59f0887e8ed4d2d16c19a042b37c42f23ac3ecbe2c4f680
+  linux-6.8/drivers/vfio/fsl-mc/vfio_fsl_mc.c 3abefee6e63bd7e70872ba30aa471b9052797af39ca9fb72e9bbb6fa92f2e660
+  linux-6.8/drivers/vfio/fsl-mc/vfio_fsl_mc_intr.c 83c8a7e22b3c1a4026c9ac8da2777abe83a64112049ec3b97770d619e5f276cd
+  linux-6.8/drivers/vfio/fsl-mc/vfio_fsl_mc_private.h f582e41b6934de0ab7d5bf11bc1a61f9e00c157591131e4d8818d6f146b94db8
+  linux-6.8/drivers/vfio/group.c a1fc6d5479e1b7a058595c961bfb47df6642dc1b2c7bab248d7b7c51f4b4b778
+  linux-6.8/drivers/vfio/iommufd.c abbeeafb77057d3d7350e21cd535c68bb3b3a7bac7f600024ae76bdd344f9b03
+  linux-6.8/drivers/vfio/mdev/Kconfig 0f9a2b434fabae306d60f3cec40f8fc06ceb4aaecc45da1a3a18e2d889444508
+  linux-6.8/drivers/vfio/mdev/Makefile 437e321e61ad7cc9945c6f4de2156daa0f3c03c8fee097397fad4ba18fe4ab05
+  linux-6.8/drivers/vfio/mdev/mdev_core.c 2e29c1e4eb41e7d1254cacb490e1924068b82718e5ceaaccf413f2143ae17fe4
+  linux-6.8/drivers/vfio/mdev/mdev_driver.c 7e35f01d4f0fcad7e07e4e14e0a23667065f65c6be493759278009c9d073cd8c
+  linux-6.8/drivers/vfio/mdev/mdev_private.h afbc232e944688c5da0dfbf05fb65c69267f07d93e14fa8e67762dd9af3a702f
+  linux-6.8/drivers/vfio/mdev/mdev_sysfs.c 6dd9ead3ae00118edd129a35bfa42b7b65e023bff5adcbbdacc684f87c71259b
+  linux-6.8/drivers/vfio/pci/Kconfig 9c2318bbdfad78050aa7e20422fae380f3afe5e54939e11fc70c00e63bc627bb
+  linux-6.8/drivers/vfio/pci/Makefile 6e3878bcb9ddaae90a8f70a239dd822933d68fcc3f3f6ec633bdbc027bd9a8f6
+  linux-6.8/drivers/vfio/pci/hisilicon/Kconfig 422cfcf966ec182c6a60c792e97a31d9ca340a1585e889f4ae7116d6468e2a6b
+  linux-6.8/drivers/vfio/pci/hisilicon/Makefile 9586e808b1bfe547343c7a20ca790f84eef8552d9b030355acc64e15e3d3a595
+  linux-6.8/drivers/vfio/pci/hisilicon/hisi_acc_vfio_pci.c 0847c432d0d4ac7f6afcd6641f55b045ef755566180c16834a7fb210158582cb
+  linux-6.8/drivers/vfio/pci/hisilicon/hisi_acc_vfio_pci.h 293eeea1270efc04613fe8eda1374652ce9c1a67e60a7a26718e07f906b0afa5
+  linux-6.8/drivers/vfio/pci/mlx5/Kconfig 2e845e50f672c32c2f36ac67efe699537ddf9d0a7f4b8a108cfd75f34aa642fe
+  linux-6.8/drivers/vfio/pci/mlx5/Makefile ee22191e02224c03733f221406625053bb5c07c141921f6b40dbe6de4180de2e
+  linux-6.8/drivers/vfio/pci/mlx5/cmd.c b1aeb9e89f1aa76aae445ac351f7713c6e81daa0ce30f01c4e978296a94bc18d
+  linux-6.8/drivers/vfio/pci/mlx5/cmd.h 0727a9ab40dd18c6ee4ced0f794d97f05dd3456877ca1f6073abc447f8d7a74c
+  linux-6.8/drivers/vfio/pci/mlx5/main.c 5c1364123733e83449f7aef3fd2f038cfa03125e43c1b43538544c025a43dfe9
+  linux-6.8/drivers/vfio/pci/pds/Kconfig b282c64be0c70c0e5b4678371a0789b2e67729b2d6f5f29ccc40324b35a3812e
+  linux-6.8/drivers/vfio/pci/pds/Makefile cb58de08c9f76c364950b311543fd87a0fd7d925130fd8b587fc0ec3338054fc
+  linux-6.8/drivers/vfio/pci/pds/cmds.c 4f6d04d23de85c8c42f18a48df890e68b998d489085a79fb6e054527e7193df4
+  linux-6.8/drivers/vfio/pci/pds/cmds.h 7308c8ea9cc722c8f950eb2d947e65874a734bf6f56add4d0ad71d531e87475e
+  linux-6.8/drivers/vfio/pci/pds/dirty.c c92e8c1feb37b26785a2a27b2561aa30b38a7327fe00d5bdde23982b8eec5855
+  linux-6.8/drivers/vfio/pci/pds/dirty.h 645ed0fe4a22130dc51d39cad94d36722d297674c42b7d980ad28c7263e61577
+  linux-6.8/drivers/vfio/pci/pds/lm.c 421f0043e0c642a734c32a1ca1b6132c912c5e076bf603758558b950bc1e4de1
+  linux-6.8/drivers/vfio/pci/pds/lm.h 16063819ff4a57badb3fe713bf66298a0932b00177f9a37c3f11b06d8b209108
+  linux-6.8/drivers/vfio/pci/pds/pci_drv.c 9dd8dbfa1fbae9adc75289ec92986c06b7cd4b6dc9a030847f16e66f48c06162
+  linux-6.8/drivers/vfio/pci/pds/pci_drv.h f4a31efc58c109b00d433bc8706fb9cdd2704cd03524e5202fcd7d4e2e39ec67
+  linux-6.8/drivers/vfio/pci/pds/vfio_dev.c a3ba4d2c5d0d5464c410d16bfc6fc77b6c8cbbb0b9136f7e90bf47ae3bc1a6f0
+  linux-6.8/drivers/vfio/pci/pds/vfio_dev.h 31e18d50bfb062cc1091eeea3a612be638e3d75c6be0160694468a5021439c66
+  linux-6.8/drivers/vfio/pci/trace.h 569b51725c575edfed816295c2962d4270716c30f0f053addcb7e570b6bcb30d
+  linux-6.8/drivers/vfio/pci/vfio_pci.c c01a47466fbcb4edfefe54bc4b727c74bc277defb9d6d6d9a526f779b8a0795d
+  linux-6.8/drivers/vfio/pci/vfio_pci_config.c fb1e0e1c0e972c15d1d15c8e57aa3c7dbc024a11b8d473bebdb9943287686c57
+  linux-6.8/drivers/vfio/pci/vfio_pci_core.c 162097bdb963b089a9f4395d2785da2e7cecabeddaf9b49732c967334de9f7ce
+  linux-6.8/drivers/vfio/pci/vfio_pci_igd.c c32742f7cf4053ee14a7da8a97feca29c46d1994a79ad8dc637246455c9aa5f7
+  linux-6.8/drivers/vfio/pci/vfio_pci_intrs.c 89bad9daf9cab595a2369275f0a40735f9d331bb9ce4eba874b44551ac89cf41
+  linux-6.8/drivers/vfio/pci/vfio_pci_priv.h 7768820defbe549f122360065f7ffd12fd7951e9c7b2a10256025db44ed5ed5f
+  linux-6.8/drivers/vfio/pci/vfio_pci_rdwr.c 72f7dd52f60b4481d9979eaf8e969bcb7e1a0dac9b19d0a660bd00e997599b4c
+  linux-6.8/drivers/vfio/pci/vfio_pci_zdev.c 413f486453ffff2a25d30a06699cd85162092657ce2bcfc63352a2d2c9fe4ca1
+  linux-6.8/drivers/vfio/pci/virtio/Kconfig 4ae177b695ed51913cc007cbba822a8ad04dd77957eed58a3ebed3ef9e16a1ca
+  linux-6.8/drivers/vfio/pci/virtio/Makefile 76878617d4504f967378665d8ae8b983f0a38b6fd29a747d8552d108fb8ad54a
+  linux-6.8/drivers/vfio/pci/virtio/main.c e00af2176852f53901daa9a8a2dc4f9d512ca81dbbc9368f70f6324e4b6de4a9
+  linux-6.8/drivers/vfio/platform/Kconfig 95cc0cac97d6dea79f8e51bc445051e3cb2e58eed446a0a8772c4162d609a2da
+  linux-6.8/drivers/vfio/platform/Makefile 25fc5e325fa4d3a6825102873cf5a58b368bfa787de693bd62bf3cd6d88fd218
+  linux-6.8/drivers/vfio/platform/reset/Kconfig 3ca926aa9ae8e7cdd62786ce4534c41954e3f173d0a2ce678c7328f22105e107
+  linux-6.8/drivers/vfio/platform/reset/Makefile 78b5e42989c6b359fd9b39c7038dc4776fe8705b3c0b225858ef2e326dd1c814
+  linux-6.8/drivers/vfio/platform/reset/vfio_platform_amdxgbe.c 794b614120b92ccc368004e073f70970bfb1114d94b5b590ee467813fc31af2e
+  linux-6.8/drivers/vfio/platform/reset/vfio_platform_bcmflexrm.c ea2d2d8e26b4c2ef2628b664011f6dce95afab5a047fdaa1f6bc766514276230
+  linux-6.8/drivers/vfio/platform/reset/vfio_platform_calxedaxgmac.c d6f24ad40625db05c801a209435818baedb2061bac3a6b286bc28cd36c951207
+  linux-6.8/drivers/vfio/platform/vfio_amba.c ac79d928c0c96936e99d68b73f1fb78723998b3c2fcc70d8ee1fe49051308dc8
+  linux-6.8/drivers/vfio/platform/vfio_platform.c 2bfb9a66fa1f05ec2396ad401cc30212486f6768ff4aa802b5f08fe6c7d8a17b
+  linux-6.8/drivers/vfio/platform/vfio_platform_common.c 7ccde02e543a7ab0c8668dfa27cd2f77a0a3848bd542947f0b45fdf2e1d7f093
+  linux-6.8/drivers/vfio/platform/vfio_platform_irq.c e07824274f1c049ba2f74bf4720c746b66a847f3b451a6c01d097a61c6d04c9d
+  linux-6.8/drivers/vfio/platform/vfio_platform_private.h 3a013c8ed69da8fc1798238cc31acf83920240fbf4d03580094f9ec8a9f24e9b
+  linux-6.8/drivers/vfio/vfio.h 75243807d1bb1563179cf9fcf2c630163770362f413a1d035707914d3569eee2
+  linux-6.8/drivers/vfio/vfio_iommu_spapr_tce.c c1825142cd31821b70ca4a5daf5efae99b8e115538cdc12e9f6d18d1c7d53102
+  linux-6.8/drivers/vfio/vfio_iommu_type1.c b51d88b911cbf8546b872ab72cfeccb4b56bfd77cdc26e670ce537b7fe0015d3
+  linux-6.8/drivers/vfio/vfio_main.c 6f54051829d92f0d9b8e9ddcceef5e85cb302d5f110c69bd00ff8a6df7182671
+  linux-6.8/drivers/vfio/virqfd.c acc95e2792af194a1b074ae9bc6e3df1150765705496b0b2d199f2d7266d7184

@@ -1,0 +1,15 @@
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+kmod
+pciutils
+usbutils
+util-linux
+ca-certificates
+less
+python3
+qemu-system-x86
+qemu-utils
+ovmf
+nftables

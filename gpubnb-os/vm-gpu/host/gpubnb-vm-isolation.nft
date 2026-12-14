@@ -1,0 +1,15 @@
+#!/usr/sbin/nft -f
+# GPUbnb VM GPU host: a rental VM reaches the Internet, never the owner's network.
+# QEMU runs as user gpubnb-vm with user-mode networking, so every packet of the VM
+# leaves the host as a socket of that user: filter on the socket owner. Only new
+# outgoing connections are filtered, so replies on ports forwarded to the VM by
+# GPUbnb still flow. 127.0.0.0/8 matters: user-mode networking maps 10.0.2.2 in the
+# VM to the host's loopback. DNS (UDP 53) stays allowed for the host resolver.
+table inet gpubnb_vm {
+  chain output {
+    type filter hook output priority 0; policy accept;
+    meta skuid "gpubnb-vm" ct state new ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10, 127.0.0.0/8 } udp dport != 53 drop
+    meta skuid "gpubnb-vm" ct state new ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10, 127.0.0.0/8 } meta l4proto != udp drop
+    meta skuid "gpubnb-vm" ct state new ip6 daddr { fc00::/7, fe80::/10, ::1/128 } drop
+  }
+}

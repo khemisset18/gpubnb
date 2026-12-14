@@ -1,0 +1,19 @@
+[Unit]
+Description=GPUbnb VM GPU host: bench (test key) or guest probe (test VM)
+After=multi-user.target systemd-modules-load.service
+ConditionKernelCommandLine=|gpubnb.vmbench=1
+ConditionKernelCommandLine=|gpubnb.vmguest=1
+
+[Service]
+Type=idle
+ExecStart=/usr/local/sbin/gpubnb-vmgpu-boot
+StandardInput=tty
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TimeoutStartSec=infinity
+
+[Install]
+WantedBy=multi-user.target

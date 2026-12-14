@@ -633,6 +633,28 @@
    "sourceSha256": "4a4b6abf5ec830139b503ead65c4d3d0ed4882572ad4ddccea739d13e011a969",
    "sha256": "caca232b7d0402d95a2a295ba22964a397d39ecf9e75cea5ce08d215dca7a68c",
    "file": "compliance/evidence/caca232b7d0402d95a2a295ba22964a397d39ecf9e75cea5ce08d215dca7a68c.txt"
+  },
+  {
+   "id": "linux-6.8/drivers/vfio#no-firmware-loading",
+   "url": "http://archive.ubuntu.com/ubuntu/pool/main/l/linux/linux_6.8.0.orig.tar.gz#linux-6.8/drivers/vfio",
+   "publisher": "Linux kernel (Ubuntu noble source package linux 6.8.0)",
+   "subject": "vfio, vfio-pci and vfio_iommu_type1 never call the kernel firmware loader: binding a GPU to vfio-pci reads no firmware file; vfio refuses a VM without interrupt remapping unless allow_unsafe_interrupts is set; all files GPL-2.0-only",
+   "retrieved": "2026-12-14",
+   "kind": "derived",
+   "sourceSha256": "26512115972bdf017a4ac826cc7d3e9b0ba397d4f85cd330e4e4ff54c78061c8",
+   "sha256": "781942bb6d423b18b5c3222dd63636d5283b3ebefa3bc8cdd836b1b7d06f29bc",
+   "file": "compliance/evidence/781942bb6d423b18b5c3222dd63636d5283b3ebefa3bc8cdd836b1b7d06f29bc.txt"
+  },
+  {
+   "id": "ubuntu/ovmf-2024.02-2/copyright",
+   "url": "http://archive.ubuntu.com/ubuntu/pool/main/e/edk2/ovmf_2024.02-2_all.deb#usr/share/doc/ovmf/copyright",
+   "publisher": "Debian/Ubuntu edk2 maintainers",
+   "subject": "OVMF (UEFI firmware of the rental VM): BSD-2-Clause-Patent for edk2 and OvmfPkg; bundled OpenSSL under the OpenSSL licence; no usage, hosting or rental restriction. Package digest f266d23604c4ca119f3dde83f2d7a65dad6cc2b93f0a8e07ee7b9eea1f64b217",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "4dc477bbbff94330c712d9d85b512f62525d306296dfd3bfa58dc38e65a7b662",
+   "sha256": "4dc477bbbff94330c712d9d85b512f62525d306296dfd3bfa58dc38e65a7b662",
+   "file": "compliance/evidence/4dc477bbbff94330c712d9d85b512f62525d306296dfd3bfa58dc38e65a7b662.txt"
   }
  ],
  "inaccessible": [
