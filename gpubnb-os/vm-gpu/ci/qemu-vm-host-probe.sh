@@ -36,7 +36,7 @@ accel=tcg; cpu=max
 if [[ -w /dev/kvm ]]; then accel=kvm; cpu=host; fi
 echo "level 1 accel=$accel"
 serial="$ev/serial.log"
-append='boot=live components intel_iommu=on iommu=pt modprobe.blacklist=nouveau,nvidia,nvidia_drm,nvidia_modeset,amdgpu,radeon'
+append='boot=live components intel_iommu=on iommu=pt modprobe.blacklist=nouveau,nvidia,nvidia_drm,nvidia_modeset,nvidiafb,rivafb,amdgpu,radeon'
 append+=' console=ttyS0,115200n8 gpubnb.vmbench=1 gpubnb.ci=1 gpubnb.gpu=0000:01:00.0'
 # intel-iommu must come before the devices it translates.
 timeout -k 10s 4200s qemu-system-x86_64 -machine "q35,accel=$accel,kernel-irqchip=split" -cpu "$cpu" -m 6144 -smp 4 \

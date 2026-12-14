@@ -52,6 +52,9 @@ VENDORS = {"10de": "NVIDIA", "1002": "AMD", "8086": "Intel", "1234": "QEMU (ému
 # its firmware). The rented card must be on vfio-pci or on no driver at all.
 GPU_HOST_DRIVERS = {"nouveau", "nvidia", "nvidia_drm", "nvidia-gpu", "amdgpu", "radeon", "i915", "xe",
                     "snd_hda_intel", "xhci_hcd", "nvidia-i2c", "i2c-nvidia-gpu", "ucsi_ccg"}
+# Modules of NVIDIA's proprietary driver (out of tree). In-tree GPL modules whose
+# name starts with nvidia (nvidiafb, nvidia-wmi-ec-backlight) are not concerned.
+PROPRIETARY_KO = re.compile(r"^nvidia(-drm|-modeset|-uvm|-peermem|-vgpu-vfio)?\.ko(\.(xz|zst|gz))?$")
 GPU_KERNEL_MODULES = ("nouveau", "nvidia", "nvidia_drm", "nvidia_modeset", "nvidia_uvm", "amdgpu", "radeon", "xe")
 # Firmware directories of GPU vendors in linux-firmware. The VM host profile
 # (hostGpuFirmware=none) ships none of them.
@@ -278,7 +281,7 @@ def proprietary_modules(host: Host) -> list[str]:
     if base and base.is_dir():
         for dirpath, _, files in os.walk(base):
             for f in files:
-                if re.match(r"^nvidia(-|_|\.)", f) or f.startswith("nvidia.ko"):
+                if PROPRIETARY_KO.match(f):
                     hits.append(os.path.join(dirpath, f).removeprefix(str(host.root)))
     return sorted(hits)
 

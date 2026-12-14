@@ -27,7 +27,7 @@ lb config --ignore-system-defaults --mode debian --distribution trixie \
   --debian-installer none --firmware-binary false --firmware-chroot false \
   --apt-secure true --apt-recommends false --uefi-secure-boot enable --checksums sha256 \
   --iso-volume GPUBNBVM --iso-application 'GPUbnb VM GPU host' --iso-publisher 'GPUbnb' \
-  --bootappend-live 'boot=live components quiet intel_iommu=on iommu=pt modprobe.blacklist=nouveau,nvidia,nvidia_drm,nvidia_modeset,amdgpu,radeon console=ttyS0,115200n8 console=tty0 gpubnb.vmbench=1'
+  --bootappend-live 'boot=live components quiet intel_iommu=on iommu=pt modprobe.blacklist=nouveau,nvidia,nvidia_drm,nvidia_modeset,nvidiafb,rivafb,amdgpu,radeon console=ttyS0,115200n8 console=tty0 gpubnb.vmbench=1'
 mkdir -p config/package-lists config/hooks/normal \
   config/includes.chroot/opt/gpubnb/vmgpu/data config/includes.chroot/usr/local/sbin \
   config/includes.chroot/etc/modprobe.d config/includes.chroot/etc/nftables.d \
@@ -67,8 +67,9 @@ for d in nvidia amdgpu radeon i915 xe; do
     fi
   done
 done
-if find /lib/modules /usr/lib/modules -name 'nvidia*.ko*' 2>/dev/null | grep -q .; then
-  echo 'NVIDIA kernel module found' >&2; exit 1
+if find /lib/modules /usr/lib/modules -regextype posix-extended \
+     -regex '.*/nvidia(-drm|-modeset|-uvm|-peermem|-vgpu-vfio)?\.ko(\.(xz|zst|gz))?' 2>/dev/null | grep .; then
+  echo 'NVIDIA proprietary kernel module found' >&2; exit 1
 fi
 if dpkg-query -W -f '${Package} ${Section}\n' | grep -E ' (non-free|non-free-firmware|contrib)/'; then
   echo 'package outside Debian main' >&2; exit 1

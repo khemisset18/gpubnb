@@ -156,6 +156,14 @@ class Preflight(unittest.TestCase):
         fh.w(f"lib/modules/{KREL}/updates/dkms/nvidia.ko", "")
         self.assertEqual(vm.firmware_audit(fh.host())["status"], "FAIL")
 
+    def test_in_tree_gpl_modules_named_nvidia_are_not_proprietary(self):
+        fh = FakeHost(self.t); gtx1650(fh)
+        fh.w(f"lib/modules/{KREL}/kernel/drivers/video/fbdev/nvidia/nvidiafb.ko.xz", "")
+        fh.w(f"lib/modules/{KREL}/kernel/drivers/platform/x86/nvidia-wmi-ec-backlight.ko.xz", "")
+        self.assertEqual(vm.firmware_audit(fh.host())["status"], "PASS")
+        fh.w(f"lib/modules/{KREL}/updates/dkms/nvidia-uvm.ko.zst", "")
+        self.assertEqual(vm.firmware_audit(fh.host())["proprietaryModules"], [f"/lib/modules/{KREL}/updates/dkms/nvidia-uvm.ko.zst"])
+
     def test_card_driven_by_nouveau_on_the_host(self):
         fh = FakeHost(self.t); gtx1650(fh, driver="nouveau")
         fh.w("proc/modules", "nouveau 1 0 - Live 0x0\n")

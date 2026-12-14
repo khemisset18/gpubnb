@@ -1,6 +1,6 @@
 # Décision finale · offre commerciale Zero Royalty
 
-Mise à jour : 14 décembre 2026. Rapport en 15 points. Chaque constat cite une preuve stockée sous `compliance/evidence/` par son empreinte SHA-256, un run de CI ou un fichier du dépôt. Ce document ne donne pas de taux de conformité : un seul composant refusé dans une combinaison suffit à refuser la combinaison.
+Mise à jour : 14 décembre 2026 (profil VM GPU ajouté, PR #445). Rapport en 15 points. Chaque constat cite une preuve stockée sous `compliance/evidence/` par son empreinte SHA-256, un run de CI ou un fichier du dépôt. Ce document ne donne pas de taux de conformité : un seul composant refusé dans une combinaison suffit à refuser la combinaison.
 
 ## 1. Décision
 
@@ -26,7 +26,7 @@ Au 14 décembre 2026, 00 h 04 UTC : **49 contrôles réussis, aucun échec, 4 en
 
 ## 4. Registre des droits
 
-**1 299 composants : 918 ALLOWED, 7 CONDITIONAL, 15 DENIED, 359 UNKNOWN.**
+**1 301 composants : 918 ALLOWED, 7 CONDITIONAL, 15 DENIED, 361 UNKNOWN** (registre régénéré le 14 décembre 2026 avec le workflow `vm-gpu-passthrough`).
 
 - Les 918 ALLOWED sont les dépendances npm, Cargo et PyPI de l'API, du Host Desktop, de l'agent et du programme d'escrow.
 - Les 8 composants ajoutés le 14 décembre (sections 7 à 9) sont des candidats de remplacement : 7 en CONDITIONAL, en attente de leurs notices et de leur source, et Mesa en UNKNOWN (section 7).
@@ -39,7 +39,8 @@ Au 14 décembre 2026, 00 h 04 UTC : **49 contrôles réussis, aucun échec, 4 en
 - CUDA 12.9 : location, modification et dérivés interdits. `ad6f5853fba0`.
 - **Turing (GTX 1660, TU116), vérifié dans le code le 14 décembre 2026** (`NVIDIA_TURING_QUALIFICATION.md`) : sans aucun fichier NVIDIA, nouveau n'active pas le moteur de calcul (`gm200_gr_nofw`, `45e36f384792`) et NVK refuse la carte. Avec le firmware signé sans GSP, le calcul fonctionne aux horloges de démarrage (pas de reclocking, `0843a6bbb781`) ; avec le GSP, aux horloges complètes. Les deux jeux de fichiers sont sous `LICENCE.nvidia` (WHENCE, `caca232b7d04`) : **le blocage ne vient pas du GSP seul mais de tout firmware NVIDIA signé, et c'est le seul composant bloquant** ; nouveau, NVK, Rusticl, IREE et CubeCL sont libres.
 - **Kepler et Maxwell 1 (GM107, GM108)** calculent avec un microcode MIT écrit par nouveau (`82e3f794c8a8`, `dbf3d62b04a0`), NVK conforme : candidats au profil strict, jamais essayés.
-- Banc de qualification et ISO de test USB non destructive : `gpubnb-os/gpu-bench/` (PR #443) ; l'essai physique sur la GTX 1660 du propriétaire est à faire.
+- Banc de qualification et ISO de test USB non destructive : `gpubnb-os/gpu-bench/` (PR #443) ; l'essai physique est à faire. **Correction du 14 décembre 2026** : la carte du propriétaire est une **GeForce GTX 1650** (TU117, Turing, 4 Go), d'après les essais précédents sur main (`RC1_REPORT.md`, `docs/FIRST_REAL_GPU_RENTAL_RESULT.md`), et non une GTX 1660 ; même génération, mêmes conclusions de licence. Les bancs détectent désormais le modèle exact.
+- **Profil VM GPU, hôte sans firmware GPU** (`VM_GPU_PASSTHROUGH.md`, `gpubnb-os/vm-gpu/`, PR #445, 14 décembre 2026) : mise en œuvre du modèle 2. L'hôte (ISO Debian `main` seule) ne charge ni nouveau, ni nvidia, ni amdgpu, ni radeon, et ne contient aucun fichier sous `/lib/firmware/{nvidia,amdgpu,radeon,i915,xe}` ; la carte entière passe à une VM par `vfio-pci`, qui ne lit aucun firmware (74 fichiers de `drivers/vfio` de Linux 6.8 lus, 0 appel au chargeur de firmware, `781942bb6d42`). Le client installe son système, ses pilotes et ses firmwares. Contrôles avant activation (IOMMU, groupe, remapping des interruptions, reset, audit firmware), isolation (seccomp, utilisateur dédié, disques `/dev` refusés, nftables), récupération après panne et banc physique automatique : construits et testés en CI sur carte émulée ; **essai sur la GTX 1650 à faire**. Restriction tirée du texte : pilote propriétaire GeForce interdit au client sur une carte louée (2.8 « you own », `d088d505751b`).
 - **Propriétaire loueur, GPUbnb simple intermédiaire** (`NVIDIA_OWNER_RENTAL_STUDY.md`, 14 décembre 2026, étude non juridique) : l'accord du propriétaire ne lève rien, car il possède la carte, pas le logiciel (`bc5225a57f49`, préambule et 7). Pilote propriétaire : **toujours refusé**, 2.7 interdit au propriétaire lui-même de « provide commercial hosting services » (`d088d505751b`). Firmware `LICENCE.nvidia` sous nouveau : le blocage devient une question d'interprétation (2.1.1 « Enterprise », 2.1.3 « rent the SOFTWARE ») sans être levé : **non qualifié**. Vast.ai, Salad et RunPod louent des GeForce sans autorisation publique connue de NVIDIA : tolérance de fait, pas droit ; NVIDIA a fait suspendre une offre GeForce chez Sakura Internet en 2017.
 
 **Modèle économique** (`MARKETPLACE_LEGAL_VIABILITY.md`, 14 décembre 2026, étude non juridique ; matrice `compliance/marketplace/admission-matrix.json`, vérifiée par `scripts/marketplace-matrix.mjs`) : les licences NVIDIA interdisent de louer le *logiciel* ou d'héberger avec le pilote, pas de louer le *matériel*, dont la vente est exclue de `LICENCE.nvidia` (préambule). En **location de matériel physique** ou de **machine complète à distance où le client installe lui-même son système et ses firmwares** (hôte sans aucun firmware GPU, carte entière en VFIO), toutes les générations NVIDIA deviennent **CANDIDATE** avec la pile libre ; le pilote propriétaire GeForce reste refusé (2.8 « you own »). En vente de calcul ou exécution de tâches, NVIDIA Maxwell 2+ reste **UNCERTAIN**. AMD et Intel sont CANDIDATE dans les cinq modèles. CANDIDATE n'est pas une qualification : essai matériel et relecture juridique restent requis.
@@ -95,6 +96,9 @@ Aucune de ces briques ne demande de redevance, de contrat ni d'autorisation. Il 
 - **QEMU** : « as a whole is released under the GNU General Public License, version 2 ». `139c64b7a9ae`. CONDITIONAL : notice et source correspondante à publier avec l'ISO (B-04). Les firmwares embarqués par QEMU (SeaBIOS, iPXE, OVMF) relèvent de leurs propres licences, à lire dans l'inventaire de l'ISO.
 - **libvirt** : LGPL-2.1-or-later. `8177f9751321`. CONDITIONAL. Il est absent de l'ISO ; l'agent peut piloter QEMU directement.
 - **Exclus par conception** : NVIDIA vGPU, VMware, Citrix et RDS (licence payante ou serveur de licences).
+- **VFIO sans firmware (Établi, code)** : `vfio`, `vfio-pci` et `vfio_iommu_type1` n'appellent jamais le chargeur de firmware ; vfio refuse une VM sans remapping des interruptions (`781942bb6d42`). Lier une carte NVIDIA, AMD ou Intel à `vfio-pci` ne fait lire aucun fichier à l'hôte.
+- **OVMF** (UEFI de la VM, edk2) : BSD-2-Clause-Patent, OpenSSL intégré sous licence OpenSSL, aucune restriction d'usage (`4dc477bbbff9`, paquet `ovmf_2024.02-2`).
+- **Profil `vm-gpu-vfio`** : `gpubnb-os/vm-gpu/`, analyse dans `VM_GPU_PASSTHROUGH.md`.
 - L'entrée historique `virtualisation:qemu-libvirt` reste UNKNOWN (non épinglée) ; elle est remplacée par les deux entrées épinglées.
 
 ## 10. GPUbnb OS Open (ISO)
@@ -125,7 +129,9 @@ Aucune de ces briques ne demande de redevance, de contrat ni d'autorisation. Il 
 | GPU NVIDIA (pilote propriétaire, GSP, CUDA) | **Refusé** | La licence interdit la location et l'hébergement commercial ; GeForce est exclu du datacenter | B-01 · `d088d505751b`, `bc5225a57f49`, `ad6f5853fba0` |
 | GPU NVIDIA Maxwell 2 à Blackwell avec nouveau/NVK (dont GTX 1660) | **Refusé** | Le calcul exige un firmware signé NVIDIA (avec ou sans GSP), sous `LICENCE.nvidia` qui interdit la location ; sans firmware, pas de calcul | B-01 · `bc5225a57f49`, `caca232b7d04`, `45e36f384792` |
 | GPU NVIDIA Kepler, GM107, GM108 avec nouveau/NVK | **Inconnu** | Microcode libre de nouveau, aucun fichier NVIDIA ; jamais essayé sur matériel | `82e3f794c8a8` · NVIDIA_TURING_QUALIFICATION.md |
-| GPU NVIDIA Maxwell 2 à Blackwell, nouveau/NVK, location du matériel ou de la machine entière, firmware installé par le client | **Inconnu** (CANDIDATE sur le texte) | Le propriétaire ne fournit ni n'exécute aucun firmware NVIDIA ; le client est le licencié ; profil d'hôte VFIO à construire et tester ; questions Q-2 et Q-3 | `bc5225a57f49` · MARKETPLACE_LEGAL_VIABILITY.md |
+| GPU NVIDIA Maxwell 2 à Blackwell, nouveau/NVK, location du matériel ou de la machine entière, firmware installé par le client | **Inconnu** (CANDIDATE sur le texte) | Le propriétaire ne fournit ni n'exécute aucun firmware NVIDIA ; le client est le licencié ; profil d'hôte VFIO **construit et testé en CI sur carte émulée** (PR #445), essai sur la GTX 1650 à faire ; questions Q-2 et Q-3 | `bc5225a57f49`, `781942bb6d42` · VM_GPU_PASSTHROUGH.md |
+| Profil d'hôte VM GPU `vm-gpu-vfio` (KVM, QEMU, VFIO, OVMF, aucun firmware GPU) | **Inconnu** | Composants libres sans restriction de location (`fb5a425bd3b3`, `139c64b7a9ae`, `4dc477bbbff9`) ; notices et sources GPL de l'ISO à livrer (B-04) ; aucun essai sur carte réelle ; effacement de la VRAM entre clients non résolu (B-VM-2) | VM_GPU_PASSTHROUGH.md |
+| Pilote propriétaire GeForce installé par le client dans une VM louée | **Refusé** | 1.1c (« infrastructure you own or lease ») est favorable, mais 2.8 limite le logiciel GeForce aux cartes « you own » | `d088d505751b` |
 | GPU AMD | **Refusé (strict) ; droits établis sous FW_R1** | Firmware binaire sans droit de modification. Le profil `OPEN_ZERO_ROYALTY_FW_R1`, approuvé le 14 décembre 2026, lève ce seul motif : il ne reste que la notice à livrer dans l'ISO | B-02 · `572872598565` |
 | GPU Intel récents (GuC/HuC requis) | **Refusé (strict) ; droits établis sous FW_R1** | Même motif, même effet du profil firmware | B-02 · `8542aeabf276`, `26b3c946f1f3` |
 | iGPU Intel Gen9 à Gen12 sans GuC | **Inconnu** | Seule voie sans firmware sur le papier ; jamais essayée sur du matériel | B-03 |
@@ -190,7 +196,8 @@ Chantiers indépendants, menés en parallèle :
 | E. Mobile open-tools | B-07, B-09 | Image épinglée, SBOM, notices et source | D-6 pour la publication |
 | F. AgentOS | 16 espaces | `node:22` et Playwright épinglés par empreinte ; Chromium de Debian | — |
 | G. Hygiène du dépôt | B-16, Redis | Actions GitHub épinglées par commit ; supabase-js depuis npm ; Valkey à la place de Redis | — |
-| H2. Banc NVIDIA | B-01 | **Construit** (PR #443) : banc 3 modes nouveau, ISO de test USB, procédure Windows ; essai physique GTX 1660 par le propriétaire | — |
+| H2. Banc NVIDIA | B-01 | **Construit** (PR #443) : banc 3 modes nouveau, ISO de test USB, procédure Windows ; essai physique sur la GTX 1650 du propriétaire | — |
+| K. Location de VM, GPU dédié | B-01 (modèle 2), B-VM-1 à B-VM-6 | **Construit** (PR #445) : outil `gpubnb-vmgpu` (contrôles, VFIO, VM, récupération), ISO hôte Debian `main` sans firmware GPU, banc automatique, essai CI imbriqué ; restent l'essai sur la GTX 1650, une carte AMD (D-2), l'effaceur de VRAM et l'accès distant par la passerelle | essai physique par k |
 | H. Banc matériel | B-03 | `workspaces/compute-open/smoke.sh` lancé avec `--device /dev/dri`, puis en `kvm-vfio` ; résultats signés et joints au registre d'admission | D-2 |
 | I. Sources et services | B-13, B-15 | Textes lus depuis les runners CI et stockés comme preuves ; conditions des services lues ou remplacement auto-hébergé | D-7 |
 | J. Mineurs | B-10 | Build XMRig GPL reproductible ; lolMiner retiré de l'offre | D-4 |

@@ -75,7 +75,7 @@ jobs:
           if grep -E 'lib/firmware/(nvidia|amdgpu|radeon|i915|xe)/.' "$RUNNER_TEMP/iso/rootfs-files.txt"; then
             echo 'GPU firmware in the host image' >&2; exit 1
           fi
-          if grep -E '/nvidia[^/]*\.ko' "$RUNNER_TEMP/iso/rootfs-files.txt"; then
+          if grep -E '/nvidia(-drm|-modeset|-uvm|-peermem|-vgpu-vfio)?\.ko(\.(xz|zst|gz))?$' "$RUNNER_TEMP/iso/rootfs-files.txt"; then
             echo 'NVIDIA kernel module in the host image' >&2; exit 1
           fi
           if grep -Ei '^(firmware-(nvidia|amd|intel|misc|linux-nonfree)|nvidia-|libnvidia|xserver-xorg-video-nvidia)' "$RUNNER_TEMP/iso/packages.txt"; then
