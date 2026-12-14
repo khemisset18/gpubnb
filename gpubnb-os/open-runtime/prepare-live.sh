@@ -15,14 +15,40 @@ out=$1
 [[ ! -e "$out" && ! -L "$out" ]] || { echo 'Output directory must not already exist.' >&2; exit 2; }
 mkdir -- "$out"
 cd -- "$out"
+# Firmware profile (compliance/open-policy.json, firmwareProfiles). Default: strict, main
+# only. OPEN_ZERO_ROYALTY_FW_R1 adds the non-free-firmware area for the two GPU firmware
+# packages of firmware-fw-r1.list.chroot and nothing else (--firmware-chroot stays false).
+profile=${GPUBNB_FIRMWARE_PROFILE:-OPEN_ZERO_ROYALTY}
+case "$profile" in
+  OPEN_ZERO_ROYALTY) areas=main ;;
+  OPEN_ZERO_ROYALTY_FW_R1) areas='main non-free-firmware' ;;
+  *) echo "Unknown firmware profile: $profile" >&2; exit 2 ;;
+esac
 lb config --ignore-system-defaults --mode debian --distribution trixie \
-  --architectures amd64 --binary-image iso-hybrid --archive-areas main \
-  --parent-archive-areas main --debian-installer none \
+  --architectures amd64 --binary-image iso-hybrid --archive-areas "$areas" \
+  --parent-archive-areas "$areas" --debian-installer none \
   --firmware-binary false --firmware-chroot false --apt-secure true \
   --apt-recommends false --uefi-secure-boot enable --checksums sha256 \
   --bootappend-live 'boot=live components console=tty0 console=ttyS0,115200n8'
 mkdir -p config/package-lists
 cp -- "$src/diagnostic.list.chroot" config/package-lists/gpubnb-diagnostic.list.chroot
+if [[ $profile == OPEN_ZERO_ROYALTY_FW_R1 ]]; then
+  cp -- "$src/firmware-fw-r1.list.chroot" config/package-lists/gpubnb-firmware-fw-r1.list.chroot
+  # The two Debian packages also carry non-GPU blobs under other licences (AMD NPU,
+  # Intel IPU camera, VPU...). Only the GPU directories covered by the profile ship;
+  # the blobs themselves are never modified. No package from main installs firmware.
+  mkdir -p config/hooks/normal
+  cat > config/hooks/normal/9000-gpubnb-firmware-fw-r1.hook.chroot <<'HOOK'
+#!/bin/sh
+set -eu
+fw=/usr/lib/firmware
+[ -d "$fw" ] || exit 0
+find "$fw" -mindepth 1 -maxdepth 1 ! -name amdgpu ! -name radeon ! -name i915 ! -name xe -exec rm -rf -- {} +
+# The initramfs was built while every blob was present: rebuild it from what remains.
+if command -v update-initramfs >/dev/null; then update-initramfs -u -k all; fi
+HOOK
+  chmod 0755 config/hooks/normal/9000-gpubnb-firmware-fw-r1.hook.chroot
+fi
 units=config/includes.chroot/etc/systemd/system
 mkdir -p "$units/multi-user.target.wants"
 cp -- "$src/gpubnb-diagnostic-ready.service" "$units"

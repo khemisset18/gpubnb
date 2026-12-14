@@ -66,7 +66,25 @@ Résultat au registre, avec les firmwares AMD et Intel épinglés au commit linu
 - **AMD et Intel** : CONDITIONAL sous FW_R1. Seule manque la notice dans l'ISO.
 - **NVIDIA GSP** : DENIED sous FW_R1 (« No Rental »).
 
-Les tests couvrent ces cas. Prochaine étape : les paquets Debian `firmware-amd-graphics` et `firmware-intel-graphics` sont dans la zone `non-free-firmware`. Le comparateur de l'ISO doit les admettre nommément sous FW_R1, et eux seuls.
+Les tests couvrent ces cas.
+
+**Admission dans l'ISO (14 décembre 2026).** `GPUBNB_FIRMWARE_PROFILE=OPEN_ZERO_ROYALTY_FW_R1` construit l'ISO avec la zone `non-free-firmware`, limitée aux paquets `firmware-amd-graphics` et `firmware-intel-graphics` (`firmware-fw-r1.list.chroot`).
+
+Le comparateur (`--firmware-profile`) n'admet que ces deux paquets, nommés dans `compliance/os/firmware-profiles.json`. Chaque fichier qu'ils installent sous `/usr/lib/firmware` doit se trouver dans `amdgpu/`, `radeon/`, `i915/` ou `xe/` : tout autre blob est refusé, y compris un blob NVIDIA.
+
+Le job CI `firmware-fw-r1-iso` construit cette ISO, la démarre et applique ces règles. Le microcode `radeon` (LICENSE.radeon, `fc6223d4bfe9`) entre au registre avec le même résultat que amdgpu. Sa licence porte en plus une mention de contrôle des exportations américain, à examiner par un avocat.
+
+**Résultat CI (run 49191508822, commit `4d179c2`).** L'ISO FW_R1 est construite et démarre. Elle contient 292 paquets :
+
+- 290 dans `main` ;
+- `firmware-amd-graphics` et `firmware-intel-graphics` 20250410-2, admis par le profil.
+
+Après filtrage, AMD garde 887 fichiers et Intel 66, tous dans `amdgpu/`, `radeon/`, `i915/` et `xe/`. Les blobs NPU et IPU (caméra), sous d'autres licences, ont été retirés avant la régénération de l'initramfs. Aucun paquet n'est sans copyright, et l'empreinte de chaque `.deb` est relevée.
+
+Restent :
+- épingler les deux firmwares à l'empreinte de leur `.deb` plutôt qu'au seul commit de la licence ;
+- livrer une notice firmware explicite dans l'ISO ;
+- un essai sur un GPU AMD ou Intel réel.
 
 ## 7. Pile graphique et de calcul ouverte : Mesa, NVK, Vulkan, OpenCL
 
@@ -135,7 +153,7 @@ Aucune de ces briques ne demande de redevance, de contrat ni d'autorisation. Il 
 | GPU AMD | **Refusé (strict) ; droits établis sous FW_R1** | Firmware binaire sans droit de modification. Le profil `OPEN_ZERO_ROYALTY_FW_R1`, approuvé le 14 décembre 2026, lève ce seul motif : il ne reste que la notice à livrer dans l'ISO | B-02 · `572872598565` |
 | GPU Intel récents (GuC/HuC requis) | **Refusé (strict) ; droits établis sous FW_R1** | Même motif, même effet du profil firmware | B-02 · `8542aeabf276`, `26b3c946f1f3` |
 | iGPU Intel Gen9 à Gen12 sans GuC | **Inconnu** | Seule voie sans firmware sur le papier ; jamais essayée sur du matériel | B-03 |
-| GPUbnb OS Open (ISO) | **Inconnu** | 290 paquets, tous dans `main` et tous avec copyright ; aucun n'a d'empreinte, 203 ont des licences non SPDX et 72 sources GPL ne sont pas publiées | B-04, B-05, B-18 |
+| GPUbnb OS Open (ISO) | **Inconnu** | 290 paquets, tous dans `main`, avec copyright et empreinte : 15 autorisés, 83 sans source GPL/LGPL publiée, 192 avec une licence non SPDX ou en texte libre | B-04, B-05, B-18 |
 | Virtualisation KVM/QEMU/VFIO | **Inconnu** | Noyau GPL-2.0 ; licences QEMU (GPL-2.0) et libvirt (LGPL-2.1+) lues le 14 décembre 2026 et entrées au registre en CONDITIONAL (notice et source à livrer) ; le paquet QEMU de l'ISO reste UNKNOWN | B-05 · `139c64b7a9ae`, `8177f9751321` |
 | Docker Engine (moby) dans l'ISO | **Inconnu** | moby est sous Apache-2.0 (`7c87873291f2`), mais le paquet Debian `docker.io` cite des licences non SPDX | B-18 |
 | Docker Desktop (agent Windows) | **Refusé** | La licence est payante au-delà de 250 salariés ou de 10 M$ de chiffre d'affaires | B-11 · `44c39c5e346d` |
@@ -190,7 +208,7 @@ Chantiers indépendants, menés en parallèle :
 | Chantier | Blocages levés | Livrable vérifiable | Dépend de |
 |---|---|---|---|
 | A. ISO reproductible | B-04, B-05, B-18 | Miroir snapshot daté, empreinte de chaque `.deb`, image source, copyrights extraits en artefact CI et lus | — |
-| B. Image compute ouverte | B-06 | **Construite et testée en CI** (commit `067c599`) : `workspaces/compute-open/` (Debian main, Mesa Rusticl 25.0.7, PoCL, IREE 3.14.0 et ml-dtypes épinglés). Test de fumée réussi sans GPU (run 49183915854) : OpenCL vérifié sur 1 048 576 éléments avec PoCL et avec Rusticl, IREE vérifié sur CPU et sur Vulkan (lavapipe). Inventaire (run 49183915851) : 180 paquets dpkg, tous dans `main`, tous avec copyright, 58 copyrights en texte libre à lire, aucun paquet signalé, 9 distributions PyPI. Restent la lecture des 58 copyrights, les notices, la source et un essai sur GPU | — |
+| B. Image compute ouverte | B-06 | **Construite et testée en CI** (commit `067c599`) : `workspaces/compute-open/` (Debian main, Mesa Rusticl 25.0.7, PoCL, IREE 3.14.0 et ml-dtypes épinglés). Test de fumée réussi sans GPU (run 49183915854) : OpenCL vérifié sur 1 048 576 éléments avec PoCL et avec Rusticl, IREE vérifié sur CPU et sur Vulkan (lavapipe). Inventaire (run 49183915851) : 180 paquets dpkg, tous dans `main`, tous avec copyright, 58 copyrights en texte libre à lire, aucun paquet signalé, 9 distributions PyPI. Notices livrées dans l'image (`/usr/share/doc/gpubnb/compute-open/THIRD-PARTY-NOTICES.txt`, prises en compte par la garde seulement si le Dockerfile les copie). Au registre, `ml-dtypes@0.7.0` est ALLOWED ; le `third_party` d'IREE v3.14.0 a été lu sous-module par sous-module, avec nanobind et les bibliothèques ROCm `ockl.bc`/`ocml.bc` (licence NCSA, ajoutée à la classe permissive). Ses textes sont reproduits dans les notices de l'image. `iree-base-compiler@3.14.0` est désormais ALLOWED. La wheel publiée `iree-base-runtime@3.14.0` reste UNKNOWN : son pilote CUDA est compilé avec `cuda.h` de NVIDIA. Elle est donc remplacée dans l'image par un runtime reconstruit depuis la source v3.14.0 (étape `iree-runtime` du Dockerfile), sans CUDA, HIP ni Tracy. Ce runtime est entré au registre comme `source-build:iree-runtime@v3.14.0`, ALLOWED. Essai local : pilotes `local-sync`, `local-task` et `vulkan` seulement, test IREE réussi sur CPU et sur Vulkan. Restent la lecture des 58 copyrights, la source des paquets GPL et un essai sur GPU | — |
 | C. Images bureau Debian | cloud-desktop, gaming, creator, cad | Xfce + TigerVNC + noVNC sur Debian main ; inventaire sans paquet non-free | — |
 | D. Images Jupyter Debian | B-08 | data, video, audio, api sans conda-forge ; FFmpeg de Debian | — |
 | E. Mobile open-tools | B-07, B-09 | Image épinglée, SBOM, notices et source | D-6 pour la publication |

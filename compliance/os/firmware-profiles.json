@@ -1,0 +1,18 @@
+{
+ "schema": 1,
+ "note": "GPU firmware admitted into GPUbnb OS Open under a versioned firmware profile of compliance/open-policy.json (firmwareProfiles). Only the packages named here may come from non-free-firmware, and each may install files only under the listed firmware directories, so a package that starts shipping blobs under another licence is refused. Every other package must still be in main.",
+ "profiles": {
+  "OPEN_ZERO_ROYALTY_FW_R1": {
+   "packages": {
+    "firmware-amd-graphics": {
+     "components": ["gpu-firmware:amdgpu-linux-firmware", "gpu-firmware:radeon-linux-firmware"],
+     "firmwareDirs": ["amdgpu", "radeon"]
+    },
+    "firmware-intel-graphics": {
+     "components": ["gpu-firmware:intel-guc-huc-dmc"],
+     "firmwareDirs": ["i915", "xe"]
+    }
+   }
+  }
+ }
+}
