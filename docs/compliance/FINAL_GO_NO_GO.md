@@ -13,7 +13,7 @@ Les scripts du dépôt établissent les constats ci-dessous et les tests les vé
 | GPU AMD | **Refusé dans le profil strict** | Firmware binaire sans droit de modification ; il ne serait admissible que si le propriétaire crée un profil d'exception | B-02 · `572872598565` |
 | GPU Intel récents (GuC/HuC requis) | **Refusé dans le profil strict** | Même motif | B-02 · `8542aeabf276`, `26b3c946f1f3` |
 | iGPU Intel Gen9 à Gen12 sans GuC | **Inconnu** | Seule voie sans firmware sur le papier ; jamais essayée sur du matériel | B-03 |
-| GPUbnb OS Open (ISO) | **Inconnu** | 290 paquets, tous dans `main` et tous avec copyright ; aucun n'a d'empreinte, 203 ont des licences non SPDX et 72 sources GPL ne sont pas publiées | B-04, B-05, B-18 |
+| GPUbnb OS Open (ISO) | **Inconnu** | 290 paquets, tous dans `main`, avec copyright et empreinte : 15 autorisés, 83 sans source GPL/LGPL publiée, 192 avec une licence non SPDX ou en texte libre | B-04, B-05, B-18 |
 | Virtualisation KVM/QEMU/VFIO | **Inconnu** | Le noyau est GPL-2.0 ; la licence de QEMU n'est pas encore lue ; libvirt est absent de l'ISO | B-05 |
 | Docker Engine (moby) dans l'ISO | **Inconnu** | moby est sous Apache-2.0 (`7c87873291f2`), mais le paquet Debian `docker.io` cite des licences non SPDX | B-18 |
 | Docker Desktop (agent Windows) | **Refusé** | La licence est payante au-delà de 250 salariés ou de 10 M$ de chiffre d'affaires | B-11 · `44c39c5e346d` |
@@ -42,7 +42,7 @@ Les scripts du dépôt établissent les constats ci-dessous et les tests les vé
 
 1. **Une combinaison complète et testée sur du matériel réel** : matériel, firmware, pilote, système, moteur, image, modèles, codecs et virtualisation, pour l'usage `commercial-rental`. Chaque composant doit être ALLOWED à son empreinte exacte, et le registre d'admission doit citer le SHA-256 de `compliance/license-registry.json`. La CI le vérifie.
 2. **Le choix du propriétaire sur le firmware (B-02)**. Sans exception, seuls les iGPU Intel sans GuC restent possibles, et ils n'ont pas été essayés (B-03).
-3. **Une ISO reproductible et complète (B-04, B-18)** : miroir daté, empreinte de chaque `.deb`, image source publiée, lecture des 203 fichiers copyright non SPDX.
+3. **Une ISO reproductible et complète (B-04, B-18)** : miroir daté, image source publiée, lecture des 192 fichiers copyright non SPDX ou en texte libre.
 4. **Au moins une image Workspace reconstruite sur Debian main**, épinglée par empreinte, inventoriée sans paquet non libre, avec ses sources et ses notices, puis publiée sur décision du propriétaire (B-08, B-09).
 5. **La lecture des sources restées inaccessibles (B-13)** et des conditions des services externes (B-15).
 6. **Les décisions du propriétaire** sur la licence du code GPUbnb et l'accord du second contributeur (B-14).

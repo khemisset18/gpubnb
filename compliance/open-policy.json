@@ -47,15 +47,15 @@
  },
  "licenseClasses": {
   "permissive": {
-   "spdx": ["MIT", "MIT-0", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-1-Clause", "BSD-2-Clause", "BSD-3-Clause", "BSD-3-Clause-Clear", "ISC", "Zlib", "Unicode-3.0", "Unicode-DFS-2016", "BSL-1.0", "0BSD", "CC0-1.0", "Unlicense", "Python-2.0", "PSF-2.0", "BlueOak-1.0.0", "X11", "Libpng", "OpenSSL"],
+   "spdx": ["MIT", "MIT-0", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-1-Clause", "BSD-2-Clause", "BSD-3-Clause", "BSD-3-Clause-Clear", "ISC", "Zlib", "Unicode-3.0", "Unicode-DFS-2016", "BSL-1.0", "0BSD", "CC0-1.0", "Unlicense", "Python-2.0", "PSF-2.0", "BlueOak-1.0.0", "X11", "Libpng", "OpenSSL", "curl"],
    "obligations": { "distributed": ["notice"] }
   },
   "weak-copyleft": {
-   "spdx": ["MPL-2.0", "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later", "EPL-2.0"],
+   "spdx": ["MPL-2.0", "LGPL-2.0-only", "LGPL-2.0-or-later", "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later", "EPL-2.0"],
    "obligations": { "distributed": ["notice", "corresponding-source"] }
   },
   "strong-copyleft": {
-   "spdx": ["GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-only", "GPL-3.0-or-later", "GPL-2.0-only WITH Linux-syscall-note"],
+   "spdx": ["GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-only", "GPL-3.0-or-later", "GPL-2.0-only WITH Linux-syscall-note", "GPL-1.0-or-later"],
    "obligations": { "distributed": ["notice", "corresponding-source"] }
   },
   "network-copyleft": {

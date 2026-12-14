@@ -120,12 +120,13 @@ export function compare(actual, reference, { publication = false } = {}) {
   const got = new Map(actual.map(p => [key(p), p]));
   for (const [k, p] of got) {
     const r = ref.get(k);
-    if (!r) problems.push(`NOT_IN_REGISTRY: ${p.name} ${p.version} (${p.arch})`);
-    else if (r.version !== p.version) (publication ? problems : warnings).push(`DIGEST_CHANGED: ${p.name} ${r.version} -> ${p.version}`);
+    if (!r) { problems.push(`NOT_IN_REGISTRY: ${p.name} ${p.version} (${p.arch})`); continue; }
+    if (r.version !== p.version) { (publication ? problems : warnings).push(`DIGEST_CHANGED: ${p.name} ${r.version} -> ${p.version}`); continue; }
     // Same version, other bytes: never expected from the Debian archive, always refused.
-    else if (r.debSha256 && p.debSha256 && r.debSha256 !== p.debSha256) problems.push(`DIGEST_CHANGED: ${p.name} ${p.version} archive ${r.debSha256} -> ${p.debSha256}`);
+    if (r.debSha256 && p.debSha256 && r.debSha256 !== p.debSha256) problems.push(`DIGEST_CHANGED: ${p.name} ${p.version} archive ${r.debSha256} -> ${p.debSha256}`);
     else if (!r.debSha256 && p.debSha256) warnings.push(`DIGEST_NOT_RECORDED: ${p.name} ${p.version} (the reference has no archive digest)`);
-    else if (JSON.stringify(r.licences) !== JSON.stringify(p.licences)) problems.push(`LICENCE_CHANGED: ${p.name} ${p.version}`);
+    // Checked on its own: a digest finding never hides a licence change.
+    if (JSON.stringify(r.licences) !== JSON.stringify(p.licences)) problems.push(`LICENCE_CHANGED: ${p.name} ${p.version}`);
   }
   for (const [k, r] of ref) if (!got.has(k)) problems.push(`REMOVED: ${r.name} ${r.version} (${r.arch}) is in the reference but not in the image`);
   return { problems, warnings };
