@@ -526,12 +526,13 @@ class Bench:
             closed = self.runner.run("cgroup-open-closed", ["systemd-run", "--wait", "--pipe", "--quiet", "-p", "DevicePolicy=closed", *opener], 60)
             allowed = self.runner.run("cgroup-open-allowed", ["systemd-run", "--wait", "--pipe", "--quiet", "-p", "DevicePolicy=closed",
                                                               "-p", f"DeviceAllow={render} rw", *opener], 60)
-            out["cgroupOpenOk"] = closed["rc"] != 0 and allowed["rc"] == 0
+            # The refusal only counts when the unit ran: a missing D-Bus also exits non-zero.
+            out["cgroupOpenOk"] = allowed["rc"] == 0 and closed["rc"] != 0 and "bus" not in closed["stderr"].lower()
         if render and icd and shutil.which("systemd-run"):
             closed = self.runner.run("cgroup-device-closed", ["systemd-run", "--wait", "--pipe", "--quiet", "-p", "DevicePolicy=closed", *env_args, *probe], 120)
             allowed = self.runner.run("cgroup-device-allowed", ["systemd-run", "--wait", "--pipe", "--quiet", "-p", "DevicePolicy=closed",
                                                                  "-p", f"DeviceAllow={render} rw", *env_args, *probe], 180)
-            out["cgroupDenied"] = closed["rc"] != 0
+            out["cgroupDenied"] = closed["rc"] != 0 and "bus" not in closed["stderr"].lower()
             out["cgroupAllowed"] = allowed["rc"] == 0
             out["cgroupOk"] = out["cgroupDenied"] and out["cgroupAllowed"]
         if render and shutil.which("bwrap"):
