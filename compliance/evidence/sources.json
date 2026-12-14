@@ -545,6 +545,138 @@
    "sourceSha256": "5fb56999e1a03f47af5583af4089e00d04b68f87d4fadd659a5927ecd7687c3d",
    "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
    "file": "compliance/evidence/3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04.txt"
+  },
+  {
+   "id": "iree-3p/llvm-project",
+   "url": "https://raw.githubusercontent.com/iree-org/llvm-project/a7dcddcdd7fe0d6bed9f79e0090ac6438b05f794/llvm/LICENSE.TXT",
+   "publisher": "LLVM Project",
+   "subject": "LLVM licence (IREE v3.14.0 submodule a7dcddcd)",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+   "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+   "file": "compliance/evidence/8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee.txt"
+  },
+  {
+   "id": "iree-3p/flatcc",
+   "url": "https://raw.githubusercontent.com/dvidelabs/flatcc/9362cd00f0007d8cbee7bff86e90fb4b6b227ff3/LICENSE",
+   "publisher": "flatcc",
+   "subject": "flatcc licence (Apache-2.0)",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "c8f0d9c1f92c658d87ebd854ee7447a3d3912d2c3a5c78c117787be5d5da8af3",
+   "sha256": "c8f0d9c1f92c658d87ebd854ee7447a3d3912d2c3a5c78c117787be5d5da8af3",
+   "file": "compliance/evidence/c8f0d9c1f92c658d87ebd854ee7447a3d3912d2c3a5c78c117787be5d5da8af3.txt"
+  },
+  {
+   "id": "iree-3p/tracy",
+   "url": "https://raw.githubusercontent.com/wolfpld/tracy/f2a4f2529e7e71844c9e434b877770a21ecf7587/LICENSE",
+   "publisher": "Tracy",
+   "subject": "Tracy profiler licence (BSD-3-Clause)",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "27ab6b51e57f7e263a6e953d9c8984cd26e69d2f7606bde81e4b3048acf30732",
+   "sha256": "27ab6b51e57f7e263a6e953d9c8984cd26e69d2f7606bde81e4b3048acf30732",
+   "file": "compliance/evidence/27ab6b51e57f7e263a6e953d9c8984cd26e69d2f7606bde81e4b3048acf30732.txt"
+  },
+  {
+   "id": "iree-3p/spirv-cross",
+   "url": "https://raw.githubusercontent.com/KhronosGroup/SPIRV-Cross/7affe74d77f93a622bb5002789d5332d32e512ee/LICENSE",
+   "publisher": "Khronos Group",
+   "subject": "SPIRV-Cross licence (Apache-2.0)",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "file": "compliance/evidence/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+  },
+  {
+   "id": "iree-3p/vulkan-headers",
+   "url": "https://raw.githubusercontent.com/KhronosGroup/Vulkan-Headers/df60f0316899460eeaaefa06d2dd7e4e300c1604/LICENSE.md",
+   "publisher": "Khronos Group",
+   "subject": "Vulkan headers licence (Apache-2.0 or MIT)",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "ac24e5ea920e4318e4d02c4086ae51f53cfb03feed06c18df1019e7ada1ec7bc",
+   "sha256": "ac24e5ea920e4318e4d02c4086ae51f53cfb03feed06c18df1019e7ada1ec7bc",
+   "file": "compliance/evidence/ac24e5ea920e4318e4d02c4086ae51f53cfb03feed06c18df1019e7ada1ec7bc.txt"
+  },
+  {
+   "id": "iree-3p/webgpu-headers",
+   "url": "https://raw.githubusercontent.com/webgpu-native/webgpu-headers/fa1c6ab4927ef1fa5731907b42b62ea93119866c/LICENSE",
+   "publisher": "WebGPU native",
+   "subject": "webgpu-headers licence (BSD-3-Clause)",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "17420d366df90c474bd70ad474694956cdb7fc64be70387a49a45458c4152d22",
+   "sha256": "17420d366df90c474bd70ad474694956cdb7fc64be70387a49a45458c4152d22",
+   "file": "compliance/evidence/17420d366df90c474bd70ad474694956cdb7fc64be70387a49a45458c4152d22.txt"
+  },
+  {
+   "id": "iree-3p/musl",
+   "url": "https://raw.githubusercontent.com/powderluv/musl/3f701faace7addc75d16dea8a6cd769fa5b3f260/COPYRIGHT",
+   "publisher": "musl",
+   "subject": "musl licence (MIT)",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+   "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+   "file": "compliance/evidence/f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af.txt"
+  },
+  {
+   "id": "iree-3p/stablehlo",
+   "url": "https://raw.githubusercontent.com/iree-org/stablehlo/57f1d925d4ea258fa882c37d02e0124c5d57a5b9/LICENSE",
+   "publisher": "OpenXLA StableHLO",
+   "subject": "StableHLO licence (Apache-2.0)",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+   "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+   "file": "compliance/evidence/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt"
+  },
+  {
+   "id": "iree-3p/torch-mlir",
+   "url": "https://raw.githubusercontent.com/iree-org/torch-mlir/68244564a58e6eb48f15460dff217c135da631f6/LICENSE",
+   "publisher": "torch-mlir",
+   "subject": "torch-mlir licence (Apache-2.0 WITH LLVM-exception / BSD)",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "0d54ab46994e1cd0a8ab7d0d454ed2068392163b00706b1a125e909dbca672b4",
+   "sha256": "0d54ab46994e1cd0a8ab7d0d454ed2068392163b00706b1a125e909dbca672b4",
+   "file": "compliance/evidence/0d54ab46994e1cd0a8ab7d0d454ed2068392163b00706b1a125e909dbca672b4.txt"
+  },
+  {
+   "id": "iree-3p/hip-build-deps",
+   "url": "https://raw.githubusercontent.com/iree-org/hip-build-deps/f7d58d4b1b82896458dd52aebc7328f88eaa5b16/LICENSE",
+   "publisher": "SHARK infrastructure",
+   "subject": "hip-build-deps licence (MIT)",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "3db6effe201ef8ea47f9ebc1ff3fbc6962fcb97ce5e1de0cdbe929195b79ccda",
+   "sha256": "3db6effe201ef8ea47f9ebc1ff3fbc6962fcb97ce5e1de0cdbe929195b79ccda",
+   "file": "compliance/evidence/3db6effe201ef8ea47f9ebc1ff3fbc6962fcb97ce5e1de0cdbe929195b79ccda.txt"
+  },
+  {
+   "id": "iree-3p/nanobind",
+   "url": "https://raw.githubusercontent.com/wjakob/nanobind/af676a380af20cbc9ee59bbc93869bda7bf28ed8/LICENSE",
+   "publisher": "nanobind",
+   "subject": "nanobind licence (BSD-3-Clause)",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "f305091a4e57805870b217a28ea4b1f16610eece8457d2370f822a9696b75836",
+   "sha256": "f305091a4e57805870b217a28ea4b1f16610eece8457d2370f822a9696b75836",
+   "file": "compliance/evidence/f305091a4e57805870b217a28ea4b1f16610eece8457d2370f822a9696b75836.txt"
+  },
+  {
+   "id": "iree-3p/rocm-device-libs",
+   "url": "https://raw.githubusercontent.com/ROCm/llvm-project/164abfc7fe8a7ec099e57e307c3c51914a72e129/amd/device-libs/LICENSE.TXT",
+   "publisher": "AMD",
+   "subject": "ROCm-Device-Libs licence (NCSA), ockl.bc and ocml.bc in the compiler wheel",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "a4e8e3ba6e9255928a29d3085f929de402e61413cb0c49276e16b558effa8a2a",
+   "sha256": "a4e8e3ba6e9255928a29d3085f929de402e61413cb0c49276e16b558effa8a2a",
+   "file": "compliance/evidence/a4e8e3ba6e9255928a29d3085f929de402e61413cb0c49276e16b558effa8a2a.txt"
   }
  ],
  "inaccessible": [

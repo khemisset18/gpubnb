@@ -105,7 +105,8 @@
     "BlueOak-1.0.0",
     "X11",
     "Libpng",
-    "OpenSSL"
+    "OpenSSL",
+    "NCSA"
    ],
    "obligations": {
     "distributed": [

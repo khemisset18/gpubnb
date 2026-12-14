@@ -6533,6 +6533,13 @@
    ]
   },
   {
+   "id": "pypi-wheel:iree-base-compiler@3.14.0",
+   "digest": "sha256:df19f8598fd90bdbdd5b5bc2aebb96a9b9059cbf2fb740c874eff4baea7c0955",
+   "contexts": [
+    "workspace-image"
+   ]
+  },
+  {
    "id": "pypi-wheel:ml-dtypes@0.7.0",
    "digest": "sha256:5fb56999e1a03f47af5583af4089e00d04b68f87d4fadd659a5927ecd7687c3d",
    "contexts": [

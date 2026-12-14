@@ -3076,7 +3076,7 @@
    "usage": "in-use",
    "supplier": "IREE project (LF AI & Data)",
    "rightsHolder": "The IREE Authors",
-   "spdx": "Apache-2.0 WITH LLVM-exception AND LicenseRef-iree-bundled-not-inventoried",
+   "spdx": "Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT AND NCSA",
    "sourceUrl": "https://pypi.org/project/iree-base-compiler/3.14.0/",
    "licenseUrl": null,
    "digest": "sha256:df19f8598fd90bdbdd5b5bc2aebb96a9b9059cbf2fb740c874eff4baea7c0955",
@@ -3102,17 +3102,26 @@
     "notice"
    ],
    "evidence": [
-    "iree/d7527a5cff72"
+    "iree/d7527a5cff72",
+    "iree-3p/llvm-project",
+    "iree-3p/flatcc",
+    "iree-3p/stablehlo",
+    "iree-3p/torch-mlir",
+    "iree-3p/musl",
+    "iree-3p/hip-build-deps",
+    "iree-3p/nanobind",
+    "iree-3p/rocm-device-libs",
+    "iree-3p/spirv-cross"
    ],
    "evidenceLevel": "licence of the wheel (metadata and licence files) or of its upstream repository",
-   "justification": "Used by workspaces/compute-open (llvm-cpu and vulkan-spirv targets only). IREE is Apache-2.0 WITH LLVM-exception, but the wheel embeds third-party builds without licence files, so the licence of what is shipped is not fully known: UNKNOWN until IREE third_party at v3.14.0 is inventoried.",
+   "justification": "Used by workspaces/compute-open (llvm-cpu and vulkan-spirv targets only). The wheel ships no licence file; the licences of IREE and of every component it bundles are read at the commits pinned by the v3.14.0 tag and reproduced in the image notices. Conservative union: every submodule licence is counted even if not all are linked.",
    "reviewBy": "2027-06-14",
    "restrictions": {},
    "patents": "express patent licence (Apache-2.0)",
    "trademarks": "not used as GPUbnb marks",
    "royalties": "none stated",
    "extraAuthorisations": "none stated",
-   "transitive": "not inventoried: the wheel bundles LLVM, MLIR, lld, flatcc and Tracy builds and ships no licence or notice file",
+   "transitive": "IREE v3.14.0 submodules read at their pinned commits (llvm-project, flatcc, stablehlo, torch-mlir, musl, hip-build-deps, spirv-cross), nanobind, and the ROCm device libraries ockl.bc and ocml.bc shipped in the wheel (NCSA); googletest and benchmark are test-only",
    "notApplicable": {}
   },
   {
@@ -3123,7 +3132,7 @@
    "usage": "in-use",
    "supplier": "IREE project (LF AI & Data)",
    "rightsHolder": "The IREE Authors",
-   "spdx": "Apache-2.0 WITH LLVM-exception AND LicenseRef-iree-bundled-not-inventoried",
+   "spdx": "Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT AND LicenseRef-NVIDIA-cuda-h-compiled-in",
    "sourceUrl": "https://pypi.org/project/iree-base-runtime/3.14.0/",
    "licenseUrl": null,
    "digest": "sha256:cfbddc3a53346517327cd0d629842fbfb393f64b4b8743f03a59ec3e95012a52",
@@ -3149,17 +3158,24 @@
     "notice"
    ],
    "evidence": [
-    "iree/d7527a5cff72"
+    "iree/d7527a5cff72",
+    "iree-3p/flatcc",
+    "iree-3p/tracy",
+    "iree-3p/vulkan-headers",
+    "iree-3p/webgpu-headers",
+    "iree-3p/musl",
+    "iree-3p/hip-build-deps",
+    "iree-3p/nanobind"
    ],
    "evidenceLevel": "licence of the wheel (metadata and licence files) or of its upstream repository",
-   "justification": "Used by workspaces/compute-open (local-task and vulkan drivers only). Its CUDA and HIP HAL drivers load the vendor libraries at run time and none is installed in the image; iree_smoke.py refuses them. Same bundled-component gap as the compiler.",
+   "justification": "Used by workspaces/compute-open (local-task and vulkan drivers only). Every bundled open component is read. The published wheel also contains the CUDA HAL driver, compiled against NVIDIA cuda.h (CUDA EULA): UNKNOWN until the runtime is rebuilt from source without the CUDA and HIP drivers, or counsel confirms that header-derived code may be redistributed.",
    "reviewBy": "2027-06-14",
    "restrictions": {},
    "patents": "express patent licence (Apache-2.0)",
    "trademarks": "not used as GPUbnb marks",
    "royalties": "none stated",
    "extraAuthorisations": "none stated",
-   "transitive": "not inventoried: the wheel bundles Tracy and IREE runtime third-party code without licence files",
+   "transitive": "IREE v3.14.0 runtime third_party (flatcc, Tracy, Vulkan and WebGPU headers, musl, HIP headers, nanobind); the CUDA HAL driver is compiled against NVIDIA cuda.h, downloaded at build time from the CUDA toolkit",
    "notApplicable": {}
   },
   {

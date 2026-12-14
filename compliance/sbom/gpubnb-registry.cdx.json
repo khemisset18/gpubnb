@@ -2,7 +2,7 @@
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
  "version": 1,
- "serialNumber": "urn:uuid:87b0ef3d-16e3-5349-8995-72e0753f66dd",
+ "serialNumber": "urn:uuid:2d734cb7-b726-519f-80bb-030641676502",
  "metadata": {
   "timestamp": "2026-12-13T00:00:00Z",
   "component": {
@@ -49569,17 +49569,13 @@
    ],
    "licenses": [
     {
-     "expression": "Apache-2.0 WITH LLVM-exception AND LicenseRef-iree-bundled-not-inventoried"
+     "expression": "Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT AND NCSA"
     }
    ],
    "properties": [
     {
      "name": "gpubnb:status",
-     "value": "UNKNOWN"
-    },
-    {
-     "name": "gpubnb:reason",
-     "value": "UNKNOWN_LICENSE:Apache-2.0 WITH LLVM-exception AND LicenseRef-iree-bundled-not-inventoried"
+     "value": "ALLOWED"
     },
     {
      "name": "gpubnb:context",
@@ -49600,7 +49596,7 @@
    ],
    "licenses": [
     {
-     "expression": "Apache-2.0 WITH LLVM-exception AND LicenseRef-iree-bundled-not-inventoried"
+     "expression": "Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT AND LicenseRef-NVIDIA-cuda-h-compiled-in"
     }
    ],
    "properties": [
@@ -49610,7 +49606,7 @@
     },
     {
      "name": "gpubnb:reason",
-     "value": "UNKNOWN_LICENSE:Apache-2.0 WITH LLVM-exception AND LicenseRef-iree-bundled-not-inventoried"
+     "value": "UNKNOWN_LICENSE:Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT AND LicenseRef-NVIDIA-cuda-h-compiled-in"
     },
     {
      "name": "gpubnb:context",
