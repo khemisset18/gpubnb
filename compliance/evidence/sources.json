@@ -523,6 +523,116 @@
    "sourceSha256": "58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
    "sha256": "951449c2b1db0dbac323ac4dff09120f11593a4d84f1c5e246058fd3287943ab",
    "file": "compliance/evidence/951449c2b1db0dbac323ac4dff09120f11593a4d84f1c5e246058fd3287943ab.txt"
+  },
+  {
+   "id": "linux/0c2bc7e77f8a/nouveau/engine/gr/tu102.c",
+   "url": "https://raw.githubusercontent.com/torvalds/linux/0c2bc7e77f8a46125d6da37a048612fe7dd4be24/drivers/gpu/drm/nouveau/nvkm/engine/gr/tu102.c",
+   "publisher": "Linux kernel (torvalds/linux, tag v7.4-rc7)",
+   "subject": "Turing GR firmware interface: signed ACR firmware or nofw (no acceleration)",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "fbc51944c09550e75d85a3ef134d04d918615bcdcf3525cdffb690f1f0ce7f9e",
+   "sha256": "fbc51944c09550e75d85a3ef134d04d918615bcdcf3525cdffb690f1f0ce7f9e",
+   "file": "compliance/evidence/fbc51944c09550e75d85a3ef134d04d918615bcdcf3525cdffb690f1f0ce7f9e.txt"
+  },
+  {
+   "id": "linux/0c2bc7e77f8a/nouveau/engine/gr/gm200.c",
+   "url": "https://raw.githubusercontent.com/torvalds/linux/0c2bc7e77f8a46125d6da37a048612fe7dd4be24/drivers/gpu/drm/nouveau/nvkm/engine/gr/gm200.c",
+   "publisher": "Linux kernel (torvalds/linux, tag v7.4-rc7)",
+   "subject": "gm200_gr_nofw: \"firmware unavailable\", -ENODEV",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "45e36f384792c84078e47909927b9c77ccc0d48cf2b30b7b6cc936ab06d84e18",
+   "sha256": "45e36f384792c84078e47909927b9c77ccc0d48cf2b30b7b6cc936ab06d84e18",
+   "file": "compliance/evidence/45e36f384792c84078e47909927b9c77ccc0d48cf2b30b7b6cc936ab06d84e18.txt"
+  },
+  {
+   "id": "linux/0c2bc7e77f8a/nouveau/engine/gr/gm107.c",
+   "url": "https://raw.githubusercontent.com/torvalds/linux/0c2bc7e77f8a46125d6da37a048612fe7dd4be24/drivers/gpu/drm/nouveau/nvkm/engine/gr/gm107.c",
+   "publisher": "Linux kernel (torvalds/linux, tag v7.4-rc7)",
+   "subject": "Maxwell 1 GR: in-tree nouveau microcode when no firmware file",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "82e3f794c8a8f4e5b83ce1c8bada71b080126ba9b04dd2da2f10f9f522a48877",
+   "sha256": "82e3f794c8a8f4e5b83ce1c8bada71b080126ba9b04dd2da2f10f9f522a48877",
+   "file": "compliance/evidence/82e3f794c8a8f4e5b83ce1c8bada71b080126ba9b04dd2da2f10f9f522a48877.txt"
+  },
+  {
+   "id": "linux/0c2bc7e77f8a/nouveau/engine/gr/gf100.c",
+   "url": "https://raw.githubusercontent.com/torvalds/linux/0c2bc7e77f8a46125d6da37a048612fe7dd4be24/drivers/gpu/drm/nouveau/nvkm/engine/gr/gf100.c",
+   "publisher": "Linux kernel (torvalds/linux, tag v7.4-rc7)",
+   "subject": "gf100_gr_nofw: falls back to built-in microcode",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "dbf3d62b04a065127a7872691fd49c7696e584e25e6a6b17c77f7e91de481a47",
+   "sha256": "dbf3d62b04a065127a7872691fd49c7696e584e25e6a6b17c77f7e91de481a47",
+   "file": "compliance/evidence/dbf3d62b04a065127a7872691fd49c7696e584e25e6a6b17c77f7e91de481a47.txt"
+  },
+  {
+   "id": "linux/0c2bc7e77f8a/nouveau/subdev/gsp/tu116.c",
+   "url": "https://raw.githubusercontent.com/torvalds/linux/0c2bc7e77f8a46125d6da37a048612fe7dd4be24/drivers/gpu/drm/nouveau/nvkm/subdev/gsp/tu116.c",
+   "publisher": "Linux kernel (torvalds/linux, tag v7.4-rc7)",
+   "subject": "TU116 GSP-RM firmware versions 570.144 and 535.113.01",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "3e280f44490c559150daaef52ba2b5e19013d6cc45737578016868daca2218a8",
+   "sha256": "3e280f44490c559150daaef52ba2b5e19013d6cc45737578016868daca2218a8",
+   "file": "compliance/evidence/3e280f44490c559150daaef52ba2b5e19013d6cc45737578016868daca2218a8.txt"
+  },
+  {
+   "id": "linux/0c2bc7e77f8a/nouveau/subdev/gsp/tu102.c",
+   "url": "https://raw.githubusercontent.com/torvalds/linux/0c2bc7e77f8a46125d6da37a048612fe7dd4be24/drivers/gpu/drm/nouveau/nvkm/subdev/gsp/tu102.c",
+   "publisher": "Linux kernel (torvalds/linux, tag v7.4-rc7)",
+   "subject": "NvGspRm option, default true on Turing",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "015da835fd192652203674f5ad567f3797b81d9030dbcdbbd6391470bfabb68c",
+   "sha256": "015da835fd192652203674f5ad567f3797b81d9030dbcdbbd6391470bfabb68c",
+   "file": "compliance/evidence/015da835fd192652203674f5ad567f3797b81d9030dbcdbbd6391470bfabb68c.txt"
+  },
+  {
+   "id": "linux/0c2bc7e77f8a/nouveau/engine/device/base.c",
+   "url": "https://raw.githubusercontent.com/torvalds/linux/0c2bc7e77f8a46125d6da37a048612fe7dd4be24/drivers/gpu/drm/nouveau/nvkm/engine/device/base.c",
+   "publisher": "Linux kernel (torvalds/linux, tag v7.4-rc7)",
+   "subject": "TU116 subdevice list: no clk (no reclocking without GSP); GM107 clk and in-tree PMU",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "0843a6bbb781e2c9348be211084fabf71d4af2d49ad06f5989fa105c98cbd457",
+   "sha256": "0843a6bbb781e2c9348be211084fabf71d4af2d49ad06f5989fa105c98cbd457",
+   "file": "compliance/evidence/0843a6bbb781e2c9348be211084fabf71d4af2d49ad06f5989fa105c98cbd457.txt"
+  },
+  {
+   "id": "mesa/26.2.8/docs/drivers/nvk.rst",
+   "url": "http://archive.ubuntu.com/ubuntu/pool/main/m/mesa/mesa_26.2.8.orig.tar.xz#mesa-26.2.8/docs/drivers/nvk.rst",
+   "publisher": "Mesa 3D project (upstream tarball as mirrored by Ubuntu)",
+   "subject": "NVK hardware support (Kepler to Ada, Blackwell), kernel 6.6+",
+   "retrieved": "2026-12-14",
+   "kind": "verbatim",
+   "sourceSha256": "e4ba633260a31b9eb4696375e65e1d814d566683701b960b1036f9072bd6c77b",
+   "sha256": "e4ba633260a31b9eb4696375e65e1d814d566683701b960b1036f9072bd6c77b",
+   "file": "compliance/evidence/e4ba633260a31b9eb4696375e65e1d814d566683701b960b1036f9072bd6c77b.txt"
+  },
+  {
+   "id": "mesa/26.2.8/nvk_physical_device.c#conformance",
+   "url": "http://archive.ubuntu.com/ubuntu/pool/main/m/mesa/mesa_26.2.8.orig.tar.xz#mesa-26.2.8/src/nouveau/vulkan/nvk_physical_device.c",
+   "publisher": "Mesa 3D project",
+   "subject": "NVK conformance range and device refusal before Kepler",
+   "retrieved": "2026-12-14",
+   "kind": "excerpt",
+   "sourceSha256": "14f438da36d8804fdfa67d17a5b7e9e5cf2e06a5535b893bd2f2d4a720f8ee48",
+   "sha256": "9b08c775bcf36f7c1515f10184c5fff8c8d49b7a116489d2daa75c5e25970bd1",
+   "file": "compliance/evidence/9b08c775bcf36f7c1515f10184c5fff8c8d49b7a116489d2daa75c5e25970bd1.txt"
+  },
+  {
+   "id": "linux-firmware/WHENCE#nouveau-tu116",
+   "url": "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/bccca66f16378bc0097dccadf42b64cf08afb8f5/WHENCE",
+   "publisher": "linux-firmware project (kernel.org)",
+   "subject": "Every nvidia/tu116 file (signed and GSP) is under LICENCE.nvidia",
+   "retrieved": "2026-12-14",
+   "kind": "excerpt",
+   "sourceSha256": "4a4b6abf5ec830139b503ead65c4d3d0ed4882572ad4ddccea739d13e011a969",
+   "sha256": "caca232b7d0402d95a2a295ba22964a397d39ecf9e75cea5ce08d215dca7a68c",
+   "file": "compliance/evidence/caca232b7d0402d95a2a295ba22964a397d39ecf9e75cea5ce08d215dca7a68c.txt"
   }
  ],
  "inaccessible": [
