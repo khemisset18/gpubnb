@@ -7,7 +7,9 @@
 #    system runs in RAM and VM disks are never created by the bench.
 set -u
 serial=/dev/ttyS0
-log() { printf '%s\n' "$*"; [ -w "$serial" ] && printf '%s\n' "$*" > "$serial" 2>/dev/null || true; }
+# Serial first: it is what CI reads, and a stuck screen must never hide it.
+to_serial() { [ -w "$serial" ] && printf '%s\n' "$*" > "$serial" 2>/dev/null || true; }
+log() { to_serial "$@"; printf '%s\n' "$*" 2>/dev/null || true; }
 arg() { tr ' ' '\n' < /proc/cmdline | sed -n "s/^$1=//p" | tail -n 1; }
 
 if grep -qw 'gpubnb.vmguest=1' /proc/cmdline; then
@@ -23,9 +25,14 @@ if grep -qw 'gpubnb.rentale2e=1' /proc/cmdline; then
   # Rental end to end, as the agent runs it: preparation, VM started unprivileged
   # with the card through VFIO, the renter's screen over the console bridge,
   # adoption after an agent restart, stop, wipe and card reset. Report on the key.
+  # Each line is written to the serial port on its own: the serial getty hangs the
+  # line up when it starts, which silently cuts a long-lived writer such as tee.
   log "GPUbnb · location de VM GPU de bout en bout (test automatique, système en RAM)"
   { python3 -I /opt/gpubnb/vmgpu/ci/rental_e2e.py --gpu "$gpu" --out /run/gpubnb-rental 2>&1; echo "$?" > /run/gpubnb-rental.rc; } \
-    | if [ -w "$serial" ]; then tee "$serial"; else cat; fi
+    | while IFS= read -r line; do
+        to_serial "$line"
+        [ "$ci" = 1 ] || printf '%s\n' "$line" 2>/dev/null || true
+      done
   rc=$(cat /run/gpubnb-rental.rc 2>/dev/null || echo 99)
   log "GPUBNB_VMGPU_RENTAL_DONE rc=$rc"
   [ "$ci" = 1 ] || sleep 60

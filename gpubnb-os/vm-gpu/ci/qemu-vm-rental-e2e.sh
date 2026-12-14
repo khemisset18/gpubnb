@@ -51,7 +51,17 @@ timeout -k 10s 1800s qemu-system-x86_64 -machine "q35,accel=$accel,kernel-irqchi
   > "$ev/qemu.log" 2>&1 || true
 
 sha256sum "$work/internal.img" | cut -d' ' -f1 > "$ev/internal-after.sha256"
-grep -a 'GPUBNB_VMGPU_RENTAL_DONE' "$serial" || { tail -n 200 "$serial" >&2; echo 'rental end marker missing' >&2; exit 1; }
+# What the rental test printed (timestamped steps, thread stacks if a step stalls),
+# or the end of the boot log when it never started.
+rental_log() {
+  if grep -aq 'location de VM GPU de bout en bout' "$serial"; then
+    sed -n '/location de VM GPU de bout en bout/,$p' "$serial" | tail -n 400 >&2
+  else
+    tail -n 200 "$serial" >&2
+  fi
+}
+grep -a 'GPUBNB_VMGPU_RENTAL_DONE' "$serial" || { rental_log; echo 'rental end marker missing' >&2; exit 1; }
+grep -aq 'GPUBNB_VMGPU_RENTAL_DONE rc=0' "$serial" || rental_log
 cmp "$ev/internal-before.sha256" "$ev/internal-after.sha256" || { echo 'internal disk changed' >&2; exit 1; }
 echo "internal disk unchanged: $(cat "$ev/internal-after.sha256")"
 

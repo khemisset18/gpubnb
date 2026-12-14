@@ -19,12 +19,17 @@ VM host tool (/opt/gpubnb/vmgpu/gpubnb_vmgpu.py), nothing simulated:
 The report (report.json, RAPPORT.md, SHA256SUMS) is written to --out and, unless
 --no-usb, to the USB key. Technical result only: commercial qualification stays NO.
 
+Every line is timestamped. If a step stalls, the stacks of all threads are printed
+every --stack-every seconds, and after --deadline seconds the stacks are printed a
+last time and the run stops with code 124: a hang always ends with a trace.
+
 Usage: rental_e2e.py --gpu 0000:01:00.0 --out /run/gpubnb-rental [--no-usb]
 """
 from __future__ import annotations
 
 import argparse
 import base64
+import faulthandler
 import hashlib
 import importlib.util
 import json
@@ -33,6 +38,7 @@ import pwd
 import socket
 import struct
 import sys
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -162,7 +168,22 @@ def main() -> int:
     ap.add_argument("--tool", default=str(ROOT / "gpubnb_vmgpu.py"))
     ap.add_argument("--runtime", default=str(ROOT / "agent" / "vm_gpu_runtime.py"))
     ap.add_argument("--novnc", default="/usr/share/novnc")
+    ap.add_argument("--deadline", type=float, default=1500.0)
+    ap.add_argument("--stack-every", type=float, default=240.0)
     a = ap.parse_args()
+    t_start = time.monotonic()
+    faulthandler.dump_traceback_later(a.stack_every, repeat=True, file=sys.stderr)
+
+    def hard_stop() -> None:
+        print(f"[{time.monotonic() - t_start:7.1f}s] délai global de {a.deadline:.0f} s dépassé : piles de tous les fils",
+              file=sys.stderr, flush=True)
+        faulthandler.dump_traceback(file=sys.stderr, all_threads=True)
+        sys.stderr.flush()
+        os._exit(124)
+
+    watchdog = threading.Timer(a.deadline, hard_stop)
+    watchdog.daemon = True
+    watchdog.start()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     tool = load("gpubnb_vmgpu", Path(a.tool))
@@ -175,7 +196,7 @@ def main() -> int:
     steps, checks = report["steps"], report["checks"]
 
     def say(msg: str) -> None:
-        print(msg, flush=True)
+        print(f"[{time.monotonic() - t_start:7.1f}s] {msg}", flush=True)
 
     def check(name: str, ok: bool, detail=None) -> bool:
         checks[name] = "PASS" if ok else "FAIL"
@@ -189,12 +210,14 @@ def main() -> int:
         # 1. Preparation, exactly as the WORKSPACE_PREPARE job runs it.
         steps["profileReference"] = rt.profile_reference(config)
         progress: list[str] = []
-        steps["prepare"] = rt.prepare(config, progress=lambda step, _s: progress.append(step))
+        say("1. préparation : audit firmware, IOMMU, liaison vfio-pci")
+        steps["prepare"] = rt.prepare(config, progress=lambda step, _s: (progress.append(step), say(f"   étape {step}")))
         check("prepare", progress[-1] == "WORKSPACE_VERIFIED", {"steps": progress, "metrics": steps["prepare"]["metrics"]})
         manager = rt.VmGpuRuntimeManager(config)
         manager.check_lease([rt.hardware_id_for(a.gpu)])
 
         # 2. Start the rental VM.
+        say("2. démarrage de la VM de location")
         t0 = time.monotonic()
         runtime = manager.start(SESSION)
         steps["startSeconds"] = round(time.monotonic() - t0, 1)
@@ -207,6 +230,7 @@ def main() -> int:
         check("cardPassedThroughVfio", any(f"vfio-pci,host={a.gpu}".encode() in x for x in cmdline))
         check("seccompSandbox", any(b"spawn=deny" in x for x in cmdline) and b"-daemonize" not in cmdline)
         pci = None
+        say("   arbre PCI de la VM (QMP query-pci)")
         for _ in range(30):
             reply = tool.qmp(vm_dir / "qmp.sock", "query-pci")
             if reply and "return" in reply:
@@ -218,6 +242,7 @@ def main() -> int:
         check("cardInVmPciTree", bool(pci) and expect in pci, {"expect": expect, "pci": pci})
 
         # 3. The renter's screen through the bridge the Gateway relays.
+        say(f"3. écran du client par le pont console (port {runtime.port})")
         status, page = http(runtime.port, "/")
         check("consolePage", status == 200 and b"gpubnb-console.js" in page)
         status, rfb_js = http(runtime.port, "/novnc/core/rfb.js")
@@ -230,6 +255,7 @@ def main() -> int:
               and seen["width"] > 0 and seen["firstServerMessage"] == 0 and seen["subprotocol"] == "binary", seen)
 
         # 4. Agent restart: the VM is adopted, not recreated.
+        say("4. redémarrage de l'agent : reprise de la VM")
         runtime.bridge.close()
         restarted = rt.VmGpuRuntimeManager(config)
         manager = restarted
@@ -237,6 +263,7 @@ def main() -> int:
         check("adoptedAfterAgentRestart", restarted.vm_pid(name) == pid and rfb_handshake(adopted.port)["width"] > 0)
 
         # 5. End of rental.
+        say("5. fin de location : arrêt, effacement, reset")
         t0 = time.monotonic()
         cleaned = restarted.stop(SESSION)
         steps["stopSeconds"] = round(time.monotonic() - t0, 1)
@@ -258,12 +285,16 @@ def main() -> int:
             if text:
                 steps[log.replace(".log", "Log")] = text[-3000:]
         if manager is not None:
+            say("nettoyage après erreur")
             try:
                 manager.stop(SESSION)
             except Exception as exc:
                 report["errors"].append(f"nettoyage : {exc}"[:500])
 
+    faulthandler.cancel_dump_traceback_later()
+    say("rapport")
     ok = bool(checks) and all(v == "PASS" for v in checks.values()) and not report["errors"]
+    report["seconds"] = round(time.monotonic() - t_start, 1)
     report["finished"] = tool.now()
     report["decision"] = {"technical": "PASS" if ok else "ÉCHEC", "commercialQualification": "NON",
                           "note": "Résultat technique seulement. La décision commerciale reste NO-GO (docs/compliance/FINAL_GO_NO_GO.md)."}
@@ -279,6 +310,7 @@ def main() -> int:
     (out / "SHA256SUMS").write_text("\n".join(sums) + "\n")
     if not a.no_usb:
         say(f"rapport sur clé USB : {tool.save_to_usb(out)}")
+    watchdog.cancel()
     say("GPUBNB_VMGPU_RENTAL_RESULT " + json.dumps({"ok": ok, "checks": checks, "errors": report["errors"]}, ensure_ascii=False))
     return 0 if ok else 1
 

@@ -179,6 +179,25 @@ class VmGpuTool:
         return result.returncode, payload, (result.stderr or "").strip()[:500]
 
 
+def failed_checks(report: Any, prefix: str = "") -> str:
+    """The FAIL checks of a tool report ({"status": "FAIL", "why": ...} anywhere in it),
+    as "name: why; ...", so a refusal says which check refused."""
+    found: list[str] = []
+
+    def walk(node: Any, path: str) -> None:
+        if isinstance(node, dict):
+            if node.get("status") == "FAIL" and isinstance(node.get("why"), str):
+                found.append(f"{path or 'report'}: {node['why']}")
+            for key, value in node.items():
+                walk(value, f"{path}.{key}" if path else str(key))
+        elif isinstance(node, list):
+            for index, value in enumerate(node):
+                walk(value, f"{path}[{index}]")
+
+    walk(report, prefix)
+    return "; ".join(found)
+
+
 def prepare(config: dict[str, Any], runner: ToolRunner | None = None,
             progress: Callable[[str, int], None] | None = None) -> dict[str, Any]:
     """WORKSPACE_PREPARE for vm-gpu: prove the host is clean and give the card to vfio-pci."""
@@ -199,7 +218,7 @@ def prepare(config: dict[str, Any], runner: ToolRunner | None = None,
     rc, pre, err = tool.call("preflight", "--gpu", settings.gpu)
     eligible = pre.get("eligible") if isinstance(pre, dict) else None
     if rc != 0 or not isinstance(eligible, list) or settings.gpu not in eligible:
-        raise RuntimeError(f"vm_gpu_preflight_failed:{err}"[:600])
+        raise RuntimeError(f"vm_gpu_preflight_failed:{err or failed_checks(pre) or 'carte non éligible'}"[:600])
     step("BINDING_VFIO")
     rc, bound, err = tool.call("bind", "--gpu", settings.gpu, "--yes")
     if rc != 0 or not isinstance(bound, dict) or bound.get("ok") is not True:

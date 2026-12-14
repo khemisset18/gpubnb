@@ -295,6 +295,17 @@ class Prepare(unittest.TestCase):
                 self.assertNotIn("create", [c[0] for c in calls])
                 self.assertNotIn("start", [c[0] for c in calls])
 
+    def test_preflight_refusal_names_the_failing_checks(self) -> None:
+        report = {"eligible": [], "host": {"kvm": {"status": "PASS", "why": "ok"},
+                                           "iommu": {"status": "FAIL", "why": "IOMMU désactivé"}},
+                  "gpus": [{"bdf": BDF, "checks": {"reset": {"status": "FAIL", "why": "aucune méthode de reset"}}}]}
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaises(RuntimeError) as caught:
+            vm.prepare(config_for(Path(tmp)), fake_runner({**self.OK, "preflight": (1, report)}, []))
+        message = str(caught.exception)
+        self.assertIn("host.iommu: IOMMU désactivé", message)
+        self.assertIn("gpus[0].checks.reset: aucune méthode de reset", message)
+        self.assertNotIn("kvm", message)
+
     def test_preflight_eligible_for_another_card_is_not_enough(self) -> None:
         calls: list[list[str]] = []
         responses = {**self.OK, "preflight": (0, {"eligible": ["0000:02:00.0"]})}
