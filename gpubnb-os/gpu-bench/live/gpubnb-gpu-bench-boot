@@ -15,12 +15,10 @@ ci=0
 grep -qw 'gpubnb.ci=1' /proc/cmdline && ci=1
 wait_usb=600
 [ "$ci" = 1 ] && wait_usb=0
-if [ -w "$serial" ]; then
-  /opt/gpubnb/bench/gpubnb-gpu-bench --from-cmdline --wait-usb "$wait_usb" 2>&1 | tee "$serial"
-else
-  /opt/gpubnb/bench/gpubnb-gpu-bench --from-cmdline --wait-usb "$wait_usb" 2>&1
-fi
-rc=$?
+# The exit status of the bench itself, not of tee.
+{ /opt/gpubnb/bench/gpubnb-gpu-bench --from-cmdline --wait-usb "$wait_usb" 2>&1; echo "$?" > /run/gpubnb-bench.rc; } \
+  | if [ -w "$serial" ]; then tee "$serial"; else cat; fi
+rc=$(cat /run/gpubnb-bench.rc 2>/dev/null || echo 99)
 log "GPUBNB_BENCH_DONE rc=$rc"
 if [ "$ci" = 1 ]; then
   systemctl poweroff

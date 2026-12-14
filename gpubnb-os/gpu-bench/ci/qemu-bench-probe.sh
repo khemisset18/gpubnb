@@ -53,12 +53,25 @@ mkdir "$ev/usb"
 mcopy -s -i "$work/usb.img" ::GPUbnb-rapports "$ev/usb/" || { echo 'no report on the USB key' >&2; exit 1; }
 report=$(find "$ev/usb" -name report.json | head -n 1)
 [[ -n "$report" ]] || { echo 'report.json missing' >&2; exit 1; }
-( cd "$(dirname "$report")" && sha256sum -c --quiet SHA256SUMS ) || { echo 'report checksums do not match' >&2; exit 1; }
+cat "$(dirname "$report")/RAPPORT.md"
 python3 - "$report" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1]))
 g = r["modes"]["generic"]
 print(json.dumps(g["technical"], indent=1))
+print("errors:", r["errors"])
+for key in ("cubecl", "iree"):
+    print(key, g[key].get("ok"), g[key].get("values") or g[key].get("matmul"), g[key].get("stderrTail", "")[-800:])
+for key, value in g["opencl"].items():
+    print("opencl", key, value["ok"], value["platforms"], value["stderrTail"][-800:])
+print("isolation", g["isolation"])
+PY
+( cd "$(dirname "$report")" && sha256sum -c --quiet SHA256SUMS ) || { echo 'report checksums do not match' >&2; exit 1; }
+grep -q 'GPUBNB_BENCH_DONE rc=0' "$serial" || { echo 'bench exit status not 0' >&2; exit 1; }
+python3 - "$report" <<'PY'
+import json, sys
+r = json.load(open(sys.argv[1]))
+g = r["modes"]["generic"]
 print("decision:", r["decision"])
 assert r["system"]["liveSystem"], "not detected as live"
 assert r["decision"]["commercialQualification"] == "NON"

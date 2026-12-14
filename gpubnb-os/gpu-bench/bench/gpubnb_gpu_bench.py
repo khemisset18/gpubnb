@@ -379,13 +379,15 @@ class Bench:
         self.generations = json.loads((HERE / "nvidia-generations.json").read_text())
         self.report: dict = {"tool": "gpubnb-gpu-bench", "version": VERSION, "started": now(), "modes": {}, "errors": []}
         self.fw_root = Path(args.firmware_root)
+        self.sealed = False
 
     # -- helpers
     def say(self, msg: str) -> None:
         line = f"[gpubnb-bench {time.strftime('%H:%M:%S')}] {msg}"
         print(line, flush=True)
-        with open(self.out / "progress.log", "a") as fh:
-            fh.write(line + "\n")
+        if not self.sealed:  # SHA256SUMS covers the report as written; later lines go to the console only
+            with open(self.out / "progress.log", "a") as fh:
+                fh.write(line + "\n")
 
     def dmesg(self) -> str:
         return self.runner.run("dmesg", ["dmesg", "--kernel"], 30)["stdout"]
@@ -821,9 +823,10 @@ class Bench:
         self.report["finished"] = now()
         (self.out / "report.json").write_text(json.dumps(self.report, indent=2, ensure_ascii=False) + "\n")
         (self.out / "RAPPORT.md").write_text(render_markdown(self.report))
+        self.say(f"Rapport écrit : {self.out}")
+        self.sealed = True
         files = sorted(p for p in self.out.rglob("*") if p.is_file() and p.name != "SHA256SUMS")
         (self.out / "SHA256SUMS").write_text("".join(f"{sha256_file(p)}  {p.relative_to(self.out)}\n" for p in files))
-        self.say(f"Rapport écrit : {self.out}")
         if not self.args.no_usb:
             saved = save_to_usb(self.out, self.runner)
             deadline = time.monotonic() + self.args.wait_usb
@@ -833,7 +836,6 @@ class Bench:
                 saved = save_to_usb(self.out, self.runner)
             self.report["usb"] = saved
             self.say("Rapport copié sur la clé USB : " + saved.get("directory", "") if saved.get("saved") else f"Rapport NON copié sur USB : {saved.get('reason')}")
-            (self.out / "usb.json").write_text(json.dumps(saved, indent=2, ensure_ascii=False) + "\n")
         print(f"GPUBNB_BENCH_DECISION {self.report.get('decision', {}).get('commercialQualification', 'NON')}", flush=True)
         return code
 
