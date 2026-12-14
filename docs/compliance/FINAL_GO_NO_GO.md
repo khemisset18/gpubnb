@@ -1,6 +1,6 @@
 # Décision finale · offre commerciale Zero Royalty
 
-Mise à jour : 14 décembre 2026 (profil VM GPU ajouté, PR #445 ; consolidation des 412 PR et correction du test E2E « audio », section 16). Rapport en 15 points. Chaque constat cite une preuve stockée sous `compliance/evidence/` par son empreinte SHA-256, un run de CI ou un fichier du dépôt. Ce document ne donne pas de taux de conformité : un seul composant refusé dans une combinaison suffit à refuser la combinaison.
+Mise à jour : 14 décembre 2026 (profil VM GPU ajouté, PR #445 ; consolidation des 412 PR et correction du test E2E « audio », section 16 ; location de VM GPU reliée de bout en bout et testée sans matériel, section 17). Rapport en 15 points. Chaque constat cite une preuve stockée sous `compliance/evidence/` par son empreinte SHA-256, un run de CI ou un fichier du dépôt. Ce document ne donne pas de taux de conformité : un seul composant refusé dans une combinaison suffit à refuser la combinaison.
 
 ## 1. Décision
 
@@ -116,7 +116,7 @@ Aucune de ces briques ne demande de redevance, de contrat ni d'autorisation. Il 
 - **Exclus par conception** : NVIDIA vGPU, VMware, Citrix et RDS (licence payante ou serveur de licences).
 - **VFIO sans firmware (Établi, code)** : `vfio`, `vfio-pci` et `vfio_iommu_type1` n'appellent jamais le chargeur de firmware ; vfio refuse une VM sans remapping des interruptions (`781942bb6d42`). Lier une carte NVIDIA, AMD ou Intel à `vfio-pci` ne fait lire aucun fichier à l'hôte.
 - **OVMF** (UEFI de la VM, edk2) : BSD-2-Clause-Patent, OpenSSL intégré sous licence OpenSSL, aucune restriction d'usage (`4dc477bbbff9`, paquet `ovmf_2024.02-2`).
-- **Profil `vm-gpu-vfio`** : `gpubnb-os/vm-gpu/`, analyse dans `VM_GPU_PASSTHROUGH.md`.
+- **Profil `vm-gpu-vfio`** : `gpubnb-os/vm-gpu/`, analyse dans `VM_GPU_PASSTHROUGH.md` ; parcours de location (Workspace `vm-gpu`, écran noVNC par la passerelle) dans `VM_GPU_RENTAL_E2E.md`.
 - L'entrée historique `virtualisation:qemu-libvirt` reste UNKNOWN (non épinglée) ; elle est remplacée par les deux entrées épinglées.
 
 ## 10. GPUbnb OS Open (ISO)
@@ -129,7 +129,7 @@ Aucune de ces briques ne demande de redevance, de contrat ni d'autorisation. Il 
   - 72 paquets GPL/LGPL n'ont pas de source publiée.
 - Il faut un miroir `snapshot.debian.org` daté, les index apt conservés, l'image source (`lb config --source true`) et la lecture des 203 copyrights (B-04, B-18).
 
-## 11. Workspaces (29 : 13 de location et 16 espaces AgentOS)
+## 11. Workspaces (30 : 14 de location, dont `vm-gpu` ajouté en section 17, et 16 espaces AgentOS)
 
 | Workspace | Décision | Voie ouverte |
 |---|---|---|
@@ -138,6 +138,7 @@ Aucune de ces briques ne demande de redevance, de contrat ni d'autorisation. Il 
 | cloud-desktop, gaming, creator, cad | DENIED (`i965-va-driver-shaders` non-free, plus de 1 000 composants sans licence) | base Debian : Xfce, TigerVNC, noVNC, websockify ; Blender et FreeCAD de Debian main |
 | data, video, audio, api | UNKNOWN (conda-forge, FFmpeg) | Debian main + FFmpeg de Debian (LGPL/GPL, sans `--enable-nonfree`) |
 | developer, security-lab | UNKNOWN | reconstruction Debian ; code-server est MIT |
+| vm-gpu (machine virtuelle, GPU entier) | Non admis : aucune combinaison `kvm-vfio` au registre d'admission | hôte Debian main sans firmware ni pilote GPU, QEMU/KVM/VFIO, noVNC ; le système installé dans la VM est celui du client, sous sa propre licence (section 17) |
 | 16 espaces AgentOS | UNKNOWN (`node:22` et Playwright non épinglés) | images épinglées par empreinte ; Chromium de Debian à la place des navigateurs embarqués par Playwright |
 
 ### Décision par périmètre
@@ -215,7 +216,7 @@ Chantiers indépendants, menés en parallèle :
 | F. AgentOS | 16 espaces | `node:22` et Playwright épinglés par empreinte ; Chromium de Debian | — |
 | G. Hygiène du dépôt | B-16, Redis | Actions GitHub épinglées par commit ; supabase-js depuis npm ; Valkey à la place de Redis | — |
 | H2. Banc NVIDIA | B-01 | **Construit** (PR #443) : banc 3 modes nouveau, ISO de test USB, procédure Windows ; essai physique sur la GTX 1650 du propriétaire | — |
-| K. Location de VM, GPU dédié | B-01 (modèle 2), B-VM-1 à B-VM-6 | **Construit** (PR #445) : outil `gpubnb-vmgpu` (contrôles, VFIO, VM, récupération), ISO hôte Debian `main` sans firmware GPU, banc automatique, essai CI imbriqué ; restent l'essai sur la GTX 1650, une carte AMD (D-2), l'effaceur de VRAM et l'accès distant par la passerelle | essai physique par k |
+| K. Location de VM, GPU dédié | B-01 (modèle 2), B-VM-1 à B-VM-6 | **Construit** (PR #445) : outil `gpubnb-vmgpu` (contrôles, VFIO, VM, récupération), ISO hôte Debian `main` sans firmware GPU, banc automatique, essai CI imbriqué. **Location reliée de bout en bout** (section 17) : réservation, préparation par l'agent, VM par session sous KVM, écran noVNC par la passerelle, arrêt, effacement et reset, testés en CI sans GPU. Restent l'essai sur la GTX 1650, une carte AMD (D-2), l'effaceur de VRAM, le service agent d'un hôte installé et SSH par la passerelle | essai physique par k |
 | H. Banc matériel | B-03 | `workspaces/compute-open/smoke.sh` lancé avec `--device /dev/dri`, puis en `kvm-vfio` ; résultats signés et joints au registre d'admission | D-2 |
 | I. Sources et services | B-13, B-15 | Textes lus depuis les runners CI et stockés comme preuves ; conditions des services lues ou remplacement auto-hébergé | D-7 |
 | J. Mineurs | B-10 | Build XMRig GPL reproductible ; lolMiner retiré de l'offre | D-4 |
@@ -232,3 +233,13 @@ La première combinaison visée est la plus courte vers un GO :
 - **Ce que la CI prouve sans GPU** : ISO sans firmware GPU, démarrage QEMU avec IOMMU émulé, liaison `vfio-pci`, VM recevant un périphérique par VFIO, panne et récupération, calcul OpenCL sur CPU, Workspaces lancés de bout en bout dans Docker.
 - **Ce que rien ne remplace** : un essai sur la GTX 1650 du propriétaire (groupe IOMMU réel, réinitialisation, calcul nouveau/NVK, effacement de la VRAM). Aucun émulateur n'expose une puce NVIDIA. **La décision reste NO-GO** : aucune configuration n'est déclarée commercialement qualifiée sans cet essai et sans les décisions juridiques ouvertes (sections 14 et 15).
 
+## 17. Location de VM avec GPU dédié, reliée de bout en bout (14 décembre 2026)
+
+Détail : `VM_GPU_RENTAL_E2E.md`. Branche `claude/vm-gpu-rental-e2e`, PR brouillon sur `claude/project-thread-8pi08d`.
+
+- **Ce qui est relié** : un Workspace de location `vm-gpu` (BETA). L'API le réserve avec la même garde d'admission que les autres ; une combinaison `kvm-vfio` est la seule qui puisse le lancer. L'agent prépare l'hôte (audit firmware, IOMMU, `vfio-pci`), démarre une VM par session et sert son écran par noVNC (paquet Debian `novnc`, MPL-2.0) à travers la passerelle GPUbnb. À la fin, la VM est arrêtée, son disque et ses variables UEFI sont supprimés et la carte est réinitialisée ; `cleaned=true` n'est envoyé que si les trois sont prouvés.
+- **Défaut corrigé** (établi, essai local QEMU 8.2.2) : la commande `start` de la PR #445 faisait tuer QEMU par son propre filtre seccomp (`-run-with`/`-runas` et `-daemonize`). L'outil lance désormais QEMU directement sous `gpubnb-vm`, filtre seccomp complet.
+- **Règle VRAM appliquée par le code** (B-VM-2) : une seule VM par carte, et aucun second client sans redémarrage de l'hôte.
+- **Preuves sans matériel** : tests agent (cycle de vie avec un vrai QEMU sous un utilisateur non privilégié, passerelle, refus d'une carte non attribuée ou d'un profil non admis) ; Chromium affiche par noVNC l'écran d'un vrai QEMU (`docs/compliance/evidence/vm-gpu-console-qemu.png`) ; essai imbriqué dans l'ISO hôte, sous KVM avec IOMMU émulé et carte émulée passée par VFIO (`gpubnb-os/vm-gpu/ci/qemu-vm-rental-e2e.sh`) ; tests API. Résultats des runs CI : voir la PR.
+- **Ce que ces preuves ne couvrent pas** : une carte NVIDIA réelle (aucun émulateur n'en expose), l'effacement de la VRAM, la lecture des copyrights de l'ISO (B-04, dont noVNC), les questions juridiques de la section 4 de `VM_GPU_PASSTHROUGH.md` et les décisions de la section 14.
+- **Décision : NO-GO inchangé.** Le registre d'admission reste vide ; aucune location payante ne peut démarrer. Le parcours `gpubnb.rentale2e=1` de la clé de test est prêt pour l'essai sur la GTX 1650 du propriétaire.

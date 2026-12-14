@@ -18,6 +18,20 @@ fi
 
 ci=0; grep -qw 'gpubnb.ci=1' /proc/cmdline && ci=1
 gpu=$(arg gpubnb.gpu)
+
+if grep -qw 'gpubnb.rentale2e=1' /proc/cmdline; then
+  # Rental end to end, as the agent runs it: preparation, VM started unprivileged
+  # with the card through VFIO, the renter's screen over the console bridge,
+  # adoption after an agent restart, stop, wipe and card reset. Report on the key.
+  log "GPUbnb · location de VM GPU de bout en bout (test automatique, système en RAM)"
+  { python3 -I /opt/gpubnb/vmgpu/ci/rental_e2e.py --gpu "$gpu" --out /run/gpubnb-rental 2>&1; echo "$?" > /run/gpubnb-rental.rc; } \
+    | if [ -w "$serial" ]; then tee "$serial"; else cat; fi
+  rc=$(cat /run/gpubnb-rental.rc 2>/dev/null || echo 99)
+  log "GPUBNB_VMGPU_RENTAL_DONE rc=$rc"
+  [ "$ci" = 1 ] || sleep 60
+  systemctl poweroff
+  exit 0
+fi
 clear 2>/dev/null || true
 log "=================================================================="
 log " GPUbnb · banc VM GPU (KVM/QEMU + VFIO) · clé de test, système en RAM"

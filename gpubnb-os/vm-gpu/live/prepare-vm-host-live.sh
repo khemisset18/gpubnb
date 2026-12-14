@@ -29,13 +29,18 @@ lb config --ignore-system-defaults --mode debian --distribution trixie \
   --iso-volume GPUBNBVM --iso-application 'GPUbnb VM GPU host' --iso-publisher 'GPUbnb' \
   --bootappend-live 'boot=live components quiet intel_iommu=on iommu=pt modprobe.blacklist=nouveau,nvidia,nvidia_drm,nvidia_modeset,nvidiafb,rivafb,amdgpu,radeon console=ttyS0,115200n8 console=tty0 gpubnb.vmbench=1'
 mkdir -p config/package-lists config/hooks/normal \
-  config/includes.chroot/opt/gpubnb/vmgpu/data config/includes.chroot/usr/local/sbin \
+  config/includes.chroot/opt/gpubnb/vmgpu/data config/includes.chroot/opt/gpubnb/vmgpu/agent \
+  config/includes.chroot/opt/gpubnb/vmgpu/ci config/includes.chroot/usr/local/sbin \
   config/includes.chroot/etc/modprobe.d config/includes.chroot/etc/nftables.d \
   config/includes.chroot/etc/systemd/system/multi-user.target.wants
 cp -- "$live/vm-host.list.chroot" config/package-lists/gpubnb-vm-host.list.chroot
 dest=config/includes.chroot/opt/gpubnb/vmgpu
 install -m 0644 -- "$vmgpu/gpubnb_vmgpu.py" "$dest/"
 install -m 0644 -- "$vmgpu/data/nvidia-chips.json" "$repo/gpubnb-os/gpu-bench/bench/nvidia-generations.json" "$dest/data/"
+# The agent's VM rental runtime (standard library only) and the rental end-to-end
+# test that drives it on this host; the browser console comes from Debian's novnc.
+install -m 0644 -- "$repo/agent/gpubnb_agent/vm_gpu_runtime.py" "$dest/agent/"
+install -m 0644 -- "$vmgpu/ci/rental_e2e.py" "$dest/ci/"
 cat > "$dest/gpubnb-vmgpu" <<'SH'
 #!/bin/sh
 exec /usr/bin/python3 -I /opt/gpubnb/vmgpu/gpubnb_vmgpu.py "$@"
@@ -53,7 +58,7 @@ set -eu
 chown -R root:root /opt/gpubnb /usr/local/sbin/gpubnb-vmgpu-boot /etc/modprobe.d/gpubnb-vm-host.conf \
   /etc/nftables.d /etc/systemd/system/gpubnb-vmgpu-boot.service
 chmod -R go-w /opt/gpubnb
-# Unprivileged user that runs QEMU (-run-with user=gpubnb-vm).
+# Unprivileged user that runs QEMU (launch_vm starts it with this uid and the kvm group).
 useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin gpubnb-vm
 # VM isolation rules loaded with nftables.
 printf 'include "/etc/nftables.d/*.nft"\n' >> /etc/nftables.conf

@@ -13,3 +13,4 @@ qemu-system-x86
 qemu-utils
 ovmf
 nftables
+novnc

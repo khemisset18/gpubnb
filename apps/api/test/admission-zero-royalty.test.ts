@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { loadAdmissionRegistry, parseAdmissionRegistry, type AdmissionRegistry } from '../src/admission-registry.js';
-import { decideBooking, decideLaunch, publicReasons, type AcceleratorSubject } from '../src/admission-authority.js';
+import { decideBooking, decideLaunch, launchVirtualisation, publicReasons, type AcceleratorSubject } from '../src/admission-authority.js';
 import { EvidenceStore, FIXTURE_GPU, fixtureRegistry, loaded, withZeroRoyaltyOffer, writeRegistry } from './admission-fixtures.js';
 
 // Zero Royalty commercial offer: paid bookings run only on OPEN, only on an exact,
@@ -128,4 +128,32 @@ test('a combination names its firmware rights profile: strict by default, FW_R1 
   const other = clone(registry) as unknown as { offer: { combinations: { profile: string }[] } };
   other.offer.combinations[0]!.profile = 'LICENSED';
   assert.equal(parse(other as unknown as AdmissionRegistry).invalid, 'registry_schema_invalid');
+});
+
+test('a kvm-vfio combination launches only the whole-GPU VM Workspace, a container combination never does',()=>{
+  const evidence = new EvidenceStore();
+  const base = fixtureRegistry(evidence);
+  const vmImage = {
+    id: 'image-vm-gpu', workspace: 'vm-gpu', engine: 'engine-vm-gpu', digest: `sha256:${'b'.repeat(64)}`,
+    licences: { policy: 'open' as const, report: evidence.cite('licences-vm-gpu'), grants: [] }, evidence: evidence.cite('image-vm-gpu'),
+  };
+  base.profiles.OPEN.engines.push({ id: 'engine-vm-gpu', workspace: 'vm-gpu', version: '1.0.0', hardware: ['hw-fixture'], drivers: ['drv-fixture'], evidence: evidence.cite('engine-vm-gpu') });
+  base.profiles.OPEN.images.push(vmImage);
+  const withContainer = withZeroRoyaltyOffer(base, evidence);
+  const vmOffer = clone(withContainer);
+  vmOffer.offer!.combinations.push({ ...clone(withContainer).offer!.combinations[0]!, id: 'zr-fixture-vm-gpu', engine: 'engine-vm-gpu', image: 'image-vm-gpu', virtualisation: 'kvm-vfio' });
+  const subject = (workspaceSlug: string) => ({ accelerators: [gpu()], quotedLamports: PAID, workspaceSlug });
+  const vm = decideLaunch(loaded(vmOffer), 'OPEN', subject('vm-gpu'), NOW);
+  assert.equal(vm.allowed, true);
+  assert.equal(vm.allowed && vm.bound.combination, 'zr-fixture-vm-gpu');
+  assert.equal(vm.allowed && vm.bound.imageDigest, vmImage.digest);
+  // The container combination still launches Compute, never the VM.
+  assert.equal(decideLaunch(loaded(vmOffer), 'OPEN', subject('compute'), NOW).allowed, true);
+  assert.deepEqual(denied(decideLaunch(loaded(withContainer), 'OPEN', subject('vm-gpu'), NOW)), ['image_not_in_zero_royalty_combination']);
+  // A combination that names the VM image but claims container isolation is refused.
+  const mislabelled = clone(vmOffer);
+  mislabelled.offer!.combinations[1]!.virtualisation = 'container';
+  assert.deepEqual(denied(decideLaunch(loaded(mislabelled), 'OPEN', subject('vm-gpu'), NOW)), ['image_not_in_zero_royalty_combination']);
+  assert.equal(launchVirtualisation('vm-gpu'), 'kvm-vfio');
+  assert.equal(launchVirtualisation('developer'), 'container');
 });

@@ -199,6 +199,12 @@ LEGACY_DEVELOPER_IMAGES = {
 
 
 def workspace_image(config: dict, slug: str) -> str:
+    if slug == "vm-gpu":
+        # No container image: the admitted artefact of a whole-GPU VM is the VM
+        # host tool itself, pinned by its SHA-256 (see vm_gpu_runtime.py).
+        from .vm_gpu_runtime import profile_reference
+
+        return profile_reference(config)
     images = config.get("workspaceImages")
     configured = images.get(slug) if isinstance(images, dict) else None
     if configured and str(configured) not in LEGACY_DEVELOPER_IMAGES:

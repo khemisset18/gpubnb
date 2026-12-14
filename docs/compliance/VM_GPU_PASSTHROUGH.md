@@ -18,6 +18,8 @@ L'hôte GPUbnb démarre un système Linux libre qui **ne pilote jamais la carte 
 | SeaBIOS, iPXE | BIOS et démarrage réseau de la VM | LGPL-3.0 / GPL-2.0 (paquets Debian main) | À lire dans l'inventaire de l'ISO (B-04) | — |
 | nftables, Python 3, Debian main | Isolation réseau, outil GPUbnb | GPL-2.0, PSF | Inventaire de l'ISO (B-04) | — |
 | `gpubnb_vmgpu.py` | Contrôles, liaison, VM, récupération, banc | Code GPUbnb (licence à déclarer, D-5) | — | — |
+| noVNC (paquet Debian `novnc`) | Écran de la VM dans le navigateur du client | MPL-2.0 (bibliothèques JavaScript incluses à lire dans l'inventaire) | À lire dans l'inventaire de l'ISO (B-04) ; aucune clause d'usage connue | — |
+| `vm_gpu_runtime.py`, `workspace_gateway_v8.py` (agent) | Location : préparation, VM par session, pont console, arrêt et effacement | Code GPUbnb (D-5) | — | `VM_GPU_RENTAL_E2E.md` |
 | **Firmware GPU (NVIDIA, AMD, Intel)** | **Aucun sur l'hôte** | — | Établi par construction et vérifié à chaque essai | section 3 |
 | **Pilote GPU (nouveau, nvidia, amdgpu, radeon)** | **Jamais chargé sur l'hôte** | — | idem | section 3 |
 
@@ -68,11 +70,11 @@ Questions toujours ouvertes (aucune ne bloque les essais techniques) : Q-2, Q-3,
 |---|---|---|
 | DMA de la carte vers la mémoire de l'hôte | IOMMU obligatoire ; la carte n'est attribuée que si son groupe IOMMU ne contient que ses propres fonctions (et des ponts PCIe) ; le patch « ACS override » n'est jamais utilisé | `preflight`, `plan` |
 | Interruptions injectées vers l'hôte | remapping des interruptions exigé ; `allow_unsafe_interrupts=Y` refusé (vfio le refuse aussi, `781942bb6d42`) | `preflight`, modprobe.d |
-| Évasion de QEMU | QEMU sans privilèges (`-run-with user=gpubnb-vm`), filtre seccomp (`-sandbox on,…,spawn=deny`), `-nodefaults`, aucun partage de fichiers hôte (ni 9p ni virtiofs), sockets QMP/VNC Unix en `0700` | `build_argv` |
+| Évasion de QEMU | QEMU lancé directement sous l'utilisateur `gpubnb-vm` (groupe `kvm` seulement) par l'outil, comme le fait libvirt (`-run-with`/`-runas` et `-daemonize` sont tués par le filtre seccomp, voir `VM_GPU_RENTAL_E2E.md` section 2), filtre seccomp (`-sandbox on,…,spawn=deny`), `-nodefaults`, aucun partage de fichiers hôte (ni 9p ni virtiofs), sockets QMP/VNC Unix dans un dossier `0700` de `gpubnb-vm` ; l'écran n'est joignable que par un pont sur `127.0.0.1` relayé par la passerelle GPUbnb (jeton à usage unique) | `build_argv`, `launch_vm`, `vm_gpu_runtime` |
 | Disques de l'hôte (dont Windows) | le disque de la VM est un fichier qcow2 sous `/var/lib/gpubnb/vm` ; tout chemin `/dev/…`, tout périphérique bloc, tout lien symbolique et tout chemin hors de ce dossier sont refusés ; les contrôleurs de stockage et réseau ne sont jamais attribués | `safe_file`, `plan` |
 | Réseau du propriétaire | réseau utilisateur QEMU ; nftables bloque toute nouvelle connexion de l'utilisateur `gpubnb-vm` vers les réseaux privés, le lien local et le loopback de l'hôte (10.0.2.2), sauf DNS | `host/gpubnb-vm-isolation.nft` |
 | Données du client précédent | disque et variables UEFI supprimés (`wipe`) ; carte réinitialisée (FLR ou reset de bus) | `wipe`, `recover` |
-| VRAM du client précédent | **ouvert** : une réinitialisation ne garantit pas l'effacement de la VRAM. En attendant un effaceur, règle : **extinction complète de la machine entre deux clients** | B-VM-2 |
+| VRAM du client précédent | **ouvert** : une réinitialisation ne garantit pas l'effacement de la VRAM. En attendant un effaceur, règle : **extinction complète de la machine entre deux clients** ; l'agent refuse un second client tant que l'hôte n'a pas redémarré (marque sur tmpfs) | B-VM-2 |
 
 ## 6. Récupération après panne
 
@@ -87,6 +89,7 @@ Questions toujours ouvertes (aucune ne bloque les essais techniques) : Q-2, Q-3,
 ## 7. Ce qui est prouvé, et ce qui ne l'est pas
 
 - **Prouvé en CI (sans GPU physique)** : construction de l'ISO Debian main sans firmware GPU ; démarrage dans QEMU avec un IOMMU émulé et une carte d'affichage émulée ; contrôles IOMMU et remapping ; liaison à `vfio-pci` ; démarrage de VM recevant la carte par VFIO ; panne simulée et récupération ; disque interne émulé inchangé ; rapport sur la clé USB émulée. **Réussi le 14 décembre 2026** (run 49363398572, commit `2187505`) : hôte en KVM, IOMMU et remapping PASS, audit firmware PASS, carte vue par la VM de test en 16 s à chaque cycle, panne et récupération PASS, VM complète qui voit la carte (`1234:1111`) avec 0 fichier de firmware GPU, disque interne inchangé.
+- **Location de bout en bout, en CI** (`VM_GPU_RENTAL_E2E.md`) : dans l'ISO démarrée sous QEMU, préparation par l'agent, VM de location sous KVM avec la carte émulée par VFIO, QEMU sous `gpubnb-vm` et seccomp, écran servi par noVNC et lu par WebSocket, reprise après redémarrage de l'agent, arrêt, effacement et reset ; hors ISO, Chromium ouvre la console noVNC d'un vrai QEMU (capture jointe aux artefacts).
 - **À prouver sur la GTX 1650 du propriétaire** (procédure `gpubnb-os/vm-gpu/windows/PROCEDURE_WINDOWS.md`) : groupe IOMMU réel, reset réel, VM qui lit la puce (registre PMC_BOOT_0) sans pilote ni firmware, cycles et récupération ; puis installation par le « client » d'un système dans la VM.
 - **Non prouvé** : effacement de la VRAM (B-VM-2) ; cartes AMD et Intel (matériel D-2) ; tenue juridique du modèle (questions section 4).
 
@@ -97,6 +100,6 @@ Questions toujours ouvertes (aucune ne bloque les essais techniques) : Q-2, Q-3,
 | B-VM-1 | Aucun essai sur une vraie carte | banc automatique sur la GTX 1650 du propriétaire (prêt) |
 | B-VM-2 | Effacement de la VRAM entre clients | extinction complète en attendant un effaceur libre (fenêtre PRAMIN par BAR0 sur NVIDIA, VM d'effacement Mesa sur AMD/Intel) |
 | B-VM-3 | Réinitialisation incomplète de certaines AMD (Polaris, Vega, Navi 1x) | cycles du banc obligatoires ; module libre `vendor-reset` (GPL-2.0) à évaluer |
-| B-VM-4 | Accès distant du client à la VM (console d'installation, SSH) | socket VNC Unix et redirection SSH sur 127.0.0.1, à relier à la passerelle GPUbnb existante |
+| B-VM-4 | Accès distant du client à la VM (console d'installation, SSH) | **console résolue** : noVNC par la passerelle GPUbnb (`VM_GPU_RENTAL_E2E.md`) ; SSH par la passerelle encore à relier |
 | B-VM-5 | Notices et sources GPL de l'ISO | chantier A (B-04) |
 | B-VM-6 | Cartes réseau de l'hôte qui exigent un firmware non libre | hors périmètre GPU ; à lister au banc |

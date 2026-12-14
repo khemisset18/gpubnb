@@ -78,6 +78,11 @@ export const workspaceRuntimeProfiles:Readonly<Record<string,WorkspaceRuntimePro
   // tunneling) exists in this codebase, and the relay is TCP-only end to end.
   // An interactive Ardour/Audacity GUI would need the same broken-on-this-
   // host desktop-streaming path as Creator's Blender - see docs/SESSION_RESUME.md.
+  // The first real ISOLATED_VM: one QEMU/KVM VM per session, started unprivileged
+  // under a seccomp sandbox, the card bound to vfio-pci, a private VNC socket shown
+  // in the browser by noVNC through the Gateway, disk and UEFI variables deleted
+  // and the card reset at the end (gpubnb-os/vm-gpu, agent vm_gpu_runtime.py).
+  'vm-gpu':{slug:'vm-gpu',runtime:'ISOLATED_VM',surface:'DESKTOP',category:'DESKTOP',entrypoint:'novnc-console',network:'EGRESS_POLICY',persistentWorkspace:false,hostAccess:false,dockerSocket:false,privileged:false},
   audio:{slug:'audio',runtime:'CONTAINER',surface:'NOTEBOOK',category:'AUDIO',entrypoint:'jupyterlab',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
 });
 

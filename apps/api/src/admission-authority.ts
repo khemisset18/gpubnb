@@ -147,6 +147,12 @@ export function decideBooking(loaded: LoadedAdmissionRegistry, profile: string, 
   return reasons.length ? { allowed: false, reasons } : { allowed: true, reasons: [], bound: { hardware: matched.hardware, drivers: matched.drivers } };
 }
 
+// The isolation a Workspace launch runs under: the vm-gpu Workspace gives the whole
+// card to one KVM virtual machine through VFIO; every other Workspace is a container.
+export function launchVirtualisation(workspaceSlug: string): ZeroRoyaltyCombination['virtualisation'] {
+  return workspaceSlug === 'vm-gpu' ? 'kvm-vfio' : 'container';
+}
+
 export function decideLaunch(loaded: LoadedAdmissionRegistry, profile: string, subject: { accelerators: AcceleratorSubject[]; quotedLamports: bigint; workspaceSlug: string }, nowMs: number): AdmissionOutcome {
   const { reasons, p } = profileOf(loaded, profile);
   if (!p) return { allowed: false, reasons };
@@ -161,7 +167,10 @@ export function decideLaunch(loaded: LoadedAdmissionRegistry, profile: string, s
     // The launch must use the engine and image of combinations covering every GPU.
     const zr = zeroRoyaltyCombinations(loaded, matched.hardware, matched.drivers, revoked, nowMs);
     if (zr.reasons.length) return { allowed: false, reasons: zr.reasons };
-    const forWorkspace = zr.usable.filter(item => p.images.some(entry => entry.id === item.image && entry.workspace === subject.workspaceSlug));
+    // A kvm-vfio combination (whole card in a VM) only ever launches the VM Workspace,
+    // and a container combination never launches it.
+    const mode = launchVirtualisation(subject.workspaceSlug);
+    const forWorkspace = zr.usable.filter(item => item.virtualisation === mode && p.images.some(entry => entry.id === item.image && entry.workspace === subject.workspaceSlug));
     const chosen = forWorkspace.find(item => matched.hardware.every(hw => forWorkspace.some(other => other.hardware === hw && other.image === item.image)));
     const image = chosen && p.images.find(entry => entry.id === chosen.image && !revoked.has(entry.id) && licencesValid('OPEN', entry, nowMs));
     if (!chosen || !image) return { allowed: false, reasons: [`image_not_in_zero_royalty_combination:${subject.workspaceSlug}`] };

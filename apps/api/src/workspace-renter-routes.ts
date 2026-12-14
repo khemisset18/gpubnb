@@ -43,6 +43,7 @@ export function preparationPhase(status: WorkspaceSessionStatus, step: string | 
   if (status !== WorkspaceSessionStatus.PREPARING) return status;
   if (step === 'AGENT_RECONNECTING') return 'RECONNECTING_AGENT';
   if (step === 'VERIFYING_WORKSPACE' || step === 'WORKSPACE_VERIFIED') return 'VERIFYING_WORKSPACE';
+  if (step === 'VERIFYING_HOST_FIRMWARE' || step === 'VERIFYING_IOMMU' || step === 'BINDING_VFIO') return 'VERIFYING_WORKSPACE';
   if (step === 'VERIFYING_IMAGE_DIGEST') return 'VERIFYING_IMAGE';
   if (step === 'PULLING_IMAGE' || step === 'IMAGE_CACHE_READY' || jobStatus === JobStatus.DOWNLOADING) return 'DOWNLOADING_IMAGE';
   if (jobStatus === JobStatus.PREPARING || jobStatus === JobStatus.RUNNING) return 'STARTING_WORKSPACE';
@@ -142,7 +143,7 @@ export function registerWorkspaceRenterRoutes(app: FastifyInstance, db: PrismaCl
     // genuinely still be worth re-running (e.g. after a transient server error, not
     // a real hardware problem).
     const row=await db.workspaceSession.findFirst({
-      where:{bookingId,renterId:session.userId,status:{in:retryableSessions},machineWorkspace:{workspace:{slug:{in:['compute','developer','data','ai','video','audio','api','mobile','security-lab']}}},booking:{status:{in:activeBookings},endsAt:{gt:new Date()}}},
+      where:{bookingId,renterId:session.userId,status:{in:retryableSessions},machineWorkspace:{workspace:{slug:{in:['compute','developer','data','ai','video','audio','api','mobile','security-lab','vm-gpu']}}},booking:{status:{in:activeBookings},endsAt:{gt:new Date()}}},
       select:{id:true,machineId:true,machineWorkspaceId:true,booking:{select:{endsAt:true,expectedSeconds:true}},machineWorkspace:{select:{workspace:{select:{slug:true}}}}},
     });
     if(!row)return reply.code(409).send({error:'workspace_retry_not_available'});
@@ -1030,6 +1031,137 @@ export function registerWorkspaceRenterRoutes(app: FastifyInstance, db: PrismaCl
     const bookingId = String((request.params as { bookingId?: string }).bookingId || '');
     const row = await db.workspaceSession.findFirst({
       where: { bookingId, renterId: session.userId, machineWorkspace: { workspace: { slug: 'security-lab' } } },
+      select: {
+        id: true, renterId: true, status: true, expiresAt: true, connectionMetadata: true, gatewayLastSeenAt: true,
+        machine: { select: { connectivity: true, operational: true, moderationStatus: true, lastHeartbeatAt: true } },
+        booking: { select: { status: true } },
+      },
+    });
+    if (!row) return reply.code(404).send({ error: 'workspace_session_not_found' });
+    const policy = evaluateWorkspaceAccess({
+      authenticatedUserId: session.userId,
+      renterId: row.renterId,
+      bookingStatus: row.booking.status,
+      sessionStatus: row.status,
+      expiresAt: row.expiresAt,
+      machineConnectivity: row.machine.connectivity,
+      machineOperational: row.machine.operational,
+      moderationStatus: row.machine.moderationStatus,
+      lastHeartbeatAt: row.machine.lastHeartbeatAt,
+      heartbeatMaxAgeSeconds: config.WORKSPACE_ACCESS_HEARTBEAT_MAX_AGE_SECONDS,
+    });
+    if (!policy.allowed) return reply.code(409).send({ error: policy.code.toLowerCase() });
+    const connection = safeConnection(row.connectionMetadata);
+    if (!connection.ready || !connection.gatewayPath || !isWorkspaceGatewayLive(row.gatewayLastSeenAt)) return reply.code(409).send({ error: 'workspace_gateway_not_ready' });
+    const grant = await issueWorkspaceAccessGrant(redis, { userId: session.userId, bookingId, sessionId: row.id, requestId: request.id });
+    return { ...grant, openPath: `${connection.gatewayPath}?grant=${encodeURIComponent(grant.token)}` };
+  });
+
+  // Whole-GPU virtual machine (Workspace vm-gpu): the card is given whole to one
+  // KVM/QEMU VM through VFIO on a host that loads no GPU driver or firmware; the
+  // agent prepares the host (firmware audit, IOMMU preflight, vfio-pci binding),
+  // starts the VM on the Gateway reconcile and wipes it at the end. Same admission,
+  // booking, Gateway and access-grant path as every Workspace.
+  app.post('/bookings/:bookingId/workspace/vm-gpu', async (request, reply) => {
+    const session=await requireSession(request,reply,redis); if(!session)return;
+    const bookingId=String((request.params as {bookingId?:string}).bookingId||'');
+    const booking=await db.booking.findFirst({where:{id:bookingId,buyerId:session.userId,status:{in:activeBookings}},include:{listing:{select:{machineId:true}}}});
+    if(!booking)return reply.code(409).send({error:'funded_booking_required'});
+    let machineWorkspace;
+    try { machineWorkspace=await ensureCompatibleMachineWorkspace(db,booking.listing.machineId,'vm-gpu'); }
+    catch(error){return reply.code(409).send({error:error instanceof Error?error.message:'vm_gpu_workspace_incompatible'});}
+    const existing=await db.workspaceSession.findFirst({where:{bookingId,renterId:session.userId,machineWorkspaceId:machineWorkspace.id},select:{id:true,status:true}});
+    if(existing)return existing;
+    try{
+      return await db.$transaction(async tx=>{
+        const admissionDecisionId=await admitLaunch(tx,{bookingId,machineWorkspaceId:machineWorkspace.id});
+        const created=await tx.workspaceSession.create({data:{
+          admissionDecisionId,bookingId,renterId:session.userId,machineId:booking.listing.machineId,machineWorkspaceId:machineWorkspace.id,
+          status:WorkspaceSessionStatus.PREPARING,isolationType:'KVM_VFIO',
+          resourceLimits:{maxRamMiB:8192,maxCpuCores:4,storageQuotaMiB:65536,networkAccess:'RESTRICTED',autoStopMinutes:60,wholeGpu:true},
+          connectionType:'GPUBNB_GATEWAY',preparationProgress:5,preparationStep:'VM_GPU_REQUESTED',
+          preparationRequestedAt:new Date(),readyDeadlineAt:new Date(Math.max(Date.now(),booking.startsAt.getTime()-120_000)),expiresAt:booking.endsAt,
+          events:{create:{actorType:'RENTER',actorId:session.userId,action:'VM_GPU_PREPARATION_REQUESTED'}},
+        }});
+        const job=await tx.job.create({data:{bookingId,renterId:session.userId,machineId:booking.listing.machineId,type:JobType.WORKSPACE_PREPARE,parameters:{workspaceSlug:'vm-gpu',timeoutSeconds:1800}}});
+        return tx.workspaceSession.update({where:{id:created.id},data:{jobId:job.id,preparationAttempts:{increment:1}},select:{id:true,status:true,preparationProgress:true,preparationStep:true}});
+      });
+    }catch(error){
+      const raced=await db.workspaceSession.findFirst({where:{bookingId,renterId:session.userId,machineWorkspaceId:machineWorkspace.id},select:{id:true,status:true,preparationProgress:true,preparationStep:true}});
+      if(raced)return raced;
+      throw error;
+    }
+  });
+
+  app.get('/bookings/:bookingId/workspace/vm-gpu/status', async (request, reply) => {
+    const session = await requireSession(request, reply, redis);
+    if (!session) return;
+    const bookingId = String((request.params as { bookingId?: string }).bookingId || '');
+    // Same shape as the status route of every Workspace, scoped to the
+    // whole-GPU virtual machine (agent vm_gpu_runtime.py): READY once the VM
+    // runs and its noVNC console is registered on the Gateway.
+    const row = await db.workspaceSession.findFirst({
+      where: { bookingId, renterId: session.userId, machineWorkspace: { workspace: { slug: 'vm-gpu' } } },
+      select: {
+        id: true, status: true, expiresAt: true, preparationProgress: true, preparationStep: true,
+        preparationAttempts: true, preparationRequestedAt: true, preparationStartedAt: true,
+        preparationCompletedAt: true, endedAt: true, updatedAt: true,
+        connectionType: true, connectionMetadata: true, gatewayLastSeenAt: true, readyAt: true, startedAt: true,
+        job: { select: { status: true, errorCode: true, createdAt: true, updatedAt: true, startedAt: true, finishedAt: true } },
+        machine: { select: { gpuModel: true, vramMiB: true, connectivity: true, operational: true, moderationStatus: true, lastHeartbeatAt: true } },
+        booking: { select: { id: true, status: true, startsAt: true, endsAt: true } },
+        machineWorkspace: { select: { workspace: { select: { slug: true, name: true } } } },
+      },
+    });
+    if (!row) return reply.code(404).send({ error: 'workspace_session_not_found' });
+    const policy = evaluateWorkspaceAccess({
+      authenticatedUserId: session.userId,
+      renterId: session.userId,
+      bookingStatus: row.booking.status,
+      sessionStatus: row.status,
+      expiresAt: row.expiresAt,
+      machineConnectivity: row.machine.connectivity,
+      machineOperational: row.machine.operational,
+      moderationStatus: row.machine.moderationStatus,
+      lastHeartbeatAt: row.machine.lastHeartbeatAt,
+      heartbeatMaxAgeSeconds: config.WORKSPACE_ACCESS_HEARTBEAT_MAX_AGE_SECONDS,
+    });
+    const connection = safeConnection(row.connectionMetadata);
+    const phase = preparationPhase(row.status, row.preparationStep, row.job?.status ?? null, connection.ready && isWorkspaceGatewayLive(row.gatewayLastSeenAt));
+    const preparationStart = row.preparationStartedAt ?? row.preparationRequestedAt ?? row.job?.createdAt ?? row.updatedAt;
+    const preparationEnd = row.preparationCompletedAt ?? row.endedAt ?? row.job?.finishedAt ?? new Date();
+    return {
+      sessionId: row.id,
+      status: row.status,
+      workspace: row.machineWorkspace.workspace,
+      gpu: { model: row.machine.gpuModel, vramMiB: row.machine.vramMiB },
+      startsAt: row.booking.startsAt,
+      endsAt: row.booking.endsAt,
+      expiresAt: row.expiresAt,
+      preparation: {
+        progress: row.preparationProgress,
+        step: row.preparationStep,
+        phase,
+        attempts: row.preparationAttempts,
+        elapsedSeconds: Math.max(0,Math.round((preparationEnd.getTime()-preparationStart.getTime())/1000)),
+        updatedAt: row.job?.updatedAt ?? row.updatedAt,
+        jobStatus: row.job?.status ?? null,
+        errorCode: row.job?.errorCode ?? null,
+      },
+      retryable: activeBookings.includes(row.booking.status) && retryableSessions.includes(row.status),
+      canOpen: policy.allowed && connection.ready && isWorkspaceGatewayLive(row.gatewayLastSeenAt),
+      blockedReason: !policy.allowed ? policy.code : !connection.ready ? 'GATEWAY_NOT_READY' : isWorkspaceGatewayLive(row.gatewayLastSeenAt) ? null : 'GATEWAY_STALE',
+    };
+  });
+
+  app.post('/bookings/:bookingId/workspace/vm-gpu/access', {
+    config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
+  }, async (request, reply) => {
+    const session = await requireSession(request, reply, redis);
+    if (!session) return;
+    const bookingId = String((request.params as { bookingId?: string }).bookingId || '');
+    const row = await db.workspaceSession.findFirst({
+      where: { bookingId, renterId: session.userId, machineWorkspace: { workspace: { slug: 'vm-gpu' } } },
       select: {
         id: true, renterId: true, status: true, expiresAt: true, connectionMetadata: true, gatewayLastSeenAt: true,
         machine: { select: { connectivity: true, operational: true, moderationStatus: true, lastHeartbeatAt: true } },

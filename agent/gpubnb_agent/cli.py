@@ -790,13 +790,22 @@ def run_next_job(
                         "message": str(exc)[:300],
                     })
 
-            result = prepare_workspace(
-                image,
-                int(parameters.get("timeoutSeconds", 1200)),
-                workspace_slug,
-                publish_preparation_progress,
-                developer_gpu_uuid,
-            )
+            if workspace_slug == "vm-gpu":
+                # A whole-GPU VM has no container image to pull: preparation proves
+                # that the host loaded no GPU firmware or driver and gives the card
+                # to vfio-pci (vm_gpu_runtime.prepare). The admitted digest above
+                # already pinned the VM host tool that will run the VM.
+                from .vm_gpu_runtime import prepare as prepare_vm_gpu
+
+                result = prepare_vm_gpu(config, progress=publish_preparation_progress)
+            else:
+                result = prepare_workspace(
+                    image,
+                    int(parameters.get("timeoutSeconds", 1200)),
+                    workspace_slug,
+                    publish_preparation_progress,
+                    developer_gpu_uuid,
+                )
             update_job(api, key, machine_id, job_id, attempt_id, lease_token, "PREPARING")
             update_job(api, key, machine_id, job_id, attempt_id, lease_token, "RUNNING")
         else:

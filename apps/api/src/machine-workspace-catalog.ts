@@ -22,7 +22,15 @@ import { workspaceManifest, workspaceManifests, type WorkspaceManifest } from '.
 // - all proven through the FULL production relay path (proxy container ->
 // workspace container), not just an isolated healthcheck container. Never
 // add a slug here on the strength of its manifest/catalogue entry alone.
-export const executableWorkspaceSlugs = ['compute', 'developer', 'data', 'ai', 'video', 'audio', 'api', 'mobile', 'security-lab'] as const;
+//
+// 'vm-gpu' (whole card given to one KVM/QEMU virtual machine through VFIO, no
+// GPU driver or firmware on the host) joined with its runtime: the VM host tool
+// (gpubnb-os/vm-gpu/gpubnb_vmgpu.py), the agent's VM lifecycle and noVNC console
+// bridge (agent/gpubnb_agent/vm_gpu_runtime.py, workspace_gateway_v8.py) and the
+// renter routes below, tested with a real QEMU, a real browser and, in CI, a VFIO
+// card behind an emulated IOMMU (docs/compliance/VM_GPU_RENTAL_E2E.md). Paid use
+// still needs a kvm-vfio combination in the admission registry, which is empty.
+export const executableWorkspaceSlugs = ['compute', 'developer', 'data', 'ai', 'video', 'audio', 'api', 'mobile', 'security-lab', 'vm-gpu'] as const;
 export type ExecutableWorkspaceSlug = typeof executableWorkspaceSlugs[number];
 
 export function isExecutableWorkspaceSlug(value: string): value is ExecutableWorkspaceSlug {

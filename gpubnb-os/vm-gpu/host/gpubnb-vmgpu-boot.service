@@ -1,8 +1,9 @@
 [Unit]
-Description=GPUbnb VM GPU host: bench (test key) or guest probe (test VM)
+Description=GPUbnb VM GPU host: bench or rental end to end (test key), guest probe (test VM)
 After=multi-user.target systemd-modules-load.service
 ConditionKernelCommandLine=|gpubnb.vmbench=1
 ConditionKernelCommandLine=|gpubnb.vmguest=1
+ConditionKernelCommandLine=|gpubnb.rentale2e=1
 
 [Service]
 Type=idle
