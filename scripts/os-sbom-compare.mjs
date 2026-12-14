@@ -112,12 +112,15 @@ export function inventory(rootfs) {
   }).sort((a, b) => a.name.localeCompare(b.name) || a.arch.localeCompare(b.arch));
 }
 
-// Files a package installs under the firmware directory, relative to it (dpkg .list).
+// Files a package installed under the firmware directory and still present, relative to it.
 export function firmwareFilesOf(root, name, arch) {
   for (const file of [`${name}.list`, `${name}:${arch}.list`]) {
     const path = join(root, 'var/lib/dpkg/info', file);
     if (!existsSync(path)) continue;
+    // Only what is on disk counts: the image build may drop blobs that the profile does
+    // not cover, which leaves their paths in the dpkg list.
     return readFileSync(path, 'utf8').split('\n')
+      .filter(line => { try { lstatSync(join(root, line)); return true; } catch { return false; } })
       .map(line => /^\/(?:usr\/)?lib\/firmware\/(.+)$/.exec(line)?.[1])
       .filter(Boolean).sort();
   }

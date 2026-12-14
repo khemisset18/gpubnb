@@ -34,6 +34,20 @@ mkdir -p config/package-lists
 cp -- "$src/diagnostic.list.chroot" config/package-lists/gpubnb-diagnostic.list.chroot
 if [[ $profile == OPEN_ZERO_ROYALTY_FW_R1 ]]; then
   cp -- "$src/firmware-fw-r1.list.chroot" config/package-lists/gpubnb-firmware-fw-r1.list.chroot
+  # The two Debian packages also carry non-GPU blobs under other licences (AMD NPU,
+  # Intel IPU camera, VPU...). Only the GPU directories covered by the profile ship;
+  # the blobs themselves are never modified. No package from main installs firmware.
+  mkdir -p config/hooks/normal
+  cat > config/hooks/normal/9000-gpubnb-firmware-fw-r1.hook.chroot <<'HOOK'
+#!/bin/sh
+set -eu
+fw=/usr/lib/firmware
+[ -d "$fw" ] || exit 0
+find "$fw" -mindepth 1 -maxdepth 1 ! -name amdgpu ! -name radeon ! -name i915 ! -name xe -exec rm -rf -- {} +
+# The initramfs was built while every blob was present: rebuild it from what remains.
+if command -v update-initramfs >/dev/null; then update-initramfs -u -k all; fi
+HOOK
+  chmod 0755 config/hooks/normal/9000-gpubnb-firmware-fw-r1.hook.chroot
 fi
 units=config/includes.chroot/etc/systemd/system
 mkdir -p "$units/multi-user.target.wants"

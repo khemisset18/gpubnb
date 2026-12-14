@@ -101,8 +101,13 @@ test('the inventory lists the firmware files of a non-free-firmware package from
   const r = rootfs();
   try {
     mkdirSync(join(r, 'var/lib/dpkg/info'), { recursive: true });
-    writeFileSync(join(r, 'var/lib/dpkg/info/firmware-amd-graphics.list'), '/.\n/usr\n/usr/lib/firmware\n/usr/lib/firmware/amdgpu\n/usr/lib/firmware/amdgpu/x.bin\n/usr/lib/firmware/radeon/y.bin\n/usr/share/doc/firmware-amd-graphics/copyright\n');
+    writeFileSync(join(r, 'var/lib/dpkg/info/firmware-amd-graphics.list'), '/.\n/usr\n/usr/lib/firmware\n/usr/lib/firmware/amdgpu\n/usr/lib/firmware/amdgpu/x.bin\n/usr/lib/firmware/radeon/y.bin\n/usr/lib/firmware/amdnpu/removed.sbin\n/usr/share/doc/firmware-amd-graphics/copyright\n');
+    mkdirSync(join(r, 'usr/lib/firmware/amdgpu'), { recursive: true });
+    mkdirSync(join(r, 'usr/lib/firmware/radeon'), { recursive: true });
+    writeFileSync(join(r, 'usr/lib/firmware/amdgpu/x.bin'), 'x');
+    writeFileSync(join(r, 'usr/lib/firmware/radeon/y.bin'), 'y');
     const amd = inventory(r).find(p => p.name === 'firmware-amd-graphics');
+    // amdnpu/removed.sbin is in the dpkg list but was dropped by the image build: not shipped.
     assert.deepEqual(amd.firmwareFiles, ['amdgpu', 'amdgpu/x.bin', 'radeon/y.bin']);
     assert.equal(inventory(r).find(p => p.name === 'bash').firmwareFiles, undefined);
   } finally { rmSync(r, { recursive: true, force: true }); }
