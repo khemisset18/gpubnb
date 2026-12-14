@@ -7046,8 +7046,7 @@
    "reasons": [
     "MISSING_NOTICE:iso",
     "RIGHT_DENIED:modification",
-    "RIGHT_DENIED:modifiedRedistribution",
-    "UNPINNED"
+    "RIGHT_DENIED:modifiedRedistribution"
    ]
   },
   {
@@ -7061,8 +7060,7 @@
    "reasons": [
     "MISSING_NOTICE:iso",
     "RIGHT_DENIED:modification",
-    "RIGHT_DENIED:modifiedRedistribution",
-    "UNPINNED"
+    "RIGHT_DENIED:modifiedRedistribution"
    ]
   },
   {

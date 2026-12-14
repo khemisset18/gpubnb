@@ -47,7 +47,20 @@ Au 14 décembre 2026, 00 h 04 UTC : **49 contrôles réussis, aucun échec, 4 en
 - Firmware Intel GuC/HuC/GSC : même structure. `8542aeabf276`, `26b3c946f1f3`.
 - iGPU Intel Gen9 à Gen12 sans GuC : seule voie sans firmware, jamais essayée (B-03).
 
-**C'est le blocage principal.** Le profil strict exige le droit de modifier chaque composant. Ces firmwares ne coûtent rien et ne demandent aucune autorisation : ils satisfont l'objectif « sans redevance, sans abonnement, sans autorisation individuelle », mais pas le droit de modification. La décision d'un profil versionné « Zero Royalty + firmware redistribuable » revient au propriétaire (B-02, section 14).
+**Décision du propriétaire (D-1), 14 décembre 2026 : profil firmware versionné accepté.** Il est mis en œuvre sous le nom `OPEN_ZERO_ROYALTY_FW_R1` :
+
+- **Définition** : `firmwareProfiles` de `compliance/open-policy.json`.
+- **Calcul** : `decideFirmwareProfiles` de `scripts/zero-royalty.mjs`.
+- **Admission** : champ `profile` d'une combinaison dans `apps/api/admission/registry.json`.
+
+Le profil ne lève que deux droits, `modification` et `modifiedRedistribution`, et seulement pour la catégorie `gpu-firmware`. Les dix autres droits restent exigés, dont location, hébergement, absence de redevance et absence d'autorisation. Tout autre composant d'une combinaison reste jugé par le profil strict.
+
+Résultat au registre, avec les firmwares AMD et Intel épinglés au commit linux-firmware `bccca66f` :
+
+- **AMD et Intel** : CONDITIONAL sous FW_R1. Seule manque la notice dans l'ISO.
+- **NVIDIA GSP** : DENIED sous FW_R1 (« No Rental »).
+
+Les tests couvrent ces cas. Prochaine étape : les paquets Debian `firmware-amd-graphics` et `firmware-intel-graphics` sont dans la zone `non-free-firmware`. Le comparateur de l'ISO doit les admettre nommément sous FW_R1, et eux seuls.
 
 ## 7. Pile graphique et de calcul ouverte : Mesa, NVK, Vulkan, OpenCL
 
@@ -106,8 +119,8 @@ Aucune de ces briques ne demande de redevance, de contrat ni d'autorisation. Il 
 |---|---|---|---|
 | GPU NVIDIA (pilote propriétaire, GSP, CUDA) | **Refusé** | La licence interdit la location et l'hébergement commercial ; GeForce est exclu du datacenter | B-01 · `d088d505751b`, `bc5225a57f49`, `ad6f5853fba0` |
 | GPU NVIDIA avec nouveau/NVK | **Refusé** | Le firmware GSP est requis depuis Turing et sa licence interdit la location | B-01 · `bc5225a57f49` |
-| GPU AMD | **Refusé dans le profil strict** | Firmware binaire sans droit de modification ; il ne serait admissible que si le propriétaire crée un profil d'exception | B-02 · `572872598565` |
-| GPU Intel récents (GuC/HuC requis) | **Refusé dans le profil strict** | Même motif | B-02 · `8542aeabf276`, `26b3c946f1f3` |
+| GPU AMD | **Refusé (strict) ; droits établis sous FW_R1** | Firmware binaire sans droit de modification. Le profil `OPEN_ZERO_ROYALTY_FW_R1`, approuvé le 14 décembre 2026, lève ce seul motif : il ne reste que la notice à livrer dans l'ISO | B-02 · `572872598565` |
+| GPU Intel récents (GuC/HuC requis) | **Refusé (strict) ; droits établis sous FW_R1** | Même motif, même effet du profil firmware | B-02 · `8542aeabf276`, `26b3c946f1f3` |
 | iGPU Intel Gen9 à Gen12 sans GuC | **Inconnu** | Seule voie sans firmware sur le papier ; jamais essayée sur du matériel | B-03 |
 | GPUbnb OS Open (ISO) | **Inconnu** | 290 paquets, tous dans `main` et tous avec copyright ; aucun n'a d'empreinte, 203 ont des licences non SPDX et 72 sources GPL ne sont pas publiées | B-04, B-05, B-18 |
 | Virtualisation KVM/QEMU/VFIO | **Inconnu** | Noyau GPL-2.0 ; licences QEMU (GPL-2.0) et libvirt (LGPL-2.1+) lues le 14 décembre 2026 et entrées au registre en CONDITIONAL (notice et source à livrer) ; le paquet QEMU de l'ISO reste UNKNOWN | B-05 · `139c64b7a9ae`, `8177f9751321` |
@@ -144,7 +157,7 @@ Aucune de ces briques ne demande de redevance, de contrat ni d'autorisation. Il 
 
 | # | Décision | Effet | Recommandation |
 |---|---|---|---|
-| D-1 | Profil « Zero Royalty + firmware redistribuable » (B-02) | Ouvre AMD (toutes générations) et Intel récents : firmwares gratuits, sans restriction de location ni d'autorisation, mais non modifiables | Oui, versionné, après relecture juridique |
+| D-1 | Profil « Zero Royalty + firmware redistribuable » (B-02) | Ouvre AMD (toutes générations) et Intel récents | **Accepté le 14 décembre 2026** ; mis en œuvre sous `OPEN_ZERO_ROYALTY_FW_R1`. Une relecture juridique reste conseillée avant le premier GO |
 | D-2 | Matériel d'essai : un iGPU Intel Gen9 à Gen12 et un GPU AMD RDNA (B-03) | Premier essai matériel, sans lequel aucun GO n'est possible | Oui (dépense à approuver) |
 | D-3 | Classement de SGI-B-2.0 et GPL-1.0-or-later | Mesa peut devenir ALLOWED | SGI-B-2.0 est reconnue libre par la FSF depuis 2008 ; à confirmer juridiquement |
 | D-4 | Mineurs : retirer lolMiner ; XMRig compilé depuis la source | Supprime la redevance en nature | Oui |
@@ -161,13 +174,13 @@ Chantiers indépendants, menés en parallèle :
 | Chantier | Blocages levés | Livrable vérifiable | Dépend de |
 |---|---|---|---|
 | A. ISO reproductible | B-04, B-05, B-18 | Miroir snapshot daté, empreinte de chaque `.deb`, image source, copyrights extraits en artefact CI et lus | — |
-| B. Image compute ouverte | B-06 | `workspaces/compute/Dockerfile.open` : Debian main + Mesa Rusticl + PoCL + IREE (Vulkan) ; inventaire dpkg vert ; test `clinfo` et `vulkaninfo` sur lavapipe en CI | — |
+| B. Image compute ouverte | B-06 | **Commencé** : `workspaces/compute-open/` (Debian main, Mesa Rusticl, PoCL, IREE 3.14.0 épinglé par empreinte). Test de fumée réussi en local : OpenCL sur PoCL et Rusticl/llvmpipe, IREE sur CPU et sur Vulkan/lavapipe. Workflow `compute-open-image.yml` et inventaire de licences branchés | — |
 | C. Images bureau Debian | cloud-desktop, gaming, creator, cad | Xfce + TigerVNC + noVNC sur Debian main ; inventaire sans paquet non-free | — |
 | D. Images Jupyter Debian | B-08 | data, video, audio, api sans conda-forge ; FFmpeg de Debian | — |
 | E. Mobile open-tools | B-07, B-09 | Image épinglée, SBOM, notices et source | D-6 pour la publication |
 | F. AgentOS | 16 espaces | `node:22` et Playwright épinglés par empreinte ; Chromium de Debian | — |
 | G. Hygiène du dépôt | B-16, Redis | Actions GitHub épinglées par commit ; supabase-js depuis npm ; Valkey à la place de Redis | — |
-| H. Banc matériel | B-03 | Script d'essai : KVM/VFIO, `clinfo`, `vulkaninfo`, IREE et CubeCL ; résultats signés et joints au registre d'admission | D-1, D-2 |
+| H. Banc matériel | B-03 | `workspaces/compute-open/smoke.sh` lancé avec `--device /dev/dri`, puis en `kvm-vfio` ; résultats signés et joints au registre d'admission | D-2 |
 | I. Sources et services | B-13, B-15 | Textes lus depuis les runners CI et stockés comme preuves ; conditions des services lues ou remplacement auto-hébergé | D-7 |
 | J. Mineurs | B-10 | Build XMRig GPL reproductible ; lolMiner retiré de l'offre | D-4 |
 

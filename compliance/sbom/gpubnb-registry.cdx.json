@@ -41627,10 +41627,6 @@
      "value": "RIGHT_DENIED:modifiedRedistribution"
     },
     {
-     "name": "gpubnb:reason",
-     "value": "UNPINNED"
-    },
-    {
      "name": "gpubnb:context",
      "value": "iso"
     },
@@ -41667,10 +41663,6 @@
     {
      "name": "gpubnb:reason",
      "value": "RIGHT_DENIED:modifiedRedistribution"
-    },
-    {
-     "name": "gpubnb:reason",
-     "value": "UNPINNED"
     },
     {
      "name": "gpubnb:context",

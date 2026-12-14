@@ -15220,7 +15220,7 @@
    "licenseConcluded": "NOASSERTION",
    "licenseDeclared": "LicenseRef-LICENSE.amdgpu",
    "copyrightText": "NOASSERTION",
-   "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (MISSING_NOTICE:iso, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution, UNPINNED)"
+   "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (MISSING_NOTICE:iso, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution)"
   },
   {
    "SPDXID": "SPDXRef-C1013",
@@ -15231,7 +15231,7 @@
    "licenseConcluded": "NOASSERTION",
    "licenseDeclared": "LicenseRef-LICENSE.i915",
    "copyrightText": "NOASSERTION",
-   "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (MISSING_NOTICE:iso, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution, UNPINNED)"
+   "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (MISSING_NOTICE:iso, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution)"
   },
   {
    "SPDXID": "SPDXRef-C1014",

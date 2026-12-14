@@ -489,14 +489,15 @@
     "linux-firmware/WHENCE#gpu"
    ],
    "evidenceLevel": "licence text from the upstream repository at a pinned commit",
-   "justification": "Royalty-free permission to any person to install, reproduce and distribute, with no field-of-use, hosting or rental restriction. Modification is refused (binary only, no reverse engineering), so the strict twelve-right profile refuses it; see the firmware decision in LEGAL_BLOCKERS.md.",
+   "justification": "Royalty-free permission to any person to install, reproduce and distribute, with no field-of-use, hosting or rental restriction. Modification is refused (binary only, no reverse engineering), so the strict twelve-right profile refuses it; see the firmware decision in LEGAL_BLOCKERS.md. Pinned to linux-firmware commit bccca66f (the commit whose licence text is stored). Under OPEN_ZERO_ROYALTY_FW_R1 (owner decision, 2026-12-14) the denied modification rights are waived; the blobs ship unmodified with their licence file.",
    "reviewBy": "2027-06-13",
    "patents": "not assessed",
    "trademarks": "not assessed",
    "royalties": "none stated",
    "extraAuthorisations": "none stated",
    "transitive": "not inventoried",
-   "notApplicable": {}
+   "notApplicable": {},
+   "gitCommit": "bccca66f16378bc0097dccadf42b64cf08afb8f5"
   },
   {
    "id": "gpu-runtime:rocm",
@@ -585,14 +586,15 @@
     "linux-firmware/WHENCE#gpu"
    ],
    "evidenceLevel": "licence text from the upstream repository at a pinned commit",
-   "justification": "Redistribution and use in binary form without modification are permitted; modification is refused, so the strict profile refuses it. Gen9 to Gen12 integrated GPUs before Alder Lake-P can run i915 without GuC/HuC (execlists), which is the only firmware-free Intel path; it is not hardware-tested.",
+   "justification": "Redistribution and use in binary form without modification are permitted; modification is refused, so the strict profile refuses it. Gen9 to Gen12 integrated GPUs before Alder Lake-P can run i915 without GuC/HuC (execlists), which is the only firmware-free Intel path; it is not hardware-tested. Pinned to linux-firmware commit bccca66f (the commit whose licence text is stored). Under OPEN_ZERO_ROYALTY_FW_R1 (owner decision, 2026-12-14) the denied modification rights are waived; the blobs ship unmodified with their licence file.",
    "reviewBy": "2027-06-13",
    "restrictions": {},
    "trademarks": "not assessed",
    "royalties": "none stated",
    "extraAuthorisations": "none stated",
    "transitive": "not inventoried",
-   "notApplicable": {}
+   "notApplicable": {},
+   "gitCommit": "bccca66f16378bc0097dccadf42b64cf08afb8f5"
   },
   {
    "id": "gpu-runtime:intel-compute-runtime",

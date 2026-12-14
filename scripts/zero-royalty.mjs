@@ -118,6 +118,22 @@ export function decide(entry, policy, { evidenceIds, today, notices = () => true
   return { status, reasons: [...new Set(reasons)].sort() };
 }
 
+// Versioned firmware profiles (open-policy.json, firmwareProfiles): the strict decision is
+// recomputed with only the waived rights forgiven, and only for the listed categories. A
+// waived right that the licence restricts in any other way still refuses the component.
+export function decideFirmwareProfiles(entry, policy, strict) {
+  const out = {};
+  for (const [name, profile] of Object.entries(policy.firmwareProfiles ?? {})) {
+    if (!profile.categories.includes(entry.category)) continue;
+    const waived = new Set(profile.waivedRights.map(right => `RIGHT_DENIED:${right}`));
+    const reasons = strict.reasons.filter(reason => !waived.has(reason));
+    const kinds = new Set(reasons.map(reason => REASONS[reason.split(':')[0]]));
+    const status = kinds.has('denied') ? 'DENIED' : kinds.has('unknown') ? 'UNKNOWN' : kinds.has('conditional') ? 'CONDITIONAL' : 'ALLOWED';
+    out[name] = { version: profile.version, status, reasons, waived: strict.reasons.filter(reason => waived.has(reason)) };
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------------------------
 // Inputs: inventories (npm License Guard, Cargo, PyPI), curated decisions, repository scans.
 // ---------------------------------------------------------------------------------------
@@ -343,6 +359,7 @@ export function buildRegistry(root = ROOT, { today = new Date().toISOString().sl
   const notices = noticeIndex(root);
   const components = [...entries.values()].sort((a, b) => a.id.localeCompare(b.id)).map(entry => {
     const decision = decide(entry, policy, { evidenceIds, today, notices });
+    const profiles = decideFirmwareProfiles(entry, policy, decision);
     const rights = Object.fromEntries(RIGHTS.map(r => [r, entry.rights?.[r] ?? 'UNKNOWN']));
     return {
       id: entry.id, ecosystem: entry.ecosystem, name: entry.name, version: entry.version ?? null, category: entry.category, usage: entry.usage,
@@ -356,6 +373,7 @@ export function buildRegistry(root = ROOT, { today = new Date().toISOString().sl
       evidence: entry.evidence ?? [], evidenceLevel: entry.evidenceLevel ?? null, status: decision.status, reasons: decision.reasons,
       justification: entry.justification ?? null, reviewBy: entry.reviewBy ?? null,
       ...(entry.image ? { image: entry.image, published: entry.published } : {}), ...(entry.gitCommit ? { gitCommit: entry.gitCommit } : {}),
+      ...(Object.keys(profiles).length ? { profiles } : {}),
     };
   });
   const totals = {};
@@ -461,10 +479,14 @@ export function check(root = ROOT, options = {}) {
   const registryDigest = existsSync(join(root, 'compliance/license-registry.json')) ? sha256(readFileSync(join(root, 'compliance/license-registry.json'))) : null;
   const admission = JSON.parse(readFileSync(admissionPath, 'utf8'));
   for (const combo of admission.offer?.combinations ?? []) {
+    const fwProfile = combo.profile ?? 'OPEN_ZERO_ROYALTY';
+    if (fwProfile !== 'OPEN_ZERO_ROYALTY' && !built.policy.firmwareProfiles?.[fwProfile]) problems.push(`admission combination ${combo.id} names unknown profile ${fwProfile}`);
     for (const part of [...combo.firmware, combo.system, ...combo.models, ...combo.codecs]) {
       const entry = built.registry.components.find(c => c.id === part.component);
+      // Only firmware may rely on a firmware profile; everything else stays strict.
+      const status = combo.firmware.includes(part) && fwProfile !== 'OPEN_ZERO_ROYALTY' ? entry?.profiles?.[fwProfile]?.status ?? entry?.status : entry?.status;
       if (!entry) problems.push(`NOT_IN_REGISTRY: ${part.component} (admission combination ${combo.id})`);
-      else if (entry.status !== 'ALLOWED') problems.push(`admission combination ${combo.id} offers ${part.component}, which is ${entry.status}`);
+      else if (status !== 'ALLOWED') problems.push(`admission combination ${combo.id} offers ${part.component}, which is ${status}${fwProfile !== 'OPEN_ZERO_ROYALTY' ? ` under ${fwProfile}` : ''}`);
       else if (entry.digest !== part.digest) problems.push(`DIGEST_CHANGED: ${part.component} in admission combination ${combo.id}`);
       if (part.rights.registrySha256 !== registryDigest) problems.push(`admission combination ${combo.id} cites another license-registry.json`);
     }
