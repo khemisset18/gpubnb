@@ -2,9 +2,11 @@ name: DOGE comprehensive isolated software regression (no funds)
 
 on:
   push:
-    branches: [test/doge-full-offline-regression-20261122]
+    branches: [test/doge-full-offline-regression-20261122, qual/doge-consolidated-20261214]
     paths:
       - ".github/workflows/asset-exchange-dogecoin-software-matrix.yml"
+      - "asset-exchange/qualification/dogecoin/d2/test_signer.py"
+      - "asset-exchange/wallet-agent/dogecoin/**"
       - "asset-exchange/qualification/dogecoin/d8/run-full-offline-matrix.sh"
       - "asset-exchange/qualification/dogecoin/d8/ledger_tx_sign_probe.py"
       - "asset-exchange/qualification/dogecoin/d8/test_ledger_tx_sign_probe.py"
@@ -20,6 +22,28 @@ permissions:
   contents: read
 
 jobs:
+  macos-signer:
+    if: github.repository == 'khemisset18/gpubnb' && github.ref == 'refs/heads/qual/doge-consolidated-20261214'
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Check disposable signer, transport and recovery on macOS
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          /usr/bin/openssl version
+          python -B -m unittest discover -s asset-exchange/wallet-agent/dogecoin -p 'test_*.py' -v 2>&1 | tee "$RUNNER_TEMP/signer.log"
+          grep -E '^Ran 60 tests in ' "$RUNNER_TEMP/signer.log"
+          grep -E '^test_real_cli_sign_refuses_outside_distinct_private_namespace_before_driver .* \.\.\. skipped ' "$RUNNER_TEMP/signer.log"
+          grep -Fx 'OK (skipped=1)' "$RUNNER_TEMP/signer.log"
+
   private-offline-regression:
     if: github.repository == 'khemisset18/gpubnb'
     runs-on: ubuntu-24.04

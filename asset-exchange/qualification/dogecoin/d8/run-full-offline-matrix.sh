@@ -44,10 +44,11 @@ for record in sorted((root / 'results').glob('*.exit')):
     node = re.findall(r'^# tests ([0-9]+)$', text, re.M)
     python = re.findall(r'^Ran ([0-9]+) tests', text, re.M)
     count = int(node[-1]) if node else int(python[-1]) if python else None
-    if (name.startswith('python_') or name == 'js_foundation') and not count:
+    skipped = sum(int(n) for n in re.findall(r'^(?:# skipped |OK \(skipped=)([0-9]+)', text, re.M))
+    if skipped or ((name.startswith('python_') or name == 'js_foundation') and not count):
         code = 98
     results.append({'suite': name, 'status': 'PASS' if code == 0 else 'FAIL',
-                    'exitCode': code, 'testCount': count,
+                    'exitCode': code, 'testCount': count, 'skipped': skipped,
                     'logSha256': hashlib.sha256(log).hexdigest()})
 report = {'sourceSha': sys.argv[2], 'scope': 'ISOLATED_OFFLINE_SOFTWARE_REGRESSION',
           'realDogeUsed': 0, 'mainnetUsed': False, 'chainBroadcast': False,
@@ -58,6 +59,8 @@ report = {'sourceSha': sys.argv[2], 'scope': 'ISOLATED_OFFLINE_SOFTWARE_REGRESSI
                       'passed': sum(x['status']=='PASS' for x in results),
                       'failed': sum(x['status']!='PASS' for x in results),
                       'countedTests': sum(x['testCount'] or 0 for x in results)}}
+if report['summary']['countedTests'] < 601 or report['summary']['total'] != 11:
+    raise SystemExit('incomplete DOGE regression matrix')
 (root / 'software-matrix-report.json').write_text(json.dumps(report, indent=2) + '\n')
 print(json.dumps(report['summary']))
 sys.exit(1 if report['summary']['failed'] else 0)
