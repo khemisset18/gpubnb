@@ -50,10 +50,12 @@ jobs:
           python3 - "$RUNNER_TEMP/cubecl-metadata.json" <<'PY'
           import collections, json, sys
           meta = json.load(open(sys.argv[1]))
-          licences = collections.Counter(p["license"] for p in meta["packages"] if p["name"] != "gpubnb-cubecl-probe")
+          # A crate without a `license` expression must ship a licence file (cfg_block: Apache-2.0 in LICENSE).
+          deps = [p for p in meta["packages"] if p["name"] != "gpubnb-cubecl-probe"]
+          licences = collections.Counter(p["license"] or f"file:{p['name']}/{p['license_file']}" for p in deps)
           for licence, count in licences.most_common():
               print(f"{count:4d} {licence}")
-          bad = [p["name"] for p in meta["packages"] if p["name"] != "gpubnb-cubecl-probe" and (not p["license"] or "GPL-3" in p["license"] or "AGPL" in p["license"])]
+          bad = [p["name"] for p in deps if (not p["license"] and not p["license_file"]) or "GPL-3" in (p["license"] or "") or "AGPL" in (p["license"] or "")]
           assert not bad, f"crates without licence or with a strong copyleft licence: {bad}"
           PY
           if cargo tree --locked -e normal --prefix none | grep -Ei '^cubecl-(cuda|hip|metal) '; then
