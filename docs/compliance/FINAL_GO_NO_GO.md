@@ -68,9 +68,17 @@ Le comparateur (`--firmware-profile`) n'admet que ces deux paquets, nommés dans
 
 Le job CI `firmware-fw-r1-iso` construit cette ISO, la démarre et applique ces règles. Le microcode `radeon` (LICENSE.radeon, `fc6223d4bfe9`) entre au registre avec le même résultat que amdgpu. Sa licence porte en plus une mention de contrôle des exportations américain, à examiner par un avocat.
 
+**Résultat CI (run 49191508822, commit `4d179c2`).** L'ISO FW_R1 est construite et démarre. Elle contient 292 paquets :
+
+- 290 dans `main` ;
+- `firmware-amd-graphics` et `firmware-intel-graphics` 20250410-2, admis par le profil.
+
+Après filtrage, AMD garde 887 fichiers et Intel 66, tous dans `amdgpu/`, `radeon/`, `i915/` et `xe/`. Les blobs NPU et IPU (caméra), sous d'autres licences, ont été retirés avant la régénération de l'initramfs. Aucun paquet n'est sans copyright, et l'empreinte de chaque `.deb` est relevée.
+
 Restent :
-- épingler chaque firmware à l'empreinte du `.deb` mesurée par ce job, plutôt qu'au seul commit de la licence ;
-- livrer la notice firmware dans l'ISO.
+- épingler les deux firmwares à l'empreinte de leur `.deb` plutôt qu'au seul commit de la licence ;
+- livrer une notice firmware explicite dans l'ISO ;
+- un essai sur un GPU AMD ou Intel réel.
 
 ## 7. Pile graphique et de calcul ouverte : Mesa, NVK, Vulkan, OpenCL
 
