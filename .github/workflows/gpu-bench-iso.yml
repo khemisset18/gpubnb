@@ -9,9 +9,9 @@ name: GPU bench ISO (NVIDIA Turing qualification)
 # non-free-firmware for the signed and GSP modes) and is never published.
 on:
   pull_request:
-    paths: ['gpubnb-os/gpu-bench/**', 'workspaces/compute-open/iree_smoke.py', 'workspaces/compute-open/requirements-iree.txt', '.github/workflows/gpu-bench-iso.yml']
+    paths: ['gpubnb-os/gpu-bench/**', 'workspaces/compute-open/iree_smoke.py', 'workspaces/compute-open/requirements-iree.txt', 'workspaces/compute-open/Dockerfile', '.github/workflows/gpu-bench-iso.yml']
   push:
-    paths: ['gpubnb-os/gpu-bench/**', 'workspaces/compute-open/iree_smoke.py', 'workspaces/compute-open/requirements-iree.txt', '.github/workflows/gpu-bench-iso.yml']
+    paths: ['gpubnb-os/gpu-bench/**', 'workspaces/compute-open/iree_smoke.py', 'workspaces/compute-open/requirements-iree.txt', 'workspaces/compute-open/Dockerfile', '.github/workflows/gpu-bench-iso.yml']
   workflow_dispatch:
 
 permissions:
@@ -90,6 +90,14 @@ jobs:
         with:
           name: gpubnb-cubecl-probe
           path: ${{ runner.temp }}/probe
+      - name: Build the IREE runtime from source (compute-open recipe, no CUDA, HIP or Tracy)
+        run: |
+          docker build --file workspaces/compute-open/Dockerfile --target iree-runtime --tag gpubnb-iree-runtime:ci .
+          id=$(docker create gpubnb-iree-runtime:ci)
+          docker cp "$id:/wheels" "$RUNNER_TEMP/probe/wheels"
+          docker rm "$id"
+          ls -l "$RUNNER_TEMP/probe/wheels"
+          sha256sum "$RUNNER_TEMP"/probe/wheels/*.whl
       - name: Build the bench ISO in an ephemeral Debian builder
         run: |
           chmod 0755 "$RUNNER_TEMP/probe/gpubnb-cubecl-probe"
@@ -107,7 +115,7 @@ jobs:
               apt-get install -y --no-install-recommends ca-certificates live-build debootstrap \
                 squashfs-tools xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin dosfstools mtools
               dpkg-query -W > /out/builder-packages.txt
-              bash /repo/gpubnb-os/gpu-bench/live/build-bench-iso.sh /out /probe/gpubnb-cubecl-probe
+              bash /repo/gpubnb-os/gpu-bench/live/build-bench-iso.sh /out /probe/gpubnb-cubecl-probe /probe/wheels
             '
           cat "$RUNNER_TEMP/iso/SHA256SUMS"
           ls -l "$RUNNER_TEMP/iso/gpubnb-gpu-bench.iso"
