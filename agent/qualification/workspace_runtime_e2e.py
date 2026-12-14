@@ -113,7 +113,73 @@ def _next_message(ws: websocket.WebSocket, until: float, trace: list[str]) -> di
         return message
 
 
-def execute(port: int, code: str, slug: str) -> str:
+KERNEL_HANDSHAKE_SECONDS = 25
+KERNEL_HANDSHAKE_ATTEMPTS = 4
+
+
+def _connect_ready_kernel(base: str, port: int, opener, headers: dict, jar: CookieJar,
+                          deadline: float, attempts: list[dict]):
+    """A fresh kernel and a channel connection that has answered kernel_info.
+
+    On a GitHub runner the first connection to a kernel opened right after
+    JupyterLab came up sometimes never received a shell reply (the server's
+    own nudge went through, our kernel_info_request did not), while the same
+    image and code passed on other runners. Each attempt therefore uses its
+    own kernel and connection, as a browser reload would, and every failed
+    attempt is kept in the evidence instead of hidden.
+    """
+    for number in range(1, KERNEL_HANDSHAKE_ATTEMPTS + 1):
+        if time.time() >= deadline:
+            break
+        request = urllib.request.Request(f"{base}/api/kernels", data=b"{}", headers=headers, method="POST")
+        kernel = json.loads(opener.open(request, timeout=60).read())
+        record: dict = {"attempt": number, "kernel": kernel["id"]}
+        attempts.append(record)
+        # Recorded only: Jupyter Server keeps a new kernel "starting" until a
+        # client connects, so waiting on this state would only add delay.
+        state = kernel.get("execution_state")
+        record["stateBeforeConnect"] = state
+        session, trace = uuid.uuid4().hex, []
+        cookie = "; ".join(f"{c.name}={c.value}" for c in jar)
+        ws = websocket.create_connection(
+            f"ws://127.0.0.1:{port}/api/kernels/{kernel['id']}/channels?session_id={session}",
+            timeout=180, header=[f"Cookie: {cookie}"] if cookie else None,
+        )
+        handshake_deadline = min(deadline, time.time() + KERNEL_HANDSHAKE_SECONDS)
+        ready = False
+        try:
+            # As JupyterLab does, use the connection only once the kernel has
+            # answered a kernel_info_request sent on it (asked again every 5 s).
+            while not ready and time.time() < handshake_deadline:
+                info_id = _send(ws, session, "kernel_info_request", {})
+                retry = min(handshake_deadline, time.time() + 5)
+                while (message := _next_message(ws, retry, trace)) is not None:
+                    if (message.get("msg_type") == "kernel_info_reply"
+                            and message.get("parent_header", {}).get("msg_id") == info_id):
+                        ready = True
+                        break
+        except Exception:
+            ws.close()
+            _delete_kernel(base, opener, headers, kernel["id"])
+            raise
+        record["trace"] = trace[-20:]
+        record["ready"] = ready
+        if ready:
+            return kernel, ws, session, trace
+        ws.close()
+        _delete_kernel(base, opener, headers, kernel["id"])
+    raise RuntimeError(f"kernel_info_timeout:attempts={attempts}")
+
+
+def _delete_kernel(base: str, opener, headers: dict, kernel_id: str) -> None:
+    delete = urllib.request.Request(f"{base}/api/kernels/{kernel_id}", headers=headers, method="DELETE")
+    try:
+        opener.open(delete, timeout=30).read()
+    except Exception:  # the container is removed at stop anyway; the failure is reported elsewhere
+        pass
+
+
+def execute(port: int, code: str, slug: str, attempts: list[dict] | None = None) -> str:
     base = f"http://127.0.0.1:{port}"
     jar = CookieJar()
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
@@ -125,29 +191,10 @@ def execute(port: int, code: str, slug: str) -> str:
         if not token:
             raise RuntimeError("jupyter_xsrf_cookie_missing")
         headers["X-XSRFToken"] = token
-    request = urllib.request.Request(f"{base}/api/kernels", data=b"{}", headers=headers, method="POST")
-    kernel = json.loads(opener.open(request, timeout=60).read())
-    cookie = "; ".join(f"{c.name}={c.value}" for c in jar)
-    ws = websocket.create_connection(
-        f"ws://127.0.0.1:{port}/api/kernels/{kernel['id']}/channels",
-        timeout=180, header=[f"Cookie: {cookie}"] if cookie else None,
-    )
-    session, trace = uuid.uuid4().hex, []
+    attempts = attempts if attempts is not None else []
     deadline = time.time() + KERNEL_EXECUTE_TIMEOUT_SECONDS
+    kernel, ws, session, trace = _connect_ready_kernel(base, port, opener, headers, jar, deadline, attempts)
     try:
-        # As JupyterLab does, use the connection only once the kernel has
-        # answered a kernel_info_request sent on it (asked again every 5 s).
-        ready = False
-        while not ready:
-            if time.time() >= deadline:
-                raise RuntimeError(f"kernel_info_timeout:trace={trace[-20:]}")
-            info_id = _send(ws, session, "kernel_info_request", {})
-            retry = min(deadline, time.time() + 5)
-            while (message := _next_message(ws, retry, trace)) is not None:
-                if (message.get("msg_type") == "kernel_info_reply"
-                        and message.get("parent_header", {}).get("msg_id") == info_id):
-                    ready = True
-                    break
         msg_id = _send(ws, session, "execute_request", {
             "code": code, "silent": False, "store_history": False,
             "user_expressions": {}, "allow_stdin": False, "stop_on_error": True,
@@ -173,8 +220,7 @@ def execute(port: int, code: str, slug: str) -> str:
                 status = message["content"].get("status")
     finally:
         ws.close()
-    delete = urllib.request.Request(f"{base}/api/kernels/{kernel['id']}", headers=headers, method="DELETE")
-    opener.open(delete, timeout=30).read()
+    _delete_kernel(base, opener, headers, kernel["id"])
     if status != "ok":
         raise RuntimeError(f"kernel_execute_status:{status}:{stdout.strip()[:300]}")
     return stdout.strip()
@@ -260,7 +306,9 @@ def main() -> int:
 
         code, expected = PROBES[slug]
         started = time.time()
-        output = execute(runtime.port, code, slug)
+        kernel_attempts: list[dict] = []
+        evidence["kernelAttempts"] = kernel_attempts
+        output = execute(runtime.port, code, slug, kernel_attempts)
         if output.splitlines()[-1:] != [expected]:
             raise RuntimeError(f"workload_output_unexpected:{output[:300]}")
         step("workload_executed_through_proxy", output=output, seconds=round(time.time() - started, 1))
