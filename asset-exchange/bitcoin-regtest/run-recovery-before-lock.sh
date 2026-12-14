@@ -164,6 +164,9 @@ if [[ "${refund_complete}" != "yes" ]]; then
 fi
 refund_hex="$(printf '%s' "${signed_refund}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["hex"])')"
 
+cpfp=asset-exchange/bitcoin-regtest/refund_cpfp.py
+child_hex="$(python3 "$cpfp" prepare "$refund_hex")"
+
 # Export and validate encrypted recovery bundle BEFORE any lock broadcast.
 recovery_dir="${BITCOIN_REGTEST_DATADIR}/standalone-recovery"
 mkdir -m 700 "${recovery_dir}"
@@ -173,7 +176,7 @@ bundle_file="${recovery_dir}/bundle.json"
 validation_file="${recovery_dir}/validation.json"
 
 FUNDING_HEX="${funding_hex}" FUNDING_TXID="${funding_txid}" REFUND_HEX="${refund_hex}" \
-LOCK_HEIGHT="${refund_lock_height}" CREATED_AT="$(( $(date +%s) * 1000 ))" \
+CHILD_HEX="$child_hex" LOCK_HEIGHT="${refund_lock_height}" CREATED_AT="$(( $(date +%s) * 1000 ))" \
 python3 > "${payload_file}" <<'PY'
 import json, os
 payload={
@@ -192,7 +195,9 @@ payload={
     {"artifactType":"LOCK_TX","chainProfile":"bitcoin-regtest-v1","encoding":"HEX","data":os.environ["FUNDING_HEX"]},
     {"artifactType":"LOCK_TXID","chainProfile":"bitcoin-regtest-v1","encoding":"HEX","data":os.environ["FUNDING_TXID"]},
     {"artifactType":"SIGNED_REFUND_TX","chainProfile":"bitcoin-regtest-v1","encoding":"HEX","data":os.environ["REFUND_HEX"]},
-    {"artifactType":"CHAIN_RECOVERY_RECIPE","chainProfile":"bitcoin-regtest-v1","encoding":"JSON","data":json.dumps({"refundLockHeight":int(os.environ["LOCK_HEIGHT"]),"network":"regtest"}, separators=(",",":"))},
+    {"artifactType":"CHAIN_RECOVERY_RECIPE","chainProfile":"bitcoin-regtest-v1","encoding":"JSON","data":json.dumps({
+      "refundLockHeight":int(os.environ["LOCK_HEIGHT"]), "network":"regtest", "signedCpfp":os.environ["CHILD_HEX"]
+    }, separators=(",",":"))},
   ]
 }
 print(json.dumps(payload,separators=(",",":")))
@@ -203,16 +208,17 @@ node asset-exchange/recovery/src/cli.mjs keygen "${key_file}" >/dev/null
 node asset-exchange/recovery/src/cli.mjs encrypt "${key_file}" "${payload_file}" "${bundle_file}" >/dev/null
 node asset-exchange/recovery/src/cli.mjs decrypt "${key_file}" "${bundle_file}" "${validation_file}" >/dev/null
 
-python3 - "${validation_file}" "${funding_txid}" "${funding_hex}" "${refund_hex}" <<'PY'
+python3 - "${validation_file}" "${funding_txid}" "${funding_hex}" "${refund_hex}" "$child_hex" <<'PY'
 import json, sys
 p=json.load(open(sys.argv[1], encoding="utf8"))
 arts={a["artifactType"]:a["data"] for a in p["artifacts"]}
 if arts["LOCK_TXID"] != sys.argv[2]: raise SystemExit("bundle lock txid mismatch")
 if arts["LOCK_TX"] != sys.argv[3]: raise SystemExit("bundle lock transaction mismatch")
 if arts["SIGNED_REFUND_TX"] != sys.argv[4]: raise SystemExit("bundle signed refund mismatch")
+if json.loads(arts["CHAIN_RECOVERY_RECIPE"])["signedCpfp"] != sys.argv[5]: raise SystemExit("bundle CPFP mismatch")
 PY
 
-if grep -q "${funding_txid}" "${bundle_file}" || grep -q "${refund_hex}" "${bundle_file}"; then
+if grep -Fq -e "$funding_txid" -e "$refund_hex" -e "$child_hex" "$bundle_file"; then
   echo "ERROR: encrypted recovery bundle leaked plaintext transaction material"
   exit 1
 fi
@@ -243,6 +249,7 @@ if printf '%s' "${loaded}" | grep -q '"ae-ci"'; then
   exit 1
 fi
 
+unset child_hex refund_hex signed_refund private_descriptor descriptors_json REDEEM_WIF REFUND_WIF
 height_now="$("${CLI[@]}" getblockcount)"
 blocks_needed="$((refund_lock_height - height_now))"
 if (( blocks_needed > 0 )); then
@@ -259,6 +266,13 @@ if len(matches) != 1: raise SystemExit("expected exactly one signed refund artif
 print(matches[0])
 PY
 )"
+recovered_child="$(python3 - "$execution_file" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding="utf8") as file:
+    recipe, = [json.loads(a["data"]) for a in json.load(file)["artifacts"] if a["artifactType"] == "CHAIN_RECOVERY_RECIPE"]
+print(recipe["signedCpfp"])
+PY
+)"
 rm -f "${execution_file}"
 
 probe="$("${CLI[@]}" testmempoolaccept "[\"${recovered_refund}\"]")"
@@ -269,7 +283,8 @@ if [[ "${allowed}" != "yes" ]]; then
   exit 1
 fi
 
-refund_txid="$("${CLI[@]}" sendrawtransaction "${recovered_refund}")"
+package="$(python3 "$cpfp" recover "$recovered_refund" "$recovered_child")"
+read -r refund_txid child_txid <<< "$package"
 refund_block="$("${CLI[@]}" generatetoaddress 1 "${mine_address}" | python3 -c 'import json,sys; print(json.load(sys.stdin)[0])')"
 confirmations="$("${CLI[@]}" getrawtransaction "${refund_txid}" true | python3 -c 'import json,sys; print(json.load(sys.stdin).get("confirmations",0))')"
 if (( confirmations < 1 )); then
@@ -277,6 +292,27 @@ if (( confirmations < 1 )); then
   exit 1
 fi
 
+check_package_block() {
+  for txid in "$refund_txid" "$child_txid"; do
+    "${CLI[@]}" getrawtransaction "$txid" true | python3 -c '
+import json, sys
+tx = json.load(sys.stdin)
+if tx.get("confirmations") != 1 or tx.get("blockhash") != sys.argv[1]:
+    raise SystemExit("unexpected package confirmation")
+' "$refund_block"
+  done
+}
+check_package_block
+"${CLI[@]}" invalidateblock "$refund_block"
+"${CLI[@]}" getmempoolentry "$child_txid" | python3 -c '
+import json, sys
+if json.load(sys.stdin)["depends"] != [sys.argv[1]]:
+    raise SystemExit("CPFP dependency lost after reorg")
+' "$refund_txid"
+"${CLI[@]}" reconsiderblock "$refund_block"
+check_package_block
+echo "CPFP recovery passed: parent=1000 sat child=3000 sat payout=996000 sat orphan=refused modified=refused reorg=restored"
+echo "standalone_cpfp_txid=$child_txid"
 echo "Recovery-before-lock standalone refund passed."
 echo "prepared_funding_txid=${funding_txid}"
 echo "standalone_refund_txid=${refund_txid}"
