@@ -25,8 +25,9 @@ if grep -qw 'gpubnb.rentale2e=1' /proc/cmdline; then
   # Rental end to end, as the agent runs it: preparation, VM started unprivileged
   # with the card through VFIO, the renter's screen over the console bridge,
   # adoption after an agent restart, stop, wipe and card reset. Report on the key.
-  # Each line is written to the serial port on its own: the serial getty hangs the
-  # line up when it starts, which silently cuts a long-lived writer such as tee.
+  # Each line is written to the serial port on its own (here and for the bench): the
+  # serial getty hangs the line up when it starts, which silently cuts a long-lived
+  # writer such as tee.
   log "GPUbnb · location de VM GPU de bout en bout (test automatique, système en RAM)"
   { python3 -I /opt/gpubnb/vmgpu/ci/rental_e2e.py --gpu "$gpu" --out /run/gpubnb-rental 2>&1; echo "$?" > /run/gpubnb-rental.rc; } \
     | while IFS= read -r line; do
@@ -53,7 +54,10 @@ set -- bench --yes --full
 [ -n "$gpu" ] && set -- "$@" --gpu "$gpu"
 [ "$ci" = 1 ] && set -- "$@" --ci --allow-tcg --cycles 1 --kernel-timeout 900 --full-timeout 1500
 { /opt/gpubnb/vmgpu/gpubnb-vmgpu "$@" 2>&1; echo "$?" > /run/gpubnb-vmgpu.rc; } \
-  | if [ -w "$serial" ]; then tee "$serial"; else cat; fi
+  | while IFS= read -r line; do
+      to_serial "$line"
+      printf '%s\n' "$line" 2>/dev/null || true
+    done
 rc=$(cat /run/gpubnb-vmgpu.rc 2>/dev/null || echo 99)
 log "GPUBNB_VMGPU_BOOT_DONE rc=$rc"
 if [ "$ci" != 1 ]; then
