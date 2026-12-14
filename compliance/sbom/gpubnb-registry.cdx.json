@@ -2,7 +2,7 @@
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
  "version": 1,
- "serialNumber": "urn:uuid:761809ff-18fc-545e-856d-a6592e25f134",
+ "serialNumber": "urn:uuid:3fe51749-7370-5f13-8b14-e5f4fd69ea17",
  "metadata": {
   "timestamp": "2026-12-13T00:00:00Z",
   "component": {
@@ -229,6 +229,80 @@
     {
      "name": "gpubnb:reason",
      "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "workspace-image"
+    }
+   ]
+  },
+  {
+   "type": "container",
+   "bom-ref": "base-image:debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+   "name": "base image debian:trixie-slim (pinned)",
+   "version": "trixie-slim",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
     },
     {
      "name": "gpubnb:context",

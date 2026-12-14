@@ -439,7 +439,10 @@ export function check(root = ROOT, options = {}) {
   // with the same digest (or, for a tag, an entry that records the tag).
   for (const base of built.found.baseImages) {
     const [ref, digest] = base.ref.split('@');
-    const match = curated.find(c => c.id === `base-image:${ref}` || (digest && c.digest === digest && ['base-image', 'workspace-image'].includes(c.category)));
+    // A digest-pinned reference is matched by its digest first, so that a pinned use of an
+    // image also referenced by tag elsewhere is checked against its own entry.
+    const match = (digest && curated.find(c => c.digest === digest && ['base-image', 'workspace-image'].includes(c.category)))
+      || curated.find(c => c.id === `base-image:${ref}`);
     if (!match) problems.push(`NOT_IN_REGISTRY: base image ${base.ref} (${base.path})`);
     else if (digest && match.digest !== digest) problems.push(`DIGEST_CHANGED: base image ${base.ref} (${base.path})`);
   }

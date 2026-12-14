@@ -2969,6 +2969,49 @@
    "extraAuthorisations": "none stated",
    "transitive": "not inventoried",
    "notApplicable": {}
+  },
+  {
+   "id": "base-image:debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+   "name": "base image debian:trixie-slim (pinned)",
+   "version": "trixie-slim",
+   "category": "base-image",
+   "usage": "in-use",
+   "supplier": "debian",
+   "rightsHolder": "multiple",
+   "spdx": null,
+   "sourceUrl": null,
+   "licenseUrl": null,
+   "digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+   "contexts": [
+    "workspace-image"
+   ],
+   "licenseKind": "mixed",
+   "rights": {
+    "commercialUse": "UNKNOWN",
+    "thirdPartyHosting": "UNKNOWN",
+    "rental": "UNKNOWN",
+    "customerWorkloads": "UNKNOWN",
+    "binaryDistribution": "UNKNOWN",
+    "imageDistribution": "UNKNOWN",
+    "modification": "UNKNOWN",
+    "modifiedRedistribution": "UNKNOWN",
+    "remoteAccess": "UNKNOWN",
+    "noRoyalty": "UNKNOWN",
+    "noExtraContract": "UNKNOWN",
+    "noPriorAuthorisation": "UNKNOWN"
+   },
+   "evidence": [],
+   "evidenceLevel": "digest of the multi-architecture index read from registry-1.docker.io on 2026-12-14 (workspaces/compute-open/Dockerfile)",
+   "justification": "Pinned by digest. Its Debian packages are listed by the Workspace licence inventory (compute-open); the entry stays UNKNOWN until that inventory is read package by package and its sources are kept.",
+   "reviewBy": "2027-06-13",
+   "obligations": [],
+   "restrictions": {},
+   "patents": "not assessed",
+   "trademarks": "not assessed",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "not inventoried",
+   "notApplicable": {}
   }
  ]
 }

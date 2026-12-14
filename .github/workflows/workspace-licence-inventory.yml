@@ -7,9 +7,9 @@ name: Workspace licence inventory
 # docs/compliance/WORKSPACE_LICENSE_MATRIX.md.
 on:
   pull_request:
-    paths: ['workspaces/**', 'scripts/os-sbom-compare.mjs', '.github/workflows/workspace-licence-inventory.yml']
+    paths: ['workspaces/**', 'services/compute/**', 'scripts/os-sbom-compare.mjs', '.github/workflows/workspace-licence-inventory.yml']
   push:
-    paths: ['workspaces/**', 'scripts/os-sbom-compare.mjs', '.github/workflows/workspace-licence-inventory.yml']
+    paths: ['workspaces/**', 'services/compute/**', 'scripts/os-sbom-compare.mjs', '.github/workflows/workspace-licence-inventory.yml']
   workflow_dispatch:
 
 permissions:
@@ -30,6 +30,7 @@ jobs:
           - { workspace: mobile, dockerfile: workspaces/mobile/Dockerfile, context: workspaces/mobile }
           - { workspace: mobile-open-tools, dockerfile: workspaces/mobile/Dockerfile.open-tools, context: workspaces/mobile }
           - { workspace: security-lab, dockerfile: workspaces/security-lab/Dockerfile, context: workspaces/security-lab }
+          - { workspace: compute-open, dockerfile: workspaces/compute-open/Dockerfile, context: . }
     steps:
       - uses: actions/checkout@v6
         with:

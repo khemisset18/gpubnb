@@ -1,0 +1,6 @@
+# IREE 3.14.0 (Apache-2.0 WITH LLVM-exception), CPython >= 3.12 abi3 wheels for x86_64.
+# Installed with --require-hashes --no-deps: numpy and sympy come from Debian main.
+iree-base-compiler==3.14.0 \
+    --hash=sha256:df19f8598fd90bdbdd5b5bc2aebb96a9b9059cbf2fb740c874eff4baea7c0955
+iree-base-runtime==3.14.0 \
+    --hash=sha256:cfbddc3a53346517327cd0d629842fbfb393f64b4b8743f03a59ec3e95012a52
