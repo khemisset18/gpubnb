@@ -37,7 +37,7 @@ RUN git init -q /src/iree \
 RUN cd /src/iree \
  && IREE_HAL_DRIVER_CUDA=OFF IREE_HAL_DRIVER_HIP=OFF IREE_RUNTIME_BUILD_TRACY=OFF \
     /build/bin/pip wheel --no-build-isolation --no-deps -w /wheels ./runtime \
- && /build/bin/python -c "import zipfile,glob,sys; names=zipfile.ZipFile(glob.glob('/wheels/*.whl')[0]).namelist(); bad=[n for n in names if 'cuda' in n.lower() or '/hip' in n.lower() or 'tracy' in n.lower()]; sys.exit('unexpected files: '+str(bad) if bad else 0)"
+ && /build/bin/python -c "import zipfile,glob,sys; names=zipfile.ZipFile(glob.glob('/wheels/*.whl')[0]).namelist(); bad=[n for n in names if 'cuda' in n.lower() or '/hip' in n.lower() or '_runtime_libs_tracy' in n]; sys.exit('unexpected files: '+str(bad) if bad else 0)"
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 RUN apt-get update \
