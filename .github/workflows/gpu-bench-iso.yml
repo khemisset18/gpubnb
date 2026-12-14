@@ -117,9 +117,9 @@ jobs:
           grep -E '^(mesa-vulkan-drivers|mesa-opencl-icd|linux-image-[0-9])' "$RUNNER_TEMP/iso/packages.txt"
       - name: NVK and NVIDIA firmware present in the image
         run: |
-          xorriso -osirrox on -indev "$RUNNER_TEMP/iso/gpubnb-gpu-bench.iso" -extract /live/filesystem.squashfs "$RUNNER_TEMP/fs.squashfs" >/dev/null 2>&1
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends squashfs-tools qemu-system-x86 xorriso mtools dosfstools fdisk
+          xorriso -osirrox on -indev "$RUNNER_TEMP/iso/gpubnb-gpu-bench.iso" -extract /live/filesystem.squashfs "$RUNNER_TEMP/fs.squashfs" >/dev/null 2>&1
           unsquashfs -l "$RUNNER_TEMP/fs.squashfs" > "$RUNNER_TEMP/iso/rootfs-files.txt"
           grep -E 'usr/share/vulkan/icd.d/nouveau_icd' "$RUNNER_TEMP/iso/rootfs-files.txt"
           grep -E 'lib/firmware/nvidia/tu116/' "$RUNNER_TEMP/iso/rootfs-files.txt" | tee "$RUNNER_TEMP/iso/tu116-firmware-files.txt"
