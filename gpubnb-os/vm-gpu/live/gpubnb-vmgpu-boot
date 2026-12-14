@@ -1,0 +1,42 @@
+#!/bin/sh
+# Started at boot by gpubnb-vmgpu-boot.service.
+#  - In the test VM (gpubnb.vmguest=1): prints what the guest sees of the GPU on the
+#    serial console, then powers off.
+#  - On the test key (gpubnb.vmbench=1): runs the automated bench, writes the report
+#    to the USB key, then powers off. Nothing is written to any internal disk: the
+#    system runs in RAM and VM disks are never created by the bench.
+set -u
+serial=/dev/ttyS0
+log() { printf '%s\n' "$*"; [ -w "$serial" ] && printf '%s\n' "$*" > "$serial" 2>/dev/null || true; }
+arg() { tr ' ' '\n' < /proc/cmdline | sed -n "s/^$1=//p" | tail -n 1; }
+
+if grep -qw 'gpubnb.vmguest=1' /proc/cmdline; then
+  /opt/gpubnb/vmgpu/gpubnb-vmgpu guest-probe > "$serial" 2>&1 || true
+  systemctl poweroff
+  exit 0
+fi
+
+ci=0; grep -qw 'gpubnb.ci=1' /proc/cmdline && ci=1
+gpu=$(arg gpubnb.gpu)
+clear 2>/dev/null || true
+log "=================================================================="
+log " GPUbnb · banc VM GPU (KVM/QEMU + VFIO) · clé de test, système en RAM"
+log " Aucun disque interne n'est monté, formaté ni modifié."
+log " Aucun pilote ni firmware de carte graphique n'est chargé par ce système."
+log " Si la carte testée est votre seule carte graphique, l'écran s'éteindra"
+log " pendant le test (5 à 15 minutes) : c'est normal. L'ordinateur s'éteindra"
+log " seul à la fin. Le rapport sera sur la clé USB, dossier GPUbnb-rapports."
+log "=================================================================="
+[ "$ci" = 1 ] || sleep 20
+set -- bench --yes --full
+[ -n "$gpu" ] && set -- "$@" --gpu "$gpu"
+[ "$ci" = 1 ] && set -- "$@" --ci --allow-tcg --cycles 1 --kernel-timeout 900 --full-timeout 1500
+{ /opt/gpubnb/vmgpu/gpubnb-vmgpu "$@" 2>&1; echo "$?" > /run/gpubnb-vmgpu.rc; } \
+  | if [ -w "$serial" ]; then tee "$serial"; else cat; fi
+rc=$(cat /run/gpubnb-vmgpu.rc 2>/dev/null || echo 99)
+log "GPUBNB_VMGPU_BOOT_DONE rc=$rc"
+if [ "$ci" != 1 ]; then
+  log "Terminé. Extinction dans 60 secondes ; retirez ensuite la clé."
+  sleep 60
+fi
+systemctl poweroff

@@ -1,0 +1,114 @@
+name: VM GPU passthrough host (KVM/QEMU + VFIO, no host GPU firmware)
+
+# Builds the GPUbnb VM GPU host live ISO (gpubnb-os/vm-gpu): Debian main only, no
+# GPU driver or firmware on the host. Boots it in QEMU with an emulated IOMMU and an
+# emulated display card, and runs the automated bench inside it: preflight, IOMMU
+# group checks, vfio-pci binding, test VMs that receive the card through VFIO, crash
+# recovery. Real cards (NVIDIA, AMD, Intel) run the same bench from the USB key on
+# the owner's computer. The ISO is a test image, never published as a release.
+on:
+  pull_request:
+    paths: ['gpubnb-os/vm-gpu/**', 'gpubnb-os/gpu-bench/bench/nvidia-generations.json', '.github/workflows/vm-gpu-passthrough.yml']
+  push:
+    paths: ['gpubnb-os/vm-gpu/**', 'gpubnb-os/gpu-bench/bench/nvidia-generations.json', '.github/workflows/vm-gpu-passthrough.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Preflight, IOMMU groups, disk safety, QEMU command line, parsers
+        working-directory: gpubnb-os/vm-gpu
+        run: python3 -m unittest -v test_vmgpu
+      - name: Shell syntax and nftables rules
+        run: |
+          bash -n gpubnb-os/vm-gpu/live/prepare-vm-host-live.sh gpubnb-os/vm-gpu/live/build-vm-host-iso.sh \
+            gpubnb-os/vm-gpu/ci/qemu-vm-host-probe.sh
+          sh -n gpubnb-os/vm-gpu/live/gpubnb-vmgpu-boot
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends nftables
+          sudo useradd --system --no-create-home gpubnb-vm
+          sudo nft -c -f gpubnb-os/vm-gpu/host/gpubnb-vm-isolation.nft
+      - name: Preflight on the runner itself (read-only, informative)
+        run: python3 gpubnb-os/vm-gpu/gpubnb_vmgpu.py preflight || true
+
+  iso:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build the VM host ISO in an ephemeral Debian builder
+        run: |
+          chmod -R a+rX "$GITHUB_WORKSPACE"
+          mkdir "$RUNNER_TEMP/iso"
+          docker pull debian:trixie-slim
+          docker image inspect --format '{{json .RepoDigests}}' debian:trixie-slim > "$RUNNER_TEMP/iso/builder-image.json"
+          docker run --rm --privileged \
+            --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/repo,readonly" \
+            --mount "type=bind,src=$RUNNER_TEMP/iso,dst=/out" \
+            debian:trixie-slim bash -euc '
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends ca-certificates live-build debootstrap \
+                squashfs-tools xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin dosfstools mtools
+              dpkg-query -W > /out/builder-packages.txt
+              bash /repo/gpubnb-os/vm-gpu/live/build-vm-host-iso.sh /out
+            '
+          cat "$RUNNER_TEMP/iso/SHA256SUMS"
+          ls -l "$RUNNER_TEMP/iso/gpubnb-vm-host.iso"
+      - name: No GPU firmware, no GPU driver package, Debian main only
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends squashfs-tools qemu-system-x86 xorriso mtools dosfstools fdisk
+          xorriso -osirrox on -indev "$RUNNER_TEMP/iso/gpubnb-vm-host.iso" -extract /live/filesystem.squashfs "$RUNNER_TEMP/fs.squashfs" >/dev/null 2>&1
+          unsquashfs -l "$RUNNER_TEMP/fs.squashfs" > "$RUNNER_TEMP/iso/rootfs-files.txt"
+          if grep -E 'lib/firmware/(nvidia|amdgpu|radeon|i915|xe)/.' "$RUNNER_TEMP/iso/rootfs-files.txt"; then
+            echo 'GPU firmware in the host image' >&2; exit 1
+          fi
+          if grep -E '/nvidia(-drm|-modeset|-uvm|-peermem|-vgpu-vfio)?\.ko(\.(xz|zst|gz))?$' "$RUNNER_TEMP/iso/rootfs-files.txt"; then
+            echo 'NVIDIA kernel module in the host image' >&2; exit 1
+          fi
+          if grep -Ei '^(firmware-(nvidia|amd|intel|misc|linux-nonfree)|nvidia-|libnvidia|xserver-xorg-video-nvidia)' "$RUNNER_TEMP/iso/packages.txt"; then
+            echo 'GPU firmware or driver package in the host image' >&2; exit 1
+          fi
+          grep -E '^(qemu-system-x86|ovmf|nftables|linux-image-[0-9])' "$RUNNER_TEMP/iso/packages.txt"
+          grep -E 'opt/gpubnb/vmgpu/gpubnb_vmgpu.py' "$RUNNER_TEMP/iso/rootfs-files.txt"
+          grep -E 'etc/modprobe.d/gpubnb-vm-host.conf' "$RUNNER_TEMP/iso/rootfs-files.txt"
+          ! grep -E 'usr/(lib|libexec)/udisks2' "$RUNNER_TEMP/iso/rootfs-files.txt"
+      - name: Nested test - card passed to VMs through an emulated IOMMU
+        run: |
+          if [ -e /dev/kvm ]; then sudo chmod 0666 /dev/kvm; fi
+          bash gpubnb-os/vm-gpu/ci/qemu-vm-host-probe.sh "$RUNNER_TEMP/iso/gpubnb-vm-host.iso" "$RUNNER_TEMP/boot"
+      - name: Upload the evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpubnb-vm-host-evidence
+          path: |
+            ${{ runner.temp }}/iso/*.txt
+            ${{ runner.temp }}/iso/*.json
+            ${{ runner.temp }}/iso/build.log
+            ${{ runner.temp }}/iso/SHA256SUMS
+            ${{ runner.temp }}/boot/
+          if-no-files-found: error
+      - name: Upload the test ISO (for the owner's physical test, not a release)
+        if: ${{ success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpubnb-vm-host-iso
+          path: |
+            ${{ runner.temp }}/iso/gpubnb-vm-host.iso
+            ${{ runner.temp }}/iso/SHA256SUMS
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
