@@ -7348,6 +7348,7 @@
     "workspace-image"
    ],
    "reasons": [
+    "MISSING_NOTICE:workspace-image",
     "UNKNOWN_LICENSE:Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT AND LicenseRef-NVIDIA-cuda-h-compiled-in"
    ]
   },

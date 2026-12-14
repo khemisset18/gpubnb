@@ -3129,7 +3129,7 @@
    "name": "iree-base-runtime",
    "version": "3.14.0",
    "category": "gpu-runtime",
-   "usage": "in-use",
+   "usage": "candidate",
    "supplier": "IREE project (LF AI & Data)",
    "rightsHolder": "The IREE Authors",
    "spdx": "Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT AND LicenseRef-NVIDIA-cuda-h-compiled-in",
@@ -3168,7 +3168,7 @@
     "iree-3p/nanobind"
    ],
    "evidenceLevel": "licence of the wheel (metadata and licence files) or of its upstream repository",
-   "justification": "Used by workspaces/compute-open (local-task and vulkan drivers only). Every bundled open component is read. The published wheel also contains the CUDA HAL driver, compiled against NVIDIA cuda.h (CUDA EULA): UNKNOWN until the runtime is rebuilt from source without the CUDA and HIP drivers, or counsel confirms that header-derived code may be redistributed.",
+   "justification": "Used by workspaces/compute-open (local-task and vulkan drivers only). Every bundled open component is read. The published wheel also contains the CUDA HAL driver, compiled against NVIDIA cuda.h (CUDA EULA): UNKNOWN until the runtime is rebuilt from source without the CUDA and HIP drivers, or counsel confirms that header-derived code may be redistributed. Replaced in workspaces/compute-open by a source build without CUDA and HIP (source-build:iree-runtime@v3.14.0); kept for the record.",
    "reviewBy": "2027-06-14",
    "restrictions": {},
    "patents": "express patent licence (Apache-2.0)",
@@ -3230,6 +3230,62 @@
     "url": "https://files.pythonhosted.org/packages/bc/2d/4ce5532f433dfae6dc96ed4abd7a0e18106a63666bce8eb878d9ffdc0610/ml_dtypes-0.7.0.tar.gz",
     "sha256": "67fd890fb09d1e068cfe1b4dc8e204430ae7632102b4a4f854b093b6f02b3950"
    }
+  },
+  {
+   "id": "source-build:iree-runtime@v3.14.0",
+   "name": "IREE runtime built from source (local-sync, local-task and vulkan HAL drivers only)",
+   "version": "v3.14.0",
+   "category": "gpu-runtime",
+   "usage": "in-use",
+   "supplier": "IREE project (LF AI & Data)",
+   "rightsHolder": "The IREE Authors",
+   "spdx": "Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT",
+   "sourceUrl": "https://github.com/iree-org/iree/tree/5332c68297a68fafd596277d7686f91009ebf1cb",
+   "licenseUrl": null,
+   "digest": null,
+   "contexts": [
+    "workspace-image"
+   ],
+   "licenseKind": "source",
+   "rights": {
+    "commercialUse": "ALLOWED",
+    "thirdPartyHosting": "ALLOWED",
+    "rental": "ALLOWED",
+    "customerWorkloads": "ALLOWED",
+    "binaryDistribution": "ALLOWED",
+    "imageDistribution": "ALLOWED",
+    "modification": "ALLOWED",
+    "modifiedRedistribution": "ALLOWED",
+    "remoteAccess": "ALLOWED",
+    "noRoyalty": "ALLOWED",
+    "noExtraContract": "ALLOWED",
+    "noPriorAuthorisation": "ALLOWED"
+   },
+   "obligations": [
+    "notice"
+   ],
+   "evidence": [
+    "iree/d7527a5cff72",
+    "iree-3p/flatcc",
+    "iree-3p/vulkan-headers",
+    "iree-3p/webgpu-headers",
+    "iree-3p/musl",
+    "iree-3p/hip-build-deps",
+    "iree-3p/spirv-cross",
+    "iree-3p/tracy",
+    "iree-3p/nanobind"
+   ],
+   "evidenceLevel": "licence of the wheel (metadata and licence files) or of its upstream repository",
+   "justification": "Built in the iree-runtime stage of workspaces/compute-open/Dockerfile from tag v3.14.0 (commit 5332c682), with IREE_HAL_DRIVER_CUDA=OFF, IREE_HAL_DRIVER_HIP=OFF and IREE_RUNTIME_BUILD_TRACY=OFF. No NVIDIA header is used. Header-only submodules (HIP, HSA) are counted conservatively.",
+   "reviewBy": "2027-06-14",
+   "restrictions": {},
+   "patents": "express patent licence (Apache-2.0)",
+   "trademarks": "not used as GPUbnb marks",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "runtime submodules of IREE v3.14.0 (build_tools/scripts/git/runtime_submodules.txt) at their pinned commits, and nanobind v2.9.0 fetched by commit cc860b2b; CUDA, HIP and Tracy variants are disabled and the build fails if any of their files reaches the wheel",
+   "notApplicable": {},
+   "gitCommit": "5332c68297a68fafd596277d7686f91009ebf1cb"
   }
  ]
 }

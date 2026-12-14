@@ -3,7 +3,7 @@
  "dataLicense": "CC0-1.0",
  "SPDXID": "SPDXRef-DOCUMENT",
  "name": "gpubnb-zero-royalty-registry",
- "documentNamespace": "https://github.com/khemisset18/gpubnb/compliance/license-registry/2d734cb7-b726-519f-80bb-030641676502",
+ "documentNamespace": "https://github.com/khemisset18/gpubnb/compliance/license-registry/a334d687-1a1d-5347-88ce-f10495a8df76",
  "creationInfo": {
   "created": "2026-12-13T00:00:00Z",
   "creators": [
@@ -19460,7 +19460,7 @@
      "checksumValue": "cfbddc3a53346517327cd0d629842fbfb393f64b4b8743f03a59ec3e95012a52"
     }
    ],
-   "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (UNKNOWN_LICENSE:Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT AND LicenseRef-NVIDIA-cuda-h-compiled-in)"
+   "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (MISSING_NOTICE:workspace-image, UNKNOWN_LICENSE:Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT AND LicenseRef-NVIDIA-cuda-h-compiled-in)"
   },
   {
    "SPDXID": "SPDXRef-C1267",
@@ -19762,6 +19762,17 @@
   },
   {
    "SPDXID": "SPDXRef-C1287",
+   "name": "IREE runtime built from source (local-sync, local-task and vulkan HAL drivers only)",
+   "versionInfo": "v3.14.0",
+   "downloadLocation": "https://github.com/iree-org/iree/tree/5332c68297a68fafd596277d7686f91009ebf1cb",
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT",
+   "copyrightText": "NOASSERTION",
+   "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
+  },
+  {
+   "SPDXID": "SPDXRef-C1288",
    "name": "libvirt (VM management for KVM/VFIO)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://gitlab.com/libvirt/libvirt",
@@ -19772,7 +19783,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: CONDITIONAL (MISSING_NOTICE:iso, MISSING_SOURCE:corresponding-source)"
   },
   {
-   "SPDXID": "SPDXRef-C1288",
+   "SPDXID": "SPDXRef-C1289",
    "name": "QEMU and libvirt",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "NOASSERTION",
@@ -19783,7 +19794,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (EVIDENCE_MISSING:none, RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:GPL-2.0-only / LGPL-2.1-or-later (declared; not verified), UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1289",
+   "SPDXID": "SPDXRef-C1290",
    "name": "QEMU (KVM user space for VFIO GPU passthrough)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://gitlab.com/qemu-project/qemu",
@@ -19794,7 +19805,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: CONDITIONAL (MISSING_NOTICE:iso, MISSING_SOURCE:corresponding-source)"
   },
   {
-   "SPDXID": "SPDXRef-C1290",
+   "SPDXID": "SPDXRef-C1291",
    "name": "ai workspace image",
    "versionInfo": "de7e7da7ba3e",
    "downloadLocation": "NOASSERTION",
@@ -19811,7 +19822,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (HOSTING_RESTRICTED:rental, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution, RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1291",
+   "SPDXID": "SPDXRef-C1292",
    "name": "api workspace image",
    "versionInfo": "20cbe280416d",
    "downloadLocation": "NOASSERTION",
@@ -19828,7 +19839,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1292",
+   "SPDXID": "SPDXRef-C1293",
    "name": "audio workspace image",
    "versionInfo": "20cbe280416d",
    "downloadLocation": "NOASSERTION",
@@ -19845,7 +19856,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1293",
+   "SPDXID": "SPDXRef-C1294",
    "name": "cad workspace image",
    "versionInfo": "f6f4d0c72247",
    "downloadLocation": "NOASSERTION",
@@ -19862,7 +19873,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1294",
+   "SPDXID": "SPDXRef-C1295",
    "name": "cloud-desktop workspace image",
    "versionInfo": "c3d3cba63692",
    "downloadLocation": "NOASSERTION",
@@ -19879,7 +19890,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1295",
+   "SPDXID": "SPDXRef-C1296",
    "name": "compute workspace image",
    "versionInfo": "8ac92e956dd7",
    "downloadLocation": "NOASSERTION",
@@ -19896,7 +19907,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (HOSTING_RESTRICTED:rental, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution, RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1296",
+   "SPDXID": "SPDXRef-C1297",
    "name": "creator workspace image",
    "versionInfo": "b17566e9a7be",
    "downloadLocation": "NOASSERTION",
@@ -19913,7 +19924,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1297",
+   "SPDXID": "SPDXRef-C1298",
    "name": "data workspace image",
    "versionInfo": "20cbe280416d",
    "downloadLocation": "NOASSERTION",
@@ -19930,7 +19941,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1298",
+   "SPDXID": "SPDXRef-C1299",
    "name": "developer workspace image",
    "versionInfo": "bd99f5f169a8",
    "downloadLocation": "NOASSERTION",
@@ -19947,7 +19958,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1299",
+   "SPDXID": "SPDXRef-C1300",
    "name": "gaming workspace image",
    "versionInfo": "4b2dda2b8104",
    "downloadLocation": "NOASSERTION",
@@ -19964,7 +19975,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1300",
+   "SPDXID": "SPDXRef-C1301",
    "name": "mobile workspace image",
    "versionInfo": "93c5903b3acc",
    "downloadLocation": "NOASSERTION",
@@ -19981,7 +19992,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (RIGHT_DENIED:binaryDistribution, RIGHT_DENIED:imageDistribution, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1301",
+   "SPDXID": "SPDXRef-C1302",
    "name": "mobile workspace image from Debian Android tools (Dockerfile.open-tools)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "workspaces/mobile/Dockerfile.open-tools",
@@ -19992,7 +20003,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1302",
+   "SPDXID": "SPDXRef-C1303",
    "name": "security-lab workspace image",
    "versionInfo": "c7e647638b34",
    "downloadLocation": "NOASSERTION",
@@ -20009,7 +20020,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1303",
+   "SPDXID": "SPDXRef-C1304",
    "name": "video workspace image",
    "versionInfo": "20cbe280416d",
    "downloadLocation": "NOASSERTION",

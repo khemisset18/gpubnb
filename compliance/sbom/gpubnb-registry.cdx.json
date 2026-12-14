@@ -2,7 +2,7 @@
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
  "version": 1,
- "serialNumber": "urn:uuid:2d734cb7-b726-519f-80bb-030641676502",
+ "serialNumber": "urn:uuid:a334d687-1a1d-5347-88ce-f10495a8df76",
  "metadata": {
   "timestamp": "2026-12-13T00:00:00Z",
   "component": {
@@ -49606,6 +49606,10 @@
     },
     {
      "name": "gpubnb:reason",
+     "value": "MISSING_NOTICE:workspace-image"
+    },
+    {
+     "name": "gpubnb:reason",
      "value": "UNKNOWN_LICENSE:Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT AND LicenseRef-NVIDIA-cuda-h-compiled-in"
     },
     {
@@ -50499,6 +50503,27 @@
     {
      "name": "gpubnb:context",
      "value": "external-service"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "source-build:iree-runtime@v3.14.0",
+   "name": "IREE runtime built from source (local-sync, local-task and vulkan HAL drivers only)",
+   "version": "v3.14.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT"
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "ALLOWED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "workspace-image"
     }
    ]
   },

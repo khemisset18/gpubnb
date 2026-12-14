@@ -5,9 +5,9 @@ The Debian packages of this image carry their own copyright files under
 come from Debian. Each entry is named <distribution>@<version>.
 
 iree-base-compiler@3.14.0
-iree-base-runtime@3.14.0
+IREE runtime built from source (local-sync, local-task and vulkan HAL drivers only)@v3.14.0
 
-Source: https://github.com/iree-org/iree (release v3.14.0)
+Source: https://github.com/iree-org/iree (release v3.14.0, commit 5332c68297a68fafd596277d7686f91009ebf1cb; the runtime is built from it in this image's Dockerfile, nanobind v2.9.0 commit cc860b2b771a0003ce70415fc56ea18f61b0a153)
 The IREE wheels ship no licence file; the IREE licence follows.
 
                                  Apache License
