@@ -1,0 +1,4 @@
+# Debian non-free-firmware. Test image only: these NVIDIA files are under
+# LICENCE.nvidia ("No Rental"). They let the bench measure the signed-firmware and
+# GSP modes of nouveau; they are never part of GPUbnb OS Open nor of an offer.
+firmware-nvidia-graphics

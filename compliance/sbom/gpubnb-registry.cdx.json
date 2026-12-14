@@ -2,7 +2,7 @@
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
  "version": 1,
- "serialNumber": "urn:uuid:b6ae2d2e-3451-50b2-8fcd-774584d31e83",
+ "serialNumber": "urn:uuid:ee10bd9a-7497-5896-85f3-72baa7df6fc4",
  "metadata": {
   "timestamp": "2026-12-13T00:00:00Z",
   "component": {
@@ -21060,6 +21060,82 @@
    "bom-ref": "ci-action:actions/checkout@v6",
    "name": "actions/checkout",
    "version": "v6",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "EVIDENCE_MISSING:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "ci-action:actions/download-artifact@v4",
+   "name": "actions/download-artifact",
+   "version": "v4",
    "properties": [
     {
      "name": "gpubnb:status",

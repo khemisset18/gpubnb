@@ -362,6 +362,31 @@
    ]
   },
   {
+   "id": "ci-action:actions/download-artifact@v4",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "build"
+   ],
+   "reasons": [
+    "EVIDENCE_MISSING:none",
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
    "id": "ci-action:actions/setup-node@v4",
    "status": "UNKNOWN",
    "digest": null,

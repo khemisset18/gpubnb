@@ -1,0 +1,39 @@
+# excerpt of src/nouveau/vulkan/nvk_physical_device.c, Mesa 26.2.8, lines 86-102 and 1503-1522
+static bool
+nvk_is_conformant(const struct nv_device_info *info)
+{
+   /* Tegra is not currently supported */
+   if (info->type != NV_DEVICE_TYPE_DIS)
+      return false;
+
+   /* Everything Kepler through Ada is conformant */
+   if (info->cls_eng3d >= KEPLER_A && info->cls_eng3d <= ADA_A)
+      return true;
+
+   /* And also Blackwell B */
+   if (info->cls_eng3d == BLACKWELL_B)
+      return true;
+
+   return false;
+}
+...
+   if (nvkmd->dev_info.cls_eng3d < KEPLER_A) {
+      result = VK_ERROR_INCOMPATIBLE_DRIVER;
+      goto fail_nvkmd;
+   }
+
+   if (!nvk_is_conformant(&nvkmd->dev_info) &&
+       !debug_get_bool_option("NVK_I_WANT_A_BROKEN_VULKAN_DRIVER", false)) {
+#ifdef NDEBUG
+      result = VK_ERROR_INCOMPATIBLE_DRIVER;
+#else
+      result = vk_errorf(instance, VK_ERROR_INCOMPATIBLE_DRIVER,
+                         "WARNING: NVK is not well-tested on %s, pass "
+                         "NVK_I_WANT_A_BROKEN_VULKAN_DRIVER=1 "
+                         "if you know what you're doing.",
+                         nvkmd->dev_info.device_name);
+#endif
+      goto fail_nvkmd;
+   }
+
+   if (!nvk_is_conformant(&nvkmd->dev_info))

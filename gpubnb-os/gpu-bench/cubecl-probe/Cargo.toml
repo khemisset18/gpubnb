@@ -1,0 +1,17 @@
+[package]
+name = "gpubnb-cubecl-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "GPUbnb bench: CubeCL kernels on the wgpu/Vulkan runtime (no CUDA), checked against the CPU"
+
+# Standalone: not part of the repository's Cargo workspace.
+[workspace]
+
+[dependencies]
+# MIT OR Apache-2.0. Only the wgpu runtime (Vulkan through Mesa) is linked: no CUDA, no HIP.
+cubecl = { version = "=0.11.4", default-features = false, features = ["std", "wgpu"] }
+
+[profile.release]
+opt-level = 3
