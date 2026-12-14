@@ -141,6 +141,16 @@ vm.reset_device = lambda host, bdf: {"bdf": bdf, "ok": mode != "reset", "simulat
 real_stop = vm.stop_vm
 vm.stop_vm = lambda d, grace=60: real_stop(d, grace=2)
 if os.environ.get("SHIM_VM") == "python":
+    # Runners without QEMU have no qemu-img either. The Python VM never reads
+    # its disk, so an empty disk.qcow2 is enough for the rest of the real code
+    # (ownership, wipe) to run unchanged.
+    real_run = vm.run
+    def run(cmd, timeout=60, **kw):
+        if cmd[:2] == ["qemu-img", "create"]:
+            Path(cmd[-2]).touch(mode=0o600, exist_ok=False)
+            return {"cmd": cmd, "rc": 0, "stdout": "", "stderr": ""}
+        return real_run(cmd, timeout, **kw)
+    vm.run = run
     vm.build_argv = lambda cfg, functions, **kw: [sys.executable, "-c", os.environ["SHIM_FAKE_VM"], cfg["dir"],
                                                  "-name", "gpubnb-%s,process=gpubnb-%s" % (cfg["name"], cfg["name"])]
 else:
