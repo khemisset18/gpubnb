@@ -57,6 +57,10 @@ const combination = z.object({
   models: z.array(component).max(16), codecs: z.array(component).max(32),
   virtualisation: z.enum(['container', 'kvm-vfio']),
   usage: z.literal('commercial-rental'),
+  // Rights profile of the firmware (compliance/open-policy.json). OPEN_ZERO_ROYALTY_FW_R1
+  // also admits firmware that is free and redistributable but not modifiable; every other
+  // component of the combination is always judged by the strict profile.
+  profile: z.enum(['OPEN_ZERO_ROYALTY', 'OPEN_ZERO_ROYALTY_FW_R1']).default('OPEN_ZERO_ROYALTY'),
   evidence,
 }).strict();
 const offer = z.object({

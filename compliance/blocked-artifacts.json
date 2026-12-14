@@ -76,6 +76,29 @@
    ]
   },
   {
+   "id": "base-image:debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+   "status": "UNKNOWN",
+   "digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+   "contexts": [
+    "workspace-image"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none"
+   ]
+  },
+  {
    "id": "base-image:linuxserver/webtop",
    "status": "UNKNOWN",
    "digest": "sha256:1bd141d5d7aaf3e98e47b7d9665f50657d1628617b4ef47bc3bbd43d726fd77e",
@@ -6341,6 +6364,76 @@
    ]
   },
   {
+   "id": "gpu-compute:cubecl@72de2c76fec9",
+   "status": "CONDITIONAL",
+   "digest": null,
+   "contexts": [
+    "workspace-image"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:workspace-image"
+   ]
+  },
+  {
+   "id": "gpu-compute:iree@d7527a5cff72",
+   "status": "CONDITIONAL",
+   "digest": null,
+   "contexts": [
+    "workspace-image"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:workspace-image"
+   ]
+  },
+  {
+   "id": "gpu-compute:opencl-icd-loader@4b6bc7b2b787",
+   "status": "CONDITIONAL",
+   "digest": null,
+   "contexts": [
+    "workspace-image"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:workspace-image"
+   ]
+  },
+  {
+   "id": "gpu-compute:pocl@103cf299516b",
+   "status": "CONDITIONAL",
+   "digest": null,
+   "contexts": [
+    "workspace-image"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:workspace-image"
+   ]
+  },
+  {
+   "id": "gpu-compute:vulkan-loader@b5ec03ef9a42",
+   "status": "CONDITIONAL",
+   "digest": null,
+   "contexts": [
+    "workspace-image"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:workspace-image"
+   ]
+  },
+  {
+   "id": "gpu-driver:mesa@26.2.8",
+   "status": "UNKNOWN",
+   "digest": "sha256:58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
+   "contexts": [
+    "iso",
+    "workspace-image"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:iso",
+    "MISSING_NOTICE:workspace-image",
+    "MISSING_SOURCE:corresponding-source",
+    "UNKNOWN_LICENSE:MIT AND Apache-2.0 AND BSL-1.0 AND SGI-B-2.0 AND GPL-2.0-only WITH Linux-syscall-note AND GPL-1.0-or-later"
+   ]
+  },
+  {
    "id": "gpu-driver:nvidia-open-kernel-modules",
    "status": "UNKNOWN",
    "digest": null,
@@ -6381,8 +6474,7 @@
    "reasons": [
     "MISSING_NOTICE:iso",
     "RIGHT_DENIED:modification",
-    "RIGHT_DENIED:modifiedRedistribution",
-    "UNPINNED"
+    "RIGHT_DENIED:modifiedRedistribution"
    ]
   },
   {
@@ -6396,8 +6488,7 @@
    "reasons": [
     "MISSING_NOTICE:iso",
     "RIGHT_DENIED:modification",
-    "RIGHT_DENIED:modifiedRedistribution",
-    "UNPINNED"
+    "RIGHT_DENIED:modifiedRedistribution"
    ]
   },
   {
@@ -6419,6 +6510,20 @@
     "RIGHT_UNKNOWN:customerWorkloads",
     "RIGHT_UNKNOWN:remoteAccess",
     "UNPINNED"
+   ]
+  },
+  {
+   "id": "gpu-firmware:radeon-linux-firmware",
+   "status": "DENIED",
+   "digest": null,
+   "contexts": [
+    "iso",
+    "provider-host"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:iso",
+    "RIGHT_DENIED:modification",
+    "RIGHT_DENIED:modifiedRedistribution"
    ]
   },
   {
@@ -6664,6 +6769,18 @@
    ]
   },
   {
+   "id": "pypi-wheel:iree-base-runtime@3.14.0",
+   "status": "UNKNOWN",
+   "digest": "sha256:cfbddc3a53346517327cd0d629842fbfb393f64b4b8743f03a59ec3e95012a52",
+   "contexts": [
+    "workspace-image"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:workspace-image",
+    "UNKNOWN_LICENSE:Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT AND LicenseRef-NVIDIA-cuda-h-compiled-in"
+   ]
+  },
+  {
    "id": "service:docker-hub",
    "status": "UNKNOWN",
    "digest": null,
@@ -6832,6 +6949,18 @@
    ]
   },
   {
+   "id": "virtualisation:libvirt@1ee0aa4abda9",
+   "status": "CONDITIONAL",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:iso",
+    "MISSING_SOURCE:corresponding-source"
+   ]
+  },
+  {
    "id": "virtualisation:qemu-libvirt",
    "status": "UNKNOWN",
    "digest": null,
@@ -6854,6 +6983,18 @@
     "RIGHT_UNKNOWN:thirdPartyHosting",
     "UNKNOWN_LICENSE:GPL-2.0-only / LGPL-2.1-or-later (declared; not verified)",
     "UNPINNED"
+   ]
+  },
+  {
+   "id": "virtualisation:qemu@20c0565dea3c",
+   "status": "CONDITIONAL",
+   "digest": null,
+   "contexts": [
+    "iso"
+   ],
+   "reasons": [
+    "MISSING_NOTICE:iso",
+    "MISSING_SOURCE:corresponding-source"
    ]
   },
   {

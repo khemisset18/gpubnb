@@ -33,44 +33,193 @@
   "silentExceptions": false
  },
  "contexts": {
-  "host-desktop": { "distributed": true, "description": "GPUbnb Host Desktop installers given to providers." },
-  "agent": { "distributed": true, "description": "GPUbnb agent installed on providers' machines." },
-  "solana-program": { "distributed": true, "description": "On-chain escrow program, deployed publicly." },
-  "web-frontend": { "distributed": true, "description": "JavaScript served to browsers." },
-  "operator-service": { "distributed": false, "networkService": true, "description": "Services GPUbnb runs for users (API, control gateway)." },
-  "iso": { "distributed": true, "description": "GPUbnb OS image given to providers." },
-  "workspace-image": { "distributed": true, "networkService": true, "description": "OCI images pulled by providers and used by renters." },
-  "provider-host": { "distributed": false, "description": "Software the provider installs on their own machine, outside GPUbnb distribution (drivers, Docker)." },
-  "provider-installed": { "distributed": false, "description": "Fetched from its upstream index on the provider's machine by a GPUbnb installer (agent dependencies from PyPI); GPUbnb does not redistribute the archive." },
-  "build": { "distributed": false, "description": "Build, test and CI tooling; nothing of it ships." },
-  "external-service": { "distributed": false, "networkService": true, "description": "Third-party service GPUbnb depends on at run time." }
+  "host-desktop": {
+   "distributed": true,
+   "description": "GPUbnb Host Desktop installers given to providers."
+  },
+  "agent": {
+   "distributed": true,
+   "description": "GPUbnb agent installed on providers' machines."
+  },
+  "solana-program": {
+   "distributed": true,
+   "description": "On-chain escrow program, deployed publicly."
+  },
+  "web-frontend": {
+   "distributed": true,
+   "description": "JavaScript served to browsers."
+  },
+  "operator-service": {
+   "distributed": false,
+   "networkService": true,
+   "description": "Services GPUbnb runs for users (API, control gateway)."
+  },
+  "iso": {
+   "distributed": true,
+   "description": "GPUbnb OS image given to providers."
+  },
+  "workspace-image": {
+   "distributed": true,
+   "networkService": true,
+   "description": "OCI images pulled by providers and used by renters."
+  },
+  "provider-host": {
+   "distributed": false,
+   "description": "Software the provider installs on their own machine, outside GPUbnb distribution (drivers, Docker)."
+  },
+  "provider-installed": {
+   "distributed": false,
+   "description": "Fetched from its upstream index on the provider's machine by a GPUbnb installer (agent dependencies from PyPI); GPUbnb does not redistribute the archive."
+  },
+  "build": {
+   "distributed": false,
+   "description": "Build, test and CI tooling; nothing of it ships."
+  },
+  "external-service": {
+   "distributed": false,
+   "networkService": true,
+   "description": "Third-party service GPUbnb depends on at run time."
+  }
  },
  "licenseClasses": {
   "permissive": {
-   "spdx": ["MIT", "MIT-0", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-1-Clause", "BSD-2-Clause", "BSD-3-Clause", "BSD-3-Clause-Clear", "ISC", "Zlib", "Unicode-3.0", "Unicode-DFS-2016", "BSL-1.0", "0BSD", "CC0-1.0", "Unlicense", "Python-2.0", "PSF-2.0", "BlueOak-1.0.0", "X11", "Libpng", "OpenSSL", "curl"],
-   "obligations": { "distributed": ["notice"] }
+   "spdx": [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-1-Clause",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-3-Clause-Clear",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "BSL-1.0",
+    "0BSD",
+    "CC0-1.0",
+    "Unlicense",
+    "Python-2.0",
+    "PSF-2.0",
+    "BlueOak-1.0.0",
+    "X11",
+    "Libpng",
+    "OpenSSL",
+    "NCSA",
+    "curl"
+   ],
+   "obligations": {
+    "distributed": [
+     "notice"
+    ]
+   }
   },
   "weak-copyleft": {
-   "spdx": ["MPL-2.0", "LGPL-2.0-only", "LGPL-2.0-or-later", "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later", "EPL-2.0"],
-   "obligations": { "distributed": ["notice", "corresponding-source"] }
+   "spdx": [
+    "MPL-2.0",
+    "LGPL-2.0-only",
+    "LGPL-2.0-or-later",
+    "LGPL-2.1-only",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-only",
+    "LGPL-3.0-or-later",
+    "EPL-2.0"
+   ],
+   "obligations": {
+    "distributed": [
+     "notice",
+     "corresponding-source"
+    ]
+   }
   },
   "strong-copyleft": {
-   "spdx": ["GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-only", "GPL-3.0-or-later", "GPL-2.0-only WITH Linux-syscall-note", "GPL-1.0-or-later"],
-   "obligations": { "distributed": ["notice", "corresponding-source"] }
+   "spdx": [
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+    "GPL-2.0-only WITH Linux-syscall-note",
+    "GPL-1.0-or-later"
+   ],
+   "obligations": {
+    "distributed": [
+     "notice",
+     "corresponding-source"
+    ]
+   }
   },
   "network-copyleft": {
-   "spdx": ["AGPL-3.0-only", "AGPL-3.0-or-later"],
-   "obligations": { "distributed": ["notice", "corresponding-source"], "networkService": ["network-source-offer"] }
+   "spdx": [
+    "AGPL-3.0-only",
+    "AGPL-3.0-or-later"
+   ],
+   "obligations": {
+    "distributed": [
+     "notice",
+     "corresponding-source"
+    ],
+    "networkService": [
+     "network-source-offer"
+    ]
+   }
   }
  },
  "blockedLicenses": {
-  "spdx": ["SSPL-1.0", "BUSL-1.1", "Elastic-2.0", "PolyForm-Noncommercial-1.0.0", "PolyForm-Strict-1.0.0", "CC-BY-NC-1.0", "CC-BY-NC-2.0", "CC-BY-NC-2.5", "CC-BY-NC-3.0", "CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "CC-BY-NC-ND-4.0", "CC-BY-ND-4.0", "LicenseRef-Commons-Clause", "LicenseRef-RSALv2", "LicenseRef-NVIDIA-Proprietary", "LicenseRef-Proprietary"],
-  "patterns": ["-NC-", "NonCommercial", "Commons-Clause", "Source-Available", "Proprietary"]
+  "spdx": [
+   "SSPL-1.0",
+   "BUSL-1.1",
+   "Elastic-2.0",
+   "PolyForm-Noncommercial-1.0.0",
+   "PolyForm-Strict-1.0.0",
+   "CC-BY-NC-1.0",
+   "CC-BY-NC-2.0",
+   "CC-BY-NC-2.5",
+   "CC-BY-NC-3.0",
+   "CC-BY-NC-4.0",
+   "CC-BY-NC-SA-4.0",
+   "CC-BY-NC-ND-4.0",
+   "CC-BY-ND-4.0",
+   "LicenseRef-Commons-Clause",
+   "LicenseRef-RSALv2",
+   "LicenseRef-NVIDIA-Proprietary",
+   "LicenseRef-Proprietary"
+  ],
+  "patterns": [
+   "-NC-",
+   "NonCommercial",
+   "Commons-Clause",
+   "Source-Available",
+   "Proprietary"
+  ]
  },
  "obligationChecks": {
   "notice": "The component appears in the THIRD-PARTY notices shipped for each distributed context it is used in.",
   "corresponding-source": "The registry entry names a source archive (URL and SHA-256) kept by GPUbnb for each distributed version.",
   "network-source-offer": "The service shows users where to obtain its corresponding source.",
   "relink": "Users can replace the LGPL library in the distributed artefact."
+ },
+ "firmwareProfiles": {
+  "OPEN_ZERO_ROYALTY_FW_R1": {
+   "version": 1,
+   "basedOn": "OPEN_ZERO_ROYALTY",
+   "approvedBy": "owner (k), decision card of the GPUbnb Zero Royalty project, 2026-12-14",
+   "description": "OPEN_ZERO_ROYALTY plus GPU firmware that is free of charge and redistributable in binary form but may not be modified. Only the rights listed in waivedRights are waived, only for components of the listed categories; every other right must be ALLOWED exactly as in the strict profile. The strict profile is unchanged and stays the default.",
+   "categories": [
+    "gpu-firmware"
+   ],
+   "waivedRights": [
+    "modification",
+    "modifiedRedistribution"
+   ],
+   "conditions": [
+    "rental, thirdPartyHosting, customerWorkloads and remoteAccess are ALLOWED by the firmware licence",
+    "noRoyalty, noExtraContract and noPriorAuthorisation are ALLOWED",
+    "binaryDistribution and imageDistribution are ALLOWED, so the firmware can ship in the ISO",
+    "the firmware is pinned (digest or linux-firmware commit) and its licence text is stored as evidence",
+    "the blob is shipped unmodified, with its licence file, as the licence requires"
+   ],
+   "excludes": "Any firmware whose licence restricts rental or hosting (NVIDIA LICENCE.nvidia: 'No Rental') stays DENIED: those rights are never waived."
+  }
  }
 }

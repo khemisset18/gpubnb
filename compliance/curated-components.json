@@ -489,18 +489,19 @@
     "linux-firmware/WHENCE#gpu"
    ],
    "evidenceLevel": "licence text from the upstream repository at a pinned commit",
-   "justification": "Royalty-free permission to any person to install, reproduce and distribute, with no field-of-use, hosting or rental restriction. Modification is refused (binary only, no reverse engineering), so the strict twelve-right profile refuses it; see the firmware decision in LEGAL_BLOCKERS.md.",
+   "justification": "Royalty-free permission to any person to install, reproduce and distribute, with no field-of-use, hosting or rental restriction. Modification is refused (binary only, no reverse engineering), so the strict twelve-right profile refuses it; see the firmware decision in LEGAL_BLOCKERS.md. Pinned to linux-firmware commit bccca66f (the commit whose licence text is stored). Under OPEN_ZERO_ROYALTY_FW_R1 (owner decision, 2026-12-14) the denied modification rights are waived; the blobs ship unmodified with their licence file.",
    "reviewBy": "2027-06-13",
    "patents": "not assessed",
    "trademarks": "not assessed",
    "royalties": "none stated",
    "extraAuthorisations": "none stated",
    "transitive": "not inventoried",
-   "notApplicable": {}
+   "notApplicable": {},
+   "gitCommit": "bccca66f16378bc0097dccadf42b64cf08afb8f5"
   },
   {
    "id": "gpu-runtime:rocm",
-   "name": "AMD ROCm (HIP, rocBLAS, MIOpen, \u2026)",
+   "name": "AMD ROCm (HIP, rocBLAS, MIOpen, …)",
    "version": null,
    "category": "gpu-runtime",
    "usage": "candidate",
@@ -585,14 +586,15 @@
     "linux-firmware/WHENCE#gpu"
    ],
    "evidenceLevel": "licence text from the upstream repository at a pinned commit",
-   "justification": "Redistribution and use in binary form without modification are permitted; modification is refused, so the strict profile refuses it. Gen9 to Gen12 integrated GPUs before Alder Lake-P can run i915 without GuC/HuC (execlists), which is the only firmware-free Intel path; it is not hardware-tested.",
+   "justification": "Redistribution and use in binary form without modification are permitted; modification is refused, so the strict profile refuses it. Gen9 to Gen12 integrated GPUs before Alder Lake-P can run i915 without GuC/HuC (execlists), which is the only firmware-free Intel path; it is not hardware-tested. Pinned to linux-firmware commit bccca66f (the commit whose licence text is stored). Under OPEN_ZERO_ROYALTY_FW_R1 (owner decision, 2026-12-14) the denied modification rights are waived; the blobs ship unmodified with their licence file.",
    "reviewBy": "2027-06-13",
    "restrictions": {},
    "trademarks": "not assessed",
    "royalties": "none stated",
    "extraAuthorisations": "none stated",
    "transitive": "not inventoried",
-   "notApplicable": {}
+   "notApplicable": {},
+   "gitCommit": "bccca66f16378bc0097dccadf42b64cf08afb8f5"
   },
   {
    "id": "gpu-runtime:intel-compute-runtime",
@@ -2579,6 +2581,711 @@
    "extraAuthorisations": "none stated",
    "transitive": "not inventoried",
    "notApplicable": {}
+  },
+  {
+   "id": "gpu-compute:iree@d7527a5cff72",
+   "name": "IREE (MLIR compiler and runtime: Vulkan, CPU, ROCm/HIP and CUDA HAL back ends)",
+   "version": null,
+   "category": "gpu-runtime",
+   "usage": "candidate",
+   "supplier": "IREE project",
+   "rightsHolder": "IREE project and contributors",
+   "spdx": "Apache-2.0 WITH LLVM-exception",
+   "sourceUrl": "https://github.com/iree-org/iree",
+   "licenseUrl": "https://github.com/iree-org/iree/blob/d7527a5cff72bee3e268349bf6a2d6a28a01e428/LICENSE",
+   "digest": null,
+   "gitCommit": "d7527a5cff72bee3e268349bf6a2d6a28a01e428",
+   "contexts": [
+    "workspace-image"
+   ],
+   "licenseKind": "source",
+   "rights": {
+    "commercialUse": "ALLOWED",
+    "thirdPartyHosting": "ALLOWED",
+    "rental": "ALLOWED",
+    "customerWorkloads": "ALLOWED",
+    "binaryDistribution": "ALLOWED",
+    "imageDistribution": "ALLOWED",
+    "modification": "ALLOWED",
+    "modifiedRedistribution": "ALLOWED",
+    "remoteAccess": "ALLOWED",
+    "noRoyalty": "ALLOWED",
+    "noExtraContract": "ALLOWED",
+    "noPriorAuthorisation": "ALLOWED"
+   },
+   "obligations": [
+    "notice"
+   ],
+   "evidence": [
+    "iree/d7527a5cff72"
+   ],
+   "evidenceLevel": "licence text read at the pinned upstream commit",
+   "justification": "Replacement for CUDA-only inference in the compute and ai Workspaces through its Vulkan HAL on Mesa. Only the Vulkan and CPU back ends are candidates: the CUDA back end needs the NVIDIA driver (B-01). Not yet built into an image.",
+   "reviewBy": "2027-06-14",
+   "restrictions": {},
+   "patents": "express patent licence",
+   "trademarks": "project names are trademarks of their holders; not used as GPUbnb marks",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "not inventoried",
+   "notApplicable": {}
+  },
+  {
+   "id": "gpu-compute:cubecl@72de2c76fec9",
+   "name": "CubeCL (Rust GPU kernels: wgpu/Vulkan, HIP, CUDA back ends)",
+   "version": null,
+   "category": "gpu-runtime",
+   "usage": "candidate",
+   "supplier": "Tracel AI",
+   "rightsHolder": "Tracel AI and contributors",
+   "spdx": "MIT OR Apache-2.0",
+   "sourceUrl": "https://github.com/tracel-ai/cubecl",
+   "licenseUrl": "https://github.com/tracel-ai/cubecl/tree/72de2c76fec932f210ef7329ba347092606d78c3",
+   "digest": null,
+   "gitCommit": "72de2c76fec932f210ef7329ba347092606d78c3",
+   "contexts": [
+    "workspace-image"
+   ],
+   "licenseKind": "source",
+   "rights": {
+    "commercialUse": "ALLOWED",
+    "thirdPartyHosting": "ALLOWED",
+    "rental": "ALLOWED",
+    "customerWorkloads": "ALLOWED",
+    "binaryDistribution": "ALLOWED",
+    "imageDistribution": "ALLOWED",
+    "modification": "ALLOWED",
+    "modifiedRedistribution": "ALLOWED",
+    "remoteAccess": "ALLOWED",
+    "noRoyalty": "ALLOWED",
+    "noExtraContract": "ALLOWED",
+    "noPriorAuthorisation": "ALLOWED"
+   },
+   "obligations": [
+    "notice"
+   ],
+   "evidence": [
+    "cubecl-mit/72de2c76fec9",
+    "cubecl-apache/72de2c76fec9"
+   ],
+   "evidenceLevel": "licence text read at the pinned upstream commit",
+   "justification": "Candidate for the GPUbnb proof-of-compute kernel and the Burn-based ai Workspace through its wgpu (Vulkan) back end on Mesa. Its crates enter the Cargo inventory when GPUbnb depends on them.",
+   "reviewBy": "2027-06-14",
+   "restrictions": {},
+   "patents": "express patent licence",
+   "trademarks": "project names are trademarks of their holders; not used as GPUbnb marks",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "not inventoried",
+   "notApplicable": {}
+  },
+  {
+   "id": "gpu-compute:pocl@103cf299516b",
+   "name": "PoCL (portable OpenCL: CPU, Vulkan, Level Zero, remote)",
+   "version": null,
+   "category": "gpu-runtime",
+   "usage": "candidate",
+   "supplier": "pocl developers",
+   "rightsHolder": "pocl developers and contributors",
+   "spdx": "MIT",
+   "sourceUrl": "https://github.com/pocl/pocl",
+   "licenseUrl": "https://github.com/pocl/pocl/blob/103cf299516b4cb8181a8755526731567d90cb43/COPYING",
+   "digest": null,
+   "gitCommit": "103cf299516b4cb8181a8755526731567d90cb43",
+   "contexts": [
+    "workspace-image"
+   ],
+   "licenseKind": "source",
+   "rights": {
+    "commercialUse": "ALLOWED",
+    "thirdPartyHosting": "ALLOWED",
+    "rental": "ALLOWED",
+    "customerWorkloads": "ALLOWED",
+    "binaryDistribution": "ALLOWED",
+    "imageDistribution": "ALLOWED",
+    "modification": "ALLOWED",
+    "modifiedRedistribution": "ALLOWED",
+    "remoteAccess": "ALLOWED",
+    "noRoyalty": "ALLOWED",
+    "noExtraContract": "ALLOWED",
+    "noPriorAuthorisation": "ALLOWED"
+   },
+   "obligations": [
+    "notice"
+   ],
+   "evidence": [
+    "pocl/103cf299516b"
+   ],
+   "evidenceLevel": "licence text read at the pinned upstream commit",
+   "justification": "OpenCL implementation for the open compute Workspace, alongside Mesa Rusticl. Uses LLVM (Apache-2.0 WITH LLVM-exception), not yet inventoried.",
+   "reviewBy": "2027-06-14",
+   "restrictions": {},
+   "patents": "no express patent licence",
+   "trademarks": "project names are trademarks of their holders; not used as GPUbnb marks",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "not inventoried",
+   "notApplicable": {}
+  },
+  {
+   "id": "gpu-compute:opencl-icd-loader@4b6bc7b2b787",
+   "name": "Khronos OpenCL ICD loader",
+   "version": null,
+   "category": "gpu-runtime",
+   "usage": "candidate",
+   "supplier": "Khronos Group",
+   "rightsHolder": "Khronos Group and contributors",
+   "spdx": "Apache-2.0",
+   "sourceUrl": "https://github.com/KhronosGroup/OpenCL-ICD-Loader",
+   "licenseUrl": "https://github.com/KhronosGroup/OpenCL-ICD-Loader/blob/4b6bc7b2b787d5f706287d19f081346a63205c55/LICENSE",
+   "digest": null,
+   "gitCommit": "4b6bc7b2b787d5f706287d19f081346a63205c55",
+   "contexts": [
+    "workspace-image"
+   ],
+   "licenseKind": "source",
+   "rights": {
+    "commercialUse": "ALLOWED",
+    "thirdPartyHosting": "ALLOWED",
+    "rental": "ALLOWED",
+    "customerWorkloads": "ALLOWED",
+    "binaryDistribution": "ALLOWED",
+    "imageDistribution": "ALLOWED",
+    "modification": "ALLOWED",
+    "modifiedRedistribution": "ALLOWED",
+    "remoteAccess": "ALLOWED",
+    "noRoyalty": "ALLOWED",
+    "noExtraContract": "ALLOWED",
+    "noPriorAuthorisation": "ALLOWED"
+   },
+   "obligations": [
+    "notice"
+   ],
+   "evidence": [
+    "opencl-icd/4b6bc7b2b787"
+   ],
+   "evidenceLevel": "licence text read at the pinned upstream commit",
+   "justification": "Vendor-neutral OpenCL loader; the ISO ships ocl-icd (Debian), this is the Khronos alternative.",
+   "reviewBy": "2027-06-14",
+   "restrictions": {},
+   "patents": "express patent licence",
+   "trademarks": "project names are trademarks of their holders; not used as GPUbnb marks",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "not inventoried",
+   "notApplicable": {}
+  },
+  {
+   "id": "gpu-compute:vulkan-loader@b5ec03ef9a42",
+   "name": "Khronos Vulkan loader",
+   "version": null,
+   "category": "gpu-runtime",
+   "usage": "candidate",
+   "supplier": "Khronos Group",
+   "rightsHolder": "Khronos Group and contributors",
+   "spdx": "Apache-2.0",
+   "sourceUrl": "https://github.com/KhronosGroup/Vulkan-Loader",
+   "licenseUrl": "https://github.com/KhronosGroup/Vulkan-Loader/blob/b5ec03ef9a427322255d56d6701298574a2050a2/LICENSE.txt",
+   "digest": null,
+   "gitCommit": "b5ec03ef9a427322255d56d6701298574a2050a2",
+   "contexts": [
+    "workspace-image"
+   ],
+   "licenseKind": "source",
+   "rights": {
+    "commercialUse": "ALLOWED",
+    "thirdPartyHosting": "ALLOWED",
+    "rental": "ALLOWED",
+    "customerWorkloads": "ALLOWED",
+    "binaryDistribution": "ALLOWED",
+    "imageDistribution": "ALLOWED",
+    "modification": "ALLOWED",
+    "modifiedRedistribution": "ALLOWED",
+    "remoteAccess": "ALLOWED",
+    "noRoyalty": "ALLOWED",
+    "noExtraContract": "ALLOWED",
+    "noPriorAuthorisation": "ALLOWED"
+   },
+   "obligations": [
+    "notice"
+   ],
+   "evidence": [
+    "vulkan-loader/b5ec03ef9a42"
+   ],
+   "evidenceLevel": "licence text read at the pinned upstream commit",
+   "justification": "Upstream licence of libvulkan1 shipped in the ISO (Debian 1.4.309.0-1); the ISO entry stays governed by its Debian inventory.",
+   "reviewBy": "2027-06-14",
+   "restrictions": {},
+   "patents": "express patent licence",
+   "trademarks": "project names are trademarks of their holders; not used as GPUbnb marks",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "not inventoried",
+   "notApplicable": {}
+  },
+  {
+   "id": "virtualisation:qemu@20c0565dea3c",
+   "name": "QEMU (KVM user space for VFIO GPU passthrough)",
+   "version": null,
+   "category": "virtualisation",
+   "usage": "candidate",
+   "supplier": "QEMU project",
+   "rightsHolder": "QEMU project and contributors",
+   "spdx": "GPL-2.0-only",
+   "sourceUrl": "https://gitlab.com/qemu-project/qemu",
+   "licenseUrl": "https://gitlab.com/qemu-project/qemu/-/blob/20c0565dea3cafee2ac9f1e9e28b4ee2b1df7746/LICENSE",
+   "digest": null,
+   "gitCommit": "20c0565dea3cafee2ac9f1e9e28b4ee2b1df7746",
+   "contexts": [
+    "iso"
+   ],
+   "licenseKind": "source",
+   "rights": {
+    "commercialUse": "ALLOWED",
+    "thirdPartyHosting": "ALLOWED",
+    "rental": "ALLOWED",
+    "customerWorkloads": "ALLOWED",
+    "binaryDistribution": "ALLOWED",
+    "imageDistribution": "ALLOWED",
+    "modification": "ALLOWED",
+    "modifiedRedistribution": "ALLOWED",
+    "remoteAccess": "ALLOWED",
+    "noRoyalty": "ALLOWED",
+    "noExtraContract": "ALLOWED",
+    "noPriorAuthorisation": "ALLOWED"
+   },
+   "obligations": [
+    "notice",
+    "corresponding-source"
+   ],
+   "evidence": [
+    "qemu/20c0565dea3c"
+   ],
+   "evidenceLevel": "licence text read at the pinned upstream commit",
+   "justification": "QEMU as a whole is GPL-2.0; parts carry compatible licences; bundled firmware has separate licences and is assessed apart. Used for the kvm-vfio virtualisation mode. Corresponding source must be published with the ISO (B-04).",
+   "reviewBy": "2027-06-14",
+   "restrictions": {},
+   "patents": "no express patent licence",
+   "trademarks": "project names are trademarks of their holders; not used as GPUbnb marks",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "not inventoried",
+   "notApplicable": {}
+  },
+  {
+   "id": "virtualisation:libvirt@1ee0aa4abda9",
+   "name": "libvirt (VM management for KVM/VFIO)",
+   "version": null,
+   "category": "virtualisation",
+   "usage": "candidate",
+   "supplier": "libvirt project",
+   "rightsHolder": "libvirt project and contributors",
+   "spdx": "LGPL-2.1-or-later",
+   "sourceUrl": "https://gitlab.com/libvirt/libvirt",
+   "licenseUrl": "https://gitlab.com/libvirt/libvirt/-/blob/1ee0aa4abda91f1d0f28be72c6a005552ffb031a/COPYING",
+   "digest": null,
+   "gitCommit": "1ee0aa4abda91f1d0f28be72c6a005552ffb031a",
+   "contexts": [
+    "iso"
+   ],
+   "licenseKind": "source",
+   "rights": {
+    "commercialUse": "ALLOWED",
+    "thirdPartyHosting": "ALLOWED",
+    "rental": "ALLOWED",
+    "customerWorkloads": "ALLOWED",
+    "binaryDistribution": "ALLOWED",
+    "imageDistribution": "ALLOWED",
+    "modification": "ALLOWED",
+    "modifiedRedistribution": "ALLOWED",
+    "remoteAccess": "ALLOWED",
+    "noRoyalty": "ALLOWED",
+    "noExtraContract": "ALLOWED",
+    "noPriorAuthorisation": "ALLOWED"
+   },
+   "obligations": [
+    "notice",
+    "corresponding-source"
+   ],
+   "evidence": [
+    "libvirt/1ee0aa4abda9"
+   ],
+   "evidenceLevel": "licence text read at the pinned upstream commit",
+   "justification": "Not in the ISO today. Optional manager for the kvm-vfio mode; the agent can drive QEMU directly instead.",
+   "reviewBy": "2027-06-14",
+   "restrictions": {},
+   "patents": "no express patent licence",
+   "trademarks": "project names are trademarks of their holders; not used as GPUbnb marks",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "not inventoried",
+   "notApplicable": {}
+  },
+  {
+   "id": "gpu-driver:mesa@26.2.8",
+   "name": "Mesa 3D 26.2.8 (RADV, ANV, NVK, Rusticl OpenCL, Gallium)",
+   "version": "26.2.8",
+   "category": "gpu-driver",
+   "usage": "candidate",
+   "supplier": "Mesa 3D project",
+   "rightsHolder": "Mesa 3D project and contributors",
+   "spdx": "MIT AND Apache-2.0 AND BSL-1.0 AND SGI-B-2.0 AND GPL-2.0-only WITH Linux-syscall-note AND GPL-1.0-or-later",
+   "sourceUrl": "https://gitlab.freedesktop.org/mesa/mesa",
+   "licenseUrl": "http://archive.ubuntu.com/ubuntu/pool/main/m/mesa/mesa_26.2.8.orig.tar.xz (docs/license.rst, licenses/)",
+   "digest": "sha256:58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf",
+   "gitCommit": null,
+   "contexts": [
+    "iso",
+    "workspace-image"
+   ],
+   "licenseKind": "source",
+   "rights": {
+    "commercialUse": "ALLOWED",
+    "thirdPartyHosting": "ALLOWED",
+    "rental": "ALLOWED",
+    "customerWorkloads": "ALLOWED",
+    "binaryDistribution": "ALLOWED",
+    "imageDistribution": "ALLOWED",
+    "modification": "ALLOWED",
+    "modifiedRedistribution": "ALLOWED",
+    "remoteAccess": "ALLOWED",
+    "noRoyalty": "ALLOWED",
+    "noExtraContract": "ALLOWED",
+    "noPriorAuthorisation": "ALLOWED"
+   },
+   "obligations": [
+    "notice",
+    "corresponding-source"
+   ],
+   "evidence": [
+    "mesa/26.2.8/docs/license.rst",
+    "mesa/26.2.8/spdx-census"
+   ],
+   "evidenceLevel": "licence text read at the pinned upstream commit",
+   "justification": "Upstream tarball read file by file: 4 261 MIT, 60 Apache-2.0, 16 SGI-B-2.0 (GLX), 3 BSL-1.0, GPL only in Linux UAPI headers or dual GPL/MIT. No non-commercial, royalty or field-of-use clause found. SGI-B-2.0 and GPL-1.0-or-later are not yet classified by the policy, so the entry stays UNKNOWN until the owner classifies them; the ISO ships Debian 25.0.7, which remains governed by its own inventory.",
+   "reviewBy": "2027-06-14",
+   "restrictions": {},
+   "patents": "express patent licence",
+   "trademarks": "project names are trademarks of their holders; not used as GPUbnb marks",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "not inventoried",
+   "notApplicable": {}
+  },
+  {
+   "id": "base-image:debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+   "name": "base image debian:trixie-slim (pinned)",
+   "version": "trixie-slim",
+   "category": "base-image",
+   "usage": "in-use",
+   "supplier": "debian",
+   "rightsHolder": "multiple",
+   "spdx": null,
+   "sourceUrl": null,
+   "licenseUrl": null,
+   "digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+   "contexts": [
+    "workspace-image"
+   ],
+   "licenseKind": "mixed",
+   "rights": {
+    "commercialUse": "UNKNOWN",
+    "thirdPartyHosting": "UNKNOWN",
+    "rental": "UNKNOWN",
+    "customerWorkloads": "UNKNOWN",
+    "binaryDistribution": "UNKNOWN",
+    "imageDistribution": "UNKNOWN",
+    "modification": "UNKNOWN",
+    "modifiedRedistribution": "UNKNOWN",
+    "remoteAccess": "UNKNOWN",
+    "noRoyalty": "UNKNOWN",
+    "noExtraContract": "UNKNOWN",
+    "noPriorAuthorisation": "UNKNOWN"
+   },
+   "evidence": [],
+   "evidenceLevel": "digest of the multi-architecture index read from registry-1.docker.io on 2026-12-14 (workspaces/compute-open/Dockerfile)",
+   "justification": "Pinned by digest. Its Debian packages are listed by the Workspace licence inventory (compute-open); the entry stays UNKNOWN until that inventory is read package by package and its sources are kept.",
+   "reviewBy": "2027-06-13",
+   "obligations": [],
+   "restrictions": {},
+   "patents": "not assessed",
+   "trademarks": "not assessed",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "not inventoried",
+   "notApplicable": {}
+  },
+  {
+   "id": "gpu-firmware:radeon-linux-firmware",
+   "name": "AMD radeon microcode (linux-firmware radeon/, pre-GCN and early GCN GPUs)",
+   "version": null,
+   "category": "gpu-firmware",
+   "usage": "candidate",
+   "supplier": "Advanced Micro Devices via linux-firmware",
+   "rightsHolder": "Advanced Micro Devices, Inc.",
+   "spdx": "LicenseRef-linux-firmware-radeon",
+   "sourceUrl": "https://gitlab.com/kernel-firmware/linux-firmware",
+   "licenseUrl": "https://gitlab.com/kernel-firmware/linux-firmware/-/blob/main/LICENSES/LICENSE.amdgpu",
+   "digest": null,
+   "contexts": [
+    "iso",
+    "provider-host"
+   ],
+   "licenseKind": "firmware",
+   "rights": {
+    "commercialUse": "ALLOWED",
+    "thirdPartyHosting": "ALLOWED",
+    "rental": "ALLOWED",
+    "customerWorkloads": "ALLOWED",
+    "binaryDistribution": "ALLOWED",
+    "imageDistribution": "ALLOWED",
+    "modification": "DENIED",
+    "modifiedRedistribution": "DENIED",
+    "remoteAccess": "ALLOWED",
+    "noRoyalty": "ALLOWED",
+    "noExtraContract": "ALLOWED",
+    "noPriorAuthorisation": "ALLOWED"
+   },
+   "obligations": [
+    "notice"
+   ],
+   "restrictions": {
+    "usage": "No reverse engineering, decompilation or disassembly; binary form only.",
+    "geographic": "US export laws and regulations (EAR, ITAR) apply to the Software."
+   },
+   "evidence": [
+    "linux-firmware/LICENSE.radeon",
+    "linux-firmware/WHENCE#gpu"
+   ],
+   "evidenceLevel": "licence text from the upstream repository at a pinned commit",
+   "justification": "LICENSE.radeon: free of any license fees, binary redistribution by anyone, no reverse engineering or disassembly, notice to be reproduced; no restriction on use, hosting or rental. A US export-control notice applies (EAR/ITAR), to be assessed per jurisdiction by counsel. Pinned to linux-firmware commit bccca66f. Shipped by Debian in firmware-amd-graphics with amdgpu/; under OPEN_ZERO_ROYALTY_FW_R1 only the modification rights are waived.",
+   "reviewBy": "2027-06-13",
+   "patents": "not assessed",
+   "trademarks": "not assessed",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "not inventoried",
+   "notApplicable": {},
+   "gitCommit": "bccca66f16378bc0097dccadf42b64cf08afb8f5"
+  },
+  {
+   "id": "pypi-wheel:iree-base-compiler@3.14.0",
+   "name": "iree-base-compiler",
+   "version": "3.14.0",
+   "category": "gpu-runtime",
+   "usage": "in-use",
+   "supplier": "IREE project (LF AI & Data)",
+   "rightsHolder": "The IREE Authors",
+   "spdx": "Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT AND NCSA",
+   "sourceUrl": "https://pypi.org/project/iree-base-compiler/3.14.0/",
+   "licenseUrl": null,
+   "digest": "sha256:df19f8598fd90bdbdd5b5bc2aebb96a9b9059cbf2fb740c874eff4baea7c0955",
+   "contexts": [
+    "workspace-image"
+   ],
+   "licenseKind": "binary",
+   "rights": {
+    "commercialUse": "ALLOWED",
+    "thirdPartyHosting": "ALLOWED",
+    "rental": "ALLOWED",
+    "customerWorkloads": "ALLOWED",
+    "binaryDistribution": "ALLOWED",
+    "imageDistribution": "ALLOWED",
+    "modification": "ALLOWED",
+    "modifiedRedistribution": "ALLOWED",
+    "remoteAccess": "ALLOWED",
+    "noRoyalty": "ALLOWED",
+    "noExtraContract": "ALLOWED",
+    "noPriorAuthorisation": "ALLOWED"
+   },
+   "obligations": [
+    "notice"
+   ],
+   "evidence": [
+    "iree/d7527a5cff72",
+    "iree-3p/llvm-project",
+    "iree-3p/flatcc",
+    "iree-3p/stablehlo",
+    "iree-3p/torch-mlir",
+    "iree-3p/musl",
+    "iree-3p/hip-build-deps",
+    "iree-3p/nanobind",
+    "iree-3p/rocm-device-libs",
+    "iree-3p/spirv-cross"
+   ],
+   "evidenceLevel": "licence of the wheel (metadata and licence files) or of its upstream repository",
+   "justification": "Used by workspaces/compute-open (llvm-cpu and vulkan-spirv targets only). The wheel ships no licence file; the licences of IREE and of every component it bundles are read at the commits pinned by the v3.14.0 tag and reproduced in the image notices. Conservative union: every submodule licence is counted even if not all are linked.",
+   "reviewBy": "2027-06-14",
+   "restrictions": {},
+   "patents": "express patent licence (Apache-2.0)",
+   "trademarks": "not used as GPUbnb marks",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "IREE v3.14.0 submodules read at their pinned commits (llvm-project, flatcc, stablehlo, torch-mlir, musl, hip-build-deps, spirv-cross), nanobind, and the ROCm device libraries ockl.bc and ocml.bc shipped in the wheel (NCSA); googletest and benchmark are test-only",
+   "notApplicable": {}
+  },
+  {
+   "id": "pypi-wheel:iree-base-runtime@3.14.0",
+   "name": "iree-base-runtime",
+   "version": "3.14.0",
+   "category": "gpu-runtime",
+   "usage": "candidate",
+   "supplier": "IREE project (LF AI & Data)",
+   "rightsHolder": "The IREE Authors",
+   "spdx": "Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT AND LicenseRef-NVIDIA-cuda-h-compiled-in",
+   "sourceUrl": "https://pypi.org/project/iree-base-runtime/3.14.0/",
+   "licenseUrl": null,
+   "digest": "sha256:cfbddc3a53346517327cd0d629842fbfb393f64b4b8743f03a59ec3e95012a52",
+   "contexts": [
+    "workspace-image"
+   ],
+   "licenseKind": "binary",
+   "rights": {
+    "commercialUse": "ALLOWED",
+    "thirdPartyHosting": "ALLOWED",
+    "rental": "ALLOWED",
+    "customerWorkloads": "ALLOWED",
+    "binaryDistribution": "ALLOWED",
+    "imageDistribution": "ALLOWED",
+    "modification": "ALLOWED",
+    "modifiedRedistribution": "ALLOWED",
+    "remoteAccess": "ALLOWED",
+    "noRoyalty": "ALLOWED",
+    "noExtraContract": "ALLOWED",
+    "noPriorAuthorisation": "ALLOWED"
+   },
+   "obligations": [
+    "notice"
+   ],
+   "evidence": [
+    "iree/d7527a5cff72",
+    "iree-3p/flatcc",
+    "iree-3p/tracy",
+    "iree-3p/vulkan-headers",
+    "iree-3p/webgpu-headers",
+    "iree-3p/musl",
+    "iree-3p/hip-build-deps",
+    "iree-3p/nanobind"
+   ],
+   "evidenceLevel": "licence of the wheel (metadata and licence files) or of its upstream repository",
+   "justification": "Used by workspaces/compute-open (local-task and vulkan drivers only). Every bundled open component is read. The published wheel also contains the CUDA HAL driver, compiled against NVIDIA cuda.h (CUDA EULA): UNKNOWN until the runtime is rebuilt from source without the CUDA and HIP drivers, or counsel confirms that header-derived code may be redistributed. Replaced in workspaces/compute-open by a source build without CUDA and HIP (source-build:iree-runtime@v3.14.0); kept for the record.",
+   "reviewBy": "2027-06-14",
+   "restrictions": {},
+   "patents": "express patent licence (Apache-2.0)",
+   "trademarks": "not used as GPUbnb marks",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "IREE v3.14.0 runtime third_party (flatcc, Tracy, Vulkan and WebGPU headers, musl, HIP headers, nanobind); the CUDA HAL driver is compiled against NVIDIA cuda.h, downloaded at build time from the CUDA toolkit",
+   "notApplicable": {}
+  },
+  {
+   "id": "pypi-wheel:ml-dtypes@0.7.0",
+   "name": "ml-dtypes",
+   "version": "0.7.0",
+   "category": "gpu-runtime",
+   "usage": "in-use",
+   "supplier": "ml_dtypes authors (JAX team)",
+   "rightsHolder": "The ml_dtypes Authors; Eigen contributors",
+   "spdx": "Apache-2.0 AND MPL-2.0",
+   "sourceUrl": "https://pypi.org/project/ml-dtypes/0.7.0/",
+   "licenseUrl": null,
+   "digest": "sha256:5fb56999e1a03f47af5583af4089e00d04b68f87d4fadd659a5927ecd7687c3d",
+   "contexts": [
+    "workspace-image"
+   ],
+   "licenseKind": "binary",
+   "rights": {
+    "commercialUse": "ALLOWED",
+    "thirdPartyHosting": "ALLOWED",
+    "rental": "ALLOWED",
+    "customerWorkloads": "ALLOWED",
+    "binaryDistribution": "ALLOWED",
+    "imageDistribution": "ALLOWED",
+    "modification": "ALLOWED",
+    "modifiedRedistribution": "ALLOWED",
+    "remoteAccess": "ALLOWED",
+    "noRoyalty": "ALLOWED",
+    "noExtraContract": "ALLOWED",
+    "noPriorAuthorisation": "ALLOWED"
+   },
+   "obligations": [
+    "corresponding-source",
+    "notice"
+   ],
+   "evidence": [
+    "ml-dtypes/0.7.0/LICENSE",
+    "ml-dtypes/0.7.0/LICENSE.eigen"
+   ],
+   "evidenceLevel": "licence of the wheel (metadata and licence files) or of its upstream repository",
+   "justification": "Runtime dependency of iree.runtime. Apache-2.0 with bundled Eigen headers under MPL-2.0; the wheel ships both licence files. The MPL source is the sdist on PyPI, identified by digest.",
+   "reviewBy": "2027-06-14",
+   "restrictions": {},
+   "patents": "express patent licence (Apache-2.0)",
+   "trademarks": "not used as GPUbnb marks",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "Eigen (MPL-2.0), licence file shipped in the wheel",
+   "notApplicable": {},
+   "sourceArchive": {
+    "url": "https://files.pythonhosted.org/packages/bc/2d/4ce5532f433dfae6dc96ed4abd7a0e18106a63666bce8eb878d9ffdc0610/ml_dtypes-0.7.0.tar.gz",
+    "sha256": "67fd890fb09d1e068cfe1b4dc8e204430ae7632102b4a4f854b093b6f02b3950"
+   }
+  },
+  {
+   "id": "source-build:iree-runtime@v3.14.0",
+   "name": "IREE runtime built from source (local-sync, local-task and vulkan HAL drivers only)",
+   "version": "v3.14.0",
+   "category": "gpu-runtime",
+   "usage": "in-use",
+   "supplier": "IREE project (LF AI & Data)",
+   "rightsHolder": "The IREE Authors",
+   "spdx": "Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT",
+   "sourceUrl": "https://github.com/iree-org/iree/tree/5332c68297a68fafd596277d7686f91009ebf1cb",
+   "licenseUrl": null,
+   "digest": null,
+   "contexts": [
+    "workspace-image"
+   ],
+   "licenseKind": "source",
+   "rights": {
+    "commercialUse": "ALLOWED",
+    "thirdPartyHosting": "ALLOWED",
+    "rental": "ALLOWED",
+    "customerWorkloads": "ALLOWED",
+    "binaryDistribution": "ALLOWED",
+    "imageDistribution": "ALLOWED",
+    "modification": "ALLOWED",
+    "modifiedRedistribution": "ALLOWED",
+    "remoteAccess": "ALLOWED",
+    "noRoyalty": "ALLOWED",
+    "noExtraContract": "ALLOWED",
+    "noPriorAuthorisation": "ALLOWED"
+   },
+   "obligations": [
+    "notice"
+   ],
+   "evidence": [
+    "iree/d7527a5cff72",
+    "iree-3p/flatcc",
+    "iree-3p/vulkan-headers",
+    "iree-3p/webgpu-headers",
+    "iree-3p/musl",
+    "iree-3p/hip-build-deps",
+    "iree-3p/spirv-cross",
+    "iree-3p/tracy",
+    "iree-3p/nanobind"
+   ],
+   "evidenceLevel": "licence of the wheel (metadata and licence files) or of its upstream repository",
+   "justification": "Built in the iree-runtime stage of workspaces/compute-open/Dockerfile from tag v3.14.0 (commit 5332c682), with IREE_HAL_DRIVER_CUDA=OFF, IREE_HAL_DRIVER_HIP=OFF and IREE_RUNTIME_BUILD_TRACY=OFF. No NVIDIA header is used. Header-only submodules (HIP, HSA) are counted conservatively.",
+   "reviewBy": "2027-06-14",
+   "restrictions": {},
+   "patents": "express patent licence (Apache-2.0)",
+   "trademarks": "not used as GPUbnb marks",
+   "royalties": "none stated",
+   "extraAuthorisations": "none stated",
+   "transitive": "runtime submodules of IREE v3.14.0 (build_tools/scripts/git/runtime_submodules.txt) at their pinned commits, and nanobind v2.9.0 fetched by commit cc860b2b; CUDA, HIP and Tracy variants are disabled and the build fails if any of their files reaches the wheel",
+   "notApplicable": {},
+   "gitCommit": "5332c68297a68fafd596277d7686f91009ebf1cb"
   }
  ]
 }

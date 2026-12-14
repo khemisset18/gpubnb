@@ -1,0 +1,27 @@
+Mesa 26.2.8 SPDX census
+source: mesa_26.2.8.orig.tar.xz sha256 58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf (archive.ubuntu.com, identical to the upstream release tarball)
+method: grep -rhoE 'SPDX-License-Identifier: *[A-Za-z0-9 .+()-]+' over every file of the tarball, counted; then grep -rliE 'non-?commercial|royalt' over C, header, Rust and Python sources
+licenses/ directory: Apache-2.0 BSL-1.0 GPL-1.0-or-later GPL-2.0-only MIT SGI-B-2.0 exceptions 
+
+count identifier
+   4261 MIT
+     60 Apache-2.0
+     16 SGI-B-2.0
+     14 GPL-2.0 OR MIT
+      4 GPL-2.0 WITH Linux-syscall-note
+      3 BSL-1.0
+      1 GPL-2.0-only
+      1 GPL-2.0
+      1 GPL-1.0-or-later WITH Linux-syscall-note
+      1 GPL-1.0-or-later
+      1 Apache-2.0 OR MIT
+      1 (GPL-2.0-only WITH Linux-syscall-note) OR MIT
+      1 (GPL-2.0 WITH Linux-syscall-note) OR MIT
+      1 
+
+files mentioning non-commercial or royalty:
+src/imgui/imstb_rectpack.h: commercial or non-commercial, and by any means.
+src/imgui/imstb_textedit.h: commercial or non-commercial, and by any means.
+src/imgui/imstb_truetype.h: //         for non-commercial fonts, thus making fonts scaled in points
+src/intel/tools/imgui/imgui_impl_opengl3_loader.h: * binary, for any purpose, commercial or non-commercial, and by any
+none is a restriction: imstb_rectpack.h, imstb_textedit.h and imgui_impl_opengl3_loader.h carry the Unlicense public-domain dedication ('for any purpose, commercial or non-commercial'); the line in imstb_truetype.h is a technical comment about font scaling, and that file is MIT or public domain like the other stb headers.

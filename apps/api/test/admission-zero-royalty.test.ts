@@ -116,3 +116,16 @@ test('rights evidence of every component must be present with its SHA-256', () =
   const incomplete = withZeroRoyaltyOffer(fixtureRegistry(missing), new EvidenceStore());
   assert.match(loadAdmissionRegistry(writeRegistry(incomplete, missing)).invalid ?? '', /^evidence_missing:/);
 });
+
+test('a combination names its firmware rights profile: strict by default, FW_R1 accepted, anything else refused', () => {
+  const parse = (registry: AdmissionRegistry) => parseAdmissionRegistry(Buffer.from(JSON.stringify(registry)), null);
+  const { registry } = offerRegistry();
+  const strict = parse(registry);
+  assert.equal(strict.invalid, null);
+  assert.equal(strict.registry.offer!.combinations[0]!.profile, 'OPEN_ZERO_ROYALTY');
+  const fw = clone(registry); fw.offer!.combinations[0]!.profile = 'OPEN_ZERO_ROYALTY_FW_R1';
+  assert.equal(parse(fw).registry.offer!.combinations[0]!.profile, 'OPEN_ZERO_ROYALTY_FW_R1');
+  const other = clone(registry) as unknown as { offer: { combinations: { profile: string }[] } };
+  other.offer.combinations[0]!.profile = 'LICENSED';
+  assert.equal(parse(other as unknown as AdmissionRegistry).invalid, 'registry_schema_invalid');
+});

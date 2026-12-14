@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { buildRegistry, check, classify, decide, RIGHTS } from './zero-royalty.mjs';
+import { buildRegistry, check, classify, decide, decideFirmwareProfiles, RIGHTS } from './zero-royalty.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const policy = JSON.parse(readFileSync(join(ROOT, 'compliance/open-policy.json'), 'utf8'));
@@ -232,4 +232,36 @@ test('GPUbnb OS packages: copyleft needs its source, a missing copyright file or
     assert.ok(problems.includes('compliance/os/gpubnb-os-open.packages.json has no CI provenance (regenerate it from a CI build)'), problems.join('\n')));
   altered(dir => withPackage(dir, p => { p.version = '9.9'; }), ({ problems }) =>
     assert.ok(problems.some(p => p.startsWith('stale or edited: compliance/license-registry.json')), problems.join('\n')));
+});
+
+test('firmware profile FW_R1 waives only modification rights, only for GPU firmware', () => {
+  const firmware = base({ id: 'gpu-firmware:x', category: 'gpu-firmware', licenseClass: 'custom', spdx: 'LicenseRef-x', evidence: ['ev-1'],
+    rights: { ...all('ALLOWED'), modification: 'DENIED', modifiedRedistribution: 'DENIED' } });
+  const strict = run(firmware);
+  assert.equal(strict.status, 'DENIED');
+  const fw = decideFirmwareProfiles(firmware, policy, strict).OPEN_ZERO_ROYALTY_FW_R1;
+  assert.equal(fw.status, 'ALLOWED');
+  assert.deepEqual(fw.waived, ['RIGHT_DENIED:modification', 'RIGHT_DENIED:modifiedRedistribution']);
+  // A rental restriction is never waived (NVIDIA LICENCE.nvidia: "No Rental").
+  const noRental = { ...firmware, rights: { ...firmware.rights, rental: 'DENIED' } };
+  assert.equal(decideFirmwareProfiles(noRental, policy, run(noRental)).OPEN_ZERO_ROYALTY_FW_R1.status, 'DENIED');
+  // A royalty is never waived.
+  const royalty = { ...firmware, rights: { ...firmware.rights, noRoyalty: 'DENIED' } };
+  assert.equal(decideFirmwareProfiles(royalty, policy, run(royalty)).OPEN_ZERO_ROYALTY_FW_R1.status, 'DENIED');
+  // Other reasons (here: no pin) still refuse.
+  const unpinned = { ...firmware, digest: null };
+  assert.equal(decideFirmwareProfiles(unpinned, policy, run(unpinned)).OPEN_ZERO_ROYALTY_FW_R1.status, 'UNKNOWN');
+  // A driver or any other category is never judged by the firmware profile.
+  const driver = { ...firmware, category: 'gpu-driver' };
+  assert.deepEqual(decideFirmwareProfiles(driver, policy, run(driver)), {});
+});
+
+test('the committed registry: AMD and Intel firmware pass FW_R1 rights, NVIDIA GSP does not', () => {
+  const registry = JSON.parse(readFileSync(join(ROOT, 'compliance/license-registry.json'), 'utf8'));
+  const byId = id => registry.components.find(c => c.id === id);
+  for (const id of ['gpu-firmware:amdgpu-linux-firmware', 'gpu-firmware:intel-guc-huc-dmc']) {
+    assert.equal(byId(id).status, 'DENIED', id);
+    assert.ok(!byId(id).profiles.OPEN_ZERO_ROYALTY_FW_R1.reasons.some(r => /^(RIGHT_|HOSTING_|ROYALTY|EXTRA_)/.test(r)), id);
+  }
+  assert.equal(byId('gpu-firmware:nvidia-gsp-linux-firmware').profiles.OPEN_ZERO_ROYALTY_FW_R1.status, 'DENIED');
 });

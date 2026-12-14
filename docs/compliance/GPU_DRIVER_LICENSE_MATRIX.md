@@ -15,7 +15,8 @@ Date de consultation des textes : 13 décembre 2026. Chaque ligne cite une preuv
 | Noyau Linux (nouveau, amdgpu, radeon, i915, xe, KVM, VFIO) | GPL-2.0 avec Linux-syscall-note | `fb5a425bd3b3`, `635a61aa4734`, `8e378ab93586` |
 | ROCm | dépôt méta MIT ; « Proprietary components are organized in a proprietary subdirectory » ; ROCprof Trace Decoder et AOCC sous accord séparé | `a1f3488f19e2`, `0cfb96900df0` |
 | Intel Compute Runtime, Level Zero | MIT | `987a002c6c9e`, `f2e82047a47c` |
-| Mesa (NVK, RADV, RadeonSI, ANV, Iris, Rusticl) | non lu | gitlab.freedesktop.org refusé par le réseau ; à lire dans les fichiers copyright Debian de l'ISO |
+| Mesa (NVK, RADV, RadeonSI, ANV, Iris, Rusticl) | 26.2.8 amont : « The core Mesa library is licensed according to the terms of the MIT license » ; 4 261 fichiers MIT, 60 Apache-2.0, 16 SGI-B-2.0, 3 BSL-1.0, GPL seulement dans les en-têtes noyau ; aucune clause non commerciale ni de redevance | `0d1a0472ecc8`, `951449c2b1db` (archive `mesa_26.2.8.orig.tar.xz`, sha256 `58878dba…cbcf`). Mesa 25.0.7 de l'ISO reste à lire dans son fichier copyright Debian |
+| IREE, CubeCL, PoCL, chargeurs Vulkan et OpenCL Khronos | Apache-2.0 WITH LLVM-exception ; MIT OR Apache-2.0 ; MIT ; Apache-2.0 ; Apache-2.0 | `579fa63489ca`, `b3b77503e549`, `45fb93fabdc1`, `43c0a37e6a0f`, `c71d239df917` |
 
 ## Matrice par fabricant et génération
 

@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { compare, dep5Licences, inventory, spdxOf } from './os-sbom-compare.mjs';
+import { compare, dep5Licences, firmwareAdmitted, inventory, spdxOf } from './os-sbom-compare.mjs';
 
 const DEP5 = 'Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/\n\n';
 function rootfs() {
@@ -82,4 +82,38 @@ test('a different archive for the same version always refuses; SPDX names are ma
   assert.equal(spdxOf('bsd-3-clause'), 'BSD-3-Clause');
   assert.equal(spdxOf('BSD-3-clause-generic'), 'LicenseRef-debian-BSD-3-clause-generic');
   assert.equal(spdxOf('GPL'), 'LicenseRef-debian-GPL');
+});
+
+test('a firmware profile admits only its named packages, and only their listed firmware directories', () => {
+  const profile = { name: 'OPEN_ZERO_ROYALTY_FW_R1', packages: { 'firmware-amd-graphics': { components: [], firmwareDirs: ['amdgpu', 'radeon'] } } };
+  const amd = files => ({ name: 'firmware-amd-graphics', version: '20250410-2', arch: 'all', area: 'non-free-firmware', copyright: true, licences: null, firmwareFiles: files });
+  assert.equal(firmwareAdmitted(amd(['amdgpu/navi10_sos.bin', 'radeon/R600_pfp.bin']), profile), null);
+  assert.match(firmwareAdmitted(amd(['amdgpu/a.bin', 'nvidia/gsp.bin']), profile), /^FIRMWARE_OUTSIDE_PROFILE: .*nvidia\/gsp\.bin/);
+  assert.match(firmwareAdmitted(amd(null), profile), /^MISSING_NOTICE/);
+  assert.match(firmwareAdmitted({ ...amd([]), name: 'firmware-nvidia-graphics' }, profile), /^NON_FREE_AREA/);
+  // Without a profile, non-free-firmware is refused as before; with one, only the named package passes.
+  const reference = { packages: [amd(['amdgpu/a.bin'])] };
+  assert.ok(compare([amd(['amdgpu/a.bin'])], reference).problems.some(p => p.startsWith('NON_FREE_AREA')));
+  const admitted = compare([amd(['amdgpu/a.bin'])], reference, { firmwareProfile: profile });
+  assert.deepEqual(admitted.problems, []);
+  assert.ok(admitted.warnings.some(w => w.startsWith('FIRMWARE_PROFILE: firmware-amd-graphics')));
+  // A non-free package in another area is never admitted by a firmware profile.
+  const nonFree = { ...amd([]), name: 'firmware-amd-graphics', area: 'non-free' };
+  assert.ok(compare([nonFree], { packages: [nonFree] }, { firmwareProfile: profile }).problems.some(p => p.startsWith('NON_FREE_AREA')));
+});
+
+test('the inventory lists the firmware files of a non-free-firmware package from its dpkg file list', () => {
+  const r = rootfs();
+  try {
+    mkdirSync(join(r, 'var/lib/dpkg/info'), { recursive: true });
+    writeFileSync(join(r, 'var/lib/dpkg/info/firmware-amd-graphics.list'), '/.\n/usr\n/usr/lib/firmware\n/usr/lib/firmware/amdgpu\n/usr/lib/firmware/amdgpu/x.bin\n/usr/lib/firmware/radeon/y.bin\n/usr/lib/firmware/amdnpu/removed.sbin\n/usr/share/doc/firmware-amd-graphics/copyright\n');
+    mkdirSync(join(r, 'usr/lib/firmware/amdgpu'), { recursive: true });
+    mkdirSync(join(r, 'usr/lib/firmware/radeon'), { recursive: true });
+    writeFileSync(join(r, 'usr/lib/firmware/amdgpu/x.bin'), 'x');
+    writeFileSync(join(r, 'usr/lib/firmware/radeon/y.bin'), 'y');
+    const amd = inventory(r).find(p => p.name === 'firmware-amd-graphics');
+    // amdnpu/removed.sbin is in the dpkg list but was dropped by the image build: not shipped.
+    assert.deepEqual(amd.firmwareFiles, ['amdgpu', 'amdgpu/x.bin', 'radeon/y.bin']);
+    assert.equal(inventory(r).find(p => p.name === 'bash').firmwareFiles, undefined);
+  } finally { rmSync(r, { recursive: true, force: true }); }
 });

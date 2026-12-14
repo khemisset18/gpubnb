@@ -118,13 +118,32 @@ export function decide(entry, policy, { evidenceIds, today, notices = () => true
   return { status, reasons: [...new Set(reasons)].sort() };
 }
 
+// Versioned firmware profiles (open-policy.json, firmwareProfiles): the strict decision is
+// recomputed with only the waived rights forgiven, and only for the listed categories. A
+// waived right that the licence restricts in any other way still refuses the component.
+export function decideFirmwareProfiles(entry, policy, strict) {
+  const out = {};
+  for (const [name, profile] of Object.entries(policy.firmwareProfiles ?? {})) {
+    if (!profile.categories.includes(entry.category)) continue;
+    const waived = new Set(profile.waivedRights.map(right => `RIGHT_DENIED:${right}`));
+    const reasons = strict.reasons.filter(reason => !waived.has(reason));
+    const kinds = new Set(reasons.map(reason => REASONS[reason.split(':')[0]]));
+    const status = kinds.has('denied') ? 'DENIED' : kinds.has('unknown') ? 'UNKNOWN' : kinds.has('conditional') ? 'CONDITIONAL' : 'ALLOWED';
+    out[name] = { version: profile.version, status, reasons, waived: strict.reasons.filter(reason => waived.has(reason)) };
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------------------------
 // Inputs: inventories (npm License Guard, Cargo, PyPI), curated decisions, repository scans.
 // ---------------------------------------------------------------------------------------
 const NOTICE_FILES = {
   'host-desktop': ['apps/host-desktop/THIRD-PARTY-NOTICES.txt', 'apps/host-desktop/THIRD-PARTY-NOTICES.rust.txt'],
   'solana-program': ['programs/gpu_escrow/THIRD-PARTY-NOTICES.rust.txt'],
+  'workspace-image': ['workspaces/compute-open/THIRD-PARTY-NOTICES.txt'],
 };
+// A Workspace notice only counts when its image copies it (COPY in the Dockerfile).
+const NOTICE_IMAGES = { 'workspaces/compute-open/THIRD-PARTY-NOTICES.txt': 'workspaces/compute-open/Dockerfile' };
 
 function packageEntry(policy, base) {
   const cls = classify(base.spdx, policy);
@@ -317,6 +336,8 @@ export function scanEntries(found, policy, review, asOf) {
 // ---------------------------------------------------------------------------------------
 export function shippedNoticeFiles(root, ctx) {
   const files = (NOTICE_FILES[ctx] ?? []).filter(f => existsSync(join(root, f)));
+  if (ctx === 'workspace-image') return files.filter(f => NOTICE_IMAGES[f] && existsSync(join(root, NOTICE_IMAGES[f]))
+    && new RegExp(`^COPY\\b.*\\s${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$)`, 'm').test(readFileSync(join(root, NOTICE_IMAGES[f]), 'utf8')));
   if (ctx !== 'host-desktop') return files;
   // A notice only counts for the installers when the Tauri bundle carries it.
   const bundled = Object.keys(readJson(root, 'apps/host-desktop/src-tauri/tauri.conf.json').bundle?.resources ?? {});
@@ -343,6 +364,7 @@ export function buildRegistry(root = ROOT, { today = new Date().toISOString().sl
   const notices = noticeIndex(root);
   const components = [...entries.values()].sort((a, b) => a.id.localeCompare(b.id)).map(entry => {
     const decision = decide(entry, policy, { evidenceIds, today, notices });
+    const profiles = decideFirmwareProfiles(entry, policy, decision);
     const rights = Object.fromEntries(RIGHTS.map(r => [r, entry.rights?.[r] ?? 'UNKNOWN']));
     return {
       id: entry.id, ecosystem: entry.ecosystem, name: entry.name, version: entry.version ?? null, category: entry.category, usage: entry.usage,
@@ -356,6 +378,7 @@ export function buildRegistry(root = ROOT, { today = new Date().toISOString().sl
       evidence: entry.evidence ?? [], evidenceLevel: entry.evidenceLevel ?? null, status: decision.status, reasons: decision.reasons,
       justification: entry.justification ?? null, reviewBy: entry.reviewBy ?? null,
       ...(entry.image ? { image: entry.image, published: entry.published } : {}), ...(entry.gitCommit ? { gitCommit: entry.gitCommit } : {}),
+      ...(Object.keys(profiles).length ? { profiles } : {}),
     };
   });
   const totals = {};
@@ -439,7 +462,10 @@ export function check(root = ROOT, options = {}) {
   // with the same digest (or, for a tag, an entry that records the tag).
   for (const base of built.found.baseImages) {
     const [ref, digest] = base.ref.split('@');
-    const match = curated.find(c => c.id === `base-image:${ref}` || (digest && c.digest === digest && ['base-image', 'workspace-image'].includes(c.category)));
+    // A digest-pinned reference is matched by its digest first, so that a pinned use of an
+    // image also referenced by tag elsewhere is checked against its own entry.
+    const match = (digest && curated.find(c => c.digest === digest && ['base-image', 'workspace-image'].includes(c.category)))
+      || curated.find(c => c.id === `base-image:${ref}`);
     if (!match) problems.push(`NOT_IN_REGISTRY: base image ${base.ref} (${base.path})`);
     else if (digest && match.digest !== digest) problems.push(`DIGEST_CHANGED: base image ${base.ref} (${base.path})`);
   }
@@ -458,10 +484,14 @@ export function check(root = ROOT, options = {}) {
   const registryDigest = existsSync(join(root, 'compliance/license-registry.json')) ? sha256(readFileSync(join(root, 'compliance/license-registry.json'))) : null;
   const admission = JSON.parse(readFileSync(admissionPath, 'utf8'));
   for (const combo of admission.offer?.combinations ?? []) {
+    const fwProfile = combo.profile ?? 'OPEN_ZERO_ROYALTY';
+    if (fwProfile !== 'OPEN_ZERO_ROYALTY' && !built.policy.firmwareProfiles?.[fwProfile]) problems.push(`admission combination ${combo.id} names unknown profile ${fwProfile}`);
     for (const part of [...combo.firmware, combo.system, ...combo.models, ...combo.codecs]) {
       const entry = built.registry.components.find(c => c.id === part.component);
+      // Only firmware may rely on a firmware profile; everything else stays strict.
+      const status = combo.firmware.includes(part) && fwProfile !== 'OPEN_ZERO_ROYALTY' ? entry?.profiles?.[fwProfile]?.status ?? entry?.status : entry?.status;
       if (!entry) problems.push(`NOT_IN_REGISTRY: ${part.component} (admission combination ${combo.id})`);
-      else if (entry.status !== 'ALLOWED') problems.push(`admission combination ${combo.id} offers ${part.component}, which is ${entry.status}`);
+      else if (status !== 'ALLOWED') problems.push(`admission combination ${combo.id} offers ${part.component}, which is ${status}${fwProfile !== 'OPEN_ZERO_ROYALTY' ? ` under ${fwProfile}` : ''}`);
       else if (entry.digest !== part.digest) problems.push(`DIGEST_CHANGED: ${part.component} in admission combination ${combo.id}`);
       if (part.rights.registrySha256 !== registryDigest) problems.push(`admission combination ${combo.id} cites another license-registry.json`);
     }
