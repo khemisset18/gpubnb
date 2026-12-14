@@ -1,0 +1,528 @@
+{
+ "schema": 1,
+ "retrieved": "2026-12-13",
+ "policy": "An evidence file is named by its SHA-256 and must hash to its name. kind=verbatim: exact bytes of the source; excerpt/derived: a reduction of the source whose full digest is sourceSha256; quoted-excerpt: quotes read through a fetch tool, no source digest.",
+ "sources": [
+  {
+   "id": "linux-firmware/LICENCE.nvidia",
+   "url": "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/bccca66f16378bc0097dccadf42b64cf08afb8f5/LICENSES/LICENCE.nvidia",
+   "publisher": "linux-firmware project (kernel.org)",
+   "subject": "NVIDIA GPU firmware licence (nouveau / GSP firmware in linux-firmware)",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "bc5225a57f49c5249dcf238e4ae6437811677a2a8a7f579c3d839e058653ee44",
+   "sha256": "bc5225a57f49c5249dcf238e4ae6437811677a2a8a7f579c3d839e058653ee44",
+   "file": "compliance/evidence/bc5225a57f49c5249dcf238e4ae6437811677a2a8a7f579c3d839e058653ee44.txt"
+  },
+  {
+   "id": "linux-firmware/LICENSE.amdgpu",
+   "url": "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/bccca66f16378bc0097dccadf42b64cf08afb8f5/LICENSES/LICENSE.amdgpu",
+   "publisher": "linux-firmware project (kernel.org)",
+   "subject": "AMD GPU firmware licence",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "572872598565dc3513470de971a32bf9db301f47afeef3636345eadae33b2eee",
+   "sha256": "572872598565dc3513470de971a32bf9db301f47afeef3636345eadae33b2eee",
+   "file": "compliance/evidence/572872598565dc3513470de971a32bf9db301f47afeef3636345eadae33b2eee.txt"
+  },
+  {
+   "id": "linux-firmware/LICENSE.radeon",
+   "url": "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/bccca66f16378bc0097dccadf42b64cf08afb8f5/LICENSES/LICENSE.radeon",
+   "publisher": "linux-firmware project (kernel.org)",
+   "subject": "AMD legacy radeon firmware licence",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "fc6223d4bfe9f2f9e2eddc44b9fe5721d0caf49f01cb08d602906add686d8c6f",
+   "sha256": "fc6223d4bfe9f2f9e2eddc44b9fe5721d0caf49f01cb08d602906add686d8c6f",
+   "file": "compliance/evidence/fc6223d4bfe9f2f9e2eddc44b9fe5721d0caf49f01cb08d602906add686d8c6f.txt"
+  },
+  {
+   "id": "linux-firmware/LICENSE.i915",
+   "url": "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/bccca66f16378bc0097dccadf42b64cf08afb8f5/LICENSES/LICENSE.i915",
+   "publisher": "linux-firmware project (kernel.org)",
+   "subject": "Intel i915 GPU firmware licence (GuC/HuC/DMC)",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "8542aeabf2761935122d693561e16766ce1bcc2b0d003204f9040b7d6d929f2e",
+   "sha256": "8542aeabf2761935122d693561e16766ce1bcc2b0d003204f9040b7d6d929f2e",
+   "file": "compliance/evidence/8542aeabf2761935122d693561e16766ce1bcc2b0d003204f9040b7d6d929f2e.txt"
+  },
+  {
+   "id": "linux-firmware/LICENSE.xe",
+   "url": "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/bccca66f16378bc0097dccadf42b64cf08afb8f5/LICENSES/LICENSE.xe",
+   "publisher": "linux-firmware project (kernel.org)",
+   "subject": "Intel Xe GPU firmware licence",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "26b3c946f1f378ff25bb3bb7c365d108a2bc0bf08619e5e08bc0e4f9aaa6ee1e",
+   "sha256": "26b3c946f1f378ff25bb3bb7c365d108a2bc0bf08619e5e08bc0e4f9aaa6ee1e",
+   "file": "compliance/evidence/26b3c946f1f378ff25bb3bb7c365d108a2bc0bf08619e5e08bc0e4f9aaa6ee1e.txt"
+  },
+  {
+   "id": "linux-firmware/LICENSE-CRITERIA.md",
+   "url": "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/bccca66f16378bc0097dccadf42b64cf08afb8f5/LICENSE-CRITERIA.md",
+   "publisher": "linux-firmware project (kernel.org)",
+   "subject": "Licence acceptance criteria of linux-firmware",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "a421f468e7544198044de050815fe2649f104dba1ecda503b583d6f305f3e16c",
+   "sha256": "a421f468e7544198044de050815fe2649f104dba1ecda503b583d6f305f3e16c",
+   "file": "compliance/evidence/a421f468e7544198044de050815fe2649f104dba1ecda503b583d6f305f3e16c.txt"
+  },
+  {
+   "id": "linux-firmware/WHENCE#gpu",
+   "url": "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/bccca66f16378bc0097dccadf42b64cf08afb8f5/WHENCE",
+   "publisher": "linux-firmware project (kernel.org)",
+   "subject": "Firmware-to-licence map, GPU drivers",
+   "retrieved": "2026-12-13",
+   "kind": "excerpt",
+   "sourceSha256": "4a4b6abf5ec830139b503ead65c4d3d0ed4882572ad4ddccea739d13e011a969",
+   "sha256": "dbe82400373805c6ed55f19f891c72535a96b7976e7d11cc8dc8233192ac80ed",
+   "file": "compliance/evidence/dbe82400373805c6ed55f19f891c72535a96b7976e7d11cc8dc8233192ac80ed.txt"
+  },
+  {
+   "id": "linux/license-rules.rst",
+   "url": "https://raw.githubusercontent.com/torvalds/linux/master/Documentation/process/license-rules.rst",
+   "publisher": "Linux kernel (torvalds/linux)",
+   "subject": "Kernel licensing rules",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "635a61aa47349007033c64fcdf403d33be35040b62284494bbbd4a9b546ec06d",
+   "sha256": "635a61aa47349007033c64fcdf403d33be35040b62284494bbbd4a9b546ec06d",
+   "file": "compliance/evidence/635a61aa47349007033c64fcdf403d33be35040b62284494bbbd4a9b546ec06d.txt"
+  },
+  {
+   "id": "linux/COPYING",
+   "url": "https://raw.githubusercontent.com/torvalds/linux/master/COPYING",
+   "publisher": "Linux kernel (torvalds/linux)",
+   "subject": "Kernel licence statement",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "fb5a425bd3b3cd6071a3a9aff9909a859e7c1158d54d32e07658398cd67eb6a0",
+   "sha256": "fb5a425bd3b3cd6071a3a9aff9909a859e7c1158d54d32e07658398cd67eb6a0",
+   "file": "compliance/evidence/fb5a425bd3b3cd6071a3a9aff9909a859e7c1158d54d32e07658398cd67eb6a0.txt"
+  },
+  {
+   "id": "linux/Linux-syscall-note",
+   "url": "https://raw.githubusercontent.com/torvalds/linux/master/LICENSES/exceptions/Linux-syscall-note",
+   "publisher": "Linux kernel (torvalds/linux)",
+   "subject": "Syscall exception for user space",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "8e378ab93586eb55135d3bc119cce787f7324f48394777d00c34fa3d0be3303f",
+   "sha256": "8e378ab93586eb55135d3bc119cce787f7324f48394777d00c34fa3d0be3303f",
+   "file": "compliance/evidence/8e378ab93586eb55135d3bc119cce787f7324f48394777d00c34fa3d0be3303f.txt"
+  },
+  {
+   "id": "nvidia/open-gpu-kernel-modules/COPYING",
+   "url": "https://raw.githubusercontent.com/NVIDIA/open-gpu-kernel-modules/main/COPYING",
+   "publisher": "NVIDIA Corporation",
+   "subject": "NVIDIA open kernel modules licence (MIT / GPL-2.0)",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "d8e96d29bc323000e7ba56102d77c88226a7a3d0d94e2081cb4b071ae9de4a06",
+   "sha256": "d8e96d29bc323000e7ba56102d77c88226a7a3d0d94e2081cb4b071ae9de4a06",
+   "file": "compliance/evidence/d8e96d29bc323000e7ba56102d77c88226a7a3d0d94e2081cb4b071ae9de4a06.txt"
+  },
+  {
+   "id": "nvidia/driver-620.73.04/copyright",
+   "url": "http://archive.ubuntu.com/ubuntu/pool/restricted/n/nvidia-graphics-drivers-620/nvidia-kernel-common-620_620.73.04-0ubuntu0.26.04.1_amd64.deb#usr/share/doc/nvidia-kernel-common-620/copyright",
+   "publisher": "NVIDIA Corporation, as redistributed by Ubuntu (restricted)",
+   "subject": "NVIDIA Driver License Agreement shipped with driver 620.73.04",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "d088d505751b1a2246744d16bdb5846d0df1a804700ab8d09330b6e79165edef",
+   "sha256": "d088d505751b1a2246744d16bdb5846d0df1a804700ab8d09330b6e79165edef",
+   "file": "compliance/evidence/d088d505751b1a2246744d16bdb5846d0df1a804700ab8d09330b6e79165edef.txt",
+   "note": "nvidia.com and docs.nvidia.com are not reachable from the qualification network; this is the licence text shipped inside the driver package, read from the .deb (sha256 of the .deb recorded in GPU_DRIVER_LICENSE_MATRIX.md)."
+  },
+  {
+   "id": "nvidia/cuda-runtime-cu12-12.9.79/License.txt",
+   "url": "https://pypi.org/project/nvidia-cuda-runtime-cu12/12.9.79/#files (manylinux2014_x86_64 wheel, dist-info/licenses/License.txt)",
+   "publisher": "NVIDIA Corporation (PyPI publisher)",
+   "subject": "CUDA Toolkit End User License Agreement shipped with cuda-runtime 12.9.79",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "ad6f5853fba0ca0d159d0f58d49ae49830c2f8c93f7a92648b9ce90adb4c6ccd",
+   "sha256": "ad6f5853fba0ca0d159d0f58d49ae49830c2f8c93f7a92648b9ce90adb4c6ccd",
+   "file": "compliance/evidence/ad6f5853fba0ca0d159d0f58d49ae49830c2f8c93f7a92648b9ce90adb4c6ccd.txt",
+   "note": "Wheel sha256 25bba2dfb01d48a9b59ca474a1ac43c6ebf7011f1b0b8cc44f54eb6ac48a96c3."
+  },
+  {
+   "id": "rocm/LICENSE",
+   "url": "https://raw.githubusercontent.com/ROCm/ROCm/develop/LICENSE",
+   "publisher": "AMD (ROCm/ROCm)",
+   "subject": "ROCm meta-repository licence",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "a1f3488f19e24558526aaa54c30b32975d26167e5455a711a9f59959cda943c4",
+   "sha256": "a1f3488f19e24558526aaa54c30b32975d26167e5455a711a9f59959cda943c4",
+   "file": "compliance/evidence/a1f3488f19e24558526aaa54c30b32975d26167e5455a711a9f59959cda943c4.txt"
+  },
+  {
+   "id": "rocm/docs/about/license.md",
+   "url": "https://raw.githubusercontent.com/ROCm/ROCm/develop/docs/about/license.md",
+   "publisher": "AMD (ROCm/ROCm)",
+   "subject": "ROCm component licences, including proprietary components",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "0cfb96900df05a8f08f91cde27693b11c9189b3ab3bb711eab6018df3304aa5a",
+   "sha256": "0cfb96900df05a8f08f91cde27693b11c9189b3ab3bb711eab6018df3304aa5a",
+   "file": "compliance/evidence/0cfb96900df05a8f08f91cde27693b11c9189b3ab3bb711eab6018df3304aa5a.txt"
+  },
+  {
+   "id": "intel/compute-runtime/LICENSE.md",
+   "url": "https://raw.githubusercontent.com/intel/compute-runtime/master/LICENSE.md",
+   "publisher": "Intel Corporation",
+   "subject": "Intel Graphics Compute Runtime licence",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "987a002c6c9eb75290d9937735641ef4f4b670591ee79e1ac8edebe16a81872e",
+   "sha256": "987a002c6c9eb75290d9937735641ef4f4b670591ee79e1ac8edebe16a81872e",
+   "file": "compliance/evidence/987a002c6c9eb75290d9937735641ef4f4b670591ee79e1ac8edebe16a81872e.txt"
+  },
+  {
+   "id": "intel/level-zero/LICENSE",
+   "url": "https://raw.githubusercontent.com/oneapi-src/level-zero/master/LICENSE",
+   "publisher": "Intel Corporation (oneapi-src)",
+   "subject": "oneAPI Level Zero loader licence",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "f2e82047a47ca742088331ae2bc85b97949ed1e97dfa057cdafd03e8709fc0a2",
+   "sha256": "f2e82047a47ca742088331ae2bc85b97949ed1e97dfa057cdafd03e8709fc0a2",
+   "file": "compliance/evidence/f2e82047a47ca742088331ae2bc85b97949ed1e97dfa057cdafd03e8709fc0a2.txt"
+  },
+  {
+   "id": "nvidia/container-toolkit/LICENSE",
+   "url": "https://raw.githubusercontent.com/NVIDIA/nvidia-container-toolkit/main/LICENSE",
+   "publisher": "NVIDIA Corporation",
+   "subject": "NVIDIA Container Toolkit licence",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "file": "compliance/evidence/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt"
+  },
+  {
+   "id": "moby/LICENSE",
+   "url": "https://raw.githubusercontent.com/moby/moby/master/LICENSE",
+   "publisher": "Moby project (Docker Engine upstream)",
+   "subject": "Docker Engine (moby) licence",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "7c87873291f289713ac5df48b1f2010eb6963752bbd6b530416ab99fc37914a8",
+   "sha256": "7c87873291f289713ac5df48b1f2010eb6963752bbd6b530416ab99fc37914a8",
+   "file": "compliance/evidence/7c87873291f289713ac5df48b1f2010eb6963752bbd6b530416ab99fc37914a8.txt"
+  },
+  {
+   "id": "ffmpeg/LICENSE.md",
+   "url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/LICENSE.md",
+   "publisher": "FFmpeg project",
+   "subject": "FFmpeg licence overview",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "e6dc72d5665a1ebd6dcc841de59278dad4ca77ecc47b03f1064a55c3e9ea8bb8",
+   "sha256": "e6dc72d5665a1ebd6dcc841de59278dad4ca77ecc47b03f1064a55c3e9ea8bb8",
+   "file": "compliance/evidence/e6dc72d5665a1ebd6dcc841de59278dad4ca77ecc47b03f1064a55c3e9ea8bb8.txt"
+  },
+  {
+   "id": "ffmpeg/web/legal",
+   "url": "https://raw.githubusercontent.com/FFmpeg/web/master/src/legal",
+   "publisher": "FFmpeg project (website source)",
+   "subject": "FFmpeg legal page source (ffmpeg.org/legal.html)",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "98e5606cf275d375d61ea921f2b775154cb4e778231f812fc9add1067325f7a8",
+   "sha256": "98e5606cf275d375d61ea921f2b775154cb4e778231f812fc9add1067325f7a8",
+   "file": "compliance/evidence/98e5606cf275d375d61ea921f2b775154cb4e778231f812fc9add1067325f7a8.txt",
+   "note": "ffmpeg.org is not reachable from the qualification network; this is the source of the published page in the FFmpeg website repository."
+  },
+  {
+   "id": "aom/svt-av1/PATENTS.md",
+   "url": "https://gitlab.com/AOMediaCodec/SVT-AV1/-/raw/master/PATENTS.md",
+   "publisher": "Alliance for Open Media (SVT-AV1)",
+   "subject": "Alliance for Open Media Patent License 1.0",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "20678ab10402659106dc4c147c97b2a6e94b5c0695415e15a8f195ebc3547922",
+   "sha256": "20678ab10402659106dc4c147c97b2a6e94b5c0695415e15a8f195ebc3547922",
+   "file": "compliance/evidence/20678ab10402659106dc4c147c97b2a6e94b5c0695415e15a8f195ebc3547922.txt"
+  },
+  {
+   "id": "aom/svt-av1/LICENSE.md",
+   "url": "https://gitlab.com/AOMediaCodec/SVT-AV1/-/raw/master/LICENSE.md",
+   "publisher": "Alliance for Open Media (SVT-AV1)",
+   "subject": "SVT-AV1 source licence (BSD-3-Clause-Clear)",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "0acc2fcb27472bdc9aaf8b71f37055bbdac4f54671b7d922f241bd7fcd0dd3e6",
+   "sha256": "0acc2fcb27472bdc9aaf8b71f37055bbdac4f54671b7d922f241bd7fcd0dd3e6",
+   "file": "compliance/evidence/0acc2fcb27472bdc9aaf8b71f37055bbdac4f54671b7d922f241bd7fcd0dd3e6.txt"
+  },
+  {
+   "id": "xiph/opus/COPYING",
+   "url": "https://raw.githubusercontent.com/xiph/opus/main/COPYING",
+   "publisher": "Xiph.Org Foundation",
+   "subject": "Opus source licence and royalty-free patent licence pointers",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551",
+   "sha256": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551",
+   "file": "compliance/evidence/01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551.txt"
+  },
+  {
+   "id": "webm/libvpx/PATENTS",
+   "url": "https://raw.githubusercontent.com/webmproject/libvpx/main/PATENTS",
+   "publisher": "WebM Project",
+   "subject": "VP8/VP9 additional IP rights grant",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+   "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+   "file": "compliance/evidence/cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c.txt"
+  },
+  {
+   "id": "webm/libvpx/LICENSE",
+   "url": "https://raw.githubusercontent.com/webmproject/libvpx/main/LICENSE",
+   "publisher": "WebM Project",
+   "subject": "libvpx source licence",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "8267348d5af1262c11d1a08de2f5afc77457755f1ac658627dd9acf71011d615",
+   "sha256": "8267348d5af1262c11d1a08de2f5afc77457755f1ac658627dd9acf71011d615",
+   "file": "compliance/evidence/8267348d5af1262c11d1a08de2f5afc77457755f1ac658627dd9acf71011d615.txt"
+  },
+  {
+   "id": "xmrig/v6.26.0/src/donate.h",
+   "url": "https://raw.githubusercontent.com/xmrig/xmrig/v6.26.0/src/donate.h",
+   "publisher": "XMRig",
+   "subject": "XMRig default and minimum donation level",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "43db798a411d31799c22744797ef334876902739af8dd954465e1caeb9407013",
+   "sha256": "43db798a411d31799c22744797ef334876902739af8dd954465e1caeb9407013",
+   "file": "compliance/evidence/43db798a411d31799c22744797ef334876902739af8dd954465e1caeb9407013.txt"
+  },
+  {
+   "id": "xmrig/v6.26.0/LICENSE",
+   "url": "https://raw.githubusercontent.com/xmrig/xmrig/v6.26.0/LICENSE",
+   "publisher": "XMRig",
+   "subject": "XMRig licence (GPL-3.0)",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2",
+   "sha256": "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2",
+   "file": "compliance/evidence/589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2.txt"
+  },
+  {
+   "id": "lolminer/README.md#fees",
+   "url": "https://raw.githubusercontent.com/Lolliedieb/lolMiner-releases/master/README.md",
+   "publisher": "lolMiner (Lolliedieb)",
+   "subject": "lolMiner fee table (closed-source miner)",
+   "retrieved": "2026-12-13",
+   "kind": "excerpt",
+   "sourceSha256": "9fa2b7d4a585d0a17e73ade012abe6017f07c88dcc7c5832027657b670760283",
+   "sha256": "b505355c4ec2bebea642a301e2a00893d38dc33c05a344b57fd280fcd7b7f8c7",
+   "file": "compliance/evidence/b505355c4ec2bebea642a301e2a00893d38dc33c05a344b57fd280fcd7b7f8c7.txt"
+  },
+  {
+   "id": "linuxserver/docker-webtop/LICENSE",
+   "url": "https://raw.githubusercontent.com/linuxserver/docker-webtop/master/LICENSE",
+   "publisher": "LinuxServer.io",
+   "subject": "docker-webtop build scripts licence",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+   "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+   "file": "compliance/evidence/3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986.txt"
+  },
+  {
+   "id": "coder/code-server/LICENSE",
+   "url": "https://raw.githubusercontent.com/coder/code-server/main/LICENSE",
+   "publisher": "Coder",
+   "subject": "code-server licence",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "872184c17fe5a3379da02acd21949ea2fcf4793bd4a3b920a96ba8b147741745",
+   "sha256": "872184c17fe5a3379da02acd21949ea2fcf4793bd4a3b920a96ba8b147741745",
+   "file": "compliance/evidence/872184c17fe5a3379da02acd21949ea2fcf4793bd4a3b920a96ba8b147741745.txt"
+  },
+  {
+   "id": "microsoft/playwright/LICENSE",
+   "url": "https://raw.githubusercontent.com/microsoft/playwright/main/LICENSE",
+   "publisher": "Microsoft",
+   "subject": "Playwright licence",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
+   "sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
+   "file": "compliance/evidence/45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb.txt"
+  },
+  {
+   "id": "valkey/COPYING",
+   "url": "https://raw.githubusercontent.com/valkey-io/valkey/unstable/COPYING",
+   "publisher": "Valkey project (Linux Foundation)",
+   "subject": "Valkey licence (BSD-3-Clause)",
+   "retrieved": "2026-12-13",
+   "kind": "verbatim",
+   "sourceSha256": "9a67d40ae9076cd60b9d228135a9c0ce5d60f84f0c54c472965d4e03fdeb8f8f",
+   "sha256": "9a67d40ae9076cd60b9d228135a9c0ce5d60f84f0c54c472965d4e03fdeb8f8f",
+   "file": "compliance/evidence/9a67d40ae9076cd60b9d228135a9c0ce5d60f84f0c54c472965d4e03fdeb8f8f.txt"
+  },
+  {
+   "id": "redis/LICENSE.txt",
+   "url": "https://raw.githubusercontent.com/redis/redis/unstable/LICENSE.txt",
+   "publisher": "Redis Ltd.",
+   "subject": "Redis 8 tri-licence statement (RSALv2 / SSPLv1 / AGPLv3)",
+   "retrieved": "2026-12-13",
+   "kind": "excerpt",
+   "sourceSha256": "4a0e416b9537688f30dfe69ddaceb2ca64d96b7df02a0a6760d376890ddc4e40",
+   "sha256": "8681e4962ed362b8dfa786449eeb664803b0c444953a61c7a7294275eab93b22",
+   "file": "compliance/evidence/8681e4962ed362b8dfa786449eeb664803b0c444953a61c7a7294275eab93b22.txt"
+  },
+  {
+   "id": "spdx/license-list-data/licenses.json",
+   "url": "https://raw.githubusercontent.com/spdx/license-list-data/main/json/licenses.json",
+   "publisher": "SPDX workgroup (Linux Foundation)",
+   "subject": "SPDX licence list: OSI approval and FSF libre flags",
+   "retrieved": "2026-12-13",
+   "kind": "derived",
+   "sourceSha256": "d3373f4dde781043d94f33da9b2ef27a9c61a998fb3f541abe3f97fdac08b042",
+   "sha256": "78ef34053d70ed73748b0155066860efc0a08b54e54f4a725a6ae7876b6cc888",
+   "file": "compliance/evidence/78ef34053d70ed73748b0155066860efc0a08b54e54f4a725a6ae7876b6cc888.txt",
+   "note": "Stored as a derived table (licence id, OSI approved, FSF libre, deprecated); sourceSha256 is the full JSON."
+  },
+  {
+   "id": "docker/subscription-service-agreement",
+   "url": "https://www.docker.com/legal/docker-subscription-service-agreement/",
+   "publisher": "Docker, Inc.",
+   "subject": "Docker Desktop paid subscription thresholds",
+   "retrieved": "2026-12-13",
+   "kind": "quoted-excerpt",
+   "sourceSha256": null,
+   "sha256": "44c39c5e346dbd66aadaf306164e7fc9fda11445f23c6415f8626dcb5942e02f",
+   "file": "compliance/evidence/44c39c5e346dbd66aadaf306164e7fc9fda11445f23c6415f8626dcb5942e02f.txt"
+  },
+  {
+   "id": "android/sdk-license-agreement",
+   "url": "https://developer.android.com/studio/terms",
+   "publisher": "Google LLC",
+   "subject": "Android Software Development Kit License Agreement",
+   "retrieved": "2026-12-13",
+   "kind": "quoted-excerpt",
+   "sourceSha256": null,
+   "sha256": "3013df6b713382def8ae1c7d3083f3cd27216664ec6be9244d02d6334c565fff",
+   "file": "compliance/evidence/3013df6b713382def8ae1c7d3083f3cd27216664ec6be9244d02d6334c565fff.txt"
+  }
+ ],
+ "inaccessible": [
+  {
+   "url": "https://www.nvidia.com/en-us/drivers/geforce-license/",
+   "subject": "NVIDIA GeForce driver licence (web)",
+   "reason": "DNS refused by the session network policy; the licence shipped inside driver 620.73.04 is used instead.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://docs.nvidia.com/cuda/eula/index.html",
+   "subject": "CUDA EULA (web)",
+   "reason": "DNS refused; the EULA shipped in the NVIDIA cuda-runtime wheel is used instead.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://docs.nvidia.com/vgpu/latest/grid-licensing-user-guide/index.html",
+   "subject": "NVIDIA vGPU licensing",
+   "reason": "DNS refused; vGPU is excluded from every GPUbnb profile, so no right depends on it.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://www.debian.org/social_contract",
+   "subject": "Debian Social Contract and DFSG",
+   "reason": "DNS refused; Debian main packages are qualified from their own copyright files, not from the DFSG.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://www.debian.org/doc/debian-policy/ch-archive.html",
+   "subject": "Debian Policy, archive areas",
+   "reason": "DNS refused.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://ffmpeg.org/legal.html",
+   "subject": "FFmpeg legal page",
+   "reason": "DNS refused; the page source from the FFmpeg website repository is used instead.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://aomedia.org/license/patent-license/",
+   "subject": "AOMedia patent licence",
+   "reason": "DNS refused; PATENTS.md of SVT-AV1 (AOMedia) is used instead.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://opus-codec.org/license/",
+   "subject": "Opus licence page",
+   "reason": "DNS refused; COPYING of xiph/opus is used instead. The individual patent declarations it points to were not read.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://www.webmproject.org/license/additional/",
+   "subject": "WebM additional IP rights",
+   "reason": "DNS refused; PATENTS of webmproject/libvpx is used instead.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://docs.docker.com/subscription/desktop-license/",
+   "subject": "Docker Desktop licence FAQ",
+   "reason": "DNS refused.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://rocm.docs.amd.com/en/latest/about/license.html",
+   "subject": "ROCm licence page",
+   "reason": "DNS refused; docs/about/license.md from ROCm/ROCm is used instead.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://redis.io/legal/licenses/",
+   "subject": "Redis licences page",
+   "reason": "DNS refused; LICENSE.txt from redis/redis is used instead.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://www.intel.com/content/www/us/en/developer/articles/license/end-user-license-agreement.html",
+   "subject": "Intel EULA",
+   "reason": "DNS refused; no Intel proprietary component is used.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://gitlab.freedesktop.org/mesa/mesa/-/raw/main/docs/license.rst",
+   "subject": "Mesa licence page",
+   "reason": "Host refused by the session network policy; Mesa packages are qualified from their Debian copyright files in the OS build.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://opensource.org/licenses",
+   "subject": "OSI licence list",
+   "reason": "Not fetched; OSI approval is read from the SPDX licence list data.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://www.gnu.org/licenses/gpl-faq.html",
+   "subject": "GNU GPL FAQ",
+   "reason": "Not fetched; licence texts are read from the packages themselves.",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://reuse.software/spec/",
+   "subject": "REUSE specification",
+   "reason": "Not fetched; GPUbnb sources are not REUSE-compliant yet (see LICENSE_AUDIT.md).",
+   "checked": "2026-12-13"
+  },
+  {
+   "url": "https://interoperable-europe.ec.europa.eu/collection/eupl",
+   "subject": "EUPL",
+   "reason": "Not fetched; no EUPL component is in use.",
+   "checked": "2026-12-13"
+  }
+ ]
+}

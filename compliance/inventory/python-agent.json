@@ -1,0 +1,191 @@
+{
+ "schema": 1,
+ "ecosystem": "pypi",
+ "context": "agent",
+ "inputs": [
+  {
+   "path": "agent/pyproject.toml",
+   "sha256": "24cef39695de36cbc8ada61de5340c506466879c235e7096d824abcae83e96fe"
+  },
+  {
+   "path": "requirements.txt",
+   "sha256": "fe2b75ea79bac5eddce9607b0a838310e71d8b3c9c29cc4591c063a9f4d4a206"
+  }
+ ],
+ "platform": "manylinux_2_28 x86_64, CPython 3.12",
+ "pins": [
+  "PyNaCl==1.5.0",
+  "base58==2.1.1",
+  "aioquic==1.3.0",
+  "websocket-client==1.9.0",
+  "pywin32==312; platform_system == 'Windows'",
+  "pynacl==1.5.0"
+ ],
+ "note": "Top-level requirements are pinned; transitive versions are what pip resolved on the date of generation and are not locked by the repository.",
+ "packages": [
+  {
+   "name": "aioquic",
+   "version": "1.3.0",
+   "archive": "https://files.pythonhosted.org/packages/b9/00/66f9a2f95db35ccbe1d9384d44beae28072fceec6ca0ffa29f6c640516c2/aioquic-1.3.0-cp310-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "396e5f53f6ddb27713d9b5bb11d8f0f842e42857b7e671c5ae203bf618528550",
+   "licenseExpression": "BSD-3-Clause",
+   "license": null,
+   "licenseFiles": [
+    "LICENSE"
+   ],
+   "classifiers": [],
+   "requested": true
+  },
+  {
+   "name": "attrs",
+   "version": "26.1.0",
+   "archive": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+   "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+   "licenseExpression": "MIT",
+   "license": null,
+   "licenseFiles": [
+    "LICENSE"
+   ],
+   "classifiers": [],
+   "requested": false
+  },
+  {
+   "name": "base58",
+   "version": "2.1.1",
+   "archive": "https://files.pythonhosted.org/packages/4a/45/ec96b29162a402fc4c1c5512d114d7b3787b9d1c2ec241d9568b4816ee23/base58-2.1.1-py3-none-any.whl",
+   "sha256": "11a36f4d3ce51dfc1043f3218591ac4eb1ceb172919cebe05b52a5bcc8d245c2",
+   "licenseExpression": null,
+   "license": "MIT",
+   "licenseFiles": [
+    "COPYING"
+   ],
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ],
+   "requested": true
+  },
+  {
+   "name": "certifi",
+   "version": "2026.11.20",
+   "archive": "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl",
+   "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+   "licenseExpression": null,
+   "license": "MPL-2.0",
+   "licenseFiles": [
+    "LICENSE"
+   ],
+   "classifiers": [
+    "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+   ],
+   "requested": false
+  },
+  {
+   "name": "cffi",
+   "version": "2.1.1",
+   "archive": "https://files.pythonhosted.org/packages/b1/db/dceb9dd5b231e1da801793f8acc9f3c52a7e1afe40bb1aae37e02b0faad5/cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+   "sha256": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+   "licenseExpression": "MIT-0",
+   "license": null,
+   "licenseFiles": [
+    "LICENSE"
+   ],
+   "classifiers": [],
+   "requested": false
+  },
+  {
+   "name": "cryptography",
+   "version": "51.0.1",
+   "archive": "https://files.pythonhosted.org/packages/80/8f/a699c0a3342b6768ea37952b741634fc60bf541ded9da81ab92daba1f41a/cryptography-51.0.1-cp311-abi3-manylinux_2_28_x86_64.whl",
+   "sha256": "da039a0be9bf0d9f45d9993dc73335791f254049fb0acedf83b8af86d6dd99d4",
+   "licenseExpression": "Apache-2.0 OR BSD-3-Clause",
+   "license": null,
+   "licenseFiles": [
+    "LICENSE",
+    "LICENSE.APACHE",
+    "LICENSE.BSD"
+   ],
+   "classifiers": [],
+   "requested": false
+  },
+  {
+   "name": "pycparser",
+   "version": "3.12",
+   "archive": "https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl",
+   "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+   "licenseExpression": "BSD-3-Clause",
+   "license": null,
+   "licenseFiles": [
+    "LICENSE"
+   ],
+   "classifiers": [],
+   "requested": false
+  },
+  {
+   "name": "pylsqpack",
+   "version": "0.3.24",
+   "archive": "https://files.pythonhosted.org/packages/22/5b/06f5e354ed882ce036ed65f2a393c98d0f6c71a23fa64b53251ddeb40a7b/pylsqpack-0.3.24-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+   "sha256": "6024854eb16d32803d4890fb90a73b9348c74b61c0770680aefaaa75f8456e8c",
+   "licenseExpression": "BSD-3-Clause",
+   "license": null,
+   "licenseFiles": [
+    "LICENSE"
+   ],
+   "classifiers": [],
+   "requested": false
+  },
+  {
+   "name": "pynacl",
+   "version": "1.5.0",
+   "archive": "https://files.pythonhosted.org/packages/66/28/ca86676b69bf9f90e710571b67450508484388bfce09acf8a46f0b8c785f/PyNaCl-1.5.0-cp36-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "sha256": "06b8f6fa7f5de8d5d2f7573fe8c863c051225a27b61e6860fd047b1775807858",
+   "licenseExpression": null,
+   "license": "Apache License 2.0",
+   "licenseFiles": [],
+   "classifiers": [],
+   "requested": true
+  },
+  {
+   "name": "pyopenssl",
+   "version": "26.5.1",
+   "archive": "https://files.pythonhosted.org/packages/7b/8e/39d2bdd0bf6fb2c454cecacfeeb593f38e3f082d6516d41de72f10b05f37/pyopenssl-26.5.1-py3-none-any.whl",
+   "sha256": "4bac4bdf7c4a8004318afbf6291b0a67da0ac5c83c70a277215cd7a846f5df1c",
+   "licenseExpression": null,
+   "license": "Apache-2.0",
+   "licenseFiles": [
+    "LICENSE"
+   ],
+   "classifiers": [],
+   "requested": false
+  },
+  {
+   "name": "service-identity",
+   "version": "26.1.0",
+   "archive": "https://files.pythonhosted.org/packages/93/eb/2433e1af4ff903499144de4846569fb3300b816179ae99a03c2f011b666a/service_identity-26.1.0-py3-none-any.whl",
+   "sha256": "68c32dadbb69135fb951077677e07cd7f6031020f3a8c8f47a28cda8a0742118",
+   "licenseExpression": "MIT",
+   "license": null,
+   "licenseFiles": [
+    "LICENSE"
+   ],
+   "classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ],
+   "requested": false
+  },
+  {
+   "name": "websocket-client",
+   "version": "1.9.0",
+   "archive": "https://files.pythonhosted.org/packages/34/db/b10e48aa8fff7407e67470363eac595018441cf32d5e1001567a7aeba5d2/websocket_client-1.9.0-py3-none-any.whl",
+   "sha256": "af248a825037ef591efbf6ed20cc5faa03d3b47b9e5a2230a529eeee1c1fc3ef",
+   "licenseExpression": null,
+   "license": "Apache-2.0",
+   "licenseFiles": [
+    "LICENSE"
+   ],
+   "classifiers": [
+    "License :: OSI Approved :: Apache Software License"
+   ],
+   "requested": true
+  }
+ ]
+}

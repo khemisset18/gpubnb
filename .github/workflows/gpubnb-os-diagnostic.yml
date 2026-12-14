@@ -2,9 +2,9 @@ name: GPUbnb OS diagnostic
 
 on:
   pull_request:
-    paths: ['gpubnb-os/open-runtime/**', '.github/workflows/gpubnb-os-diagnostic.yml']
+    paths: ['gpubnb-os/open-runtime/**', '.github/workflows/gpubnb-os-diagnostic.yml', 'scripts/os-sbom-compare.mjs', 'compliance/os/**']
   push:
-    paths: ['gpubnb-os/open-runtime/**', '.github/workflows/gpubnb-os-diagnostic.yml']
+    paths: ['gpubnb-os/open-runtime/**', '.github/workflows/gpubnb-os-diagnostic.yml', 'scripts/os-sbom-compare.mjs', 'compliance/os/**']
   workflow_dispatch:
 
 permissions:
@@ -53,6 +53,14 @@ jobs:
           sudo "$(command -v syft)" scan "dir:$RUNNER_TEMP/os-rootfs" -o spdx-json > "$RUNNER_TEMP/os-evidence/os.spdx.json"
           cd "$RUNNER_TEMP/os-evidence"
           sha256sum os.spdx.json > os.spdx.sha256
+      - name: Compare the packages of the booted ISO with the Zero Royalty registry
+        # Refuses packages outside Debian main, packages without a copyright file, and any
+        # package added or removed compared with compliance/os/gpubnb-os-open.packages.json.
+        # The list read from this exact image is kept as evidence and printed for review.
+        run: |
+          node scripts/os-sbom-compare.mjs "$RUNNER_TEMP/os-rootfs" --write --reference "$RUNNER_TEMP/os-evidence/os-packages.json"
+          node -e 'for (const p of JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).packages) console.log("OSPKG " + JSON.stringify(p))' "$RUNNER_TEMP/os-evidence/os-packages.json"
+          node scripts/os-sbom-compare.mjs "$RUNNER_TEMP/os-rootfs"
       - name: Upload diagnostics and fingerprints
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

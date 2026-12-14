@@ -120,3 +120,27 @@ export const bookingData = (s: Seeded, suffix: string, extra: Partial<Prisma.Boo
   startsAt: new Date(Date.now() + 60_000), endsAt: new Date(Date.now() + 3_660_000), quotedLamports: 1_000_000n, expectedSeconds: 3_600,
   status: 'AWAITING_DEPOSIT', ...extra,
 });
+
+// Zero Royalty offer over the OPEN fixture entries: one combination (fixture GPU,
+// fixture driver, Compute engine and image) whose components all carry an approved
+// rights decision that must be reviewed again at `reviewBy`.
+export function withZeroRoyaltyOffer(registry: AdmissionRegistry, evidence: EvidenceStore, options: { reviewBy?: string; image?: string; engine?: string } = {}): AdmissionRegistry {
+  const reviewBy = options.reviewBy ?? '2027-06-30T00:00:00.000Z';
+  const part = (component: string) => ({
+    component, digest: DIGEST(component),
+    rights: { status: 'APPROVED' as const, registrySha256: createHash('sha256').update('license-registry fixture').digest('hex'), reviewBy, evidence: evidence.cite(`rights-${component}`) },
+  });
+  return {
+    ...registry,
+    offer: {
+      mode: 'zero-royalty',
+      combinations: [{
+        id: 'zr-fixture-compute', hardware: 'hw-fixture', driver: 'drv-fixture',
+        engine: options.engine ?? 'engine-compute', image: options.image ?? 'image-compute',
+        firmware: [part('firmware:fixture-gpu@1')], system: part('os:gpubnb-os-open@1'),
+        models: [], codecs: [part('codec:opus@1.5')],
+        virtualisation: 'container', usage: 'commercial-rental', evidence: evidence.cite('combination-zr-fixture-compute'),
+      }],
+    },
+  };
+}
