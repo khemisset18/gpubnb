@@ -1,6 +1,6 @@
 # Décision finale · offre commerciale Zero Royalty
 
-Mise à jour : 14 décembre 2026 (profil VM GPU ajouté, PR #445). Rapport en 15 points. Chaque constat cite une preuve stockée sous `compliance/evidence/` par son empreinte SHA-256, un run de CI ou un fichier du dépôt. Ce document ne donne pas de taux de conformité : un seul composant refusé dans une combinaison suffit à refuser la combinaison.
+Mise à jour : 14 décembre 2026 (profil VM GPU ajouté, PR #445 ; consolidation des 412 PR et correction du test E2E « audio », section 16). Rapport en 15 points. Chaque constat cite une preuve stockée sous `compliance/evidence/` par son empreinte SHA-256, un run de CI ou un fichier du dépôt. Ce document ne donne pas de taux de conformité : un seul composant refusé dans une combinaison suffit à refuser la combinaison.
 
 ## 1. Décision
 
@@ -22,11 +22,11 @@ Au 14 décembre 2026, 00 h 04 UTC : **49 contrôles réussis, aucun échec, 4 en
 - Garde `zero-royalty` : réussie (runs 49181784187 et 49181725831).
 - `diagnostic-iso` : réussi (runs 49181784171 et 49181725929). La liste de référence de l'ISO n'a donc pas changé avec la nouvelle traduction des licences Debian.
 - Inventaire des 7 images Workspace : réussi (run 49181725845).
-- Le test E2E Workspace « audio » hérité de la PR #438 reste à confirmer sur un commit stable (B-17).
+- Le test E2E Workspace « audio » (B-17) : cause trouvée et corrigée le 14 décembre 2026 sur #438 (réponse `kernel_info` jamais reçue sur la première connexion ; chaque tentative utilise maintenant un noyau neuf, 4 tentatives tracées). Le blocage reste ouvert tant que le run CI de ce commit n'est pas vert (section 16).
 
 ## 4. Registre des droits
 
-**1 301 composants : 918 ALLOWED, 7 CONDITIONAL, 15 DENIED, 361 UNKNOWN** (registre régénéré le 14 décembre 2026 avec le workflow `vm-gpu-passthrough`).
+**1 306 composants : 936 ALLOWED, 90 CONDITIONAL, 16 DENIED, 264 UNKNOWN** (registre régénéré le 14 décembre 2026 après la mise à jour de la pile #439 à #445 ; les 290 paquets de l'ISO ont maintenant leur empreinte `.deb`).
 
 - Les 918 ALLOWED sont les dépendances npm, Cargo et PyPI de l'API, du Host Desktop, de l'agent et du programme d'escrow.
 - Les 8 composants ajoutés le 14 décembre (sections 7 à 9) sont des candidats de remplacement : 7 en CONDITIONAL, en attente de leurs notices et de leur source, et Mesa en UNKNOWN (section 7).
@@ -224,3 +224,11 @@ La première combinaison visée est la plus courte vers un GO :
 
 - **Matériel** : AMD RDNA (si D-1) ou iGPU Intel Gen9 à Gen12.
 - **Logiciel** : GPUbnb OS Open, Mesa (RADV et Rusticl), image compute ouverte, mode `container` puis `kvm-vfio`, sans modèle ni codec breveté.
+
+## 16. Consolidation des PR et essais sans matériel (14 décembre 2026)
+
+- **Inventaire** : les 412 PR du dépôt sont classées dans `PR_CONSOLIDATION.md` (données brutes : `compliance/evidence/pr-inventory-2026-12-14.tsv`). Sont gardées `main`, #437, #418 à #436 et la pile #438 à #445, réunies sur la branche `claude/project-thread-8pi08d`. Les branches Windows natives (91 PR), le minage (47) et l'échange crypto (49) ne sont pas fusionnées, pour les motifs de la section 13 et de B-12.
+- **Pile remise à jour** : #439 à #445 contiennent désormais la correction E2E de #438 ; conflits de #440 et #443 résolus, registre régénéré, `check` réussi ; tests locaux : scripts 54/54, banc 11/11, VM GPU 28/28.
+- **Ce que la CI prouve sans GPU** : ISO sans firmware GPU, démarrage QEMU avec IOMMU émulé, liaison `vfio-pci`, VM recevant un périphérique par VFIO, panne et récupération, calcul OpenCL sur CPU, Workspaces lancés de bout en bout dans Docker.
+- **Ce que rien ne remplace** : un essai sur la GTX 1650 du propriétaire (groupe IOMMU réel, réinitialisation, calcul nouveau/NVK, effacement de la VRAM). Aucun émulateur n'expose une puce NVIDIA. **La décision reste NO-GO** : aucune configuration n'est déclarée commercialement qualifiée sans cet essai et sans les décisions juridiques ouvertes (sections 14 et 15).
+

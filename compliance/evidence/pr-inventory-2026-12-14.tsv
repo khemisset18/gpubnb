@@ -1,0 +1,413 @@
+number	state	merged	in_consolidated_branch	in_main	head	base	title
+445	open	false	yes	no	claude/project-thread-5749rc	claude/project-thread-apomny	Location de VM avec GPU dédié : profil KVM/QEMU + VFIO sans firmware GPU sur l'hôte (NO-GO)
+444	open	false	yes	no	claude/project-thread-apomny	claude/project-thread-epfrnb	Marketplace GPUbnb : viabilité juridique en 5 modèles et matrice d'admission (NO-GO inchangé)
+443	open	false	yes	no	claude/project-thread-epfrnb	claude/project-thread-0nn3cg	NVIDIA Turing (GTX 1660) : banc de qualification, ISO de test USB et analyse des firmwares (NO-GO)
+442	open	false	no	no	qual/btc-cpfp-20261214	integration/doge-qualification-20261115	BTC Regtest · récupérer le remboursement HTLC et son enfant CPFP après une réorganisation
+441	open	false	no	no	qual/doge-consolidated-20261214	integration/doge-qualification-20261115	DOGE · réunir les contrôles D8 et la régression isolée, corriger l’export LibreSSL
+440	open	false	yes	no	claude/project-thread-0nn3cg	claude/zero-royalty-independence	Zero Royalty: open compute and VM evidence, 15-point GO/NO-GO report (NO-GO)
+439	open	false	yes	no	claude/zero-royalty-independence	claude/zealous-pasteur-s0m8ij	Zero Royalty: rights registry, CI guard, exact-combination admission (NO-GO)
+438	open	false	yes	no	claude/zealous-pasteur-s0m8ij	main	GPUbnb Open: npm qualification, server-side admission, rental OS, runtime E2E (NO-GO)
+437	open	false	yes	no	feat/workspaces-unified-open-runtime-20261129	main	GPUbnb — convergence des 29 Workspaces et architecture Linux sans redevance (NO-GO)
+436	open	false	yes	no	feat/agentos-authenticated-connectors-20261129	feat/agentos-event-hooks-20261129	feat(agentos): ajouter les connecteurs HTTPS authentifiés et la délégation
+435	open	false	yes	no	feat/agentos-consolidated-qualification-20261129	main	AgentOS · consolidation et qualification de la pile #418–#434
+434	open	false	yes	no	feat/agentos-event-hooks-20261129	fix/agentos-private-data-retention-20261129	feat(agentos): ajouter les webhooks authentifiés et leurs rejeux idempotents
+433	open	false	yes	no	fix/agentos-private-data-retention-20261129	feat/agentos-local-models-20261129	fix(agentos): isoler les tables privées, purger les transferts expirés et consigner la qualification
+432	open	false	yes	no	feat/agentos-local-models-20261129	feat/agentos-dependency-workflows-20261129	feat(agentos): inférence locale et recherche sémantique privée
+431	open	false	yes	no	feat/agentos-dependency-workflows-20261129	fix/agentos-qualification-security-20261129	feat(agentos): workflows multi-agents à dépendances et tentatives bornées
+430	open	false	yes	no	fix/agentos-qualification-security-20261129	feat/agentos-local-releases-20261129	fix(agentos): restreindre la visibilité des missions et corriger les dépendances HTTP
+429	open	false	no	no	qual/zec-transparent-20261129	integration/doge-qualification-20261115	Zcash transparent — qualification Zebra et remboursement Regtest
+428	open	false	yes	no	feat/agentos-local-releases-20261129	feat/agentos-chunked-files-20261129	feat(agentos): private versioned local services and rollback
+427	open	false	yes	no	feat/agentos-chunked-files-20261129	feat/agentos-read-only-egress-20261129	feat(agentos): resumable private chunked file transfers and storage quotas
+426	open	false	yes	no	feat/agentos-read-only-egress-20261129	feat/agentos-team-orchestration-20261129	feat(agentos): approved HTTPS reader and enforced network quotas
+425	open	false	yes	no	feat/agentos-team-orchestration-20261129	feat/agentos-local-execution-20261129	feat(agentos): consented multi-agent team orchestration and private results
+424	open	false	yes	no	feat/agentos-local-execution-20261129	feat/agentos-runtime-bridge-20261129	feat(agentos): bounded local skills, memory ranking, evaluations and durable automation
+423	open	false	yes	no	feat/agentos-runtime-bridge-20261129	feat/agentos-secure-collaboration-20261129	feat(agentos): connect existing GPUbnb runtimes with secure delegated telemetry
+422	open	false	yes	no	feat/agentos-secure-collaboration-20261129	feat/agentos-workspaces-persistent-tools-20261129	feat(security/agentos): enforce workspace grants and private mission collaboration
+421	open	false	yes	no	feat/agentos-workspaces-persistent-tools-20261129	fix/agentos-dependency-remediation-20261129	feat(agentos): persistent tools across all sixteen workspace pilots
+420	open	false	yes	no	fix/agentos-dependency-remediation-20261129	feat/agentos-collaboration-foundation-20261129	fix(security): prepare verified dependency upgrade candidate for AgentOS
+419	open	false	yes	no	feat/agentos-collaboration-foundation-20261129	fix/workspace-catalogue-not-ready-20261129	feat(agentos): external autonomous agents and human collaboration pilot
+418	open	false	yes	no	fix/workspace-catalogue-not-ready-20261129	main	fix(catalogue): show unqualified desktop workspaces as not ready
+417	open	false	no	no	feat/gaming-unsigned-build-chain-evidence-20261126	feat/gaming-held-file-digest-evidence-20261126	feat(host): bind complete unsigned native build chain to exact installer evidence
+416	open	false	no	no	feat/gaming-held-file-digest-evidence-20261126	fix/gaming-private-booking-atomic-allocation-20261126	feat(native): prepare retained-file SHA-256 evidence for private Host trust review
+415	open	false	no	no	fix/gaming-private-booking-atomic-allocation-20261126	fix/gaming-viewer-init-failure-20261126	fix(gaming): atomically reserve exact private GPU with booking
+414	open	false	no	no	fix/gaming-viewer-init-failure-20261126	fix/gaming-host-local-prerequisite-diagnostics-20261126	fix(gaming): safely terminate failed browser viewer initialization
+413	open	false	no	no	fix/gaming-host-local-prerequisite-diagnostics-20261126	fix/gaming-host-complete-install-evidence-20261126	feat(host): report private Gaming installation prerequisites automatically
+412	open	false	no	no	fix/gaming-host-complete-install-evidence-20261126	fix/gaming-controller-pacing-20261126	test(host): complete unified installer and running service identity evidence
+411	open	false	no	no	fix/gaming-controller-pacing-20261126	feat/gaming-private-certificate-first-setup-20261126	fix(gaming): consistent browser controller pacing across refresh rates
+410	open	false	no	no	feat/gaming-private-certificate-first-setup-20261126	fix/gaming-private-preflight-gpu-binding-20261126	feat(signing): prepare free first-time private Gaming certificate
+409	open	false	no	no	fix/gaming-private-preflight-gpu-binding-20261126	fix/gaming-stage4-review-evidence-20261126	fix(gaming): align private Host preflight GPU binding with booking admission
+408	open	false	no	no	fix/gaming-stage4-review-evidence-20261126	fix/gaming-av-input-reliability-20261126	fix(stage4): separate source review evidence from installation authority
+407	open	false	no	no	fix/gaming-av-input-reliability-20261126	feat/gaming-host-signing-handoff-20261126	fix(gaming): bound live A/V playout and arbitrate overlapping input sources
+406	open	false	no	no	feat/gaming-host-signing-handoff-20261126	fix/gaming-host-explicit-owner-consent-20261126	build(host): prepare verified unsigned signing handoff with explicit publisher pin
+405	open	false	no	no	fix/gaming-host-explicit-owner-consent-20261126	feat/gaming-host-install-trust-20261125	fix(gaming): require explicit owner consent in Host activation
+404	open	false	no	no	feat/gaming-host-install-trust-20261125	fix/gaming-stage4-exact-web-snapshot-20261125	fix(host): strengthen unified installer provenance and signing prerequisites
+403	open	false	no	no	fix/gaming-stage4-exact-web-snapshot-20261125	fix/gaming-unified-host-consolidation-20261125	ci(stage4): verify exact inherited Gaming web snapshots without branch-name bypass
+402	open	false	no	no	fix/gaming-unified-host-consolidation-20261125	fix/gaming-preflight-proof-fixtures-20261125	build(gaming): consolidate unified Host CI preflight with consent and API fixes
+401	open	false	no	no	fix/gaming-preflight-proof-fixtures-20261125	fix/gaming-consent-revocation-20261124	test(gaming): repair scoped console-proof preflight regressions
+400	open	false	no	no	fix/gaming-consent-revocation-20261124	feat/gaming-workspace-rebuild-20261123	fix(gaming): stop session immediately on consent revocation
+399	open	false	no	no	qual/prl-postgres-native-397	experiment/pearl-prl-final-qualification-20261123	Pearl PRL — PostgreSQL 16.16, Regtest PoUW et remboursement à frais plafonnés
+398	open	false	no	no	feat/gaming-workspace-rebuild-20261123	feat/gaming-end-to-end-20261122	fix(gaming): enable private dedicated-console workspace
+397	open	false	no	no	experiment/pearl-prl-final-qualification-20261123	experiment/pearl-prl-idempotency-replay-quarantine-20261123	fix(exchange/prl): finalize qualification report; PostgreSQL remains blocked
+396	open	false	no	no	experiment/pearl-prl-idempotency-replay-quarantine-20261123	experiment/pearl-prl-historical-acceptance-guard-20261123	fix(exchange/prl): 160/160 WSL2 offline PASS; SQL replay quarantine remains unexecuted
+395	open	false	no	no	experiment/pearl-prl-historical-acceptance-guard-20261123	experiment/pearl-prl-architecture-hardening-20261123	fix(exchange/prl): 143/143 WSL2 offline PASS; historical offer acceptance guarded, SQL not deployed
+394	open	false	no	no	feat/windows-host-unified-installer-20261123	feat/gaming-end-to-end-20261122	build(windows): bundle native gaming payload in one Host installer
+393	open	false	no	no	experiment/pearl-prl-architecture-hardening-20261123	experiment/pearl-prl-marketplace-draft-security-20261123	fix(exchange/prl): WSL2 109/109 offline tests PASS; PRL offers remain blocked
+392	open	false	no	no	experiment/pearl-prl-marketplace-draft-security-20261123	experiment/pearl-prl-offline-preflight-20261122	test(pearl): 94/94 WSL2 offline PRL draft security checks confirmed — no production activation
+391	open	false	no	no	experiment/pearl-prl-offline-preflight-20261122	experiment/doge-d8-ledger-emulator-free-20261122	test(pearl): PRL offline 47/47 WSL2 PASS; marketplace offer route still absent
+390	open	false	no	no	experiment/ltc-offline-preflight-20261122	experiment/doge-d8-ledger-emulator-free-20261122	test(ltc): 172/172 offline tests confirmed — native qualification blocked
+389	open	false	no	no	test/doge-full-offline-regression-20261122	experiment/doge-d8-ledger-emulator-free-20261122	test(DOGE): campagne de régression logicielle complète en réseau isolé, sans fonds
+388	open	false	no	no	experiment/doge-d8-ledger-emulator-free-20261122	integration/doge-qualification-20261115	test(DOGE D8): diagnostic gratuit de l'application Ledger dans Speculos (sans fonds)
+387	open	false	no	no	feat/gaming-end-to-end-20261122	feat/gaming-workspace-page-20261122	fix(gaming): wire private end-to-end Gaming qualification
+386	open	false	no	no	feature/trust-wallet-doge-public-preview-20261122	integration/doge-qualification-20261115	feat(DOGE): aperçu Trust Wallet en lecture seule, sans signature ni fonds réels
+385	open	false	no	no	feat/gaming-workspace-page-20261122	feat/cloud-gaming-pointer-lock-20261122	feat(gaming): add browser player workspace shell
+384	open	false	no	no	feat/cloud-gaming-wasapi-process-loopback-20261122	feat/cloud-gaming-pointer-lock-20261122	feat(cloud-gaming): add renter-scoped WASAPI capture
+383	open	false	no	no	feat/cloud-gaming-pointer-lock-20261122	fix/cloud-gaming-browser-gamepad-bridge-20261122	feat(cloud-gaming): reliable game controls and direct session stop
+382	open	false	no	no	fix/stage4-source-delta-diagnostics-20261122	feature/windows-native-four-workspaces-20261120	fix(ci): show Stage 4 source drift before failing parity gate
+381	open	false	no	no	fix/cloud-gaming-browser-gamepad-bridge-20261122	feature/windows-native-four-workspaces-20261120	feat(cloud-gaming): manette navigateur vers clavier/souris sécurisé (prototype, NO-GO)
+380	open	false	no	no	feature/windows-native-four-workspaces-20261120	audit/stage4-consolidated-security-20261101-01	feat(windows): intégrer quatre Workspaces natifs louables sans Linux sur l’hôte
+379	open	false	no	no	research/windows-native-free-streaming-20261119	audit/stage4-consolidated-security-20261101-01	docs(Windows): comparer les méthodes gratuites de streaming et leurs risques de sécurité
+378	open	false	no	no	feature/four-desktop-workspaces-20261119	audit/stage4-consolidated-security-20261101-01	feat(workspaces): relier Cloud Desktop, Creator, CAD et Gaming aux locations réelles
+377	open	false	no	no	audit/gpubnb-desktop-security-gates-20261115	main	test(security): qualification gates for 4 desktop workspaces (NO-GO, draft)
+376	open	false	no	no	integration/doge-qualification-20261115	asset-exchange/doge-audit-candidate-20261112	fix(doge): consolidate security corrections and external signer qualification
+375	open	false	no	no	security/doge-rust-validation-20261115	security/solana-recovery-rand-migration-20261112	fix(security): preserve verified GLib source fix with Rand migration
+374	open	false	no	no	feature/desktop-workspace-streaming-preview-20261115	main	feat(desktop): lab-only streaming rental integration for Creator, Cloud Desktop, CAD and Gaming
+373	open	false	no	no	feature/stage4-virtual-workspace-selector-20261115	stage4-private-pc1-23a7-qualification-20261115	feat(web): sélectionner les 13 Workspaces et diagnostiquer les bureaux virtuels sans ouvrir PC1
+370	closed	false	no	no	feature/stage4-gaming-visual-pilot-20261115	feature/stage4-private-workspaces-ui-20261115	feat(stage4): private Gaming visual pilot through qualified Cloud Desktop (NO-GO public)
+368	closed	false	no	no	feature/stage4-private-workspaces-ui-20261115	stage4-private-pc1-23a7-qualification-20261115	feat(stage4/web): guarded Windows Cloud Desktop access from Workspaces (private only)
+367	open	false	no	no	fix/stage4-package-support-path-policy-20261115	audit/stage4-consolidated-security-20261101-01	fix(stage4): include missing PowerShell path-policy dependency in Windows signing bundle
+366	open	false	no	no	fix/stage4-render-source-delta-20261115	audit/stage4-consolidated-security-20261101-01	fix(stage4): compare private Render's observed live commit and guard browser source parity
+365	open	false	no	no	codex/stage4-expired-rollback-rescue-design-20261115	audit/stage4-consolidated-security-20261101-01	Stage 4: design fail-closed recovery from expired Authenticode backups (NO-GO)
+364	open	false	no	no	asset-exchange/doge-recovery-consistency-20261112	asset-exchange/doge-audit-candidate-20261112	fix(doge): stop recovery on inconsistent RPC or funding reorganisation
+363	open	false	no	no	security/solana-recovery-rand-migration-20261112	asset-exchange/doge-independent-recovery-20261111	fix(security): remove Rand 0.7 through compatible Solana host recovery migration
+362	open	false	no	no	asset-exchange/doge-rbf-boundaries-20261112	asset-exchange/doge-audit-candidate-20261112	test(doge): verify native RBF replacement count and new-input boundaries
+361	open	false	no	no	asset-exchange/doge-audit-candidate-20261112	asset-exchange/doge-auxpow-boundaries-20261111	audit(doge): freeze qualification evidence and bind review bundles to exact Git sources
+360	open	false	no	no	asset-exchange/doge-auxpow-boundaries-20261111	asset-exchange/doge-vm-recovery-20261111	test(doge): validate new AuxPoW encoding and merkle boundaries
+359	open	false	no	no	asset-exchange/ltc-l0-isolated-20261112	asset-exchange/qualification-20261107	test(ltc-l0): prepare pinned Litecoin Core release provenance in isolated branch
+358	open	false	no	no	security/rust-compatible-backports-20261111	asset-exchange/doge-independent-recovery-20261111	fix(security): integrate verified compatible GLib and Rand source backports
+357	open	false	no	no	asset-exchange/doge-vm-recovery-20261111	asset-exchange/doge-fee-pinning-20261111	test(doge): recover through independent VM handoffs without original keys
+356	open	false	no	no	asset-exchange/doge-fee-pinning-20261111	asset-exchange/doge-independent-recovery-20261111	test(doge): add native RBF, pinning and keyless recovery matrix
+355	open	false	no	no	fix/stage4-package-instructions-20261111	audit/stage4-consolidated-security-20261101-01	consolidate(stage4): Redis/STOP hardening and verified Windows package
+354	open	false	no	no	asset-exchange/doge-independent-recovery-20261111	asset-exchange/doge-refund-fees-20261111	feat(doge): validate keyless refunds, native AuxPoW controls and D3 diagnostics
+353	open	false	no	no	feat/comparateur-gpu-cpu-autonome	main	feat: comparateur 14 cryptos, collecte horaire gratuite isolée et sécurité renforcée
+352	open	false	no	no	coderabbit/redis-generation-fencing/3904efde	audit/stage4-consolidated-security-20261101-01	fix(stage4): fence delayed authority and restore legacy readiness
+351	open	false	no	no	asset-exchange/doge-refund-fees-20261111	asset-exchange/doge-script-boundaries-20261110	DOGE: validate bounded refund recovery when fees become insufficient
+350	open	false	no	no	asset-exchange/doge-script-boundaries-20261110	asset-exchange/doge-refund-hardening-20261109	DOGE: validate refund retries and funded script rejection boundaries
+349	open	false	no	no	asset-exchange/doge-refund-hardening-20261109	asset-exchange/doge-policy-probes-20261109	DOGE: require durable refund before funding and test hostile transactions
+348	open	false	no	no	security/trivy-refresh-20261109	security/borsh-advisory-verification-20261109	fix(ci): pin Trivy 0.76.2 security release and preserve all gates
+347	open	false	no	no	security/borsh-advisory-verification-20261109	security/minio-fixture-20261108	test(security): verify Borsh ZST fix without suppressing the scanner
+346	open	false	no	no	asset-exchange/doge-policy-probes-20261109	asset-exchange/doge-native-spends-20261107	test(doge-d2): measure native dust surcharge and rolling fee rejection
+345	open	false	no	no	security/minio-fixture-20261108	security/shared-dependencies-20261107	fix(ci): refresh MinIO fixture without relaxing signature or vulnerability gates
+344	open	false	no	no	asset-exchange/doge-native-spends-20261107	asset-exchange/qualification-20261107	feat(doge-d2): execute source-pinned private signed HTLC experiment
+343	open	false	no	no	asset-exchange/doge-d2-native-20261107	integration/exchange-security-20261107	feat(doge-d2): add walletless native Regtest claim/refund executor
+341	open	false	no	no	integration/exchange-security-20261107	asset-exchange/security-capacity-20261107	chore(integration): verify Exchange, npm and S3 security fixes together
+340	open	false	no	no	security/minio-verified-fixture-20261107	security/shared-dependencies-20261107	fix(ci-s3): verify a current digest-pinned MinIO fixture before tests
+339	open	false	no	no	asset-exchange/security-capacity-20261107	asset-exchange/qualification-20261107	fix(exchange): bound rate/session memory and harden JSON input
+338	open	false	no	no	security/shared-dependencies-20261107	asset-exchange/doge-offline-hardening-20261102	fix(deps): update static serving graph to patched glob and minimatch
+337	open	false	no	no	asset-exchange/qualification-20261107	asset-exchange/doge-offline-hardening-20261102	fix(exchange): preserve watcher conflicts, bound JSON parsing and pin Pearl identities
+336	open	false	no	no	fix/pr333-native-active-share-fence-20261107	fix/pr333-native-stop-integration-redis-20261107	perf(stage4): replace exclusive per-frame lock with shared STOP fence after activation
+335	open	false	no	no	fix/pr333-native-stop-integration-redis-20261107	audit/stage4-consolidated-security-20261101-01	test(api): fix Redis client missing from native STOP revocation integration test
+334	open	false	no	no	asset-exchange/doge-offline-hardening-20261102	asset-exchange/doge-offline-protocol-20261030	fix(asset-exchange): bound atomic amount parsing and offline swap replay state
+333	open	false	no	no	audit/stage4-consolidated-security-20261101-01	codex/stage4-private-console-gateway-20261030	audit(stage4): consolidate private qualification/rollback and native revocation guard (NO-GO)
+332	open	false	no	no	security/stage4-revocation-hardening-20261101	codex/stage4-private-console-gateway-20261030	security(stage4): remove native channel positive-grant cache and test revocation
+331	open	false	no	no	codex/stage4-private-transactional-rollback-fixture-20261101	codex/stage4-private-backend-source-compatibility-20261101	prep(stage4): pinned reversible PC1 four-file maintenance with same-NTFS ACL and rollback
+330	open	false	no	no	codex/stage4-private-backend-source-compatibility-20261101	codex/stage4-private-offline-rollback-rehearsal-20261101	audit(stage4): prove pinned Render/API source delta while keeping PC1 install NO-GO
+329	open	false	no	no	codex/stage4-private-offline-rollback-rehearsal-20261101	codex/stage4-private-cutover-evidence-gate-20261101	feat(stage4): isolated four-file rollback reconstruction and Windows negative tests
+328	open	false	no	no	codex/stage4-private-cutover-evidence-gate-20261101	codex/stage4-private-qualification-installer-20261101	feat(stage4): independently pinned read-only cutover evidence gate
+327	open	false	no	no	codex/stage4-private-qualification-installer-20261101	codex/stage4-integrated-safety-test-20261101	feat(stage4): separate scoped private qualification package path (prepare only)
+326	closed	true	no	no	codex/stage4-integrated-safety-test-20261101	codex/stage4-private-console-gateway-20261030	test(stage4): integrated browser safety + signed terminal cleanup recovery (NO GO)
+325	open	false	no	no	codex/stage4-native-terminal-active-claim-recovery-20261031	codex/stage4-private-console-gateway-20261030	fix(stage4): recover terminal stale RENTAL_ACTIVE claims only with signed STOP proof
+324	closed	true	no	no	codex/stage4-browser-diagnostics-csp-20261031	codex/stage4-private-console-gateway-20261030	fix(stage4): CSP-compliant native viewer and fail-closed WebSocket diagnostics
+323	open	false	no	no	security/rust-advisory-graph-diagnostics-20261031	asset-exchange/security-gates-d1-prep-20261029	test(security): verify Rust advisory dependency paths without waivers
+322	open	false	no	no	codex/stage4-private-console-gateway-20261030	codex/stage4-home-dedicated-console-20261029	draft(stage4): signed console GPU proof, owner-only private test and Windows WTS safety fence
+320	open	false	no	no	asset-exchange/doge-offline-protocol-20261030	asset-exchange/d2-completion-prep-20261030	feat(exchange): add DOGE HTLC checks, durable offline recovery and chain boundaries
+319	open	false	no	no	asset-exchange/rust-security-review-20261030	asset-exchange/security-gates-d1-prep-20261029	test(security): verify Rust account guards and reconcile published advisory evidence
+318	open	false	no	no	asset-exchange/d2-completion-prep-20261030	asset-exchange/security-gates-d1-prep-20261029	test(doge-d2): prepare distinct-key HTLC and six-chain qualification gaps offline
+317	open	false	no	no	feature/workspace-studios-incubator-20261029	main	feat(workspaces): six studios logiciels Docker en incubation (non réservables)
+316	open	false	no	no	codex/stage4-home-dedicated-console-20261029	qualification/stage4-windows-virtual-display-integrated-20261026	draft(stage4): fail-closed live renter console guards for Windows Home dedicated-host route
+315	open	false	no	no	asset-exchange/rust-security-prototypes-20261029	asset-exchange/security-gates-d1-prep-20261029	prototype(security): verify isolated Anchor migration and GLib backport
+314	open	false	no	no	asset-exchange/doge-d2-isolated-20261029	asset-exchange/security-gates-d1-prep-20261029	feat(doge-d2): isolated script diagnostics with explicit qualification blockers
+313	open	false	no	no	asset-exchange/security-gates-d1-prep-20261029	asset-exchange/doge-d0-cohort-validation-20261029	fix(security): validate Core and desktop updates with isolated DOGE qualification
+312	open	false	no	no	asset-exchange/doge-d0-cohort-validation-20261029	asset-exchange/doge-d0-kernel-failfast-20261029	fix(asset-exchange): reproduce official DOGE D0 archive with release metadata
+311	open	false	no	no	asset-exchange/doge-d0-kernel-failfast-20261029	asset-exchange/dogecoin-d0-evidence-hardening-2026-10-10	test(asset-exchange/doge): refuse wrong attested Focal kernel before build
+309	open	false	no	no	codex/stage4-provenance-errors-20261028	qualification/stage3-windows-native-private-3c3e21e6	fix(stage4): preserve IddCx lifecycle causes and retain promotion blockers
+308	open	false	no	no	codex/stage4-evidence-hardening-20261028	qualification/stage3-windows-native-private-3c3e21e6	fix(stage4): preserve native lifecycle failure classes and pin evidence review
+307	closed	true	no	no	qualification/stage4-windows-virtual-display-integrated-20261026	qualification/stage3-windows-native-private-3c3e21e6	fix(stage4): secure Windows GPU fencing, native cleanup recovery and Zod migration
+306	open	false	no	no	fix/windows-native-probe-rental-exclusivity-20261026	qualification/stage3-windows-native-private-3c3e21e6	fix(agent): prevent Windows virtual-display heartbeat probes from racing rentals
+305	open	false	no	no	fix/windows-virtual-display-root-cause-diagnostics-20261026	qualification/stage3-windows-native-private-3c3e21e6	fix(native Windows): diagnose IddCx virtual-display activation failures precisely
+304	open	false	no	no	fix/windows-native-transient-cleanup-quarantine-20261026	qualification/stage3-windows-native-private-3c3e21e6	fix(agent): do not quarantine native GPU rental on transient cleanup quiescence
+303	open	false	no	no	audit/ssj12007-consolidation	qualification/stage3-windows-native-private-3c3e21e6	prep(stage4): consolidate private PC1-PC2 qualification stack
+302	open	false	no	no	prep/stage4-private-pc1-staging-20261016	fix/stage4-pc2-300s-video-proof-20261016	prep(stage4): vérifier les 4 binaires CI et signer des copies avec le certificat de test PC1
+301	open	false	no	no	fix/stage4-pc2-300s-video-proof-20261016	fix/stage4-private-preflight-no-payment-20261016	feat(stage4): témoin PC2 de 300 s de vidéo continue, sans confondre avec preuve des entrées
+300	open	false	no	no	fix/stage4-private-preflight-no-payment-20261016	fix/stage4-minio-quay-image-20261015	fix(stage4): refuser toute réservation PC2 avant préflight privé sans paiement et PC1 prête
+299	open	false	no	no	prep/stage4-four-component-rc-20261015	prep/stage4-ephemeral-signature-rehearsal-20261015	fix(stage4): publication cohérente des 4 binaires Windows avec Agent vérifié
+298	open	false	no	no	prep/stage4-ephemeral-signature-rehearsal-20261015	fix/stage4-authenticode-on-290-20261015	test(stage4): signature Authenticode isolée, contrôle strict des identités
+297	open	false	no	no	fix/stage4-minio-quay-image-20261015	fix/stage4-root-lock-trivy-20261015	fix(ci): tests S3 réels sur SeaweedFS à empreinte Docker figée
+296	open	false	no	no	fix/stage4-root-lock-trivy-20261015	fix/stage4-private-provider-neutral-origin-20261015	fix(security): aligner le verrou npm racine sur les correctifs Fastify et brace-expansion
+295	open	false	no	no	fix/stage4-private-provider-neutral-origin-20261015	prep/stage4-private-gateway-ws7-20261015	fix(stage4-private): HTTPS same-origin sans dépendance Render codée en dur
+294	closed	true	no	no	prep/stage4-private-gateway-ws7-20261015	qualification/stage3-windows-native-private-3c3e21e6	fix(stage4-private): gateway ws7 et corrections des contrôles pré-déploiement
+293	open	false	no	no	prep/stage4-public-pin-rebuild-20261015	fix/stage4-authenticode-on-290-20261015	test(stage4): reconstruction AMD64 avec nouvelle empreinte publique sans signer
+292	open	false	no	no	prep/stage4-pc1-readonly-preflight-20261015	fix/stage4-authenticode-on-290-20261015	chore(stage4): inventaire PC1 strictement en lecture seule
+291	open	false	no	no	fix/stage4-authenticode-on-290-20261015	integration/stage4-browser-on-285-20261015	fix(security): restore Stage 4 Authenticode verifier with isolated provenance
+290	open	false	no	no	integration/stage4-browser-on-285-20261015	fix/stage4-native-stream-disconnect-diagnosis	fix(stage4): integrate browser-only renter flow directly on #285
+289	open	false	no	no	fix/stage4-browser-only-login-20261015	prep/stage4-osslsigncode-hardened-20261015	fix(web): connexion navigateur et reprise du choix GPU/workspace locataire
+287	open	false	no	no	asset-exchange/dogecoin-d0-evidence-hardening-2026-10-10	asset-exchange/dogecoin-d0-repro-build-2026-10-08	security(dogecoin-d0): fail-closed attestation input verification
+286	open	false	no	no	asset-exchange/dogecoin-d0-repro-build-2026-10-08	asset-exchange/secure-foundation-v1	Qualify Dogecoin D0 with independent reproducible builds
+285	open	false	no	no	fix/stage4-native-stream-disconnect-diagnosis	stage4/windows-native-production-hardening	fix(stage4): preserve ws7 native input and prevent partial TCP video stalls
+284	closed	true	no	no	asset-exchange/dogecoin-d0-evidence-2026-10-08	asset-exchange/secure-foundation-v1	Document Dogecoin D0 release-integrity blocker
+283	closed	true	no	no	asset-exchange/recovery-hardening-2026-10-08	asset-exchange/secure-foundation-v1	Harden recovery bundle validation and reproducibility
+282	open	false	no	no	stage4/windows-native-production-hardening	qualification/stage3-final-audit-ws	hardening(stage4): Windows native production readiness
+281	closed	true	no	no	qualification/stage3-final-audit-ws	qualification/stage3-windows-native-private-3c3e21e6	fix(stage3): finalize Windows native helper qualification
+280	closed	false	no	no	qualification/stage3-final-idd-observability-fed5d438	qualification/stage3-windows-native-private-3c3e21e6	fix(stage3): expose bounded IddCx failure classes
+279	closed	false	no	no	qualification/stage3-helper-physical-c5c5da7	qualification/stage3-windows-native-private-3c3e21e6	build(stage3): enable physical qualification helper
+278	closed	false	no	no	qualification/stage3-renter-observability-643a187	qualification/stage3-windows-native-private-3c3e21e6	fix(stage3): expose bounded renter session subcauses
+277	closed	false	no	no	qualification/stage3-helper-signer-643a187	qualification/stage3-windows-native-private-3c3e21e6	build(stage3): bind helper to qualified local worker signer
+276	closed	false	no	no	qualification/stage3-windows-native-private-3c3e21e6	qualification/stage3-native-observability-base-9bea94b	build(stage3): validate native capability telemetry recovery fix
+275	closed	false	no	no	qualification/stage3-windows-native-private-3c3e21e6	qualification/stage3-agent-cleanup-base-398b1e57	build(stage3): validate deferred native cleanup Agent fix
+274	closed	false	no	no	qualification/stage3-windows-native-private-3c3e21e6	qualification/stage3-helper-build-base-110332	build(stage3): validate reconnect-safe Windows media helper
+273	closed	false	no	no	qualification/stage3-windows-native-private-3c3e21e6	qualification/stage3-build-base-d5cd	build(stage3): validate direct-loopback Agent fix
+272	open	false	no	no	fix/mining-intent-auto-resume	fix/mining-stale-thermal-alert	fix(mining): keep owner mining intent across rentals
+270	open	false	no	no	fix/mining-stale-thermal-alert	feat/mining-cross-platform-secret-broker	fix(host): hide stale thermal warning after miner exit
+269	closed	true	no	no	fix/thermal-save-and-reevaluate	feat/mining-cross-platform-secret-broker	feat(host): save and safely reevaluate thermal protection
+268	closed	true	no	no	fix/mining-with-docker-stopped	feat/mining-cross-platform-secret-broker	fix(mining): keep personal mining available with Docker Desktop stopped
+267	closed	true	no	no	feat/mining-secret-config-injection	feat/mining-cross-platform-secret-broker	security(mining): inject local pool secrets without miner argv leakage
+266	open	false	no	no	feat/mining-cross-platform-secret-broker	security/mining-runtime-event-payload-policy	feat(mining): add cross-platform local pool secret broker
+265	open	false	no	no	fix/mining-start-preflight-before-lease	security/mining-runtime-event-payload-policy	fix(mining): reject invalid START before lease acquisition
+264	open	false	no	no	security/mining-runtime-event-payload-policy	fix/mining-heartbeat-lifecycle-authority	security(mining): bound Agent safety-event payloads
+263	open	false	no	no	fix/mining-heartbeat-lifecycle-authority	feat/mining-dpapi-current-stack	security(mining): separate heartbeat and Agent safety lifecycle authority
+262	open	false	no	no	feat/mining-host-stratum-tls-verification	feat/mining-dpapi-current-stack	security(mining): verify Host Stratum TLS with native roots
+261	open	false	no	no	feat/mining-dpapi-current-stack	feat/mining-heartbeat-current-stack	feat(mining): carry Windows DPAPI secret broker into current stack
+260	open	false	no	no	feat/mining-heartbeat-current-stack	feat/mining-agent-tls-current-stack	feat(mining): carry signed resource telemetry into current stack
+259	open	false	no	no	feat/mining-agent-tls-current-stack	fix/mining-remove-fake-gpu-intensity-contract	security(mining): carry verified Stratum TLS into current stack
+258	open	false	no	no	fix/mining-remove-fake-gpu-intensity-contract	fix/mining-current-stack-ui-alignment	fix(mining): remove fake GPU intensity from API contract
+257	open	false	no	no	fix/mining-current-stack-ui-alignment	fix/mining-local-secret-reference-contract	fix(mining): align current UI with qualified operational scope
+256	open	false	no	no	fix/mining-local-secret-reference-contract	fix/mining-owner-pool-endpoint-contract	fix(mining): restrict pool secrets to qualified local references
+255	open	false	no	no	fix/mining-owner-pool-endpoint-contract	fix/mining-command-expiry-sweep	security(mining): tighten owner-pool endpoint contract
+254	open	false	no	no	fix/mining-command-expiry-sweep	fix/mining-explicit-command-rollout	fix(mining): expire durable commands independent of rollout
+253	open	false	no	no	fix/mining-explicit-command-rollout	fix/mining-operational-contract-alignment	security(mining): keep command rollout explicitly dark
+252	open	false	no	no	fix/mining-operational-contract-alignment	fix/mining-terminal-command-reconciliation	fix(mining): align API contract with operational owner-pool scope
+251	open	false	no	no	fix/mining-terminal-command-reconciliation	fix/mining-gateway-command-ordering	fix(mining): quarantine unverified terminal command failures
+250	open	false	no	no	fix/mining-gateway-command-ordering	feat/mining-fenced-command-fast-path	fix(mining): preserve durable Gateway command ordering
+249	open	false	no	no	fix/mining-terminal-delivery-reconciliation	feat/mining-fenced-command-fast-path	fix(mining): reconcile dead and expired durable commands
+248	open	false	no	no	fix/mining-durable-command-ordering	feat/mining-fenced-command-fast-path	fix(mining): serialize durable fast-path commands per machine
+247	open	false	no	no	fix/mining-machine-command-ordering	feat/mining-fenced-command-fast-path	fix(mining): serialize durable fast-path commands per machine
+246	open	false	no	no	feat/mining-production-integration-v2	feat/mining-fenced-command-fast-path	feat(mining): production integration v2 on fenced runtime
+245	open	false	no	no	feat/mining-owner-live-telemetry	feat/mining-owner-runtime-controls	feat(mining): show fresh exact-GPU telemetry in owner portal
+244	open	false	no	no	feat/mining-owner-runtime-controls	fix/mining-operational-ui-scope	feat(mining): add safe owner start-stop runtime controls
+243	open	false	no	no	feat/mining-production-integration	feat/mining-owner-runtime-ui	feat(mining): integrate production security, telemetry and owner runtime
+242	open	false	no	no	feat/mining-rental-state-autoresume	feat/mining-owner-runtime-commands	feat(mining): synchronize rental resource state and safe auto-resume
+241	open	false	no	no	feat/mining-owner-runtime-ui	feat/mining-owner-runtime-commands	feat(mining): add explicit owner runtime controls to mining UI
+240	open	false	no	no	feat/mining-owner-runtime-commands	feat/mining-fenced-command-fast-path	feat(mining): add owner-controlled durable mining start and stop
+239	open	false	no	no	feat/mining-durable-command-service	feat/mining-fenced-command-fast-path	feat(mining): create durable fenced start and stop commands
+238	open	false	no	no	feat/mining-fenced-command-fast-path	fix/mining-lolminer-pool-arguments	feat(mining): enable fenced durable START/STOP owner commands
+237	open	false	no	no	fix/mining-operational-ui-scope	fix/mining-lolminer-pool-arguments	fix(mining): align owner UI with qualified operational runtime
+236	open	false	no	no	feat/mining-heartbeat-telemetry	fix/mining-lolminer-pool-arguments	feat(mining): publish exact-resource telemetry through signed heartbeats
+235	open	false	no	no	feat/mining-agent-stratum-tls-verification	fix/mining-lolminer-pool-arguments	security(mining): verify Stratum TLS in Agent before miner spawn
+234	open	false	no	no	feat/mining-windows-dpapi-secret-broker	fix/mining-lolminer-pool-arguments	feat(mining): add Windows DPAPI-backed local pool secret broker
+233	open	false	no	no	fix/mining-web-runtime-contract	feat/mining-resource-heartbeat-telemetry	fix(mining): make web UI consume authoritative runtime contract
+232	open	false	no	no	feat/mining-resource-heartbeat-telemetry	fix/mining-lolminer-pool-arguments	feat(mining): publish sanitized resource telemetry through signed heartbeat
+231	open	false	no	no	fix/mining-lolminer-pool-arguments	feat/mining-energy-cost	fix(mining): normalize lolMiner pool and TLS CLI arguments
+228	open	false	no	no	feat/mining-energy-cost	feat/mining-resource-power-limits	feat(mining): show measured electricity cost without guessing revenue
+227	open	false	no	no	feat/mining-resource-power-limits	feat/mining-pool-network-hardening	feat(mining): enforce per-GPU owner watt and thermal limits
+226	open	false	no	no	feat/mining-pool-network-hardening	feat/mining-resource-telemetry	security(mining): harden custom pool network validation
+225	open	false	no	no	feat/mining-resource-telemetry	feat/mining-agent-resource-thermal-watchdog	feat(mining): add resource-scoped miner telemetry
+224	open	false	no	no	feat/mining-agent-resource-thermal-watchdog	fix/mining-qualification-thermal-profile	feat(mining): enforce owner thermal cutoff in exact-GPU Agent watchdog
+223	open	false	no	no	feat/agent-resource-mining-telemetry	feat/agent-resource-thermal-watchdog	feat(mining): add fenced exact-GPU structured telemetry pipeline
+222	open	false	no	no	feat/agent-resource-thermal-watchdog	fix/mining-qualification-thermal-profile	feat(agent): enforce per-GPU mining thermal watchdog
+221	open	false	no	no	fix/mining-qualification-thermal-profile	main	feat(mining): let hosts configure thermal cutoff from 85 to 98 C
+220	open	false	no	no	feat/windows-native-desktop-workspaces	feat/desktop-gaming-workspaces-runtime	feat(workspace): add Windows-native desktop runtime backend
+219	open	false	no	no	feat/desktop-gaming-workspaces-runtime	hardening/workspace-reconnect-grace-billing	feat(workspace): wire Cloud Desktop, Creator, CAD and Gaming runtimes
+218	open	false	no	no	hardening/workspace-reconnect-grace-billing	fix/windows-scm-fast-bootstrap	fix(workspace): pause billing and runtime during 10-minute reconnect grace
+217	open	false	no	no	fix/windows-scm-fast-bootstrap	hardening/recovery-supervisor-safe-work-gate	fix(agent): connect Windows service to SCM before heavy runtime startup
+216	open	false	no	no	hardening/recovery-supervisor-safe-work-gate	hardening/prephysical-verification-gates	hardening(agent): wire recovery policy into real Host supervisors
+215	open	false	no	no	hardening/prephysical-verification-gates	hardening/product-v1-compatibility-negotiation	hardening(prephysical): add staged logic and safety qualification gates
+213	open	false	no	no	hardening/product-v1-compatibility-negotiation	hardening/product-v1-final-integration-audit	hardening(compat): negotiate signed release protocols and gate unsafe new work
+212	open	false	no	no	hardening/product-v1-enterprise-web	hardening/product-v1-final-integration-audit	feat(web): enterprise-grade public site and trust center
+209	open	false	no	no	hardening/product-v1-final-integration-audit	hardening/product-v1-support-release	hardening(final): wire verified updates, rollback and Windows release trust gates
+208	open	false	no	no	hardening/product-v1-support-release	hardening/product-v1-renter-trust	hardening(release): add support provenance and rollback manifest contract
+207	open	false	no	no	hardening/product-v1-renter-trust	hardening/product-v1-owner-ux	feat(web): make renter trust signals evidence-based and explicit
+206	open	false	no	no	hardening/product-v1-owner-ux	hardening/product-v1-privacy	feat(host): add owner status and one-click privacy-safe diagnostics
+205	closed	false	no	no	hardening/product-v1-privacy-boundary	hardening/product-v1-self-healing	hardening(privacy): define Host/renter isolation and data-minimization contract
+204	open	false	no	no	hardening/product-v1-privacy	hardening/product-v1-self-healing	docs(privacy): make Host isolation and support-data boundary explicit
+203	open	false	no	no	hardening/product-v1-self-healing	hardening/product-v1-hardware-readiness	feat(recovery): define bounded fail-closed Host self-healing policy
+202	open	false	no	no	hardening/product-v1-hardware-readiness	hardening/product-v1-windows-installer	feat(readiness): add stable hardware compatibility reason codes
+201	open	false	no	no	hardening/product-v1-windows-installer	hardening/product-v1-release-compatibility	hardening(installer): preserve Host identity across repair and uninstall
+200	open	false	no	no	hardening/product-v1-release-compatibility	hardening/product-v1-support-diagnostics	feat(release): define fail-closed cross-component compatibility contract
+199	open	false	no	no	hardening/product-v1-support-diagnostics	hardening/product-v1-machine-state	feat(host): define privacy-safe support report
+198	open	false	no	no	hardening/product-v1-machine-state	hardening/product-v1-safe-updates	fix(state): stop generic degradation masquerading as diagnostic failure
+197	open	false	no	no	hardening/product-v1-safe-updates	hardening/product-v1-security-release-trust	hardening(update): pin release identity and rollback acceptance contracts
+196	open	false	no	no	hardening/product-v1-security-release-trust	hardening/windows-host-availability-sleep-guard	hardening(release): add Windows Authenticode trust gate
+194	open	false	no	no	hardening/windows-host-availability-sleep-guard	main	feat(host): add GPUbnb standby and automatic Windows startup recovery
+192	open	false	no	no	docs/physical-pass-beta85-baseline	main	docs: freeze beta.85 physical pass baseline and define post-pass hardening gate
+189	closed	true	yes	yes	fix/workspace-binary-metadata-protocol-v7	main	fix(workspace): tolerate legacy missing binary metadata on code-server channels
+188	closed	true	yes	yes	fix/workspace-websocket-physical-beta81	main	fix(workspace): remove WebSocket open head-of-line blocking and restore code-server service worker
+187	closed	false	no	no	fix/workspace-gateway-browser-handshake	main	fix(workspace): make browser handshake wait for real upstream readiness
+186	closed	false	no	no	docs/physical-qualification-beta81-2026-09-10	main	docs: record beta.81 physical qualification and remaining workspace blockers
+184	closed	true	yes	yes	fix/stale-quarantined-rental-claim-recovery	main	fix(agent): recover stale quarantined rental claims with newer fence
+183	closed	true	yes	yes	fix/windows-host-heartbeat-hardening	main	fix(host): harden Windows heartbeat and background probes
+182	closed	false	no	no	fix/windows-host-stability	main	draft: harden Windows Host stability and heartbeat behavior
+181	closed	true	no	no	fix/auth-clear-invalid-supabase-session	main	fix(auth): clear stale Supabase sessions after rejection
+179	closed	true	no	no	fix/render-blueprint-sync	main	fix(render): make blueprint sync entry valid
+178	closed	true	no	no	fix/host-alias-publish-verification	main	fix: publish and verify Host alias deterministically
+176	closed	true	yes	yes	fix/netlify-release-freshness	main	fix: refresh verified Host metadata on Netlify
+175	closed	true	yes	yes	fix/production-developer-recovery	main	fix: recover automatic Developer workspace end to end
+174	closed	true	yes	yes	fix/pc-b-auto-developer-runtime-liveness	main	fix: automatically prepare Developer after verified GPU proof
+173	closed	true	yes	yes	fix/pc-b-open-release-readiness	main	fix: harden PC B workspace opening and public release preflight
+172	closed	true	yes	yes	codex/physical-qualification-tooling	main	test(qualification): harden two-PC release preflight and evidence collection
+171	closed	true	yes	yes	codex/docs-current-qualification-status	main	docs: make current physical qualification status explicit
+170	closed	true	yes	yes	codex/e2e-exact-gpu-uuid-proof	main	test(e2e): prove Developer workspace sees exact leased GPU UUID
+169	closed	true	yes	yes	codex/e2e-recovery-heartbeat-proof	main	test(e2e): require a fresh heartbeat after Agent recovery
+168	closed	true	yes	yes	codex/e2e-cleanup-proof-terminal-state	main	fix(e2e): make post-run cleanup proof compatible with terminal metadata
+167	closed	true	yes	yes	codex/e2e-main-runtime-cleanup-proof	main	test(e2e): prove exact Docker cleanup after main real-GPU run
+166	closed	true	yes	yes	codex/e2e-harness-cleanup-safety	main	test(e2e): make harness cleanup non-destructive
+165	closed	true	yes	yes	codex/e2e-recovery-current-contract	main	test(e2e): harden real Agent restart recovery path
+164	closed	true	yes	yes	codex/e2e-completed-code-server-session	main	test(e2e): require real code-server traffic and clean completion
+163	closed	true	yes	yes	codex/e2e-real-gpu-proof	main	test(e2e): require real GPU_PROOF before Developer workspace
+162	closed	true	yes	yes	codex/current-physical-qualification-status	main	docs(beta): make current physical qualification fail-closed
+161	closed	true	yes	yes	codex/provider-neutral-verification	main	fix(deploy): make verification provider-neutral
+160	closed	true	yes	yes	codex/redis-capability-readiness	main	fix(redis): require capability proof in API readiness
+159	closed	true	yes	yes	codex/agent-runtime-cleanliness-diagnostic	main	fix(diagnostics): verify Host Docker runtime cleanliness before unquarantine
+158	closed	false	no	no	codex/provider-neutral-runtime-topology	main	fix(deploy): require provider-neutral runtime process topology
+157	closed	true	no	no	codex/workspace-observability-correlation	main	feat(observability): correlate renter workspace opens end to end
+156	closed	true	no	no	codex/remove-legacy-root-api	main	chore(repo): remove stale root API and web copies
+155	closed	true	no	no	codex/redis-state-contract	main	docs(redis): codify control-plane state semantics
+154	closed	true	no	no	codex/provider-neutral-runtime-topology	main	chore(deploy): define provider-neutral runtime process topology
+153	closed	true	yes	yes	codex/provider-neutral-web-origins	main	fix(deploy): make web public origins provider-neutral
+152	closed	true	yes	yes	codex/runtime-scheduler-audit	main	fix(runtime): coordinate background schedulers across replicas
+151	closed	true	no	no	codex/artifact-storage-migration	main	feat(storage): add verified resumable artifact migration
+150	closed	true	no	no	codex/supabase-s3-artifact-storage	main	feat(storage): add durable S3-compatible artifact backend
+149	closed	true	no	no	codex/artifact-storage-foundation	main	fix(storage): confine artifacts behind backend-aware storage
+148	closed	true	no	no	codex/agent-resume-state-boundary	main	fix(agent): harden control-channel resume-state boundary
+147	closed	true	no	no	codex/quarantine-authority-guard	main	test(reliability): enforce quarantine write authority
+146	closed	true	no	no	codex/sweep-advisory-fencing	main	fix(reliability): fence destructive sweeps across replicas
+145	closed	true	no	no	codex/supabase-data-api-hardening	main	security(db): lock Prisma application data behind the server API
+144	closed	true	no	no	codex/architecture-source-of-truth-v2	main	docs(architecture): establish provider-neutral deployment source of truth
+143	closed	true	no	no	codex/workspace-gateway-liveness	main	fix(reliability): expire stale workspace gateway registrations
+142	closed	true	no	no	codex/job-lease-fault-injection	main	test(reliability): fault-inject a 30s claimed-job network outage
+141	closed	true	no	no	codex/heartbeat-offline-margin	main	fix(reliability): preserve production heartbeat offline margin
+140	closed	true	no	no	codex/lease-outage-regression	main	fix(reliability): preserve 90s job lease outage margin
+139	closed	true	no	no	codex/mining-runtime-retry	main	fix(reliability): retry idempotent mining runtime events
+138	closed	true	no	no	codex/listing-transaction-reliability	main	fix(reliability): retry exact GPU listing transactions
+137	closed	true	no	no	codex/heartbeat-gateway-reliability	main	fix(reliability): retry heartbeat and gateway cleanup transactions
+135	closed	true	no	no	codex/workspace-reliability-audit	main	fix(reliability): retry critical Serializable lifecycle transactions
+134	closed	true	no	no	fix/windows-agent-quiescence-and-e2e-harness	main	Fix Windows agent bugs blocking unattended e2e; prove agent-crash recovery
+133	closed	true	no	no	fix/rental-timer-starts-at-workspace-open	main	Fix GPU quarantine + premature workspace READY (real E2E validated)
+132	closed	true	no	no	fix/rental-timer-starts-at-workspace-open	main	Don't complete a booking until its Developer workspace is done
+131	closed	true	no	no	feat/developer-workspace-after-gpu-proof	main	Developer workspace after GPU_PROOF, bound to the rented GPU UUID
+130	closed	true	no	no	fix/legacy-full-machine-listing-archive	main	Add safe archive path for legacy FULL_MACHINE listings
+129	closed	true	no	no	tooling/p2p-qualification-ticket-v1	main	feat(p2p): add qualification ticket issuer
+128	closed	false	no	no	tmp/refresh-deepmerge-lock	feat/gpu-rental-production-hardening-v1	temp: refresh deepmerge lockfiles
+126	closed	true	no	no	feat/gpu-rental-production-hardening-v1	main	feat(rental): production hardening for exact GPU listings
+125	closed	true	no	no	fix/beta-gpu-proof-flow	main	fix(api): route beta bypass to compute GPU proof flow
+124	closed	true	no	no	fix/gpu-proof-runtime-qualification	main	fix(agent): qualify GPU proof runtime image and pull timeout
+123	closed	false	no	no	tooling/p2p-qualification-ticket-v1	architecture/p2p-direct-quic-session-v1	feat(p2p): add qualification ticket issuer
+122	closed	true	no	no	architecture/p2p-direct-quic-session-v1	main	feat(p2p): direct QUIC session v1
+121	closed	true	no	no	fix/post-publish-release-promotion	main	fix(ci): replace verified release alias safely
+120	closed	true	no	no	fix/post-publish-checksum-regex	main	fix(ci): match published checksum entries
+119	closed	true	no	no	architecture/p2p-agent-connectivity-v1	main	feat(agent): add P2P candidate discovery v1
+118	closed	true	no	no	architecture/p2p-serverless-control-plane-v1	main	feat(p2p): serverless direct-first control plane v1
+117	closed	true	no	no	architecture/production-scale-load-lab-v1	main	feat(qualification): production-scale distributed load lab v1
+116	closed	true	no	no	architecture/distributed-load-lab-v1	main	feat(qualification): distributed load lab and multi-region chaos v1
+115	closed	true	no	no	architecture/hyperscale-load-chaos-v1	main	feat(qualification): hyperscale load and chaos platform v1
+114	closed	true	no	no	architecture/resource-gpu-rental-preemption-v1	main	feat(rental): resource-scoped GPU preemption and quiescence v1
+113	closed	true	no	no	architecture/resource-gpu-supervisor-v1	main	feat(gpu-runtime): resource-scoped GPU supervisor v1
+112	closed	true	no	no	architecture/rental-mining-presence-v1	main	feat(runtime): durable rental stop and hot presence v1
+111	closed	true	no	no	architecture/agent-control-channel-v1	main	feat(agent-control): persistent QUIC host control channel v1
+110	closed	true	no	no	architecture/regional-connection-gateway-v1	main	feat(control-gateway): regional persistent QUIC control plane v1
+109	closed	true	no	no	architecture/global-control-plane-v1	main	feat(control-plane): global architecture foundation for million-host scale
+108	closed	true	no	no	hardening/data-plane-final-abuse-qualification	main	test(data-plane): close final QUIC abuse qualification gaps
+107	closed	true	no	no	hardening/data-plane-production-qualification	main	hardening(data-plane): production qualification and release gate
+106	closed	true	no	no	feature/agent-host-tunnel-bootstrap	main	feat(agent): bootstrap and package outbound Host workspace tunnel
+105	closed	true	no	no	feature/workspace-edge-routing	main	feat(data-plane): route workspace streams over outbound Host QUIC
+104	closed	true	no	no	hardening/quic-transport-policy	main	hardening(edge): bound QUIC transport memory and connection admission
+103	closed	true	no	no	test/data-plane-quic-e2e	main	test(data-plane): add real QUIC replay/reconnect E2E gate
+102	closed	true	no	no	security/edge-durable-replay-store	main	security(edge): persist replay state across restart
+101	closed	true	no	no	security/edge-scoped-authority	main	security(data-plane): bind authorities to selected Edge
+100	closed	true	no	no	security/edge-authority-replay-cache	main	security(edge): atomic bounded authority replay protection
+99	closed	true	no	no	hardening/edge-quic-security-baseline	main	hardening(edge): make QUIC early-data policy explicit
+96	closed	true	no	no	architecture/edge-quic-mvp	main	feat(edge): authenticated QUIC/TLS data-plane MVP
+94	closed	true	no	no	architecture/data-plane-v1	main	architecture: introduce GPUbnb data plane v1 contracts
+93	closed	true	no	no	reliability/workspace-chaos-promotion	main	reliability: verified release promotion and workspace fault hardening
+92	closed	true	no	no	reliability/workspace-production-qualification	main	reliability: add production qualification gates for Developer Workspace
+91	closed	true	no	no	ci/post-publish-windows-verification	main	ci: verify published Windows Host release on a fresh runner
+90	closed	true	no	no	fix/host-release-network-retry	main	ci: retry transient host installer bundle failures
+89	closed	true	no	no	fix/workspace-binary-browser-frames	main	fix: make Developer WebSocket browser relay lossless and bounded
+88	closed	true	no	no	fix/workspace-live-tunnel-diagnostics	main	fix: harden live Developer workspace WebSocket handshakes
+87	closed	true	no	no	fix/workspace-tunnel-batching	main	fix: rebuild Developer workspace tunnel for VS Code burst traffic
+86	closed	true	no	no	fix/workspace-v2-concurrency	main	fix: stop legacy replay auth from dropping concurrent workspace relay traffic
+85	closed	true	no	no	fix/workspace-frame-activation-cache	main	fix: remove database activation from repeated workspace frames
+84	closed	true	no	no	test/developer-browser-workbench-smoke	main	fix: keep Developer workspace responsive during VS Code startup
+82	closed	true	no	no	fix/workspace-csp-runtime	main	fix: allow VS Code runtime CSP only inside workspace gateway
+80	closed	true	no	no	fix/artifact-transport-hardening	main	fix: harden signed artifact upload transport
+79	closed	true	no	no	fix/rental-lifecycle-hardening	main	fix: harden GPU rental lifecycle and resource safety
+78	closed	true	no	no	fix/websocket-open-ack	main	fix: acknowledge Developer workspace WebSocket upstream open
+77	closed	true	no	no	hardening/job-lease-fencing	main	feat: harden job execution leases, fencing and machine release safety
+76	closed	true	no	no	fix/workspace-websocket-reliability	main	Harden Developer workspace WebSocket upgrades
+75	closed	true	no	no	agent/activate-on-interactive-ready	main	Start billing only after interactive workspace connection
+74	closed	true	no	no	agent/fix-workspace-relay-large-assets	main	Fix blank Developer workspace caused by large asset rejection
+73	closed	true	no	no	agent/fix-workspace-gateway-open	main	Fix Developer workspace opening through the public gateway
+72	closed	true	no	no	agent/fix-developer-home-preflight-054	main	Fix Developer preflight home mount
+71	closed	true	no	no	agent/pin-developer-image-bd99	main	Pin the fixed Developer image in agent 0.5.3
+70	closed	true	no	no	agent/fix-developer-runtime-startup	main	Fix Developer startup with an isolated loopback proxy
+69	closed	true	no	no	agent/fix-developer-diagnostic-race	main	Fix Developer booking diagnostic race
+68	closed	true	no	no	agent/fix-gateway-rate-limit	main	Fix Gateway polling rate-limit failures
+67	closed	true	no	no	agent/workspace-job-lease-recovery	main	Recover orphaned Developer workspace jobs
+65	closed	true	no	no	agent/workspace-lifecycle-recovery	main	Recover workspace preparation lifecycle
+64	closed	true	no	no	agent/prewarm-billing-on-ready	main	Prewarm workspaces and bill from ready
+63	closed	true	no	no	agent/enable-developer-workspace	main	Automate renter workspace provisioning
+62	closed	true	no	no	agent/stabilize-windows-test-security	main	Stabilize Windows tests and dependency security
+61	closed	false	no	no	agent/finalize-full-test	main	Stabilize cross-platform tests and dependency security
+60	closed	true	no	no	agent/fix-host-status-copy	main	fix(host-desktop): keep readiness and installer messages truthful
+59	closed	true	no	no	agent/fix-agent-version-detection	main	fix(host-desktop): detect the installed agent with its real version command
+58	closed	true	no	no	fix/stalled-booking-activation-watchdog	main	fix(api): watchdog for FUNDED/STARTING bookings that never activate
+57	closed	true	no	no	fix/booking-cancel-stale-awaiting-deposit	main	fix(api,web): let a renter cancel a never-funded booking blocking new ones
+56	closed	true	no	no	fix/web-booking-dev-bypass-not-escrow	main	fix(web): use the dev-fund bypass instead of real escrow for Developer bookings
+55	closed	true	no	no	feat/web-developer-workspace-booking	main	feat(web): add a real Developer Workspace booking button
+54	closed	true	no	no	fix/installer-force-kill-hung-agent	main	fix(installer): force-kill a hung previous agent before replacing it
+53	closed	true	no	no	fix/publish-workflow-agent-path-trigger	main	fix(ci): rebuild host-test-latest release when the agent changes
+52	closed	true	no	no	fix/cli-json-output-console-encoding	main	fix(agent): stop print_json crashing the CLI on a real Windows console
+51	closed	true	no	no	feat/rental-runtime-mining-exclusivity	main	feat(rental): close the gaps in the real Developer Workspace runtime
+50	closed	true	no	no	fix/host-desktop-installer-and-service-detection	main	fix(host-desktop): ship the real Windows installer, detect the real service state
+49	closed	true	no	no	fix/mining-rental-startup-reconciliation	main	fix(host-desktop): reconcile real mining/rental state at startup instead of trusting Idle
+48	closed	true	no	no	fix/developer-workspace-writable-tmpfs	main	fix(agent): make the Developer workspace's /workspace actually writable
+47	closed	true	no	no	fix/agent-counter-replay-resync	main	fix(agent): recover from a desynced heartbeat counter instead of looping forever
+46	closed	true	no	no	feat/renter-secure-workspace	main	Secure renter workspace: unified runtime, access policy and renter UI
+45	open	false	no	no	feat/beta-readiness-hardening	main	[DRAFT] Beta readiness hardening — PHYSICAL TWO-MACHINE VALIDATION PENDING, do not merge
+44	closed	true	no	no	feature/first-gpu-rental	main	Validate and fix the first real end-to-end GPU rental
+43	closed	true	no	no	agent/first-gpu-rental-workspace	main	Add secure GPU Proof rental workspace
+42	closed	true	no	no	feature/installable-host-hardening	main	Étape 2.5 — durcir GPUbnb Host avant installation
+40	closed	true	no	no	feature/operational-mining-runtime	main	Operational owner-pool mining runtime
+39	open	false	no	no	feature/mining-runtime-orchestrator-v2	main	Mining runtime orchestrator v2: emergency-stop and recovery foundation
+38	closed	true	no	no	feature/gpubnb-managed-mining-pool	main	Optional idle-mining foundation with rental-first safety
+37	open	false	no	no	codex/ameliorer-la-branche-location-de-gpu	main	Introduce centralized machine rental state, gate publishing, and update UI/docs
+36	closed	true	no	no	fix/complete-netlify-host-flow	main	Complete Netlify and GPUbnb Host onboarding flow
+35	closed	true	no	no	agent/finalize-full-test	main	Harden final validation workflows
+34	closed	true	no	no	fix/windows-preflight-runtime	main	fix(host): embarquer un agent Windows autonome dans l’installateur
+33	closed	true	no	no	audit/preflight-production-hardening	main	docs(audit): documenter les bloqueurs pré-lancement Windows
+31	closed	true	no	no	fix/windows-host-real-flow	main	fix(host): fiabiliser le parcours Windows et bloquer les faux succès
+30	closed	true	no	no	codex/verifier-et-stabiliser-le-projet-complet	main	Fix desktop runtime build scripts
+29	closed	true	no	no	codex/ameliorer-la-connexion-du-site	main	Feature-gate Tauri runtime, improve local agent handling, and tighten web pairing flows
+28	closed	false	no	no	fix/host-native-browser-launch	main	fix(host): fiabiliser l’ouverture du navigateur depuis l’application
+27	closed	true	no	no	feature/v1-production-rental-flow	main	v1: parcours complet de location GPU production-ready
+25	closed	true	no	no	fix/enable-host-account-connection	main	fix: activer la connexion du compte dans GPUbnb Host
+24	closed	true	no	no	fix/windows-portable-release	main	fix: publier une version Windows portable vérifiée
+23	closed	true	no	no	fix/windows-download-zip	main	fix: télécharger l’installateur Windows en ZIP
+22	closed	true	no	no	fix/netlify-download-404	main	fix: supprimer la page 404 au téléchargement Host
+21	closed	true	no	no	fix/enable-host-download	main	fix: rendre GPUbnb Host téléchargeable automatiquement
+20	closed	true	no	no	feat/end-to-end-test-ready	main	feat: professional GPUbnb test-ready experience
+19	closed	false	no	no	feat/direct-host-downloads	feat/complete-ui-navigation-downloads	feat(downloads): serve GPUbnb Host directly from the site
+18	closed	false	no	no	feat/complete-ui-navigation-downloads	main	feat(web): complete UI navigation, host onboarding and Netlify visibility
+17	closed	true	no	no	feature/professional-marketplace-foundation	main	Étape 8 — Fondation marketplace professionnelle multi-GPU
+16	closed	true	no	no	feature/professional-host-onboarding	main	Étape 7 — Onboarding Host professionnel et installateurs multiplateformes
+15	closed	true	no	no	feature/first-gpu-rental-e2e	main	Étape 6 — Premier test de location GPU de bout en bout
+14	closed	true	no	no	feature/official-gpu-diagnostic-image	main	Étape 5 — Image GPU diagnostic officielle, attestée et vérifiée
+13	closed	true	no	no	feature/host-gpu-rental-e2e	main	Étape 4 — Host Desktop et fondations sécurisées de location GPU
+12	closed	false	no	no	feature/host-rental-mining-orchestration	main	Abandonnée — orchestration du minage reportée
+11	closed	true	no	no	codex/host-desktop-foundation	main	Étape 3 — GPUbnb Host Desktop multiplateforme
+9	closed	true	no	no	codex/step-2-hardware-metrics	main	Étape 2 — Inventaire matériel et télémétrie GPU sécurisée
+8	closed	true	no	no	codex/mvp-hardening-1	main	Étape 1 — Signature agent v2 liée au contenu
+6	open	false	no	no	devin/1784860900-audit-agent-simulator	main	Audit Phase 1/2: fix CI-blocking vuln + add GPU agent simulator
+5	closed	true	no	no	agent/fix-render-runtime	main	Fix Render runtime configuration and private Redis validation
+4	closed	true	no	no	codex/finaliser-le-projet-gpubnb-a-100%	main	Repair CI builds and enforce escrow expiry invariant
+3	closed	false	no	no	codex/audit-global-et-correction-du-projet	main	Harden security, introduce multi‑identity auth and DB migrations, tighten CI and contract escrow logic
+2	closed	false	no	no	codex/corrige-les-problemes-bloquants-de-la-pull-request	main	Fix blocking Prisma, Anchor, Docker and CI failures
+1	closed	false	no	no	codex/effectuer-un-audit-complet-du-depot	main	API: add booking escrow expiry, Supabase public-config, Docker & CI improvements
