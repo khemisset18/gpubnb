@@ -11,6 +11,15 @@ class TimeoutOrdering(unittest.TestCase):
             with self.assertRaises(Fail):
                 check_timeouts(alice, bob)
 
+    def test_dogecoin_counter_leg(self):
+        from segwit_htlc_swap import BOB_LOCK_BLOCKS, ORDER_GRID
+        check_timeouts(48, BOB_LOCK_BLOCKS["dogecoin"], "dogecoin")
+        for alice, bob in ORDER_GRID["dogecoin"][0]:
+            with self.assertRaises(Fail):
+                check_timeouts(alice, bob, "dogecoin")
+        for alice, bob in ORDER_GRID["dogecoin"][1]:
+            check_timeouts(alice, bob, "dogecoin")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,4 +1,4 @@
-name: Exchange LTC, XMR and LTC/BTC private Regtest qualification
+name: Exchange LTC, XMR and cross-chain pairs private Regtest qualification
 
 # Disposable Regtest nodes only: no peers, no Mainnet, no real funds.
 on:
@@ -83,6 +83,9 @@ jobs:
       LTC_VERSION: 0.21.5.8
       LTC_ARCHIVE: litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz
       LTC_SHA256: 43200c9f9d65ebc126ea5833ca9429e144c4b3273da6bb9f4e89fd7450ab1be9
+      DOGE_ARCHIVE: dogecoin-1.14.9-x86_64-linux-gnu.tar.gz
+      # Same digest as the independent D0 reproducible build (DOGE_INTERNAL_CANDIDATE_2026-11-21.md)
+      DOGE_SHA256: 4f227117b411a7c98622c970986e27bcfc3f547a72bef65e7d9e82989175d4f8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -106,6 +109,12 @@ jobs:
           tar -xzf "$lab/$BITCOIN_CORE_ARCHIVE" -C "$lab"
           echo "LITECOIN_BIN_DIR=$lab/litecoin-${LTC_VERSION}/bin" >> "$GITHUB_ENV"
           echo "BITCOIN_BIN_DIR=$lab/bitcoin-${BITCOIN_CORE_VERSION}/bin" >> "$GITHUB_ENV"
+          curl -fsSL --proto '=https' --retry 3 -o "$lab/$DOGE_ARCHIVE" \
+            "https://github.com/dogecoin/dogecoin/releases/download/v1.14.9/$DOGE_ARCHIVE"
+          echo "${DOGE_SHA256}  $lab/$DOGE_ARCHIVE" | sha256sum --check --strict
+          tar -xzf "$lab/$DOGE_ARCHIVE" -C "$lab"
+          mkdir -m 700 "$lab/doge"
+          echo "DOGECOIN_BIN_DIR=$lab/dogecoin-1.14.9/bin" >> "$GITHUB_ENV"
 
       - name: Run LTC/BTC cross-chain HTLC swap scenarios
         env:
@@ -124,12 +133,41 @@ jobs:
             sleep 1
           done
           python3 asset-exchange/qualification/pairs/segwit_htlc_swap.py
-          (cd "$LAB/evidence" && sha256sum * > SHA256SUMS)
+
+      - name: Run LTC/DOGE cross-chain HTLC swap scenarios
+        env:
+          LITECOIN_REGTEST_DATADIR: ${{ runner.temp }}/pair/ltc2
+          DOGECOIN_REGTEST_DATADIR: ${{ runner.temp }}/pair/doge
+          PAIR_SHORT: dogecoin
+          PAIR_EVIDENCE: ${{ runner.temp }}/pair/evidence/ltc-doge-swap.jsonl
+        run: |
+          set -euo pipefail
+          # Fresh Litecoin chain: stay below MWEB activation (height 432)
+          "$LITECOIN_BIN_DIR/litecoin-cli" -regtest -datadir="$LAB/ltc" stop
+          while pgrep -x litecoind >/dev/null; do sleep 1; done
+          mkdir -m 700 "$LITECOIN_REGTEST_DATADIR"
+          "$LITECOIN_BIN_DIR/litecoind" -regtest -daemon -server -txindex=1 -datadir="$LITECOIN_REGTEST_DATADIR" \
+            -connect=0 -listen=0 -dnsseed=0 -fallbackfee=0.0001 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          for i in $(seq 60); do
+            "$LITECOIN_BIN_DIR/litecoin-cli" -regtest -datadir="$LITECOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 && break
+            sleep 1
+          done
+          "$DOGECOIN_BIN_DIR/dogecoind" -regtest -daemon -server -txindex=1 -datadir="$DOGECOIN_REGTEST_DATADIR" \
+            -connect=0 -listen=0 -dnsseed=0 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          for i in $(seq 60); do
+            "$DOGECOIN_BIN_DIR/dogecoin-cli" -regtest -datadir="$DOGECOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 && break
+            sleep 1
+          done
+          python3 asset-exchange/qualification/pairs/segwit_htlc_swap.py
+
+      - name: Hash evidence
+        if: always()
+        run: cd "$LAB/evidence" && sha256sum * > SHA256SUMS
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: ltc-btc-swap
+          name: ltc-btc-doge-swaps
           path: ${{ runner.temp }}/pair/evidence
           retention-days: 90
 
@@ -141,6 +179,9 @@ jobs:
       LTC_VERSION: 0.21.5.8
       LTC_ARCHIVE: litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz
       LTC_SHA256: 43200c9f9d65ebc126ea5833ca9429e144c4b3273da6bb9f4e89fd7450ab1be9
+      DOGE_ARCHIVE: dogecoin-1.14.9-x86_64-linux-gnu.tar.gz
+      # Same digest as the independent D0 reproducible build (DOGE_INTERNAL_CANDIDATE_2026-11-21.md)
+      DOGE_SHA256: 4f227117b411a7c98622c970986e27bcfc3f547a72bef65e7d9e82989175d4f8
       ZEBRA_DIST: zebrad-7.1.0-x86_64-unknown-linux-gnu.tar.gz
       ZEBRA_COMMIT: 534549fe6b4c851b4785515fd03380cbea9e1a23
     steps:
@@ -166,6 +207,12 @@ jobs:
           tar -xzf "$lab/$BITCOIN_CORE_ARCHIVE" -C "$lab"
           echo "BITCOIN_BIN_DIR=$lab/bitcoin-${BITCOIN_CORE_VERSION}/bin" >> "$GITHUB_ENV"
           mkdir -m 700 "$lab/btc"
+          curl -fsSL --proto '=https' --retry 3 -o "$lab/$DOGE_ARCHIVE" \
+            "https://github.com/dogecoin/dogecoin/releases/download/v1.14.9/$DOGE_ARCHIVE"
+          echo "${DOGE_SHA256}  $lab/$DOGE_ARCHIVE" | sha256sum --check --strict
+          tar -xzf "$lab/$DOGE_ARCHIVE" -C "$lab"
+          mkdir -m 700 "$lab/doge"
+          echo "DOGECOIN_BIN_DIR=$lab/dogecoin-1.14.9/bin" >> "$GITHUB_ENV"
           cd "$lab"
           curl -fsSL --proto '=https' --retry 2 --max-time 120 \
             "https://github.com/ZcashFoundation/zebra/releases/download/v7.1.0/$ZEBRA_DIST" -o "$ZEBRA_DIST"
@@ -219,6 +266,22 @@ jobs:
           done
           ZEBRAD="$LAB/zebrad" ZEC_PAIR_TOOL="$LAB/zec-pair" \
             python3 asset-exchange/qualification/pairs/zec_ltc_swap.py | tee "$LAB/evidence/console-btc.txt"
+
+      - name: Run DOGE/ZEC cross-chain HTLC swap scenarios
+        env:
+          DOGECOIN_REGTEST_DATADIR: ${{ runner.temp }}/pair/doge
+          PAIR_CHAIN: dogecoin
+          PAIR_EVIDENCE: ${{ runner.temp }}/pair/evidence/doge-zec-swap.jsonl
+        run: |
+          set -euo pipefail
+          "$DOGECOIN_BIN_DIR/dogecoind" -regtest -daemon -server -txindex=1 -datadir="$DOGECOIN_REGTEST_DATADIR" \
+            -connect=0 -listen=0 -dnsseed=0 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          for i in $(seq 60); do
+            "$DOGECOIN_BIN_DIR/dogecoin-cli" -regtest -datadir="$DOGECOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 && break
+            sleep 1
+          done
+          ZEBRAD="$LAB/zebrad" ZEC_PAIR_TOOL="$LAB/zec-pair" \
+            python3 asset-exchange/qualification/pairs/zec_ltc_swap.py | tee "$LAB/evidence/console-doge.txt"
 
       - name: Hash evidence
         if: always()

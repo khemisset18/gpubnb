@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cross-chain HTLC swap LTC <-> ZEC or BTC <-> ZEC (transparent) on Regtest nodes.
 
-PAIR_CHAIN selects the SegWit chain: litecoin (default) or bitcoin.
+PAIR_CHAIN selects the other chain: litecoin (default), bitcoin or dogecoin (legacy P2SH leg).
 
 Alice gives LTC and wants ZEC; Bob gives ZEC and wants LTC. Same SHA-256
 hash on both legs: LTC P2WSH (Litecoin Core 0.21.5.8), ZEC transparent P2SH
@@ -40,8 +40,9 @@ from candidate_htlc import build_synthetic_htlc_script  # noqa: E402
 from native_regtest import EphemeralKey, Fail, require  # noqa: E402
 import qualify as zq  # noqa: E402  (Zebra node launcher and RPC from #429)
 
-BLOCK_SECONDS = {"litecoin": 150, "bitcoin": 600, "zcash": 75}
-OTHER_LOCK_BLOCKS = {"litecoin": 48, "bitcoin": 6}
+BLOCK_SECONDS = {"litecoin": 150, "bitcoin": 600, "dogecoin": 60, "zcash": 75}
+OTHER_LOCK_BLOCKS = {"litecoin": 48, "bitcoin": 6, "dogecoin": 120}
+OTHER_AMOUNT = {"litecoin": 4 * 100_000_000, "bitcoin": 4 * 100_000_000, "dogecoin": 1000 * 100_000_000}
 SAFETY_SECONDS = 1800
 ZEC_CONTRACT = 1_000_000
 ZEC_FEE = 10_000
@@ -80,9 +81,14 @@ class ZecTool:
 def main() -> int:
     name = os.environ.get("PAIR_CHAIN", "litecoin")
     cli = {"litecoin": ("LITECOIN_BIN_DIR", "litecoin-cli", "LITECOIN_REGTEST_DATADIR"),
-           "bitcoin": ("BITCOIN_BIN_DIR", "bitcoin-cli", "BITCOIN_REGTEST_DATADIR")}[name]
-    ltc = Chain(name, os.path.join(os.environ[cli[0]], cli[1]), os.environ[cli[2]])
-    pair = ("LTC" if name == "litecoin" else "BTC") + "/ZEC"
+           "bitcoin": ("BITCOIN_BIN_DIR", "bitcoin-cli", "BITCOIN_REGTEST_DATADIR"),
+           "dogecoin": None}[name]
+    if name == "dogecoin":
+        from doge_leg import DogeChain
+        ltc = DogeChain(os.path.join(os.environ["DOGECOIN_BIN_DIR"], "dogecoin-cli"), os.environ["DOGECOIN_REGTEST_DATADIR"])
+    else:
+        ltc = Chain(name, os.path.join(os.environ[cli[0]], cli[1]), os.environ[cli[2]])
+    pair = {"litecoin": "LTC", "bitcoin": "BTC", "dogecoin": "DOGE"}[name] + "/ZEC"
     lock_blocks = OTHER_LOCK_BLOCKS[name]
     evidence = Path(os.environ.get("PAIR_EVIDENCE", pair.replace("/", "-").lower() + "-swap.jsonl")).open("w")
     results: dict[str, str] = {}
@@ -123,7 +129,7 @@ def main() -> int:
             alice = EphemeralKey(tmp, "alice")
             bob = EphemeralKey(tmp, "bob")
             keys += [alice, bob]
-            ltc_amount = 4 * 100_000_000
+            ltc_amount = OTHER_AMOUNT[name]
 
             # --- happy path --------------------------------------------------
             secret = os.urandom(32)
@@ -154,7 +160,8 @@ def main() -> int:
 
             # --- time-lock ordering ------------------------------------------
             grid = {"litecoin": ([[12, 12], [16, 12]], [[24, 12], [48, 12]]),
-                    "bitcoin": ([[3, 12], [4, 12]], [[5, 12], [6, 12]])}[name]
+                    "bitcoin": ([[3, 12], [4, 12]], [[5, 12], [6, 12]]),
+                    "dogecoin": ([[30, 12], [40, 12]], [[45, 12], [120, 12]])}[name]
             refused = []
             for a_blocks, b_blocks in grid[0] + grid[1]:
                 try:
