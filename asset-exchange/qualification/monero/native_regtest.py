@@ -76,7 +76,7 @@ def main() -> int:
         results[name] = "PASS"
         log.write(json.dumps({"scenario": name, "status": "PASS", **data}) + "\n")
         log.flush()
-        print(f"XMR_NATIVE PASS {name}")
+        print(f"XMR_NATIVE PASS {name} " + json.dumps(data))
 
     def mine(n: int, address: str) -> int:
         res = rpc(d, "generateblocks", {"amount_of_blocks": n, "wallet_address": address})

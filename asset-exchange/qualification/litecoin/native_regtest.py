@@ -142,7 +142,7 @@ def main() -> int:
         results[name] = "PASS"
         log.write(json.dumps({"scenario": name, "status": "PASS", **data}, default=str) + "\n")
         log.flush()
-        print(f"LTC_NATIVE PASS {name}")
+        print(f"LTC_NATIVE PASS {name} " + json.dumps(data, default=str))
 
     def refused(raw: bytes) -> str:
         res = node("testmempoolaccept", [raw.hex()])[0]
