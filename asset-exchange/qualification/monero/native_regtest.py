@@ -56,6 +56,13 @@ def rpc(port: int, method: str, params: dict | None = None, *, allow_error: bool
 
 
 
+def pool_size(port: int) -> int:
+    req = urllib.request.Request(f"http://127.0.0.1:{port}/get_transaction_pool_hashes", data=b"{}",
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return len(json.loads(resp.read()).get("tx_hashes") or [])
+
+
 def main() -> int:
     d = int(os.environ.get("MONEROD_RPC_PORT", "18081"))
     wa = int(os.environ.get("WALLET_A_PORT", "18083"))
@@ -172,10 +179,28 @@ def main() -> int:
         incoming = rpc(wc, "incoming_transfers", {"transfer_type": "all"}).get("transfers", [])
         require(any(t["tx_hash"] == txid and t["amount"] == AMOUNT for t in incoming),
                 "view-only wallet does not see the payment")
-        spend_try = rpc(wc, "transfer", {"destinations": [{"amount": ATOMIC // 10, "address": addr_a}]},
-                        allow_error=True)
-        require("__error__" in spend_try, "view-only wallet was able to build a spend")
-        record("view_only", seesPayment=True, spendRefused=spend_try["__error__"].get("message", "")[:120])
+        # A view-only wallet can only prepare an UNSIGNED transaction set (cold-signing
+        # model). It must not sign nor relay; the spend key holder (Bob) signs.
+        pool_before = pool_size(d)
+        prep = rpc(wc, "transfer", {"destinations": [{"amount": ATOMIC // 10, "address": addr_c}]},
+                   allow_error=True)
+        if "__error__" in prep:
+            record("view_only", seesPayment=True, prepareRefused=prep["__error__"].get("message", "")[:160])
+        else:
+            require(prep.get("unsigned_txset") and not prep.get("tx_blob"),
+                    f"view-only wallet produced a signed transaction: {sorted(prep)}")
+            selfsign = rpc(wc, "sign_transfer", {"unsigned_txset": prep["unsigned_txset"]}, allow_error=True)
+            require("__error__" in selfsign, "view-only wallet signed its own unsigned set")
+            pool_after = pool_size(d)
+            require(pool_after == pool_before, "view-only wallet relayed a transaction")
+            signed = rpc(wb, "sign_transfer", {"unsigned_txset": prep["unsigned_txset"]})
+            sub = rpc(wc, "submit_transfer", {"tx_data_hex": signed["signed_txset"]})
+            mine(1, addr_a)
+            rpc(wa, "refresh")
+            cold_txid = sub["tx_hash_list"][0]
+            record("view_only", seesPayment=True, unsignedOnly=True,
+                   selfSignRefused=selfsign["__error__"].get("message", "")[:160],
+                   relayedByViewOnly=False, coldSignedBySpendKeyHolder=cold_txid)
     finally:
         log.write(json.dumps({"scenario": "summary", "results": results, "realFunds": False,
                               "mainnet": False, "swapQualified": False, "qualified": False}) + "\n")
