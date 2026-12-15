@@ -1,0 +1,10 @@
+/home/runner/work/_temp/pair/litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz: OK
+/home/runner/work/_temp/pair/bitcoin-31.1-x86_64-linux-gnu.tar.gz: OK
+zebrad-7.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+zebrad: OK
+PAIR PASS {"pair": "BTC/ZEC", "scenario": "provenance", "status": "PASS", "segwitChain": "bitcoin", "segwitNode": "/Satoshi:31.1.0/", "zebraGenesis": "029f11d80ef9765602235e1bc9727e3eb6ba20839319f761fee920d63401e327", "zecBlocks": 110}
+PAIR PASS {"pair": "BTC/ZEC", "scenario": "happy_path", "status": "PASS", "aliceLockSegwit": "774a9802309cef6ab1d60279bd090fe53e34270ec35e58eb40ea337a4f17a1d2", "bobFundZec": "cc416ddfb60d611383e53cd70454afc174878d29a7f4ff72f890b6d925f0e479", "aliceClaimZec": "0af1ad3c6e766aa031f1e0350e9d57836f15b1a278d8c7ec41923de28c7acb54", "preimageReadFromZebraBlock": "b87cab9f511e3ad0eaeb6969291f2ce3bad6e64f33c26e478dbbf02999fd2c21", "bobClaimSegwit": "524ce1773216140f94c2e701514749da66a61025a7bec81a69cb4c0158d3ce1c", "zecFeeZat": 10000}
+PAIR PASS {"pair": "BTC/ZEC", "scenario": "timeout_order", "status": "PASS", "refused": [[3, 12], [4, 12]], "accepted": [[5, 12], [6, 12]], "blockSeconds": {"litecoin": 150, "bitcoin": 600, "zcash": 75}, "safetySeconds": 1800}
+PAIR PASS {"pair": "BTC/ZEC", "scenario": "alice_vanishes", "status": "PASS", "zecEarlyRefundRefused": "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction is locked until after block height 124", "bobRefundZec": "22aa53654192d5d8cb07845f91475c1331bce1243f2e6df290b91a8d9a8d1a23", "aliceRefundSegwit": "2ac88c3402cbb86fb6a425c24451537e44aebafcb40b55a14a15895f362e1c89", "bobRefundBeforeAlice": true}
+Artifact zec-swaps successfully finalized. Artifact ID 16836732779
+Artifact zec-swaps has been successfully uploaded! Final size is 4775 bytes. Artifact ID is 16836732779

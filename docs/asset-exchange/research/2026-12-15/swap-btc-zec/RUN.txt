@@ -1,0 +1,5 @@
+Run: https://github.com/khemisset18/gpubnb/actions/runs/49447910374 (job 152213763349, zec-swaps)
+Commit: 45710964cb95aa534802b7aeae47d91d3d61bc83
+Nodes: Bitcoin Core (BITCOIN_CORE_TOOLCHAIN.lock), zebrad 7.1.0 (attested, binary 6341e1f2…), Regtest, no peers
+Same job re-ran LTC/ZEC 4/4.
+Real funds: none
