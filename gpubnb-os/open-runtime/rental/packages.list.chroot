@@ -1,0 +1,10 @@
+# GPUbnb rental host layer
+xfsprogs
+fdisk
+nftables
+apparmor
+busybox-static
+openssl
+iproute2
+kmod
+udev

@@ -1,0 +1,5 @@
+@smithy/credential-provider-imds@4.5.2 · Apache-2.0 section 4(d) NOTICE review
+Archive: https://registry.npmjs.org/@smithy/credential-provider-imds/-/credential-provider-imds-4.5.2.tgz
+Archive tree sha256: 99ea7b1617328ff56df4378c3d60e5491ee81accd8ca92850d28baac1f7ce7f1
+The archive distributed by the licensor contains no NOTICE file. Section 4(d) therefore adds no attribution text; the licence text and copyright notices are reproduced in the package notice.
+Redistribution keeps the archive unmodified; GPUbnb does not add a NOTICE of its own to this component.

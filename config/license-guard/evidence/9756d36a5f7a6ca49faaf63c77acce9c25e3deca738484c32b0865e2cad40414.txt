@@ -1,0 +1,6 @@
+prisma@6.19.3 · install-time scripts
+preinstall: node scripts/preinstall-entry.js
+pinned file scripts/preinstall-entry.js sha256 d6385b9abaee148d114260990efb85507429831b8e57ad7610d7afed08831dda
+pinned file preinstall/index.js sha256 90395c828b92a1756433f6388ac7f1ab26d3967c2d679d8e22c1a89b5768586c
+
+Review: preinstall runs scripts/preinstall-entry.js, which calls preinstall/index.js main(): it prints a message and exits when the Node.js version is unsupported. The bundled file neither requires child_process, http, https nor calls fetch; it downloads and writes nothing.

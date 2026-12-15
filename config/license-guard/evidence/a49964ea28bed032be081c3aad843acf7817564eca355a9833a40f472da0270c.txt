@@ -1,0 +1,5 @@
+cluster-key-slot@1.1.1 · Apache-2.0 section 4(d) NOTICE review
+Archive: https://registry.npmjs.org/cluster-key-slot/-/cluster-key-slot-1.1.1.tgz
+Archive tree sha256: 3dccad6b8d0409c37a785527f1f9aff263bd1963cc87443e7f38280654e5f288
+The archive distributed by the licensor contains no NOTICE file. Section 4(d) therefore adds no attribution text; the licence text and copyright notices are reproduced in the package notice.
+Redistribution keeps the archive unmodified; GPUbnb does not add a NOTICE of its own to this component.

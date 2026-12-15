@@ -1,0 +1,13 @@
+[Unit]
+Description=GPUbnb recovery mode switch
+DefaultDependencies=no
+Before=gpubnb-storage.service docker.service docker.socket
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/gpubnb-recovery boot
+StandardOutput=journal+console
+
+[Install]
+WantedBy=sysinit.target

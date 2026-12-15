@@ -1,0 +1,5 @@
+esbuild@0.28.1 · install-time scripts
+postinstall: node install.js
+pinned file install.js sha256 612294e278914443bdcf81cb17f54afec34dbdd2ebd999a6ee187912320cc315
+
+Review: postinstall runs install.js. It locates the binary of the locked platform package @esbuild/<platform>@0.28.1 and accepts it only if its SHA-256 equals the value recorded for that platform in esbuild.binaryHashes of package.json; it then runs it once to check the version. Only if the platform package is missing does it install it with npm or fetch the same archive from registry.npmjs.org, with the same SHA-256 check. GPUbnb installs with npm ci from the lockfile, so the locked, reviewed platform archive is used. esbuild is a development dependency and the API image prunes it.

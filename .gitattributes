@@ -1,1 +1,11 @@
 * text=auto eol=lf
+# Licence evidence, SPDX references and notices are addressed or checked by SHA-256 and
+# reproduce upstream texts byte for byte (some use CRLF): never normalise them.
+config/license-guard/evidence/** -text
+config/license-guard/spdx/** -text
+apps/api/THIRD-PARTY-NOTICES*.txt -text
+apps/host-desktop/THIRD-PARTY-NOTICES.txt -text
+apps/api/admission/evidence/** -text
+compliance/evidence/** -text
+apps/host-desktop/THIRD-PARTY-NOTICES.rust.txt -text
+programs/gpu_escrow/THIRD-PARTY-NOTICES.rust.txt -text

@@ -21,6 +21,7 @@ process.env.PLATFORM_WALLET ??= '11111111111111111111111111111111';
 
 const { activateGatewaySession } = await import('../src/workspace-gateway.js');
 const { ensureCompatibleMachineWorkspace } = await import('../src/machine-workspace-catalog.js');
+const { admitBookingForTest, admitLaunchForTest } = await import('./helpers/admission.js');
 
 // Real gap found live during the PC A <-> PC B test: activateGatewaySession is the one
 // true start of the commercial rental clock (a real upstream frame proven exchanged with
@@ -80,6 +81,7 @@ async function seedReadySession(prisma: PrismaClient, suffix: string, options: {
   const bookingEndsAt = options.bookingEndsAt ?? new Date(now.getTime() + 3_600_000);
   const booking = await prisma.booking.create({
     data: {
+      ...await admitBookingForTest(prisma, { buyerId: renter.id, listingId: listing.id }),
       buyerId: renter.id, listingId: listing.id, idempotencyKey: `idem_act_${suffix}`,
       startsAt: bookingStartsAt, endsAt: bookingEndsAt,
       quotedLamports: 1_000_000n, expectedSeconds: options.expectedSeconds,
@@ -99,6 +101,7 @@ async function seedReadySession(prisma: PrismaClient, suffix: string, options: {
   });
   const session = await prisma.workspaceSession.create({
     data: {
+      admissionDecisionId: await admitLaunchForTest(prisma, { bookingId: booking.id, machineWorkspaceId: machineWorkspace.id }),
       bookingId: booking.id, renterId: renter.id, machineId: machine.id,
       machineWorkspaceId: machineWorkspace.id, jobId: job.id,
       status: WorkspaceSessionStatus.READY, isolationType: 'DOCKER',

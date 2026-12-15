@@ -1,0 +1,6 @@
+@prisma/client@6.19.3 · install-time scripts
+postinstall: node scripts/postinstall.js
+pinned file scripts/postinstall.js sha256 26a1ee611276787062e1518a5dab6f22c580efa721864d8206cd6bad55a21983
+pinned file scripts/default-index.js sha256 8036a2646bbf3d6de5fa2fae2b284f5d8900d1000c35531cad1a8f2b92c40589
+
+Review: postinstall writes a default client stub to node_modules/.prisma/client (scripts/default-index.js) and, when it finds a schema, runs the locally installed `prisma generate --postinstall`. Generation copies the query engine library downloaded by @prisma/engines (pinned in config/license-guard/components/prisma-engines-c2990dca-downloads.json) and the reviewed WebAssembly engine of prisma@6.19.3 into node_modules/.prisma/client. It downloads nothing itself.

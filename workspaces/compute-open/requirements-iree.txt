@@ -1,0 +1,10 @@
+# IREE compiler 3.14.0 (CPython >= 3.12 abi3 wheel) and ml-dtypes (CPython 3.13 wheel), x86_64.
+# The IREE runtime is not taken from PyPI: the Dockerfile builds it from source without
+# the CUDA and HIP drivers of the published wheel.
+# Installed with --require-hashes --no-deps: numpy and sympy come from Debian main.
+iree-base-compiler==3.14.0 \
+    --hash=sha256:df19f8598fd90bdbdd5b5bc2aebb96a9b9059cbf2fb740c874eff4baea7c0955
+# Runtime dependency of iree.runtime (dtypes); Apache-2.0, includes Eigen (MPL-2.0).
+# Requires NumPy >= 2.1 on CPython 3.13: Debian trixie ships 2.2.
+ml-dtypes==0.7.0 \
+    --hash=sha256:5fb56999e1a03f47af5583af4089e00d04b68f87d4fadd659a5927ecd7687c3d

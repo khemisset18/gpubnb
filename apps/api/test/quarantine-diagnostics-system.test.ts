@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test, { before } from 'node:test';
+import test, { after, before } from 'node:test';
 import {
   BookingStatus,
   ListingResourceMode,
@@ -30,6 +30,7 @@ const { detectAvailableRepair, applyRepair } = await import('../src/machine-repa
 const { createExactGpuListing, RentalListingError, computeLifecycleStatus } = await import('../src/rental-listing-service.js');
 const { allocateBookingResources, ResourceAllocationError } = await import('../src/resource-allocation-service.js');
 const { syncGpuMiningResourcesFromAccelerators } = await import('../src/mining-resource-inventory.js');
+const { admitBookingForTest } = await import('./helpers/admission.js');
 import type { AcceleratorTelemetry } from '../src/accelerator-telemetry.js';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
@@ -41,7 +42,10 @@ const hasDb = Boolean(process.env.DATABASE_URL);
 // file's own disposable fixtures before running, in real FK dependency
 // order, makes reruns reliable without depending on every test cleaning up
 // after itself individually.
-before(async () => {
+// The same cleanup also runs after the file: its fixtures include an
+// AWAITING_DEPOSIT booking, and the orphaned-deposit reconciler tests count such
+// bookings across the whole database.
+async function removeDisposableFixtures() {
   if (!hasDb) return;
   const prisma = new PrismaClient();
   try {
@@ -80,7 +84,9 @@ before(async () => {
   } finally {
     await prisma.$disconnect();
   }
-});
+}
+before(removeDisposableFixtures);
+after(removeDisposableFixtures);
 
 function gpu(deviceId: string): AcceleratorTelemetry {
   return {
@@ -320,7 +326,7 @@ test('repair never clears a quarantine by itself - a fresh diagnostic remains ma
       data: { ownerId: owner.id, machineId: machine.id, title: 't', description: 'd'.repeat(20), hourlyLamports: 1_000_000n, status: ListingStatus.PENDING_GPU_VERIFICATION, resourceMode: ListingResourceMode.FULL_MACHINE },
     });
     const booking = await prisma.booking.create({
-      data: { buyerId: buyer.id, listingId: listing.id, idempotencyKey: 'idem-repair1', startsAt: new Date('2026-01-01'), endsAt: new Date('2026-01-02'), quotedLamports: 1n, expectedSeconds: 3600, status: BookingStatus.COMPLETED },
+      data: { ...await admitBookingForTest(prisma, { buyerId: buyer.id, listingId: listing.id }), buyerId: buyer.id, listingId: listing.id, idempotencyKey: 'idem-repair1', startsAt: new Date('2026-01-01'), endsAt: new Date('2026-01-02'), quotedLamports: 1n, expectedSeconds: 3600, status: BookingStatus.COMPLETED },
     });
     const accel = await prisma.accelerator.findFirstOrThrow({ where: { machineId: machine.id } });
     await prisma.acceleratorAllocation.create({
@@ -368,7 +374,7 @@ test('a quarantined machine cannot be rented (allocateBookingResources fails clo
       data: { ownerId: owner.id, machineId: machine.id, title: 't', description: 'd'.repeat(20), hourlyLamports: 1_000_000n, status: ListingStatus.ACTIVE, resourceMode: ListingResourceMode.FULL_MACHINE },
     });
     const booking = await prisma.booking.create({
-      data: { buyerId: buyer.id, listingId: listing.id, idempotencyKey: 'idem-rent1', startsAt: new Date(Date.now() + 60_000), endsAt: new Date(Date.now() + 3_660_000), quotedLamports: 1n, expectedSeconds: 3600, status: BookingStatus.AWAITING_DEPOSIT },
+      data: { ...await admitBookingForTest(prisma, { buyerId: buyer.id, listingId: listing.id }), buyerId: buyer.id, listingId: listing.id, idempotencyKey: 'idem-rent1', startsAt: new Date(Date.now() + 60_000), endsAt: new Date(Date.now() + 3_660_000), quotedLamports: 1n, expectedSeconds: 3600, status: BookingStatus.AWAITING_DEPOSIT },
     });
     await prisma.$transaction((tx) => enterQuarantine(tx, {
       machineId: machine.id, reasonCode: 'AGENT_SECURITY_FAILURE', reason: 'entered', source: 'test',

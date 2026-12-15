@@ -206,8 +206,39 @@ def normalize_device(raw: AcceleratorDevice | dict[str, Any], provider_name: str
     )
 
 
+class VfioPassthroughProvider:
+    """The card a VM host rents whole (Workspace vm-gpu). No GPU driver runs on such
+    a host, so the card is described from sysfs, not from a vendor tool."""
+
+    name = "vm-gpu-vfio"
+
+    def __init__(self, config: dict[str, Any] | None = None) -> None:
+        self.config = config
+
+    def _config(self) -> dict[str, Any]:
+        if self.config is not None:
+            return self.config
+        try:
+            from .storage import load_config
+
+            value = load_config()
+        except Exception:
+            return {}
+        return value if isinstance(value, dict) else {}
+
+    def probe(self) -> bool:
+        from .vm_gpu_runtime import vm_gpu_enabled
+
+        return vm_gpu_enabled(self._config())
+
+    def inventory(self) -> Iterable[dict[str, Any]]:
+        from .vm_gpu_runtime import pci_accelerators
+
+        return pci_accelerators(self._config())
+
+
 def installed_providers() -> list[AcceleratorProvider]:
-    providers: list[AcceleratorProvider] = [BuiltinGpuProvider(), JsonDirectoryProvider()]
+    providers: list[AcceleratorProvider] = [BuiltinGpuProvider(), JsonDirectoryProvider(), VfioPassthroughProvider()]
     try:
         entries = importlib.metadata.entry_points(group=ENTRY_POINT_GROUP)
     except TypeError:  # Python 3.9 compatibility

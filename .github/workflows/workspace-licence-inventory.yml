@@ -1,0 +1,80 @@
+name: Workspace licence inventory
+
+# Builds the Workspace images that have no published digest from their Dockerfiles (no
+# push), exports each root filesystem and records what is inside: an SPDX SBOM from syft
+# and the Debian package inventory (archive area, copyright file, DEP-5 licences) used by
+# the Zero Royalty registry. Nothing here approves an image: the listing is evidence for
+# docs/compliance/WORKSPACE_LICENSE_MATRIX.md.
+on:
+  pull_request:
+    paths: ['workspaces/**', 'services/compute/**', 'scripts/os-sbom-compare.mjs', '.github/workflows/workspace-licence-inventory.yml']
+  push:
+    paths: ['workspaces/**', 'services/compute/**', 'scripts/os-sbom-compare.mjs', '.github/workflows/workspace-licence-inventory.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { workspace: cloud-desktop, dockerfile: workspaces/cloud-desktop/Dockerfile, context: workspaces/cloud-desktop }
+          - { workspace: creator, dockerfile: workspaces/creator/Dockerfile, context: workspaces/creator }
+          - { workspace: cad, dockerfile: workspaces/cad/Dockerfile, context: workspaces/cad }
+          - { workspace: gaming, dockerfile: workspaces/gaming/Dockerfile, context: workspaces/gaming }
+          - { workspace: mobile, dockerfile: workspaces/mobile/Dockerfile, context: workspaces/mobile }
+          - { workspace: mobile-open-tools, dockerfile: workspaces/mobile/Dockerfile.open-tools, context: workspaces/mobile }
+          - { workspace: security-lab, dockerfile: workspaces/security-lab/Dockerfile, context: workspaces/security-lab }
+          - { workspace: compute-open, dockerfile: workspaces/compute-open/Dockerfile, context: . }
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Free disk space for desktop images
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - name: Build ${{ matrix.workspace }} from its Dockerfile (not pushed)
+        run: docker build --file "${{ matrix.dockerfile }}" --tag "gpubnb-inventory/${{ matrix.workspace }}:ci" "${{ matrix.context }}"
+      - name: Export the root filesystem
+        run: |
+          mkdir -p "$RUNNER_TEMP/rootfs" "$RUNNER_TEMP/evidence"
+          docker image inspect "gpubnb-inventory/${{ matrix.workspace }}:ci" --format '{{.Id}}' | tee "$RUNNER_TEMP/evidence/image-id.txt"
+          cid=$(docker create "gpubnb-inventory/${{ matrix.workspace }}:ci")
+          docker export "$cid" | sudo tar -x -C "$RUNNER_TEMP/rootfs" --exclude='dev/*'
+          docker rm "$cid"
+      - uses: anchore/sbom-action/download-syft@28d71544de8eaf1b958d335707167c5f783590ad # v0.22.2
+      - name: Record the SBOM and the Debian package inventory
+        run: |
+          sudo "$(command -v syft)" scan "dir:$RUNNER_TEMP/rootfs" -o spdx-json > "$RUNNER_TEMP/evidence/${{ matrix.workspace }}.spdx.json"
+          if [ -f "$RUNNER_TEMP/rootfs/var/lib/dpkg/status" ]; then
+            node scripts/os-sbom-compare.mjs "$RUNNER_TEMP/rootfs" --write --reference "$RUNNER_TEMP/evidence/${{ matrix.workspace }}.packages.json"
+          else
+            echo "No dpkg database: the image is not Debian-based; only the SPDX SBOM describes it."
+          fi
+          node -e '
+            const fs = require("fs"); const [spdx, pkgs, name] = process.argv.slice(1);
+            const s = JSON.parse(fs.readFileSync(spdx, "utf8"));
+            const types = {}; for (const p of s.packages ?? []) { const t = (p.externalRefs ?? []).find(r => r.referenceType === "purl")?.referenceLocator?.split("/")[0] ?? "other"; types[t] = (types[t] ?? 0) + 1; }
+            const noLicence = (s.packages ?? []).filter(p => !p.licenseDeclared || p.licenseDeclared === "NOASSERTION").length;
+            console.log(`SUMMARY ${name} syft-packages=${(s.packages ?? []).length} by-type=${JSON.stringify(types)} without-declared-licence=${noLicence}`);
+            if (fs.existsSync(pkgs)) {
+              const d = JSON.parse(fs.readFileSync(pkgs, "utf8")).packages;
+              const areas = {}; for (const p of d) areas[p.area] = (areas[p.area] ?? 0) + 1;
+              const lic = {}; for (const p of d) for (const l of p.licences ?? ["free-text"]) lic[l] = (lic[l] ?? 0) + 1;
+              console.log(`SUMMARY ${name} dpkg=${d.length} areas=${JSON.stringify(areas)} no-copyright=${d.filter(p => !p.copyright).length} free-text=${d.filter(p => !p.licences).length}`);
+              console.log(`SUMMARY ${name} licences=${JSON.stringify(Object.entries(lic).sort((a, b) => b[1] - a[1]).slice(0, 25))}`);
+              const flagged = d.filter(p => p.area !== "main" || (p.licences ?? []).some(l => /LicenseRef-debian-(non-?free|proprietary|NVIDIA|Google|Android)/i.test(l)));
+              for (const p of flagged) console.log(`FLAG ${name} ${p.name} ${p.version} area=${p.area} licences=${JSON.stringify(p.licences)}`);
+            }
+          ' "$RUNNER_TEMP/evidence/${{ matrix.workspace }}.spdx.json" "$RUNNER_TEMP/evidence/${{ matrix.workspace }}.packages.json" "${{ matrix.workspace }}"
+      - name: Upload the inventory
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: workspace-licence-inventory-${{ matrix.workspace }}
+          path: ${{ runner.temp }}/evidence/
+          if-no-files-found: error

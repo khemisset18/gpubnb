@@ -111,10 +111,10 @@ test('Developer renter routes are registered (via device-authorization-routes) a
   assert.deepEqual(compatibleWorkspaceChoices(compatiblePrivateBetaMachine).map(item=>item.slug),['compute']);
 });
 
-test('the full workspace catalogue always covers all thirteen manifests, once each',()=>{
+test('the full workspace catalogue always covers all fourteen manifests, once each',()=>{
   const catalogue=allWorkspaceCompatibility(compatiblePrivateBetaMachine);
-  assert.equal(catalogue.length,13);
-  assert.equal(new Set(catalogue.map(item=>item.slug)).size,13);
+  assert.equal(catalogue.length,14);
+  assert.equal(new Set(catalogue.map(item=>item.slug)).size,14);
 });
 
 test('the catalogue only marks a workspace bookable when it is both compatible and executable, never from compatibility alone',()=>{
@@ -134,7 +134,8 @@ test('the catalogue only marks a workspace bookable when it is both compatible a
   assert.equal(bySlug.api.bookable,true);
   assert.equal(bySlug.mobile.bookable,true);
   assert.equal(bySlug['security-lab'].bookable,true);
-  for(const slug of catalogue.map(item=>item.slug))if(slug!=='compute'&&slug!=='developer'&&slug!=='data'&&slug!=='ai'&&slug!=='video'&&slug!=='audio'&&slug!=='api'&&slug!=='mobile'&&slug!=='security-lab')assert.equal(bySlug[slug].bookable,false,`${slug} must not be bookable yet even though it is compatible`);
+  assert.equal(bySlug['vm-gpu'].bookable,true);
+  for(const slug of catalogue.map(item=>item.slug))if(slug!=='compute'&&slug!=='developer'&&slug!=='data'&&slug!=='ai'&&slug!=='video'&&slug!=='audio'&&slug!=='api'&&slug!=='mobile'&&slug!=='security-lab'&&slug!=='vm-gpu')assert.equal(bySlug[slug].bookable,false,`${slug} must not be bookable yet even though it is compatible`);
 });
 
 test('an incompatible workspace in the full catalogue is explained, not silently hidden',()=>{
@@ -179,14 +180,14 @@ test('retry is not scoped to a single workspace slug, and re-enqueues using the 
   // 'compute' joined this list once a failed GPU_PROOF session was found to have no
   // recovery path at all (real live incident, 2026-09-02) - see workspace-preparation-recovery.test.ts
   // for the compute-specific job-type branching this required.
-  assert.match(body,/slug:\{in:\['compute','developer','data','ai','video','audio','api','mobile','security-lab'\]\}/);
+  assert.match(body,/slug:\{in:\['compute','developer','data','ai','video','audio','api','mobile','security-lab','vm-gpu'\]\}/);
   assert.match(body,/workspaceSlug=row\.machineWorkspace\.workspace\.slug/);
   assert.doesNotMatch(body,/workspaceSlug:'developer'/);
 });
 
 test('the workspace-gateway route filters and the executable-slug gate all agree on which slugs run through the persistent gateway',async()=>{
   const gateway=await readFile(path.join(sourceRoot,'workspace-gateway.ts'),'utf8');
-  assert.match(gateway,/GATEWAY_WORKSPACE_SLUGS.*=.*\['developer','data','ai','video','audio','api','mobile','security-lab'\]/);
+  assert.match(gateway,/GATEWAY_WORKSPACE_SLUGS.*=.*\['developer','data','ai','video','audio','api','mobile','security-lab','vm-gpu'\]/);
   const matches=gateway.match(/slug:\{in:GATEWAY_WORKSPACE_SLUGS\}/g)??[];
   assert.equal(matches.length,5,'all five agent-facing gateway routes (activate, desired, data-plane-host, register, usage) must use the shared slug list');
   const { executableWorkspaceSlugs }=await import('../src/machine-workspace-catalog.js');
@@ -201,6 +202,7 @@ test('the workspace-gateway route filters and the executable-slug gate all agree
   assert.ok(executableWorkspaceSlugs.includes('api'));
   assert.ok(executableWorkspaceSlugs.includes('mobile'));
   assert.ok(executableWorkspaceSlugs.includes('security-lab'));
+  assert.ok(executableWorkspaceSlugs.includes('vm-gpu'));
 });
 
 test('AI Workspace has its own real booking, status and access routes, parallel to Data\'s',async()=>{
@@ -329,4 +331,47 @@ test('Security Lab Workspace is bookable now that its real runtime has been buil
   const securityLab=catalogue.find(item=>item.slug==='security-lab')!;
   assert.equal(securityLab.compatible,true);
   assert.equal(securityLab.bookable,true);
+});
+
+test('vm-gpu Workspace has its own booking, status and access routes: KVM/VFIO session, VM preparation job, Gateway access',async()=>{
+  const renterRoutes=await readFile(path.join(sourceRoot,'workspace-renter-routes.ts'),'utf8');
+  assert.match(renterRoutes,/app\.post\('\/bookings\/:bookingId\/workspace\/vm-gpu'/);
+  assert.match(renterRoutes,/ensureCompatibleMachineWorkspace\(db,booking\.listing\.machineId,'vm-gpu'/);
+  assert.match(renterRoutes,/type:JobType\.WORKSPACE_PREPARE,parameters:\{workspaceSlug:'vm-gpu'/);
+  assert.match(renterRoutes,/isolationType:'KVM_VFIO'/);
+  assert.match(renterRoutes,/preparationStep:'VM_GPU_REQUESTED'/);
+  const createStart=renterRoutes.indexOf("app.post('/bookings/:bookingId/workspace/vm-gpu'");
+  const statusStart=renterRoutes.indexOf("app.get('/bookings/:bookingId/workspace/vm-gpu/status'");
+  const accessStart=renterRoutes.indexOf("app.post('/bookings/:bookingId/workspace/vm-gpu/access'");
+  const developerStatusStart=renterRoutes.indexOf("app.get('/bookings/:bookingId/workspace'");
+  assert.ok(createStart>=0&&statusStart>createStart&&accessStart>statusStart&&developerStatusStart>accessStart);
+  // Same admission gate as every Workspace: nothing starts without an admitted launch.
+  assert.match(renterRoutes.slice(createStart,statusStart),/admitLaunch\(tx,\{bookingId,machineWorkspaceId:machineWorkspace\.id\}\)/);
+  assert.match(renterRoutes.slice(statusStart,accessStart),/slug: 'vm-gpu'/);
+  assert.match(renterRoutes.slice(accessStart,developerStatusStart),/slug: 'vm-gpu'/);
+  assert.match(renterRoutes.slice(accessStart,developerStatusStart),/issueWorkspaceAccessGrant/);
+});
+
+test('vm-gpu is the one ISOLATED_VM profile, bookable on a VM host without Docker or a GPU driver',async()=>{
+  const { workspaceRuntimeProfile }=await import('../src/workspace-runtime-profiles.js');
+  const profile=workspaceRuntimeProfile('vm-gpu')!;
+  assert.equal(profile.runtime,'ISOLATED_VM');
+  assert.equal(profile.surface,'DESKTOP');
+  assert.equal(profile.privileged,false);
+  assert.equal(profile.hostAccess,false);
+  const vmHost={ramTotalMiB:65536,diskTotalMiB:2_000_000,vramMiB:null,cudaVersion:null,dockerAvailable:false,nvidiaRuntimeAvailable:false,operatingSystem:'Linux',virtualizationAvailable:true,desktopGpuRenderingAvailable:false};
+  const entry=allWorkspaceCompatibility(vmHost).find(item=>item.slug==='vm-gpu')!;
+  assert.equal(entry.compatible,true);
+  assert.equal(entry.bookable,true);
+  // A container Workspace is not offered on such a host.
+  assert.equal(allWorkspaceCompatibility(vmHost).find(item=>item.slug==='developer')!.bookable,false);
+});
+
+test('the agent reports the VM host preparation steps and the API accepts them',async()=>{
+  const server=await readFile(path.join(sourceRoot,'server.ts'),'utf8');
+  for(const step of ['VERIFYING_HOST_FIRMWARE','VERIFYING_IOMMU','BINDING_VFIO'])assert.match(server,new RegExp(`workspacePreparationStep=z\\.enum\\(\\[[^\\]]*'${step}'`));
+  // Shown to the renter as the workspace verification phase (the routes module needs
+  // the full API config to import, so its source is checked like the routes above).
+  const renterRoutes=await readFile(path.join(sourceRoot,'workspace-renter-routes.ts'),'utf8');
+  assert.match(renterRoutes,/if \(step === 'VERIFYING_HOST_FIRMWARE' \|\| step === 'VERIFYING_IOMMU' \|\| step === 'BINDING_VFIO'\) return 'VERIFYING_WORKSPACE';/);
 });

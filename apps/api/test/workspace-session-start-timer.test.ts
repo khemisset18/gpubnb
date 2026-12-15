@@ -16,6 +16,7 @@ import {
   WorkspaceRelease,
   WorkspaceSessionStatus,
 } from '@prisma/client';
+import { admitBookingForTest, admitLaunchForTest } from './helpers/admission.js';
 
 // Regression coverage for the rental clock fix on POST /workspace-sessions/:id/start
 // (Compute workspaces only - Developer workspaces go through the equivalent, already-
@@ -175,6 +176,7 @@ test('workspace-sessions/:id/start formula: expiresAt tracks expectedSeconds, no
       bookingEndsAt = new Date(Date.now() + 5 * 60_000);
       const booking = await tx.booking.create({
         data: {
+          ...await admitBookingForTest(tx, { buyerId: renter.id, listingId: listing.id }),
           buyerId: renter.id,
           listingId: listing.id,
           idempotencyKey: `idem_${suffix}`,
@@ -187,6 +189,7 @@ test('workspace-sessions/:id/start formula: expiresAt tracks expectedSeconds, no
 
       const session = await tx.workspaceSession.create({
         data: {
+          admissionDecisionId: await admitLaunchForTest(tx, { bookingId: booking.id, machineWorkspaceId: machineWorkspace.id }),
           bookingId: booking.id,
           renterId: renter.id,
           machineId: machine.id,

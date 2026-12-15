@@ -1,0 +1,4 @@
+# Installed in the last package pass of the live build: the systemd-resolved
+# postinst points /etc/resolv.conf at the stub resolver, which would break
+# name resolution for any later apt run inside the build chroot.
+systemd-resolved

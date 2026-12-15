@@ -60,3 +60,12 @@ from .workspace_gateway_v7 import install as _install_workspace_gateway_v7
 
 _install_workspace_gateway_v7()
 del _install_workspace_gateway_v7
+
+# Whole-GPU virtual machine sessions (Workspace vm-gpu, profile kvm-vfio): the card
+# is bound to vfio-pci and given to one QEMU/KVM VM; the renter's screen is a
+# loopback noVNC bridge reached through the same relay. Every container Workspace
+# keeps the v7 behaviour unchanged.
+from .workspace_gateway_v8 import install as _install_workspace_gateway_v8
+
+_install_workspace_gateway_v8()
+del _install_workspace_gateway_v8

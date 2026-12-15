@@ -1,0 +1,4 @@
+@rollup/rollup-linux-arm-gnueabihf@4.62.2 · binaries distributed in the archive
+rollup.linux-arm-gnueabihf.node elf 1862412 bytes sha256 d2d4e4f70346016a74205c773906578593fdea80fca5ad47170a25e5e247fadb
+
+Review (reviewed): Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.

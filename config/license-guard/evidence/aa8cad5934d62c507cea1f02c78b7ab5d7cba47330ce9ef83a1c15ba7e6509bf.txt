@@ -1,0 +1,4 @@
+@rollup/rollup-darwin-arm64@4.62.2 · binaries distributed in the archive
+rollup.darwin-arm64.node macho 1780336 bytes sha256 1b14be77a4e56595d6d6a326855705aab673ad4f3f7cefe50055d8895f58c5f5
+
+Review (reviewed): Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.

@@ -1,0 +1,7 @@
+Quoted excerpt of https://www.docker.com/legal/docker-subscription-service-agreement/, retrieved 2026-12-13 through the session fetch tool.
+The page bytes were not retained, so no digest of the page itself exists; only these quotes are evidence.
+
+Page header: "Docker Subscription Service Agreement | Docker"; "Last updated on December 9, 2026".
+Section 4.3 (verbatim, read through the fetch tool): "The use of Docker Desktop without a paid subscription for Services, is further restricted (i) to use for a non-commercial open source project and/or (ii) ... use in a commercial undertaking with fewer than 250 employees and less than US $10,000,000 (or equivalent local currency) in annual revenue."
+"Government Entities shall not use Docker Desktop ... without a paid subscription for Services."
+The page does not mention Docker Engine.

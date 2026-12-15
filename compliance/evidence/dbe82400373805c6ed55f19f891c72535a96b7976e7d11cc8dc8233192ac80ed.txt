@@ -1,0 +1,25 @@
+Excerpt of WHENCE: Driver and License lines of the GPU sections only.
+
+Driver: radeon - ATI Radeon
+Licence: MIT
+[File: entries in this section: 27]
+
+Driver: radeon - ATI Radeon
+Licence: Redistributable. See LICENSE.radeon for details.
+[File: entries in this section: 220]
+
+Driver: amdgpu - AMD Radeon
+Licence: Redistributable. See LICENSE.amdgpu for details.
+[File: entries in this section: 738]
+
+Driver: i915 - Intel Graphics driver
+License: Redistributable. See LICENSE.i915 for details
+[File: entries in this section: 126]
+
+Driver: xe - Intel Graphics driver
+License: Redistributable. See LICENSE.xe for details
+[File: entries in this section: 14]
+
+Driver: nouveau - NVIDIA GPU driver
+Licence: Redistributable. See LICENCE.nvidia for details
+[File: entries in this section: 303]

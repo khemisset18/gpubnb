@@ -25,6 +25,7 @@ process.env.INTERNAL_SERVICE_TOKEN ??= 'test-internal-token-0123456789abcdef';
 process.env.PLATFORM_WALLET ??= '11111111111111111111111111111111';
 
 const { claimNextAgentJob } = await import('../src/agent-job-claim.js');
+const { admitBookingForTest } = await import('./helpers/admission.js');
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 
@@ -54,6 +55,7 @@ async function seedMachineWithQueuedJobs(prisma: PrismaClient, suffix: string, j
     listings.push(listing);
     const booking = await prisma.booking.create({
       data: {
+        ...await admitBookingForTest(prisma, { buyerId: renter.id, listingId: listing.id }),
         buyerId: renter.id, listingId: listing.id, idempotencyKey: `idem_claim_${suffix}_${i}`,
         startsAt: now, endsAt: new Date(now.getTime() + 3_600_000),
         quotedLamports: 1_000_000n, expectedSeconds: 60, status: BookingStatus.ACTIVE,

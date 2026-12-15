@@ -26,6 +26,7 @@ process.env.INTERNAL_SERVICE_TOKEN ??= 'test-internal-token-0123456789abcdef';
 process.env.PLATFORM_WALLET ??= '11111111111111111111111111111111';
 
 const { reconcileOrphanedDepositBookings } = await import('../src/dev-booking-reconciler.js');
+const { admitBookingForTest } = await import('./helpers/admission.js');
 
 // Real-database regression for the crash-orphan gap identified in the previous audit
 // pass: POST /bookings creates the Booking row and calls allocateBookingResources() as
@@ -81,6 +82,7 @@ async function createBooking(
 ) {
   const booking = await tx.booking.create({
     data: {
+      ...await admitBookingForTest(tx, { buyerId: buyerId, listingId: listingId }),
       buyerId,
       listingId,
       idempotencyKey: `idem_${suffix}`,

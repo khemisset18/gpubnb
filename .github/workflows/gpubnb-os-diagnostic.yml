@@ -1,0 +1,156 @@
+name: GPUbnb OS diagnostic
+
+on:
+  pull_request:
+    paths: ['gpubnb-os/open-runtime/**', '.github/workflows/gpubnb-os-diagnostic.yml', 'scripts/os-sbom-compare.mjs', 'compliance/os/**']
+  push:
+    paths: ['gpubnb-os/open-runtime/**', '.github/workflows/gpubnb-os-diagnostic.yml', 'scripts/os-sbom-compare.mjs', 'compliance/os/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostic-iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build Debian diagnostic ISO in an ephemeral builder
+        run: |
+          mkdir "$RUNNER_TEMP/os-evidence"
+          docker pull debian:trixie-slim
+          docker image inspect --format '{{json .RepoDigests}}' debian:trixie-slim > "$RUNNER_TEMP/os-evidence/builder-image.json"
+          docker run --rm --privileged \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/gpubnb-os/open-runtime,dst=/recipe,readonly" \
+            --mount "type=bind,src=$RUNNER_TEMP/os-evidence,dst=/evidence" \
+            debian:trixie-slim bash -euc '
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends ca-certificates live-build debootstrap \
+                squashfs-tools xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin dosfstools mtools
+              dpkg-query -W > /evidence/builder-packages.txt
+              bash /recipe/build-diagnostic.sh /evidence
+            '
+      - name: Boot the ISO without network or a writable disk
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 xorriso squashfs-tools
+          qemu-system-x86_64 --version > "$RUNNER_TEMP/os-evidence/qemu-version.txt"
+          bash gpubnb-os/open-runtime/boot-probe.sh "$RUNNER_TEMP/os-evidence/gpubnb-diagnostic.iso" "$RUNNER_TEMP/os-evidence/boot"
+      - name: Boot the ISO as a rental host (storage, limits, isolation, recovery)
+        run: |
+          if [ -e /dev/kvm ]; then sudo chmod 0666 /dev/kvm; fi
+          bash gpubnb-os/open-runtime/rental-probe.sh "$RUNNER_TEMP/os-evidence/gpubnb-diagnostic.iso" "$RUNNER_TEMP/os-evidence/rental"
+      - uses: anchore/sbom-action/download-syft@28d71544de8eaf1b958d335707167c5f783590ad # v0.22.2
+      - name: Generate the SPDX SBOM from the exact booted ISO
+        run: |
+          xorriso -osirrox on -indev "$RUNNER_TEMP/os-evidence/gpubnb-diagnostic.iso" \
+            -extract /live/filesystem.squashfs "$RUNNER_TEMP/diagnostic.squashfs"
+          sudo unsquashfs -no-xattrs -processors 2 -d "$RUNNER_TEMP/os-rootfs" "$RUNNER_TEMP/diagnostic.squashfs"
+          sudo "$(command -v syft)" scan "dir:$RUNNER_TEMP/os-rootfs" -o spdx-json > "$RUNNER_TEMP/os-evidence/os.spdx.json"
+          cd "$RUNNER_TEMP/os-evidence"
+          sha256sum os.spdx.json > os.spdx.sha256
+      - name: Compare the packages of the booted ISO with the Zero Royalty registry
+        # Refuses packages outside Debian main, packages without a copyright file, and any
+        # package added or removed compared with compliance/os/gpubnb-os-open.packages.json.
+        # The list read from this exact image is kept as evidence and printed for review.
+        run: |
+          node scripts/os-sbom-compare.mjs "$RUNNER_TEMP/os-rootfs" --write --reference "$RUNNER_TEMP/os-evidence/os-packages.json"
+          node -e 'for (const p of JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).packages) console.log("OSPKG " + JSON.stringify(p))' "$RUNNER_TEMP/os-evidence/os-packages.json"
+          node scripts/os-sbom-compare.mjs "$RUNNER_TEMP/os-rootfs"
+      - name: Upload diagnostics and fingerprints
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpubnb-os-diagnostic-evidence
+          path: |
+            ${{ runner.temp }}/os-evidence/*.log
+            ${{ runner.temp }}/os-evidence/*.json
+            ${{ runner.temp }}/os-evidence/*.txt
+            ${{ runner.temp }}/os-evidence/SHA256SUMS
+            ${{ runner.temp }}/os-evidence/os.spdx.sha256
+            ${{ runner.temp }}/os-evidence/boot/*.log
+            ${{ runner.temp }}/os-evidence/rental/*.log
+            ${{ runner.temp }}/os-evidence/rental/*.txt
+          if-no-files-found: error
+
+  # Same ISO under the OPEN_ZERO_ROYALTY_FW_R1 firmware profile: the two GPU firmware
+  # packages of compliance/os/firmware-profiles.json are added from non-free-firmware and
+  # nothing else. Boots it without a GPU, then refuses any other non-main package, any
+  # firmware file outside the profile's directories and any package without a copyright
+  # file. The two packages are not in the strict reference list, so only those two may be
+  # reported as NOT_IN_REGISTRY.
+  firmware-fw-r1-iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build the FW_R1 ISO in an ephemeral builder
+        run: |
+          mkdir "$RUNNER_TEMP/os-evidence"
+          docker pull debian:trixie-slim
+          docker run --rm --privileged \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/gpubnb-os/open-runtime,dst=/recipe,readonly" \
+            --mount "type=bind,src=$RUNNER_TEMP/os-evidence,dst=/evidence" \
+            -e GPUBNB_FIRMWARE_PROFILE=OPEN_ZERO_ROYALTY_FW_R1 \
+            debian:trixie-slim bash -euc '
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends ca-certificates live-build debootstrap \
+                squashfs-tools xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin dosfstools mtools
+              bash /recipe/build-diagnostic.sh /evidence
+            '
+      - name: Boot the FW_R1 ISO without network or a writable disk
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 xorriso squashfs-tools
+          bash gpubnb-os/open-runtime/boot-probe.sh "$RUNNER_TEMP/os-evidence/gpubnb-diagnostic.iso" "$RUNNER_TEMP/os-evidence/boot"
+      - name: Check the packages against the FW_R1 firmware profile
+        run: |
+          xorriso -osirrox on -indev "$RUNNER_TEMP/os-evidence/gpubnb-diagnostic.iso" \
+            -extract /live/filesystem.squashfs "$RUNNER_TEMP/fw.squashfs"
+          sudo unsquashfs -no-xattrs -processors 2 -d "$RUNNER_TEMP/os-rootfs" "$RUNNER_TEMP/fw.squashfs"
+          node scripts/os-sbom-compare.mjs "$RUNNER_TEMP/os-rootfs" --write --reference "$RUNNER_TEMP/os-evidence/os-packages-fw-r1.json"
+          set +e
+          node scripts/os-sbom-compare.mjs "$RUNNER_TEMP/os-rootfs" --firmware-profile OPEN_ZERO_ROYALTY_FW_R1 | tee "$RUNNER_TEMP/os-evidence/fw-r1-compare.txt"
+          set -e
+          node -e '
+            const fs = require("fs");
+            const lines = fs.readFileSync(process.argv[1], "utf8").split("\n");
+            const allowed = Object.keys(JSON.parse(fs.readFileSync("compliance/os/firmware-profiles.json", "utf8")).profiles.OPEN_ZERO_ROYALTY_FW_R1.packages);
+            const errors = lines.filter(l => l.startsWith("::error::"));
+            const other = errors.filter(l => !allowed.some(name => l.startsWith(`::error::NOT_IN_REGISTRY: ${name} `)));
+            const admitted = allowed.filter(name => lines.some(l => l.startsWith(`::warning::FIRMWARE_PROFILE: ${name} `)));
+            console.log(`admitted by FW_R1: ${admitted.join(", ") || "none"}`);
+            if (other.length || admitted.length !== allowed.length) { console.error(other.join("\n") || "a profile package is missing from the image"); process.exit(1); }
+          ' "$RUNNER_TEMP/os-evidence/fw-r1-compare.txt"
+          node -e 'for (const p of JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).packages) if (p.area !== "main") console.log("FWPKG " + JSON.stringify({ ...p, firmwareFiles: p.firmwareFiles?.length }))' "$RUNNER_TEMP/os-evidence/os-packages-fw-r1.json"
+      - name: Upload the FW_R1 evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpubnb-os-fw-r1-evidence
+          path: |
+            ${{ runner.temp }}/os-evidence/*.json
+            ${{ runner.temp }}/os-evidence/*.txt
+            ${{ runner.temp }}/os-evidence/SHA256SUMS
+            ${{ runner.temp }}/os-evidence/boot/*.log
+          if-no-files-found: error
+
+  rental-host-tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Storage, resources, signed updates and recovery on loop devices
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xfsprogs fdisk nftables openssl
+          sudo bash gpubnb-os/open-runtime/rental/test/local.sh

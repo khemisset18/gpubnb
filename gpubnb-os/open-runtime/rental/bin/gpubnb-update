@@ -1,0 +1,90 @@
+#!/bin/bash
+# Signed, anti-rollback OS updates staged into the inactive slot (a/b) of the
+# dedicated storage.
+#
+# A bundle is a directory with:
+#   manifest      format=gpubnb-os-update/1, version=N (integer), kernel=RELEASE,
+#                 then one "file SHA256 SIZE NAME" line per file
+#   manifest.sig  Ed25519 signature of manifest, raw 64 bytes
+#   vmlinuz, initrd.img, filesystem.squashfs
+#
+# Only the key provisioned in /etc/gpubnb/update-signing.pub is trusted; without
+# it nothing can be staged. A version must be greater than every version already
+# installed or staged.
+set -euo pipefail
+. "$(dirname -- "$(readlink -f -- "$0")")/gpubnb-common"
+KEY=$GPUBNB_ETC/update-signing.pub
+OS=$GPUBNB_DATA/os
+REQUIRED=(vmlinuz initrd.img filesystem.squashfs)
+
+refuse() { die UPDATE_REFUSED "$1"; }
+
+current_version() {
+  local v=0 f
+  for f in "$GPUBNB_ETC/os-version" "$OS/max-version"; do
+    if [[ -r $f ]]; then local x; x=$(<"$f"); [[ $x =~ ^[0-9]+$ ]] && (( x > v )) && v=$x; fi
+  done
+  printf '%s\n' "$v"
+}
+
+verify() {
+  local dir=$1 version="" kernel="" line count=0 name hash size seen=" "
+  [[ -r $KEY ]] || refuse signing_key_not_provisioned
+  [[ -f $dir/manifest && -f $dir/manifest.sig ]] || refuse manifest_or_signature_missing
+  [[ $(stat -c %s -- "$dir/manifest.sig") == 64 ]] || refuse bad_signature
+  openssl pkeyutl -verify -pubin -inkey "$KEY" -rawin -in "$dir/manifest" -sigfile "$dir/manifest.sig" >/dev/null 2>&1 || refuse bad_signature
+  [[ $(head -n1 -- "$dir/manifest") == format=gpubnb-os-update/1 ]] || refuse unknown_format
+  while IFS= read -r line; do
+    case $line in
+      format=*) ;;
+      version=*) version=${line#version=} ;;
+      kernel=*) kernel=${line#kernel=} ;;
+      file\ *)
+        read -r _ hash size name extra <<<"$line"
+        [[ -z ${extra:-} && $hash =~ ^[a-f0-9]{64}$ && $size =~ ^[0-9]+$ && $name =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]] || refuse bad_manifest_entry
+        [[ $seen != *" $name "* ]] || refuse duplicate_file
+        seen+="$name "
+        [[ -f $dir/$name && ! -L $dir/$name ]] || refuse "missing_file:$name"
+        [[ $(stat -c %s -- "$dir/$name") == "$size" ]] || refuse "size_mismatch:$name"
+        [[ $(sha256sum -- "$dir/$name" | cut -d' ' -f1) == "$hash" ]] || refuse "hash_mismatch:$name"
+        count=$(( count + 1 )) ;;
+      *) refuse bad_manifest_line ;;
+    esac
+  done < "$dir/manifest"
+  [[ $version =~ ^[0-9]{1,12}$ ]] || refuse bad_version
+  [[ $kernel =~ ^[A-Za-z0-9._+-]{1,64}$ ]] || refuse bad_kernel
+  for name in "${REQUIRED[@]}"; do [[ $seen == *" $name "* ]] || refuse "required_file_missing:$name"; done
+  (( version > $(current_version) )) || refuse "not_newer:$version"
+  VERIFIED_VERSION=$version
+}
+
+stage() {
+  local dir=$1 active=a target tmp name
+  verify "$dir"
+  mkdir -p -- "$OS"
+  [[ -r $OS/active ]] && active=$(<"$OS/active")
+  [[ $active == b ]] && target=a || target=b
+  tmp=$OS/slot-$target.staging
+  rm -rf -- "$tmp" "$OS/slot-$target"
+  mkdir -m 0700 -- "$tmp"
+  while read -r kind _ _ name; do
+    [[ $kind == file ]] || continue
+    cp --reflink=auto -- "$dir/$name" "$tmp/$name"
+  done < "$dir/manifest"
+  cp -- "$dir/manifest" "$dir/manifest.sig" "$tmp/"
+  # Re-verify what was written to the slot, not just the source bundle.
+  ( verify "$tmp" ) || refuse staged_copy_corrupt
+  sync -f -- "$tmp"
+  mv -T -- "$tmp" "$OS/slot-$target"
+  printf '%s\n' "$VERIFIED_VERSION" > "$OS/max-version.tmp" && mv -f -- "$OS/max-version.tmp" "$OS/max-version"
+  printf 'slot=%s version=%s tries=3\n' "$target" "$VERIFIED_VERSION" > "$OS/pending.tmp" && mv -f -- "$OS/pending.tmp" "$OS/pending"
+  sync -f -- "$OS/pending"
+  marker "UPDATE_STAGED slot=$target version=$VERIFIED_VERSION"
+}
+
+case ${1:-} in
+  verify) [[ $# == 2 ]] || exit 2; verify "$2"; marker "UPDATE_VERIFIED version=$VERIFIED_VERSION" ;;
+  stage) [[ $# == 2 ]] || exit 2; stage "$2" ;;
+  status) printf 'installed=%s active=%s pending=%s\n' "$(current_version)" "$(cat "$OS/active" 2>/dev/null || echo a)" "$(cat "$OS/pending" 2>/dev/null || echo none)" ;;
+  *) echo 'usage: gpubnb-update verify BUNDLE|stage BUNDLE|status' >&2; exit 2 ;;
+esac

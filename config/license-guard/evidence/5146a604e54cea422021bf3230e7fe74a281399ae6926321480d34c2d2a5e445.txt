@@ -1,0 +1,6 @@
+cluster-key-slot@1.1.1 · licence determination
+Declared in package.json: Apache-2.0
+Determined licence: Apache-2.0
+Archive: https://registry.npmjs.org/cluster-key-slot/-/cluster-key-slot-1.1.1.tgz (sha512-rwHwUfXL40Chm1r08yrhU3qpUvdVlgkKNeyeGPOxnW8/SyVDvgRaed/Uz54AqWNaTCAThlj6QAs3TZcKI0xDEw==)
+Files examined: LICENSE sha256 0ea1dc735df3fd3f0fc0dba5034b813589254667028874a1e7f4492fd27a3756
+LICENSE is the standard Apache-2.0 boilerplate notice ("Licensed under the Apache License, Version 2.0 ... you may not use this library except in compliance with the License"), which differs from the SPDX header template only by "library" instead of "file". It names Mike Diarmid as copyright holder. The archive has no NOTICE file. The notice reproduces the boilerplate and the SPDX Apache-2.0 text, as section 4(a) requires.

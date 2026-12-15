@@ -1,0 +1,45 @@
+{
+  "data-root": "/var/lib/gpubnb/docker",
+  "storage-driver": "overlay2",
+  "storage-opts": [
+    "overlay2.size=20G"
+  ],
+  "features": {
+    "containerd-snapshotter": false
+  },
+  "exec-opts": [
+    "native.cgroupdriver=systemd"
+  ],
+  "cgroup-parent": "gpubnb-rental.slice",
+  "icc": false,
+  "no-new-privileges": true,
+  "live-restore": true,
+  "userland-proxy": false,
+  "log-driver": "local",
+  "log-opts": {
+    "max-size": "10m",
+    "max-file": "3"
+  },
+  "default-ulimits": {
+    "nofile": {
+      "Name": "nofile",
+      "Soft": 65536,
+      "Hard": 65536
+    },
+    "nproc": {
+      "Name": "nproc",
+      "Soft": 4096,
+      "Hard": 8192
+    }
+  },
+  "default-address-pools": [
+    {
+      "base": "10.217.0.0/16",
+      "size": 24
+    }
+  ],
+  "dns": [
+    "9.9.9.9",
+    "1.1.1.1"
+  ]
+}

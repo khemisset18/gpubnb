@@ -1,0 +1,6 @@
+bowser@2.14.1 · licence determination
+Declared in package.json: MIT
+Determined licence: LicenseRef-bowser-MIT-with-contact-clause
+Archive: https://registry.npmjs.org/bowser/-/bowser-2.14.1.tgz (sha512-tzPjzCxygAKWFOJP011oxFHs57HzIhOEracIgAePE4pqB3LikALKnSzUyU4MGs9/iCEUuHlAJTjTc5M+u7YEGg==)
+Files examined: LICENSE sha256 dfde54fedc270c2a305d9a9f993d93f706d34624455a2fd2d2a05ca34d8ae8c3
+package.json declares MIT but LICENSE is the MIT text plus one extra condition: distributions that substantially alter, remove or disable functionality must replace or remove the Original Author's bug-reporting contact details. The text grants use, copy, modification, distribution and sale without fee. GPUbnb redistributes the archive unmodified, so the extra condition is not triggered. Commercial use, hosting and redistribution are permitted without royalty. The archive is pulled by @aws-sdk/core for browser user-agent parsing.

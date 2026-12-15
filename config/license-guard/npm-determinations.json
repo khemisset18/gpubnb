@@ -1,0 +1,59 @@
+{
+  "abstract-logging@2.0.1": {
+    "license": "MIT",
+    "files": {
+      "package.json": "33f6c3a8ec869b76fba4173cd688d1865ae74d746cc3f3b5d85abf9f40ab4038",
+      "Readme.md": "e1a86711fb5055c0e66901276b7d2c843554bf5f1dab218c069c8b9d17148e81"
+    },
+    "attribution": "abstract-logging 2.0.1 by James Sumners <james.sumners@gmail.com>.\nLicence declared by the author: package.json \"license\": \"MIT\"; Readme.md \"## License\" section: \"[MIT License](http://jsumners.mit-license.org/)\".\nThe archive contains no licence file; the MIT licence text follows.",
+    "noticeAppendix": [
+      "MIT"
+    ],
+    "rationale": "The archive (index.js, package.json, Readme.md, test.js) carries no licence file, and the upstream repository github.com/jsumners/abstract-logging has none at the root of its master branch (raw LICENSE and LICENSE.md return 404 on 2026-12-13). The author declares MIT twice in the published archive: package.json \"license\": \"MIT\" and the Readme.md \"License\" section linking to the MIT licence. The grant is therefore MIT; the notice reproduces the SPDX MIT text attributed to the declared author. The package is a no-op logger required by fastify."
+  },
+  "bowser@2.14.1": {
+    "license": "LicenseRef-bowser-MIT-with-contact-clause",
+    "files": {
+      "LICENSE": "dfde54fedc270c2a305d9a9f993d93f706d34624455a2fd2d2a05ca34d8ae8c3"
+    },
+    "rationale": "package.json declares MIT but LICENSE is the MIT text plus one extra condition: distributions that substantially alter, remove or disable functionality must replace or remove the Original Author's bug-reporting contact details. The text grants use, copy, modification, distribution and sale without fee. GPUbnb redistributes the archive unmodified, so the extra condition is not triggered. Commercial use, hosting and redistribution are permitted without royalty. The archive is pulled by @aws-sdk/core for browser user-agent parsing."
+  },
+  "cluster-key-slot@1.1.1": {
+    "license": "Apache-2.0",
+    "files": {
+      "LICENSE": "0ea1dc735df3fd3f0fc0dba5034b813589254667028874a1e7f4492fd27a3756"
+    },
+    "noticeAppendix": [
+      "Apache-2.0"
+    ],
+    "rationale": "LICENSE is the standard Apache-2.0 boilerplate notice (\"Licensed under the Apache License, Version 2.0 ... you may not use this library except in compliance with the License\"), which differs from the SPDX header template only by \"library\" instead of \"file\". It names Mike Diarmid as copyright holder. The archive has no NOTICE file. The notice reproduces the boilerplate and the SPDX Apache-2.0 text, as section 4(a) requires."
+  },
+  "exsolve@1.1.0": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "d37af134e0d0b998393188394202052e2ff6cd5d18efb2fcc81ba7b00ad77b75"
+    },
+    "rationale": "LICENSE contains four MIT texts: exsolve (Pooya Parsa), the import-meta-resolve code it derives from (Titus Wormer), Node.js (Node.js contributors) and the parts of Node.js originating from joyent/node (Joyent, Inc.). Each text is MIT; all four are reproduced in the notice."
+  },
+  "giget@2.0.0": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "858a63872e40ca764098e48cfcec054efaa1330dfa6c7d5c0b3fdcb3a44a9d95"
+    },
+    "rationale": "LICENSE contains the MIT text of giget and, for bundled third-party code, the ISC texts of node-tar, fs-minipass, minipass and the Blue Oak Model License 1.0.0 text of the bundled isaacs packages that use it. ISC and BlueOak-1.0.0 are permissive and only require the licence text to accompany copies; all texts are reproduced in the notice."
+  },
+  "glob@14.0.6": {
+    "license": "BlueOak-1.0.0",
+    "files": {
+      "LICENSE.md": "a49c9ba464796f65b59fca3f1e6ca40912df1e859f575383223f7ec6c5baae09"
+    },
+    "rationale": "LICENSE.md states that packages under src/ follow their own LICENSE files and that the remainder is under the Blue Oak Model License 1.0.0, whose full text follows. The archive's src/ directory contains only glob's own TypeScript sources (glob.ts, has-magic.ts, ignore.ts, index.ts, pattern.ts, processor.ts, walker.ts) and no other licence file, so the whole archive is BlueOak-1.0.0."
+  },
+  "source-map-js@1.2.1": {
+    "license": "BSD-3-Clause",
+    "files": {
+      "LICENSE": "6cb0631f71c7749763fd3dd1d5bee52dd1070ec17f2edc1710079ad070bd2fbd"
+    },
+    "rationale": "LICENSE is the Mozilla source-map BSD-3-Clause text. It differs from the SPDX template only in clause 3 wording (\"Neither the names of the Mozilla Foundation nor the names of project contributors may be used\"), which keeps the same non-endorsement condition. Development dependency of the Host Desktop build (vite); not shipped."
+  }
+}

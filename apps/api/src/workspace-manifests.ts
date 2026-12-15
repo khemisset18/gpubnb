@@ -99,33 +99,8 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // Developer; Security Lab: tshark/YARA/radare2 onto Developer). Not yet
  // buildable/testable here - see docs/SESSION_RESUME.md section 8.
  manifest({slug:'cad',name:'CAD Workspace',icon:'📐',category:'CAD',release:'UPCOMING',summary:'FreeCAD avec rendu GPU réel en environnement isolé (architecture prête, aucun hôte Linux GPU disponible pour le valider)',technologies:['FreeCAD','Selkies-GStreamer','WebSocket'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:16384,diskMiB:61440,vramMiB:6144,docker:true,nvidiaRuntime:true,desktopGpuRendering:true},recommended:{ramMiB:32768,diskMiB:122880,vramMiB:12288}}),
- // 'Sunshine' and 'Moonlight' intentionally absent from `technologies`:
- // re-confirmed via web search that Sunshine has NO TCP-only fallback at
- // all (UDP-blocked = black screen, by Sunshine's own community's own
- // documented troubleshooting), and Moonlight is normally a *native*
- // client app, not a browser client - neither fits this platform's
- // all-in-browser model or its TCP-only relay. What's real (see
- // docs/SESSION_RESUME.md section 8/9): the same Selkies-GStreamer
- // foundation already live-tested for Creator/Cloud Desktop/CAD, with
- // Steam layered on top - confirmed live: the official Ubuntu multiverse
- // `steam-installer` package installs cleanly and its real launcher
- // bootstraps (creates its real ~/.steam install directory) inside this
- // exact image's real Xvfb display. The renter brings their own Steam
- // account and owned games, GPUbnb redistributes nothing.
- // Important correction from this session's own earlier, more cautious
- // plan: confirmed live (Selkies' own startup config dump) that its
- // DEFAULT transport is plain WebSocket, not WebRTC - "serving the web
- // interface, signaling, and media on a single port" (Selkies' own docs) -
- // WebRTC is opt-in only, for a later latency optimization. This means
- // the *default* mode needs no new TURN/WebRTC infrastructure at all: it
- // is a real, ordinary WebSocket connection, and this platform's existing
- // Gateway already proves that exact relay pattern in production
- // (Developer Workspace's own code-server terminal already relays real
- // WebSocket frames through the identical loopback-proxy.js path).
- // `desktopGpuRendering` required, `virtualization` dropped (this is
- // planned as a container, not a VM). No Sunshine/Moonlight-tier latency
- // guarantee in this default mode - a documented, honest tradeoff.
- manifest({slug:'gaming',name:'Gaming Workspace',icon:'🎮',category:'GAMING',release:'EXPERIMENTAL',summary:'Jeu distant via navigateur (Steam, comptes et jeux apportés par le locataire) - architecture prête, rendu GPU non validé sur cet hôte',technologies:['Steam','Selkies-GStreamer','WebSocket'],license:'USER_ACCOUNT_REQUIRED',minimum:{ramMiB:16384,diskMiB:102400,vramMiB:8192,docker:true,nvidiaRuntime:true,desktopGpuRendering:true},recommended:{ramMiB:32768,diskMiB:204800,vramMiB:12288}}),
+ // Qualification of browser media and the rented GPU is tracked in workspaces/gaming/NOT_YET_WORKING.md.
+ manifest({slug:'gaming',name:'Gaming Workspace',icon:'🎮',category:'GAMING',release:'EXPERIMENTAL',summary:'Bureau de jeu expérimental accessible par navigateur, avec logiciels apportés par le locataire selon leurs licences',technologies:['Selkies-GStreamer','WebSocket'],license:'MIXED',minimum:{ramMiB:16384,diskMiB:102400,vramMiB:8192,docker:true,nvidiaRuntime:true,desktopGpuRendering:true},recommended:{ramMiB:32768,diskMiB:204800,vramMiB:12288}}),
  // An interactive Ardour/Audacity GUI and VST plugin hosting are
  // intentionally absent from `technologies`: both need the same
  // containerized-remote-desktop runtime this platform doesn't have working
@@ -133,6 +108,13 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // JupyterLab with an ffmpeg build that has genuine audio DSP filters
  // (loudnorm EBU R128 normalization, acompressor, multi-band equalizers),
  // confirmed live with a real processed .wav file. No GPU is used or needed.
+ // The renter gets the whole card in a KVM/QEMU virtual machine (VFIO passthrough)
+ // and installs their own system, drivers and software under their own licences:
+ // GPUbnb ships nothing inside the VM and the host loads no GPU driver or firmware
+ // (gpubnb-os/vm-gpu). Screen in the browser through noVNC (MPL-2.0, Debian main)
+ // over the same Gateway as every Workspace. No Docker on such a host; VRAM is not
+ // measured by a driver there, so it is not a minimum.
+ manifest({slug:'vm-gpu',name:'Machine virtuelle GPU',icon:'🖥️',category:'DESKTOP',release:'BETA',summary:'Machine virtuelle avec la carte graphique entière (VFIO) : votre système, vos pilotes, écran dans le navigateur',technologies:['KVM','QEMU','VFIO','noVNC'],license:'USER_LICENSE_REQUIRED',minimum:{ramMiB:16384,diskMiB:102400,virtualization:true},recommended:{ramMiB:32768,diskMiB:262144}}),
  manifest({slug:'audio',name:'Audio Workspace',icon:'🎧',category:'AUDIO',release:'BETA',summary:'Traitement et normalisation audio par script',technologies:['FFmpeg','JupyterLab','Python'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:40960,docker:true},recommended:{ramMiB:16384,diskMiB:102400}}),
 ]);
 

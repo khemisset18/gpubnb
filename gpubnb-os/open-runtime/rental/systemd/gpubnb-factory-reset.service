@@ -1,0 +1,14 @@
+[Unit]
+Description=GPUbnb factory reset of renter data (recovery mode only)
+Requires=gpubnb-storage.service
+After=gpubnb-storage.service
+ConditionPathExists=/run/gpubnb/recovery
+ConditionKernelCommandLine=gpubnb.factory-reset
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'exec /usr/local/sbin/gpubnb-recovery factory-reset "$(tr " " "\\n" </proc/cmdline | sed -n "s/^gpubnb.factory-reset=//p" | head -n1)"'
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target

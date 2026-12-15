@@ -1,0 +1,20 @@
+#!/bin/bash
+# VM qualification only (never installed in GPUbnb OS): reports the state the
+# boot left behind, prepares the next scenario, then powers the VM off.
+set -uo pipefail
+grep -qw gpubnb.vmcheck /proc/cmdline || exit 0
+state() { systemctl show -p "$2" --value "$1" 2>/dev/null; }
+data=/var/lib/gpubnb
+mounted=no; findmnt -n "$data" >/dev/null && mounted=yes
+renter=absent; [[ -e $data/docker/volumes/gpubnb-vm-renter ]] && renter=present
+reset=no; [[ -e $data/state/factory-reset ]] && reset=yes
+nft=no; nft list table inet gpubnb >/dev/null 2>&1 && nft=yes
+echo "GPUBNB_VMCHECK docker=$(systemctl is-active docker.service) data_mounted=$mounted boots=$(cat $data/state/boots 2>/dev/null || echo none)" \
+  "rental_memory_max=$(state gpubnb-rental.slice MemoryMax) rental_cpu=$(state gpubnb-rental.slice CPUQuotaPerSecUSec)" \
+  "host_memory_min=$(state gpubnb-host.slice MemoryMin) parent_memory_min=$(state gpubnb.slice MemoryMin) firewall=$nft recovery=$([[ -e /run/gpubnb/recovery ]] && echo yes || echo no)" \
+  "factory_reset=$reset renter_volume=$renter" > /dev/console
+if grep -qw gpubnb.vmcheck=leave-renter-data /proc/cmdline && systemctl is-active -q docker.service; then
+  docker volume create gpubnb-vm-renter >/dev/null && echo 'GPUBNB_VMCHECK renter_volume_created' > /dev/console
+fi
+journalctl -b -o short-monotonic --no-pager -u 'gpubnb-*' -u docker.service > /dev/ttyS1 2>&1 || true
+systemctl poweroff

@@ -32,6 +32,7 @@ process.env.PLATFORM_WALLET ??= '11111111111111111111111111111111';
 const { ensureCompatibleMachineWorkspace } = await import('../src/machine-workspace-catalog.js');
 const { registerWorkspaceRenterRoutes } = await import('../src/workspace-renter-routes.js');
 const { config } = await import('../src/config.js');
+const { admitBookingForTest, admitLaunchForTest } = await import('./helpers/admission.js');
 
 // Full API-level regression test for the two incidents fixed in this repo:
 //   1. A WorkspaceSession could read status=READY (and the renter-facing phase
@@ -183,6 +184,7 @@ test('gateway register is the only thing that makes a Developer workspace openab
 
   const booking = await prisma.booking.create({
     data: {
+      ...await admitBookingForTest(prisma, { buyerId: renter.id, listingId: listing.id }),
       buyerId: renter.id,
       listingId: listing.id,
       idempotencyKey: `idem_${suffix}`,
@@ -215,6 +217,7 @@ test('gateway register is the only thing that makes a Developer workspace openab
   // ready, but the gateway has not registered yet.
   const session = await prisma.workspaceSession.create({
     data: {
+      admissionDecisionId: await admitLaunchForTest(prisma, { bookingId: booking.id, machineWorkspaceId: machineWorkspace.id }),
       bookingId: booking.id, renterId: renter.id, machineId: machine.id,
       machineWorkspaceId: machineWorkspace.id, jobId: job.id,
       status: WorkspaceSessionStatus.READY, isolationType: 'DOCKER',
