@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -322,6 +323,16 @@ class Parsers(unittest.TestCase):
         serial = "noise\n[  12.0] gpubnb: " + vm.GUEST_MARK + json.dumps(payload) + "\nmore\n"
         self.assertEqual(vm.guest_result(serial), payload)
         self.assertIsNone(vm.guest_result("nothing"))
+
+    def test_full_guest_result_has_its_own_serial_port(self):
+        serial = Path("/run/r/guest-full.serial.log")
+        self.assertEqual(vm.probe_log(serial), Path("/run/r/guest-full.probe.log"))
+        bench = vm.Bench.__new__(vm.Bench)
+        with mock.patch.object(vm, "first", side_effect=lambda paths: paths[0]), \
+                mock.patch.object(vm, "live_medium", return_value="/dev/sr0"):
+            argv = bench.guest_argv(["0000:01:00.0"], "full", "kvm", serial, Path("/run/r/q.qmp"))
+        ports = [argv[i + 1] for i, x in enumerate(argv) if x == "-serial"]
+        self.assertEqual(ports, ["file:/run/r/guest-full.serial.log", "file:/run/r/guest-full.probe.log"])
 
     def test_qmp_pci_ids(self):
         reply = {"return": [{"bus": 0, "devices": [

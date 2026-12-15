@@ -71,6 +71,13 @@ OVMF_CODE = ("/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_CODE.fd", 
 OVMF_VARS = ("/usr/share/OVMF/OVMF_VARS_4M.fd", "/usr/share/OVMF/OVMF_VARS.fd")
 USB_LABELS = ("GPUBNBVM", "GPUBNBBENCH", "GPUBNB", "VENTOY")
 GUEST_MARK = "GPUBNB_GUEST "
+
+
+def probe_log(serial: Path) -> Path:
+    """The test VM's second serial port (ttyS1): only the probe result is written
+    there. ttyS0 is the kernel console, with a login that hangs the line up, so a
+    long JSON line on it can be spliced or cut."""
+    return serial.with_name(serial.name.replace(".serial.log", "") + ".probe.log")
 PCI_ENUM_RE = re.compile(r"pci ([0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]): \[([0-9a-f]{4}):([0-9a-f]{4})\] type 0[01] class 0x([0-9a-f]{6})")
 
 
@@ -880,6 +887,7 @@ class Bench:
                 "-m", "2048" if level == "full" else "512", "-smp", "2", "-nodefaults", "-no-user-config", "-no-reboot",
                 "-sandbox", "on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny",
                 "-display", "none", "-vga", "none", "-serial", f"file:{serial}",
+                "-serial", f"file:{probe_log(serial)}",
                 "-qmp", f"unix:{qmp_sock},server=on,wait=off",
                 "-kernel", kernel, "-initrd", initrd, "-append", append,
                 "-device", "pcie-root-port,id=gpubnb-rp0,chassis=1,slot=1"]
@@ -917,7 +925,7 @@ class Bench:
                         proc.kill()
                         res["crashInjected"] = "SIGKILL de QEMU pendant que la VM tient la carte"
                         break
-                if level == "full" and guest_result(text):
+                if level == "full" and (guest_result(read(probe_log(serial))) or guest_result(text)):
                     break
                 time.sleep(1)
         finally:
@@ -938,7 +946,7 @@ class Bench:
         res["guestSawGpuAfter"] = seen_pci
         res["guestPci"] = [l for l in kernel_pci_lines(text) if l["class"].startswith("03") or l["vendorId"] == expect["vendorId"]]
         if level == "full":
-            res["guest"] = guest_result(text)
+            res["guest"] = guest_result(read(probe_log(serial))) or guest_result(text)
         ok = bool(seen_pci) and "vfio" not in err.lower().replace("vfio-pci,host", "")
         if level == "full" and not crash:
             g = res.get("guest") or {}

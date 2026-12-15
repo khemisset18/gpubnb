@@ -13,7 +13,11 @@ log() { to_serial "$@"; printf '%s\n' "$*" 2>/dev/null || true; }
 arg() { tr ' ' '\n' < /proc/cmdline | sed -n "s/^$1=//p" | tail -n 1; }
 
 if grep -qw 'gpubnb.vmguest=1' /proc/cmdline; then
-  /opt/gpubnb/vmgpu/gpubnb-vmgpu guest-probe > "$serial" 2>&1 || true
+  # The bench reads the result on the VM's second serial port (ttyS1), which has
+  # neither the kernel console nor a login; ttyS0 keeps a copy for a person.
+  result=$(/opt/gpubnb/vmgpu/gpubnb-vmgpu guest-probe 2>&1) || true
+  printf '%s\n' "$result" > /dev/ttyS1 2>/dev/null || true
+  to_serial "$result"
   systemctl poweroff
   exit 0
 fi
