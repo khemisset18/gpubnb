@@ -1,4 +1,4 @@
-name: Exchange LTC and XMR private Regtest qualification
+name: Exchange LTC, XMR and LTC/BTC private Regtest qualification
 
 # Disposable Regtest nodes only: no peers, no Mainnet, no real funds.
 on:
@@ -7,6 +7,7 @@ on:
     paths:
       - asset-exchange/qualification/litecoin/**
       - asset-exchange/qualification/monero/**
+      - asset-exchange/qualification/pairs/**
       - .github/workflows/asset-exchange-ltc-xmr-regtest.yml
   workflow_dispatch:
 
@@ -71,6 +72,64 @@ jobs:
         with:
           name: ltc-native-regtest
           path: ${{ runner.temp }}/ltc/evidence
+          retention-days: 90
+
+  ltc-btc-swap:
+    if: github.repository == 'khemisset18/gpubnb'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      LTC_VERSION: 0.21.5.8
+      LTC_ARCHIVE: litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz
+      LTC_SHA256: 43200c9f9d65ebc126ea5833ca9429e144c4b3273da6bb9f4e89fd7450ab1be9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Offline pair checks
+        run: python3 -m unittest discover -s asset-exchange/qualification/pairs -p 'test_*.py'
+
+      - name: Download and verify Litecoin Core and Bitcoin Core
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/pair"; mkdir -m 700 "$lab" "$lab/ltc" "$lab/btc" "$lab/evidence"
+          echo "LAB=$lab" >> "$GITHUB_ENV"
+          curl -fsSL --proto '=https' --retry 3 -o "$lab/$LTC_ARCHIVE" \
+            "https://download.litecoin.org/litecoin-${LTC_VERSION}/linux/${LTC_ARCHIVE}"
+          echo "${LTC_SHA256}  $lab/$LTC_ARCHIVE" | sha256sum --check --strict
+          tar -xzf "$lab/$LTC_ARCHIVE" -C "$lab"
+          set -a; . asset-exchange/bitcoin-regtest/BITCOIN_CORE_TOOLCHAIN.lock; set +a
+          curl -fsSL --proto '=https' --retry 3 -o "$lab/$BITCOIN_CORE_ARCHIVE" "$BITCOIN_CORE_URL"
+          echo "${BITCOIN_CORE_SHA256}  $lab/$BITCOIN_CORE_ARCHIVE" | sha256sum --check --strict
+          tar -xzf "$lab/$BITCOIN_CORE_ARCHIVE" -C "$lab"
+          echo "LITECOIN_BIN_DIR=$lab/litecoin-${LTC_VERSION}/bin" >> "$GITHUB_ENV"
+          echo "BITCOIN_BIN_DIR=$lab/bitcoin-${BITCOIN_CORE_VERSION}/bin" >> "$GITHUB_ENV"
+
+      - name: Run LTC/BTC cross-chain HTLC swap scenarios
+        env:
+          LITECOIN_REGTEST_DATADIR: ${{ runner.temp }}/pair/ltc
+          BITCOIN_REGTEST_DATADIR: ${{ runner.temp }}/pair/btc
+          PAIR_EVIDENCE: ${{ runner.temp }}/pair/evidence/ltc-btc-swap.jsonl
+        run: |
+          set -euo pipefail
+          "$LITECOIN_BIN_DIR/litecoind" -regtest -daemon -server -txindex=1 -datadir="$LITECOIN_REGTEST_DATADIR" \
+            -connect=0 -listen=0 -dnsseed=0 -fallbackfee=0.0001 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          "$BITCOIN_BIN_DIR/bitcoind" -regtest -daemon -server -txindex=1 -datadir="$BITCOIN_REGTEST_DATADIR" \
+            -connect=0 -listen=0 -dnsseed=0 -fallbackfee=0.0001 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          for i in $(seq 60); do
+            "$LITECOIN_BIN_DIR/litecoin-cli" -regtest -datadir="$LITECOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 \
+              && "$BITCOIN_BIN_DIR/bitcoin-cli" -regtest -datadir="$BITCOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 && break
+            sleep 1
+          done
+          python3 asset-exchange/qualification/pairs/segwit_htlc_swap.py
+          (cd "$LAB/evidence" && sha256sum * > SHA256SUMS)
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: ltc-btc-swap
+          path: ${{ runner.temp }}/pair/evidence
           retention-days: 90
 
   monero-regtest:
