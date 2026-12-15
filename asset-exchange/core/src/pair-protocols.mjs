@@ -1,0 +1,89 @@
+import { invariant } from "./errors.mjs";
+
+// Qualification ladder required by the owner (mission of 2026-12-15).
+// Each step requires the evidence of all previous steps.
+export const PAIR_STATUSES = Object.freeze([
+  "BLOCKED",            // no safe non-custodial protocol identified yet
+  "RESEARCH",           // protocol identified, nothing executed
+  "IMPLEMENTED",        // code exists, not run against real nodes
+  "LAB_TESTED",         // run against real Regtest/Testnet/Stagenet nodes
+  "INTERNAL_QUALIFIED", // full adversarial matrix + independent recovery
+  "AUDITED",            // independent external review
+  "COMMERCIAL"          // owner + legal authorisation (MiCA/AMLR)
+]);
+
+// Protocol families. A pair never borrows another pair's protocol silently.
+export const PAIR_PROTOCOLS = Object.freeze({
+  // Both chains have hash-locks + time-locks in script: classic HTLC.
+  HTLC_SECRET_HASH_V1: "HTLC_SECRET_HASH_V1",
+  // One side is Monero (no script): 2-of-2 lock on the scripted chain,
+  // adaptor signatures revealing the XMR spend key share (Gugger 2020,
+  // implemented by BasicSwap). Never a transposed HTLC on Monero.
+  ADAPTOR_SIG_XMR_V1: "ADAPTOR_SIG_XMR_V1",
+  NONE: "NONE"
+});
+
+const RECORDS = [
+  { a: "bitcoin", b: "monero", protocol: "ADAPTOR_SIG_XMR_V1", status: "IMPLEMENTED",
+    evidence: "workflow asset-exchange-xmr-adaptor-swaps.yml (btc-xmr): BasicSwap test_btc_xmr TestBTC on Regtest nodes",
+    blocker: "independent recovery tool, external signer, Mainnet fee policy, external audit" },
+  { a: "litecoin", b: "monero", protocol: "ADAPTOR_SIG_XMR_V1", status: "IMPLEMENTED",
+    evidence: "workflow asset-exchange-xmr-adaptor-swaps.yml (ltc-xmr): BasicSwap test_ltc_xmr TestLTC on Regtest nodes; base chain only, MWEB excluded",
+    blocker: "same as BTC/XMR; MWEB lock outputs not qualified" },
+  { a: "dogecoin", b: "monero", protocol: "ADAPTOR_SIG_XMR_V1", status: "RESEARCH",
+    evidence: "BasicSwap ships a DOGE interface; its BTC/DOGE adaptor-signature job runs in the same workflow",
+    blocker: "DOGE lock txid is malleable without SegWit: pre-signed refund chain must be proven safe on Regtest" },
+  { a: "zcash", b: "monero", protocol: "ADAPTOR_SIG_XMR_V1", status: "RESEARCH",
+    evidence: "ZIP 244 v5 txids exclude signatures (non-malleable), transparent P2SH 2-of-2 proven in #429 harness",
+    blocker: "no ZEC interface in any free adaptor-signature implementation; must be written and run on Zebra Regtest" },
+  { a: "bitcoin", b: "dogecoin", protocol: "HTLC_SECRET_HASH_V1", status: "IMPLEMENTED",
+    evidence: "BTC P2WSH HTLC (#442) and DOGE P2SH HTLC D2-D7 (#441), each leg on its own Regtest node; BasicSwap btc-doge adaptor-signature job",
+    blocker: "cross-chain timeout ordering not yet run end to end in one harness" },
+  { a: "bitcoin", b: "litecoin", protocol: "HTLC_SECRET_HASH_V1", status: "IMPLEMENTED",
+    evidence: "BTC P2WSH HTLC (#442) and LTC P2WSH HTLC (run 49440153030), each on its own Regtest node",
+    blocker: "cross-chain timeout ordering not yet run end to end in one harness" },
+  { a: "dogecoin", b: "litecoin", protocol: "HTLC_SECRET_HASH_V1", status: "IMPLEMENTED",
+    evidence: "DOGE P2SH HTLC (#441) and LTC P2WSH HTLC (run 49440153030)",
+    blocker: "cross-chain timeout ordering not yet run end to end in one harness" },
+  { a: "bitcoin", b: "zcash", protocol: "HTLC_SECRET_HASH_V1", status: "IMPLEMENTED",
+    evidence: "BTC P2WSH HTLC (#442) and ZEC transparent P2SH HTLC on Zebra 7.1.0 (#429)",
+    blocker: "cross-chain timeout ordering not yet run end to end in one harness; ZEC fees ZIP 317" },
+  { a: "litecoin", b: "zcash", protocol: "HTLC_SECRET_HASH_V1", status: "IMPLEMENTED",
+    evidence: "LTC P2WSH HTLC (run 49440153030) and ZEC transparent P2SH HTLC (#429)",
+    blocker: "cross-chain timeout ordering not yet run end to end in one harness" },
+  { a: "dogecoin", b: "zcash", protocol: "HTLC_SECRET_HASH_V1", status: "IMPLEMENTED",
+    evidence: "DOGE P2SH HTLC (#441) and ZEC transparent P2SH HTLC (#429)",
+    blocker: "cross-chain timeout ordering not yet run end to end in one harness" }
+];
+
+function pairKey(chainA, chainB) {
+  return [chainA, chainB].sort().join("<>");
+}
+
+const INDEX = new Map();
+for (const r of RECORDS) {
+  invariant(PAIR_STATUSES.includes(r.status), "PAIR_STATUS", `invalid status for ${r.a}/${r.b}`);
+  invariant(Object.hasOwn(PAIR_PROTOCOLS, r.protocol), "PAIR_PROTOCOL", `invalid protocol for ${r.a}/${r.b}`);
+  const key = pairKey(r.a, r.b);
+  invariant(!INDEX.has(key), "PAIR_DUPLICATE", `duplicate pair ${key}`);
+  INDEX.set(key, Object.freeze({ ...r, key }));
+}
+
+export function listPairProtocols() {
+  return [...INDEX.values()];
+}
+
+export function getPairProtocol(chainA, chainB) {
+  invariant(typeof chainA === "string" && typeof chainB === "string" && chainA !== chainB,
+    "PAIR_CHAINS", "two distinct chain ids required");
+  return INDEX.get(pairKey(chainA, chainB)) ?? Object.freeze({
+    a: chainA, b: chainB, key: pairKey(chainA, chainB), protocol: "NONE", status: "BLOCKED",
+    evidence: null, blocker: "no qualified non-custodial protocol recorded for this pair"
+  });
+}
+
+// Settlement may only start for a pair that is commercially authorised.
+// No pair is today: matching still works, settlement stays closed.
+export function pairSettlementAllowed(chainA, chainB) {
+  return getPairProtocol(chainA, chainB).status === "COMMERCIAL";
+}
