@@ -19,6 +19,12 @@ class Ordering(unittest.TestCase):
         swap.check_timeouts(24, 12)
         swap.check_timeouts(48, 12)
 
+    def test_bitcoin_leg(self):
+        with self.assertRaises(swap.Fail):
+            swap.check_timeouts(4, 12, "bitcoin")
+        swap.check_timeouts(5, 12, "bitcoin")
+        swap.check_timeouts(swap.OTHER_LOCK_BLOCKS["bitcoin"], 12, "bitcoin")
+
 
 if __name__ == "__main__":
     unittest.main()

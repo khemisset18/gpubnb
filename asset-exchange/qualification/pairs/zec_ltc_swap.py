@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Cross-chain HTLC swap LTC <-> ZEC (transparent) on Regtest nodes.
+"""Cross-chain HTLC swap LTC <-> ZEC or BTC <-> ZEC (transparent) on Regtest nodes.
+
+PAIR_CHAIN selects the SegWit chain: litecoin (default) or bitcoin.
 
 Alice gives LTC and wants ZEC; Bob gives ZEC and wants LTC. Same SHA-256
 hash on both legs: LTC P2WSH (Litecoin Core 0.21.5.8), ZEC transparent P2SH
@@ -38,14 +40,15 @@ from candidate_htlc import build_synthetic_htlc_script  # noqa: E402
 from native_regtest import EphemeralKey, Fail, require  # noqa: E402
 import qualify as zq  # noqa: E402  (Zebra node launcher and RPC from #429)
 
-BLOCK_SECONDS = {"litecoin": 150, "zcash": 75}
+BLOCK_SECONDS = {"litecoin": 150, "bitcoin": 600, "zcash": 75}
+OTHER_LOCK_BLOCKS = {"litecoin": 48, "bitcoin": 6}
 SAFETY_SECONDS = 1800
 ZEC_CONTRACT = 1_000_000
 ZEC_FEE = 10_000
 
 
-def check_timeouts(alice_blocks_ltc: int, bob_blocks_zec: int) -> None:
-    alice_s = alice_blocks_ltc * BLOCK_SECONDS["litecoin"]
+def check_timeouts(alice_blocks_ltc: int, bob_blocks_zec: int, chain: str = "litecoin") -> None:
+    alice_s = alice_blocks_ltc * BLOCK_SECONDS[chain]
     bob_s = bob_blocks_zec * BLOCK_SECONDS["zcash"]
     require(bob_s + SAFETY_SECONDS <= alice_s, f"unsafe time-lock ordering: Bob {bob_s}s, Alice {alice_s}s")
 
@@ -75,14 +78,18 @@ class ZecTool:
 
 
 def main() -> int:
-    ltc = Chain("litecoin", os.path.join(os.environ["LITECOIN_BIN_DIR"], "litecoin-cli"),
-                os.environ["LITECOIN_REGTEST_DATADIR"])
-    evidence = Path(os.environ.get("PAIR_EVIDENCE", "ltc-zec-swap.jsonl")).open("w")
+    name = os.environ.get("PAIR_CHAIN", "litecoin")
+    cli = {"litecoin": ("LITECOIN_BIN_DIR", "litecoin-cli", "LITECOIN_REGTEST_DATADIR"),
+           "bitcoin": ("BITCOIN_BIN_DIR", "bitcoin-cli", "BITCOIN_REGTEST_DATADIR")}[name]
+    ltc = Chain(name, os.path.join(os.environ[cli[0]], cli[1]), os.environ[cli[2]])
+    pair = ("LTC" if name == "litecoin" else "BTC") + "/ZEC"
+    lock_blocks = OTHER_LOCK_BLOCKS[name]
+    evidence = Path(os.environ.get("PAIR_EVIDENCE", pair.replace("/", "-").lower() + "-swap.jsonl")).open("w")
     results: dict[str, str] = {}
 
     def record(name, **data):
         results[name] = "PASS"
-        line = json.dumps({"pair": "LTC/ZEC", "scenario": name, "status": "PASS", **data}, default=str)
+        line = json.dumps({"pair": pair, "scenario": name, "status": "PASS", **data}, default=str)
         evidence.write(line + "\n")
         evidence.flush()
         print("PAIR PASS", line, flush=True)
@@ -96,7 +103,7 @@ def main() -> int:
         with tempfile.TemporaryDirectory(prefix="zebra-") as scratch, \
                 zq.node(Path(os.environ["ZEBRAD"]), Path(scratch) / "zec", tool.miner) as zec:
             blocks = zec.rpc("generate", 110, timeout=120)
-            record("provenance", litecoin=ltc_version, zebraGenesis=zq.GENESIS, zecBlocks=len(blocks))
+            record("provenance", segwitChain=name, segwitNode=ltc_version, zebraGenesis=zq.GENESIS, zecBlocks=len(blocks))
 
             def coinbase(i):
                 txid = zec.rpc("getblock", blocks[i], 1)["tx"][0]
@@ -121,8 +128,8 @@ def main() -> int:
             # --- happy path --------------------------------------------------
             secret = os.urandom(32)
             h = hashlib.sha256(secret).digest()
-            t_ltc, t_zec = ltc.height() + 48, zheight() + 12
-            check_timeouts(t_ltc - ltc.height(), t_zec - zheight())
+            t_ltc, t_zec = ltc.height() + lock_blocks, zheight() + 12
+            check_timeouts(t_ltc - ltc.height(), t_zec - zheight(), name)
             s_ltc = build_synthetic_htlc_script(h, bob.public, alice.public, t_ltc)
             a_lock = ltc.lock(s_ltc, ltc_amount)
             require(bob_accepts_lock(ltc, a_lock["txid"], s_ltc, ltc_amount), "Alice lock not verified")
@@ -142,25 +149,27 @@ def main() -> int:
             pre = bytes.fromhex(tool.ask(f"extract {raw_block} {claim_txid} {h.hex()}", 1)["preimage"][0])
             require(pre == secret, "extracted preimage differs")
             ltc_claim = ltc.broadcast(ltc.spend(s_ltc, a_lock, ltc.new_spk(), bob, branch="claim", preimage=pre))
-            record("happy_path", aliceLockLtc=a_lock["txid"], bobFundZec=funding_txid, aliceClaimZec=claim_txid,
-                   preimageReadFromZebraBlock=claim_block, bobClaimLtc=ltc_claim, zecFeeZat=ZEC_FEE)
+            record("happy_path", aliceLockSegwit=a_lock["txid"], bobFundZec=funding_txid, aliceClaimZec=claim_txid,
+                   preimageReadFromZebraBlock=claim_block, bobClaimSegwit=ltc_claim, zecFeeZat=ZEC_FEE)
 
             # --- time-lock ordering ------------------------------------------
+            grid = {"litecoin": ([[12, 12], [16, 12]], [[24, 12], [48, 12]]),
+                    "bitcoin": ([[3, 12], [4, 12]], [[5, 12], [6, 12]])}[name]
             refused = []
-            for a_blocks, b_blocks in ((12, 12), (16, 12), (24, 12), (48, 12)):
+            for a_blocks, b_blocks in grid[0] + grid[1]:
                 try:
-                    check_timeouts(a_blocks, b_blocks)
+                    check_timeouts(a_blocks, b_blocks, name)
                 except Fail:
                     refused.append([a_blocks, b_blocks])
-            require(refused == [[12, 12], [16, 12]], f"ordering check wrong: {refused}")
-            record("timeout_order", refused=refused, accepted=[[24, 12], [48, 12]],
+            require(refused == grid[0], f"ordering check wrong: {refused}")
+            record("timeout_order", refused=refused, accepted=grid[1],
                    blockSeconds=BLOCK_SECONDS, safetySeconds=SAFETY_SECONDS)
 
             # --- Alice vanishes after both locks -------------------------------
             secret = os.urandom(32)
             h = hashlib.sha256(secret).digest()
-            t_ltc, t_zec = ltc.height() + 48, zheight() + 12
-            check_timeouts(t_ltc - ltc.height(), t_zec - zheight())
+            t_ltc, t_zec = ltc.height() + lock_blocks, zheight() + 12
+            check_timeouts(t_ltc - ltc.height(), t_zec - zheight(), name)
             s_ltc = build_synthetic_htlc_script(h, bob.public, alice.public, t_ltc)
             a_lock = ltc.lock(s_ltc, ltc_amount)
             cb, value = coinbase(1)
@@ -182,7 +191,7 @@ def main() -> int:
             ltc.refused(alice_refund)
             ltc.mine(t_ltc - ltc.height())
             record("alice_vanishes", zecEarlyRefundRefused=early, bobRefundZec=refund_txid,
-                   aliceRefundLtc=ltc.broadcast(alice_refund), bobRefundBeforeAlice=True)
+                   aliceRefundSegwit=ltc.broadcast(alice_refund), bobRefundBeforeAlice=True)
     finally:
         tool.close()
         for k in keys:

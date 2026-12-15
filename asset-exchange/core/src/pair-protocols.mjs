@@ -48,9 +48,9 @@ const RECORDS = [
   { a: "bitcoin", b: "zcash", protocol: "HTLC_SECRET_HASH_V1", status: "IMPLEMENTED",
     evidence: "BTC P2WSH HTLC (#442) and ZEC transparent P2SH HTLC on Zebra 7.1.0 (#429)",
     blocker: "cross-chain timeout ordering not yet run end to end in one harness; ZEC fees ZIP 317" },
-  { a: "litecoin", b: "zcash", protocol: "HTLC_SECRET_HASH_V1", status: "IMPLEMENTED",
-    evidence: "LTC P2WSH HTLC (run 49440153030) and ZEC transparent P2SH HTLC (#429)",
-    blocker: "cross-chain timeout ordering not yet run end to end in one harness" },
+  { a: "litecoin", b: "zcash", protocol: "HTLC_SECRET_HASH_V1", status: "LAB_TESTED",
+    evidence: "LTC/ZEC end to end on Litecoin Core 0.21.5.8 + Zebra 7.1.0 Regtest, 4/4 (run 49447188367)",
+    blocker: "no adversarial reorg/congestion run across both chains; no external audit; AMLR Art. 79 (ZEC)" },
   { a: "dogecoin", b: "zcash", protocol: "HTLC_SECRET_HASH_V1", status: "IMPLEMENTED",
     evidence: "DOGE P2SH HTLC (#441) and ZEC transparent P2SH HTLC (#429)",
     blocker: "cross-chain timeout ordering not yet run end to end in one harness" }
