@@ -275,7 +275,8 @@ def main() -> int:
         # --- shallow reorg: the presigned refund must return and re-confirm ----
         node("invalidateblock", blocks[0])
         require(refund_txid in node("getrawmempool"), "refund not back in mempool after reorg")
-        node("generatetoaddress", 2, miner)
+        # A different coinbase address so the replacement block is not the invalidated one.
+        node("generatetoaddress", 2, node("getnewaddress", "reorg", "bech32", wallet="qual"))
         conf = node("getrawtransaction", refund_txid, True)["confirmations"]
         require(conf == 2, f"refund not re-confirmed after reorg ({conf})")
         record("reorg_refund", invalidated=blocks[0], confirmationsAfter=conf)

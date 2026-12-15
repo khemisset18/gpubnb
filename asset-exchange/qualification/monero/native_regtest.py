@@ -92,6 +92,12 @@ def main() -> int:
         for port, name in ((wa, "alice"), (wb, "bob")):
             rpc(port, "create_wallet", {"filename": name, "password": "", "language": "English"})
         addr_a = rpc(wa, "get_address")["address"]
+        # Unrelated third address (Carol) for negative proofs; wallet C is reused below
+        # for the view-only wallet. The sender's change output goes to addr_a, so a tx key
+        # legitimately proves an amount to addr_a: negative checks must use Carol.
+        rpc(wc, "create_wallet", {"filename": "carol", "password": "", "language": "English"})
+        addr_c = rpc(wc, "get_address")["address"]
+        rpc(wc, "close_wallet")
         addr_b = rpc(wb, "get_address")["address"]
 
         mine(120, addr_a)  # coinbase unlocks after 60 blocks; leaves decoys for ring 16
@@ -122,9 +128,9 @@ def main() -> int:
                 f"check_tx_key mismatch: {chk}")
         record("tx_key_proof", received=chk["received"], confirmations=chk["confirmations"])
 
-        neg = rpc(wa, "check_tx_key", {"txid": txid, "tx_key": tx_key, "address": addr_a})
+        neg = rpc(wa, "check_tx_key", {"txid": txid, "tx_key": tx_key, "address": addr_c})
         require(neg["received"] == 0, "tx key proved a payment to the wrong address")
-        record("tx_key_negative", receivedByOtherAddress=neg["received"])
+        record("tx_key_negative", receivedByUnrelatedAddress=neg["received"])
 
         msg = "gpubnb-xmr-proof-v1:" + txid
         outp = rpc(wa, "get_tx_proof", {"txid": txid, "address": addr_b, "message": msg})["signature"]
@@ -146,7 +152,7 @@ def main() -> int:
                                            "message": msg})["signature"]
         ok = rpc(wa, "check_reserve_proof", {"address": addr_b, "message": msg, "signature": rp})
         require(ok["good"] and ok["total"] >= AMOUNT and ok["spent"] == 0, f"reserve proof invalid: {ok}")
-        bad = rpc(wa, "check_reserve_proof", {"address": addr_a, "message": msg, "signature": rp},
+        bad = rpc(wa, "check_reserve_proof", {"address": addr_c, "message": msg, "signature": rp},
                   allow_error=True)
         require("__error__" in bad or not bad.get("good"), "reserve proof valid for another address")
         record("reserve_proof", total=ok["total"], spent=ok["spent"], otherAddressRefused=True)
@@ -155,7 +161,7 @@ def main() -> int:
         sig = rpc(wb, "sign", {"data": challenge})["signature"]
         v = rpc(wa, "verify", {"data": challenge, "address": addr_b, "signature": sig})
         require(v["good"], "ownership signature invalid")
-        v2 = rpc(wa, "verify", {"data": challenge, "address": addr_a, "signature": sig})
+        v2 = rpc(wa, "verify", {"data": challenge, "address": addr_c, "signature": sig})
         require(not v2["good"], "ownership signature valid for another address")
         record("ownership_sig", sigPrefix=sig[:6], otherAddressRefused=True)
 
