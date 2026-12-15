@@ -37,12 +37,17 @@ jobs:
           - name: btc-xmr
             coins: particl,bitcoin,monero
             target: tests/basicswap/test_btc_xmr.py::TestBTC
+            extra: " or test_11_fee_validation"
           - name: ltc-xmr
             coins: particl,bitcoin,monero,litecoin
             target: tests/basicswap/test_ltc_xmr.py::TestLTC
+            # test_11_fee_validation asserts Bitcoin Core's 100 sat/kvB relay fee;
+            # Litecoin's floor is 1000, so upstream does not run it for LTC.
+            extra: ""
           - name: btc-doge
             coins: particl,bitcoin,monero,dogecoin
             target: tests/basicswap/extended/test_doge.py::Test
+            extra: ""
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -88,7 +93,7 @@ jobs:
           export LITECOIN_BINDIR="$BIN_DIR/litecoin" DOGE_BINDIR="$BIN_DIR/dogecoin"
           # Full swap both directions, leader refund, follower refund (A lock),
           # follower recovery when the B lock (XMR) side stops, fee validation.
-          sel="test_01_a_full_swap or test_01_b_full_swap_reverse or test_02_a_leader_recover_a_lock_tx or test_03_a_follower_recover_a_lock_tx or test_04_a_follower_recover_b_lock_tx or test_11_fee_validation or test_01_0_lock_bad_prevouts"
+          sel="test_01_a_full_swap or test_01_b_full_swap_reverse or test_02_a_leader_recover_a_lock_tx or test_03_a_follower_recover_a_lock_tx or test_04_a_follower_recover_b_lock_tx or test_01_0_lock_bad_prevouts${{ matrix.extra }}"
           pytest -v -p no:cacheprovider "${{ matrix.target }}" -k "$sel" \
             --junitxml="$RUNNER_TEMP/junit-${{ matrix.name }}.xml" > "$RUNNER_TEMP/pytest.log" 2>&1 \
             || { tail -150 "$RUNNER_TEMP/pytest.log"; exit 1; }

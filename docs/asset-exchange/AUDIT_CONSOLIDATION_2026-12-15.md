@@ -2,7 +2,7 @@
 
 15 décembre 2026 · branche `claude/project-thread-ufditx` · [PR brouillon #448](https://github.com/khemisset18/gpubnb/pull/448)
 
-Échelle de statut utilisée partout, dans l'ordre : **recherche**, **implémenté**, **testé en laboratoire** (vrais nœuds Regtest, Testnet ou Stagenet), **qualifié en interne** (matrice adverse complète et récupération indépendante), **audité indépendamment**, **autorisé commercialement**. Les mocks seuls ne comptent pas. Aucun actif et aucune paire ne dépasse aujourd'hui « testé en laboratoire ». La décision commerciale reste NO-GO (`docs/compliance/EXCHANGE_GO_NO_GO.md`).
+Échelle de statut utilisée partout, dans l'ordre : **recherche**, **implémenté**, **testé en laboratoire** (vrais nœuds Regtest, Testnet ou Stagenet), **qualifié en interne** (matrice adverse complète et récupération indépendante), **audité indépendamment**, **autorisé commercialement**. Les mocks seuls ne comptent pas. Aucun actif et aucune paire ne dépasse aujourd'hui « testé en laboratoire ». Trois paires l'atteignent : XMR/BTC, XMR/LTC et LTC/BTC. La décision commerciale reste NO-GO (`docs/compliance/EXCHANGE_GO_NO_GO.md`).
 
 ## 1. Ce qui a été analysé
 
@@ -45,8 +45,8 @@ Tests rejoués après consolidation : **332 tests JavaScript** (fondation, API, 
 |---|---|---|
 | HTLC LTC natif (claim, remboursement CLTV, fraudes refusées, réorganisation, MWEB refusé) | Testé en laboratoire | [Run 49440153030](https://github.com/khemisset18/gpubnb/actions/runs/49440153030) |
 | Preuves XMR (clé de transaction, OutProof et InProof, réserve, signature de propriété, portefeuille de vue) | Testé en laboratoire | Même run |
-| Échanges atomiques XMR par signatures adaptatrices (BasicSwap, MIT) : BTC/XMR, LTC/XMR, BTC/DOGE | Implémenté, essai en cours | Workflow `asset-exchange-xmr-adaptor-swaps.yml` |
-| Échange LTC/BTC par HTLC sur deux nœuds, avec ordre des délais vérifié en temps réel | Implémenté, essai en cours | Workflow `asset-exchange-ltc-xmr-regtest.yml`, job `ltc-btc-swap` |
+| Échanges atomiques par signatures adaptatrices (BasicSwap, MIT) : BTC/XMR 7 sur 7, LTC/XMR 6 sur 6, BTC/DOGE 5 sur 5 | Testé en laboratoire | [Run 49444350719](https://github.com/khemisset18/gpubnb/actions/runs/49444350719), extraits sous `research/2026-12-15/swap-*` |
+| Échange LTC/BTC par HTLC sur deux nœuds, avec ordre des délais vérifié en temps réel : 6 sur 6 | Testé en laboratoire | [Run 49444835052](https://github.com/khemisset18/gpubnb/actions/runs/49444835052) |
 | Appariement automatique non custodial des offres | Implémenté, 6 tests | `asset-exchange/core/src/matching.mjs` |
 | Registre des protocoles par paire, avec statut sur l'échelle ci-dessus | Implémenté | `asset-exchange/core/src/pair-protocols.mjs` |
 | Correctifs CI hérités (npm, crate cookie, gitleaks) | Fait | Audit de dépendances et analyse de sécurité verts |
@@ -74,13 +74,14 @@ Tests rejoués après consolidation : **332 tests JavaScript** (fondation, API, 
 |---|---|---|---|---|
 | ZEC / XMR | Signatures adaptatrices | Recherche | Les txid V5 (ZIP 244) excluent les signatures : un remboursement présigné reste valable. Le 2-sur-2 P2SH transparent est prouvé par #429 | Aucune implémentation libre n'a d'interface ZEC. Il faut l'écrire puis l'essayer sur Zebra et monerod |
 | ZEC / LTC | HTLC | Implémenté (jambes testées séparément) | #429 et run 49440153030 | Essai de bout en bout sur deux nœuds (le constructeur ZEC doit accepter un hash fourni par l'autre jambe) |
-| XMR / LTC | Signatures adaptatrices | Implémenté, essai en cours | BasicSwap `test_ltc_xmr` | Résultat de l'essai, puis matrice adverse et récupération indépendante |
+| XMR / LTC | Signatures adaptatrices | **Testé en laboratoire** | Run 49444350719 : échange dans les deux sens, remboursement par le meneur et par le suiveur, récupération quand le verrou XMR n'arrive jamais, entrées invalides, 6 sur 6 | Validation des frais propre à LTC (le test amont suppose le plancher de relais de Bitcoin), matrice adverse complète, récupération indépendante |
 | ZEC / DOGE | HTLC | Implémenté (jambes testées séparément) | #429 et #441 | Essai de bout en bout |
 | XMR / DOGE | Signatures adaptatrices | Recherche | BasicSwap fournit une interface DOGE | Txid DOGE malléable sans SegWit : la chaîne de remboursements présignés doit être prouvée sûre |
+| BTC / DOGE | HTLC | Implémenté (jambes testées séparément) | #442 et #441 ; un autre protocole (signatures adaptatrices BasicSwap) passe 5 sur 5 de bout en bout, run 49444350719 | Essai HTLC de bout en bout |
 | LTC / DOGE | HTLC | Implémenté (jambes testées séparément) | Run 49440153030 et #441 | Essai de bout en bout |
 | ZEC / BTC | HTLC | Implémenté (jambes testées séparément) | #429 et #442 | Essai de bout en bout |
-| XMR / BTC | Signatures adaptatrices | Implémenté, essai en cours | BasicSwap `test_btc_xmr` | Résultat de l'essai, puis matrice adverse et récupération indépendante |
-| LTC / BTC | HTLC | Implémenté, essai en cours | Job `ltc-btc-swap` | Résultat de l'essai |
+| XMR / BTC | Signatures adaptatrices | **Testé en laboratoire** | Run 49444350719 : mêmes scénarios plus validation des frais, 7 sur 7 | Matrice adverse complète, récupération indépendante, signataire externe |
+| LTC / BTC | HTLC | **Testé en laboratoire** | Run 49444835052 : échange avec préimage relu sur la chaîne BTC, ordre des délais, remboursement si Bob ne verrouille pas, double remboursement si Alice disparaît, verrou sous-financé refusé, 6 sur 6 | Congestion, signataire externe, reprise après redémarrage |
 
 Règle tenue : aucune paire XMR n'utilise de HTLC transposé. Monero n'a pas de script. Le protocole retenu verrouille l'autre chaîne en 2-sur-2. La signature adaptatrice révèle la part de clé de dépense XMR au moment du claim. Ce protocole a été publié par Gugger en 2020 et BasicSwap l'implémente. Aucune cryptographie n'a été écrite ici.
 
@@ -94,7 +95,7 @@ Règle tenue : aucune paire XMR n'utilise de HTLC transposé. Monero n'a pas de 
 
 ## 7. Prochaines actions
 
-1. Relever les résultats des essais BasicSwap et LTC/BTC, puis passer les paires concernées à « testé en laboratoire » dans le registre.
+1. XMR/LTC et XMR/BTC : ajouter perte de connexion, redémarrage brutal et récupération par un outil indépendant de BasicSwap.
 2. ZEC : rendre le constructeur de #429 capable de recevoir le hash et les clés d'une autre jambe, puis lancer ZEC/LTC et ZEC/BTC de bout en bout.
 3. ZEC/XMR : écrire une interface ZEC transparente pour BasicSwap (licence MIT), essayée sur Zebra et monerod.
 4. XMR : outil de récupération indépendant et matrice adverse (perte de connexion, redémarrage brutal, double dépense, rejeu).
