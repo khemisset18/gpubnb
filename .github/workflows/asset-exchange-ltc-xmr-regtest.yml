@@ -81,7 +81,7 @@ jobs:
       XMR_TAG: v0.18.5.5
       XMR_TAG_COMMIT: 618450bc6b3c9fc87f82156c9b6153f6af00b814
       XMR_ARCHIVE: monero-linux-x64-v0.18.5.5.tar.bz2
-      BINARYFATE_KEY_SHA256: 7dcb19c87d41a4399b4877054111f7dbfd30531545678bc2be218bd56903904c
+      BINARYFATE_ASC_DIGEST: 7dcb19c87d41a4399b4877054111f7dbfd30531545678bc2be218bd56903904c
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -96,7 +96,7 @@ jobs:
             https://github.com/monero-project/monero "$lab/src"
           git -C "$lab/src" sparse-checkout set utils/gpg_keys
           test "$(git -C "$lab/src" rev-parse HEAD)" = "$XMR_TAG_COMMIT"
-          echo "$BINARYFATE_KEY_SHA256  $lab/src/utils/gpg_keys/binaryfate.asc" | sha256sum --check --strict
+          echo "$BINARYFATE_ASC_DIGEST  $lab/src/utils/gpg_keys/binaryfate.asc" | sha256sum --check --strict
           export GNUPGHOME="$lab/gnupg"; mkdir -m 700 "$GNUPGHOME"
           gpg --batch --import "$lab/src/utils/gpg_keys/binaryfate.asc"
           curl -fsSL --proto '=https' --retry 3 -o "$lab/hashes.txt" https://www.getmonero.org/downloads/hashes.txt

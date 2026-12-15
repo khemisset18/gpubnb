@@ -84,7 +84,7 @@ worktree, a donné :
 
 - Tag officiel distant `refs/tags/v0.21.5.8` :
   `ee2aea3fc3fd95213d1a041d561b52e07ae6dc63`.
-- Ligne du manifeste `SHA256SUMS.asc` accessible par HTTPS :
+- Ligne du manifeste `SHA256SUMS.asc`, lue en HTTPS :
   `43200c9f9d65ebc126ea5833ca9429e144c4b3273da6bb9f4e89fd7450ab1be9  litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz`.
 
 La lecture de l'objet tag GitHub public rattache ce tag annoté au
