@@ -1,0 +1,118 @@
+# Décision · exchange gpu.k.p2p · DOGE, BTC, LTC, ZEC, XMR
+
+Mise à jour : 15 décembre 2026. Ce document complète `docs/compliance/FINAL_GO_NO_GO.md` (section 13, blocage B-12 et périmètre « échange et paiement crypto » de `PR_CONSOLIDATION.md`). Il ne constitue pas un avis juridique.
+
+## 1. Décision
+
+**NO-GO commercial pour l'exchange opéré par GPUbnb avec commission.** Ce n'est pas un problème de licence : les cinq piles de nœuds sont sous licences libres sans redevance (section 3). Le blocage est réglementaire. Depuis le 1er juillet 2026, échanger des crypto-actifs contre d'autres crypto-actifs pour des clients en France exige l'agrément MiCA de prestataire de services sur crypto-actifs (PSCA/CASP) délivré par l'AMF. Cet agrément demande au moins 125 000 € de fonds propres (classe 2) ou 150 000 € pour une plateforme de négociation (classe 3). Le projet n'a pas de budget.
+
+**Ce qui reste possible sans redevance ni budget** (section 6) :
+
+1. **Accepter BTC, LTC et DOGE en paiement des locations GPU que GPUbnb vend lui-même**, vers ses propres adresses. Être payé en crypto pour ses propres services n'est pas, en soi, un service sur crypto-actifs listé par MiCA. C'est la voie commerciale la plus directe. Elle doit être confirmée par un juriste avant le premier euro.
+2. **Publier gpu.k.p2p comme logiciel libre d'échange atomique pair à pair**, sans opérateur, sans commission et sans garde. MiCA exclut les services fournis « de manière entièrement décentralisée, sans intermédiaire ». L'ESMA juge cette exclusion au cas par cas et met en garde contre le « decentralisation washing ». Cette voie ne rapporte pas de commission.
+3. **XMR et ZEC** : à exclure de toute offre où GPUbnb serait un CASP. Le règlement AMLR interdit aux CASP les comptes permettant l'anonymisation, y compris par des « anonymity-enhancing coins », à partir de juillet 2027. La définition couvre les crypto-actifs dont l'anonymisation est intégrée « de manière systématique ou optionnelle ». ZEC est donc concerné même en usage transparent.
+
+Rien n'est fusionné vers `main`, rien n'est déployé, aucun paiement, dépôt ou échange réel n'est activé. Le registre exécutable garde tous les actifs Mainnet en `MARKETPLACE_ONLY`.
+
+## 2. Travail repris
+
+La branche `claude/project-thread-ufditx` réunit sans conflit les quatre têtes les plus récentes du chantier :
+
+| Branche | PR | Apport |
+|---|---|---|
+| `qual/doge-consolidated-20261214` | #441 | DOGE D0 à D8 logiciel, Ledger sous Speculos, banc hors ligne |
+| `qual/btc-cpfp-20261214` | #442 | BTC Regtest, remboursement HTLC et enfant CPFP après réorganisation |
+| `qual/zec-transparent-20261129` | #429 | ZEC transparent sur Zebra 7.1.0, claim, remboursement, réorganisation, passage NU6.3 vers NU7 |
+| `experiment/ltc-offline-preflight-20261122` | #390 | LTC hors ligne, 172 tests |
+
+Les 49 PR « échange et paiement crypto » listées dans `PR_CONSOLIDATION.md` sont des étapes intermédiaires de ces quatre branches.
+
+Tests hors ligne rejoués sur la branche réunie, le 15 décembre 2026 : 277 tests de la fondation Exchange (Node), 172 tests LTC, 346 tests DOGE (D0 31, D1 11, D2 95, D6 51, policy 14, D8 44, signataire 60, récupération 40). **795 tests, zéro échec.**
+
+## 3. Licences
+
+Textes officiels lus au tag de la version utilisée et archivés sous `docs/asset-exchange/research/2026-12-15/licenses/` (empreintes dans `SHA256SUMS`).
+
+| Composant | Version | Licence | Redevance | Obligation | Statut |
+|---|---|---|---|---|---|
+| Bitcoin Core | 31.1 | MIT | Non | Notice | ALLOWED |
+| Dogecoin Core | 1.14.9 | MIT | Non | Notice | ALLOWED |
+| Litecoin Core | 0.21.5.8 | MIT | Non | Notice | ALLOWED |
+| Zebra (ZEC) | 7.1.0 | MIT ou Apache-2.0 | Non | Notice | ALLOWED |
+| Monero | 0.18.5.5 | BSD-3-Clause | Non | Notice, pas d'usage du nom pour promouvoir | ALLOWED |
+| RandomX (PoW Monero) | intégré | BSD-3-Clause | Non | Notice | ALLOWED |
+| BasicSwap (référence) | — | MIT | Non | Notice | ALLOWED, non intégré |
+| eigenwallet / xmr-btc-swap (référence) | — | GPL-3.0 | Non | Source correspondante si distribué | CONDITIONAL, non intégré |
+
+Réserve : les binaires officiels de Litecoin et Dogecoin embarquent Berkeley DB 4.8 (licence Sleepycat) pour le portefeuille. Faire tourner ces nœuds sur nos serveurs n'impose rien. Redistribuer ces binaires dans une image GPUbnb obligerait à publier la source correspondante. Les nœuds de l'exchange n'ont pas besoin du portefeuille intégré.
+
+**Aucune licence ne bloque.** Aucune redevance, aucun abonnement, aucune autorisation individuelle.
+
+## 4. Technique
+
+| Actif | Preuve native | Ce qui est prouvé | Ce qui manque |
+|---|---|---|---|
+| BTC | Bitcoin Core 31.1 Regtest, PR #442 | HTLC P2WSH, claim, remboursement, RBF, CPFP présigné, réorganisations | Signataire matériel, revue externe, Mainnet |
+| DOGE | Dogecoin Core 1.14.9 Regtest, PR #441 | D0 à D7 : build reproductible, HTLC P2SH, remboursements, AuxPoW, RBF, récupération sans clés d'origine | D8 sur Ledger physique, D9 audit indépendant |
+| LTC | **Nouveau** : Litecoin Core 0.21.5.8 Regtest, run CI 49439561599 | HTLC P2WSH réel : financement exact, claim avec préimage, refus du mauvais préimage, de la mauvaise clé et d'un IF non minimal, refus du remboursement avant la hauteur CLTV, refus d'une signature sur un autre montant, remboursement confirmé, remboursement rejoué après réorganisation. Le garde d'adresse refuse MWEB | Signataire externe, politique de frais Mainnet, revue externe |
+| ZEC transparent | Zebra 7.1.0 Regtest, PR #429 | Verrou P2SH ZIP 244, claim, remboursement, réorganisation, passage NU7 | Frais ZIP 317, signataire externe. Sapling, Orchard et Ironwood exclus |
+| XMR | **Nouveau** : monerod 0.18.5.5 Regtest hors ligne | Modèle « preuve seulement » : preuves de clé de transaction, OutProof et InProof, preuve de réserve, signature de propriété d'adresse, portefeuille de vue sans pouvoir de dépense, fenêtre de verrouillage de 10 blocs | Aucun échange atomique XMR qualifié. Le protocole par signatures adaptatrices existe dans BasicSwap (MIT) ; il faudrait l'intégrer plutôt qu'inventer une cryptographie |
+
+Binaires LTC et XMR vérifiés en CI avant exécution : SHA-256 épinglé pour Litecoin, signature GPG de `hashes.txt` par la clé binaryFate (empreinte `81AC591FE9C4B65C5806AFC3F0AF4D462A0BDF92`, lue au tag v0.18.5.5) pour Monero. Les nœuds tournent sans pair. Les preuves sont téléversées comme artefacts du workflow `asset-exchange-ltc-xmr-regtest.yml`.
+
+## 5. Réglementation France et UE (vérifiée le 15 décembre 2026)
+
+| Texte | Effet pour l'exchange | Source |
+|---|---|---|
+| MiCA (UE 2023/1114) | Échanger des crypto-actifs contre d'autres crypto-actifs est un service sur crypto-actifs. Agrément obligatoire. Capital minimum 125 000 € (classe 2), 150 000 € si plateforme de négociation (classe 3). | ESMA, règlement interactif, Annexe IV |
+| AMF, fin de la transition | Depuis le 1er juillet 2026, les acteurs non agréés MiCA doivent cesser leur activité en France. Sanction : 2 ans d'emprisonnement et 30 000 € d'amende, blocage possible du site. | AMF, communiqués de 2026 |
+| MiCA, considérant 22 | Exclusion des services « entièrement décentralisés, sans intermédiaire ». L'ESMA l'apprécie au cas par cas. Une commission, une interface opérée ou un carnet d'ordres géré par GPUbnb font de GPUbnb un intermédiaire. | ESMA, réponse à la consultation sur la revue de MiCA |
+| TFR (UE 2023/1113), « travel rule » | Depuis le 30 décembre 2024, un CASP doit transmettre les informations sur l'émetteur et le bénéficiaire. Au-delà de 1 000 € vers ou depuis une adresse auto-hébergée, il doit vérifier que le client la contrôle. La signature de message (BTC, LTC, DOGE) et la preuve de propriété XMR qualifiées ici sont des méthodes reconnues par l'ABE. | Résumé du Parlement européen, lignes directrices de l'ABE |
+| AMLR (UE 2024/1624), article 79 | À partir de juillet 2027, les établissements financiers et les CASP ne peuvent plus tenir de comptes permettant l'anonymisation, y compris par des « anonymity-enhancing coins ». Ne vise pas les détenteurs privés ni les portefeuilles auto-hébergés sans contrôle du fournisseur. | Texte de l'AMLR, commentaires publiés |
+
+Limite : EUR-Lex n'est pas accessible depuis l'environnement de travail. Le texte de l'article 79 et la date exacte d'application (10 juillet 2027, date générale de l'AMLR, selon la source académique citée ; d'autres articles évoquent le 1er juillet 2027) doivent être relus sur le Journal officiel avant toute décision.
+
+## 6. Voies de commercialisation
+
+| Voie | Actifs | Revenu | Cadre | Coût | Recommandation |
+|---|---|---|---|---|---|
+| A. Paiement des locations GPU en crypto, vers GPUbnb | BTC, LTC, DOGE | Oui : le prix de la location | Paiement pour ses propres services, pas un service sur crypto-actifs a priori. À faire confirmer : GPUbnb ne doit ni garder les fonds des hôtes, ni convertir pour le compte de tiers | Aucun | **Oui, en premier.** Réutilise les nœuds, la surveillance de chaîne et les remboursements déjà qualifiés |
+| B. Logiciel libre d'échange P2P sans opérateur | BTC, LTC, DOGE, ZEC transparent | Non | Exclusion MiCA possible si aucun intermédiaire, au cas par cas | Aucun | Oui, comme projet libre publié. Commission à zéro et pas de serveur de carnet d'ordres opéré par GPUbnb |
+| C. Partenaire CASP agréé | BTC, LTC, DOGE | Partage de commission | Le partenaire porte l'agrément | Contrat à négocier | Plus tard, si le volume le justifie |
+| D. Agrément CASP propre | Tous sauf XMR et ZEC | Commission | MiCA, AMF | ≥ 125 000 € de fonds propres et conformité | Exclu sans budget |
+
+XMR et ZEC : exclus des voies C et D (AMLR). En voie A, accepter XMR ne viole pas l'article 79, qui vise les CASP et les établissements. En revanche, la banque de GPUbnb pourrait refuser les fonds issus de ces monnaies. Recommandation : ne pas proposer XMR ni ZEC dans l'offre commerciale initiale, et garder leurs bancs techniques pour la voie B.
+
+## 7. Verdict par actif
+
+| Actif | Licence | Technique (Regtest) | Commercial avec commission | Paiement de locations (voie A) |
+|---|---|---|---|---|
+| BTC | ALLOWED | Qualifié en Regtest | NO-GO (agrément) | Candidat, à confirmer juridiquement |
+| DOGE | ALLOWED | Qualifié en Regtest, D8 matériel bloqué | NO-GO (agrément) | Candidat, à confirmer juridiquement |
+| LTC | ALLOWED | Qualifié en Regtest (MWEB exclu) | NO-GO (agrément) | Candidat, à confirmer juridiquement |
+| ZEC | ALLOWED | Transparent qualifié en Regtest | NO-GO (agrément, AMLR) | Non recommandé |
+| XMR | ALLOWED | Preuves qualifiées, échange atomique non qualifié | NO-GO (agrément, AMLR) | Non recommandé |
+
+« Qualifié en Regtest » ne veut pas dire qualifié commercialement : aucun actif n'a de qualification Mainnet, de revue de sécurité indépendante ni d'avis juridique.
+
+## 8. Décisions du propriétaire
+
+| # | Décision | Recommandation |
+|---|---|---|
+| X-1 | Retenir la voie A (paiement des locations en BTC, LTC, DOGE) comme première offre crypto | Oui, après avis juridique |
+| X-2 | Publier gpu.k.p2p en logiciel libre P2P, commission à zéro, sans serveur opéré (voie B) | Oui ; nécessite aussi la licence du code GPUbnb (B-14) |
+| X-3 | Retirer XMR et ZEC de toute offre commerciale | Oui |
+| X-4 | Intégrer le protocole BTC↔XMR de BasicSwap (MIT) plutôt qu'écrire une cryptographie maison | Oui, pour la voie B seulement |
+| X-5 | Activer un paiement réel, même petit (canari Mainnet) | Non sans X-1 validée et approbation explicite |
+
+## Sources
+
+- AMF, fin de la période transitoire PSAN : https://www.amf-france.org/fr/actualites-publications/actualites/lamf-rappelle-que-la-periode-transitoire-pour-les-psan-pour-continuer-de-fournir-des-services-sur
+- AMF, fin de la transition loi PACTE vers MiCA : https://www.amf-france.org/fr/actualites-publications/communiques/communiques-de-lamf/crypto-actifs-la-fin-de-la-periode-de-transition-entre-la-loi-pacte-et-le-reglement-europeen-mica
+- ESMA, exigences de capital (Annexe IV MiCA) : https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mica/minimum-capital-requirements-crypto-asset
+- ESMA, Q&A 2343 : https://www.esma.europa.eu/publications-data/questions-answers/2343
+- DeFi et MiCA, considérant 22 : https://legal.pwc.de/en/news/articles/demystifying-defi-in-micar
+- TFR, résumé du Parlement européen : https://oeil.europarl.europa.eu/oeil/en/procedure-document-summary/pdf?id=1747057
+- AMLR, texte : https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A32024R1624 (non accessible depuis l'environnement ; copie : https://anti-money-laundering.eu/wp-content/uploads/2026/01/OJ_L_202401624_EN_TXT.pdf)
+- AMLR, date d'application de l'article 79 : https://arxiv.org/pdf/2504.20296
+- BasicSwap : https://github.com/basicswap

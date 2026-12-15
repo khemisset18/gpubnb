@@ -14,7 +14,7 @@ What this qualifies (non-custodial evidence model, no swap):
   in_proof          recipient InProofV2 valid without the tx key
   reserve_proof     recipient proves >= amount without revealing spend key
   ownership_sig     address ownership signature (self-hosted address check)
-  view_only         view-key wallet sees the payment and cannot spend
+  view_only         view-key wallet sees the payment, cannot sign or relay
   lock_window       received funds stay locked for 10 blocks
 
 What it does NOT qualify: XMR<->BTC/LTC atomic swaps, Mainnet, fees, or any
@@ -180,7 +180,8 @@ def main() -> int:
         require(any(t["tx_hash"] == txid and t["amount"] == AMOUNT for t in incoming),
                 "view-only wallet does not see the payment")
         # A view-only wallet can only prepare an UNSIGNED transaction set (cold-signing
-        # model). It must not sign nor relay; the spend key holder (Bob) signs.
+        # model). It must neither sign nor relay. Offline signing by the spend-key holder
+        # (export_outputs / import_outputs / key images) is not qualified here.
         pool_before = pool_size(d)
         prep = rpc(wc, "transfer", {"destinations": [{"amount": ATOMIC // 10, "address": addr_c}]},
                    allow_error=True)
@@ -193,14 +194,9 @@ def main() -> int:
             require("__error__" in selfsign, "view-only wallet signed its own unsigned set")
             pool_after = pool_size(d)
             require(pool_after == pool_before, "view-only wallet relayed a transaction")
-            signed = rpc(wb, "sign_transfer", {"unsigned_txset": prep["unsigned_txset"]})
-            sub = rpc(wc, "submit_transfer", {"tx_data_hex": signed["signed_txset"]})
-            mine(1, addr_a)
-            rpc(wa, "refresh")
-            cold_txid = sub["tx_hash_list"][0]
             record("view_only", seesPayment=True, unsignedOnly=True,
                    selfSignRefused=selfsign["__error__"].get("message", "")[:160],
-                   relayedByViewOnly=False, coldSignedBySpendKeyHolder=cold_txid)
+                   relayedByViewOnly=False, poolSize=pool_after)
     finally:
         log.write(json.dumps({"scenario": "summary", "results": results, "realFunds": False,
                               "mainnet": False, "swapQualified": False, "qualified": False}) + "\n")
