@@ -71,6 +71,13 @@ OVMF_CODE = ("/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_CODE.fd", 
 OVMF_VARS = ("/usr/share/OVMF/OVMF_VARS_4M.fd", "/usr/share/OVMF/OVMF_VARS.fd")
 USB_LABELS = ("GPUBNBVM", "GPUBNBBENCH", "GPUBNB", "VENTOY")
 GUEST_MARK = "GPUBNB_GUEST "
+
+
+def probe_log(serial: Path) -> Path:
+    """The test VM's second serial port (ttyS1): only the probe result is written
+    there. ttyS0 is the kernel console, with a login that hangs the line up, so a
+    long JSON line on it can be spliced or cut."""
+    return serial.with_name(serial.name.replace(".serial.log", "") + ".probe.log")
 PCI_ENUM_RE = re.compile(r"pci ([0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]): \[([0-9a-f]{4}):([0-9a-f]{4})\] type 0[01] class 0x([0-9a-f]{6})")
 
 
@@ -529,14 +536,14 @@ def first(paths) -> str | None:
     return next((p for p in paths if os.path.exists(p)), None)
 
 
-def qemu_supports(flag: str, qemu: str = "qemu-system-x86_64") -> bool:
-    r = run([qemu, "-help"], 20)
-    return flag in r["stdout"]
-
-
-def build_argv(cfg: dict, functions: list[str], *, run_as: str | None = None, accel: str = "kvm") -> list[str]:
+def build_argv(cfg: dict, functions: list[str], *, accel: str = "kvm") -> list[str]:
     """QEMU command line of a rental VM. `cfg` comes from vm.json; `functions` are
-    the PCI functions of the GPU slot, function 0 first."""
+    the PCI functions of the GPU slot, function 0 first.
+
+    No -runas/-run-with and no -daemonize: under `-sandbox elevateprivileges=deny,
+    spawn=deny` QEMU is killed by its own seccomp filter (SIGSYS on setgid, syscall
+    106, and on clone, syscall 56) as soon as it tries either. `launch_vm` starts it
+    already unprivileged, in its own session, as libvirt does."""
     d = Path(cfg["dir"])
     argv = [cfg.get("qemu", "qemu-system-x86_64"),
             "-name", f"gpubnb-{cfg['name']},process=gpubnb-{cfg['name']}",
@@ -568,9 +575,79 @@ def build_argv(cfg: dict, functions: list[str], *, run_as: str | None = None, ac
     if cfg.get("sshPort"):
         nic += f",hostfwd=tcp:127.0.0.1:{int(cfg['sshPort'])}-:22"
     argv += ["-nic", nic, "-serial", f"file:{d / 'serial.log'}", "-display", "none"]
-    if run_as:
-        argv += ["-run-with", f"user={run_as}"] if cfg.get("runWith", True) else ["-runas", run_as]
     return argv
+
+
+MEMLOCK_MARGIN_MIB = 1024
+
+
+def launch_vm(cfg: dict, argv: list[str], user: str | None, wait: float = 30.0) -> dict:
+    """Start QEMU as the unprivileged VM user, detached in its own session.
+
+    As root, the VM directory, disk and UEFI variables are given to `user`, the
+    locked-memory limit is raised to the guest RAM plus a margin (VFIO pins every
+    guest page for DMA), and QEMU is executed with that user's uid/gid and the kvm
+    group only. Returns once QEMU wrote its pid file and opened its QMP socket."""
+    import resource
+
+    d = Path(cfg["dir"])
+    for stale in ("qemu.pid", "qmp.sock", "vnc.sock"):
+        try:
+            (d / stale).unlink()
+        except FileNotFoundError:
+            pass
+    kw: dict = {}
+    if os.geteuid() == 0:
+        if not user:
+            raise Refused("utilisateur de VM manquant : QEMU ne tourne jamais en root")
+        import grp
+        import pwd
+        try:
+            pw = pwd.getpwnam(user)
+        except KeyError:
+            raise Refused(f"utilisateur {user} introuvable") from None
+        for path in [d] + [d / n for n in ("disk.qcow2", "OVMF_VARS.fd") if (d / n).exists()]:
+            if path.is_symlink():
+                raise Refused(f"lien symbolique refusé : {path}")
+            os.chown(path, pw.pw_uid, pw.pw_gid)
+        os.chmod(d, 0o700)
+        try:
+            groups = [grp.getgrnam("kvm").gr_gid]
+        except KeyError:
+            groups = []
+        memlock = (int(cfg["memoryMiB"]) + MEMLOCK_MARGIN_MIB) * 1024 * 1024
+        soft, hard = resource.getrlimit(resource.RLIMIT_MEMLOCK)
+        try:
+            if hard != resource.RLIM_INFINITY and hard < memlock:
+                hard = memlock
+            if soft != resource.RLIM_INFINITY and soft < memlock:
+                soft = memlock
+            resource.setrlimit(resource.RLIMIT_MEMLOCK, (soft, hard))
+        except (ValueError, OSError) as e:
+            # Without CAP_SYS_RESOURCE the limit stays; with a card attached QEMU
+            # then stops on its first DMA mapping and its log says so below.
+            memlock_error = str(e)
+        else:
+            memlock_error = None
+        kw = {"user": pw.pw_uid, "group": pw.pw_gid, "extra_groups": groups}
+    log = open(d / "qemu.log", "ab")
+    try:
+        proc = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=log, stderr=log, close_fds=True,
+                                start_new_session=True, umask=0o077, **kw)
+    finally:
+        log.close()
+    deadline = time.time() + wait
+    while time.time() < deadline:
+        if proc.poll() is not None:
+            tail = read(d / "qemu.log")[-600:]
+            raise Refused(f"QEMU s'est arrêté au démarrage (code {proc.returncode}) : {tail.strip()}")
+        if vm_pid(d) == proc.pid and (d / "qmp.sock").exists():
+            res = {"pid": proc.pid, "user": user if kw else None}
+            if kw and memlock_error:
+                res["memlockError"] = memlock_error
+            return res
+        time.sleep(0.2)
+    raise Refused("QEMU n'a pas écrit son fichier pid à temps")
 
 
 def create_vm(name: str, *, disk_gib: int, memory_mib: int, cpus: int, iso: str | None, ssh_port: int | None,
@@ -611,20 +688,32 @@ def load_vm(name: str, state: Path = STATE) -> dict:
 def pid_alive(pid: int) -> bool:
     try:
         os.kill(pid, 0)
-        return True
     except ProcessLookupError:
         return False
     except PermissionError:
-        return True
+        pass
+    # A killed QEMU whose parent has not reaped it yet is a zombie: it holds no
+    # device and no memory any more, so it counts as stopped.
+    stat = read(f"/proc/{pid}/stat")
+    return not (stat and stat.rpartition(")")[2].split()[:1] == ["Z"])
 
 
 def vm_pid(d: Path) -> int | None:
+    """Pid of the VM's QEMU. The pid file is written by QEMU itself (unprivileged), so
+    it is believed only for a live process named after this VM and owned by the
+    owner of the VM directory: never a way to make root signal another process."""
     try:
         pid = int(read(d / "qemu.pid"))
     except ValueError:
         return None
+    if pid <= 1:
+        return None
     cmd = read(f"/proc/{pid}/cmdline").replace("\0", " ")
-    return pid if pid_alive(pid) and "gpubnb-" in cmd else None
+    try:
+        same_owner = os.stat(f"/proc/{pid}").st_uid == d.stat().st_uid
+    except OSError:
+        return None
+    return pid if pid_alive(pid) and f"process=gpubnb-{d.name}" in cmd and same_owner else None
 
 
 def qmp(sock: Path, command: str, timeout: float = 5.0) -> dict | None:
@@ -798,6 +887,7 @@ class Bench:
                 "-m", "2048" if level == "full" else "512", "-smp", "2", "-nodefaults", "-no-user-config", "-no-reboot",
                 "-sandbox", "on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny",
                 "-display", "none", "-vga", "none", "-serial", f"file:{serial}",
+                "-serial", f"file:{probe_log(serial)}",
                 "-qmp", f"unix:{qmp_sock},server=on,wait=off",
                 "-kernel", kernel, "-initrd", initrd, "-append", append,
                 "-device", "pcie-root-port,id=gpubnb-rp0,chassis=1,slot=1"]
@@ -835,7 +925,7 @@ class Bench:
                         proc.kill()
                         res["crashInjected"] = "SIGKILL de QEMU pendant que la VM tient la carte"
                         break
-                if level == "full" and guest_result(text):
+                if level == "full" and (guest_result(read(probe_log(serial))) or guest_result(text)):
                     break
                 time.sleep(1)
         finally:
@@ -856,7 +946,7 @@ class Bench:
         res["guestSawGpuAfter"] = seen_pci
         res["guestPci"] = [l for l in kernel_pci_lines(text) if l["class"].startswith("03") or l["vendorId"] == expect["vendorId"]]
         if level == "full":
-            res["guest"] = guest_result(text)
+            res["guest"] = guest_result(read(probe_log(serial))) or guest_result(text)
         ok = bool(seen_pci) and "vfio" not in err.lower().replace("vfio-pci,host", "")
         if level == "full" and not crash:
             g = res.get("guest") or {}
@@ -1086,17 +1176,18 @@ def main(argv=None) -> int:
             pl = plan(host, a.gpu)
             if any(f["driver"] != "vfio-pci" for f in pl["functions"]):
                 raise Refused("la carte n'est pas liée à vfio-pci : lancer `bind` d'abord")
-            run_as = VM_USER if os.geteuid() == 0 else None
-            cfg["runWith"] = qemu_supports("-run-with") if run_as else True
-            argv = build_argv(cfg, [f["bdf"] for f in pl["functions"]], run_as=run_as)
+            argv = build_argv(cfg, [f["bdf"] for f in pl["functions"]])
             if a.cmd == "argv":
                 print(json.dumps(argv, indent=1)); return 0
             require_root(a.yes)
-            if vm_pid(Path(cfg["dir"])):
+            d = Path(cfg["dir"])
+            if vm_pid(d):
                 raise Refused("VM déjà démarrée")
+            started = launch_vm(cfg, argv, VM_USER)
+            print(json.dumps({"name": a.name, "started": True, **started}, indent=1))
             if a.foreground:
-                return subprocess.call(argv)
-            subprocess.Popen(argv + ["-daemonize"], stdin=subprocess.DEVNULL)
+                while vm_pid(d):
+                    time.sleep(1)
             return 0
         if a.cmd == "stop":
             require_root(a.yes); print(json.dumps(stop_vm(vm_dir(a.name)), indent=1)); return 0
@@ -1105,8 +1196,11 @@ def main(argv=None) -> int:
             d = vm_dir(a.name)
             res = {"stop": stop_vm(d)}
             if d.is_dir():
-                if d.is_symlink() or any(p.is_symlink() for p in d.iterdir()):
-                    raise Refused("lien symbolique dans le dossier de la VM : effacement refusé")
+                # The directory belongs to the unprivileged QEMU user, who may have
+                # left links in it: rmtree removes links without following them
+                # (fd-based on Linux); a link in place of the directory is refused.
+                if d.is_symlink() or not shutil.rmtree.avoids_symlink_attacks:
+                    raise Refused("lien symbolique à la place du dossier de la VM : effacement refusé")
                 shutil.rmtree(d)
             res["deleted"] = not d.exists()
             if a.gpu:

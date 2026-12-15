@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -237,18 +238,75 @@ class QemuArgv(unittest.TestCase):
     def test_argv(self):
         cfg = {"name": "r1", "dir": "/var/lib/gpubnb/vm/r1", "cpus": 4, "memoryMiB": 8192, "firmware": "uefi",
                "ovmfCode": "/usr/share/OVMF/OVMF_CODE_4M.fd", "iso": "/var/lib/gpubnb/iso/debian.iso", "sshPort": 2222}
-        argv = vm.build_argv(cfg, ["0000:01:00.0", "0000:01:00.1"], run_as="gpubnb-vm")
+        argv = vm.build_argv(cfg, ["0000:01:00.0", "0000:01:00.1"])
         text = " ".join(argv)
         self.assertIn("vfio-pci,host=0000:01:00.0,bus=gpubnb-rp0,addr=0.0,multifunction=on", text)
         self.assertIn("vfio-pci,host=0000:01:00.1,bus=gpubnb-rp0,addr=0.1", text)
         self.assertIn("-sandbox on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny", text)
-        self.assertIn("-run-with user=gpubnb-vm", text)
+        # QEMU never drops privileges itself (its seccomp filter kills it on setgid
+        # and on the -daemonize fork): launch_vm starts it unprivileged.
+        for flag in ("-run-with", "-runas", "-daemonize"):
+            self.assertNotIn(flag, argv)
+        self.assertIn("gpubnb-r1,process=gpubnb-r1", argv)
         self.assertIn("hostfwd=tcp:127.0.0.1:2222-:22", text)
         self.assertNotIn("romfile", text)
         self.assertNotIn("/dev/", text)
         self.assertNotIn("virtfs", text)
         self.assertNotIn("9p", text)
         self.assertIn("-nodefaults", argv)
+
+
+FAKE_QEMU = r"""
+import os, socket, sys, time
+d = sys.argv[1]
+if sys.argv[2] == "die":
+    print("could not open /dev/vfio/5: Permission denied", file=sys.stderr)
+    sys.exit(1)
+open(os.path.join(d, "qemu.pid"), "w").write(str(os.getpid()))
+s = socket.socket(socket.AF_UNIX); s.bind(os.path.join(d, "qmp.sock")); s.listen(1)
+time.sleep(120)
+"""
+
+
+class LaunchAndPid(unittest.TestCase):
+    """launch_vm and vm_pid with a stand-in for QEMU (no KVM needed)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.d = Path(self.tmp.name) / "r1"
+        self.d.mkdir()
+        self.cfg = {"name": "r1", "dir": str(self.d), "memoryMiB": 1024}
+
+    def tearDown(self):
+        pid = vm.vm_pid(self.d)
+        if pid:
+            os.kill(pid, 9)
+        self.tmp.cleanup()
+
+    def argv(self, mode):
+        return [sys.executable, "-c", FAKE_QEMU, str(self.d), mode, "-name", "gpubnb-r1,process=gpubnb-r1"]
+
+    @unittest.skipIf(os.geteuid() == 0, "as root, launch_vm drops to the VM user")
+    def test_launch_waits_for_pid_and_qmp_then_stop_kills(self):
+        (self.d / "qemu.pid").write_text("1")  # stale state from a previous run
+        started = vm.launch_vm(self.cfg, self.argv("run"), None, wait=20)
+        self.assertEqual(vm.vm_pid(self.d), started["pid"])
+        self.assertIsNone(started["user"])
+        res = vm.stop_vm(self.d, grace=1)
+        self.assertTrue(res["stopped"])
+        self.assertEqual(res["how"], "SIGKILL après délai")
+
+    @unittest.skipIf(os.geteuid() == 0, "as root, launch_vm drops to the VM user")
+    def test_launch_reports_why_qemu_stopped(self):
+        with self.assertRaises(vm.Refused) as ctx:
+            vm.launch_vm(self.cfg, self.argv("die"), None, wait=20)
+        self.assertIn("/dev/vfio/5", str(ctx.exception))
+
+    def test_pid_file_cannot_point_at_another_process(self):
+        (self.d / "qemu.pid").write_text(str(os.getpid()))  # this test runner, not the VM
+        self.assertIsNone(vm.vm_pid(self.d))
+        (self.d / "qemu.pid").write_text("1")
+        self.assertIsNone(vm.vm_pid(self.d))
 
 
 class Parsers(unittest.TestCase):
@@ -265,6 +323,16 @@ class Parsers(unittest.TestCase):
         serial = "noise\n[  12.0] gpubnb: " + vm.GUEST_MARK + json.dumps(payload) + "\nmore\n"
         self.assertEqual(vm.guest_result(serial), payload)
         self.assertIsNone(vm.guest_result("nothing"))
+
+    def test_full_guest_result_has_its_own_serial_port(self):
+        serial = Path("/run/r/guest-full.serial.log")
+        self.assertEqual(vm.probe_log(serial), Path("/run/r/guest-full.probe.log"))
+        bench = vm.Bench.__new__(vm.Bench)
+        with mock.patch.object(vm, "first", side_effect=lambda paths: paths[0]), \
+                mock.patch.object(vm, "live_medium", return_value="/dev/sr0"):
+            argv = bench.guest_argv(["0000:01:00.0"], "full", "kvm", serial, Path("/run/r/q.qmp"))
+        ports = [argv[i + 1] for i, x in enumerate(argv) if x == "-serial"]
+        self.assertEqual(ports, ["file:/run/r/guest-full.serial.log", "file:/run/r/guest-full.probe.log"])
 
     def test_qmp_pci_ids(self):
         reply = {"return": [{"bus": 0, "devices": [

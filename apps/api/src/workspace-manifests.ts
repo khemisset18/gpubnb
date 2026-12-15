@@ -108,6 +108,13 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // JupyterLab with an ffmpeg build that has genuine audio DSP filters
  // (loudnorm EBU R128 normalization, acompressor, multi-band equalizers),
  // confirmed live with a real processed .wav file. No GPU is used or needed.
+ // The renter gets the whole card in a KVM/QEMU virtual machine (VFIO passthrough)
+ // and installs their own system, drivers and software under their own licences:
+ // GPUbnb ships nothing inside the VM and the host loads no GPU driver or firmware
+ // (gpubnb-os/vm-gpu). Screen in the browser through noVNC (MPL-2.0, Debian main)
+ // over the same Gateway as every Workspace. No Docker on such a host; VRAM is not
+ // measured by a driver there, so it is not a minimum.
+ manifest({slug:'vm-gpu',name:'Machine virtuelle GPU',icon:'🖥️',category:'DESKTOP',release:'BETA',summary:'Machine virtuelle avec la carte graphique entière (VFIO) : votre système, vos pilotes, écran dans le navigateur',technologies:['KVM','QEMU','VFIO','noVNC'],license:'USER_LICENSE_REQUIRED',minimum:{ramMiB:16384,diskMiB:102400,virtualization:true},recommended:{ramMiB:32768,diskMiB:262144}}),
  manifest({slug:'audio',name:'Audio Workspace',icon:'🎧',category:'AUDIO',release:'BETA',summary:'Traitement et normalisation audio par script',technologies:['FFmpeg','JupyterLab','Python'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:40960,docker:true},recommended:{ramMiB:16384,diskMiB:102400}}),
 ]);
 

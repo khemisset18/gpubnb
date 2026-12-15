@@ -7,17 +7,43 @@
 #    system runs in RAM and VM disks are never created by the bench.
 set -u
 serial=/dev/ttyS0
-log() { printf '%s\n' "$*"; [ -w "$serial" ] && printf '%s\n' "$*" > "$serial" 2>/dev/null || true; }
+# Serial first: it is what CI reads, and a stuck screen must never hide it.
+to_serial() { [ -w "$serial" ] && printf '%s\n' "$*" > "$serial" 2>/dev/null || true; }
+log() { to_serial "$@"; printf '%s\n' "$*" 2>/dev/null || true; }
 arg() { tr ' ' '\n' < /proc/cmdline | sed -n "s/^$1=//p" | tail -n 1; }
 
 if grep -qw 'gpubnb.vmguest=1' /proc/cmdline; then
-  /opt/gpubnb/vmgpu/gpubnb-vmgpu guest-probe > "$serial" 2>&1 || true
+  # The bench reads the result on the VM's second serial port (ttyS1), which has
+  # neither the kernel console nor a login; ttyS0 keeps a copy for a person.
+  result=$(/opt/gpubnb/vmgpu/gpubnb-vmgpu guest-probe 2>&1) || true
+  printf '%s\n' "$result" > /dev/ttyS1 2>/dev/null || true
+  to_serial "$result"
   systemctl poweroff
   exit 0
 fi
 
 ci=0; grep -qw 'gpubnb.ci=1' /proc/cmdline && ci=1
 gpu=$(arg gpubnb.gpu)
+
+if grep -qw 'gpubnb.rentale2e=1' /proc/cmdline; then
+  # Rental end to end, as the agent runs it: preparation, VM started unprivileged
+  # with the card through VFIO, the renter's screen over the console bridge,
+  # adoption after an agent restart, stop, wipe and card reset. Report on the key.
+  # Each line is written to the serial port on its own (here and for the bench): the
+  # serial getty hangs the line up when it starts, which silently cuts a long-lived
+  # writer such as tee.
+  log "GPUbnb · location de VM GPU de bout en bout (test automatique, système en RAM)"
+  { python3 -I /opt/gpubnb/vmgpu/ci/rental_e2e.py --gpu "$gpu" --out /run/gpubnb-rental 2>&1; echo "$?" > /run/gpubnb-rental.rc; } \
+    | while IFS= read -r line; do
+        to_serial "$line"
+        [ "$ci" = 1 ] || printf '%s\n' "$line" 2>/dev/null || true
+      done
+  rc=$(cat /run/gpubnb-rental.rc 2>/dev/null || echo 99)
+  log "GPUBNB_VMGPU_RENTAL_DONE rc=$rc"
+  [ "$ci" = 1 ] || sleep 60
+  systemctl poweroff
+  exit 0
+fi
 clear 2>/dev/null || true
 log "=================================================================="
 log " GPUbnb · banc VM GPU (KVM/QEMU + VFIO) · clé de test, système en RAM"
@@ -32,7 +58,10 @@ set -- bench --yes --full
 [ -n "$gpu" ] && set -- "$@" --gpu "$gpu"
 [ "$ci" = 1 ] && set -- "$@" --ci --allow-tcg --cycles 1 --kernel-timeout 900 --full-timeout 1500
 { /opt/gpubnb/vmgpu/gpubnb-vmgpu "$@" 2>&1; echo "$?" > /run/gpubnb-vmgpu.rc; } \
-  | if [ -w "$serial" ]; then tee "$serial"; else cat; fi
+  | while IFS= read -r line; do
+      to_serial "$line"
+      printf '%s\n' "$line" 2>/dev/null || true
+    done
 rc=$(cat /run/gpubnb-vmgpu.rc 2>/dev/null || echo 99)
 log "GPUBNB_VMGPU_BOOT_DONE rc=$rc"
 if [ "$ci" != 1 ]; then

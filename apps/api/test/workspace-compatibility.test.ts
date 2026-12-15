@@ -3,7 +3,19 @@ import { analyzeWorkspace } from '../src/workspace-compatibility.js';import { wo
 const capable={ramTotalMiB:65536,diskTotalMiB:2_000_000,vramMiB:24576,cudaVersion:'12.8',dockerAvailable:true,nvidiaRuntimeAvailable:true,operatingSystem:'Windows',virtualizationAvailable:true,desktopGpuRenderingAvailable:true};
 test('high-end machine receives an explainable AI score',()=>{const result=analyzeWorkspace(capable,workspaceManifest('ai')!);assert.equal(result.score,100);assert.equal(result.state,'READY');assert.ok(result.reasons.some(x=>x.includes('CUDA')))});
 test('missing requirements produce explicit incompatibility',()=>{const result=analyzeWorkspace({...capable,ramTotalMiB:4096,vramMiB:2048,cudaVersion:null},workspaceManifest('ai')!);assert.equal(result.state,'INCOMPATIBLE');assert.ok(result.missing.length>=3)});
-test('catalogue contains exactly thirteen unique workspaces',async()=>{const {workspaceManifests}=await import('../src/workspace-manifests.js');assert.equal(workspaceManifests.length,13);assert.equal(new Set(workspaceManifests.map(x=>x.slug)).size,13)});
+test('catalogue contains exactly fourteen unique workspaces',async()=>{const {workspaceManifests}=await import('../src/workspace-manifests.js');assert.equal(workspaceManifests.length,14);assert.equal(new Set(workspaceManifests.map(x=>x.slug)).size,14)});
+
+// Whole-GPU VM (vm-gpu): the host runs no Docker and no GPU driver, so neither is
+// required; hardware virtualisation is.
+test('vm-gpu Workspace needs virtualisation, not Docker, CUDA or a measured VRAM',()=>{
+  const vmHost={...capable,operatingSystem:'Linux',dockerAvailable:false,nvidiaRuntimeAvailable:false,cudaVersion:null,vramMiB:null,desktopGpuRenderingAvailable:false};
+  const ready=analyzeWorkspace(vmHost,workspaceManifest('vm-gpu')!);
+  assert.equal(ready.state,'READY');
+  assert.ok(ready.reasons.some(x=>x.includes('Virtualisation')));
+  const noVirt=analyzeWorkspace({...vmHost,virtualizationAvailable:false},workspaceManifest('vm-gpu')!);
+  assert.notEqual(noVirt.state,'READY');
+  assert.ok(noVirt.missing.some(x=>x.includes('Virtualisation')));
+});
 
 // GPU-tier profiles (mission requirement: the engine must produce different
 // results for different real-world VRAM tiers, not a single hardcoded answer).
