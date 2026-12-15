@@ -1,0 +1,9 @@
+/home/runner/work/_temp/pair/litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz: OK
+/home/runner/work/_temp/pair/bitcoin-31.1-x86_64-linux-gnu.tar.gz: OK
+/home/runner/work/_temp/pair/dogecoin-1.14.9-x86_64-linux-gnu.tar.gz: OK
+PAIR PASS {"pair": "LTC/DOGE", "scenario": "provenance", "status": "PASS", "litecoin": "/LitecoinCore:0.21.5.8/", "counterChain": "dogecoin", "counterNode": "/Shibetoshi:1.14.9/"}
+PAIR PASS {"pair": "LTC/DOGE", "scenario": "happy_path", "status": "PASS", "aliceLockLtc": "a9a4b41e1e50b664cab4c0c5e889f5fc8e8044a63190631a554f9eb0456a19d2", "bobLockBtc": "7930be5e03eceb7d3aa84fa7f896e9c3a5fee4ed87b1ec823ce6a4ae8afea4b5", "aliceClaimCounter": "e12cd2107c6fe988a95b0f83c82e8840fbc9abf0f1c3dfff8ede202ce5b42e7a", "bobClaimLtc": "fa0c0a4bb1fcfb20206bb5393c27700f30adde27b843b8a048e26d5b6c4e5520", "preimageExtractedFromChain": true}
+PAIR PASS {"pair": "LTC/DOGE", "scenario": "timeout_ordering", "status": "PASS", "refused": [[12, 30], [20, 30]], "accepted": [[24, 30], [48, 30]], "blockSeconds": {"litecoin": 150, "bitcoin": 600, "dogecoin": 60}, "safetySeconds": 1800}
+PAIR PASS {"pair": "LTC/DOGE", "scenario": "bob_refuses_lock", "status": "PASS", "earlyRefundReason": "non-final", "aliceRefundLtc": "641e451406617edefb42b496ca067da3e0f25d80549131a9168b166c59493254"}
+PAIR PASS {"pair": "LTC/DOGE", "scenario": "alice_vanishes", "status": "PASS", "bobRefundBtc": "93d26650feaec8ce55ede305c1facb4b626419182a73ffc6105b2df39da7b2aa", "aliceRefundLtc": "30eeea57ed82f7374bf3ec2c0d9498e5e6c4e214d91c9804095c95067b8515ce", "bobRefundBeforeAlice": true}
+PAIR PASS {"pair": "LTC/DOGE", "scenario": "wrong_amount_lock", "status": "PASS", "lockedSats": 399999999, "agreedSats": 400000000, "bobLocks": false}

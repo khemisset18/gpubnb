@@ -1,0 +1,5 @@
+Run: https://github.com/khemisset18/gpubnb/actions/runs/49448860668 (job zec-swaps)
+Commit: 79e7b3fdff5deed654426799161772b52dfbd5c2
+Dogecoin Core 1.14.9 official release, sha256 4f227117… (same digest as the D0 reproducible build)
+Result: DOGE/ZEC all scenarios PASS
+Real funds: none
