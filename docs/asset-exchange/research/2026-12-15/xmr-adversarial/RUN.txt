@@ -1,0 +1,5 @@
+Run: https://github.com/khemisset18/gpubnb/actions/runs/49449397820 (commit 7a5631630c75da113ef943c8b6a66ab28d3731a8)
+BasicSwap ba9db2e55f6a409ef571fa3f7b10481e51039fd7 (MIT); binaries signature-checked by basicswap-prepare
+btc-xmr-adversarial 7/7 on Bitcoin Core + monerod Regtest; recovery-units 23/23 (stubs, not node evidence); test_reload PASS (participant killed and restarted mid-swap, swap completes)
+test_bids_offline: first run hit a pytest multiprocessing conflict; rerun 49452589684 (one process per file) PASS together with test_reload
+Real funds: none
