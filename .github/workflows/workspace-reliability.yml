@@ -156,7 +156,7 @@ jobs:
     uses: ./.github/workflows/asset-exchange-dogecoin-multinode.yml
     with:
       execution_commit: ${{ github.sha }}
-      harness_commit: d551db512b070dfa85bc72b068df07ca99127d3f
+      harness_commit: 555419d73ff0430f862a7836ef11e129e273b980
       authorization: AUTHORIZE_D6_PRIVATE_MULTINODE_REGTEST
       lab_suite: recovery-funding-reorg
 
