@@ -183,6 +183,7 @@ Aucune de ces briques ne demande de redevance, de contrat ni d'autorisation. Il 
 - **Host Desktop** : 459 crates et 3 paquets npm ALLOWED, notices livrées. Les installeurs Windows et macOS signés sont refusés, car la signature est payante (B-12). La voie retenue est la distribution Linux.
 - **Docker Desktop** : refusé (abonnement au-delà de 250 salariés ou 10 M$, `44c39c5e346d`). Docker Engine (moby, Apache-2.0) est utilisé sur GPUbnb OS.
 - **Mineurs** : lolMiner est refusé (fermé, avec frais). XMRig officiel est refusé (donation minimale de 1 %, `43db798a411d`). Une compilation GPL depuis la source avec un niveau de donation choisi est possible : c'est la décision D-4.
+- **Échange crypto** : analyse dans `EXCHANGE_GO_NO_GO.md` (PR #448). NO-GO pour un service d'échange à commission : agrément de prestataire de services sur crypto-actifs (MiCA) exigé depuis le 1er juillet 2026, avec au moins 125 k€ de fonds propres. Les licences des nœuds des cinq monnaies (BTC, LTC, DOGE, ZEC, XMR) sont ALLOWED (MIT, MIT/Apache-2.0, BSD-3-Clause). XMR et ZEC sont en outre visés par l'article 79 du règlement AMLR à partir de juillet 2027. Voie proposée, sous réserve d'un avis juridique : accepter BTC, LTC et DOGE comme moyen de paiement des locations GPU.
 - **Services externes** : conditions de Supabase, Netlify, des RPC Solana, de GitHub, de quay.io et de Docker Hub non lues (B-15). Redis 8 est sous RSALv2/SSPL/AGPL ; le remplaçant retenu est Valkey (BSD-3-Clause, `9a67d40ae907`).
 
 ## 14. Décisions du propriétaire
