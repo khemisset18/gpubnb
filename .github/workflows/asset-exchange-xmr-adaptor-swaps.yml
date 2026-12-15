@@ -48,6 +48,27 @@ jobs:
             coins: particl,bitcoin,monero,dogecoin
             target: tests/basicswap/extended/test_doge.py::Test
             extra: ""
+          # Adversarial matrix on real nodes: lock spend dropped from the
+          # mempool, refund confirmed before spend, mercy release and invalid
+          # mercy, stranded payout swept, reverse B-lock recovery, lock spend
+          # not replaceable (RBF).
+          - name: btc-xmr-adversarial
+            coins: particl,bitcoin,monero
+            target: tests/basicswap/test_btc_xmr.py::TestBTC
+            sel: "test_01_e_dropped_lock_spend or test_02_e_leader_confirm_refund_before_spend or test_03_e_follower_recover_a_lock_tx_mercy_release or test_03_g_follower_recover_a_lock_tx_invalid_mercy or test_03_h_follower_sweeps_stranded_swipe_payout or test_04_b_follower_recover_b_lock_tx_reverse or test_017_lock_spend_not_replaceable"
+          # Brutal restart of a participant mid-swap, and bids placed while the
+          # offering node is down (Particl/XMR pair, same XMR adaptor protocol).
+          - name: xmr-restart-offline
+            coins: particl,monero
+            target: tests/basicswap/test_xmr_reload.py tests/basicswap/test_xmr_bids_offline.py
+            sel: "test_reload or test_bids_offline"
+          # Recovery logic with stubbed chains (unit level, not node evidence):
+          # reorged or evicted refund, replayed signatures, B-lock requeue,
+          # sighash type and recovered key-share checks.
+          - name: recovery-units
+            coins: particl
+            target: tests/basicswap/test_ads_recovery_coin_b_lock.py tests/basicswap/test_ads_recovery_refund_depth.py tests/basicswap/test_ads_recovery_replayed_sigs.py tests/basicswap/test_ads_recovery_requeue_lock_b.py tests/basicswap/test_sighash_type_check.py tests/basicswap/test_recovered_keyshare_check.py
+            sel: "test_"
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -93,8 +114,12 @@ jobs:
           export LITECOIN_BINDIR="$BIN_DIR/litecoin" DOGE_BINDIR="$BIN_DIR/dogecoin"
           # Full swap both directions, leader refund, follower refund (A lock),
           # follower recovery when the B lock (XMR) side stops, fee validation.
-          sel="test_01_a_full_swap or test_01_b_full_swap_reverse or test_02_a_leader_recover_a_lock_tx or test_03_a_follower_recover_a_lock_tx or test_04_a_follower_recover_b_lock_tx or test_01_0_lock_bad_prevouts${{ matrix.extra }}"
-          pytest -v -p no:cacheprovider "${{ matrix.target }}" -k "$sel" \
+          sel="${{ matrix.sel }}"
+          if [ -z "$sel" ]; then
+            sel="test_01_a_full_swap or test_01_b_full_swap_reverse or test_02_a_leader_recover_a_lock_tx or test_03_a_follower_recover_a_lock_tx or test_04_a_follower_recover_b_lock_tx or test_01_0_lock_bad_prevouts${{ matrix.extra }}"
+          fi
+          read -ra targets <<< "${{ matrix.target }}"
+          pytest -v -p no:cacheprovider "${targets[@]}" -k "$sel" \
             --junitxml="$RUNNER_TEMP/junit-${{ matrix.name }}.xml" > "$RUNNER_TEMP/pytest.log" 2>&1 \
             || { tail -150 "$RUNNER_TEMP/pytest.log"; exit 1; }
           grep -E 'PASSED|FAILED|ERROR|passed|failed' "$RUNNER_TEMP/pytest.log" | tail -40
