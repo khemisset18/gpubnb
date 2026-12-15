@@ -62,6 +62,15 @@ jobs:
             coins: particl,monero
             target: tests/basicswap/test_xmr_reload.py tests/basicswap/test_xmr_bids_offline.py
             sel: "test_reload or test_bids_offline"
+          # Chain-A lock reorged out mid-swap; the swap must still complete.
+          - name: btc-xmr-reorg
+            coins: particl,bitcoin,monero
+            target: tests/basicswap/extended/gpubnb_xmr_hardening.py::TestGpubnbBtcXmrHardening
+            sel: "test_gpubnb_"
+          - name: ltc-xmr-reorg
+            coins: particl,bitcoin,monero,litecoin
+            target: tests/basicswap/extended/gpubnb_xmr_hardening.py::TestGpubnbLtcXmrHardening
+            sel: "test_gpubnb_"
           # DOGE <-> XMR: BasicSwap refuses the pair (DOGE has no SegWit,
           # malleable lock txid). Our file keeps that refusal under watch.
           - name: doge-xmr
