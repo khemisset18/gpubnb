@@ -1,15 +1,19 @@
-"""DOGE <-> XMR adaptor-signature swap on Regtest nodes (BasicSwap, MIT).
+"""DOGE <-> XMR on BasicSwap (MIT): the incompatibility is checked, not hidden.
 
-Copied into BasicSwap's tests/basicswap/extended/ by the CI workflow and
-run against the pinned BasicSwap commit. Reuses the upstream Dogecoin
-Regtest harness and starts monerod as well.
+Copied into BasicSwap's tests/basicswap/extended/ by the CI workflow and run
+on the upstream Dogecoin Regtest harness with monerod started.
 
-DOGE has no SegWit, so the lock transaction's txid could in theory be
-malleated by a miner before it confirms; the pre-signed refund chain
-spends that txid. These scenarios show what works on Regtest; they do not
-prove the protocol safe against a malleating miner (see the audit doc).
+Run 49454189123 tried a real DOGE -> XMR and XMR -> DOGE swap: BasicSwap
+refused both ("DOGE -> XMR is not currently supported"). DOGE has no SegWit;
+the adaptor protocol's pre-signed refund chain spends the lock txid, which a
+miner can malleate before it confirms. GPUbnb therefore records XMR/DOGE as
+BLOCKED. This test keeps the refusal under watch: if a future BasicSwap
+release starts accepting the pair, the test fails and the pair has to be
+re-qualified from scratch.
 """
-from basicswap.basicswap import Coins
+import pytest
+
+from basicswap.basicswap import Coins, SwapTypes
 from tests.basicswap.extended.test_doge import Test as _DogeHarness
 
 
@@ -19,17 +23,12 @@ class TestGpubnbDogeXmr(_DogeHarness):
     test_coin_from = Coins.DOGE
     test_coin_to = Coins.XMR
 
-    def test_gpubnb_01_doge_to_xmr(self):
-        self.do_test_01_full_swap(Coins.DOGE, Coins.XMR)
+    def test_gpubnb_refuses_doge_xmr_both_directions(self):
+        sc = self.swap_clients[0]
+        for coin_from, coin_to in ((Coins.DOGE, Coins.XMR), (Coins.XMR, Coins.DOGE)):
+            with pytest.raises(ValueError, match="not currently supported"):
+                sc.validateSwapType(coin_from, coin_to, SwapTypes.XMR_SWAP)
 
-    def test_gpubnb_02_xmr_to_doge(self):
-        self.do_test_01_full_swap(Coins.XMR, Coins.DOGE)
-
-    def test_gpubnb_03_leader_recovers_doge_lock(self):
-        self.do_test_02_leader_recover_a_lock_tx(Coins.DOGE, Coins.XMR)
-
-    def test_gpubnb_04_follower_recovers_doge_lock(self):
-        self.do_test_03_follower_recover_a_lock_tx(Coins.DOGE, Coins.XMR)
-
-    def test_gpubnb_05_follower_recovers_xmr_lock(self):
-        self.do_test_04_follower_recover_b_lock_tx(Coins.DOGE, Coins.XMR)
+    def test_gpubnb_btc_xmr_still_allowed_on_same_harness(self):
+        # Control: the refusal is specific to DOGE, not a broken harness.
+        self.swap_clients[0].validateSwapType(Coins.BTC, Coins.XMR, SwapTypes.XMR_SWAP)

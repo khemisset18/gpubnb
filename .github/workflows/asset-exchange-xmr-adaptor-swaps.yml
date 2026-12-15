@@ -62,12 +62,12 @@ jobs:
             coins: particl,monero
             target: tests/basicswap/test_xmr_reload.py tests/basicswap/test_xmr_bids_offline.py
             sel: "test_reload or test_bids_offline"
-          # DOGE <-> XMR on the upstream DOGE harness plus monerod
-          # (our scenario file, copied into BasicSwap's tests).
+          # DOGE <-> XMR: BasicSwap refuses the pair (DOGE has no SegWit,
+          # malleable lock txid). Our file keeps that refusal under watch.
           - name: doge-xmr
             coins: particl,bitcoin,monero,dogecoin
             target: tests/basicswap/extended/test_gpubnb_doge_xmr.py
-            sel: "test_gpubnb_"
+            sel: "TestGpubnbDogeXmr"
           # Recovery logic with stubbed chains (unit level, not node evidence):
           # reorged or evicted refund, replayed signatures, B-lock requeue,
           # sighash type and recovered key-share checks.
