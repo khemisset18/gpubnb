@@ -95,9 +95,10 @@ class Chain:
         return {"txid": txid, "vout": outs[0]["n"], "value": sats(outs[0]["value"]),
                 "confirmations": tx.get("confirmations", 0)}
 
-    def spend(self, script, utxo, dest_spk, key, *, branch, preimage=b"", locktime=0):
-        inputs = [{"txid": utxo["txid"], "vout": utxo["vout"], "sequence": 0xfffffffe}]
-        outputs = [(utxo["value"] - FEE, dest_spk)]
+    def spend(self, script, utxo, dest_spk, key, *, branch, preimage=b"", locktime=0,
+              fee=FEE, sequence=0xfffffffe):
+        inputs = [{"txid": utxo["txid"], "vout": utxo["vout"], "sequence": sequence}]
+        outputs = [(utxo["value"] - fee, dest_spk)]
         sig = key.sign(bip143_digest(2, inputs, 0, script, utxo["value"], outputs, locktime))
         stack = [sig, preimage, b"\x01", script] if branch == "claim" else [sig, b"", script]
         return serialize_witness_tx(2, inputs, outputs, [stack], locktime)
@@ -244,6 +245,53 @@ def main() -> int:
         short = ltc.lock(s_ltc, ltc_amount - 1)
         require(not bob_accepts_lock(ltc, short["txid"], s_ltc, ltc_amount), "under-funded lock accepted")
         record("wrong_amount_lock", lockedSats=short["value"], agreedSats=ltc_amount, bobLocks=False)
+
+        # --- hardening: reorg of Alice's lock and of Alice's counter-chain claim ---
+        import hardening as H
+        secret = os.urandom(32)
+        h = hashlib.sha256(secret).digest()
+        t_ltc, t_btc = ltc.height() + 48, btc.height() + bob_blocks
+        s_ltc, s_btc = scripts(h, t_ltc, t_btc)
+        a_lock = ltc.lock(s_ltc, ltc_amount)
+        require(not H.accepts_lock(ltc, a_lock, s_ltc, ltc_amount), "lock accepted at 1 confirmation")
+        lock_block = H.reorg_out(ltc, a_lock["txid"])
+        require(a_lock["txid"] in H.mempool(ltc), "reorged lock not back in mempool")
+        require(not H.accepts_lock(ltc, a_lock, s_ltc, ltc_amount), "reorged lock still accepted")
+        H.mine_fresh(ltc, H.MIN_CONF)
+        require(H.accepts_lock(ltc, a_lock, s_ltc, ltc_amount), "lock not accepted at MIN_CONF")
+        b_lock = btc.lock(s_btc, btc_amount)
+        claim_txid = btc.broadcast(btc.spend(s_btc, b_lock, btc.new_spk(), alice, branch="claim", preimage=secret))
+        pre, _, where = H.preimage_by_outpoint(btc, b_lock, h)
+        claim_block = H.reorg_out(btc, claim_txid)
+        require(claim_txid in H.mempool(btc), "reorged claim not back in mempool")
+        bob_claim = ltc.broadcast(ltc.spend(s_ltc, a_lock, ltc.new_spk(), bob, branch="claim", preimage=pre))
+        new_block = H.remine_and_check(btc, claim_txid, claim_block)
+        record("reorg_lock_and_claim", minConf=H.MIN_CONF, lockRefusedAt1Conf=True, lockReorgedOut=lock_block,
+               lockRefusedAfterReorg=True, preimageFoundIn=where, counterClaimReorgedOut=claim_block,
+               counterClaimBackInMempool=True, bobClaimLtcDuringReorg=bob_claim, counterClaimReconfirmed=new_block)
+
+        # --- hardening: fees, congestion and replacement (RBF) ---------------------
+        secret = os.urandom(32)
+        h = hashlib.sha256(secret).digest()
+        t_ltc, t_btc = ltc.height() + 48, btc.height() + bob_blocks
+        s_ltc, s_btc = scripts(h, t_ltc, t_btc)
+        a_lock = ltc.lock(s_ltc, ltc_amount)
+        ltc.mine(H.MIN_CONF - 1)
+        require(H.accepts_lock(ltc, a_lock, s_ltc, ltc_amount), "lock not accepted")
+        b_lock = btc.lock(s_btc, btc_amount)
+        dest = btc.new_spk()
+        alice_fees = H.fee_ladder(btc, lambda fee, seq: btc.spend(s_btc, b_lock, dest, alice, branch="claim",
+                                                                 preimage=secret, fee=fee, sequence=seq))
+        pre, seen_txid, where = H.preimage_by_outpoint(btc, b_lock, h)
+        require(seen_txid == alice_fees["high"] and where == "mempool", "preimage not visible in mempool")
+        btc.mine(1)
+        require(H.confirmations(btc, alice_fees["high"]) >= 1, "replacement not confirmed")
+        bob_dest = ltc.new_spk()
+        bob_fees = H.fee_ladder(ltc, lambda fee, seq: ltc.spend(s_ltc, a_lock, bob_dest, bob, branch="claim",
+                                                               preimage=pre, fee=fee, sequence=seq))
+        ltc.mine(1)
+        require(H.confirmations(ltc, bob_fees["high"]) >= 1, "Bob's claim not confirmed")
+        record("fees_and_rbf", aliceCounterClaim=alice_fees, preimageSeenInMempool=True, bobClaimLtc=bob_fees)
     finally:
         for k in keys:
             k.destroy()

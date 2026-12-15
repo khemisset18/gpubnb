@@ -96,9 +96,10 @@ class DogeChain:
         return {"txid": txid, "vout": outs[0]["n"], "value": sats(outs[0]["value"]),
                 "confirmations": tx.get("confirmations", 0)}
 
-    def spend(self, script, utxo, dest_spk, key, *, branch, preimage=b"", locktime=0):
-        inputs = [{"txid": utxo["txid"], "vout": utxo["vout"], "sequence": 0xfffffffe}]
-        outputs = [(utxo["value"] - FEE, dest_spk)]
+    def spend(self, script, utxo, dest_spk, key, *, branch, preimage=b"", locktime=0,
+              fee=FEE, sequence=0xfffffffe):
+        inputs = [{"txid": utxo["txid"], "vout": utxo["vout"], "sequence": sequence}]
+        outputs = [(utxo["value"] - fee, dest_spk)]
         sig = key.sign(legacy_sighash(1, inputs, 0, script, outputs, locktime))
         if branch == "claim":
             script_sig = push(sig) + push(preimage) + b"\x51" + push(script)

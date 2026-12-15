@@ -7,7 +7,7 @@
 //!   fund <txid> <i> <value> <sha256> <lock>
 //!                                   -> escrow <script>, funding <txid> <raw>,
 //!                                      refund <txid> <raw> (pre-signed, lock)
-//!   claim <preimage>                -> claim <txid> <raw>
+//!   claim <preimage> [fee]          -> claim <txid> <raw> (default fee: ZIP 317 conventional)
 //!   extract <raw block> <txid> <sha256>
 //!                                   -> preimage <hex> (read from the public block)
 //!   quit
@@ -224,11 +224,14 @@ fn main() {
                 line(&mut out, "refund", &refund);
                 leg = Some(Leg { hash, leaf, escrow, point });
             }
-            ["claim", preimage] => {
+            ["claim", preimage, rest @ ..] if rest.len() <= 1 => {
                 let l = leg.as_ref().expect("fund first");
                 let preimage = hex::decode(preimage).expect("preimage");
                 assert_eq!(Sha256::digest(&preimage).as_slice(), &l.hash, "wrong preimage");
-                let claim = signed(l.point, &l.escrow, vec![output(CONTRACT - FEE, claim_dest.clone())],
+                // Optional fee (zatoshis) to probe Zebra's ZIP 317 mempool policy.
+                let fee: u64 = rest.first().map_or(FEE, |f| f.parse().expect("fee"));
+                assert!(fee < CONTRACT, "fee too large");
+                let claim = signed(l.point, &l.escrow, vec![output(CONTRACT - fee, claim_dest.clone())],
                     0, &l.leaf, &claim_key, |s| {
                         push(s, &preimage);
                         s.push(0x51); // OP_TRUE: claim branch

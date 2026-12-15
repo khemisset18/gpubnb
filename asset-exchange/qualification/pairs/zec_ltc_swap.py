@@ -199,6 +199,52 @@ def main() -> int:
             ltc.mine(t_ltc - ltc.height())
             record("alice_vanishes", zecEarlyRefundRefused=early, bobRefundZec=refund_txid,
                    aliceRefundSegwit=ltc.broadcast(alice_refund), bobRefundBeforeAlice=True)
+
+            # --- hardening: reorgs, ZIP 317 fee floor, fee bump (RBF) ---------------
+            import hardening as H
+            secret = os.urandom(32)
+            h = hashlib.sha256(secret).digest()
+            t_ltc, t_zec = ltc.height() + lock_blocks, zheight() + 12
+            s_ltc = build_synthetic_htlc_script(h, bob.public, alice.public, t_ltc)
+            a_lock = ltc.lock(s_ltc, ltc_amount)
+            require(not H.accepts_lock(ltc, a_lock, s_ltc, ltc_amount), "lock accepted at 1 confirmation")
+            lock_block = H.reorg_out(ltc, a_lock["txid"])
+            require(a_lock["txid"] in H.mempool(ltc), "reorged lock not back in mempool")
+            require(not H.accepts_lock(ltc, a_lock, s_ltc, ltc_amount), "reorged lock still accepted")
+            H.mine_fresh(ltc, H.MIN_CONF)
+            require(H.accepts_lock(ltc, a_lock, s_ltc, ltc_amount), "lock not accepted at MIN_CONF")
+            t_zec = zheight() + 12
+            check_timeouts(t_ltc - ltc.height(), t_zec - zheight(), name)
+            cb, value = coinbase(2)
+            leg = tool.ask(f"fund {cb} 0 {value} {h.hex()} {t_zec}", 3)
+            funding_txid, funding_raw = leg["funding"]
+            require(zec.rpc("sendrawtransaction", funding_raw) == funding_txid, "ZEC funding refused")
+            zmine(funding_txid)
+            cheap_txid, cheap_raw = tool.ask(f"claim {secret.hex()} 1000", 1)["claim"]
+            try:
+                zec.rpc("sendrawtransaction", cheap_raw)
+                raise Fail("Zebra accepted a ZEC claim below the ZIP 317 conventional fee")
+            except zq.RpcError as error:
+                zip317 = str(error.args[0].get("message", ""))[:200]
+            require(cheap_txid not in zec.rpc("getrawmempool"), "under-paid claim entered the mempool")
+            claim_txid, claim_raw = tool.ask(f"claim {secret.hex()}", 1)["claim"]
+            require(zec.rpc("sendrawtransaction", claim_raw) == claim_txid, "ZEC claim refused")
+            claim_block = zmine(claim_txid)
+            pre = bytes.fromhex(tool.ask(f"extract {zec.rpc('getblock', claim_block, 0)} {claim_txid} {h.hex()}",
+                                         1)["preimage"][0])
+            require(pre == secret, "extracted preimage differs")
+            dest = ltc.new_spk()
+            bob_fees = H.fee_ladder(ltc, lambda fee, seq: ltc.spend(s_ltc, a_lock, dest, bob, branch="claim",
+                                                                   preimage=pre, fee=fee, sequence=seq))
+            high_txid = bob_fees["high"]
+            ltc.mine(1)
+            bob_block = H.reorg_out(ltc, high_txid)
+            require(high_txid in H.mempool(ltc), "reorged claim not back in mempool")
+            new_block = H.remine_and_check(ltc, high_txid, bob_block)
+            record("reorg_and_fees", minConf=H.MIN_CONF, lockRefusedAt1Conf=True, lockReorgedOut=lock_block,
+                   zip317UnderpaidRefused=zip317, aliceClaimZec=claim_txid, bobClaimFees=bob_fees,
+                   bobClaimReorgedOut=bob_block,
+                   bobClaimReconfirmed=new_block)
     finally:
         tool.close()
         for k in keys:
