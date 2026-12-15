@@ -99,7 +99,11 @@ class Chain:
               fee=FEE, sequence=0xfffffffe):
         inputs = [{"txid": utxo["txid"], "vout": utxo["vout"], "sequence": sequence}]
         outputs = [(utxo["value"] - fee, dest_spk)]
-        sig = key.sign(bip143_digest(2, inputs, 0, script, utxo["value"], outputs, locktime))
+        if hasattr(key, "sign_spend"):  # external signer: it recomputes the digest and applies its policy
+            sig = key.sign_spend(sighash="bip143", script=script, amount=utxo["value"], inputs=inputs,
+                                 outputs=outputs, locktime=locktime, branch=branch)
+        else:
+            sig = key.sign(bip143_digest(2, inputs, 0, script, utxo["value"], outputs, locktime))
         stack = [sig, preimage, b"\x01", script] if branch == "claim" else [sig, b"", script]
         return serialize_witness_tx(2, inputs, outputs, [stack], locktime)
 
@@ -292,6 +296,51 @@ def main() -> int:
         ltc.mine(1)
         require(H.confirmations(ltc, bob_fees["high"]) >= 1, "Bob's claim not confirmed")
         record("fees_and_rbf", aliceCounterClaim=alice_fees, preimageSeenInMempool=True, bobClaimLtc=bob_fees)
+
+        # --- hardening: external signers (keys outside the harness process) --------
+        from external_signer import ExternalKey
+        ext_a = ExternalKey(max_fee=H.NORMAL_FEE[btc.name])   # Alice: claims the counter leg, refunds LTC
+        ext_b = ExternalKey(max_fee=H.NORMAL_FEE["litecoin"])  # Bob: claims LTC, refunds the counter leg
+        keys += [ext_a, ext_b]
+        a_dest, a_refund_dest = btc.new_spk(), ltc.new_spk()
+        b_dest, b_refund_dest = ltc.new_spk(), btc.new_spk()
+        for k, spks in ((ext_a, (a_dest, a_refund_dest)), (ext_b, (b_dest, b_refund_dest))):
+            for spk in spks:
+                k.allow(spk)
+            k.seal()
+        secret = os.urandom(32)
+        h = hashlib.sha256(secret).digest()
+        t_ltc, t_btc = ltc.height() + 48, btc.height() + bob_blocks
+        check_timeouts(t_ltc - ltc.height(), t_btc - btc.height(), short)
+        s_ltc = build_synthetic_htlc_script(h, ext_b.public, ext_a.public, t_ltc)
+        s_btc = build_synthetic_htlc_script(h, ext_a.public, ext_b.public, t_btc)
+        a_lock = ltc.lock(s_ltc, ltc_amount)
+        ltc.mine(H.MIN_CONF - 1)
+        b_lock = btc.lock(s_btc, btc_amount)
+        refusals = {}
+        attempts = {
+            "redirectToUnallowedOutput": lambda: btc.spend(s_btc, b_lock, btc.new_spk(), ext_a, branch="claim",
+                                                           preimage=secret),
+            "feeAboveCap": lambda: btc.spend(s_btc, b_lock, a_dest, ext_a, branch="claim", preimage=secret,
+                                             fee=H.NORMAL_FEE[btc.name] * 10),
+            "refundBeforeScriptHeight": lambda: btc.spend(s_btc, b_lock, b_refund_dest, ext_b, branch="refund",
+                                                          locktime=t_btc - 1),
+        }
+        for name_, attempt in attempts.items():
+            try:
+                attempt()
+                raise RuntimeError(f"external signer signed {name_}")
+            except Fail as error:
+                refusals[name_] = str(error)[:160]
+        tampered = ext_a.try_sign(sighash="bip143", script=b"\x51", amount=btc_amount, inputs=[],
+                                  outputs=[(btc_amount - 1000, a_dest)], locktime=0, branch="claim")
+        require("refused" in tampered, "external signer signed a non-HTLC script")
+        refusals["nonTemplateScript"] = tampered["refused"][:160]
+        claim_counter = btc.broadcast(btc.spend(s_btc, b_lock, a_dest, ext_a, branch="claim", preimage=secret))
+        pre = extract_preimage(btc, claim_counter, s_btc, h, b_lock)
+        claim_ltc = ltc.broadcast(ltc.spend(s_ltc, a_lock, b_dest, ext_b, branch="claim", preimage=pre))
+        record("external_signer", signerProcesses=2, harnessHoldsKeys=False, refusals=refusals,
+               aliceClaimCounter=claim_counter, bobClaimLtc=claim_ltc)
     finally:
         for k in keys:
             k.destroy()

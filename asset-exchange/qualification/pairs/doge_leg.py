@@ -100,7 +100,11 @@ class DogeChain:
               fee=FEE, sequence=0xfffffffe):
         inputs = [{"txid": utxo["txid"], "vout": utxo["vout"], "sequence": sequence}]
         outputs = [(utxo["value"] - fee, dest_spk)]
-        sig = key.sign(legacy_sighash(1, inputs, 0, script, outputs, locktime))
+        if hasattr(key, "sign_spend"):  # external signer: it recomputes the digest and applies its policy
+            sig = key.sign_spend(sighash="legacy", script=script, amount=utxo["value"], inputs=inputs,
+                                 outputs=outputs, locktime=locktime, branch=branch)
+        else:
+            sig = key.sign(legacy_sighash(1, inputs, 0, script, outputs, locktime))
         if branch == "claim":
             script_sig = push(sig) + push(preimage) + b"\x51" + push(script)
         else:
