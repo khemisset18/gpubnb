@@ -25,7 +25,7 @@ GPG verification, and is not itself a fraud finding.
   `ea3845019223ba70a4159d2fdf71d2632722ef7c2f20dfe54a71676d90d9505c`.
 - David detached signature SHA-256:
   `c40b5481c4dd781adfce30fd0f0b783e4ab492e5b08f18000df284b3f6447e46`.
-- David release key SHA-256:
+- David public release-signing certificate, file digest SHA-256:
   `72151da0ab796aec3393ec8834d3ae2a12f6d37e07947357a5d59ad2caa1d7da`.
 - Signed Loshan assertion SHA-256:
   `55fcfb4eb8f979c61ed62755ea5f813926a48aacdc2f75984790066f30c496a8`.

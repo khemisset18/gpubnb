@@ -156,7 +156,7 @@ Missing evidence means BLOCKED, never PASS.
   - David detached .sig: `c40b5481c4dd781adfce30fd0f0b783e4ab492e5b08f18000df284b3f6447e46`.
   - Losh assertion: `55fcfb4eb8f979c61ed62755ea5f813926a48aacdc2f75984790066f30c496a8`.
   - Losh detached .sig: `54e01cd63aeeed7ce0790a8b24c0f63005fd6508f6e0c586db5ed6326004378c`.
-  - Losh archived key: `58b4e3e1ba2d3b6c5df991c34f2249fe112fad085eaeb0f9f0ddabbc7faf0300`.
+  - Losh archived public certificate (file digest): `58b4e3e1ba2d3b6c5df991c34f2249fe112fad085eaeb0f9f0ddabbc7faf0300`.
   - Artifact ZIP `13902331928` SHA256
     `52507d7233abda44cd84a840f360711872ef73a1597c7140aa40cb47852ca664`.
 - No key freshness is inferred from the fingerprint alone. Require a
