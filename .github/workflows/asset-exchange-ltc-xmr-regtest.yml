@@ -61,7 +61,8 @@ jobs:
             "$LITECOIN_BIN_DIR/litecoin-cli" -regtest -datadir="$LITECOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 && break
             sleep 1
           done
-          python3 asset-exchange/qualification/litecoin/native_regtest.py
+          python3 asset-exchange/qualification/litecoin/native_regtest.py \
+            || { tail -40 "$LITECOIN_REGTEST_DATADIR/regtest/debug.log"; exit 1; }
           "$LITECOIN_BIN_DIR/litecoin-cli" -regtest -datadir="$LITECOIN_REGTEST_DATADIR" stop
           (cd "$LAB/evidence" && sha256sum * > SHA256SUMS)
 
@@ -124,7 +125,7 @@ jobs:
           for w in a:18083 b:18084 c:18085; do
             "$XMR_BIN/monero-wallet-rpc" --daemon-address 127.0.0.1:18081 --trusted-daemon \
               --rpc-bind-ip 127.0.0.1 --rpc-bind-port "${w#*:}" --disable-rpc-login --non-interactive \
-              --wallet-dir "$LAB/w${w%%:*}" --log-file "$LAB/evidence/wallet-${w%%:*}.log" > /dev/null 2>&1 &
+              --regtest --allow-mismatched-daemon-version --wallet-dir "$LAB/w${w%%:*}" --log-file "$LAB/evidence/wallet-${w%%:*}.log" > "$LAB/evidence/wallet-${w%%:*}.out" 2>&1 &
           done
           for p in 18083 18084 18085; do
             for i in $(seq 60); do
@@ -132,7 +133,8 @@ jobs:
               sleep 1
             done
           done
-          python3 asset-exchange/qualification/monero/native_regtest.py
+          python3 asset-exchange/qualification/monero/native_regtest.py \
+            || { tail -n 30 "$LAB"/evidence/wallet-*.out "$LAB"/evidence/wallet-a.log; exit 1; }
           (cd "$LAB/evidence" && sha256sum * > SHA256SUMS)
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

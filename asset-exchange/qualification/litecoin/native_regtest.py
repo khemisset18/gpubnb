@@ -166,7 +166,8 @@ def main() -> int:
 
         node("createwallet", "qual")
         miner = node("getnewaddress", "miner", "bech32", wallet="qual")
-        node("generatetoaddress", 450, miner)
+        # Stay below the Regtest MWEB activation window: this profile is base-chain only.
+        node("generatetoaddress", 200, miner)
 
         # MWEB exclusion: if the node can produce an MWEB address, the guard must refuse it.
         mweb = None
