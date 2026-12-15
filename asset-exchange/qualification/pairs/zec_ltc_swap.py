@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""Cross-chain HTLC swap LTC <-> ZEC (transparent) on Regtest nodes.
+
+Alice gives LTC and wants ZEC; Bob gives ZEC and wants LTC. Same SHA-256
+hash on both legs: LTC P2WSH (Litecoin Core 0.21.5.8), ZEC transparent P2SH
+V5 / ZIP 244 (Zebra 7.1.0, NU7). The ZEC leg is built and signed by
+pair_htlc.rs (zebra-script example); every ZEC transaction is checked by
+Zebra's script engine and then by the node itself.
+
+Scenarios:
+  happy_path      Alice locks LTC; Bob checks it and locks ZEC; Alice claims
+                  ZEC; Bob reads the preimage from the public Zebra block and
+                  claims LTC
+  timeout_order   Bob's ZEC refund opens well before Alice's LTC refund
+                  (checked in Mainnet wall-clock time: ZEC 75 s, LTC 150 s)
+  alice_vanishes  both lock, Alice never claims: Zebra refuses Bob's early
+                  refund, then confirms it; Alice refunds LTC later
+Disposable nodes, no peers, no real funds.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from decimal import Decimal
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "litecoin"))
+sys.path.insert(0, str(HERE.parent / "zcash"))
+
+from segwit_htlc_swap import Chain, bob_accepts_lock  # noqa: E402
+from candidate_htlc import build_synthetic_htlc_script  # noqa: E402
+from native_regtest import EphemeralKey, Fail, require  # noqa: E402
+import qualify as zq  # noqa: E402  (Zebra node launcher and RPC from #429)
+
+BLOCK_SECONDS = {"litecoin": 150, "zcash": 75}
+SAFETY_SECONDS = 1800
+ZEC_CONTRACT = 1_000_000
+ZEC_FEE = 10_000
+
+
+def check_timeouts(alice_blocks_ltc: int, bob_blocks_zec: int) -> None:
+    alice_s = alice_blocks_ltc * BLOCK_SECONDS["litecoin"]
+    bob_s = bob_blocks_zec * BLOCK_SECONDS["zcash"]
+    require(bob_s + SAFETY_SECONDS <= alice_s, f"unsafe time-lock ordering: Bob {bob_s}s, Alice {alice_s}s")
+
+
+class ZecTool:
+    def __init__(self, binary: str):
+        self.p = subprocess.Popen([binary], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+                                  env={"LC_ALL": "C", "RAYON_NUM_THREADS": "2"})
+        label, self.miner, self.script = self.p.stdout.readline().split()
+        require(label == "miner", "tool did not start")
+
+    def ask(self, request: str, lines: int) -> dict:
+        self.p.stdin.write(request + "\n")
+        self.p.stdin.flush()
+        out = {}
+        for _ in range(lines):
+            parts = self.p.stdout.readline().split()
+            require(parts, f"tool refused: {request.split()[0]}")
+            out[parts[0]] = parts[1:]
+        return out
+
+    def close(self):
+        if self.p.poll() is None:
+            self.p.stdin.write("quit\n")
+            self.p.stdin.flush()
+            self.p.wait(timeout=10)
+
+
+def main() -> int:
+    ltc = Chain("litecoin", os.path.join(os.environ["LITECOIN_BIN_DIR"], "litecoin-cli"),
+                os.environ["LITECOIN_REGTEST_DATADIR"])
+    evidence = Path(os.environ.get("PAIR_EVIDENCE", "ltc-zec-swap.jsonl")).open("w")
+    results: dict[str, str] = {}
+
+    def record(name, **data):
+        results[name] = "PASS"
+        line = json.dumps({"pair": "LTC/ZEC", "scenario": name, "status": "PASS", **data}, default=str)
+        evidence.write(line + "\n")
+        evidence.flush()
+        print("PAIR PASS", line, flush=True)
+
+    tool = ZecTool(os.environ["ZEC_PAIR_TOOL"])
+    tmp = Path(tempfile.mkdtemp(prefix="swap-keys-"))
+    os.chmod(tmp, 0o700)
+    keys = []
+    try:
+        ltc_version = ltc.setup()
+        with tempfile.TemporaryDirectory(prefix="zebra-") as scratch, \
+                zq.node(Path(os.environ["ZEBRAD"]), Path(scratch) / "zec", tool.miner) as zec:
+            blocks = zec.rpc("generate", 110, timeout=120)
+            record("provenance", litecoin=ltc_version, zebraGenesis=zq.GENESIS, zecBlocks=len(blocks))
+
+            def coinbase(i):
+                txid = zec.rpc("getblock", blocks[i], 1)["tx"][0]
+                out = zec.rpc("gettxout", txid, 0, False)
+                require(out["coinbase"] and out["scriptPubKey"]["hex"] == tool.script, "wrong coinbase")
+                return txid, int(out["value"] * 100_000_000)
+
+            def zmine(expect=None):
+                h, = zec.rpc("generate", 1)
+                if expect:
+                    require(expect in zec.rpc("getblock", h, 1)["tx"], "tx missing from Zebra block")
+                return h
+
+            def zheight():
+                return zec.rpc("getblockchaininfo")["blocks"]
+
+            alice = EphemeralKey(tmp, "alice")
+            bob = EphemeralKey(tmp, "bob")
+            keys += [alice, bob]
+            ltc_amount = 4 * 100_000_000
+
+            # --- happy path --------------------------------------------------
+            secret = os.urandom(32)
+            h = hashlib.sha256(secret).digest()
+            t_ltc, t_zec = ltc.height() + 48, zheight() + 12
+            check_timeouts(t_ltc - ltc.height(), t_zec - zheight())
+            s_ltc = build_synthetic_htlc_script(h, bob.public, alice.public, t_ltc)
+            a_lock = ltc.lock(s_ltc, ltc_amount)
+            require(bob_accepts_lock(ltc, a_lock["txid"], s_ltc, ltc_amount), "Alice lock not verified")
+            cb, value = coinbase(0)
+            leg = tool.ask(f"fund {cb} 0 {value} {h.hex()} {t_zec}", 3)
+            funding_txid, funding_raw = leg["funding"]
+            require(zec.rpc("sendrawtransaction", funding_raw) == funding_txid, "ZEC funding refused")
+            zmine(funding_txid)
+            escrow = zec.rpc("gettxout", funding_txid, 0, False)
+            require(escrow["scriptPubKey"]["hex"] == leg["escrow"][0] and
+                    int(escrow["value"] * 100_000_000) == ZEC_CONTRACT, "ZEC escrow not as agreed")
+            claim_txid, claim_raw = tool.ask(f"claim {secret.hex()}", 1)["claim"]
+            require(zec.rpc("sendrawtransaction", claim_raw) == claim_txid, "ZEC claim refused")
+            claim_block = zmine(claim_txid)
+            require(zec.rpc("gettxout", funding_txid, 0, False) is None, "ZEC escrow still unspent")
+            raw_block = zec.rpc("getblock", claim_block, 0)
+            pre = bytes.fromhex(tool.ask(f"extract {raw_block} {claim_txid} {h.hex()}", 1)["preimage"][0])
+            require(pre == secret, "extracted preimage differs")
+            ltc_claim = ltc.broadcast(ltc.spend(s_ltc, a_lock, ltc.new_spk(), bob, branch="claim", preimage=pre))
+            record("happy_path", aliceLockLtc=a_lock["txid"], bobFundZec=funding_txid, aliceClaimZec=claim_txid,
+                   preimageReadFromZebraBlock=claim_block, bobClaimLtc=ltc_claim, zecFeeZat=ZEC_FEE)
+
+            # --- time-lock ordering ------------------------------------------
+            refused = []
+            for a_blocks, b_blocks in ((12, 12), (16, 12), (24, 12), (48, 12)):
+                try:
+                    check_timeouts(a_blocks, b_blocks)
+                except Fail:
+                    refused.append([a_blocks, b_blocks])
+            require(refused == [[12, 12], [16, 12]], f"ordering check wrong: {refused}")
+            record("timeout_order", refused=refused, accepted=[[24, 12], [48, 12]],
+                   blockSeconds=BLOCK_SECONDS, safetySeconds=SAFETY_SECONDS)
+
+            # --- Alice vanishes after both locks -------------------------------
+            secret = os.urandom(32)
+            h = hashlib.sha256(secret).digest()
+            t_ltc, t_zec = ltc.height() + 48, zheight() + 12
+            check_timeouts(t_ltc - ltc.height(), t_zec - zheight())
+            s_ltc = build_synthetic_htlc_script(h, bob.public, alice.public, t_ltc)
+            a_lock = ltc.lock(s_ltc, ltc_amount)
+            cb, value = coinbase(1)
+            leg = tool.ask(f"fund {cb} 0 {value} {h.hex()} {t_zec}", 3)
+            funding_txid, funding_raw = leg["funding"]
+            refund_txid, refund_raw = leg["refund"]
+            require(zec.rpc("sendrawtransaction", funding_raw) == funding_txid, "ZEC funding refused")
+            zmine(funding_txid)
+            try:
+                zec.rpc("sendrawtransaction", refund_raw)
+                raise Fail("Zebra accepted the ZEC refund before its lock")
+            except zq.RpcError as error:
+                early = str(error.args[0].get("message", ""))[:160]
+            while zheight() < t_zec:
+                zmine()
+            require(zec.rpc("sendrawtransaction", refund_raw) == refund_txid, "ZEC refund refused at lock")
+            zmine(refund_txid)
+            alice_refund = ltc.spend(s_ltc, a_lock, ltc.new_spk(), alice, branch="refund", locktime=t_ltc)
+            ltc.refused(alice_refund)
+            ltc.mine(t_ltc - ltc.height())
+            record("alice_vanishes", zecEarlyRefundRefused=early, bobRefundZec=refund_txid,
+                   aliceRefundLtc=ltc.broadcast(alice_refund), bobRefundBeforeAlice=True)
+    finally:
+        tool.close()
+        for k in keys:
+            k.destroy()
+        try:
+            tmp.rmdir()
+        except OSError:
+            pass
+        evidence.write(json.dumps({"scenario": "summary", "results": results, "realFunds": False}) + "\n")
+        evidence.close()
+    print(json.dumps(results, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (Fail, zq.RpcError, RuntimeError) as exc:
+        print(f"PAIR FAIL {exc}", file=sys.stderr)
+        sys.exit(1)

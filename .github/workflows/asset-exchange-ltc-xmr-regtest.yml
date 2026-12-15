@@ -8,6 +8,7 @@ on:
       - asset-exchange/qualification/litecoin/**
       - asset-exchange/qualification/monero/**
       - asset-exchange/qualification/pairs/**
+      - asset-exchange/qualification/zcash/pair_htlc.rs
       - .github/workflows/asset-exchange-ltc-xmr-regtest.yml
   workflow_dispatch:
 
@@ -129,6 +130,78 @@ jobs:
         if: always()
         with:
           name: ltc-btc-swap
+          path: ${{ runner.temp }}/pair/evidence
+          retention-days: 90
+
+  ltc-zec-swap:
+    if: github.repository == 'khemisset18/gpubnb'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LTC_VERSION: 0.21.5.8
+      LTC_ARCHIVE: litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz
+      LTC_SHA256: 43200c9f9d65ebc126ea5833ca9429e144c4b3273da6bb9f4e89fd7450ab1be9
+      ZEBRA_DIST: zebrad-7.1.0-x86_64-unknown-linux-gnu.tar.gz
+      ZEBRA_COMMIT: 534549fe6b4c851b4785515fd03380cbea9e1a23
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download and verify Litecoin Core and Zebra, compile the ZEC leg tool
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/pair"; mkdir -m 700 "$lab" "$lab/ltc" "$lab/evidence"
+          echo "LAB=$lab" >> "$GITHUB_ENV"
+          curl -fsSL --proto '=https' --retry 3 -o "$lab/$LTC_ARCHIVE" \
+            "https://download.litecoin.org/litecoin-${LTC_VERSION}/linux/${LTC_ARCHIVE}"
+          echo "${LTC_SHA256}  $lab/$LTC_ARCHIVE" | sha256sum --check --strict
+          tar -xzf "$lab/$LTC_ARCHIVE" -C "$lab"
+          echo "LITECOIN_BIN_DIR=$lab/litecoin-${LTC_VERSION}/bin" >> "$GITHUB_ENV"
+          cd "$lab"
+          curl -fsSL --proto '=https' --retry 2 --max-time 120 \
+            "https://github.com/ZcashFoundation/zebra/releases/download/v7.1.0/$ZEBRA_DIST" -o "$ZEBRA_DIST"
+          echo "4b42a23e67fcce27f923882d369dad47f694aa608858f1cbbad70e4298e2ecae  $ZEBRA_DIST" | sha256sum --check --strict
+          gh attestation verify "$ZEBRA_DIST" --repo ZcashFoundation/zebra \
+            --signer-workflow ZcashFoundation/zebra/.github/workflows/zfnd-release-binaries.yml \
+            --source-ref refs/tags/v7.1.0 --source-digest "$ZEBRA_COMMIT" 2>&1 | tee evidence/zebra-provenance.txt
+          tar -xzf "$ZEBRA_DIST" zebrad
+          echo "6341e1f2f3acb53896d0163584092cd9c52ac906e5833cd202eac56bc1434e2c  zebrad" | sha256sum --check --strict
+          git clone -q --depth 1 --branch v7.1.0 https://github.com/ZcashFoundation/zebra.git source
+          test "$(git -C source rev-parse HEAD)" = "$ZEBRA_COMMIT"
+          if ! ldconfig -p | grep -E 'libclang(-[0-9]+)?\.so' >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y libclang-dev
+          fi
+          rustup toolchain install 1.91.0 --profile minimal
+          mkdir -p source/zebra-script/examples
+          cp "$GITHUB_WORKSPACE/asset-exchange/qualification/zcash/pair_htlc.rs" source/zebra-script/examples/gpubnb_zec_pair.rs
+          (cd source && CARGO_PROFILE_DEV_DEBUG=0 cargo +1.91.0 build --locked -p zebra-script --example gpubnb_zec_pair)
+          cp source/target/debug/examples/gpubnb_zec_pair zec-pair
+          sha256sum zebrad zec-pair "$LTC_ARCHIVE" > evidence/binaries.sha256
+
+      - name: Run LTC/ZEC cross-chain HTLC swap scenarios
+        env:
+          LITECOIN_REGTEST_DATADIR: ${{ runner.temp }}/pair/ltc
+          PAIR_EVIDENCE: ${{ runner.temp }}/pair/evidence/ltc-zec-swap.jsonl
+        run: |
+          set -euo pipefail
+          "$LITECOIN_BIN_DIR/litecoind" -regtest -daemon -server -txindex=1 -datadir="$LITECOIN_REGTEST_DATADIR" \
+            -connect=0 -listen=0 -dnsseed=0 -fallbackfee=0.0001 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          for i in $(seq 60); do
+            "$LITECOIN_BIN_DIR/litecoin-cli" -regtest -datadir="$LITECOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 && break
+            sleep 1
+          done
+          ZEBRAD="$LAB/zebrad" ZEC_PAIR_TOOL="$LAB/zec-pair" \
+            python3 asset-exchange/qualification/pairs/zec_ltc_swap.py | tee "$LAB/evidence/console.txt"
+          (cd "$LAB/evidence" && sha256sum * > SHA256SUMS)
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: ltc-zec-swap
           path: ${{ runner.temp }}/pair/evidence
           retention-days: 90
 
