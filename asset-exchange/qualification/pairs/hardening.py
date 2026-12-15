@@ -104,12 +104,40 @@ def fee_ladder(chain, build) -> dict:
         out["probeRefused"] = str(error).replace("\n", " ")[:200]
     out["low"] = broadcast_only(chain, build(LOW_FEE[chain.name], RBF_SEQUENCE))
     require(out["low"] in mempool(chain), f"{chain.name}: low-fee claim not in mempool")
-    out["high"] = broadcast_only(chain, build(NORMAL_FEE[chain.name], RBF_SEQUENCE))
+    try:
+        out["high"] = broadcast_only(chain, build(NORMAL_FEE[chain.name], RBF_SEQUENCE))
+    except Fail as error:
+        # Litecoin Core 0.21 does not relay replacements at all: the claim
+        # cannot be bumped by RBF, so the claimer pays for it with a child
+        # (CPFP) spending the claim output it controls.
+        require("conflict" in str(error), f"{chain.name}: unexpected replacement error {error}")
+        out["rbfRefused"] = str(error).replace("\n", " ")[:160]
+        out["cpfpChild"] = cpfp(chain, out["low"])
+        pool = mempool(chain)
+        require(out["low"] in pool and out["cpfpChild"] in pool, f"{chain.name}: CPFP package not in mempool")
+        out["high"] = out["low"]
+        out["fees"] = {"low": LOW_FEE[chain.name], "cpfpChild": NORMAL_FEE[chain.name]}
+        return out
     pool = mempool(chain)
     require(out["high"] in pool and out["low"] not in pool
             and out.get("probeAcceptedTxid") not in pool, f"{chain.name}: replacement did not evict earlier claims")
     out["fees"] = {"low": LOW_FEE[chain.name], "normal": NORMAL_FEE[chain.name]}
     return out
+
+
+def cpfp(chain, parent_txid: str) -> str:
+    """Child-pays-for-parent: spend output 0 of the parent (a wallet address)
+    with a normal fee so that miners take the pair together."""
+    from decimal import Decimal
+    value = Decimal(str(tx(chain, parent_txid)["vout"][0]["value"]))
+    fee = Decimal(NORMAL_FEE[chain.name]) / Decimal(100_000_000)
+    wallet = {} if chain.name == "dogecoin" else {"wallet": "swap"}
+    addr = chain("getnewaddress", **wallet)
+    raw = chain("createrawtransaction", [{"txid": parent_txid, "vout": 0}], {addr: str(value - fee)})
+    signer = "signrawtransaction" if chain.name == "dogecoin" else "signrawtransactionwithwallet"
+    signed = chain(signer, raw, **wallet)
+    require(signed["complete"], f"{chain.name}: CPFP child not signed by the claimer's wallet")
+    return chain("sendrawtransaction", signed["hex"])
 
 
 def _pushes_from_vin(vin) -> list[bytes]:
