@@ -1,0 +1,5 @@
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c52", "network": "regtest", "peers": 0, "rejectnonstd": true, "restart": false}
+{"case": "checkpoint-prefix-refused", "check": "other-tip", "height": 2, "network": "regtest", "reason": "observer prefix differs from the public checkpoint"}
+{"case": "checkpoint-prefix-refused", "check": "short-checkpoint", "height": 2, "network": "regtest", "reason": "observer tip is beyond the archived checkpoint"}
+{"case": "partial-prefix-restored", "final_height": 4, "initial_height": 2, "network": "regtest", "tip": "58fbf13b8abcdde4a4d4e30f4cee4e7ae2db348814ccb103edd9d522c143f1cc"}
+{"case": "node-stopped", "exit": 0, "network": "regtest"}

@@ -1,0 +1,17 @@
+{"case": "mutation-refused", "check": "wrong-commitment", "network": "regtest", "reason": "recovery plan commitment mismatch"}
+{"case": "mutation-refused", "check": "wrong-private-network", "network": "regtest", "reason": "private plan identity mismatch"}
+{"case": "mutation-refused", "check": "unknown-field", "network": "regtest", "reason": "unexpected recovery plan fields"}
+{"case": "mutation-refused", "check": "larger-budget", "network": "regtest", "reason": "invalid lab payment intent"}
+{"case": "mutation-refused", "check": "smaller-payout", "network": "regtest", "reason": "invalid lab payment intent"}
+{"case": "mutation-refused", "check": "noninteger-budget", "network": "regtest", "reason": "non-integer network or payment parameter"}
+{"case": "mutation-refused", "check": "missing-option", "network": "regtest", "reason": "incomplete fee plan"}
+{"case": "mutation-refused", "check": "reordered-options", "network": "regtest", "reason": "unexpected refund fee or order"}
+{"case": "mutation-refused", "check": "reused-contract-as-destination", "network": "regtest", "reason": "invalid lab payment intent"}
+{"case": "mutation-refused", "check": "different-refund-beneficiary", "network": "regtest", "reason": "native verification refused fee option 1500"}
+{"case": "mutation-refused", "check": "different-child-destination", "network": "regtest", "reason": "native verification refused fee option 1500"}
+{"case": "mutation-refused", "check": "wrong-refund", "network": "regtest", "reason": "native verification refused fee option 1500"}
+{"case": "mutation-refused", "check": "child-of-another-option", "network": "regtest", "reason": "native verification refused fee option 1500"}
+{"case": "mutation-refused", "check": "wrong-child-txid", "network": "regtest", "reason": "verified plan quote mismatch"}
+{"case": "mutation-refused", "check": "duplicate-field", "network": "regtest", "reason": "duplicate field in recovery plan"}
+{"case": "mutation-refused", "check": "oversize-document", "network": "regtest", "reason": "recovery plan commitment mismatch"}
+{"boundaries": 5, "case": "offline-plan-checks-complete", "choices": 3, "network": "regtest", "refusals": 16}
