@@ -204,7 +204,8 @@ def main() -> int:
             import hardening as H
             secret = os.urandom(32)
             h = hashlib.sha256(secret).digest()
-            t_ltc, t_zec = ltc.height() + lock_blocks, zheight() + 12
+            # Room for the reorg and the confirmation blocks mined before Bob locks.
+            t_ltc, t_zec = ltc.height() + lock_blocks + H.MIN_CONF + 1, zheight() + 12
             s_ltc = build_synthetic_htlc_script(h, bob.public, alice.public, t_ltc)
             a_lock = ltc.lock(s_ltc, ltc_amount)
             require(not H.accepts_lock(ltc, a_lock, s_ltc, ltc_amount), "lock accepted at 1 confirmation")
