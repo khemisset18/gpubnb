@@ -66,8 +66,8 @@ jobs:
           # malleable lock txid). Our file keeps that refusal under watch.
           - name: doge-xmr
             coins: particl,bitcoin,monero,dogecoin
-            target: tests/basicswap/extended/test_gpubnb_doge_xmr.py
-            sel: "TestGpubnbDogeXmr"
+            target: tests/basicswap/extended/gpubnb_doge_xmr_refusal.py
+            sel: "test_gpubnb_"
           # Recovery logic with stubbed chains (unit level, not node evidence):
           # reorged or evicted refund, replayed signatures, B-lock requeue,
           # sighash type and recovered key-share checks.
@@ -115,7 +115,7 @@ jobs:
         working-directory: ${{ runner.temp }}/bs
         run: |
           set -euo pipefail
-          cp "$GITHUB_WORKSPACE"/asset-exchange/qualification/xmr-swaps/test_gpubnb_*.py tests/basicswap/extended/
+          cp "$GITHUB_WORKSPACE"/asset-exchange/qualification/xmr-swaps/gpubnb_*.py tests/basicswap/extended/
           export PYTHONPATH=$(pwd)
           export PARTICL_BINDIR="$BIN_DIR/particl" BITCOIN_BINDIR="$BIN_DIR/bitcoin" XMR_BINDIR="$BIN_DIR/monero"
           export LITECOIN_BINDIR="$BIN_DIR/litecoin" DOGE_BINDIR="$BIN_DIR/dogecoin"

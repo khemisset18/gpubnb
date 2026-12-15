@@ -2,3 +2,4 @@ Run: https://github.com/khemisset18/gpubnb/actions/runs/49454189123 (job 1522350
 BasicSwap ba9db2e55f6a409ef571fa3f7b10481e51039fd7 on Regtest (Particl, Bitcoin Core, Dogecoin Core, monerod)
 Result: BasicSwap refuses DOGE->XMR and XMR->DOGE ("not currently supported"). No swap attempted on chain, no success simulated.
 Decision: XMR/DOGE = BLOCKED in pair-protocols.mjs
+Refusal check run 49457709062 (commit ae74facb): test_gpubnb_refuses_doge_xmr_both_directions PASS, test_gpubnb_btc_xmr_still_allowed_on_same_harness PASS (other failures were inherited upstream tests selected by mistake; selector fixed)
