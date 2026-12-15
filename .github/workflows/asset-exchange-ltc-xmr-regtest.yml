@@ -125,7 +125,7 @@ jobs:
           for w in a:18083 b:18084 c:18085; do
             "$XMR_BIN/monero-wallet-rpc" --daemon-address 127.0.0.1:18081 --trusted-daemon \
               --rpc-bind-ip 127.0.0.1 --rpc-bind-port "${w#*:}" --disable-rpc-login --non-interactive \
-              --regtest --allow-mismatched-daemon-version --wallet-dir "$LAB/w${w%%:*}" --log-file "$LAB/evidence/wallet-${w%%:*}.log" > "$LAB/evidence/wallet-${w%%:*}.out" 2>&1 &
+              --allow-mismatched-daemon-version --wallet-dir "$LAB/w${w%%:*}" --log-file "$LAB/evidence/wallet-${w%%:*}.log" > "$LAB/evidence/wallet-${w%%:*}.out" 2>&1 &
           done
           for p in 18083 18084 18085; do
             for i in $(seq 60); do

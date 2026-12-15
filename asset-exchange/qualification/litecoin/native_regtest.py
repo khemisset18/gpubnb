@@ -200,7 +200,9 @@ def main() -> int:
                                                  lock_height)
             spk = p2wsh_script_pubkey(script)
             decoded = node("decodescript", script.hex())
-            addr = decoded["segwit"]["address"]
+            seg = decoded["segwit"]
+            addr = seg.get("address") or seg["addresses"][0]  # 0.21 RPC uses "addresses"
+            require(seg["hex"] == spk.hex(), "decodescript P2WSH mismatch")
             guard = classify_regtest_transparent(addr)
             txid = node("sendtoaddress", addr, str(Decimal(amount) / COIN), wallet="qual")
             node("generatetoaddress", 1, miner)

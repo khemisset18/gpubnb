@@ -1,0 +1,16 @@
+{
+  "retrievedAt": "2026-12-15",
+  "method": "curl https://raw.githubusercontent.com/<repo>/<ref>/<file>; file name = repo_ref_file",
+  "files": {
+    "bitcoin_bitcoin_v31.1_COPYING": {"component": "Bitcoin Core 31.1", "spdx": "MIT", "ref": "tag v31.1"},
+    "dogecoin_dogecoin_v1.14.9_COPYING": {"component": "Dogecoin Core 1.14.9", "spdx": "MIT", "ref": "tag v1.14.9"},
+    "litecoin-project_litecoin_v0.21.5.8_COPYING": {"component": "Litecoin Core 0.21.5.8", "spdx": "MIT", "ref": "tag v0.21.5.8"},
+    "ZcashFoundation_zebra_v7.1.0_LICENSE-MIT": {"component": "Zebra 7.1.0", "spdx": "MIT OR Apache-2.0", "ref": "tag v7.1.0"},
+    "ZcashFoundation_zebra_v7.1.0_LICENSE-APACHE": {"component": "Zebra 7.1.0", "spdx": "MIT OR Apache-2.0", "ref": "tag v7.1.0"},
+    "monero-project_monero_v0.18.5.5_LICENSE": {"component": "Monero 0.18.5.5 (tag commit 618450bc)", "spdx": "BSD-3-Clause", "ref": "tag v0.18.5.5"},
+    "tevador_RandomX_master_LICENSE": {"component": "RandomX (Monero PoW, bundled)", "spdx": "BSD-3-Clause", "ref": "master"},
+    "basicswap_basicswap_master_LICENSE": {"component": "BasicSwap DEX (reference, not integrated)", "spdx": "MIT", "ref": "master"},
+    "eigenwallet_core_master_LICENSE": {"component": "eigenwallet / xmr-btc-swap (reference, not integrated)", "spdx": "GPL-3.0", "ref": "master"},
+    "monero_v0.18.5.5_binaryfate.asc": {"component": "Monero release signing key (binaryFate)", "fingerprint": "81AC591FE9C4B65C5806AFC3F0AF4D462A0BDF92", "ref": "tag v0.18.5.5 utils/gpg_keys"}
+  }
+}
