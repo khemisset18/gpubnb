@@ -1,0 +1,101 @@
+# Asset Exchange · audit, consolidation et matrice de qualification
+
+15 décembre 2026 · branche `claude/project-thread-ufditx` · [PR brouillon #448](https://github.com/khemisset18/gpubnb/pull/448)
+
+Échelle de statut utilisée partout, dans l'ordre : **recherche**, **implémenté**, **testé en laboratoire** (vrais nœuds Regtest, Testnet ou Stagenet), **qualifié en interne** (matrice adverse complète et récupération indépendante), **audité indépendamment**, **autorisé commercialement**. Les mocks seuls ne comptent pas. Aucun actif et aucune paire ne dépasse aujourd'hui « testé en laboratoire ». La décision commerciale reste NO-GO (`docs/compliance/EXCHANGE_GO_NO_GO.md`).
+
+## 1. Ce qui a été analysé
+
+- **PR** : 415 PR du dépôt relues (ouvertes, fermées, fusionnées), dont 60 touchent l'échange, les chaînes, les signataires ou les portefeuilles. 52 sont ouvertes, 6 fusionnées (dans `asset-exchange/secure-foundation-v1` ou `main`), 2 fermées sans fusion.
+- **Branches** : 53 branches distantes liées à l'échange (`asset-exchange/*`, `qual/*`, `experiment/*`, `integration/*`, `security/*`).
+- **Lignée** : tout le chantier part de `asset-exchange/secure-foundation-v1` et avance par PR empilées. Aucun travail d'échange n'est dans `main`.
+
+## 2. Consolidation
+
+Branche dédiée : `claude/project-thread-ufditx`. Aucune branche historique n'est supprimée.
+
+| Reprises | PR | Méthode |
+|---|---|---|
+| DOGE D0 à D8, Ledger Speculos, banc hors ligne | #286 à #364, #376, #388, #441 | Déjà dans la lignée de #441 |
+| BTC Regtest, HTLC, RBF, CPFP | #442 | Fusion |
+| ZEC transparent, Zebra 7.1.0, NU7 | #429 | Fusion ; fichiers ZEC identiques à #429 |
+| LTC hors ligne et provenance L0 | #390, #359 | Fusion |
+| PRL (Pearl) : 6 PR de laboratoire, PostgreSQL et Regtest PoUW | #391 à #397, #399 | Fusion de la tête #399 |
+| Diagnostics D2 isolés | #314 | Fusion ; conflit de workflow résolu en gardant les deux contrôles |
+| Exécuteur D2 natif sans portefeuille | #343 | Fusion ; scripts de test réunis |
+| Sécurité Exchange, npm et S3 | #339, #341 | Fusion ; MinIO résolu par empreinte à l'exécution, puis vérifié et scanné |
+| Cohérence de la récupération DOGE | #364 | Fusion |
+| Aperçu Trust Wallet DOGE (lecture seule) | #386 | Fusion |
+| Diagnostics Rust des avis | #323 | Fusion |
+| Régression DOGE complète | #389 | Déjà reprise et corrigée par #441 ; les versions de #441 sont gardées |
+
+Non repris, volontairement :
+
+| PR | Raison |
+|---|---|
+| #315, #319, #358 | Prototypes de sécurité Rust pour l'escrow Solana du cœur GPUbnb (`programs/gpu_escrow`), hors échange. #375, déjà repris, contient le correctif retenu. Les toucher modifierait le chantier Zero Royalty sans besoin. |
+| #353 | Comparateur de rentabilité de minage, hors échange |
+| #204, #433 | Hors échange (confidentialité de l'hôte, AgentOS) |
+
+Tests rejoués après consolidation : **332 tests JavaScript** (fondation, API, worker, observateurs, récupération, règlement, web, appariement) et **522 tests Python** (DOGE 346, LTC 175, paires 1). Zéro échec.
+
+## 3. Ajouts techniques de cette consolidation
+
+| Ajout | Statut | Preuve |
+|---|---|---|
+| HTLC LTC natif (claim, remboursement CLTV, fraudes refusées, réorganisation, MWEB refusé) | Testé en laboratoire | [Run 49440153030](https://github.com/khemisset18/gpubnb/actions/runs/49440153030) |
+| Preuves XMR (clé de transaction, OutProof et InProof, réserve, signature de propriété, portefeuille de vue) | Testé en laboratoire | Même run |
+| Échanges atomiques XMR par signatures adaptatrices (BasicSwap, MIT) : BTC/XMR, LTC/XMR, BTC/DOGE | Implémenté, essai en cours | Workflow `asset-exchange-xmr-adaptor-swaps.yml` |
+| Échange LTC/BTC par HTLC sur deux nœuds, avec ordre des délais vérifié en temps réel | Implémenté, essai en cours | Workflow `asset-exchange-ltc-xmr-regtest.yml`, job `ltc-btc-swap` |
+| Appariement automatique non custodial des offres | Implémenté, 6 tests | `asset-exchange/core/src/matching.mjs` |
+| Registre des protocoles par paire, avec statut sur l'échelle ci-dessus | Implémenté | `asset-exchange/core/src/pair-protocols.mjs` |
+| Correctifs CI hérités (npm, crate cookie, gitleaks) | Fait | Audit de dépendances et analyse de sécurité verts |
+
+## 4. Matrice par actif
+
+| Actif | Implémenté | Testé sur vrais nœuds | Preuves | Limites | Reste à faire |
+|---|---|---|---|---|---|
+| **DOGE** | HTLC P2SH, claim, remboursement, RBF, épinglage des frais, AuxPoW, récupération sans clés d'origine, signataire externe logiciel, Ledger émulé | Dogecoin Core 1.14.9 Regtest, plusieurs nœuds | #441 et sa lignée (D0 à D7) | D8 Ledger physique bloqué ; D9 audit indépendant non fait ; pas de SegWit, txid malléable | D8 matériel, audit |
+| **BTC** | HTLC P2WSH, RBF, CPFP présigné, signataire externe simulé, réorganisations profondes | Bitcoin Core 31.1 Regtest ; Signet en lecture | #442 | Signataire matériel non qualifié | Matériel, audit |
+| **ZEC transparent** | Verrou P2SH ZIP 244, claim, remboursement, réorganisation, bascule NU6.3 vers NU7, frontière de frais ZIP 317, éviction, nœud neuf | Zebra 7.1.0 Regtest, deux nœuds | #429 (runs 46210864533, 46267915941) | Congestion prolongée, signataire externe ; Sapling, Orchard et Ironwood exclus | Signataire externe ; paire ZEC/XMR |
+| **XMR** | Preuves de paiement et de propriété ; séparation clés de vue et de dépense ; échange par signatures adaptatrices via BasicSwap | monerod 0.18.5.5 Regtest | Run 49440153030 ; workflow des échanges | Aucune paire XMR encore qualifiée en interne | Outil de récupération indépendant, matrice adverse complète |
+| **LTC** | HTLC P2WSH natif, garde MWEB, provenance signée | Litecoin Core 0.21.5.8 Regtest | Run 49440153030 | MWEB non qualifié (exclu) ; signataire externe ; frais Mainnet | Signataire externe, congestion |
+| **PRL (Pearl)** | Brouillons d'offres, contrôle de rejeu, remboursement Taproot à frais plafonnés | Regtest PoUW et Simnet ; PostgreSQL 16.16 | #391 à #399 | Route d'offre absente ; sortie sous plancher bloquée | Route d'offre |
+| **BCH** | Identité dans le registre | Non | — | Profil P2WSH de BTC interdit ; sighash propre | Recherche (BasicSwap a une interface BCH) |
+| **ETH, ERC-20** | Architecture (escrow minimal non évolutif) | Non | `CHAIN_FAMILY_SETTLEMENT_ROADMAP_V1.md` | Contrat à écrire et auditer | Recherche |
+| **SOL, SPL** | Architecture (contrôle des extensions Token-2022) | Non | Même document | — | Recherche |
+| **XRP, ADA, BNB, AVAX, KAS, USDT, USDC** | Identité dans le registre seulement | Non | `asset-registry.mjs` | — | Recherche |
+| **FIRO** | — | — | — | En quarantaine | — |
+| **QUBIC, ALEO, TARI** | — | — | — | Identité non prête | Recherche |
+
+## 5. Matrice des paires prioritaires
+
+| Paire | Protocole | Statut | Preuve | Ce qui manque |
+|---|---|---|---|---|
+| ZEC / XMR | Signatures adaptatrices | Recherche | Les txid V5 (ZIP 244) excluent les signatures : un remboursement présigné reste valable. Le 2-sur-2 P2SH transparent est prouvé par #429 | Aucune implémentation libre n'a d'interface ZEC. Il faut l'écrire puis l'essayer sur Zebra et monerod |
+| ZEC / LTC | HTLC | Implémenté (jambes testées séparément) | #429 et run 49440153030 | Essai de bout en bout sur deux nœuds (le constructeur ZEC doit accepter un hash fourni par l'autre jambe) |
+| XMR / LTC | Signatures adaptatrices | Implémenté, essai en cours | BasicSwap `test_ltc_xmr` | Résultat de l'essai, puis matrice adverse et récupération indépendante |
+| ZEC / DOGE | HTLC | Implémenté (jambes testées séparément) | #429 et #441 | Essai de bout en bout |
+| XMR / DOGE | Signatures adaptatrices | Recherche | BasicSwap fournit une interface DOGE | Txid DOGE malléable sans SegWit : la chaîne de remboursements présignés doit être prouvée sûre |
+| LTC / DOGE | HTLC | Implémenté (jambes testées séparément) | Run 49440153030 et #441 | Essai de bout en bout |
+| ZEC / BTC | HTLC | Implémenté (jambes testées séparément) | #429 et #442 | Essai de bout en bout |
+| XMR / BTC | Signatures adaptatrices | Implémenté, essai en cours | BasicSwap `test_btc_xmr` | Résultat de l'essai, puis matrice adverse et récupération indépendante |
+| LTC / BTC | HTLC | Implémenté, essai en cours | Job `ltc-btc-swap` | Résultat de l'essai |
+
+Règle tenue : aucune paire XMR n'utilise de HTLC transposé. Monero n'a pas de script. Le protocole retenu verrouille l'autre chaîne en 2-sur-2. La signature adaptatrice révèle la part de clé de dépense XMR au moment du claim. Ce protocole a été publié par Gugger en 2020 et BasicSwap l'implémente. Aucune cryptographie n'a été écrite ici.
+
+## 6. Modèle économique dans le code
+
+- Appariement automatique (`matchOffers`) : deux offres signées se correspondent si les actifs et les réseaux sont exactement croisés et si chacun reçoit au moins ce qu'il demande. Les deux offres doivent être du même déploiement, de makers distincts, non expirées et non réutilisées. L'ordre est neutre (empreinte de l'offre) et rejouable.
+- Non custodial : la correspondance ne contient que les deux jambes et les frais. GPUbnb ne reçoit ni fonds ni clés. Chaque partie exécute le protocole de la paire depuis son propre portefeuille.
+- Frais visibles : la politique de frais est signée dans chaque offre et recopiée dans la correspondance, avec le montant calculé.
+- Règlement fermé : `settlementAllowed` vaut vrai seulement pour une paire « autorisée commercialement ». Aucune paire ne l'est.
+- Pas de jeton intermédiaire. Le registre des paires s'étend par simple ajout d'une ligne avec protocole, statut et preuve. Une paire absente est bloquée.
+
+## 7. Prochaines actions
+
+1. Relever les résultats des essais BasicSwap et LTC/BTC, puis passer les paires concernées à « testé en laboratoire » dans le registre.
+2. ZEC : rendre le constructeur de #429 capable de recevoir le hash et les clés d'une autre jambe, puis lancer ZEC/LTC et ZEC/BTC de bout en bout.
+3. ZEC/XMR : écrire une interface ZEC transparente pour BasicSwap (licence MIT), essayée sur Zebra et monerod.
+4. XMR : outil de récupération indépendant et matrice adverse (perte de connexion, redémarrage brutal, double dépense, rejeu).
+5. LTC : signataire externe et profil de frais.
