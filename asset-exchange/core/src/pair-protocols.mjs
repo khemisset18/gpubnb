@@ -40,20 +40,20 @@ const RECORDS = [
     evidence: "HTLC legs tested separately (#442, #441); a different protocol (BasicSwap adaptor signatures) passed 5/5 end to end, run 49444350719 job btc-doge",
     blocker: "cross-chain timeout ordering not yet run end to end in one harness" },
   { a: "bitcoin", b: "litecoin", protocol: "HTLC_SECRET_HASH_V1", status: "LAB_TESTED",
-    evidence: "run 49444835052 job ltc-btc-swap: one-harness HTLC swap on two Regtest nodes, 6/6 (swap, time-lock ordering, refunds, under-funded lock)",
-    blocker: "cross-chain timeout ordering not yet run end to end in one harness" },
+    evidence: "run 49444835052 job ltc-btc-swap: one-harness HTLC swap on two Regtest nodes, 6/6 (swap, time-lock ordering, refunds, under-funded lock); hardening run 49680768598: cross-chain reorgs, fee floor, RBF/CPFP; external signer (LTC/BTC, LTC/DOGE)",
+    blocker: "no independent audit; Mainnet fee and congestion behaviour not measured; hardware signer not qualified" },
   { a: "dogecoin", b: "litecoin", protocol: "HTLC_SECRET_HASH_V1", status: "LAB_TESTED",
-    evidence: "LTC/DOGE end to end on Litecoin Core 0.21.5.8 + Dogecoin Core 1.14.9 Regtest, 6/6 (run 49448860668)",
-    blocker: "DOGE txid malleable (claim found by outpoint); no cross-chain reorg/congestion run; no external audit" },
+    evidence: "LTC/DOGE end to end on Litecoin Core 0.21.5.8 + Dogecoin Core 1.14.9 Regtest, 6/6 (run 49448860668); hardening run 49680768598: cross-chain reorgs, fee floor, RBF/CPFP; external signer (LTC/BTC, LTC/DOGE)",
+    blocker: "no independent audit; Mainnet fee and congestion behaviour not measured; hardware signer not qualified" },
   { a: "bitcoin", b: "zcash", protocol: "HTLC_SECRET_HASH_V1", status: "LAB_TESTED",
-    evidence: "BTC/ZEC end to end on Bitcoin Core 31.1 + Zebra 7.1.0 Regtest, 4/4 (run 49447910374)",
-    blocker: "no adversarial reorg/congestion run across both chains; no external audit; AMLR Art. 79 (ZEC)" },
+    evidence: "BTC/ZEC end to end on Bitcoin Core 31.1 + Zebra 7.1.0 Regtest, 4/4 (run 49447910374); hardening run 49680768598: cross-chain reorgs, fee floor, RBF/CPFP",
+    blocker: "no independent audit; Mainnet fee and congestion behaviour not measured; hardware signer not qualified; AMLR Art. 79 (ZEC)" },
   { a: "litecoin", b: "zcash", protocol: "HTLC_SECRET_HASH_V1", status: "LAB_TESTED",
-    evidence: "LTC/ZEC end to end on Litecoin Core 0.21.5.8 + Zebra 7.1.0 Regtest, 4/4 (run 49447188367)",
-    blocker: "no adversarial reorg/congestion run across both chains; no external audit; AMLR Art. 79 (ZEC)" },
+    evidence: "LTC/ZEC end to end on Litecoin Core 0.21.5.8 + Zebra 7.1.0 Regtest, 4/4 (run 49447188367); hardening run 49680768598: cross-chain reorgs, fee floor, RBF/CPFP",
+    blocker: "no independent audit; Mainnet fee and congestion behaviour not measured; hardware signer not qualified; AMLR Art. 79 (ZEC)" },
   { a: "dogecoin", b: "zcash", protocol: "HTLC_SECRET_HASH_V1", status: "LAB_TESTED",
-    evidence: "DOGE/ZEC end to end on Dogecoin Core 1.14.9 + Zebra 7.1.0 Regtest, 4/4 (run 49448860668)",
-    blocker: "no cross-chain reorg/congestion run; no external audit; AMLR Art. 79 (ZEC)" }
+    evidence: "DOGE/ZEC end to end on Dogecoin Core 1.14.9 + Zebra 7.1.0 Regtest, 4/4 (run 49448860668); hardening run 49680768598: cross-chain reorgs, fee floor, RBF/CPFP",
+    blocker: "no independent audit; Mainnet fee and congestion behaviour not measured; hardware signer not qualified; AMLR Art. 79 (ZEC)" }
 ];
 
 function pairKey(chainA, chainB) {

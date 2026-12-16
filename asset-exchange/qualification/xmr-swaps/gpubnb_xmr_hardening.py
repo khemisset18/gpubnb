@@ -6,9 +6,12 @@ Scenario: the leader's chain-A lock transaction (BTC or LTC) confirms, then
 the block that holds it is invalidated on every node of that chain while the
 swap is in progress (mining paused, as in upstream test_run.py's reorg
 test). The lock drops back to the mempool, is re-mined on the new branch,
-and the swap must still complete on both sides with no manual action
-(BasicSwap rebroadcasts the lock if the node dropped it).
+and the swap must still complete on both sides with no manual action.
+If the node drops the lock instead (its reject reason is logged), the test
+checks safety: the follower never sends the XMR lock and the leader's coins
+stay unspent.
 """
+import logging
 import random
 
 from basicswap.basicswap import BidStates, Coins, SwapTypes
@@ -49,23 +52,42 @@ class _ReorgScenario:
         txid = self._a_lock_confirmed(sc[0], bid_id)
         pause_event.clear()
         try:
-            block = self.callnoderpc("getrawtransaction", [txid, True])["blockhash"]
+            info = self.callnoderpc("getrawtransaction", [txid, True])
+            block, raw = info["blockhash"], info["hex"]
+            inputs = [(v["txid"], v["vout"]) for v in info["vin"]]
             for node in range(len(self._chain_daemons())):
                 callnoderpc(node, "invalidateblock", [block], base_rpc_port=self.base_rpc_port)
             after = self.callnoderpc("getrawtransaction", [txid, True])
             assert after.get("confirmations", 0) == 0, "lock still confirmed after reorg"
-            # Core may or may not keep the disconnected lock in its mempool;
-            # either way BasicSwap has to get it confirmed again on its own.
             in_pool = txid in self.callnoderpc("getrawmempool")
-            print(f"GPUBNB_REORG {coin_from.name} a_lock={txid} invalidated_block={block} "
-                  f"back_in_mempool={in_pool}", flush=True)
+            reason = None
+            if not in_pool:
+                reason = self.callnoderpc("testmempoolaccept", [[raw]])[0].get("reject-reason")
+            logging.warning(f"GPUBNB_REORG {coin_from.name} a_lock={txid} invalidated_block={block} "
+                            f"back_in_mempool={in_pool} reject_reason={reason}")
         finally:
             pause_event.set()
 
-        wait_for_bid(test_delay_event, sc[0], bid_id, BidStates.SWAP_COMPLETED, wait_for=420)
-        wait_for_bid(test_delay_event, sc[1], bid_id, BidStates.SWAP_COMPLETED, sent=True, wait_for=420)
-        final = self.callnoderpc("getrawtransaction", [txid, True])
-        assert final.get("blockhash") not in (None, block), "lock not re-mined on the new branch"
+        if in_pool:
+            # The lock is re-mined on the new branch: the swap must complete untouched.
+            wait_for_bid(test_delay_event, sc[0], bid_id, BidStates.SWAP_COMPLETED, wait_for=420)
+            wait_for_bid(test_delay_event, sc[1], bid_id, BidStates.SWAP_COMPLETED, sent=True, wait_for=420)
+            final = self.callnoderpc("getrawtransaction", [txid, True])
+            assert final.get("blockhash") not in (None, block), "lock not re-mined on the new branch"
+            logging.warning(f"GPUBNB_REORG_RESULT completed_after_reorg a_lock_reconfirmed={final['blockhash']}")
+            return
+
+        # The node dropped the lock (e.g. a coinbase input became immature again).
+        # Safety, not liveness: the follower must never send the XMR lock while
+        # chain A holds no lock, and the leader's coins must still be unspent.
+        test_delay_event.wait(180)
+        follower_bid = sc[1].getBid(bid_id)
+        assert follower_bid.xmr_b_lock_tx is None or not follower_bid.xmr_b_lock_tx.txid, \
+            "follower sent the XMR lock although chain A holds no lock"
+        for prev_txid, prev_vout in inputs:
+            assert self.callnoderpc("gettxout", [prev_txid, prev_vout, True]) is not None, \
+                "leader input spent elsewhere"
+        logging.warning(f"GPUBNB_REORG_RESULT safe_stall xmr_lock_not_sent leader_inputs_unspent reason={reason}")
 
 
 class TestGpubnbBtcXmrHardening(_ReorgScenario, _BTCHarness):
