@@ -137,9 +137,18 @@ class _ReorgScenario:
                 test_delay_event.wait(1)
             else:
                 raise AssertionError("sidecar never attached to the bid")
+            # Hold the sidecar during the reorg so the node's own mempool
+            # behaviour is measured first; then let it act on the reorged tip.
+            stop.set()
+            thread.join(10)
             txid, block, raw, inputs, in_pool, reason = self._reorg_a_lock(coin_from, sc, bid_id)
-            test_delay_event.wait(5)  # mining still paused: the sidecar acts on the reorged tip
+            stop = threading.Event()
+            thread = threading.Thread(target=car.run, args=(stop, 1.0), daemon=True)
+            thread.start()
+            test_delay_event.wait(5)  # mining still paused
             watcher = car.watchers[bid_id.hex()]
+            if not in_pool:
+                assert any(st == "rebroadcast" for st, _ in watcher.log), f"sidecar did not rebroadcast {watcher.log}"
             assert watcher.txid == txid and watcher.raw_hex == raw, "sidecar captured another lock"
             pause_event.set()
             wait_for_bid(test_delay_event, sc[0], bid_id, BidStates.SWAP_COMPLETED, wait_for=420)
@@ -150,9 +159,8 @@ class _ReorgScenario:
             thread.join(10)
         final = self.callnoderpc("getrawtransaction", [txid, True])
         assert final.get("blockhash") not in (None, block), "lock not re-mined on the new branch"
-        assert any(state == "rebroadcast" for state, _ in watcher.log) or in_pool, watcher.log
         _evidence(f"GPUBNB_WATCHER {coin_from.name} via=basicswap_json_api a_lock={txid} "
-                  f"back_in_mempool_before_sidecar={in_pool} polls[{watcher.summary()}] "
+                  f"node_restored_lock={in_pool} polls[{watcher.summary()}] "
                   f"completed_after_reorg a_lock_reconfirmed={final['blockhash']}")
 
     def test_gpubnb_xmr_lock_reorged_mid_swap(self):
@@ -208,11 +216,16 @@ class _ReorgScenario:
         try:
             for _ in range(3000):
                 bid = sc[0].getBid(bid_id)
-                if not paused and bid.state >= BidStates.XMR_SWAP_NOSCRIPT_COIN_LOCKED:
+                # BidStates is not ordered by progress (27, 28 are message states):
+                # compare against explicit states only.
+                if not paused and bid.state == BidStates.XMR_SWAP_NOSCRIPT_COIN_LOCKED:
                     pause_event.clear()  # slow the swap down around the release
                     paused = True
-                if bid.state >= BidStates.XMR_SWAP_LOCK_RELEASED:
+                if bid.state in (BidStates.XMR_SWAP_LOCK_RELEASED, BidStates.XMR_SWAP_SCRIPT_TX_REDEEMED,
+                                 BidStates.XMR_SWAP_NOSCRIPT_TX_REDEEMED) \
+                        and bid.xmr_b_lock_tx and bid.xmr_b_lock_tx.chain_height:
                     break
+                assert bid.state != BidStates.SWAP_COMPLETED, "swap completed before the reorg point"
                 test_delay_event.wait(0.2)
             else:
                 raise AssertionError("leader never released the chain-A lock spend")
