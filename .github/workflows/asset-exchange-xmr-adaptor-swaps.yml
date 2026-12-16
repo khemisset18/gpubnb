@@ -62,7 +62,8 @@ jobs:
             coins: particl,monero
             target: tests/basicswap/test_xmr_reload.py tests/basicswap/test_xmr_bids_offline.py
             sel: "test_reload or test_bids_offline"
-          # Chain-A lock reorged out mid-swap; the swap must still complete.
+          # Chain-A lock reorged out mid-swap (with and without the GPUbnb
+          # rebroadcast watcher) and Monero-side reorg of the XMR lock.
           - name: btc-xmr-reorg
             coins: particl,bitcoin,monero
             target: tests/basicswap/extended/gpubnb_xmr_hardening.py::TestGpubnbBtcXmrHardening
@@ -89,6 +90,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: GPUbnb lock watcher offline tests
+        run: python3 -m unittest discover -s asset-exchange/qualification/xmr-swaps -p 'test_*.py' -v
 
       - name: Fetch BasicSwap at a pinned commit
         run: |
