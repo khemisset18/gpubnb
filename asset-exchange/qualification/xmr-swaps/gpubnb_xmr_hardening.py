@@ -34,7 +34,7 @@ def _evidence(line: str) -> None:
 
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gpubnb_lock_watcher import LockWatcher  # noqa: E402
+from gpubnb_lock_sidecar import LockSidecar, http_json  # noqa: E402
 
 
 class _ReorgScenario:
@@ -116,27 +116,44 @@ class _ReorgScenario:
 
 
     def test_gpubnb_a_lock_reorged_with_watcher(self):
-        """Same reorg, with the GPUbnb watcher running: liveness must be restored."""
+        """Same reorg, with the GPUbnb sidecar attached to the leader's BasicSwap API.
+
+        The sidecar finds the bid through BasicSwap's JSON API, captures the
+        signed chain-A lock from the node, and rebroadcasts it after the reorg.
+        """
         coin_from, sc, bid_id = self._start_swap()
-        txid, block, raw, inputs, in_pool, reason = self._reorg_a_lock(coin_from, sc, bid_id)
-        watcher = LockWatcher(lambda m, p: self.callnoderpc(m, p), txid, raw, inputs=inputs)
-        first = watcher.poll()  # mining still paused: rebroadcast happens on the reorged tip
+        api = "http://127.0.0.1:1800"
+        car = LockSidecar(lambda path: http_json(api + path),
+                          lambda path, body: http_json(api + path, body),
+                          lambda m, p: self.callnoderpc(m, p))
         stop = threading.Event()
-        thread = threading.Thread(target=watcher.run, args=(stop, 2.0), daemon=True)
+        thread = threading.Thread(target=car.run, args=(stop, 1.0), daemon=True)
         thread.start()
-        pause_event.set()
         try:
+            txid = self._a_lock_confirmed(sc[0], bid_id)
+            for _ in range(60):
+                if bid_id.hex() in car.watchers:
+                    break
+                test_delay_event.wait(1)
+            else:
+                raise AssertionError("sidecar never attached to the bid")
+            txid, block, raw, inputs, in_pool, reason = self._reorg_a_lock(coin_from, sc, bid_id)
+            test_delay_event.wait(5)  # mining still paused: the sidecar acts on the reorged tip
+            watcher = car.watchers[bid_id.hex()]
+            assert watcher.txid == txid and watcher.raw_hex == raw, "sidecar captured another lock"
+            pause_event.set()
             wait_for_bid(test_delay_event, sc[0], bid_id, BidStates.SWAP_COMPLETED, wait_for=420)
             wait_for_bid(test_delay_event, sc[1], bid_id, BidStates.SWAP_COMPLETED, sent=True, wait_for=420)
         finally:
+            pause_event.set()
             stop.set()
             thread.join(10)
         final = self.callnoderpc("getrawtransaction", [txid, True])
         assert final.get("blockhash") not in (None, block), "lock not re-mined on the new branch"
-        assert first in ("rebroadcast", "in_mempool"), f"watcher first poll {first} {watcher.log}"
-        _evidence(f"GPUBNB_WATCHER {coin_from.name} a_lock={txid} back_in_mempool={in_pool} "
-                  f"first_poll={first} polls[{watcher.summary()}] completed_after_reorg "
-                  f"a_lock_reconfirmed={final['blockhash']}")
+        assert any(state == "rebroadcast" for state, _ in watcher.log) or in_pool, watcher.log
+        _evidence(f"GPUBNB_WATCHER {coin_from.name} via=basicswap_json_api a_lock={txid} "
+                  f"back_in_mempool_before_sidecar={in_pool} polls[{watcher.summary()}] "
+                  f"completed_after_reorg a_lock_reconfirmed={final['blockhash']}")
 
     def test_gpubnb_xmr_lock_reorged_mid_swap(self):
         """Reorg on the Monero side: the follower's XMR lock block is popped on every node."""
@@ -178,6 +195,47 @@ class _ReorgScenario:
         wait_for_bid(test_delay_event, sc[0], bid_id, BidStates.SWAP_COMPLETED, wait_for=600)
         wait_for_bid(test_delay_event, sc[1], bid_id, BidStates.SWAP_COMPLETED, sent=True, wait_for=600)
         _evidence(f"GPUBNB_XMR_REORG_RESULT completed_after_xmr_reorg leader_state_at_reorg={leader_state}")
+
+
+    def test_gpubnb_xmr_lock_reorged_after_release(self):
+        """Monero reorg after the leader released the chain-A lock spend (state >= 12).
+
+        From that point the follower can take the chain-A coins, so the leader
+        must still be able to sweep the XMR lock once it is re-mined.
+        """
+        coin_from, sc, bid_id = self._start_swap()
+        paused = False
+        try:
+            for _ in range(3000):
+                bid = sc[0].getBid(bid_id)
+                if not paused and bid.state >= BidStates.XMR_SWAP_NOSCRIPT_COIN_LOCKED:
+                    pause_event.clear()  # slow the swap down around the release
+                    paused = True
+                if bid.state >= BidStates.XMR_SWAP_LOCK_RELEASED:
+                    break
+                test_delay_event.wait(0.2)
+            else:
+                raise AssertionError("leader never released the chain-A lock spend")
+            pause_event.clear()
+            leader_state = int(bid.state)
+            lock_b = bid.xmr_b_lock_tx
+            xtxid, height = lock_b.txid.hex(), int(lock_b.chain_height)
+            popped = []
+            for i in range(NUM_XMR_NODES):
+                port = XMR_BASE_RPC_PORT + i
+                n = callrpc_xmr(port, "get_block_count")["count"] - height
+                assert n >= 1
+                callrpc_xmr2(port, "pop_blocks", {"nblocks": n})
+                popped.append(n)
+            pool = callrpc_xmr2(XMR_BASE_RPC_PORT + 1, "get_transaction_pool_hashes").get("tx_hashes") or []
+            _evidence(f"GPUBNB_XMR_REORG_AFTER_RELEASE {coin_from.name} xmr_lock={xtxid} height={height} "
+                      f"popped={popped} leader_state={leader_state} back_in_pool={xtxid in pool} pool_size={len(pool)}")
+        finally:
+            pause_event.set()
+
+        wait_for_bid(test_delay_event, sc[0], bid_id, BidStates.SWAP_COMPLETED, wait_for=900)
+        wait_for_bid(test_delay_event, sc[1], bid_id, BidStates.SWAP_COMPLETED, sent=True, wait_for=900)
+        _evidence(f"GPUBNB_XMR_REORG_AFTER_RELEASE_RESULT completed leader_state_at_reorg={leader_state}")
 
 
 class TestGpubnbBtcXmrHardening(_ReorgScenario, _BTCHarness):
