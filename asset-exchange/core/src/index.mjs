@@ -12,3 +12,4 @@ export * from "./offer-state.mjs";
 export * from "./state-machine.mjs";
 export * from "./pair-protocols.mjs";
 export * from "./matching.mjs";
+export * from "./p2p-offer-book.mjs";

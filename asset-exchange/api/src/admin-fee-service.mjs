@@ -6,6 +6,11 @@ import { validateDeploymentId } from "../../core/src/deployment.mjs";
 
 export const ADMIN_DOMAIN = "GPUBNB:ASSET-EXCHANGE:ADMIN:v1";
 
+// The exchange is free (owner decision, 16 December 2026): no operator, administrator or
+// configuration can activate a non-zero fee. The legacy relay keeps this service only to
+// publish the zero policy that offers sign.
+export const EXCHANGE_PLATFORM_MAX_RATE_BPS = 0;
+
 function hashHex(value) {
   return createHash("sha256").update(canonicalBytes(value)).digest("hex");
 }
@@ -55,7 +60,7 @@ export function createAdminFeeService({
   authorizeAdminSubject,
   challengeStore,
   deploymentId,
-  maxOperatorRateBps = 10_000,
+  maxOperatorRateBps = EXCHANGE_PLATFORM_MAX_RATE_BPS,
   challengeTtlMs = 120_000,
   now = () => Date.now()
 }) {
@@ -64,7 +69,7 @@ export function createAdminFeeService({
   invariant(typeof authorizeAdminSubject === "function", "ADMIN_AUTHORIZER", "admin subject authorizer required");
   invariant(challengeStore && typeof challengeStore.put === "function" && typeof challengeStore.consume === "function", "ADMIN_CHALLENGE_STORE", "challenge store required");
   const scopedDeploymentId = validateDeploymentId(deploymentId);
-  invariant(Number.isSafeInteger(maxOperatorRateBps) && maxOperatorRateBps >= 0 && maxOperatorRateBps <= 10_000, "ADMIN_MAX_RATE", "invalid operator max rate");
+  invariant(Number.isSafeInteger(maxOperatorRateBps) && maxOperatorRateBps >= 0 && maxOperatorRateBps <= EXCHANGE_PLATFORM_MAX_RATE_BPS, "ADMIN_MAX_RATE", "the exchange is free: no fee can be configured");
   invariant(Number.isSafeInteger(challengeTtlMs) && challengeTtlMs >= 30_000 && challengeTtlMs <= 300_000, "ADMIN_CHALLENGE_TTL", "invalid challenge ttl");
 
   return Object.freeze({

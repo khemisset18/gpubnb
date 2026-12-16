@@ -130,3 +130,18 @@ XMR et ZEC : exclus des voies C et D (AMLR). En voie A, accepter XMR ne viole pa
 - AMLR, texte : https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A32024R1624 (non accessible depuis l'environnement ; copie : https://anti-money-laundering.eu/wp-content/uploads/2026/01/OJ_L_202401624_EN_TXT.pdf)
 - AMLR, date d'application de l'article 79 : https://arxiv.org/pdf/2504.20296
 - BasicSwap : https://github.com/basicswap
+
+## Exchange gratuit et sans serveur (16 décembre 2026)
+
+Décision du propriétaire : l'Exchange est gratuit (aucune commission, aucun abonnement, aucun revenu indirect obligatoire), indépendant de la marketplace GPU et doit continuer à fonctionner sans GPUbnb. Ce qui est désormais appliqué par le code (`asset-exchange/`, PR #449) :
+
+| Règle | Où | Preuve |
+|---|---|---|
+| Seule la politique de frais nulle `gpubnb-free-v1` est acceptée pour l'appariement ; une offre qui paie un frais, même minimum, n'est jamais appariée | `core/src/fee-policy.mjs`, `core/src/matching.mjs` | `core/test/matching.test.mjs` |
+| Aucun administrateur ne peut activer un frais non nul : plafond fixé à 0 dans le code, toute configuration supérieure refuse de démarrer | `api/src/admin-fee-service.mjs` | `api/test/admin-fee-service.test.mjs` |
+| Carnet d'ordres pair à pair : offres et annulations signées Ed25519 par la clé du créateur, fusion par union d'ensembles (convergence quel que soit l'ordre des messages), appariement déterministe calculé par chaque client | `core/src/p2p-offer-book.mjs` | `core/test/p2p-offer-book.test.mjs` (convergence de 3 pairs, offre forgée, offre altérée, annulation par une autre clé, offre payante, résurrection impossible) |
+| Aperçu DOGE déplacé hors du site de la marketplace | `asset-exchange/web/preview/` | `web/test/trust-wallet-doge.test.mjs` |
+
+Ce qui reste central et doit devenir optionnel (liste complète C-1 à C-14 dans `EXCHANGE_MICA_DECENTRALISATION_DOSSIER.md`) : le serveur API et ses sessions liées au SSO de la marketplace, PostgreSQL et Redis comme carnet, l'interrupteur `operator_state`, le liage des offres à un `deploymentId` d'opérateur, le worker qui diffuse les transactions et le veilleur de verrou XMR prévu sur une machine d'opérateur. Le transport du carnet n'est pas encore choisi : le réseau SMSG de BasicSwap (MIT) et les relais Nostr sont les deux candidats.
+
+Ce qui ne change pas : la gratuité, le code ouvert ou l'absence de garde ne suffisent pas à sortir de MiCA (considérant 22, appréciation au cas par cas). **NO-GO maintenu** jusqu'à l'avis d'un professionnel sur le dossier.
