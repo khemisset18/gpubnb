@@ -246,9 +246,9 @@ def main() -> int:
         secret = os.urandom(32)
         h = hashlib.sha256(secret).digest()
         s_ltc, _ = scripts(h, ltc.height() + 48, btc.height() + bob_blocks)
-        short = ltc.lock(s_ltc, ltc_amount - 1)
-        require(not bob_accepts_lock(ltc, short["txid"], s_ltc, ltc_amount), "under-funded lock accepted")
-        record("wrong_amount_lock", lockedSats=short["value"], agreedSats=ltc_amount, bobLocks=False)
+        underfunded = ltc.lock(s_ltc, ltc_amount - 1)
+        require(not bob_accepts_lock(ltc, underfunded["txid"], s_ltc, ltc_amount), "under-funded lock accepted")
+        record("wrong_amount_lock", lockedSats=underfunded["value"], agreedSats=ltc_amount, bobLocks=False)
 
         # --- hardening: reorg of Alice's lock and of Alice's counter-chain claim ---
         import hardening as H
@@ -311,7 +311,7 @@ def main() -> int:
         secret = os.urandom(32)
         h = hashlib.sha256(secret).digest()
         t_ltc, t_btc = ltc.height() + 48, btc.height() + bob_blocks
-        check_timeouts(t_ltc - ltc.height(), t_btc - btc.height(), short)
+        check_timeouts(t_ltc - ltc.height(), t_btc - btc.height(), btc.name)
         s_ltc = build_synthetic_htlc_script(h, ext_b.public, ext_a.public, t_ltc)
         s_btc = build_synthetic_htlc_script(h, ext_a.public, ext_b.public, t_btc)
         a_lock = ltc.lock(s_ltc, ltc_amount)
