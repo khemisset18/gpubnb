@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
+import { checkPayoutAddress } from './mining-address-policy.js';
 import {
   isMiningProfileApproved,
+  miningProfileById,
   type MiningGpuVendor,
 } from './mining-profile-catalog.js';
 
@@ -150,11 +152,24 @@ export function authorizeMiningConfigurationUpdate(
     throw new Error('mining_configuration_version_conflict');
   }
 
+  if (input.mode === 'GPUBNB_MANAGED') {
+    // GPUbnb operates no mining pool: a managed pool would hold owners' rewards (custody) and
+    // has never been qualified. Owners mine to the pool of their choice, with no GPUbnb fee.
+    throw new Error('managed_pool_not_available');
+  }
+
   if (
     input.mode !== 'DISABLED'
     && !isMiningProfileApproved(input.profileId, input.resourceKind, context.gpuVendor)
   ) {
     throw new Error('mining_profile_not_approved');
+  }
+
+  if (input.mode !== 'DISABLED') {
+    const profile = miningProfileById(input.profileId);
+    if (!profile || !checkPayoutAddress(profile.cryptocurrency, input.walletAddress).valid) {
+      throw new Error('mining_wallet_address_invalid');
+    }
   }
 }
 
@@ -166,6 +181,7 @@ export function resourceMustStopForRental(input: {
   return input.machineExclusiveRental || input.rentedResourceIds.has(input.resourceId);
 }
 
-export function platformFeeBasisPoints(mode: MiningConfigurationInput['mode']): number {
-  return mode === 'GPUBNB_MANAGED' ? 100 : 0;
+/** GPUbnb takes no commission on mining, in any mode (owner decision, 16 December 2026). */
+export function platformFeeBasisPoints(_mode: MiningConfigurationInput['mode']): number {
+  return 0;
 }

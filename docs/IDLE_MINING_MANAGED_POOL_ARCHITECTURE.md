@@ -1,3 +1,5 @@
+> **Mise à jour du 16 décembre 2026 (décision du propriétaire)** : le minage est gratuit, sans commission GPUbnb dans aucun mode. Le pool géré décrit ci-dessous est retiré : l'API le refuse (`managed_pool_not_available`) et `platformFeeBasisPoints` vaut 0. Ce document est conservé comme historique.
+
 # Architecture du minage optionnel GPUbnb
 
 ## Statut et principe produit

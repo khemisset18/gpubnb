@@ -10,7 +10,7 @@ For this phase:
 - Personal pools use the owner's usual pool, wallet and worker configuration.
 - GPUbnb takes **0% commission** on personal pools.
 - `GPUBNB_MANAGED` remains fully disabled and outside the operational scope.
-- If the GPUbnb-managed pool is introduced later, its platform commission will be **1%**.
+- **Update 16 December 2026 (owner decision):** GPUbnb takes **no commission on mining, in any mode**. The GPUbnb-managed pool is withdrawn: the API refuses it (`managed_pool_not_available`) because it would hold owners' rewards.
 - Rental always has scheduling priority over mining.
 
 ## Core behavior
@@ -62,4 +62,4 @@ No real mining binary may be enabled by default before this lifecycle passes CI 
 
 ## Future scope
 
-A GPUbnb-managed pool may be reconsidered later with a fixed **1% platform commission**. It remains disabled, is not required for the first operational mining release, and must not delay the owner-pool runtime.
+The GPUbnb-managed pool and its former 1% commission are withdrawn (owner decision, 16 December 2026): mining tools are free, with no GPUbnb commission and no hidden fee. Miner authors' fees (lolMiner, official XMRig builds) are shown before activation.
