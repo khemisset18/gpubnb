@@ -31,7 +31,7 @@ class MultiNodeGuards(unittest.TestCase):
             self.assertIn(marker,text)
     def test_registered_manual_entry_cannot_start_native_jobs_from_push_or_pr(self):
         repo=Path(__file__).resolve().parents[4]
-        text=(repo/'.github/workflows/workspace-reliability.yml').read_text()
+        text=(repo/'.github/workflows/asset-exchange-doge-manual.yml').read_text()
         for name in ['doge-d3-private-manual','doge-recovery-multinode-private-manual']:
             section=text.split('\n  '+name+':\n',1)[1].split('\n  doge-',1)[0]
             condition=next(line for line in section.splitlines() if line.strip().startswith('if:'))

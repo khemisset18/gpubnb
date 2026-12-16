@@ -25,7 +25,7 @@ def permitted(expression,**values):
 
 class RbfManualRoutes(unittest.TestCase):
     def test_every_doge_mode_keeps_its_exact_manual_repository_and_branch(self):
-        text=(ROOT/'.github/workflows/workspace-reliability.yml').read_text()
+        text=(ROOT/'.github/workflows/asset-exchange-doge-manual.yml').read_text()
         jobs=['doge-d3-private-manual','doge-recovery-multinode-private-manual',
               'doge-source-audit-manual','doge-rbf-boundaries-private-manual',
               'doge-recovery-consistency-private-manual']

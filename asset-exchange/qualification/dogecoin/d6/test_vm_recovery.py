@@ -88,7 +88,7 @@ class IndependentVmBoundaries(unittest.TestCase):
             self.assertIn('runs-on: ubuntu-24.04',body)
             self.assertNotIn('uses: actions/checkout',body);self.assertNotIn('uses: actions/cache',body)
             self.assertIn('EXPECTED_HANDOFF_SHA256',body)
-        caller=(root/'.github/workflows/workspace-reliability.yml').read_text()
+        caller=(root/'.github/workflows/asset-exchange-doge-manual.yml').read_text()
         self.assertIn("inputs.doge_suite == 'vm-recovery'",caller)
         self.assertIn("inputs.doge_suite != 'vm-recovery'",caller)
 
