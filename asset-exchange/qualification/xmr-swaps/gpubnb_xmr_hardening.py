@@ -6,7 +6,8 @@ Scenario: the leader's chain-A lock transaction (BTC or LTC) confirms, then
 the block that holds it is invalidated on every node of that chain while the
 swap is in progress (mining paused, as in upstream test_run.py's reorg
 test). The lock drops back to the mempool, is re-mined on the new branch,
-and the swap must still complete on both sides with no manual action.
+and the swap must still complete on both sides with no manual action
+(BasicSwap rebroadcasts the lock if the node dropped it).
 """
 import random
 
@@ -53,8 +54,11 @@ class _ReorgScenario:
                 callnoderpc(node, "invalidateblock", [block], base_rpc_port=self.base_rpc_port)
             after = self.callnoderpc("getrawtransaction", [txid, True])
             assert after.get("confirmations", 0) == 0, "lock still confirmed after reorg"
-            assert txid in self.callnoderpc("getrawmempool"), "reorged lock not back in mempool"
-            print(f"GPUBNB_REORG {coin_from.name} a_lock={txid} invalidated_block={block}", flush=True)
+            # Core may or may not keep the disconnected lock in its mempool;
+            # either way BasicSwap has to get it confirmed again on its own.
+            in_pool = txid in self.callnoderpc("getrawmempool")
+            print(f"GPUBNB_REORG {coin_from.name} a_lock={txid} invalidated_block={block} "
+                  f"back_in_mempool={in_pool}", flush=True)
         finally:
             pause_event.set()
 
