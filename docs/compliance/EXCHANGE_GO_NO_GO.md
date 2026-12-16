@@ -60,6 +60,20 @@ Réserve : les binaires officiels de Litecoin et Dogecoin embarquent Berkeley DB
 
 Binaires LTC et XMR vérifiés en CI avant exécution : SHA-256 épinglé pour Litecoin, signature GPG de `hashes.txt` par la clé binaryFate (empreinte `81AC591FE9C4B65C5806AFC3F0AF4D462A0BDF92`, lue au tag v0.18.5.5) pour Monero. Les nœuds tournent sans pair. Les preuves sont téléversées comme artefacts du workflow `asset-exchange-ltc-xmr-regtest.yml` (empreintes `5c694138…` pour LTC, `fa809830…` pour XMR). Chaque scénario est aussi recopié avec ses données dans `docs/asset-exchange/research/2026-12-15/{litecoin,monero}-native/` (extrait du journal, empreinte du journal complet).
 
+### Mise à jour du 16 décembre 2026 : sept paires testées en laboratoire
+
+Statut technique, pas commercial. Toutes les preuves viennent de Regtest, sans fonds réels, et aucune paire n'a d'audit indépendant.
+
+| Paires | Statut | Dernière preuve |
+|---|---|---|
+| LTC/BTC, LTC/DOGE (HTLC) | Testé en laboratoire, 9 scénarios chacune (réorganisation, frais/RBF/CPFP, signataire externe) | [Run 49688806489](https://github.com/khemisset18/gpubnb/actions/runs/49688806489) |
+| LTC/ZEC, BTC/ZEC, DOGE/ZEC (HTLC, ZEC transparent) | Testé en laboratoire, 5 scénarios chacune | Même run |
+| XMR/BTC, XMR/LTC (signatures adaptatrices, BasicSwap MIT) | Testé en laboratoire. Réorganisation du verrou A : l'échange se termine avec le veilleur GPUbnb qui rediffuse le verrou, et s'arrête sans perte sans lui. Réorganisation du verrou XMR : l'échange se termine | [Run 49688790683](https://github.com/khemisset18/gpubnb/actions/runs/49688790683) |
+| XMR/DOGE | Bloqué : BasicSwap refuse la paire | Run 49458476447 |
+| ZEC/XMR | Recherche | — |
+
+Le détail est dans `docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md`, section 8. Le verdict commercial de la section 1 ne change pas.
+
 ## 5. Réglementation France et UE (vérifiée le 15 décembre 2026)
 
 | Texte | Effet pour l'exchange | Source |
@@ -91,7 +105,7 @@ XMR et ZEC : exclus des voies C et D (AMLR). En voie A, accepter XMR ne viole pa
 | DOGE | ALLOWED | Qualifié en Regtest, D8 matériel bloqué | NO-GO (agrément) | Candidat, à confirmer juridiquement |
 | LTC | ALLOWED | Qualifié en Regtest (MWEB exclu) | NO-GO (agrément) | Candidat, à confirmer juridiquement |
 | ZEC | ALLOWED | Transparent qualifié en Regtest | NO-GO (agrément, AMLR) | Non recommandé |
-| XMR | ALLOWED | Preuves qualifiées, échange atomique non qualifié | NO-GO (agrément, AMLR) | Non recommandé |
+| XMR | ALLOWED | Preuves qualifiées ; échanges XMR/BTC et XMR/LTC testés en laboratoire (BasicSwap, Regtest), y compris réorganisations des deux côtés avec le veilleur GPUbnb. Pas d'audit indépendant | NO-GO (agrément, AMLR) | Non recommandé |
 
 « Qualifié en Regtest » ne veut pas dire qualifié commercialement : aucun actif n'a de qualification Mainnet, de revue de sécurité indépendante ni d'avis juridique.
 

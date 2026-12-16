@@ -1,0 +1,8 @@
+Run: https://github.com/khemisset18/gpubnb/actions/runs/49688790683 (commit bba0e8f18809793fb35c60304b11d2afc7558f3d), jobs btc-xmr-reorg 153056993531 and ltc-xmr-reorg 153056993444 (3 passed each). Same commit, all 9 XMR targets green.
+Pairs re-run on the same commit: https://github.com/khemisset18/gpubnb/actions/runs/49688806489 (ltc-btc-swap 153056935926, zec-swaps 153056935875): LTC/BTC 9/9, LTC/DOGE 9/9, LTC/ZEC 5/5, BTC/ZEC 5/5, DOGE/ZEC 5/5.
+BasicSwap ba9db2e (MIT), Regtest.
+1. Chain-A reorg without watcher (control): lock not back in mempool (reject_reason=None), safe stall, as in run 49685741897.
+2. Chain-A reorg with the GPUbnb watcher (asset-exchange/qualification/xmr-swaps/gpubnb_lock_watcher.py): first poll rebroadcast the identical signed bytes, lock re-mined on the new branch, swap COMPLETED on both sides (BTC and LTC).
+3. Monero-side reorg: the XMR lock block popped on all 3 monerod (BTC run: 11 blocks, leader state 11; LTC run: 4 blocks, leader state 9). The lock returned to the txpool, was re-mined, swap COMPLETED on both sides.
+Not covered: deeper XMR reorg after the leader released the A-lock spend secret; Mainnet behaviour.
+Real funds: none

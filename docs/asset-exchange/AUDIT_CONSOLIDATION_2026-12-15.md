@@ -120,8 +120,14 @@ Décision du 16/12 : durcir les paires déjà testées en laboratoire avant d'ou
 | Signataire externe : les clés sont dans deux processus séparés. Le signataire recalcule lui-même le condensat (BIP143 ou historique). Il refuse une sortie non autorisée, des frais au-dessus du plafond, un remboursement avant la hauteur CLTV et un script hors gabarit. Un échange complet est signé hors du harnais | LTC/BTC, LTC/DOGE | Réussi, chaque refus pour la raison attendue | `research/2026-12-16/external-signer` |
 | Verrou A (BTC ou LTC) retiré par une réorganisation en plein échange adaptatif. S'il revient dans le mempool, l'échange doit se terminer. Si le nœud l'abandonne, le suiveur ne doit jamais envoyer le verrou XMR, et les fonds du meneur doivent rester intacts | XMR/BTC, XMR/LTC | **Sûr mais bloqué.** Sur BTC comme sur LTC, le verrou n'est pas revenu dans le mempool, bien que le nœud l'accepterait, et BasicSwap ne l'a pas rediffusé en 180 s. Le suiveur n'a pas envoyé le verrou XMR et les fonds du meneur sont intacts, mais l'échange reste bloqué jusqu'à expiration. Il faudra rediffuser le verrou A après une réorganisation : à proposer en amont ou à ajouter dans notre surcouche | [Run 49685741897](https://github.com/khemisset18/gpubnb/actions/runs/49685741897), `research/2026-12-16/xmr-reorg` |
 
+| **Veilleur GPUbnb** (`xmr-swaps/gpubnb_lock_watcher.py`) : il garde le verrou A signé et, s'il n'est ni confirmé ni dans le mempool, renvoie exactement les mêmes octets. Il s'arrête si une entrée a été dépensée ailleurs, et ne force jamais un verrou refusé | XMR/BTC, XMR/LTC | **Réussi.** Même réorganisation que la ligne précédente : le premier passage rediffuse le verrou, qui est reminé sur la nouvelle branche, et l'échange se termine des deux côtés. 5 tests hors ligne couvrent les cas confirmé, mempool, rediffusion, conflit et refus | [Run 49688790683](https://github.com/khemisset18/gpubnb/actions/runs/49688790683), `research/2026-12-16/xmr-watcher` |
+| Réorganisation côté Monero : le bloc qui contient le verrou XMR est retiré sur les trois `monerod` (`pop_blocks`, 11 blocs pour BTC, 4 pour LTC) | XMR/BTC, XMR/LTC | **Réussi.** Le verrou revient dans le pool, il est reminé et l'échange se termine des deux côtés | Même run |
+
+Contrôle croisé : les 7 paires ont été relancées sur le même commit (bba0e8f1) et sont toutes vertes : [run 49688806489](https://github.com/khemisset18/gpubnb/actions/runs/49688806489) pour les HTLC et [run 49688790683](https://github.com/khemisset18/gpubnb/actions/runs/49688790683) pour XMR (9 cibles sur 9).
+
 Il reste à faire, avant le statut « qualifié en interne » :
+- brancher le veilleur dans le démon d'échange (aujourd'hui il tourne dans le banc de test) ;
+- tester une réorganisation Monero survenant après que le meneur a libéré le verrou A ;
 - mesurer les frais et la congestion sur un réseau de test public ;
 - qualifier un signataire matériel ;
-- réorganiser la jambe XMR elle-même (`monerod pop_blocks`) ;
 - obtenir un audit indépendant.

@@ -25,11 +25,11 @@ export const PAIR_PROTOCOLS = Object.freeze({
 
 const RECORDS = [
   { a: "bitcoin", b: "monero", protocol: "ADAPTOR_SIG_XMR_V1", status: "LAB_TESTED",
-    evidence: "run 49444350719 job btc-xmr: BasicSwap TestBTC 7/7 on Regtest (full swap both ways, leader and follower refunds, recovery when the XMR lock never comes, bad prevouts, fee validation); chain-A lock reorg mid-swap: safe stall, no XMR lock sent, leader coins unspent (run 49685741897)",
-    blocker: "independent recovery tool, external signer, Mainnet fee policy, external audit; liveness gap: chain-A lock not rebroadcast after a reorg" },
+    evidence: "run 49444350719 job btc-xmr: BasicSwap TestBTC 7/7 on Regtest (full swap both ways, leader and follower refunds, recovery when the XMR lock never comes, bad prevouts, fee validation); chain-A lock reorg mid-swap: safe stall, no XMR lock sent, leader coins unspent (run 49685741897); with the GPUbnb lock watcher the same reorg completes the swap, and a Monero-side reorg of the XMR lock (pop_blocks on every monerod) completes too (run 49688790683)",
+    blocker: "independent recovery tool, external signer, Mainnet fee policy, external audit; watcher not yet wired into a production daemon; XMR reorg after A-lock release not tested" },
   { a: "litecoin", b: "monero", protocol: "ADAPTOR_SIG_XMR_V1", status: "LAB_TESTED",
-    evidence: "run 49444350719 job ltc-xmr: BasicSwap TestLTC 6/6 swap scenarios on Regtest; fee-validation test is Bitcoin-specific (relay fee 100 vs LTC 1000) and still to qualify for LTC; chain-A lock reorg mid-swap: safe stall, no XMR lock sent, leader coins unspent (run 49685741897)",
-    blocker: "same as BTC/XMR; MWEB lock outputs not qualified; liveness gap: chain-A lock not rebroadcast after a reorg" },
+    evidence: "run 49444350719 job ltc-xmr: BasicSwap TestLTC 6/6 swap scenarios on Regtest; fee-validation test is Bitcoin-specific (relay fee 100 vs LTC 1000) and still to qualify for LTC; chain-A lock reorg mid-swap: safe stall, no XMR lock sent, leader coins unspent (run 49685741897); with the GPUbnb lock watcher the same reorg completes the swap, and a Monero-side reorg of the XMR lock (pop_blocks on every monerod) completes too (run 49688790683)",
+    blocker: "same as BTC/XMR; MWEB lock outputs not qualified; watcher not yet wired into a production daemon" },
   { a: "dogecoin", b: "monero", protocol: "ADAPTOR_SIG_XMR_V1", status: "BLOCKED",
     evidence: "BasicSwap ba9db2e refuses DOGE->XMR and XMR->DOGE on Regtest (run 49454189123): 'not currently supported'",
     blocker: "DOGE has no SegWit: the pre-signed refund chain spends a malleable lock txid; needs a malleability-safe design and audit" },
