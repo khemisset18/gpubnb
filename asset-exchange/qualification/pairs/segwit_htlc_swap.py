@@ -299,8 +299,11 @@ def main() -> int:
 
         # --- hardening: external signers (keys outside the harness process) --------
         from external_signer import ExternalKey
-        ext_a = ExternalKey(max_fee=H.NORMAL_FEE[btc.name])   # Alice: claims the counter leg, refunds LTC
-        ext_b = ExternalKey(max_fee=H.NORMAL_FEE["litecoin"])  # Bob: claims LTC, refunds the counter leg
+        # Each signer spends on both chains (a claim on one, a refund on the other),
+        # so its fee cap covers the larger of the two normal fees.
+        cap = max(H.NORMAL_FEE[btc.name], H.NORMAL_FEE["litecoin"])
+        ext_a = ExternalKey(max_fee=cap)  # Alice: claims the counter leg, refunds LTC
+        ext_b = ExternalKey(max_fee=cap)  # Bob: claims LTC, refunds the counter leg
         keys += [ext_a, ext_b]
         a_dest, a_refund_dest = btc.new_spk(), ltc.new_spk()
         b_dest, b_refund_dest = ltc.new_spk(), btc.new_spk()
@@ -322,7 +325,7 @@ def main() -> int:
             "redirectToUnallowedOutput": lambda: btc.spend(s_btc, b_lock, btc.new_spk(), ext_a, branch="claim",
                                                            preimage=secret),
             "feeAboveCap": lambda: btc.spend(s_btc, b_lock, a_dest, ext_a, branch="claim", preimage=secret,
-                                             fee=H.NORMAL_FEE[btc.name] * 10),
+                                             fee=cap * 10),
             "refundBeforeScriptHeight": lambda: btc.spend(s_btc, b_lock, b_refund_dest, ext_b, branch="refund",
                                                           locktime=t_btc - 1),
         }
@@ -332,6 +335,10 @@ def main() -> int:
                 raise RuntimeError(f"external signer signed {name_}")
             except Fail as error:
                 refusals[name_] = str(error)[:160]
+        expected = {"redirectToUnallowedOutput": "did not allow", "feeAboveCap": "outside",
+                    "refundBeforeScriptHeight": "below script height"}
+        for name_, marker in expected.items():
+            require(marker in refusals[name_], f"{name_} refused for the wrong reason: {refusals[name_]}")
         tampered = ext_a.try_sign(sighash="bip143", script=b"\x51", amount=btc_amount, inputs=[],
                                   outputs=[(btc_amount - 1000, a_dest)], locktime=0, branch="claim")
         require("refused" in tampered, "external signer signed a non-HTLC script")
