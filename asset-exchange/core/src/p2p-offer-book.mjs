@@ -1,4 +1,4 @@
-import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify } from "node:crypto";
+import { createHash, createPublicKey, verify } from "node:crypto";
 import { canonicalBytes } from "./canonical.mjs";
 import { invariant } from "./errors.mjs";
 import { isFreeFeePolicy } from "./fee-policy.mjs";
@@ -36,29 +36,23 @@ function signedBytes(domain, body) {
   return Buffer.concat([Buffer.from(`${domain}\n`, "utf8"), canonicalBytes(body)]);
 }
 
-/** Creates a book identity. The private key never leaves the user's device. */
-export function generateMakerKey() {
-  const { privateKey, publicKey } = generateKeyPairSync("ed25519");
-  const raw = publicKey.export({ format: "der", type: "spki" }).subarray(ED25519_SPKI_PREFIX.length);
-  return Object.freeze({
-    maker: MAKER_PREFIX + raw.toString("hex"),
-    privateKeyPem: privateKey.export({ format: "pem", type: "pkcs8" })
-  });
+// Signing happens only on the user's device (asset-exchange/wallet-agent/p2p-book-signer.mjs):
+// this core verifies signatures and never handles a signing key.
+export function offerSigningBytes(offer) {
+  return signedBytes(P2P_OFFER_DOMAIN, parseSignedOffer(offer));
 }
 
-export function signOffer(offer, privateKeyPem) {
+export function cancellationFor(offer) {
   const body = parseSignedOffer(offer);
-  publicKeyFromMaker(body.maker);
-  const signature = sign(null, signedBytes(P2P_OFFER_DOMAIN, body), createPrivateKey(privateKeyPem)).toString("hex");
-  return Object.freeze({ offer: body, signature });
+  return Object.freeze({ offerId: body.offerId, offerDigest: offerDigestHex(body), maker: body.maker });
 }
 
-export function signCancellation(offer, privateKeyPem) {
-  const body = parseSignedOffer(offer);
-  const cancel = Object.freeze({ offerId: body.offerId, offerDigest: offerDigestHex(body), maker: body.maker });
-  const signature = sign(null, signedBytes(P2P_CANCEL_DOMAIN, cancel), createPrivateKey(privateKeyPem)).toString("hex");
-  return Object.freeze({ cancel, signature });
+export function cancellationSigningBytes(cancel) {
+  return signedBytes(P2P_CANCEL_DOMAIN, cancel);
 }
+
+export const P2P_MAKER_PREFIX = MAKER_PREFIX;
+export const ED25519_SPKI_DER_PREFIX_HEX = ED25519_SPKI_PREFIX.toString("hex");
 
 function verifyEnvelope(domain, body, signature, maker) {
   invariant(typeof signature === "string" && /^[0-9a-f]{128}$/.test(signature), "P2P_SIGNATURE", "malformed signature");

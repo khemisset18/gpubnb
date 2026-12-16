@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createUnsignedOffer } from "../src/index.mjs";
 import { freeFeePolicy } from "../src/fee-policy.mjs";
-import { createOfferBook, generateMakerKey, signCancellation, signOffer } from "../src/p2p-offer-book.mjs";
+import { createOfferBook } from "../src/p2p-offer-book.mjs";
+import { generateMakerKey, signCancellation, signOffer } from "../../wallet-agent/p2p-book-signer.mjs";
 
 const ZEC = { chainId: "zcash", networkId: "regtest", assetType: "NATIVE", assetId: "ZEC_TRANSPARENT", decimals: 8 };
 const LTC = { chainId: "litecoin", networkId: "regtest", assetType: "NATIVE", assetId: "LTC_NATIVE", decimals: 8 };
@@ -23,10 +24,10 @@ const bob = generateMakerKey();
 const carol = generateMakerKey();
 
 test("two peers receiving the same messages in any order converge to the same book and matches", () => {
-  const a = signOffer(offer(alice.maker, ZEC, "5000000000", XMR, "20000000000000"), alice.privateKeyPem);
-  const b = signOffer(offer(bob.maker, XMR, "20000000000000", ZEC, "5000000000"), bob.privateKeyPem);
-  const c = signOffer(offer(carol.maker, LTC, "1000", ZEC, "100"), carol.privateKeyPem);
-  const cancelC = signCancellation(c.offer, carol.privateKeyPem);
+  const a = signOffer(offer(alice.maker, ZEC, "5000000000", XMR, "20000000000000"), alice.signingKeyPem);
+  const b = signOffer(offer(bob.maker, XMR, "20000000000000", ZEC, "5000000000"), bob.signingKeyPem);
+  const c = signOffer(offer(carol.maker, LTC, "1000", ZEC, "100"), carol.signingKeyPem);
+  const cancelC = signCancellation(c.offer, carol.signingKeyPem);
 
   const p1 = createOfferBook();
   const p2 = createOfferBook();
@@ -54,17 +55,17 @@ test("two peers receiving the same messages in any order converge to the same bo
 
 test("nobody can publish, alter or cancel an offer in someone else's name", () => {
   const book = createOfferBook();
-  const forged = signOffer(offer(alice.maker, ZEC, "100", LTC, "1000"), bob.privateKeyPem);
+  const forged = signOffer(offer(alice.maker, ZEC, "100", LTC, "1000"), bob.signingKeyPem);
   assert.throws(() => book.addOffer(forged), /signature/);
 
-  const genuine = signOffer(offer(alice.maker, ZEC, "100", LTC, "1000"), alice.privateKeyPem);
+  const genuine = signOffer(offer(alice.maker, ZEC, "100", LTC, "1000"), alice.signingKeyPem);
   book.addOffer(genuine);
   const altered = { ...genuine, offer: { ...genuine.offer, giveAmountAtomic: "1" } };
   assert.throws(() => book.addOffer(altered));
 
-  const fakeCancel = signCancellation(genuine.offer, bob.privateKeyPem);
+  const fakeCancel = signCancellation(genuine.offer, bob.signingKeyPem);
   assert.throws(() => book.addCancellation(fakeCancel), /signature/);
-  book.addCancellation(signCancellation({ ...genuine.offer, maker: bob.maker }, bob.privateKeyPem));
+  book.addCancellation(signCancellation({ ...genuine.offer, maker: bob.maker }, bob.signingKeyPem));
   assert.equal(book.liveOffers().length, 1, "a tombstone from another key never removes Alice's offer");
 
   const rejected = createOfferBook().merge({ offers: [forged, altered, genuine], cancellations: [fakeCancel] });
@@ -73,18 +74,18 @@ test("nobody can publish, alter or cancel an offer in someone else's name", () =
 
 test("the book refuses any offer that pays a platform fee", () => {
   const paid = { policyId: "taker-35bps-v1", version: 1, rateBps: 35, payerRole: "TAKER", feeAssetKey: key(ZEC), recipient: "treasury:test" };
-  const env = signOffer(offer(alice.maker, ZEC, "100", LTC, "1000", { feePolicy: paid }), alice.privateKeyPem);
+  const env = signOffer(offer(alice.maker, ZEC, "100", LTC, "1000", { feePolicy: paid }), alice.signingKeyPem);
   assert.throws(() => createOfferBook().addOffer(env), /free/);
 });
 
 test("a maker's own cancellation removes the offer everywhere it propagates", () => {
-  const env = signOffer(offer(alice.maker, ZEC, "100", LTC, "1000"), alice.privateKeyPem);
-  const counter = signOffer(offer(bob.maker, LTC, "1000", ZEC, "100"), bob.privateKeyPem);
+  const env = signOffer(offer(alice.maker, ZEC, "100", LTC, "1000"), alice.signingKeyPem);
+  const counter = signOffer(offer(bob.maker, LTC, "1000", ZEC, "100"), bob.signingKeyPem);
   const p1 = createOfferBook();
   p1.addOffer(env); p1.addOffer(counter);
   assert.equal(p1.matches({ nowUnixMs: NOW }).length, 1);
   const p2 = createOfferBook();
-  p2.addCancellation(signCancellation(env.offer, alice.privateKeyPem));
+  p2.addCancellation(signCancellation(env.offer, alice.signingKeyPem));
   p1.merge(p2.export());
   assert.equal(p1.matches({ nowUnixMs: NOW }).length, 0);
   // Re-gossiping the old offer cannot resurrect it.
