@@ -1,0 +1,6 @@
+Run: https://github.com/khemisset18/gpubnb/actions/runs/49696806692 (commit 40b4776b0b2c71fd8f1b366d156d867ca479352e), jobs btc-xmr-reorg 153084093131 and ltc-xmr-reorg 153084092933 (4 passed each).
+BasicSwap ba9db2e (MIT), Regtest. 9 offline tests for the watcher and sidecar.
+1. Sidecar (asset-exchange/qualification/xmr-swaps/gpubnb_lock_sidecar.py) attached through BasicSwap's JSON API on the leader: it found the bid, captured the signed chain-A lock from the node, and after the reorg (node did not restore the lock: node_restored_lock=False on BTC and LTC) rebroadcast it once; the lock was re-mined and the swap COMPLETED on both sides.
+2. Monero reorg after the leader released the chain-A lock spend (leader state 12, XMR_SWAP_LOCK_RELEASED): XMR lock block popped on all 3 monerod (10 blocks BTC run, 9 blocks LTC run); the lock returned to the pool, was re-mined, and the swap COMPLETED on both sides.
+3. Controls repeated: reorg without sidecar = safe stall; Monero reorg before release = completed.
+Real funds: none

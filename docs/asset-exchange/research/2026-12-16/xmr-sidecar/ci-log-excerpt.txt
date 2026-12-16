@@ -1,0 +1,18 @@
+2026-12-16T02:11:21.6217753Z ================= 4 passed, 68 deselected in 792.95s (0:13:12) =================
+2026-12-16T02:11:21.6356282Z GPUBNB_REORG BTC a_lock=189da4af6c31042096eb4ca2541be2b6b103ddbb39cb3f42c694f55df3b3aee8 invalidated_block=209c7b529e6e201ec1846f4124bfe1b1fd69acaba1bd38615b93aa8ab441e39e back_in_mempool=False reject_reason=None
+2026-12-16T02:11:21.6357525Z GPUBNB_REORG_RESULT safe_stall xmr_lock_not_sent leader_inputs_unspent reason=None
+2026-12-16T02:11:21.6358798Z GPUBNB_REORG BTC a_lock=9e7e67111e4fea2946a0e4c7e770a0b772f6210878250b94096e679a4dd80a0f invalidated_block=1433b1ee316f45f994abe8036208bf873506de8df75386b903da639d2768da1c back_in_mempool=False reject_reason=None
+2026-12-16T02:11:21.6360924Z GPUBNB_WATCHER BTC via=basicswap_json_api a_lock=9e7e67111e4fea2946a0e4c7e770a0b772f6210878250b94096e679a4dd80a0f node_restored_lock=False polls[confirmed=69 rebroadcast=1] completed_after_reorg a_lock_reconfirmed=657de019c94088d4863b401fa33c4a5dbe00843a52511937a670f9a5959da85f
+2026-12-16T02:11:21.6363173Z GPUBNB_XMR_REORG_AFTER_RELEASE BTC xmr_lock=8784938e00652131b8b9e1f31f48389950cdd876928cd6f8c776db2686d25cd4 height=572 popped=[10, 10, 10] leader_state=12 back_in_pool=True pool_size=1
+2026-12-16T02:11:21.6364269Z GPUBNB_XMR_REORG_AFTER_RELEASE_RESULT completed leader_state_at_reorg=12
+2026-12-16T02:11:21.6364932Z GPUBNB_XMR_REORG BTC xmr_lock=2ae92d837389a6ce78baab43a9d8f0fd1de6ef6b59371c359cf3e82de9fae33b height=696 popped=[3, 3, 3] leader_state=9 back_in_pool=True rebroadcast_status=None
+2026-12-16T02:11:21.6365700Z GPUBNB_XMR_REORG_RESULT completed_after_xmr_reorg leader_state_at_reorg=9
+2026-12-16T02:09:52.0910152Z ================= 4 passed, 67 deselected in 690.06s (0:11:30) =================
+2026-12-16T02:09:52.1052951Z GPUBNB_REORG LTC a_lock=8ee0ea7067291d0dc0a014d4a8c35c63a8400aa669cc4bd824875c7b1e621590 invalidated_block=9e9df32517210a8ccc2e859fcce0c2433880f216666a7262830ea3607bf8e956 back_in_mempool=False reject_reason=None
+2026-12-16T02:09:52.1053725Z GPUBNB_REORG_RESULT safe_stall xmr_lock_not_sent leader_inputs_unspent reason=None
+2026-12-16T02:09:52.1054714Z GPUBNB_REORG LTC a_lock=fce0edd5fb8ae3f3b4fd08ed790db56cd1cedcd6de21bcac0d9752e069a25f96 invalidated_block=c5af60e396424f43f33b789036eb215d269f4e136a2da789e09bfb4813202e45 back_in_mempool=False reject_reason=None
+2026-12-16T02:09:52.1055901Z GPUBNB_WATCHER LTC via=basicswap_json_api a_lock=fce0edd5fb8ae3f3b4fd08ed790db56cd1cedcd6de21bcac0d9752e069a25f96 node_restored_lock=False polls[confirmed=65 in_mempool=1 rebroadcast=1] completed_after_reorg a_lock_reconfirmed=fb8a3bd7e6b2f591284bde7a9db954bdb106d1aaf74f1696f2a08b57111fd5a5
+2026-12-16T02:09:52.1056829Z GPUBNB_XMR_REORG_AFTER_RELEASE LTC xmr_lock=30d654dac41a3293ea0c2d5506204bb05e11e88c7747998d656a1a5ca6ac6420 height=523 popped=[9, 9, 9] leader_state=12 back_in_pool=True pool_size=1
+2026-12-16T02:09:52.1057311Z GPUBNB_XMR_REORG_AFTER_RELEASE_RESULT completed leader_state_at_reorg=12
+2026-12-16T02:09:52.1057761Z GPUBNB_XMR_REORG LTC xmr_lock=7b3c2b66f37d5d88e395b30abbfd6610b966ddc48a5960a6c75ba8126f3c1729 height=622 popped=[3, 3, 3] leader_state=9 back_in_pool=True rebroadcast_status=None
+2026-12-16T02:09:52.1058207Z GPUBNB_XMR_REORG_RESULT completed_after_xmr_reorg leader_state_at_reorg=9

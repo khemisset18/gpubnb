@@ -125,9 +125,10 @@ Décision du 16/12 : durcir les paires déjà testées en laboratoire avant d'ou
 
 Contrôle croisé : les 7 paires ont été relancées sur le même commit (bba0e8f1) et sont toutes vertes : [run 49688806489](https://github.com/khemisset18/gpubnb/actions/runs/49688806489) pour les HTLC et [run 49688790683](https://github.com/khemisset18/gpubnb/actions/runs/49688790683) pour XMR (9 cibles sur 9).
 
+| **Sidecar GPUbnb** (`xmr-swaps/gpubnb_lock_sidecar.py`) : branché sur l'API JSON de BasicSwap côté meneur. Il trouve chaque échange actif, capture le verrou A signé dès qu'il apparaît et le surveille jusqu'à la fin de l'échange. Il ne signe rien et n'écrit jamais dans la base de BasicSwap | XMR/BTC, XMR/LTC | **Réussi.** Le nœud n'a pas restauré le verrou, le sidecar l'a rediffusé une fois et l'échange s'est terminé des deux côtés | [Run 49696806692](https://github.com/khemisset18/gpubnb/actions/runs/49696806692), `research/2026-12-16/xmr-sidecar` |
+| Réorganisation Monero **après** la libération du verrou A (état 12) : à ce stade le suiveur peut déjà prendre les BTC ou LTC, donc le meneur doit encore pouvoir encaisser ses XMR | XMR/BTC, XMR/LTC | **Réussi.** 10 et 9 blocs retirés sur les trois `monerod`, le verrou XMR est reminé et l'échange se termine des deux côtés | Même run |
+
 Il reste à faire, avant le statut « qualifié en interne » :
-- brancher le veilleur dans le démon d'échange (aujourd'hui il tourne dans le banc de test) ;
-- tester une réorganisation Monero survenant après que le meneur a libéré le verrou A ;
 - mesurer les frais et la congestion sur un réseau de test public ;
 - qualifier un signataire matériel ;
 - obtenir un audit indépendant.
