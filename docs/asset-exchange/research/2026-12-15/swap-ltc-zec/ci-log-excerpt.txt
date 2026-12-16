@@ -1,0 +1,20 @@
+[36;1mecho "${LTC_SHA256}  $lab/$LTC_ARCHIVE" | sha256sum --check --strict[0m
+[36;1mecho "4b42a23e67fcce27f923882d369dad47f694aa608858f1cbbad70e4298e2ecae  $ZEBRA_DIST" | sha256sum --check --strict[0m
+[36;1m  --source-ref refs/tags/v7.1.0 --source-digest "$ZEBRA_COMMIT" 2>&1 | tee evidence/zebra-provenance.txt[0m
+[36;1mecho "6341e1f2f3acb53896d0163584092cd9c52ac906e5833cd202eac56bc1434e2c  zebrad" | sha256sum --check --strict[0m
+[36;1msha256sum zebrad zec-pair "$LTC_ARCHIVE" > evidence/binaries.sha256[0m
+/home/runner/work/_temp/pair/litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz: OK
+zebrad-7.1.0-x86_64-unknown-linux-gnu.tar.gz: OK
+zebrad: OK
+  Downloaded digest v0.10.7
+  Downloaded digest v0.11.3
+   Compiling digest v0.11.3
+   Compiling digest v0.10.7
+[36;1m(cd "$LAB/evidence" && sha256sum * > SHA256SUMS)[0m
+PAIR PASS {"pair": "LTC/ZEC", "scenario": "provenance", "status": "PASS", "litecoin": "/LitecoinCore:0.21.5.8/", "zebraGenesis": "029f11d80ef9765602235e1bc9727e3eb6ba20839319f761fee920d63401e327", "zecBlocks": 110}
+PAIR PASS {"pair": "LTC/ZEC", "scenario": "happy_path", "status": "PASS", "aliceLockLtc": "983decfc6490af9c0f3bcd1a592de63489a9f06d54947fec56a1a22e80bacb5d", "bobFundZec": "c69211f2812c2088c755f3fb92b0a56ae80244a6012fbe2cf1a13e639399b981", "aliceClaimZec": "2b21ff4d340f9a6738492cf81305a87db58df6b35a12019c02fca447f5083980", "preimageReadFromZebraBlock": "8d594dac84cf69861835ed9d24be9063abc663262a1d855a3db2750df89f8bad", "bobClaimLtc": "562d1dd9af9b6bf76412c447b7b24e7c74c5427e372604f65e3cdbdf6c56b6d7", "zecFeeZat": 10000}
+PAIR PASS {"pair": "LTC/ZEC", "scenario": "timeout_order", "status": "PASS", "refused": [[12, 12], [16, 12]], "accepted": [[24, 12], [48, 12]], "blockSeconds": {"litecoin": 150, "zcash": 75}, "safetySeconds": 1800}
+PAIR PASS {"pair": "LTC/ZEC", "scenario": "alice_vanishes", "status": "PASS", "zecEarlyRefundRefused": "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction is locked until after block height 124", "bobRefundZec": "4ddb706d511b7e4e5a865480d9a5299af2b430bb34e6ddceced7acafcc8276ca", "aliceRefundLtc": "7cc0505e382b2e43386eedd2210a0802edba3bf0e7974e65f56e4f7cd4ee99f5", "bobRefundBeforeAlice": true}
+SHA256 digest of uploaded artifact is f23dc191072af87825d6f8aa10af32920bd89449bd7b5227f9a20aa60585d6d2
+Artifact ltc-zec-swap successfully finalized. Artifact ID 16836546308
+Artifact ltc-zec-swap has been successfully uploaded! Final size is 2692 bytes. Artifact ID is 16836546308

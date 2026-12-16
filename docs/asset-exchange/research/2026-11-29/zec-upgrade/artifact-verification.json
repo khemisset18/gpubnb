@@ -1,0 +1,69 @@
+{
+  "archive": {
+    "bytes": 26540,
+    "files": [
+      {
+        "bytes": 607,
+        "path": "SHA256SUMS",
+        "sha256": "d5c6546584f9ddf725c6d0bad781eb12b4392e45f29c9e5120be809cd4c37f64"
+      },
+      {
+        "bytes": 2299,
+        "path": "native.jsonl",
+        "sha256": "5648d28263671815b95d02e504605201372ac35be9839ebc2980a364bda0a53e"
+      },
+      {
+        "bytes": 147,
+        "path": "binaries.sha256",
+        "sha256": "7d0afa3ea97838f4cfd81a8f9d7a4876954d1d5b8a2b61ca191e848cf918b257"
+      },
+      {
+        "bytes": 25,
+        "path": "provenance.txt",
+        "sha256": "70b5bb184085642e8859f52f38c8b7ec793c0fbccb8c993c7223e531d48d4665"
+      },
+      {
+        "bytes": 3427,
+        "path": "public-authorizations.json",
+        "sha256": "edcdc47a3d0820ba2d5edba29ce952d3e4cd6d3fe8a780539427f9b110450395"
+      },
+      {
+        "bytes": 3936,
+        "path": "public-post-upgrade-block.json",
+        "sha256": "59312ddff2a5282c144e5e748818ce1139bba5db20bb166394f0eedf5a43c318"
+      },
+      {
+        "bytes": 350086,
+        "path": "public-pre-upgrade-blocks.jsonl",
+        "sha256": "2144e53bf0bcad9cb44c992316f1984ae42c786c1522e7ccb5d2884904ea473d"
+      },
+      {
+        "bytes": 419,
+        "path": "scope.json",
+        "sha256": "c2a7a6d92429676581fcdc97782e08e794063c1fca9c59b0692731146bfb98da"
+      }
+    ],
+    "head": "0ea3f031573f16d8783368c5f8006b04406c9dfc",
+    "id": 15313145385,
+    "name": "zec-upgrade-regtest-0ea3f031573f16d8783368c5f8006b04406c9dfc",
+    "run": 46267915941,
+    "sha256": "0fbb414ee1c2beba237da036b8689e2c89ef2364cd30d5d4770e315f7b121f65",
+    "verified": true,
+    "zipCrc": "PASS"
+  },
+  "independentZebraScriptSignatureCheck": true,
+  "recalculatedBlocks": 105,
+  "scope": {
+    "afterBranch": "77190ad9",
+    "baseline": "e8c6bff4ffb235882f11066e28219376b7f79a45",
+    "beforeBranch": "37a5165b",
+    "executionCommit": "0ea3f031573f16d8783368c5f8006b04406c9dfc",
+    "harnessCommit": "b7249f0b63e9cd6ba43cd0465c4d7599536ad3cc",
+    "network": "regtest",
+    "processes": 3,
+    "profile": "ZEC_TRANSPARENT_V1",
+    "tree": "d81a96e97ff9a64f1c938551bd815e975a4633e1",
+    "upgradeHeight": 105,
+    "version": 5
+  }
+}

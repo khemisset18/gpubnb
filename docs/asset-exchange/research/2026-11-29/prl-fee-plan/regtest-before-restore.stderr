@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/3285715d1c94/runtime/nov27/tested/asset-exchange/qualification/pearl/native/qualify_fee_plan.py", line 232, in <module>
+    campaign(args, root, archive)
+  File "/workspace/scratch/3285715d1c94/runtime/nov27/tested/asset-exchange/qualification/pearl/native/qualify_fee_plan.py", line 160, in campaign
+    require(b.rpc("getbestblockhash") == common[-1][0] and not b.rpc("getrawmempool") and relay_rate(b) == 20_000,
+  File "/workspace/scratch/3285715d1c94/runtime/nov27/tested/asset-exchange/qualification/pearl/native/private_node.py", line 22, in require
+    raise RuntimeError(message)
+RuntimeError: restarted observer lost its funded history or uses the wrong policy

@@ -1,0 +1,11 @@
+dfeb57f27250b6098a515c8274696c764ab9ab24
+dfeb57f27250b6098a515c8274696c764ab9ab24
+e1e771c11df3ce20e5a0123d852d274969684e4a
+e1e771c11df3ce20e5a0123d852d274969684e4a
+24:func TestNewTLSCertPair(t *testing.T) {
+96:func TestWriteTLSCertPair(t *testing.T) {
+120:		if runtime.GOOS == "windows" {
+121:			t.Skip("file mode bits are not meaningful on Windows")
+152:	if runtime.GOOS == "windows" {
+153:		t.Skip("directory write permissions are not meaningful on Windows")
+156:		t.Skip("read-only directory permissions do not apply to root")

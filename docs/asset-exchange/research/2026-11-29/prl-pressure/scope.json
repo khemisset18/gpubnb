@@ -1,0 +1,12 @@
+{
+  "executionCommit": "d893b48a878bb80e8d0669ea76337ea615c05c59",
+  "harnessCommit": "ab545b7d7c03ba52e1963f210b07d84622289017",
+  "tree": "0bf9750306d8da60ef344f5e9c613d2fecf853c3",
+  "baseline": "1f943cb17b840ce8b2f999e836b7bbbcba297def",
+  "network": "simnet",
+  "pressureNodes": 2,
+  "walletNodes": 1,
+  "maxTrafficPayments": 69,
+  "maxNewSimnetBlocks": 109,
+  "contractSignatureBudget": 0
+}

@@ -1,0 +1,1152 @@
+{
+  "schema": 1,
+  "verifiedOn": "2026-12-16",
+  "coins": [
+    {
+      "symbol": "BTC",
+      "name": "Bitcoin",
+      "consensus": "Preuve de travail (Nakamoto)",
+      "algorithm": "SHA-256d",
+      "mineable": {
+        "cpu": "unprofitable",
+        "gpu": "unprofitable",
+        "asic": "yes"
+      },
+      "mergedMining": "Chaîne parente AuxPoW possible pour d'autres chaînes (ex. Namecoin) ; non pertinent pour GPUbnb.",
+      "miners": [],
+      "addressFormats": [
+        "base58check P2PKH préfixe 0x00 (commence par '1')",
+        "base58check P2SH préfixe 0x05 (commence par '3')",
+        "bech32/bech32m HRP 'bc' (bc1q…, bc1p…)"
+      ],
+      "status": "ASIC_ONLY",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/bitcoin/bitcoin/master/src/kernel/chainparams.cpp",
+          "retrieved": "2026-12-16",
+          "fact": "PUBKEY_ADDRESS = 0, SCRIPT_ADDRESS = 5, bech32_hrp = \"bc\"."
+        }
+      ],
+      "notes": "ASIC dominant : minage GPU/CPU non rentable / impossible en pratique. Fait notoire ; aucune page de statistiques de hashrate n'a pu être ouverte (hôtes bloqués) : la domination ASIC est donc « non vérifiée » par une source récupérée aujourd'hui."
+    },
+    {
+      "symbol": "BCH",
+      "name": "Bitcoin Cash",
+      "consensus": "Preuve de travail",
+      "algorithm": "SHA-256d",
+      "mineable": {
+        "cpu": "unprofitable",
+        "gpu": "unprofitable",
+        "asic": "yes"
+      },
+      "mergedMining": null,
+      "miners": [],
+      "addressFormats": [
+        "cashaddr préfixe 'bitcoincash:' (q… / p…)",
+        "base58 hérité P2PKH préfixe 0x00 ('1') / P2SH ('3')"
+      ],
+      "status": "ASIC_ONLY",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/bitcoin-cash-node/bitcoin-cash-node/master/src/chainparams.cpp",
+          "retrieved": "2026-12-16",
+          "fact": "cashaddrPrefix = \"bitcoincash\" ; PUBKEY_ADDRESS = 0."
+        }
+      ],
+      "notes": "Même algorithme que BTC : ASIC dominant, minage GPU/CPU non rentable / impossible (fait notoire, statistique non récupérée)."
+    },
+    {
+      "symbol": "LTC",
+      "name": "Litecoin",
+      "consensus": "Preuve de travail",
+      "algorithm": "Scrypt",
+      "mineable": {
+        "cpu": "unprofitable",
+        "gpu": "unprofitable",
+        "asic": "yes"
+      },
+      "mergedMining": "Chaîne parente du minage fusionné AuxPoW de Dogecoin (et d'autres chaînes Scrypt).",
+      "miners": [],
+      "addressFormats": [
+        "base58 P2PKH préfixe 48 ('L')",
+        "base58 P2SH préfixe 50 ('M') et hérité 5 ('3')",
+        "bech32 HRP 'ltc' (ltc1…)",
+        "MWEB HRP 'ltcmweb' (ltcmweb1…)"
+      ],
+      "status": "ASIC_ONLY",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/litecoin-project/litecoin/master/src/chainparams.cpp",
+          "retrieved": "2026-12-16",
+          "fact": "PUBKEY_ADDRESS = 48, SCRIPT_ADDRESS = 5, SCRIPT_ADDRESS2 = 50, bech32_hrp = \"ltc\", mweb_hrp = \"ltcmweb\"."
+        }
+      ],
+      "notes": "ASIC Scrypt dominant : minage GPU/CPU non rentable / impossible (fait notoire, statistique non récupérée)."
+    },
+    {
+      "symbol": "DOGE",
+      "name": "Dogecoin",
+      "consensus": "Preuve de travail avec AuxPoW (minage fusionné)",
+      "algorithm": "Scrypt",
+      "mineable": {
+        "cpu": "unprofitable",
+        "gpu": "unprofitable",
+        "asic": "yes"
+      },
+      "mergedMining": "AuxPoW actif depuis le bloc 371 337 (auxpowConsensus.nHeightEffective), chain ID 0x0062 ; en pratique fusionné avec Litecoin par les pools Scrypt.",
+      "miners": [],
+      "addressFormats": [
+        "base58 P2PKH préfixe 30 ('D')",
+        "base58 P2SH préfixe 22 ('9' ou 'A')"
+      ],
+      "status": "ASIC_ONLY",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/dogecoin/dogecoin/master/src/chainparams.cpp",
+          "retrieved": "2026-12-16",
+          "fact": "nAuxpowChainId = 0x0062 ; auxpowConsensus.nHeightEffective = 371337 ; PUBKEY_ADDRESS = 30 ; SCRIPT_ADDRESS = 22."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/dogecoin/dogecoin/master/src/auxpow.h",
+          "retrieved": "2026-12-16",
+          "fact": "class CAuxPow : données de minage fusionné (merge-mining) dans le coinbase du bloc parent."
+        },
+        {
+          "url": "https://www.theblock.co/press-releases/qubic-the-network-that-captured-51-of-monero-is-now-mining-dogecoin-on-its-ai-compute-infrastructure-live-396050",
+          "retrieved": "2026-12-16",
+          "fact": "Communiqué Qubic (avril 2026) : le minage DOGE de Qubic se fait sur des ASIC, séparés des CPU/GPU. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        }
+      ],
+      "notes": "ASIC Scrypt dominant : minage GPU/CPU non rentable / impossible."
+    },
+    {
+      "symbol": "ZEC",
+      "name": "Zcash",
+      "consensus": "Preuve de travail (Crosslink / PoS hybride proposé, non actif sur le mainnet selon ZecHub ; sources contradictoires)",
+      "algorithm": "Equihash (200,9)",
+      "mineable": {
+        "cpu": "unprofitable",
+        "gpu": "unprofitable",
+        "asic": "yes"
+      },
+      "mergedMining": null,
+      "miners": [],
+      "addressFormats": [
+        "transparent base58 t-addr P2PKH (préfixe 0x1CB8, 't1…')",
+        "transparent P2SH ('t3…', préfixe 0x1CBD)",
+        "Sapling bech32 HRP 'zs'",
+        "TEX bech32m HRP 'tex'",
+        "Unified Address 'u1…' (non vérifié dans la source récupérée)"
+      ],
+      "status": "ASIC_ONLY",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/zcash/zcash/master/src/chainparams.cpp",
+          "retrieved": "2026-12-16",
+          "fact": "PUBKEY_ADDRESS {0x1C,0xB8} → 't1', SCRIPT_ADDRESS {0x1C,0xBD} → 't3', Sapling HRP 'zs', TEX HRP 'tex'."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/zcash/zcash/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "zcashd est remplacé par Zebra (nœud) et Zallet (portefeuille)."
+        },
+        {
+          "url": "https://zechub.wiki/zcash-tech/crosslink-protocol",
+          "retrieved": "2026-12-16",
+          "fact": "Crosslink (PoW/PoS hybride) proposé, non actif sur le mainnet. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        }
+      ],
+      "notes": "Equihash 200,9 : ASIC dominant, minage GPU/CPU non rentable / impossible (fait notoire ; statistique non vérifiée aujourd'hui). Pour un pool, n'accepter que les adresses transparentes t1/t3 sauf support explicite des adresses blindées."
+    },
+    {
+      "symbol": "XMR",
+      "name": "Monero",
+      "consensus": "Preuve de travail",
+      "algorithm": "RandomX (rx/0)",
+      "mineable": {
+        "cpu": "yes",
+        "gpu": "unprofitable",
+        "asic": "no"
+      },
+      "mergedMining": "Chaîne parente pour le minage fusionné de Tari (RandomX-M via minotari merge mining proxy).",
+      "miners": [
+        {
+          "name": "XMRig",
+          "repo": "https://github.com/xmrig/xmrig",
+          "license": "GPL-3.0-or-later",
+          "devFeePercent": 1,
+          "devFeeRemovable": true,
+          "notes": "Binaires officiels : kDefaultDonateLevel = 1 et kMinimumDonateLevel = 1 (src/donate.h, branche master) : 1 % du temps de hachage minimum. Le README indique que le don peut être « disabled in source code ». La GPL-3.0 autorise la modification : une recompilation avec kMinimumDonateLevel = 0 et --donate-level=0 est licite, à condition de publier/fournir le source correspondant et les notices GPL lors de la redistribution."
+        }
+      ],
+      "addressFormats": [
+        "base58 Monero (variante par blocs) 95 caractères, préfixe réseau 18 ('4…')",
+        "sous-adresse préfixe 42 ('8…', 95 caractères)",
+        "adresse intégrée préfixe 19 (106 caractères)"
+      ],
+      "status": "MINEABLE_OPEN",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/xmrig/xmrig/master/src/donate.h",
+          "retrieved": "2026-12-16",
+          "fact": "kDefaultDonateLevel = 1 ; kMinimumDonateLevel = 1 ; en-tête GPL « version 3 ... or (at your option) any later version »."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/xmrig/xmrig/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "« Default donation 1% (1 minute in 100 minutes) can be increased via option donate-level or disabled in source code »."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/xmrig/xmrig/master/LICENSE",
+          "retrieved": "2026-12-16",
+          "fact": "Licence GNU GPL v3."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/monero-project/monero/master/src/cryptonote_config.h",
+          "retrieved": "2026-12-16",
+          "fact": "CRYPTONOTE_PUBLIC_ADDRESS_BASE58_PREFIX = 18 ; INTEGRATED = 19 ; SUBADDRESS = 42."
+        },
+        {
+          "url": "https://www.theblock.co/press-releases/qubic-the-network-that-captured-51-of-monero-is-now-mining-dogecoin-on-its-ai-compute-infrastructure-live-396050",
+          "retrieved": "2026-12-16",
+          "fact": "Qubic revendique avoir capté 51 % du hashrate Monero et annonce l'abandon progressif du minage XMR au profit de DOGE. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        }
+      ],
+      "notes": "Seule cryptomonnaie de la liste réellement adaptée au CPU grand public. Minage GPU possible techniquement mais non rentable (RandomX est conçu pour le CPU). Frais 0 % atteignable uniquement avec un XMRig recompilé (GPL) : le binaire officiel épinglé dans GPUbnb prélève 1 %."
+    },
+    {
+      "symbol": "TARI",
+      "name": "Tari (Minotari, XTM)",
+      "consensus": "Preuve de travail multi-algorithmes",
+      "algorithm": "RandomX fusionné avec Monero (RandomX-M) + RandomX autonome (RandomX-T) + SHA3x + Cuckaroo29 (C29)",
+      "mineable": {
+        "cpu": "yes",
+        "gpu": "yes",
+        "asic": "yes"
+      },
+      "mergedMining": "RandomX-M : minage fusionné avec Monero (module proof_of_work/monero_rx, preuve de travail Monero acceptée par Tari).",
+      "miners": [
+        {
+          "name": "XMRig",
+          "repo": "https://github.com/xmrig/xmrig",
+          "license": "GPL-3.0-or-later",
+          "devFeePercent": 1,
+          "devFeeRemovable": true,
+          "notes": "Pour RandomX (fusionné avec XMR via le merge-mining proxy Tari, ou RandomX-T via pool). Binaires officiels : kDefaultDonateLevel = 1 et kMinimumDonateLevel = 1 (src/donate.h, branche master) : 1 % du temps de hachage minimum. Le README indique que le don peut être « disabled in source code ». La GPL-3.0 autorise la modification : une recompilation avec kMinimumDonateLevel = 0 et --donate-level=0 est licite, à condition de publier/fournir le source correspondant et les notices GPL lors de la redistribution."
+        },
+        {
+          "name": "minotari_miner",
+          "repo": "https://github.com/tari-project/tari/tree/development/applications/minotari_miner",
+          "license": "BSD-3-Clause",
+          "devFeePercent": 0,
+          "devFeeRemovable": true,
+          "notes": "Mineur CPU SHA3x officiel (non compétitif face aux ASIC SHA3x). Absence de frais non vérifiée explicitement."
+        },
+        {
+          "name": "glytex",
+          "repo": "https://github.com/tari-project/glytex",
+          "license": "GPL-3.0 (texte GPLv3 dans LICENSE)",
+          "devFeePercent": 0,
+          "devFeeRemovable": true,
+          "notes": "Mineur GPU SHA3x officiel (v0.2.32, dépend de tari v4.9.0-pre.1). Aucune donation/dev fee trouvée dans src/main.rs (seuls les frais de transaction apparaissent). SHA3x serait désormais dominé par des ASIC (source secondaire)."
+        }
+      ],
+      "addressFormats": [
+        "adresse Tari base58 / emoji ID (format exact non vérifié par source primaire récupérée)"
+      ],
+      "status": "MINEABLE_OPEN",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/tari-project/tari/mainnet/base_layer/core/src/proof_of_work/mod.rs",
+          "retrieved": "2026-12-16",
+          "fact": "Modules monero_rx (monero_randomx_difficulty), tari_randomx_difficulty, sha3x_pow et cuckaroo_pow présents sur la branche mainnet."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/tari-project/tari/development/LICENSE",
+          "retrieved": "2026-12-16",
+          "fact": "Licence BSD 3-Clause."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/tari-project/glytex/main/Cargo.toml",
+          "retrieved": "2026-12-16",
+          "fact": "glytex 0.2.32, dépend de tari tag v4.9.0-pre.1."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/tari-project/glytex/main/LICENSE",
+          "retrieved": "2026-12-16",
+          "fact": "Licence GNU GPL v3."
+        },
+        {
+          "url": "https://pool.kryptex.com/articles/tari-en",
+          "retrieved": "2026-12-16",
+          "fact": "Quatre algorithmes : RandomX (CPU), RandomX-Merge (CPU, avec Monero), SHA3X (ASIC), C29/Cuckaroo29 (GPU), 25 % chacun ; mainnet le 6 mai 2025. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Lolliedieb/lolMiner-releases/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "Tableau des frais lolMiner : Alephium 0.75, Autolykos V2 1.5, BeamHash III 1.0, Cuckaroo 30 CTXC 2.5, Etchash 0.7, Kaspa 0.75, Octopus 2.0, Sha3X 1.00, ZelHash (Flux) 1.0/1.5."
+        }
+      ],
+      "notes": "CPU : oui (RandomX-T ou fusionné avec XMR). GPU : C29 (mineur open source non identifié/vérifié) ; SHA3x GPU probablement non rentable face aux ASIC (non vérifié). lolMiner supporte SHA3x à 1 % (source fermé). Répartition 25 % par algorithme non vérifiée en source primaire."
+    },
+    {
+      "symbol": "ETC",
+      "name": "Ethereum Classic",
+      "consensus": "Preuve de travail",
+      "algorithm": "Etchash (Ethash modifié, ECIP-1099)",
+      "mineable": {
+        "cpu": "no",
+        "gpu": "unprofitable",
+        "asic": "yes"
+      },
+      "mergedMining": null,
+      "miners": [
+        {
+          "name": "lolMiner",
+          "repo": "https://github.com/Lolliedieb/lolMiner-releases",
+          "license": "LicenseRef-Proprietary",
+          "devFeePercent": 0.7,
+          "devFeeRemovable": false,
+          "notes": "Source fermé (dépôt de binaires uniquement). Frais Etchash = 0.7 % selon le tableau « Supported Algorithm / Fee % » du README. Marqué DENIED dans compliance/license-registry.json."
+        },
+        {
+          "name": "T-Rex",
+          "repo": "https://github.com/trexminer/T-Rex",
+          "license": "LicenseRef-Proprietary",
+          "devFeePercent": 1,
+          "devFeeRemovable": false,
+          "notes": "Source fermé, NVIDIA uniquement. README : « Developer fee is 1% (2% for Octopus, Autolykos2, and their dual mining modes) »."
+        },
+        {
+          "name": "ethminer",
+          "repo": "https://github.com/ethereum-mining/ethminer",
+          "license": "GPL-3.0 (texte GPLv3 dans LICENSE)",
+          "devFeePercent": 0,
+          "devFeeRemovable": true,
+          "notes": "Projet amont non maintenu ; support Etchash (ECIP-1099) non vérifié dans le README. Aucun fork « etcminer » maintenu n'a pu être vérifié."
+        }
+      ],
+      "addressFormats": [
+        "hexadécimal 0x + 40 caractères (somme de contrôle EIP-55 facultative)"
+      ],
+      "status": "MINEABLE_FEE_ONLY",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/Lolliedieb/lolMiner-releases/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "Tableau des frais lolMiner : Alephium 0.75, Autolykos V2 1.5, BeamHash III 1.0, Cuckaroo 30 CTXC 2.5, Etchash 0.7, Kaspa 0.75, Octopus 2.0, Sha3X 1.00, ZelHash (Flux) 1.0/1.5."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/trexminer/T-Rex/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "T-Rex : « Developer fee is 1% (2% for Octopus, Autolykos2 ...) » ; algorithmes Etchash/Autolykos2/Kawpow/Blake3/Octopus/Firopow."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ethereum-mining/ethminer/master/LICENSE",
+          "retrieved": "2026-12-16",
+          "fact": "Licence GNU GPL v3."
+        },
+        {
+          "url": "https://ecips.ethereumclassic.org/ECIPs/ecip-1099",
+          "retrieved": "2026-12-16",
+          "fact": "ECIP-1099 (Final) recalibre la durée d'époque, activation au bloc 11 700 000. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        },
+        {
+          "url": "https://coincub.com/mining/how-to-mine-ethereum-classic/",
+          "retrieved": "2026-12-16",
+          "fact": "« ASICs dominate Ethereum Classic mining today » ; les GPU n'ont de sens qu'avec une électricité bon marché. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        }
+      ],
+      "notes": "ASIC (Antminer E9 Pro, Jasminer, etc.) dominants selon sources secondaires : GPU techniquement possible mais non rentable en général (pourcentage de hashrate non vérifié). Aucun mineur GPU open source maintenu et vérifié pour Etchash : seuls des mineurs fermés avec frais."
+    },
+    {
+      "symbol": "KAS",
+      "name": "Kaspa",
+      "consensus": "Preuve de travail (GHOSTDAG / blockDAG)",
+      "algorithm": "kHeavyHash",
+      "mineable": {
+        "cpu": "no",
+        "gpu": "unprofitable",
+        "asic": "yes"
+      },
+      "mergedMining": null,
+      "miners": [
+        {
+          "name": "kaspa-miner (elichai)",
+          "repo": "https://github.com/elichai/kaspa-miner",
+          "license": "MIT OR Apache-2.0",
+          "devFeePercent": 0,
+          "devFeeRemovable": true,
+          "notes": "Option --devfund désactivée par défaut (« [default: Off] ») ; si activée, --devfund-percent par défaut = 1. Version 0.2.7."
+        },
+        {
+          "name": "lolMiner",
+          "repo": "https://github.com/Lolliedieb/lolMiner-releases",
+          "license": "LicenseRef-Proprietary",
+          "devFeePercent": 0.75,
+          "devFeeRemovable": false,
+          "notes": "Source fermé (dépôt de binaires uniquement). Frais Kaspa = 0.75 % selon le tableau « Supported Algorithm / Fee % » du README. Marqué DENIED dans compliance/license-registry.json."
+        }
+      ],
+      "addressFormats": [
+        "préfixe 'kaspa:' + charge utile bech32 (cashaddr-like) ; testnet 'kaspatest:'"
+      ],
+      "status": "ASIC_ONLY",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/elichai/kaspa-miner/main/Cargo.toml",
+          "retrieved": "2026-12-16",
+          "fact": "license = \"MIT/Apache-2.0\", version 0.2.7."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/elichai/kaspa-miner/main/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "--devfund « [default: Off] », --devfund-percent « [default: 1] »."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/kaspanet/rusty-kaspa/master/crypto/addresses/src/lib.rs",
+          "retrieved": "2026-12-16",
+          "fact": "Prefix::Mainnet => \"kaspa\"."
+        },
+        {
+          "url": "https://pool.kryptex.com/en/articles/iceriver-ks0-ks1-ks2-ks3-ks3l-en",
+          "retrieved": "2026-12-16",
+          "fact": "Un IceRiver KS0 (100 GH/s kHeavyHash) équivaut à ~40 RTX 4090. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        }
+      ],
+      "notes": "ASIC dominant : minage GPU/CPU non rentable / impossible. Ne pas proposer."
+    },
+    {
+      "symbol": "QUBIC",
+      "name": "Qubic",
+      "consensus": "Quorum de « computors » (nombre non vérifié) + Useful Proof of Work (uPoW, entraînement IA Aigarth) ; calcul externalisé (XMR historiquement, DOGE sur ASIC depuis avril 2026)",
+      "algorithm": "uPoW (solutions d'entraînement IA) – pas un hachage PoW classique",
+      "mineable": {
+        "cpu": "yes",
+        "gpu": "yes",
+        "asic": "no"
+      },
+      "mergedMining": "Pas de minage fusionné ; « outsourced computing » : une partie du temps était consacrée au minage Monero (POC), remplacé par DOGE sur ASIC selon le communiqué d'avril 2026.",
+      "miners": [
+        {
+          "name": "qli-Client (qubic.li)",
+          "repo": "https://github.com/qubic-li/client",
+          "license": "non vérifié (aucun source du trainer ; binaire téléchargé automatiquement)",
+          "devFeePercent": null,
+          "devFeeRemovable": false,
+          "notes": "Client de pool : « The Trainer is automatically downloaded by the Client » → incompatible avec l'épinglage SHA-256 de GPUbnb. Frais de pool (PPS/solo) non vérifiés."
+        }
+      ],
+      "addressFormats": [
+        "Qubic ID : 60 lettres majuscules A–Z (non vérifié en source primaire)"
+      ],
+      "status": "UNVERIFIED",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/qubic-li/client/main/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "Trainer CPU (GENERIC/AVX2/AVX512) et GPU (CUDA, AMD selon l'époque) téléchargé automatiquement par le client ; pool.qubic.li en PPS ou solo."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/qubic/outsourced-computing/main/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "50 % du temps alloué à Aigarth, 50 % à d'autres usages ; POC de minage Monero."
+        },
+        {
+          "url": "https://www.theblock.co/press-releases/qubic-the-network-that-captured-51-of-monero-is-now-mining-dogecoin-on-its-ai-compute-infrastructure-live-396050",
+          "retrieved": "2026-12-16",
+          "fact": "Minage DOGE sur ASIC depuis le 1er avril 2026 ; le minage Monero est progressivement abandonné. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        }
+      ],
+      "notes": "Pas de PoW au sens classique ; récompenses en QUBIC versées via le pool. Aucun mineur open source vérifié ; binaire à mise à jour automatique : non qualifiable pour GPUbnb."
+    },
+    {
+      "symbol": "ALEO",
+      "name": "Aleo",
+      "consensus": "Validateurs en preuve d'enjeu (AleoBFT, non vérifié en source primaire) + puzzle coinbase « Proof of Succinct Work » pour les provers",
+      "algorithm": "Puzzle coinbase zkSNARK (PoSW)",
+      "mineable": {
+        "cpu": "unprofitable",
+        "gpu": "unprofitable",
+        "asic": "yes"
+      },
+      "mergedMining": null,
+      "miners": [
+        {
+          "name": "snarkOS (mode prover)",
+          "repo": "https://github.com/ProvableHQ/snarkOS",
+          "license": "Apache-2.0 (LICENSE.md de la branche staging ; branche master historique en GPL)",
+          "devFeePercent": 0,
+          "devFeeRemovable": true,
+          "notes": "Prover de référence, non compétitif. Aucun prover GPU open source compétitif vérifié."
+        }
+      ],
+      "addressFormats": [
+        "bech32m HRP 'aleo' (aleo1…) (non vérifié en source primaire récupérée)"
+      ],
+      "status": "ASIC_ONLY",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/ProvableHQ/snarkOS/staging/LICENSE.md",
+          "retrieved": "2026-12-16",
+          "fact": "Licence Apache 2.0."
+        },
+        {
+          "url": "https://criptonoticias.com/tecnologia/lanzan-primeros-asic-aleo-rentabilidad-estalla",
+          "retrieved": "2026-12-16",
+          "fact": "Premiers ASIC ALEO commercialisés le 7 février 2025. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        },
+        {
+          "url": "https://www.millionminer.com/shop/asic-miners/aleo-miners",
+          "retrieved": "2026-12-16",
+          "fact": "Minage GPU d'Aleo « possible mais totalement non compétitif » face aux ASIC zkSNARK (source commerciale). [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        }
+      ],
+      "notes": "ASIC dominant : minage GPU/CPU non rentable / impossible. Ne pas proposer."
+    },
+    {
+      "symbol": "PRL",
+      "name": "Pearl",
+      "consensus": "Proof-of-Useful-Work (multiplication matricielle, preuve ZK Plonky2) – chaîne dérivée de Decred/btcd",
+      "algorithm": "PoUW matmul (NoisyGEMM) + Blake3",
+      "mineable": {
+        "cpu": "no",
+        "gpu": "yes",
+        "asic": "no"
+      },
+      "mergedMining": null,
+      "miners": [
+        {
+          "name": "vllm-miner + pearl-gateway (officiel)",
+          "repo": "https://github.com/pearl-research-labs/pearl",
+          "license": "ISC",
+          "devFeePercent": 0,
+          "devFeeRemovable": true,
+          "notes": "Minage solo via son propre nœud pearld. NVIDIA/CUDA uniquement ; le README du mineur indique, dans la note sur les tests pearl-gemm/vllm-miner, « Currently only sm90 (H100 / H200) GPUs are supported ». Aucune mention de frais. Support des RTX grand public non vérifié en source primaire."
+        }
+      ],
+      "addressFormats": [
+        "SegWit v1 Taproot bech32m HRP 'prl' (prl1p…) ; regtest 'rprl'"
+      ],
+      "status": "UNVERIFIED",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/pearl-research-labs/pearl/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "L1 Proof-of-Useful-Work par multiplication matricielle ; mineur vLLM GPU (Python/CUDA) ; adresse de minage Taproot."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/pearl-research-labs/pearl/master/LICENSE",
+          "retrieved": "2026-12-16",
+          "fact": "Licence ISC (Pearl Research Labs, Decred developers)."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/pearl-research-labs/pearl/master/miner/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "« Currently only sm90 (H100 / H200) GPUs are supported » ; NVIDIA GPU + CUDA requis."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/pearl-research-labs/pearl/master/node/chaincfg/params.go",
+          "retrieved": "2026-12-16",
+          "fact": "Bech32HRPSegwit: \"prl\" (mainnet), \"rprl\" (regtest)."
+        },
+        {
+          "url": "https://pearl.alphapool.tech/",
+          "retrieved": "2026-12-16",
+          "fact": "Mainnet lancé le 2026-04-27 ; RTX 30/40/50 ; CPU non supporté. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        },
+        {
+          "url": "https://tomshardware.com/tech-industry/cryptomining/new-ai-compute-cryptocurrency-pearl-sparks-a-gpu-mining-rush-but-profitability-is-sliding",
+          "retrieved": "2026-12-16",
+          "fact": "Minage limité au matériel NVIDIA ; rentabilité en forte baisse. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        }
+      ],
+      "notes": "Mineable sur GPU NVIDIA (pas d'ASIC connu). Mineur officiel open source ISC sans frais mais orienté datacenter (sm90) et minage solo avec nœud complet ; mineurs pour RTX grand public cités par les pools (SRBMiner, BzMiner) fermés et payants. Prioritaire pour qualification future, statut UNVERIFIED tant que le support RTX du mineur officiel n'est pas prouvé."
+    },
+    {
+      "symbol": "FIRO",
+      "name": "Firo",
+      "consensus": "Preuve de travail + masternodes (LLMQ/ChainLocks)",
+      "algorithm": "FiroPoW (variante ProgPoW)",
+      "mineable": {
+        "cpu": "no",
+        "gpu": "yes",
+        "asic": "no"
+      },
+      "mergedMining": null,
+      "miners": [
+        {
+          "name": "firominer",
+          "repo": "https://github.com/firoorg/firominer",
+          "license": "GPL-3.0 (texte GPLv3 dans LICENSE ; mention -only/-or-later non vérifiée)",
+          "devFeePercent": 0,
+          "devFeeRemovable": true,
+          "notes": "Mineur officiel OpenCL + CUDA + Stratum (dérivé d'ethminer). Aucune mention de frais dans le README."
+        },
+        {
+          "name": "T-Rex",
+          "repo": "https://github.com/trexminer/T-Rex",
+          "license": "LicenseRef-Proprietary",
+          "devFeePercent": 1,
+          "devFeeRemovable": false,
+          "notes": "Source fermé, NVIDIA uniquement. README : « Developer fee is 1% (2% for Octopus, Autolykos2, and their dual mining modes) »."
+        }
+      ],
+      "addressFormats": [
+        "base58 P2PKH préfixe 82 ('a…')",
+        "base58 P2SH préfixe 7",
+        "adresses d'échange EXX (préfixe 0x01B9BB)",
+        "adresses Spark (format exact non vérifié)"
+      ],
+      "status": "MINEABLE_OPEN",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/firoorg/firominer/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "firominer mine FiroPoW, OpenCL/CUDA, Stratum et solo."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/firoorg/firominer/master/LICENSE",
+          "retrieved": "2026-12-16",
+          "fact": "Licence GNU GPL v3."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/firoorg/firo/master/src/chainparams.cpp",
+          "retrieved": "2026-12-16",
+          "fact": "PUBKEY_ADDRESS = 82, SCRIPT_ADDRESS = 7, EXCHANGE_PUBKEY_ADDRESS = {0x01,0xb9,0xbb}, nPPSwitchTime = 1635228000 (passage à ProgPoW/FiroPoW, 26 oct. 2021)."
+        },
+        {
+          "url": "https://firoorg.github.io/firo-site/pr-preview/pr-550/2025/11/19/hardfork-successful-nov-2025.html",
+          "retrieved": "2026-12-16",
+          "fact": "Hard fork de nov. 2025 (bloc 1 205 100) réduisant les besoins en VRAM de FiroPoW (cartes 8 Go). [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        }
+      ],
+      "notes": "Candidat GPU sérieux avec mineur officiel open source sans frais (NVIDIA + AMD). Rentabilité non vérifiée."
+    },
+    {
+      "symbol": "ALPH",
+      "name": "Alephium",
+      "consensus": "Preuve de travail (BlockFlow, sharding)",
+      "algorithm": "Blake3",
+      "mineable": {
+        "cpu": "no",
+        "gpu": "unprofitable",
+        "asic": "yes"
+      },
+      "mergedMining": null,
+      "miners": [
+        {
+          "name": "alephium/gpu-miner",
+          "repo": "https://github.com/alephium/gpu-miner",
+          "license": "LGPL-3.0 (texte LGPLv3 dans LICENSE)",
+          "devFeePercent": 0,
+          "devFeeRemovable": true,
+          "notes": "Mineur CUDA officiel (NVIDIA uniquement), se connecte à l'API mineur d'un nœud complet (-a broker_ip -p broker_port) : minage solo, pas de Stratum de pool vérifié."
+        },
+        {
+          "name": "lolMiner",
+          "repo": "https://github.com/Lolliedieb/lolMiner-releases",
+          "license": "LicenseRef-Proprietary",
+          "devFeePercent": 0.75,
+          "devFeeRemovable": false,
+          "notes": "Source fermé (dépôt de binaires uniquement). Frais Alephium = 0.75 % selon le tableau « Supported Algorithm / Fee % » du README. Marqué DENIED dans compliance/license-registry.json."
+        },
+        {
+          "name": "T-Rex",
+          "repo": "https://github.com/trexminer/T-Rex",
+          "license": "LicenseRef-Proprietary",
+          "devFeePercent": 1,
+          "devFeeRemovable": false,
+          "notes": "Source fermé, NVIDIA uniquement. README : « Developer fee is 1% (2% for Octopus, Autolykos2, and their dual mining modes) »."
+        }
+      ],
+      "addressFormats": [
+        "base58 Alephium (format exact non vérifié en source primaire)"
+      ],
+      "status": "ASIC_ONLY",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/alephium/gpu-miner/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "« CUDA capable PoW miner for Alephium » ; paramètres -a broker_ip / -p broker_port."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/alephium/gpu-miner/master/LICENSE",
+          "retrieved": "2026-12-16",
+          "fact": "GNU Lesser General Public License v3."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Lolliedieb/lolMiner-releases/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "Tableau des frais lolMiner : Alephium 0.75, Autolykos V2 1.5, BeamHash III 1.0, Cuckaroo 30 CTXC 2.5, Etchash 0.7, Kaspa 0.75, Octopus 2.0, Sha3X 1.00, ZelHash (Flux) 1.0/1.5."
+        },
+        {
+          "url": "https://millionminer.com/product/asic-miner/goldshell-al-box-360gh",
+          "retrieved": "2026-12-16",
+          "fact": "Goldshell AL Box (360 GH/s, 180 W) a rendu le minage GPU d'Alephium non rentable pour la plupart des opérateurs (RTX 4090 ≈ 6 GH/s). [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        },
+        {
+          "url": "https://asicminervalue.com/miners/iceriver/alph-al0",
+          "retrieved": "2026-12-16",
+          "fact": "IceRiver AL0 : 400 GH/s pour 100 W. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        }
+      ],
+      "notes": "ASIC Blake3 dominant : minage GPU non rentable (GTX 1650 de validation GPUbnb : 70–339 MH/s, soit ~1000× moins qu'un AL0). Profil activé dans le code avec lolMiner (0,75 %)."
+    },
+    {
+      "symbol": "CFX",
+      "name": "Conflux",
+      "consensus": "Preuve de travail Tree-Graph (GHAST) + couche de finalité PoS (crates/pos dans conflux-rust)",
+      "algorithm": "Octopus",
+      "mineable": {
+        "cpu": "no",
+        "gpu": "yes",
+        "asic": "no"
+      },
+      "mergedMining": null,
+      "miners": [
+        {
+          "name": "lolMiner",
+          "repo": "https://github.com/Lolliedieb/lolMiner-releases",
+          "license": "LicenseRef-Proprietary",
+          "devFeePercent": 2.0,
+          "devFeeRemovable": false,
+          "notes": "Source fermé (dépôt de binaires uniquement). Frais Octopus = 2.0 % selon le tableau « Supported Algorithm / Fee % » du README. Marqué DENIED dans compliance/license-registry.json."
+        },
+        {
+          "name": "T-Rex",
+          "repo": "https://github.com/trexminer/T-Rex",
+          "license": "LicenseRef-Proprietary",
+          "devFeePercent": 2,
+          "devFeeRemovable": false,
+          "notes": "Source fermé, NVIDIA uniquement. README : « Developer fee is 1% (2% for Octopus, Autolykos2, and their dual mining modes) »."
+        }
+      ],
+      "addressFormats": [
+        "base32 CIP-37 préfixe 'cfx:' (non vérifié en source primaire)",
+        "hex 0x… (format interne, non vérifié)"
+      ],
+      "status": "MINEABLE_FEE_ONLY",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/Conflux-Chain/conflux-rust/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "conflux-rust sous GNU GPL v3."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Conflux-Chain/conflux-rust/master/Cargo.toml",
+          "retrieved": "2026-12-16",
+          "fact": "Membres du workspace crates/pos/* (couche PoS)."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Lolliedieb/lolMiner-releases/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "Tableau des frais lolMiner : Alephium 0.75, Autolykos V2 1.5, BeamHash III 1.0, Cuckaroo 30 CTXC 2.5, Etchash 0.7, Kaspa 0.75, Octopus 2.0, Sha3X 1.00, ZelHash (Flux) 1.0/1.5."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/trexminer/T-Rex/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "T-Rex : « Developer fee is 1% (2% for Octopus, Autolykos2 ...) » ; algorithmes Etchash/Autolykos2/Kawpow/Blake3/Octopus/Firopow."
+        },
+        {
+          "url": "https://pool.kryptex.com/cfx/about-coin",
+          "retrieved": "2026-12-16",
+          "fact": "Algorithme Octopus, matériel GPU, hashrate ~1,13 TH/s au 19 nov. 2026. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        }
+      ],
+      "notes": "GPU NVIDIA/AMD, pas d'ASIC connu. Aucun mineur GPU open source vérifié : uniquement lolMiner (2 %) / T-Rex (2 %), frais non supprimables."
+    },
+    {
+      "symbol": "RVN",
+      "name": "Ravencoin",
+      "consensus": "Preuve de travail",
+      "algorithm": "KawPoW",
+      "mineable": {
+        "cpu": "no",
+        "gpu": "yes",
+        "asic": "no"
+      },
+      "mergedMining": null,
+      "miners": [
+        {
+          "name": "kawpowminer",
+          "repo": "https://github.com/RavenCommunity/kawpowminer",
+          "license": "GPL-3.0 (texte GPLv3 dans LICENSE ; mention -only/-or-later non vérifiée)",
+          "devFeePercent": 0,
+          "devFeeRemovable": true,
+          "notes": "OpenCL + CUDA + Stratum (README). Aucune mention de frais de développeur dans le README. Maintenance active non vérifiée."
+        },
+        {
+          "name": "T-Rex",
+          "repo": "https://github.com/trexminer/T-Rex",
+          "license": "LicenseRef-Proprietary",
+          "devFeePercent": 1,
+          "devFeeRemovable": false,
+          "notes": "Source fermé, NVIDIA uniquement. README : « Developer fee is 1% (2% for Octopus, Autolykos2, and their dual mining modes) »."
+        },
+        {
+          "name": "TeamRedMiner",
+          "repo": "https://github.com/todxx/teamredminer",
+          "license": "LicenseRef-Proprietary",
+          "devFeePercent": 2,
+          "devFeeRemovable": false,
+          "notes": "Source fermé, AMD uniquement. README : KawPoW = 2,0 %."
+        }
+      ],
+      "addressFormats": [
+        "base58 P2PKH préfixe 60 ('R…')",
+        "base58 P2SH préfixe 122 ('r…')"
+      ],
+      "status": "MINEABLE_OPEN",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/RavenCommunity/kawpowminer/master/LICENSE",
+          "retrieved": "2026-12-16",
+          "fact": "Licence GNU GPL v3."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/RavenCommunity/kawpowminer/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "« kawpow miner with OpenCL, CUDA and stratum support »."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/RavenProject/Ravencoin/master/src/chainparams.cpp",
+          "retrieved": "2026-12-16",
+          "fact": "PUBKEY_ADDRESS = 60, SCRIPT_ADDRESS = 122, nKAWPOWActivationTime."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/trexminer/T-Rex/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "T-Rex : « Developer fee is 1% (2% for Octopus, Autolykos2 ...) » ; algorithmes Etchash/Autolykos2/Kawpow/Blake3/Octopus/Firopow."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/todxx/teamredminer/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "TeamRedMiner : frais KawPoW 2,0 %."
+        },
+        {
+          "url": "https://pool.kryptex.com/articles/ravencoin-en",
+          "retrieved": "2026-12-16",
+          "fact": "RVN miné sur GPU ; récompense 1 250 RVN après le halving de janvier 2026. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        }
+      ],
+      "notes": "Candidat GPU sérieux avec mineur open source GPL sans frais (NVIDIA CUDA + AMD OpenCL). Maintenance de kawpowminer et compatibilité drivers récents à vérifier. Aucun ASIC KawPoW signalé."
+    },
+    {
+      "symbol": "ERG",
+      "name": "Ergo",
+      "consensus": "Preuve de travail",
+      "algorithm": "Autolykos v2",
+      "mineable": {
+        "cpu": "no",
+        "gpu": "yes",
+        "asic": "no"
+      },
+      "mergedMining": null,
+      "miners": [
+        {
+          "name": "Autolykos2_NV_Miner",
+          "repo": "https://github.com/mhssamadani/Autolykos2_NV_Miner",
+          "license": "MIT",
+          "devFeePercent": 0,
+          "devFeeRemovable": true,
+          "notes": "CUDA (NVIDIA). Minage en pool via ErgoStratumProxy (binaire séparé ; source/licence non vérifiées). Maintenance non vérifiée."
+        },
+        {
+          "name": "Autolykos2_AMD_Miner",
+          "repo": "https://github.com/mhssamadani/Autolykos2_AMD_Miner",
+          "license": "MIT",
+          "devFeePercent": 0,
+          "devFeeRemovable": true,
+          "notes": "OpenCL (AMD). Même proxy Stratum requis."
+        },
+        {
+          "name": "lolMiner",
+          "repo": "https://github.com/Lolliedieb/lolMiner-releases",
+          "license": "LicenseRef-Proprietary",
+          "devFeePercent": 1.5,
+          "devFeeRemovable": false,
+          "notes": "Source fermé (dépôt de binaires uniquement). Frais Autolykos V2 = 1.5 % selon le tableau « Supported Algorithm / Fee % » du README. Marqué DENIED dans compliance/license-registry.json."
+        },
+        {
+          "name": "T-Rex",
+          "repo": "https://github.com/trexminer/T-Rex",
+          "license": "LicenseRef-Proprietary",
+          "devFeePercent": 2,
+          "devFeeRemovable": false,
+          "notes": "Source fermé, NVIDIA uniquement. README : « Developer fee is 1% (2% for Octopus, Autolykos2, and their dual mining modes) »."
+        }
+      ],
+      "addressFormats": [
+        "base58 Ergo P2PK mainnet commençant par '9' (non vérifié en source primaire)"
+      ],
+      "status": "MINEABLE_OPEN",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/mhssamadani/Autolykos2_NV_Miner/master/LICENSE",
+          "retrieved": "2026-12-16",
+          "fact": "MIT License (2021)."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/mhssamadani/Autolykos2_NV_Miner/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "Minage en pool via ErgoStratumProxy."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/mhssamadani/Autolykos2_AMD_Miner/master/LICENSE",
+          "retrieved": "2026-12-16",
+          "fact": "MIT License (2021)."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Lolliedieb/lolMiner-releases/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "Tableau des frais lolMiner : Alephium 0.75, Autolykos V2 1.5, BeamHash III 1.0, Cuckaroo 30 CTXC 2.5, Etchash 0.7, Kaspa 0.75, Octopus 2.0, Sha3X 1.00, ZelHash (Flux) 1.0/1.5."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/trexminer/T-Rex/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "T-Rex : « Developer fee is 1% (2% for Octopus, Autolykos2 ...) » ; algorithmes Etchash/Autolykos2/Kawpow/Blake3/Octopus/Firopow."
+        }
+      ],
+      "notes": "GPU NVIDIA/AMD. Mineurs open source MIT sans frais mais dépendant d'un proxy Stratum externe à qualifier."
+    },
+    {
+      "symbol": "FLUX",
+      "name": "Flux",
+      "consensus": "PoUW v2 / Proof of Nodes (production de blocs par les FluxNodes) depuis le bloc 2 020 000",
+      "algorithm": "Aucun (ZelHash / Equihash 125,4 abandonné)",
+      "mineable": {
+        "cpu": "no",
+        "gpu": "no",
+        "asic": "no"
+      },
+      "mergedMining": null,
+      "miners": [],
+      "addressFormats": [
+        "base58 't1…' (hérité de Zcash ; non vérifié) – sans objet pour le minage"
+      ],
+      "status": "NOT_MINEABLE",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/RunOnFlux/fluxd/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "« PoUW v2 (Proof of Useful Work): Also known as PON (Proof of Nodes), activated at block 2,020,000 »."
+        },
+        {
+          "url": "https://2miners.com/blog/?p=5077",
+          "retrieved": "2026-12-16",
+          "fact": "Fin du minage Flux sur 2Miners le 20 octobre 2025, avant le bloc 2 020 000. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        }
+      ],
+      "notes": "N'est plus minable depuis octobre 2025. Doit être retiré du code et de l'interface."
+    },
+    {
+      "symbol": "BEAM",
+      "name": "Beam",
+      "consensus": "Preuve de travail (Mimblewimble)",
+      "algorithm": "BeamHash III",
+      "mineable": {
+        "cpu": "no",
+        "gpu": "yes",
+        "asic": "no"
+      },
+      "mergedMining": null,
+      "miners": [
+        {
+          "name": "lolMiner",
+          "repo": "https://github.com/Lolliedieb/lolMiner-releases",
+          "license": "LicenseRef-Proprietary",
+          "devFeePercent": 1.0,
+          "devFeeRemovable": false,
+          "notes": "Source fermé (dépôt de binaires uniquement). Frais BeamHash III = 1.0 % selon le tableau « Supported Algorithm / Fee % » du README. Marqué DENIED dans compliance/license-registry.json."
+        },
+        {
+          "name": "beam-cuda-miner",
+          "repo": "https://github.com/BeamMW/beam-cuda-miner",
+          "license": "non vérifié (aucun fichier LICENSE trouvé)",
+          "devFeePercent": 0,
+          "devFeeRemovable": true,
+          "notes": "README : « NOT TESTED YET. Experiment at your own risk » ; support BeamHash III non vérifié. Non qualifiable."
+        }
+      ],
+      "addressFormats": [
+        "adresses Beam (SBBS hex / jetons d'adresse base58) – format exact non vérifié"
+      ],
+      "status": "MINEABLE_FEE_ONLY",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/BeamMW/beam/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "PoW avec l'algorithme BeamHash III."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/BeamMW/beam/master/LICENSE",
+          "retrieved": "2026-12-16",
+          "fact": "Nœud Beam sous Apache 2.0."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/BeamMW/beam-cuda-miner/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "« NOT TESTED YET. Experiment at your own risk »."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Lolliedieb/lolMiner-releases/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "Tableau des frais lolMiner : Alephium 0.75, Autolykos V2 1.5, BeamHash III 1.0, Cuckaroo 30 CTXC 2.5, Etchash 0.7, Kaspa 0.75, Octopus 2.0, Sha3X 1.00, ZelHash (Flux) 1.0/1.5."
+        }
+      ],
+      "notes": "GPU possible ; aucun mineur open source maintenu vérifié ; validation d'adresse délicate (adresses interactives Mimblewimble)."
+    },
+    {
+      "symbol": "CTXC",
+      "name": "Cortex",
+      "consensus": "Preuve de travail (Cuckoo Cycle)",
+      "algorithm": "Cuckaroo 30 (variante Cortex « Cuckaroo 30 CTXC »)",
+      "mineable": {
+        "cpu": "no",
+        "gpu": "yes",
+        "asic": "no"
+      },
+      "mergedMining": null,
+      "miners": [
+        {
+          "name": "lolMiner",
+          "repo": "https://github.com/Lolliedieb/lolMiner-releases",
+          "license": "LicenseRef-Proprietary",
+          "devFeePercent": 2.5,
+          "devFeeRemovable": false,
+          "notes": "Source fermé (dépôt de binaires uniquement). Frais Cuckaroo 30 CTXC = 2.5 % selon le tableau « Supported Algorithm / Fee % » du README. Marqué DENIED dans compliance/license-registry.json."
+        }
+      ],
+      "addressFormats": [
+        "hexadécimal 0x + 40 caractères (type Ethereum ; non vérifié en source primaire)"
+      ],
+      "status": "MINEABLE_FEE_ONLY",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/CortexFoundation/CortexTheseus/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "Section « PoW (Cortex Cuckoo cycle) » → dépôt CortexFoundation/solution."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Lolliedieb/lolMiner-releases/master/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "Tableau des frais lolMiner : Alephium 0.75, Autolykos V2 1.5, BeamHash III 1.0, Cuckaroo 30 CTXC 2.5, Etchash 0.7, Kaspa 0.75, Octopus 2.0, Sha3X 1.00, ZelHash (Flux) 1.0/1.5."
+        },
+        {
+          "url": "https://cryptomining-blog.com/tag/ctxc",
+          "retrieved": "2026-12-16",
+          "fact": "Algorithme Cortex = Cuckaroo-30, ~7,6 Go de VRAM ; lolMiner 2,5 % de frais. [source secondaire : extrait de résultat de recherche web, page non ouverte car hôte bloqué par le proxy]"
+        }
+      ],
+      "notes": "Le code GPUbnb indique « cuckatoo32 » : c'est l'algorithme de Grin C32, pas celui de Cortex. Activité réseau/rentabilité non vérifiées. Mineur open source (CortexFoundation/solution) non vérifié."
+    },
+    {
+      "symbol": "NEOX",
+      "name": "Neoxa",
+      "consensus": "Preuve de travail + Smartnodes (dérivé de Dash : LLMQ, ChainLocks)",
+      "algorithm": "KawPoW",
+      "mineable": {
+        "cpu": "no",
+        "gpu": "yes",
+        "asic": "no"
+      },
+      "mergedMining": null,
+      "miners": [
+        {
+          "name": "kawpowminer",
+          "repo": "https://github.com/RavenCommunity/kawpowminer",
+          "license": "GPL-3.0 (texte GPLv3 dans LICENSE ; mention -only/-or-later non vérifiée)",
+          "devFeePercent": 0,
+          "devFeeRemovable": true,
+          "notes": "Compatibilité de kawpowminer (Ravencoin) avec les paramètres KawPoW de Neoxa NON vérifiée."
+        }
+      ],
+      "addressFormats": [
+        "base58 P2PKH préfixe 38 ('G…')",
+        "base58 P2SH préfixe 122"
+      ],
+      "status": "UNVERIFIED",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/NeoxaChain/Neoxa/main/README.md",
+          "retrieved": "2026-12-16",
+          "fact": "Consensus « KawPoW (Proof of Work) » ; répartition 45 % mineurs / 45 % Smartnodes / 5 % gaming / 5 % développement."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/NeoxaChain/Neoxa/main/src/chainparams.cpp",
+          "retrieved": "2026-12-16",
+          "fact": "PUBKEY_ADDRESS = 38, SCRIPT_ADDRESS = 122."
+        }
+      ],
+      "notes": "GPU théoriquement ; seuls 45 % de la récompense vont aux mineurs ; aucun mineur open source dont la compatibilité est prouvée."
+    }
+  ],
+  "codeFindings": [
+    {
+      "file": "apps/web/mining.js",
+      "severity": "high",
+      "finding": "MINING_PROFILES.GPU ne propose que des profils désactivés côté serveur (trex_rvn_kawpow, teamredminer_rvn_kawpow, lolminer_etc_etchash, lolminer_erg_autolykos2, lolminer_flux_zelhash) et omet les trois profils activés (lolminer_blake3, lolminer_etchash, lolminer_octopus) : tout enregistrement GPU hors mode DISABLED est rejeté par l'API (mining_profile_not_approved)."
+    },
+    {
+      "file": "apps/web/mining.js",
+      "severity": "high",
+      "finding": "Propose « Flux (FLUX) · ZelHash · lolMiner » alors que Flux n'est plus minable depuis l'activation de PoUW v2 au bloc 2 020 000 (octobre 2025)."
+    },
+    {
+      "file": "apps/web/mining.js",
+      "severity": "high",
+      "finding": "Le libellé « Mon pool personnel — commission 0 % » est trompeur : le binaire XMRig officiel épinglé (6.26.0) prélève au moins 1 % (kMinimumDonateLevel = 1) et lolMiner prélève 0,75 % (ALPH), 0,7 % (ETC), 2 % (CFX). En mode GPUBNB_MANAGED, ces frais s'ajoutent aux 1 % de la plateforme."
+    },
+    {
+      "file": "apps/host-desktop/src-tauri/src/miner_process.rs",
+      "severity": "medium",
+      "finding": "build_approved_arguments lance xmrig sans --donate-level : le niveau par défaut (1 %) s'applique ; il ne peut pas descendre sous 1 % avec le binaire officiel. Un 0 % exige un XMRig recompilé (licite sous GPL-3.0-or-later, avec fourniture du source correspondant)."
+    },
+    {
+      "file": "apps/api/src/mining-profile-catalog.ts",
+      "severity": "high",
+      "finding": "Trois profils activés (lolminer_blake3, lolminer_etchash, lolminer_octopus) reposent sur lolMiner, binaire propriétaire à frais intégrés que compliance/license-registry.json classe DENIED (LicenseRef-Proprietary, ROYALTY) ; XMRig y est aussi DENIED (MISSING_NOTICE, MISSING_SOURCE, ROYALTY). Le catalogue contredit le registre de conformité."
+    },
+    {
+      "file": "apps/api/src/mining-profile-catalog.ts",
+      "severity": "medium",
+      "finding": "ALPH (Blake3) et ETC (Etchash) sont activés sur GPU alors que ces réseaux sont dominés par des ASIC : présentés comme minables sur GPU sans avertissement de non-rentabilité."
+    },
+    {
+      "file": "apps/api/src/mining-profile-catalog.ts",
+      "severity": "medium",
+      "finding": "lolminer_ctxc_cuckatoo32 : algorithme erroné. Cortex utilise Cuckaroo 30 (« Cuckaroo 30 CTXC », frais lolMiner 2,5 %), Cuckatoo 32 est l'algorithme de Grin. Même erreur dans mining_catalog.rs."
+    },
+    {
+      "file": "apps/api/src/mining-profile-catalog.ts",
+      "severity": "low",
+      "finding": "Doublon ETC : lolminer_etchash (activé) et lolminer_etc_etchash (désactivé) pour le même mineur/algorithme ; l'UI référence uniquement le second."
+    },
+    {
+      "file": "apps/api/src/mining-profile-catalog.ts",
+      "severity": "medium",
+      "finding": "Profils FLUX (lolminer_flux_zelhash) présents bien que FLUX ne soit plus minable ; profils RVN liés à T-Rex (1 %) et TeamRedMiner (2 %), fermés et payants, alors que kawpowminer (GPL-3.0, sans frais) existe."
+    },
+    {
+      "file": "apps/host-desktop/src-tauri/src/mining_catalog.rs",
+      "severity": "medium",
+      "finding": "Copie Rust du catalogue avec les mêmes problèmes (FLUX, CTXC cuckatoo32, doublon ETC, mineurs fermés) ; maintien manuel en double avec le TypeScript, sans test de cohérence croisé visible."
+    },
+    {
+      "file": "apps/host-desktop/src-tauri/src/mining_configuration.rs",
+      "severity": "medium",
+      "finding": "approved_profile() autorise (KAS, lolminer_kaspa), (RVN, trex_kawpow), (ERG, lolminer_autolykos) : identifiants absents des catalogues et sans manifeste épinglé ; KAS est minable uniquement sur ASIC en pratique. Les tests et fixtures (mining_configuration_store.rs, mining_configuration_persistence.rs) utilisent KAS/kaspa: comme exemple nominal."
+    },
+    {
+      "file": "apps/host-desktop/src-tauri/src/mining_configuration.rs",
+      "severity": "medium",
+      "finding": "validate_wallet() ne vérifie que la longueur et quelques caractères ; apps/api/src/mining-config-policy.ts n'impose que 8–160 caractères. Aucune validation du format d'adresse par cryptomonnaie (base58 préfixé, bech32, cashaddr, kaspa:, Monero 95 caractères…) : risque de perte des récompenses."
+    },
+    {
+      "file": "docs/PERSONAL_MINING_HARDWARE_VALIDATION.md",
+      "severity": "low",
+      "finding": "La validation ALPH sur GTX 1650 (70–339 MH/s, 91–93 °C) prouve l'intégration technique mais pas la pertinence économique : les ASIC Blake3 atteignent des centaines de GH/s. Le document devrait le dire explicitement."
+    }
+  ]
+}

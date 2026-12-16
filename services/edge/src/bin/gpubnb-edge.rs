@@ -109,7 +109,9 @@ fn load_server_config(
         .context("failed to parse TLS private key")?
         .ok_or_else(|| anyhow!("TLS private key file contains no supported private key"))?;
 
-    let mut tls = rustls::ServerConfig::builder()
+    let mut tls = rustls::ServerConfig::builder_with_provider(ring_tls_provider())
+        .with_safe_default_protocol_versions()
+        .expect("ring provider supports the default TLS versions")
         .with_no_client_auth()
         .with_single_cert(certs, key)
         .context("TLS certificate/private key rejected")?;
@@ -764,4 +766,13 @@ async fn main() -> Result<()> {
     }
 
     Ok(())
+}
+
+/// TLS provider of this binary: `ring`, kept on purpose (no C toolchain, licences already
+/// qualified). rustls 0.23.48 deprecates it because it offers no post-quantum key exchange;
+/// moving to a post-quantum provider is tracked in docs/compliance/GLOBAL_QUALIFICATION_MATRIX.md.
+fn ring_tls_provider() -> std::sync::Arc<rustls::crypto::CryptoProvider> {
+    #[allow(deprecated)]
+    let provider = rustls::crypto::ring::default_provider();
+    std::sync::Arc::new(provider)
 }

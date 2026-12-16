@@ -1,0 +1,4 @@
+run: https://github.com/khemisset18/gpubnb/actions/runs/49444350719
+job: 152201516937 (ltc-xmr) conclusion=failure
+commit: eee7913109c02e3c46a394c74f8a82af64a45dda
+full-log-sha256: d283590a896227491bb8c34561550700fdd2bf1d7f981ff19344452f2746dadf

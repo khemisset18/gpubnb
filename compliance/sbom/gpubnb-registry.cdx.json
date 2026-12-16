@@ -2,7 +2,7 @@
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
  "version": 1,
- "serialNumber": "urn:uuid:ee10bd9a-7497-5896-85f3-72baa7df6fc4",
+ "serialNumber": "urn:uuid:f64a4512-a775-5c2b-8cb0-8fb25819460d",
  "metadata": {
   "timestamp": "2026-12-13T00:00:00Z",
   "component": {
@@ -20905,6 +20905,78 @@
   },
   {
    "type": "application",
+   "bom-ref": "ci-action:actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+   "name": "actions/attest",
+   "version": "1e69f48acb82d1966a394da916b4c1698aa569d6",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "EVIDENCE_MISSING:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
    "bom-ref": "ci-action:actions/cache@v4",
    "name": "actions/cache",
    "version": "v4",
@@ -20972,6 +21044,222 @@
     {
      "name": "gpubnb:reason",
      "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "ci-action:actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+   "name": "actions/checkout",
+   "version": "11bd71901bbe5b1630ceea73d27597364c9af683",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "EVIDENCE_MISSING:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "ci-action:actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "name": "actions/checkout",
+   "version": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "EVIDENCE_MISSING:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "ci-action:actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+   "name": "actions/checkout",
+   "version": "d23441a48e516b6c34aea4fa41551a30e30af803",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "EVIDENCE_MISSING:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
     },
     {
      "name": "gpubnb:context",
@@ -21133,6 +21421,78 @@
   },
   {
    "type": "application",
+   "bom-ref": "ci-action:actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+   "name": "actions/download-artifact",
+   "version": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "EVIDENCE_MISSING:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
    "bom-ref": "ci-action:actions/download-artifact@v4",
    "name": "actions/download-artifact",
    "version": "v4",
@@ -21200,6 +21560,150 @@
     {
      "name": "gpubnb:reason",
      "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "ci-action:actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+   "name": "actions/setup-node",
+   "version": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "EVIDENCE_MISSING:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "ci-action:actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+   "name": "actions/setup-node",
+   "version": "820762786026740c76f36085b0efc47a31fe5020",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "EVIDENCE_MISSING:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
     },
     {
      "name": "gpubnb:context",
@@ -21361,6 +21865,78 @@
   },
   {
    "type": "application",
+   "bom-ref": "ci-action:actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+   "name": "actions/setup-python",
+   "version": "ece7cb06caefa5fff74198d8649806c4678c61a1",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "EVIDENCE_MISSING:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
    "bom-ref": "ci-action:actions/setup-python@v6",
    "name": "actions/setup-python",
    "version": "v6",
@@ -21428,6 +22004,150 @@
     {
      "name": "gpubnb:reason",
      "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "ci-action:actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+   "name": "actions/upload-artifact",
+   "version": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "EVIDENCE_MISSING:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "ci-action:actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+   "name": "actions/upload-artifact",
+   "version": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "EVIDENCE_MISSING:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
     },
     {
      "name": "gpubnb:context",
@@ -41245,6 +41965,219 @@
   },
   {
    "type": "application",
+   "bom-ref": "download:https://download-mirror.savannah.gnu.org/releases/freetype/freetype-2.11.0.tar.xz",
+   "name": "https://download-mirror.savannah.gnu.org/releases/freetype/freetype-2.11.0.tar.xz",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "download:https://files.pythonhosted.org/packages/3a/cf/a6ddb755d7f38cd69ca1dd8d7720963cd2f9ff0b15ec9e5ae175910add51/lief-0.12.3-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "name": "https://files.pythonhosted.org/packages/3a/cf/a6ddb755d7f38cd69ca1dd8d7720963cd2f9ff0b15ec9e5ae175910add51/lief-0.12.3-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "download:https://github.com/libexpat/libexpat/releases/download/R_2_6_2/expat-2.6.2.tar.bz2",
+   "name": "https://github.com/libexpat/libexpat/releases/download/R_2_6_2/expat-2.6.2.tar.bz2",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
    "bom-ref": "download:https://github.com/Lolliedieb/lolMiner-releases/releases/download/1.98a/lolMiner_v1.98a_Lin64.tar.gz",
    "name": "https://github.com/Lolliedieb/lolMiner-releases/releases/download/1.98a/lolMiner_v1.98a_Lin64.tar.gz",
    "properties": [
@@ -41395,8 +42328,292 @@
   },
   {
    "type": "application",
+   "bom-ref": "download:https://github.com/madler/zlib/releases/download/v1.3/zlib-1.3.tar.gz",
+   "name": "https://github.com/madler/zlib/releases/download/v1.3/zlib-1.3.tar.gz",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "download:https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
+   "name": "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "download:https://go.dev/dl/go1.26.10.linux-amd64.tar.gz",
+   "name": "https://go.dev/dl/go1.26.10.linux-amd64.tar.gz",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
    "bom-ref": "download:https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
    "name": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "download:https://zlib.net/fossils/zlib-1.3.tar.gz",
+   "name": "https://zlib.net/fossils/zlib-1.3.tar.gz",
    "properties": [
     {
      "name": "gpubnb:status",

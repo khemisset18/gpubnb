@@ -1,0 +1,366 @@
+name: Exchange LTC, XMR and cross-chain pairs private Regtest qualification
+
+# Disposable Regtest nodes only: no peers, no Mainnet, no real funds.
+on:
+  push:
+    branches: [claude/project-thread-ufditx]
+    paths:
+      - asset-exchange/qualification/litecoin/**
+      - asset-exchange/qualification/monero/**
+      - asset-exchange/qualification/pairs/**
+      - asset-exchange/qualification/zcash/pair_htlc.rs
+      - .github/workflows/asset-exchange-ltc-xmr-regtest.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exchange-ltc-xmr-regtest-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  litecoin-regtest:
+    if: github.repository == 'khemisset18/gpubnb'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      LTC_VERSION: 0.21.5.8
+      LTC_ARCHIVE: litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz
+      LTC_SHA256: 43200c9f9d65ebc126ea5833ca9429e144c4b3273da6bb9f4e89fd7450ab1be9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Offline Litecoin suites
+        run: python3 -m unittest discover -s asset-exchange/qualification/litecoin -p 'test_*.py'
+
+      - name: Download and verify Litecoin Core
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/ltc"; mkdir -m 700 "$lab" "$lab/data" "$lab/evidence"
+          echo "LAB=$lab" >> "$GITHUB_ENV"
+          curl -fsSL --proto '=https' --retry 3 -o "$lab/$LTC_ARCHIVE" \
+            "https://download.litecoin.org/litecoin-${LTC_VERSION}/linux/${LTC_ARCHIVE}"
+          echo "${LTC_SHA256}  $lab/$LTC_ARCHIVE" | sha256sum --check --strict
+          tar -xzf "$lab/$LTC_ARCHIVE" -C "$lab"
+          bin="$lab/litecoin-${LTC_VERSION}/bin"
+          echo "LITECOIN_BIN_DIR=$bin" >> "$GITHUB_ENV"
+          "$bin/litecoind" --version | head -1 | tee "$lab/evidence/provenance.txt"
+          sha256sum "$lab/$LTC_ARCHIVE" "$bin/litecoind" "$bin/litecoin-cli" >> "$lab/evidence/provenance.txt"
+
+      - name: Run native HTLC qualification
+        env:
+          LITECOIN_REGTEST_DATADIR: ${{ runner.temp }}/ltc/data
+          LTC_EVIDENCE: ${{ runner.temp }}/ltc/evidence/ltc-native.jsonl
+        run: |
+          set -euo pipefail
+          "$LITECOIN_BIN_DIR/litecoind" -regtest -daemon -server -txindex=1 \
+            -datadir="$LITECOIN_REGTEST_DATADIR" -connect=0 -listen=0 -dnsseed=0 \
+            -fallbackfee=0.0001 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          for i in $(seq 60); do
+            "$LITECOIN_BIN_DIR/litecoin-cli" -regtest -datadir="$LITECOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 && break
+            sleep 1
+          done
+          python3 asset-exchange/qualification/litecoin/native_regtest.py \
+            || { tail -40 "$LITECOIN_REGTEST_DATADIR/regtest/debug.log"; exit 1; }
+          "$LITECOIN_BIN_DIR/litecoin-cli" -regtest -datadir="$LITECOIN_REGTEST_DATADIR" stop
+          (cd "$LAB/evidence" && sha256sum * > SHA256SUMS)
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: ltc-native-regtest
+          path: ${{ runner.temp }}/ltc/evidence
+          retention-days: 90
+
+  ltc-btc-swap:
+    if: github.repository == 'khemisset18/gpubnb'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      LTC_VERSION: 0.21.5.8
+      LTC_ARCHIVE: litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz
+      LTC_SHA256: 43200c9f9d65ebc126ea5833ca9429e144c4b3273da6bb9f4e89fd7450ab1be9
+      DOGE_ARCHIVE: dogecoin-1.14.9-x86_64-linux-gnu.tar.gz
+      # Same digest as the independent D0 reproducible build (DOGE_INTERNAL_CANDIDATE_2026-11-21.md)
+      DOGE_SHA256: 4f227117b411a7c98622c970986e27bcfc3f547a72bef65e7d9e82989175d4f8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Offline pair checks
+        run: python3 -m unittest discover -s asset-exchange/qualification/pairs -p 'test_*.py'
+
+      - name: Download and verify Litecoin Core and Bitcoin Core
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/pair"; mkdir -m 700 "$lab" "$lab/ltc" "$lab/btc" "$lab/evidence"
+          echo "LAB=$lab" >> "$GITHUB_ENV"
+          curl -fsSL --proto '=https' --retry 3 -o "$lab/$LTC_ARCHIVE" \
+            "https://download.litecoin.org/litecoin-${LTC_VERSION}/linux/${LTC_ARCHIVE}"
+          echo "${LTC_SHA256}  $lab/$LTC_ARCHIVE" | sha256sum --check --strict
+          tar -xzf "$lab/$LTC_ARCHIVE" -C "$lab"
+          set -a; . asset-exchange/bitcoin-regtest/BITCOIN_CORE_TOOLCHAIN.lock; set +a
+          curl -fsSL --proto '=https' --retry 3 -o "$lab/$BITCOIN_CORE_ARCHIVE" "$BITCOIN_CORE_URL"
+          echo "${BITCOIN_CORE_SHA256}  $lab/$BITCOIN_CORE_ARCHIVE" | sha256sum --check --strict
+          tar -xzf "$lab/$BITCOIN_CORE_ARCHIVE" -C "$lab"
+          echo "LITECOIN_BIN_DIR=$lab/litecoin-${LTC_VERSION}/bin" >> "$GITHUB_ENV"
+          echo "BITCOIN_BIN_DIR=$lab/bitcoin-${BITCOIN_CORE_VERSION}/bin" >> "$GITHUB_ENV"
+          curl -fsSL --proto '=https' --retry 3 -o "$lab/$DOGE_ARCHIVE" \
+            "https://github.com/dogecoin/dogecoin/releases/download/v1.14.9/$DOGE_ARCHIVE"
+          echo "${DOGE_SHA256}  $lab/$DOGE_ARCHIVE" | sha256sum --check --strict
+          tar -xzf "$lab/$DOGE_ARCHIVE" -C "$lab"
+          mkdir -m 700 "$lab/doge"
+          echo "DOGECOIN_BIN_DIR=$lab/dogecoin-1.14.9/bin" >> "$GITHUB_ENV"
+
+      - name: Run LTC/BTC cross-chain HTLC swap scenarios
+        env:
+          LITECOIN_REGTEST_DATADIR: ${{ runner.temp }}/pair/ltc
+          BITCOIN_REGTEST_DATADIR: ${{ runner.temp }}/pair/btc
+          PAIR_EVIDENCE: ${{ runner.temp }}/pair/evidence/ltc-btc-swap.jsonl
+        run: |
+          set -euo pipefail
+          "$LITECOIN_BIN_DIR/litecoind" -regtest -daemon -server -txindex=1 -datadir="$LITECOIN_REGTEST_DATADIR" \
+            -connect=0 -listen=0 -dnsseed=0 -fallbackfee=0.0001 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          "$BITCOIN_BIN_DIR/bitcoind" -regtest -daemon -server -txindex=1 -datadir="$BITCOIN_REGTEST_DATADIR" \
+            -connect=0 -listen=0 -dnsseed=0 -fallbackfee=0.0001 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          for i in $(seq 60); do
+            "$LITECOIN_BIN_DIR/litecoin-cli" -regtest -datadir="$LITECOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 \
+              && "$BITCOIN_BIN_DIR/bitcoin-cli" -regtest -datadir="$BITCOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 && break
+            sleep 1
+          done
+          python3 asset-exchange/qualification/pairs/segwit_htlc_swap.py
+
+      - name: Run LTC/DOGE cross-chain HTLC swap scenarios
+        env:
+          LITECOIN_REGTEST_DATADIR: ${{ runner.temp }}/pair/ltc2
+          DOGECOIN_REGTEST_DATADIR: ${{ runner.temp }}/pair/doge
+          PAIR_SHORT: dogecoin
+          PAIR_EVIDENCE: ${{ runner.temp }}/pair/evidence/ltc-doge-swap.jsonl
+        run: |
+          set -euo pipefail
+          # Fresh Litecoin chain: stay below MWEB activation (height 432)
+          "$LITECOIN_BIN_DIR/litecoin-cli" -regtest -datadir="$LAB/ltc" stop
+          while pgrep -x litecoind >/dev/null; do sleep 1; done
+          mkdir -m 700 "$LITECOIN_REGTEST_DATADIR"
+          "$LITECOIN_BIN_DIR/litecoind" -regtest -daemon -server -txindex=1 -datadir="$LITECOIN_REGTEST_DATADIR" \
+            -connect=0 -listen=0 -dnsseed=0 -fallbackfee=0.0001 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          for i in $(seq 60); do
+            "$LITECOIN_BIN_DIR/litecoin-cli" -regtest -datadir="$LITECOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 && break
+            sleep 1
+          done
+          "$DOGECOIN_BIN_DIR/dogecoind" -regtest -daemon -server -txindex=1 -datadir="$DOGECOIN_REGTEST_DATADIR" \
+            -connect=0 -listen=0 -dnsseed=0 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          for i in $(seq 60); do
+            "$DOGECOIN_BIN_DIR/dogecoin-cli" -regtest -datadir="$DOGECOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 && break
+            sleep 1
+          done
+          python3 asset-exchange/qualification/pairs/segwit_htlc_swap.py
+
+      - name: Hash evidence
+        if: always()
+        run: cd "$LAB/evidence" && sha256sum * > SHA256SUMS
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: ltc-btc-doge-swaps
+          path: ${{ runner.temp }}/pair/evidence
+          retention-days: 90
+
+  zec-swaps:
+    if: github.repository == 'khemisset18/gpubnb'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LTC_VERSION: 0.21.5.8
+      LTC_ARCHIVE: litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz
+      LTC_SHA256: 43200c9f9d65ebc126ea5833ca9429e144c4b3273da6bb9f4e89fd7450ab1be9
+      DOGE_ARCHIVE: dogecoin-1.14.9-x86_64-linux-gnu.tar.gz
+      # Same digest as the independent D0 reproducible build (DOGE_INTERNAL_CANDIDATE_2026-11-21.md)
+      DOGE_SHA256: 4f227117b411a7c98622c970986e27bcfc3f547a72bef65e7d9e82989175d4f8
+      ZEBRA_DIST: zebrad-7.1.0-x86_64-unknown-linux-gnu.tar.gz
+      ZEBRA_COMMIT: 534549fe6b4c851b4785515fd03380cbea9e1a23
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download and verify Litecoin Core and Zebra, compile the ZEC leg tool
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/pair"; mkdir -m 700 "$lab" "$lab/ltc" "$lab/evidence"
+          echo "LAB=$lab" >> "$GITHUB_ENV"
+          curl -fsSL --proto '=https' --retry 3 -o "$lab/$LTC_ARCHIVE" \
+            "https://download.litecoin.org/litecoin-${LTC_VERSION}/linux/${LTC_ARCHIVE}"
+          echo "${LTC_SHA256}  $lab/$LTC_ARCHIVE" | sha256sum --check --strict
+          tar -xzf "$lab/$LTC_ARCHIVE" -C "$lab"
+          echo "LITECOIN_BIN_DIR=$lab/litecoin-${LTC_VERSION}/bin" >> "$GITHUB_ENV"
+          set -a; . asset-exchange/bitcoin-regtest/BITCOIN_CORE_TOOLCHAIN.lock; set +a
+          curl -fsSL --proto '=https' --retry 3 -o "$lab/$BITCOIN_CORE_ARCHIVE" "$BITCOIN_CORE_URL"
+          echo "${BITCOIN_CORE_SHA256}  $lab/$BITCOIN_CORE_ARCHIVE" | sha256sum --check --strict
+          tar -xzf "$lab/$BITCOIN_CORE_ARCHIVE" -C "$lab"
+          echo "BITCOIN_BIN_DIR=$lab/bitcoin-${BITCOIN_CORE_VERSION}/bin" >> "$GITHUB_ENV"
+          mkdir -m 700 "$lab/btc"
+          curl -fsSL --proto '=https' --retry 3 -o "$lab/$DOGE_ARCHIVE" \
+            "https://github.com/dogecoin/dogecoin/releases/download/v1.14.9/$DOGE_ARCHIVE"
+          echo "${DOGE_SHA256}  $lab/$DOGE_ARCHIVE" | sha256sum --check --strict
+          tar -xzf "$lab/$DOGE_ARCHIVE" -C "$lab"
+          mkdir -m 700 "$lab/doge"
+          echo "DOGECOIN_BIN_DIR=$lab/dogecoin-1.14.9/bin" >> "$GITHUB_ENV"
+          cd "$lab"
+          curl -fsSL --proto '=https' --retry 2 --max-time 120 \
+            "https://github.com/ZcashFoundation/zebra/releases/download/v7.1.0/$ZEBRA_DIST" -o "$ZEBRA_DIST"
+          echo "4b42a23e67fcce27f923882d369dad47f694aa608858f1cbbad70e4298e2ecae  $ZEBRA_DIST" | sha256sum --check --strict
+          gh attestation verify "$ZEBRA_DIST" --repo ZcashFoundation/zebra \
+            --signer-workflow ZcashFoundation/zebra/.github/workflows/zfnd-release-binaries.yml \
+            --source-ref refs/tags/v7.1.0 --source-digest "$ZEBRA_COMMIT" 2>&1 | tee evidence/zebra-provenance.txt
+          tar -xzf "$ZEBRA_DIST" zebrad
+          echo "6341e1f2f3acb53896d0163584092cd9c52ac906e5833cd202eac56bc1434e2c  zebrad" | sha256sum --check --strict
+          git clone -q --depth 1 --branch v7.1.0 https://github.com/ZcashFoundation/zebra.git source
+          test "$(git -C source rev-parse HEAD)" = "$ZEBRA_COMMIT"
+          if ! ldconfig -p | grep -E 'libclang(-[0-9]+)?\.so' >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y libclang-dev
+          fi
+          rustup toolchain install 1.91.0 --profile minimal
+          mkdir -p source/zebra-script/examples
+          cp "$GITHUB_WORKSPACE/asset-exchange/qualification/zcash/pair_htlc.rs" source/zebra-script/examples/gpubnb_zec_pair.rs
+          (cd source && CARGO_PROFILE_DEV_DEBUG=0 cargo +1.91.0 build --locked -p zebra-script --example gpubnb_zec_pair)
+          cp source/target/debug/examples/gpubnb_zec_pair zec-pair
+          sha256sum zebrad zec-pair "$LTC_ARCHIVE" > evidence/binaries.sha256
+
+      - name: Run LTC/ZEC cross-chain HTLC swap scenarios
+        env:
+          PAIR_CHAIN: litecoin
+          LITECOIN_REGTEST_DATADIR: ${{ runner.temp }}/pair/ltc
+          PAIR_EVIDENCE: ${{ runner.temp }}/pair/evidence/ltc-zec-swap.jsonl
+        run: |
+          set -euo pipefail
+          "$LITECOIN_BIN_DIR/litecoind" -regtest -daemon -server -txindex=1 -datadir="$LITECOIN_REGTEST_DATADIR" \
+            -connect=0 -listen=0 -dnsseed=0 -fallbackfee=0.0001 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          for i in $(seq 60); do
+            "$LITECOIN_BIN_DIR/litecoin-cli" -regtest -datadir="$LITECOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 && break
+            sleep 1
+          done
+          ZEBRAD="$LAB/zebrad" ZEC_PAIR_TOOL="$LAB/zec-pair" \
+            python3 asset-exchange/qualification/pairs/zec_ltc_swap.py | tee "$LAB/evidence/console-ltc.txt"
+
+      - name: Run BTC/ZEC cross-chain HTLC swap scenarios
+        env:
+          BITCOIN_REGTEST_DATADIR: ${{ runner.temp }}/pair/btc
+          PAIR_CHAIN: bitcoin
+          PAIR_EVIDENCE: ${{ runner.temp }}/pair/evidence/btc-zec-swap.jsonl
+        run: |
+          set -euo pipefail
+          "$BITCOIN_BIN_DIR/bitcoind" -regtest -daemon -server -txindex=1 -datadir="$BITCOIN_REGTEST_DATADIR" \
+            -connect=0 -listen=0 -dnsseed=0 -fallbackfee=0.0001 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          for i in $(seq 60); do
+            "$BITCOIN_BIN_DIR/bitcoin-cli" -regtest -datadir="$BITCOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 && break
+            sleep 1
+          done
+          ZEBRAD="$LAB/zebrad" ZEC_PAIR_TOOL="$LAB/zec-pair" \
+            python3 asset-exchange/qualification/pairs/zec_ltc_swap.py | tee "$LAB/evidence/console-btc.txt"
+
+      - name: Run DOGE/ZEC cross-chain HTLC swap scenarios
+        env:
+          DOGECOIN_REGTEST_DATADIR: ${{ runner.temp }}/pair/doge
+          PAIR_CHAIN: dogecoin
+          PAIR_EVIDENCE: ${{ runner.temp }}/pair/evidence/doge-zec-swap.jsonl
+        run: |
+          set -euo pipefail
+          "$DOGECOIN_BIN_DIR/dogecoind" -regtest -daemon -server -txindex=1 -datadir="$DOGECOIN_REGTEST_DATADIR" \
+            -connect=0 -listen=0 -dnsseed=0 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          for i in $(seq 60); do
+            "$DOGECOIN_BIN_DIR/dogecoin-cli" -regtest -datadir="$DOGECOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 && break
+            sleep 1
+          done
+          ZEBRAD="$LAB/zebrad" ZEC_PAIR_TOOL="$LAB/zec-pair" \
+            python3 asset-exchange/qualification/pairs/zec_ltc_swap.py | tee "$LAB/evidence/console-doge.txt"
+
+      - name: Hash evidence
+        if: always()
+        run: cd "$LAB/evidence" && sha256sum * > SHA256SUMS
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: zec-swaps
+          path: ${{ runner.temp }}/pair/evidence
+          retention-days: 90
+
+  monero-regtest:
+    if: github.repository == 'khemisset18/gpubnb'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      XMR_TAG: v0.18.5.5
+      XMR_TAG_COMMIT: 618450bc6b3c9fc87f82156c9b6153f6af00b814
+      XMR_ARCHIVE: monero-linux-x64-v0.18.5.5.tar.bz2
+      BINARYFATE_ASC_DIGEST: 7dcb19c87d41a4399b4877054111f7dbfd30531545678bc2be218bd56903904c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download and verify Monero CLI (signed hashes)
+        run: |
+          set -euo pipefail
+          lab="$RUNNER_TEMP/xmr"; mkdir -m 700 "$lab" "$lab/evidence" "$lab/d" "$lab/wa" "$lab/wb" "$lab/wc"
+          echo "LAB=$lab" >> "$GITHUB_ENV"
+          git clone -q --depth 1 --branch "$XMR_TAG" --filter=blob:none --sparse \
+            https://github.com/monero-project/monero "$lab/src"
+          git -C "$lab/src" sparse-checkout set utils/gpg_keys
+          test "$(git -C "$lab/src" rev-parse HEAD)" = "$XMR_TAG_COMMIT"
+          echo "$BINARYFATE_ASC_DIGEST  $lab/src/utils/gpg_keys/binaryfate.asc" | sha256sum --check --strict
+          export GNUPGHOME="$lab/gnupg"; mkdir -m 700 "$GNUPGHOME"
+          gpg --batch --import "$lab/src/utils/gpg_keys/binaryfate.asc"
+          curl -fsSL --proto '=https' --retry 3 -o "$lab/hashes.txt" https://www.getmonero.org/downloads/hashes.txt
+          gpg --batch --status-fd 1 --verify "$lab/hashes.txt" | tee "$lab/evidence/hashes-gpg.txt"
+          grep -q '^\[GNUPG:\] VALIDSIG 81AC591FE9C4B65C5806AFC3F0AF4D462A0BDF92 ' "$lab/evidence/hashes-gpg.txt"
+          expected="$(grep -E "^[0-9a-f]{64}  ${XMR_ARCHIVE}\$" "$lab/hashes.txt" | cut -d' ' -f1)"
+          test -n "$expected"
+          curl -fsSL --proto '=https' --retry 3 -o "$lab/$XMR_ARCHIVE" "https://downloads.getmonero.org/cli/${XMR_ARCHIVE}"
+          echo "$expected  $lab/$XMR_ARCHIVE" | sha256sum --check --strict
+          tar -xjf "$lab/$XMR_ARCHIVE" -C "$lab"
+          bin="$(echo "$lab"/monero-x86_64-linux-gnu-*)"
+          echo "XMR_BIN=$bin" >> "$GITHUB_ENV"
+          { "$bin/monerod" --version; sha256sum "$lab/$XMR_ARCHIVE" "$bin/monerod" "$bin/monero-wallet-rpc"; \
+            echo "hashes.txt sha256 $(sha256sum "$lab/hashes.txt" | cut -d' ' -f1)"; } | tee "$lab/evidence/provenance.txt"
+          cp "$lab/hashes.txt" "$lab/evidence/"
+
+      - name: Run native proof qualification
+        env:
+          XMR_EVIDENCE: ${{ runner.temp }}/xmr/evidence/xmr-native.jsonl
+        run: |
+          set -euo pipefail
+          "$XMR_BIN/monerod" --regtest --offline --fixed-difficulty 1 --no-igd --hide-my-port \
+            --data-dir "$LAB/d" --rpc-bind-ip 127.0.0.1 --rpc-bind-port 18081 --non-interactive \
+            --log-file "$LAB/evidence/monerod.log" > /dev/null 2>&1 &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:18081/get_height >/dev/null && break; sleep 1; done
+          for w in a:18083 b:18084 c:18085; do
+            "$XMR_BIN/monero-wallet-rpc" --daemon-address 127.0.0.1:18081 --trusted-daemon \
+              --rpc-bind-ip 127.0.0.1 --rpc-bind-port "${w#*:}" --disable-rpc-login --non-interactive \
+              --allow-mismatched-daemon-version --wallet-dir "$LAB/w${w%%:*}" --log-file "$LAB/evidence/wallet-${w%%:*}.log" > "$LAB/evidence/wallet-${w%%:*}.out" 2>&1 &
+          done
+          for p in 18083 18084 18085; do
+            for i in $(seq 60); do
+              curl -sf -d '{"jsonrpc":"2.0","id":"0","method":"get_version"}' http://127.0.0.1:$p/json_rpc >/dev/null && break
+              sleep 1
+            done
+          done
+          python3 asset-exchange/qualification/monero/native_regtest.py \
+            || { tail -n 30 "$LAB"/evidence/wallet-*.out "$LAB"/evidence/wallet-a.log; exit 1; }
+          (cd "$LAB/evidence" && sha256sum * > SHA256SUMS)
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: xmr-native-regtest
+          path: ${{ runner.temp }}/xmr/evidence
+          retention-days: 90

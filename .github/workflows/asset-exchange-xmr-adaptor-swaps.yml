@@ -1,0 +1,187 @@
+name: Exchange XMR adaptor-signature swaps (BasicSwap, Regtest)
+
+# Qualifies the existing free implementation (BasicSwap, MIT) of the Monero
+# adaptor-signature swap protocol on real Regtest nodes: Particl (messaging),
+# Bitcoin Core, Litecoin Core, Dogecoin Core and monerod. Binaries are fetched
+# and signature-checked by basicswap-prepare. Regtest only, no real funds.
+on:
+  push:
+    branches: [claude/project-thread-ufditx]
+    paths:
+      - .github/workflows/asset-exchange-xmr-adaptor-swaps.yml
+      - asset-exchange/qualification/xmr-swaps/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exchange-xmr-adaptor-swaps-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BASICSWAP_COMMIT: ba9db2e55f6a409ef571fa3f7b10481e51039fd7
+  BIN_DIR: /tmp/cached_bin
+  XMR_RPC_USER: xmr_user
+  XMR_RPC_PWD: xmr_pwd
+
+jobs:
+  swaps:
+    if: github.repository == 'khemisset18/gpubnb'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: btc-xmr
+            coins: particl,bitcoin,monero
+            target: tests/basicswap/test_btc_xmr.py::TestBTC
+            extra: " or test_11_fee_validation"
+          - name: ltc-xmr
+            coins: particl,bitcoin,monero,litecoin
+            target: tests/basicswap/test_ltc_xmr.py::TestLTC
+            # test_11_fee_validation asserts Bitcoin Core's 100 sat/kvB relay fee;
+            # Litecoin's floor is 1000, so upstream does not run it for LTC.
+            extra: ""
+          - name: btc-doge
+            coins: particl,bitcoin,monero,dogecoin
+            target: tests/basicswap/extended/test_doge.py::Test
+            extra: ""
+          # Adversarial matrix on real nodes: lock spend dropped from the
+          # mempool, refund confirmed before spend, mercy release and invalid
+          # mercy, stranded payout swept, reverse B-lock recovery, lock spend
+          # not replaceable (RBF).
+          - name: btc-xmr-adversarial
+            coins: particl,bitcoin,monero
+            target: tests/basicswap/test_btc_xmr.py::TestBTC
+            sel: "test_01_e_dropped_lock_spend or test_02_e_leader_confirm_refund_before_spend or test_03_e_follower_recover_a_lock_tx_mercy_release or test_03_g_follower_recover_a_lock_tx_invalid_mercy or test_03_h_follower_sweeps_stranded_swipe_payout or test_04_b_follower_recover_b_lock_tx_reverse or test_017_lock_spend_not_replaceable"
+          # Brutal restart of a participant mid-swap, and bids placed while the
+          # offering node is down (Particl/XMR pair, same XMR adaptor protocol).
+          - name: xmr-restart-offline
+            coins: particl,monero
+            target: tests/basicswap/test_xmr_reload.py tests/basicswap/test_xmr_bids_offline.py
+            sel: "test_reload or test_bids_offline"
+          # Chain-A lock reorged out mid-swap (with and without the GPUbnb
+          # rebroadcast watcher) and Monero-side reorg of the XMR lock.
+          - name: btc-xmr-reorg
+            coins: particl,bitcoin,monero
+            target: tests/basicswap/extended/gpubnb_xmr_hardening.py::TestGpubnbBtcXmrHardening
+            sel: "test_gpubnb_"
+          - name: ltc-xmr-reorg
+            coins: particl,bitcoin,monero,litecoin
+            target: tests/basicswap/extended/gpubnb_xmr_hardening.py::TestGpubnbLtcXmrHardening
+            sel: "test_gpubnb_"
+          # DOGE <-> XMR: BasicSwap refuses the pair (DOGE has no SegWit,
+          # malleable lock txid). Our file keeps that refusal under watch.
+          - name: doge-xmr
+            coins: particl,bitcoin,monero,dogecoin
+            target: tests/basicswap/extended/gpubnb_doge_xmr_refusal.py
+            sel: "test_gpubnb_"
+          # Recovery logic with stubbed chains (unit level, not node evidence):
+          # reorged or evicted refund, replayed signatures, B-lock requeue,
+          # sighash type and recovered key-share checks.
+          - name: recovery-units
+            coins: particl
+            target: tests/basicswap/test_ads_recovery_coin_b_lock.py tests/basicswap/test_ads_recovery_refund_depth.py tests/basicswap/test_ads_recovery_replayed_sigs.py tests/basicswap/test_ads_recovery_requeue_lock_b.py tests/basicswap/test_sighash_type_check.py tests/basicswap/test_recovered_keyshare_check.py
+            sel: "test_"
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: GPUbnb lock watcher offline tests
+        run: python3 -m unittest discover -s asset-exchange/qualification/xmr-swaps -p 'test_*.py' -v
+
+      - name: Fetch BasicSwap at a pinned commit
+        run: |
+          set -euo pipefail
+          git init -q "$RUNNER_TEMP/bs"
+          git -C "$RUNNER_TEMP/bs" fetch -q --depth 1 https://github.com/basicswap/basicswap "$BASICSWAP_COMMIT"
+          git -C "$RUNNER_TEMP/bs" checkout -q FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/bs" rev-parse HEAD)" = "$BASICSWAP_COMMIT"
+          sha256sum "$RUNNER_TEMP/bs/LICENSE"
+          head -1 "$RUNNER_TEMP/bs/LICENSE"
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+
+      - name: Install BasicSwap (hash-pinned requirements)
+        working-directory: ${{ runner.temp }}/bs
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt --require-hashes
+          pip install .[dev]
+
+      - name: Download and verify node binaries
+        working-directory: ${{ runner.temp }}/bs
+        run: |
+          set -euo pipefail
+          basicswap-prepare --version --withcoins="${{ matrix.coins }}" | tee "$RUNNER_TEMP/core_versions.txt"
+          basicswap-prepare --bindir="$BIN_DIR" --preparebinonly --withcoins="${{ matrix.coins }}" 2>&1 | tee "$RUNNER_TEMP/prepare.log" | grep -iE 'verif|signature|valid|hash|Download' | head -80
+          find "$BIN_DIR" -maxdepth 2 -type f \( -name '*d' -o -name 'monero-wallet-rpc' \) -exec sha256sum {} + | tee "$RUNNER_TEMP/binaries.sha256"
+
+      - name: Run swap scenarios on Regtest nodes
+        working-directory: ${{ runner.temp }}/bs
+        run: |
+          set -euo pipefail
+          cp "$GITHUB_WORKSPACE"/asset-exchange/qualification/xmr-swaps/gpubnb_*.py tests/basicswap/extended/
+          export PYTHONPATH=$(pwd)
+          export PARTICL_BINDIR="$BIN_DIR/particl" BITCOIN_BINDIR="$BIN_DIR/bitcoin" XMR_BINDIR="$BIN_DIR/monero"
+          export LITECOIN_BINDIR="$BIN_DIR/litecoin" DOGE_BINDIR="$BIN_DIR/dogecoin"
+          # Full swap both directions, leader refund, follower refund (A lock),
+          # follower recovery when the B lock (XMR) side stops, fee validation.
+          sel="${{ matrix.sel }}"
+          if [ -z "$sel" ]; then
+            sel="test_01_a_full_swap or test_01_b_full_swap_reverse or test_02_a_leader_recover_a_lock_tx or test_03_a_follower_recover_a_lock_tx or test_04_a_follower_recover_b_lock_tx or test_01_0_lock_bad_prevouts${{ matrix.extra }}"
+          fi
+          read -ra targets <<< "${{ matrix.target }}"
+          # One pytest process per file: BasicSwap node tests set the
+          # multiprocessing start method at import time.
+          status=0; n=0
+          for t in "${targets[@]}"; do
+            n=$((n+1))
+            pytest -v -p no:cacheprovider "$t" -k "$sel" \
+              --junitxml="$RUNNER_TEMP/junit-${{ matrix.name }}-$n.xml" >> "$RUNNER_TEMP/pytest.log" 2>&1 \
+              || { status=1; tail -150 "$RUNNER_TEMP/pytest.log"; }
+          done
+          grep -E 'PASSED|FAILED|ERROR|passed|failed' "$RUNNER_TEMP/pytest.log" | tail -60
+          exit $status
+
+      - name: Summarise
+        if: always()
+        run: |
+          cat /tmp/gpubnb-evidence.txt 2>/dev/null || true
+          python3 - "$RUNNER_TEMP"/junit-${{ matrix.name }}-*.xml <<'PY'
+          import sys, xml.etree.ElementTree as ET, json
+          cases = []
+          for path in sys.argv[1:]:
+              try:
+                  cases += list(ET.parse(path).getroot().iter("testcase"))
+              except Exception as e:
+                  print("no junit:", path, e)
+          out = []
+          for tc in cases:
+              status = "PASS"
+              for tag in ("failure", "error", "skipped"):
+                  if tc.find(tag) is not None:
+                      status = tag.upper()
+              out.append({"test": tc.get("name"), "status": status, "seconds": float(tc.get("time", 0))})
+          for o in out:
+              print("XMR_SWAP", o["status"], o["test"], round(o["seconds"]))
+          PY
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: swaps-${{ matrix.name }}
+          path: |
+            ${{ runner.temp }}/junit-${{ matrix.name }}-*.xml
+            ${{ runner.temp }}/pytest.log
+            ${{ runner.temp }}/prepare.log
+            ${{ runner.temp }}/core_versions.txt
+            ${{ runner.temp }}/binaries.sha256
+          retention-days: 90

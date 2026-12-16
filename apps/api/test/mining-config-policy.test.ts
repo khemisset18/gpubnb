@@ -7,8 +7,12 @@ import {
   resourceMustStopForRental,
 } from '../src/mining-config-policy.js';
 
+const XMR_ADDRESS = '44AFFq5kSiGBoZ4NMDwYtN18obc8AemS33DBLWs3H7otXft3XjrpDtQGv7SqSsaBYBb98uNbr2VBBEt7f2wfn3RVGQBEP3A';
+const ETC_ADDRESS = '0x52908400098527886E0F7030069857D2E4169EE7';
+
 const validGpuInput = {
-  mode: 'GPUBNB_MANAGED' as const,
+  mode: 'OWNER_POOL' as const,
+  ownerPoolEndpoint: 'stratum+ssl://pool.example.com:443',
   resourceKind: 'GPU' as const,
   resourceId: 'gpu:machine_1:0',
   profileId: 'trex_rvn_kawpow',
@@ -26,7 +30,7 @@ const validCpuInput = {
   resourceKind: 'CPU' as const,
   resourceId: 'cpu:machine_1:package_0',
   profileId: 'xmrig_randomx',
-  walletAddress: '4ExamplePublicAddress123456',
+  walletAddress: XMR_ADDRESS,
   workerName: 'host_cpu_0',
   ownerPoolEndpoint: 'stratum+ssl://pool.example.com:443',
   ownerPoolSecretRef: 'secret://owner/pool/cpu-0',
@@ -57,8 +61,8 @@ const throwsMessage = (fn: () => unknown, message: string) => {
 };
 
 describe('mining configuration policy', () => {
-  it('charges one percent only for the managed pool', () => {
-    assert.equal(platformFeeBasisPoints('GPUBNB_MANAGED'), 100);
+  it('takes no GPUbnb commission in any mode', () => {
+    assert.equal(platformFeeBasisPoints('GPUBNB_MANAGED'), 0);
     assert.equal(platformFeeBasisPoints('OWNER_POOL'), 0);
     assert.equal(platformFeeBasisPoints('DISABLED'), 0);
   });
@@ -149,8 +153,43 @@ describe('mining configuration policy', () => {
     const input = miningConfigurationInputSchema.parse({
       ...validGpuInput,
       profileId: 'lolminer_etchash',
+      walletAddress: ETC_ADDRESS,
     });
     assert.doesNotThrow(() => authorizeMiningConfigurationUpdate(input, { ...validContext, gpuVendor: 'AMD' }));
+  });
+
+  it('refuses the GPUbnb managed pool: GPUbnb operates no pool and holds no rewards', () => {
+    const input = miningConfigurationInputSchema.parse({
+      ...validGpuInput,
+      mode: 'GPUBNB_MANAGED',
+      ownerPoolEndpoint: undefined,
+      profileId: 'lolminer_etchash',
+      walletAddress: ETC_ADDRESS,
+    });
+    throwsMessage(() => authorizeMiningConfigurationUpdate(input, validContext), 'managed_pool_not_available');
+  });
+
+  it('refuses a payout address of another network', () => {
+    const cpuContext = {
+      ...validContext,
+      resourceKind: 'CPU' as const,
+      resourceId: validCpuInput.resourceId,
+      gpuVendor: undefined,
+    };
+    for (const walletAddress of [
+      'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq',
+      '0x52908400098527886E0F7030069857D2E4169EE7',
+      '4ExamplePublicAddress123456',
+    ]) {
+      const input = miningConfigurationInputSchema.parse({ ...validCpuInput, walletAddress });
+      throwsMessage(() => authorizeMiningConfigurationUpdate(input, cpuContext), 'mining_wallet_address_invalid');
+    }
+    const gpuInput = miningConfigurationInputSchema.parse({
+      ...validGpuInput,
+      profileId: 'lolminer_etchash',
+      walletAddress: XMR_ADDRESS,
+    });
+    throwsMessage(() => authorizeMiningConfigurationUpdate(gpuInput, validContext), 'mining_wallet_address_invalid');
   });
 
   it('requires CPU-specific limits', () => {

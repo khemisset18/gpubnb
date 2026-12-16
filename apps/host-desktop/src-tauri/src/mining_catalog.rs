@@ -86,6 +86,7 @@ pub const MINING_PROFILES: &[MiningProfile] = &[
         enabled: false,
     },
     MiningProfile {
+        // Flux is no longer mineable (PoUW v2 at block 2,020,000): never enabled.
         id: "lolminer_flux_zelhash",
         symbol: "FLUX",
         algorithm: "zelhash",
@@ -102,9 +103,10 @@ pub const MINING_PROFILES: &[MiningProfile] = &[
         enabled: false,
     },
     MiningProfile {
+        // Cortex mines Cuckaroo 30 (Cuckatoo 32 is Grin's); historical id kept, never enabled.
         id: "lolminer_ctxc_cuckatoo32",
         symbol: "CTXC",
-        algorithm: "cuckatoo32",
+        algorithm: "cuckaroo30",
         miner: "lolminer",
         vendors: AMD_AND_NVIDIA,
         enabled: false,

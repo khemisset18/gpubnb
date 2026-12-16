@@ -9,3 +9,10 @@ apps/api/admission/evidence/** -text
 compliance/evidence/** -text
 apps/host-desktop/THIRD-PARTY-NOTICES.rust.txt -text
 programs/gpu_escrow/THIRD-PARTY-NOTICES.rust.txt -text
+# The same verbatim texts are exempt from `git diff --check` (diff-integrity job): their
+# trailing spaces belong to the upstream text and removing them would break the SHA-256.
+config/license-guard/evidence/** -whitespace
+config/license-guard/spdx/** -whitespace
+compliance/evidence/** -whitespace
+**/THIRD-PARTY-NOTICES*.txt -whitespace
+docs/asset-exchange/research/2026-10-30/sources/** -text -whitespace

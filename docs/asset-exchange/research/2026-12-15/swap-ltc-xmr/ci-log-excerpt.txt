@@ -1,0 +1,17 @@
+3f78b4fb878a8ef07f74cbe942d58cc8b592608cdad0b58e610ddcfae83a8a90  /home/runner/work/_temp/bs/LICENSE
+The MIT License (MIT)
+63fb440cdc5e2e7d46144b8e3a47dab4725fa9c056a77b8b12b11854504f4838  /tmp/cached_bin/litecoin/litecoind
+f035a7c555aec692705012027a64707f38adeabc4a4c9244f259cd78bb2e84f1  /tmp/cached_bin/monero/monerod
+06f36de37bda72ff377c11700ba622fef435d27510c883e9c83a27ba3c46ba1f  /tmp/cached_bin/monero/monero-wallet-rpc
+02e4491d63427e7a92a6b52e0686d5cb2ae530f403465027f97568d414fdb6db  /tmp/cached_bin/bitcoin/bitcoind
+9f8470c837c7bb87b9d7733da9f4a3d3e34251bd47cfa47fd07401d633859c17  /tmp/cached_bin/particl/particld
+============ 1 failed, 6 passed, 60 deselected in 780.34s (0:13:00) ============
+XMR_SWAP PASS test_01_0_lock_bad_prevouts 62
+XMR_SWAP PASS test_01_a_full_swap 139
+XMR_SWAP PASS test_01_b_full_swap_reverse 180
+XMR_SWAP PASS test_02_a_leader_recover_a_lock_tx 86
+XMR_SWAP PASS test_03_a_follower_recover_a_lock_tx 139
+XMR_SWAP PASS test_04_a_follower_recover_b_lock_tx 172
+XMR_SWAP FAILURE test_11_fee_validation 2
+SHA256 digest of uploaded artifact is 6418f3c7af07adee743143f1073582e03acb0af91e84bf9446e15ea94e51c517
+Artifact swaps-ltc-xmr has been successfully uploaded! Final size is 30623 bytes. Artifact ID is 16836790565

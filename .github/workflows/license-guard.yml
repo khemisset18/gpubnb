@@ -21,7 +21,9 @@ jobs:
         with:
           node-version: 22
       - name: Test the Zero Royalty guard (positive and negative case per refusal type)
-        run: node --test scripts/zero-royalty.test.mjs scripts/os-sbom-compare.test.mjs scripts/marketplace-matrix.test.mjs
+        run: node --test scripts/zero-royalty.test.mjs scripts/os-sbom-compare.test.mjs scripts/marketplace-matrix.test.mjs scripts/global-matrix.test.mjs
+      - name: Check the global qualification matrix (statuses, evidence, NO-GO rule)
+        run: node scripts/global-matrix.mjs check
       - name: Check the rights registry against the repository
         # Fails on an un-inventoried component, a lockfile, pin, base image or download that
         # changed, altered or expired evidence, a hand-edited registry or list, or an

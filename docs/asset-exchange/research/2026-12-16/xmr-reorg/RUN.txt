@@ -1,0 +1,5 @@
+Run: https://github.com/khemisset18/gpubnb/actions/runs/49685741897 (commit 16549f4ba0e2904fa54bcf6a97256f3e1f02a53a), jobs btc-xmr-reorg 153046557645 and ltc-xmr-reorg 153046557352
+BasicSwap ba9db2e (MIT), Regtest. Chain-A lock invalidated on every node mid-swap.
+Observed on BTC and LTC: the lock did not come back into the node mempool although testmempoolaccept would accept it (reject_reason=None); BasicSwap did not rebroadcast it within 180 s.
+Safety held: the follower never sent the XMR lock, the leader inputs stayed unspent. Liveness gap: the swap stalls until it times out.
+Real funds: none

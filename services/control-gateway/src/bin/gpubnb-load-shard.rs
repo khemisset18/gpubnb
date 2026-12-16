@@ -669,7 +669,9 @@ fn build_client_endpoint(gateway: SocketAddr, ca_cert: &Path) -> Result<quinn::E
     if cert_count == 0 {
         bail!("CA certificate file contained no certificates");
     }
-    let mut tls = rustls::ClientConfig::builder()
+    let mut tls = rustls::ClientConfig::builder_with_provider(ring_tls_provider())
+        .with_safe_default_protocol_versions()
+        .expect("ring provider supports the default TLS versions")
         .with_root_certificates(roots)
         .with_no_client_auth();
     tls.alpn_protocols = vec![CONTROL_GATEWAY_ALPN.as_bytes().to_vec()];
@@ -871,4 +873,13 @@ fn print_usage() {
            --max-connect-p99-ms N --max-presence-p99-ms N --max-failure-bps N --require-pass\n\n\
          Every generated machine id is namespaced as load_machine_<run-id>_<absolute-index>."
     );
+}
+
+/// TLS provider of this binary: `ring`, kept on purpose (no C toolchain, licences already
+/// qualified). rustls 0.23.48 deprecates it because it offers no post-quantum key exchange;
+/// moving to a post-quantum provider is tracked in docs/compliance/GLOBAL_QUALIFICATION_MATRIX.md.
+fn ring_tls_provider() -> std::sync::Arc<rustls::crypto::CryptoProvider> {
+    #[allow(deprecated)]
+    let provider = rustls::crypto::ring::default_provider();
+    std::sync::Arc::new(provider)
 }

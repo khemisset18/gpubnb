@@ -1,0 +1,4 @@
+run: https://github.com/khemisset18/gpubnb/actions/runs/49444835052
+job: 152203186546 (ltc-btc-swap) conclusion=success
+commit: 6fd9db9d9871974675b9639c88dc83a6b9b32ecd
+full-log-sha256: f6fd182b13e9e210b6fdb9efc988bca93fe28a2ead70f788e7ece1eeb8a0eb53

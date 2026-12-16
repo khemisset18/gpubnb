@@ -1,0 +1,10 @@
+/home/runner/work/_temp/pair/litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz: OK
+/home/runner/work/_temp/pair/bitcoin-31.1-x86_64-linux-gnu.tar.gz: OK
+PAIR PASS {"pair": "LTC/BTC", "scenario": "provenance", "status": "PASS", "litecoin": "/LitecoinCore:0.21.5.8/", "bitcoin": "/Satoshi:31.1.0/"}
+PAIR PASS {"pair": "LTC/BTC", "scenario": "happy_path", "status": "PASS", "aliceLockLtc": "e339ea01ace919193a0771c8d7284fb08927947239d118c8aaf443e1183c32ab", "bobLockBtc": "1d235339c2bff14d65662e39db7103207e5bd00304b581cacfac0b5d2f8318de", "aliceClaimBtc": "9ba3f5e9d8efd007f6575f34d6e3010c3a80e48defd737df27a7096c92db4b4e", "bobClaimLtc": "d100d3f20ad2e4661fdc7347f4e2e3cec93c060b9650ed3c40f551e5e1eacb4d", "preimageExtractedFromChain": true}
+PAIR PASS {"pair": "LTC/BTC", "scenario": "timeout_ordering", "status": "PASS", "refused": [[20, 20], [24, 6]], "accepted": [[40, 6], [48, 6]], "blockSeconds": {"litecoin": 150, "bitcoin": 600}, "safetySeconds": 1800}
+PAIR PASS {"pair": "LTC/BTC", "scenario": "bob_refuses_lock", "status": "PASS", "earlyRefundReason": "non-final", "aliceRefundLtc": "ae43ded2445cb2e5f2399189db9f9ad28732dd24d40bf1831a2323fc1a350859"}
+PAIR PASS {"pair": "LTC/BTC", "scenario": "alice_vanishes", "status": "PASS", "bobRefundBtc": "dc178586f8322e5d9056275b29dd4ee189bc20012bc399e45a5ba20eb37e706d", "aliceRefundLtc": "27d594bcae080c09d5f536a3b6fa1911ff171b385212d30516dca6ff688328b1", "bobRefundBeforeAlice": true}
+PAIR PASS {"pair": "LTC/BTC", "scenario": "wrong_amount_lock", "status": "PASS", "lockedSats": 399999999, "agreedSats": 400000000, "bobLocks": false}
+SHA256 digest of uploaded artifact is 414032d356622d7feb6f18f555641091797aa49d2b922925e59d60bc33b66f69
+Artifact ltc-btc-swap has been successfully uploaded! Final size is 1066 bytes. Artifact ID is 16835024957

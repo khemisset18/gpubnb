@@ -1,0 +1,4 @@
+run: https://github.com/khemisset18/gpubnb/actions/runs/49444350719
+job: 152201517379 (btc-xmr) conclusion=success
+commit: eee7913109c02e3c46a394c74f8a82af64a45dda
+full-log-sha256: 26dfa7d94ce95cd32ab3827a236d993c221b098801b9a1720414760d0e5b18f5

@@ -1,0 +1,4 @@
+run: https://github.com/khemisset18/gpubnb/actions/runs/49440153030
+job: 152187230681 (monero-regtest)
+commit: cd440132a2be0b76603fecd0e89d9aac6f663444
+full-log-sha256: c916667cd73b852593879636e9f171e8fabfb59a58e40ab8a3e8a2e8a86d50d1

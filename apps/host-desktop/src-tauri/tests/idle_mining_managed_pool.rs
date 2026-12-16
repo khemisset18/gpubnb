@@ -35,10 +35,10 @@ fn approved_config() -> ApprovedMiningConfig {
 }
 
 #[test]
-fn managed_pool_keeps_exact_one_percent_and_owner_receives_rest() {
+fn managed_pool_takes_no_gpubnb_commission_and_owner_receives_all() {
     let split = calculate_reward_split(1_000_000, MiningFeeMode::ManagedGpuBnbPool);
-    assert_eq!(split.platform_atomic_units, 10_000);
-    assert_eq!(split.owner_atomic_units, 990_000);
+    assert_eq!(split.platform_atomic_units, 0);
+    assert_eq!(split.owner_atomic_units, 1_000_000);
     assert_eq!(
         split.owner_atomic_units + split.platform_atomic_units,
         1_000_000

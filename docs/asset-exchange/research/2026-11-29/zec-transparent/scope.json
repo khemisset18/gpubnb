@@ -1,0 +1,11 @@
+{
+  "executionCommit": "a2dc7c9dadc277404787b8c9d5c24dcc4d8ce29a",
+  "harnessCommit": "7c82cd7f46cd7cc610f040f7e69324e6a0167c93",
+  "tree": "e5eeb2ac5940fc46cefe3abd97d38fb825c81651",
+  "baseline": "5bc136a0246fa74a68b60d49e9ffc43a0ce618e1",
+  "profile": "ZEC_TRANSPARENT_V1",
+  "network": "regtest",
+  "version": 5,
+  "consensusBranch": "77190ad9",
+  "nodes": 2
+}

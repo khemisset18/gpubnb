@@ -1,6 +1,6 @@
 # Décision finale · offre commerciale Zero Royalty
 
-Mise à jour : 14 décembre 2026 (profil VM GPU ajouté, PR #445 ; consolidation des 412 PR et correction du test E2E « audio », section 16 ; location de VM GPU reliée de bout en bout et testée sans matériel, section 17). Rapport en 15 points. Chaque constat cite une preuve stockée sous `compliance/evidence/` par son empreinte SHA-256, un run de CI ou un fichier du dépôt. Ce document ne donne pas de taux de conformité : un seul composant refusé dans une combinaison suffit à refuser la combinaison.
+Mise à jour : 16 décembre 2026 (finalisation globale, section 18 ; profil VM GPU ajouté, PR #445 ; consolidation des 412 PR et correction du test E2E « audio », section 16 ; location de VM GPU reliée de bout en bout et testée sans matériel, section 17). Rapport en 15 points. Chaque constat cite une preuve stockée sous `compliance/evidence/` par son empreinte SHA-256, un run de CI ou un fichier du dépôt. Ce document ne donne pas de taux de conformité : un seul composant refusé dans une combinaison suffit à refuser la combinaison.
 
 ## 1. Décision
 
@@ -92,7 +92,7 @@ Restent :
   - 4 261 fichiers MIT, 60 Apache-2.0, 16 SGI-B-2.0 (GLX), 3 BSL-1.0 ;
   - du GPL seulement dans les en-têtes noyau, ou en double licence GPL/MIT ;
   - aucune clause non commerciale, de redevance ou de restriction d'usage.
-  
+
   Preuves : `0d1a0472ecc8` (`docs/license.rst`) et `951449c2b1db` (recensement SPDX). L'entrée reste UNKNOWN pour une seule raison de licence : SGI-B-2.0 et GPL-1.0-or-later ne sont pas encore classés par la politique (décision D-3, section 14). Mesa 25.0.7 de l'ISO reste régi par l'inventaire Debian.
 - **Chargeur Vulkan Khronos** : Apache-2.0. `43c0a37e6a0f`. CONDITIONAL (notice).
 - **Chargeur OpenCL ICD Khronos** : Apache-2.0. `c71d239df917`. CONDITIONAL.
@@ -245,3 +245,16 @@ Détail : `VM_GPU_RENTAL_E2E.md`. Branche `claude/vm-gpu-rental-e2e`, PR brouill
 - **Défaut de la clé de test corrigé** (établi) : le service de démarrage attendait `tty1`, tenu par le login, et le banc ou l'essai ne démarrait parfois jamais ; même cause pour le contrôle `fullGuest`, qui expirait déjà sur la branche de base. Après correction, banc 5 contrôles sur 5 (dont la VM complète qui voit la carte sans firmware GPU) et location 16 sur 16 (runs 49426040483 et 49426032402, commit `58f01e48`) ; les 41 contrôles CI de la PR sont verts.
 - **Ce que ces preuves ne couvrent pas** : une carte NVIDIA réelle (aucun émulateur n'en expose), l'effacement de la VRAM, la lecture des copyrights de l'ISO (B-04, dont noVNC), les questions juridiques de la section 4 de `VM_GPU_PASSTHROUGH.md` et les décisions de la section 14.
 - **Décision : NO-GO inchangé.** Le registre d'admission reste vide ; aucune location payante ne peut démarrer. Le parcours `gpubnb.rentale2e=1` de la clé de test est prêt pour l'essai sur la GTX 1650 du propriétaire.
+
+## 18. Finalisation globale (16 décembre 2026, PR #449)
+
+Matrice globale, une ligne par fonctionnalité, avec les sept statuts demandés : `GLOBAL_QUALIFICATION_MATRIX.md` (source `compliance/global-matrix.json`, vérifiée en CI par `scripts/global-matrix.mjs`). La CI refuse tout statut « VALIDÉ EN CONDITIONS RÉELLES », « AUDITÉ » ou « PRÊT POUR LA PRODUCTION » sans preuve physique, d'audit ou juridique, et toute décision autre que NO-GO tant qu'une ligne n'est pas prête. Au 16 décembre : 77 lignes, aucune au-delà de « TESTÉ EN LABORATOIRE ».
+
+- **CI de `main`** : les deux échecs du 15 décembre sont corrigés (`diff-integrity` : textes de licence verbatim exemptés de `git diff --check` ; Data Plane : API rustls 0.23.49 dépréciée remplacée par `builder_with_provider(ring)`).
+- **Minage** : gratuit, commission GPUbnb 0 % dans tous les modes, pool géré refusé (il détiendrait les récompenses des propriétaires). Les frais des éditeurs de mineurs sont affichés (lolMiner 0,7 à 2 %, XMRig officiel 1 %) ; FLUX (plus minable depuis PoUW v2) et CTXC (algorithme erroné) ne peuvent plus être activés ; les adresses sont vérifiées selon le réseau. Registre sourcé de 21 cryptomonnaies : `compliance/mining/coin-registry.json`. BTC, BCH, LTC, DOGE, ZEC, KAS, ALEO, ALPH et ETC sont dominés par des ASIC et ne sont pas présentés comme rentables sur CPU ou GPU. D-4 (XMRig à 0 % depuis la source GPL) reste à exécuter ; lolMiner reste DENIED.
+- **Exchange** : arbre `asset-exchange/` de la PR #448 consolidé sans modifier la marketplace ; gratuit par construction (seule la politique de frais nulle est appariée, plafond administrateur à 0) ; carnet d'ordres pair à pair signé Ed25519, sans serveur. Dossier préparatoire MiCA/AMLR : `EXCHANGE_MICA_DECENTRALISATION_DOSSIER.md` (pas un avis juridique ; textes officiels inaccessibles depuis l'environnement de travail, sources secondaires signalées). XMR/DOGE reste bloqué (BasicSwap v0.19.6 refuse la paire, txid DOGE malléable) ; ZEC/XMR en développement (aucune interface ZEC libre).
+- **Registre des droits** : régénéré après l'import des workflows de l'Exchange : 17 composants CI ajoutés en UNKNOWN (actions GitHub épinglées par commit et téléchargements de ces workflows), à qualifier.
+- **Tests locaux du 16 décembre** : API 776/776 (PostgreSQL 16, Valkey), Host Rust 516/516, Exchange 338/338, edge et control-gateway clippy `-D warnings` propres.
+
+**Décision : NO-GO inchangé.** Restent indispensables : l'essai sur la GTX 1650 et sur un GPU AMD ou Intel, l'audit de sécurité indépendant, l'avis juridique (marketplace et Exchange) et les décisions D-2 à D-7.
+
