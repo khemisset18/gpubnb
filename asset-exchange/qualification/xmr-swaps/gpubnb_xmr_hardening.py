@@ -12,6 +12,7 @@ checks safety: the follower never sends the XMR lock and the leader's coins
 stay unspent.
 """
 import logging
+import os
 import random
 
 from basicswap.basicswap import BidStates, Coins, SwapTypes
@@ -19,6 +20,12 @@ from tests.basicswap.util.common import wait_for_bid, wait_for_offer
 from tests.basicswap.test_xmr import callnoderpc, pause_event, test_delay_event
 from tests.basicswap.test_btc_xmr import TestBTC as _BTCHarness
 from tests.basicswap.test_ltc_xmr import TestLTC as _LTCHarness
+
+
+def _evidence(line: str) -> None:
+    logging.warning(line)
+    with open(os.environ.get("GPUBNB_EVIDENCE", "/tmp/gpubnb-evidence.txt"), "a") as out:
+        out.write(line + "\n")
 
 
 class _ReorgScenario:
@@ -63,7 +70,7 @@ class _ReorgScenario:
             reason = None
             if not in_pool:
                 reason = self.callnoderpc("testmempoolaccept", [[raw]])[0].get("reject-reason")
-            logging.warning(f"GPUBNB_REORG {coin_from.name} a_lock={txid} invalidated_block={block} "
+            _evidence(f"GPUBNB_REORG {coin_from.name} a_lock={txid} invalidated_block={block} "
                             f"back_in_mempool={in_pool} reject_reason={reason}")
         finally:
             pause_event.set()
@@ -74,7 +81,7 @@ class _ReorgScenario:
             wait_for_bid(test_delay_event, sc[1], bid_id, BidStates.SWAP_COMPLETED, sent=True, wait_for=420)
             final = self.callnoderpc("getrawtransaction", [txid, True])
             assert final.get("blockhash") not in (None, block), "lock not re-mined on the new branch"
-            logging.warning(f"GPUBNB_REORG_RESULT completed_after_reorg a_lock_reconfirmed={final['blockhash']}")
+            _evidence(f"GPUBNB_REORG_RESULT completed_after_reorg a_lock_reconfirmed={final['blockhash']}")
             return
 
         # The node dropped the lock (e.g. a coinbase input became immature again).
@@ -87,7 +94,7 @@ class _ReorgScenario:
         for prev_txid, prev_vout in inputs:
             assert self.callnoderpc("gettxout", [prev_txid, prev_vout, True]) is not None, \
                 "leader input spent elsewhere"
-        logging.warning(f"GPUBNB_REORG_RESULT safe_stall xmr_lock_not_sent leader_inputs_unspent reason={reason}")
+        _evidence(f"GPUBNB_REORG_RESULT safe_stall xmr_lock_not_sent leader_inputs_unspent reason={reason}")
 
 
 class TestGpubnbBtcXmrHardening(_ReorgScenario, _BTCHarness):

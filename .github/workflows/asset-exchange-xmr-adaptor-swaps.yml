@@ -150,6 +150,7 @@ jobs:
       - name: Summarise
         if: always()
         run: |
+          cat /tmp/gpubnb-evidence.txt 2>/dev/null || true
           python3 - "$RUNNER_TEMP"/junit-${{ matrix.name }}-*.xml <<'PY'
           import sys, xml.etree.ElementTree as ET, json
           cases = []
