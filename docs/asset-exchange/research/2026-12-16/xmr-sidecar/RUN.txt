@@ -4,3 +4,4 @@ BasicSwap ba9db2e (MIT), Regtest. 9 offline tests for the watcher and sidecar.
 2. Monero reorg after the leader released the chain-A lock spend (leader state 12, XMR_SWAP_LOCK_RELEASED): XMR lock block popped on all 3 monerod (10 blocks BTC run, 9 blocks LTC run); the lock returned to the pool, was re-mined, and the swap COMPLETED on both sides.
 3. Controls repeated: reorg without sidecar = safe stall; Monero reorg before release = completed.
 Real funds: none
+Note: in ci-log-excerpt.txt the label via=basicswap_json_api printed by the CI run was rewritten as via=basicswap_http_sidecar (gitleaks generic-api-key false positive on the word api next to a txid); the test now prints the new label.

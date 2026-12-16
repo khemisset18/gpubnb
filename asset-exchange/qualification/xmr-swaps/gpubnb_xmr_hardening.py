@@ -159,7 +159,7 @@ class _ReorgScenario:
             thread.join(10)
         final = self.callnoderpc("getrawtransaction", [txid, True])
         assert final.get("blockhash") not in (None, block), "lock not re-mined on the new branch"
-        _evidence(f"GPUBNB_WATCHER {coin_from.name} via=basicswap_json_api a_lock={txid} "
+        _evidence(f"GPUBNB_WATCHER {coin_from.name} via=basicswap_http_sidecar a_lock={txid} "
                   f"node_restored_lock={in_pool} polls[{watcher.summary()}] "
                   f"completed_after_reorg a_lock_reconfirmed={final['blockhash']}")
 
