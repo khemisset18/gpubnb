@@ -1,0 +1,32 @@
+3f78b4fb878a8ef07f74cbe942d58cc8b592608cdad0b58e610ddcfae83a8a90  /home/runner/work/_temp/bs/LICENSE
+The MIT License (MIT)
+b19731ccf022711fb873764c6b31f1e80ce9a1aacf0241286d7267b5532c3593  /tmp/cached_bin/dogecoin/dogecoind
+f035a7c555aec692705012027a64707f38adeabc4a4c9244f259cd78bb2e84f1  /tmp/cached_bin/monero/monerod
+06f36de37bda72ff377c11700ba622fef435d27510c883e9c83a27ba3c46ba1f  /tmp/cached_bin/monero/monero-wallet-rpc
+02e4491d63427e7a92a6b52e0686d5cb2ae530f403465027f97568d414fdb6db  /tmp/cached_bin/bitcoin/bitcoind
+9f8470c837c7bb87b9d7733da9f4a3d3e34251bd47cfa47fd07401d633859c17  /tmp/cached_bin/particl/particld
+2026-12-15 02:16:45 BasicSwap1 DEBUG : TEST: wait_for_bid_states 000000006b20a30a7859f06be6ce93c3408be6ae75d23c259f2d1634, state [<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED: 19>, <BidStates.XMR_SWAP_FAILED_NOTHING_TO_RECOVER: 41>]
+2026-12-15 02:16:56 BasicSwap1 DEBUG : TEST: wait_for_bid_states 000000006b20a30a7859f06be6ce93c3408be6ae75d23c259f2d1634: Bid state 27, target [<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED: 19>, <BidStates.XMR_SWAP_FAILED_NOTHING_TO_RECOVER: 41>].
+2026-12-15 02:17:06 BasicSwap1 DEBUG : TEST: wait_for_bid_states 000000006b20a30a7859f06be6ce93c3408be6ae75d23c259f2d1634: Bid state 27, target [<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED: 19>, <BidStates.XMR_SWAP_FAILED_NOTHING_TO_RECOVER: 41>].
+2026-12-15 02:17:16 BasicSwap1 DEBUG : TEST: wait_for_bid_states 000000006b20a30a7859f06be6ce93c3408be6ae75d23c259f2d1634: Bid state 9, target [<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED: 19>, <BidStates.XMR_SWAP_FAILED_NOTHING_TO_RECOVER: 41>].
+2026-12-15 02:17:27 BasicSwap1 DEBUG : TEST: wait_for_bid_states 000000006b20a30a7859f06be6ce93c3408be6ae75d23c259f2d1634: Bid state 24, target [<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED: 19>, <BidStates.XMR_SWAP_FAILED_NOTHING_TO_RECOVER: 41>].
+2026-12-15 02:17:37 BasicSwap1 DEBUG : TEST: wait_for_bid_states 000000006b20a30a7859f06be6ce93c3408be6ae75d23c259f2d1634: Bid state 24, target [<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED: 19>, <BidStates.XMR_SWAP_FAILED_NOTHING_TO_RECOVER: 41>].
+2026-12-15 02:17:39 BasicSwap1 DEBUG : TEST: wait_for_bid_states found 000000006b20a30a7859f06be6ce93c3408be6ae75d23c259f2d1634: Bid state 19, target [<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED: 19>, <BidStates.XMR_SWAP_FAILED_NOTHING_TO_RECOVER: 41>].
+2026-12-15 02:17:44 BasicSwap0 DEBUG : TEST: wait_for_bid_states 000000006b20a3466dcf60f98a9e77759d4ea6c7f3ce25496e7cd68f, state (<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED_SWIPED: 18>, <BidStates.XMR_SWAP_SCRIPT_TX_PREREFUND: 14>)
+2026-12-15 02:17:55 BasicSwap0 DEBUG : TEST: wait_for_bid_states 000000006b20a3466dcf60f98a9e77759d4ea6c7f3ce25496e7cd68f: Bid state 27, target (<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED_SWIPED: 18>, <BidStates.XMR_SWAP_SCRIPT_TX_PREREFUND: 14>).
+2026-12-15 02:18:05 BasicSwap0 DEBUG : TEST: wait_for_bid_states 000000006b20a3466dcf60f98a9e77759d4ea6c7f3ce25496e7cd68f: Bid state 10, target (<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED_SWIPED: 18>, <BidStates.XMR_SWAP_SCRIPT_TX_PREREFUND: 14>).
+2026-12-15 02:18:15 BasicSwap0 DEBUG : TEST: wait_for_bid_states 000000006b20a3466dcf60f98a9e77759d4ea6c7f3ce25496e7cd68f: Bid state 9, target (<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED_SWIPED: 18>, <BidStates.XMR_SWAP_SCRIPT_TX_PREREFUND: 14>).
+2026-12-15 02:18:25 BasicSwap0 DEBUG : TEST: wait_for_bid_states 000000006b20a3466dcf60f98a9e77759d4ea6c7f3ce25496e7cd68f: Bid state 9, target (<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED_SWIPED: 18>, <BidStates.XMR_SWAP_SCRIPT_TX_PREREFUND: 14>).
+2026-12-15 02:18:35 BasicSwap0 DEBUG : TEST: wait_for_bid_states 000000006b20a3466dcf60f98a9e77759d4ea6c7f3ce25496e7cd68f: Bid state 14, target (<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED_SWIPED: 18>, <BidStates.XMR_SWAP_SCRIPT_TX_PREREFUND: 14>).
+2026-12-15 02:18:45 BasicSwap0 DEBUG : TEST: wait_for_bid_states 000000006b20a3466dcf60f98a9e77759d4ea6c7f3ce25496e7cd68f: Bid state 14, target (<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED_SWIPED: 18>, <BidStates.XMR_SWAP_SCRIPT_TX_PREREFUND: 14>).
+2026-12-15 02:18:55 BasicSwap0 DEBUG : TEST: wait_for_bid_states 000000006b20a3466dcf60f98a9e77759d4ea6c7f3ce25496e7cd68f: Bid state 14, target (<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED_SWIPED: 18>, <BidStates.XMR_SWAP_SCRIPT_TX_PREREFUND: 14>).
+2026-12-15 02:19:05 BasicSwap0 DEBUG : TEST: wait_for_bid_states 000000006b20a3466dcf60f98a9e77759d4ea6c7f3ce25496e7cd68f: Bid state 14, target (<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED_SWIPED: 18>, <BidStates.XMR_SWAP_SCRIPT_TX_PREREFUND: 14>).
+2026-12-15 02:19:11 BasicSwap0 DEBUG : TEST: wait_for_bid_states found 000000006b20a3466dcf60f98a9e77759d4ea6c7f3ce25496e7cd68f: Bid state 14, target (<BidStates.BID_STALLED_FOR_TEST: 24>, <BidStates.XMR_SWAP_FAILED_SWIPED: 18>, <BidStates.XMR_SWAP_SCRIPT_TX_PREREFUND: 14>).
+================= 5 passed, 10 deselected in 446.14s (0:07:26) =================
+XMR_SWAP PASS test_01_a_full_swap 99
+XMR_SWAP PASS test_01_b_full_swap_reverse 89
+XMR_SWAP PASS test_02_a_leader_recover_a_lock_tx 57
+XMR_SWAP PASS test_03_a_follower_recover_a_lock_tx 94
+XMR_SWAP PASS test_04_a_follower_recover_b_lock_tx 106
+SHA256 digest of uploaded artifact is 9bc63d0046d3e8e1bb1c618a472c964f9000aae5aec6d9d9ac13f05048285c58
+Artifact swaps-btc-doge has been successfully uploaded! Final size is 27533 bytes. Artifact ID is 16835149821

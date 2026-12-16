@@ -1,0 +1,17 @@
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c52", "network": "regtest", "peers": 0, "rejectnonstd": true, "restart": false}
+{"block": "368c9abac90431d74581acc8245d0f9292a7b459b9fb6c47d110e2b65a321226", "case": "public-plan-payment-replayed", "grains": 998500, "height": 105, "rate": 1000, "txid": "aeb7cb12cce407bcb2bde5b1dc64ef8e695bfdc37efa83e54bb15fc1ee28f938"}
+{"block": "cdd8d3e4e4e96d847debeab05da817dc2b5992f84b8598721aca7831a6132667", "case": "public-plan-payment-replayed", "grains": 996500, "height": 106, "rate": 1000, "txid": "148571ba6f3e3f0aed966b6e77a785e3b4d1b3ff3181674e94d251c679c11304"}
+{"case": "node-stopped", "exit": 0, "network": "regtest"}
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c52", "network": "regtest", "peers": 0, "rejectnonstd": true, "restart": false}
+{"block": "d6ff1514e4580a0c2e7a7ee063bad9e9c4a37e214d025e6c0e5bb3b38784cba8", "case": "public-plan-payment-replayed", "grains": 998000, "height": 105, "rate": 11000, "txid": "02fc60b84ca278bd79b9b0304fec04edfc6d41c92302947f20a52497c90de726"}
+{"block": "a9823236bc6a636ff0baf3b6a77ca1334cbbcd87d10c49e66931537907db7f82", "case": "public-plan-payment-replayed", "grains": 995000, "height": 106, "rate": 11000, "txid": "518d4a39bc8f6377a8671e0c3f28d694c72e81519a5df9ecb38e4f1f4410b397"}
+{"case": "node-stopped", "exit": 0, "network": "regtest"}
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c52", "network": "regtest", "peers": 0, "rejectnonstd": true, "restart": false}
+{"block": "568037f27db3d01cabaa3e9bac6494bdee6d8b02812e65cac96225ffb5351257", "case": "public-plan-payment-replayed", "grains": 997000, "height": 105, "rate": 20000, "txid": "b011a1a8e8f79f180eb673841763a4ef746c2cfdca6b9b7fb2120c5f552458e8"}
+{"block": "8411c26b435a5dde1401d1d4f73374fd0c5f2741534c535651f81acb120cb0c7", "case": "public-plan-payment-replayed", "grains": 994000, "height": 106, "rate": 20000, "txid": "7f0679ff0aa86eacc74f71117e8effb9e578c99f50735611ab21891536e65553"}
+{"case": "node-stopped", "exit": 0, "network": "regtest"}
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c52", "network": "regtest", "peers": 0, "rejectnonstd": true, "restart": false}
+{"block": "6a2a85aef41828e79d1230b7698ef7321815cba7a55e828393d98ab4e33052a8", "case": "public-plan-payment-replayed", "grains": 997000, "height": 105, "rate": 21746, "txid": "b011a1a8e8f79f180eb673841763a4ef746c2cfdca6b9b7fb2120c5f552458e8"}
+{"block": "b8946c8cea2a28ea0be1ed908c404c36f444b53c1370654f61baa906f99cea71", "case": "public-plan-payment-replayed", "grains": 994000, "height": 106, "rate": 21746, "txid": "7f0679ff0aa86eacc74f71117e8effb9e578c99f50735611ab21891536e65553"}
+{"case": "node-stopped", "exit": 0, "network": "regtest"}
+{"case": "fee-plan-run-complete", "network": "regtest", "passive": true, "private_data_removed": true}

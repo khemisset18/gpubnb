@@ -1,0 +1,151 @@
+{
+  "candidateHead": "94113e6f225da6fd8d3699522fc6bfd1d5acde76",
+  "candidateTree": "9d9a4d884e5199461a5f304d6411d72fe673d916",
+  "githubPullRequestTestMergeCommit": "71d62b86c471084a7744d0fd4fd3721ec4bb25f1",
+  "githubPullRequestTestMergeTree": "9d9a4d884e5199461a5f304d6411d72fe673d916",
+  "npmAudit": {
+    "desktop-npm-audit.json": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    },
+    "npm-audit-api.json": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    },
+    "npm-audit-root.json": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    }
+  },
+  "publicArtifactZipVerification": [
+    {
+      "bytes": 2876,
+      "files": [
+        {
+          "bytes": 316,
+          "path": "SHA256SUMS",
+          "sha256": "df5e25bdf5dcc2defeb086a6085198f23384fd6fa4f1619715e17df9a125ed7c"
+        },
+        {
+          "bytes": 417,
+          "path": "provenance.txt",
+          "sha256": "39f0c8906715b4c86e585494a0cca0e6670153a4e71d3d3f86e2872760b45760"
+        },
+        {
+          "bytes": 2582,
+          "path": "native.jsonl",
+          "sha256": "4c43e9b76ef3a4a8142dcd7ad1486192a120948c0d829c3630c5950898219b10"
+        },
+        {
+          "bytes": 367,
+          "path": "scope.json",
+          "sha256": "3746ec9fa569bc57127cf8589d3d0b6d4cb885abcc9db172c8e800a164ee7f1a"
+        },
+        {
+          "bytes": 1997,
+          "path": "software.log",
+          "sha256": "4e8d44f03eae930f9c4c4c381bce75f3be86696a0640d0d844a350f48819c20a"
+        }
+      ],
+      "head": "94113e6f225da6fd8d3699522fc6bfd1d5acde76",
+      "id": 15287438926,
+      "name": "pearl-private-observer-evidence-94113e6f225da6fd8d3699522fc6bfd1d5acde76",
+      "run": 46206247290,
+      "sha256": "4630a91cbcd683a29e5529b82f000e0ff51eae6fffc177cb4fa4e95f17f0a09a",
+      "verified": true,
+      "zipCrc": "PASS"
+    },
+    {
+      "bytes": 8280,
+      "files": [
+        {
+          "bytes": 361,
+          "path": "apps/host-desktop/desktop-npm-audit.json",
+          "sha256": "079bad8a1030ea878feca2613d0597680df305a0ec14b8c34f9f0884850c7ec6"
+        },
+        {
+          "bytes": 52,
+          "path": "apps/host-desktop/desktop-typescript.log",
+          "sha256": "deefebfb9a18a5f9e33b1bef875ff3e217d8cd9214f37587d70d4bd5a2e5f9ea"
+        },
+        {
+          "bytes": 2767,
+          "path": "apps/host-desktop/desktop-security-tests.log",
+          "sha256": "795457beb69b535ac47cfd636a9d788de5be7814b69b41c46a112d56081e7bc3"
+        },
+        {
+          "bytes": 898,
+          "path": "apps/host-desktop/desktop-frontend-build.log",
+          "sha256": "c267cd77c59c74195d0cc2d084f233597ae84e19998e3a041a7ce9f056963ed4"
+        },
+        {
+          "bytes": 48965,
+          "path": "desktop-native-tests.log",
+          "sha256": "813a28f9d47f934c1702792910fe7edb8306f090c457b28a61d3412b5602579a"
+        }
+      ],
+      "head": "94113e6f225da6fd8d3699522fc6bfd1d5acde76",
+      "id": 15287836239,
+      "name": "desktop-security-validation",
+      "run": 46206250985,
+      "sha256": "cefb104b494ff7fd5d00efaf49f675afb1b08e812551b5ecd90f2674932574ce",
+      "verified": true,
+      "zipCrc": "PASS"
+    },
+    {
+      "bytes": 94364,
+      "files": [
+        {
+          "bytes": 1017974,
+          "path": "trivy-results.json",
+          "sha256": "29e80e7baa564f4b15072d7bfaceecf8c6ce44b33239901dd706124eb916fb62"
+        }
+      ],
+      "head": "94113e6f225da6fd8d3699522fc6bfd1d5acde76",
+      "id": 15287299512,
+      "name": "trivy-filesystem-report",
+      "run": 46206250985,
+      "sha256": "ac827ebcee2e0a5de19cc52cefe8cb985071450e725f4d85c58f5599f77cd1d1",
+      "verified": true,
+      "zipCrc": "PASS"
+    },
+    {
+      "bytes": 618,
+      "files": [
+        {
+          "bytes": 364,
+          "path": "npm-audit-root.json",
+          "sha256": "22659f649088e25f16ec41ffdcb2473d9d04f190ed452d78408e0277e0bc92e4"
+        },
+        {
+          "bytes": 364,
+          "path": "npm-audit-api.json",
+          "sha256": "22659f649088e25f16ec41ffdcb2473d9d04f190ed452d78408e0277e0bc92e4"
+        }
+      ],
+      "head": "94113e6f225da6fd8d3699522fc6bfd1d5acde76",
+      "id": 15287169825,
+      "name": "npm-audit-report",
+      "run": 46206250985,
+      "sha256": "25188a3f64dba9df07b4e92cfd3315aa7f858fd74a02a2399e2b88e3ca65c8e4",
+      "verified": true,
+      "zipCrc": "PASS"
+    }
+  ],
+  "trivy": {
+    "reportedVulnerabilities": 0,
+    "vulnerabilityTargets": 8
+  }
+}

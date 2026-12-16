@@ -1,0 +1,8 @@
+FAILED tests/basicswap/extended/test_gpubnb_doge_xmr.py::TestGpubnbDogeXmr::test_01_a_full_swap - ValueError: DOGE -> XMR is not currently supported
+FAILED tests/basicswap/extended/test_gpubnb_doge_xmr.py::TestGpubnbDogeXmr::test_01_b_full_swap_reverse - ValueError: XMR -> DOGE is not currently supported
+FAILED tests/basicswap/extended/test_gpubnb_doge_xmr.py::TestGpubnbDogeXmr::test_02_a_leader_recover_a_lock_tx - ValueError: DOGE -> XMR is not currently supported
+FAILED tests/basicswap/extended/test_gpubnb_doge_xmr.py::TestGpubnbDogeXmr::test_02_b_leader_recover_a_lock_tx_reverse - ValueError: XMR -> DOGE is not currently supported
+FAILED tests/basicswap/extended/test_gpubnb_doge_xmr.py::TestGpubnbDogeXmr::test_03_a_follower_recover_a_lock_tx - ValueError: DOGE -> XMR is not currently supported
+FAILED tests/basicswap/extended/test_gpubnb_doge_xmr.py::TestGpubnbDogeXmr::test_03_b_follower_recover_a_lock_tx_reverse - ValueError: XMR -> DOGE is not currently supported
+FAILED tests/basicswap/extended/test_gpubnb_doge_xmr.py::TestGpubnbDogeXmr::test_03_e_follower_recover_a_lock_tx_mercy_release - ValueError: DOGE -> XMR is not currently supported
+FAILED tests/basicswap/extended/test_gpubnb_doge_xmr.py::TestGpubnbDogeXmr::test_03_f_follower_recover_a_lock_tx_mercy_release_reverse - ValueError: XMR -> DOGE is not currently supported

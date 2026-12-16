@@ -1,0 +1,5 @@
+Run: https://github.com/khemisset18/gpubnb/actions/runs/49678252643 (commit 85c5fceba217185198d46366cba948fe5d96beae)
+Pairs: LTC/BTC, LTC/DOGE (8/8 each); LTC/ZEC, BTC/ZEC, DOGE/ZEC (5/5 each)
+New scenarios: reorg of the lock (refused below 2 confirmations, refused again after reorg), reorg of the counter-chain claim (back to mempool, preimage already public, reconfirmed), fee ladder (near-zero probe, low opt-in RBF, normal replacement or CPFP), Zebra ZIP 317 refusal of an under-paid ZEC claim
+Findings: Litecoin Core 0.21 refuses replacements (txn-mempool-conflict) -> CPFP by the claimer; Dogecoin 1.14.9 admits a 1-sat spend as free high-priority tx, so every claim version signals RBF to avoid pinning
+Real funds: none

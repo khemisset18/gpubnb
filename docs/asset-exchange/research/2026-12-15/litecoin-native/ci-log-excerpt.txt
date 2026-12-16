@@ -1,0 +1,17 @@
+Ran 175 tests in 0.016s
+OK
+/home/runner/work/_temp/ltc/litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz: OK
+Litecoin Core version v0.21.5.8
+LTC_NATIVE PASS provenance {"version": 210508, "subversion": "/LitecoinCore:0.21.5.8/", "chain": "regtest", "connections": 0}
+LTC_NATIVE PASS mweb_guard {"nodeMwebAddressPrefix": "tmweb1qqwl", "guardRefused": true}
+LTC_NATIVE PASS fund {"branch": "claim", "txid": "42e2058afb4363cd5785ac774fd2b1a775ee02dedbc545b64287dd770da1b487", "vout": 0, "sats": 100000000, "witnessScript": "6382012088a820b06a510fb5a49ced2e234dec6dea59ede97dcd243e7658f8330d2d18d431731b882103cd75118f5160afe49d1ac1efcb39763b78debb9dc6d59e4e099ac405eb4e5340ac6702fa00b17521039a972dd9ff5fea2f13f1e91b136a17cb3dccff90ef7125582f98d5f3aed8f610ac68", "address": "rltc1qlhs68ys420zr0jdhu486udelgyq3rymx57qs0tatfmtxcg2zqvascwn89f"}
+LTC_NATIVE PASS claim_negative {"rejectReasons": {"wrong_preimage": "non-mandatory-script-verify-flag (Script failed an OP_EQUALVERIFY operation)", "wrong_key": "non-mandatory-script-verify-flag (Signature must be zero for failed CHECK(MULTI)SIG operation)", "refund_key_on_claim": "non-mandatory-script-verify-flag (Signature must be zero for failed CHECK(MULTI)SIG operation)", "nonminimal_if": "non-mandatory-script-verify-flag (OP_IF/NOTIF argument must be minimal)"}}
+LTC_NATIVE PASS claim {"txid": "7706e50936cbf99b73b790fc9e51550d6e401e67f74eba379066b355860ff869", "feeSats": 20000, "preimageRevealed": true}
+LTC_NATIVE PASS fund {"branch": "refund", "txid": "7cba3285fe39b57d24da4b414e1c9d354ef5cb4368d5d572b15e755ec4d6e988", "vout": 1, "sats": 100000000, "lockHeight": 212, "witnessScript": "6382012088a820b06a510fb5a49ced2e234dec6dea59ede97dcd243e7658f8330d2d18d431731b882103cd75118f5160afe49d1ac1efcb39763b78debb9dc6d59e4e099ac405eb4e5340ac6702d400b17521039a972dd9ff5fea2f13f1e91b136a17cb3dccff90ef7125582f98d5f3aed8f610ac68"}
+LTC_NATIVE PASS refund_early {"height": 203, "lockHeight": 212, "rejectReason": "non-final"}
+LTC_NATIVE PASS amount_tamper {"rejectReason": "non-mandatory-script-verify-flag (Signature must be zero for failed CHECK(MULTI)SIG operation)"}
+LTC_NATIVE PASS refund_wrong_key {"rejectReason": "non-mandatory-script-verify-flag (Signature must be zero for failed CHECK(MULTI)SIG operation)"}
+LTC_NATIVE PASS refund {"txid": "d14cbc7a964fffce68dea6558bb563423f6855ee43723401c178033561e410a9", "height": 213, "lockHeight": 212}
+LTC_NATIVE PASS reorg_refund {"invalidated": "28acb15e86cb0696bba2c784471f410dbcb64fca6589a09664185238063f4528", "confirmationsAfter": 2}
+SHA256 digest of uploaded artifact is 5c694138d905e12ef873d524acfdc193c19108ac17857b711d3a8c12d651d290
+Artifact ltc-native-regtest has been successfully uploaded! Final size is 1822 bytes. Artifact ID is 16832977285

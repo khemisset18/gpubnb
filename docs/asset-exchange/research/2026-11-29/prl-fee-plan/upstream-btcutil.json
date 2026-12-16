@@ -1,0 +1,28 @@
+{
+  "repository": "pearl-research-labs/pearl",
+  "pull_request": 539,
+  "pull_head": "fae17377d1b343be8ceb7d25f13a880db2e2f5b9",
+  "release_commit": "3db05e0de0ca90c3a043abd927b968cf53bcd4c8",
+  "workflow_run": 45168616379,
+  "job_id": 137672064087,
+  "job_url": "https://github.com/pearl-research-labs/pearl/actions/runs/45168616379/job/137672064087",
+  "name": "Build and Test",
+  "conclusion": "success",
+  "step": {
+    "name": "Test",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 5
+  },
+  "checked_out_commit": "518bb5906cd72ee3193c678eee426b081315c871",
+  "log_lines": [
+    "2026-11-23T11:49:37.5831233Z Ubuntu",
+    "2026-11-23T11:49:37.5831834Z 26.04.1",
+    "2026-11-23T11:49:38.6914212Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +518bb5906cd72ee3193c678eee426b081315c871:refs/remotes/pull/539/merge",
+    "2026-11-23T11:49:39.7824517Z 518bb5906cd72ee3193c678eee426b081315c871",
+    "2026-11-23T11:55:30.9670544Z \u001b[32mtask: [test:go] go tool -modfile tools/go.mod gotestsum --format pkgname-and-test-fails  -- -race -tags=rpctest,xmss,zkpow -test.timeout=45m ./...",
+    "2026-11-23T11:56:41.8976683Z \u001b[32m✓\u001b[0m  node/btcutil (1.425s)",
+    "2026-11-23T12:06:14.1266971Z DONE 8483 tests, 17 skipped in 598.387s"
+  ],
+  "listed_skips_for_exact_package": []
+}

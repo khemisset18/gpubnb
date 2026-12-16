@@ -1,0 +1,14 @@
+2026-12-16T01:16:21.8719639Z ================= 3 passed, 68 deselected in 676.22s (0:11:16) =================
+2026-12-16T01:16:21.8877159Z GPUBNB_REORG BTC a_lock=bbf64c57741c24551f530129ddbffaa732c9fbbd4b548f70ec30dde96db3c8c8 invalidated_block=34917e86a88347891aa6f3f7203a4745f0c242f48041fa5ad8f2125308f46362 back_in_mempool=False reject_reason=None
+2026-12-16T01:16:21.8879444Z GPUBNB_REORG_RESULT safe_stall xmr_lock_not_sent leader_inputs_unspent reason=None
+2026-12-16T01:16:21.8881454Z GPUBNB_REORG BTC a_lock=18d3b859fc342c38e18b81870f442f2e2e1d9e0bc6e46756f3fb30a86706d121 invalidated_block=18ac0e958a988fce2c59dd49d5f28582f4a8cda93811fbe83cbb7e5d90dc45c2 back_in_mempool=False reject_reason=None
+2026-12-16T01:16:21.8883996Z GPUBNB_WATCHER BTC a_lock=18d3b859fc342c38e18b81870f442f2e2e1d9e0bc6e46756f3fb30a86706d121 back_in_mempool=False first_poll=rebroadcast polls[confirmed=56 in_mempool=1 rebroadcast=1] completed_after_reorg a_lock_reconfirmed=12ee50f03823e77dced5c2f5f3960501e763f7e063a7ce763a6a3460dce77706
+2026-12-16T01:16:21.8885651Z GPUBNB_XMR_REORG BTC xmr_lock=e1c29294fd0b75892602af324e8a242cb127205c78278aee5cea8e1c0fd80187 height=607 popped=[11, 11, 11] leader_state=11 back_in_pool=True rebroadcast_status=None
+2026-12-16T01:16:21.8886525Z GPUBNB_XMR_REORG_RESULT completed_after_xmr_reorg leader_state_at_reorg=11
+2026-12-16T01:17:14.1518523Z ================= 3 passed, 67 deselected in 720.04s (0:12:00) =================
+2026-12-16T01:17:14.1635212Z GPUBNB_REORG LTC a_lock=4d76b39383d0b2fab8c49522a8fc31d622393f17e8574da4bd0afeb2523e833e invalidated_block=3d29f4fb7f6b3bcde47eb267a775979c825445a6b13c76ea521dda8c137ffea4 back_in_mempool=False reject_reason=None
+2026-12-16T01:17:14.1636358Z GPUBNB_REORG_RESULT safe_stall xmr_lock_not_sent leader_inputs_unspent reason=None
+2026-12-16T01:17:14.1637461Z GPUBNB_REORG LTC a_lock=981ccd691a1892dd4570f0ab8050262b662eaf74b4291eeef285ec7cf79c7557 invalidated_block=649b5f0b5513522b2af0684201b1957e060a9dd170b7a264fea5972286605ae2 back_in_mempool=False reject_reason=None
+2026-12-16T01:17:14.1638697Z GPUBNB_WATCHER LTC a_lock=981ccd691a1892dd4570f0ab8050262b662eaf74b4291eeef285ec7cf79c7557 back_in_mempool=False first_poll=rebroadcast polls[confirmed=69 in_mempool=1 rebroadcast=1] completed_after_reorg a_lock_reconfirmed=5b375773c69914a771f3bf45e0e4ec6992b0c12e4430587ac25df55d5c9ff341
+2026-12-16T01:17:14.1639849Z GPUBNB_XMR_REORG LTC xmr_lock=01ccb33aace074279adb393391329913a852a9233e36393abc48a793827d5275 height=630 popped=[4, 4, 4] leader_state=9 back_in_pool=True rebroadcast_status=None
+2026-12-16T01:17:14.1640462Z GPUBNB_XMR_REORG_RESULT completed_after_xmr_reorg leader_state_at_reorg=9

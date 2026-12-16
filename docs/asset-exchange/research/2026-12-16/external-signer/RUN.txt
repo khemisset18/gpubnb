@@ -1,0 +1,3 @@
+Run: https://github.com/khemisset18/gpubnb/actions/runs/49680768598 (job 153029151915, commit 7794fb0b)
+LTC/BTC and LTC/DOGE external_signer PASS: keys in two separate signer processes; refused redirected output, fee above cap, refund before CLTV height, non-template script; full swap signed externally
+Real funds: none

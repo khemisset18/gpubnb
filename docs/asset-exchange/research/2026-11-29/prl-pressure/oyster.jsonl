@@ -1,0 +1,5 @@
+{"case": "private-namespace-verified", "interfaces": ["lo"], "namespace": "net:[4026532750]", "parent": "net:[4026531833]", "routes": 0}
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c53", "network": "simnet", "peers": 0, "rejectnonstd": true, "restart": false}
+{"case": "oyster-exact-refund-refused", "code": -4, "error": "signing arbitrary transactions is not currently implemented", "hardware_exercised": false, "network": "simnet", "new_signature": false, "oyster_sha256": "d37d95efcc227bf0a4ed75b10920bf9c3e0c3ddf400c6ffbc0748059dbdc804f", "refund_txid": "d6a7868957ee3fafdafd6cefc9fdd26ebd7a4a9636ea0dacd7468c8c63bf5f69", "unsigned_input": true}
+{"case": "node-stopped", "exit": 0, "network": "simnet"}
+{"case": "oyster-probe-complete", "hardware_status": "BLOCKED", "mempool_unchanged": true, "network": "simnet", "wallet_data_removed": true}

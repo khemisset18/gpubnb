@@ -1,0 +1,21 @@
+/home/runner/work/_temp/xmr/src/utils/gpg_keys/binaryfate.asc: OK
+[GNUPG:] VALIDSIG 81AC591FE9C4B65C5806AFC3F0AF4D462A0BDF92 2026-12-07 1796641441 0 4 0 1 8 01 81AC591FE9C4B65C5806AFC3F0AF4D462A0BDF92
+gpg: Good signature from "binaryFate <binaryfate@getmonero.org>" [unknown]
+/home/runner/work/_temp/xmr/monero-linux-x64-v0.18.5.5.tar.bz2: OK
+Monero 'Fluorine Fermi' (v0.18.5.5-release)
+143522112e46ff2a878e96986302da732fa51a34411e4a3a75e75c3775f82978  /home/runner/work/_temp/xmr/monero-linux-x64-v0.18.5.5.tar.bz2
+f3feea0d0263977d13e7239f9b016ce4e99ffd3e46443c0c64693966cef0fddc  /home/runner/work/_temp/xmr/monero-x86_64-linux-gnu-v0.18.5.5/monerod
+ddc1d838d21dbcfce1a6c8f5a8c496f7d83544df27fddd424079972d5468a429  /home/runner/work/_temp/xmr/monero-x86_64-linux-gnu-v0.18.5.5/monero-wallet-rpc
+hashes.txt sha256 2e3c70c21e5110e4aa362c3907c332246b66722ff3c449855e7a8d85ceee2512
+XMR_NATIVE PASS provenance {"nettype": "fakechain", "daemonVersion": 196624, "release": true, "offline": true}
+XMR_NATIVE PASS fund {"txid": "ab17dbc6bacf73009a19550ed965297ea1b650b414ed933865089de79acd9571", "amountAtomic": 1000000000000, "feeAtomic": 2599200000, "height": 121}
+XMR_NATIVE PASS lock_window {"lockedBalanceAfter1": 1000000000000, "unlockedAfter11": 1000000000000}
+XMR_NATIVE PASS tx_key_proof {"received": 1000000000000, "confirmations": 11}
+XMR_NATIVE PASS tx_key_negative {"receivedByUnrelatedAddress": 0}
+XMR_NATIVE PASS out_proof {"prefix": "OutProofV2", "tamperedMessageRefused": true}
+XMR_NATIVE PASS in_proof {"prefix": "InProofV2"}
+XMR_NATIVE PASS reserve_proof {"total": 1000000000000, "spent": 0, "otherAddressRefused": true}
+XMR_NATIVE PASS ownership_sig {"sigPrefix": "SigV2A", "otherAddressRefused": true}
+XMR_NATIVE PASS view_only {"seesPayment": true, "unsignedOnly": true, "selfSignRefused": "command not supported by watch-only wallet", "relayedByViewOnly": false, "poolSize": 0}
+SHA256 digest of uploaded artifact is fa80983053e5c06382ce12c9d8795ade6953aeb8ac192bd61abfbc56d680f69a
+Artifact xmr-native-regtest has been successfully uploaded! Final size is 22008 bytes. Artifact ID is 16831579641

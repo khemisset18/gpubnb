@@ -15,3 +15,4 @@ config/license-guard/evidence/** -whitespace
 config/license-guard/spdx/** -whitespace
 compliance/evidence/** -whitespace
 **/THIRD-PARTY-NOTICES*.txt -whitespace
+docs/asset-exchange/research/2026-10-30/sources/** -text -whitespace

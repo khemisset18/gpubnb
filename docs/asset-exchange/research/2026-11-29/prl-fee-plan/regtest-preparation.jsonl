@@ -1,0 +1,10 @@
+{"case": "identity", "genesis": "78d0ab27df6a51a8e9dbbdefffca1ebbbeb3818cb083ce2c2f43b047247e5832", "height": 0, "magic": "0x50524c52", "network": "regtest", "peers": 0, "rejectnonstd": true, "restart": false}
+{"case": "presigned-fee-plan", "fees_grains": [1500, 2000, 3000], "funding_submitted": false, "network": "regtest", "recipient_exited": 0, "refund_signer_exited": 0, "sha256": "d8f97ea198a09ae3d2cea1aa8cef29c386ca22ae49bf51bd2aac6136e7a76b48"}
+{"case": "recovery-intent-commitment", "network": "regtest", "sha256": "dbd757325e8c4a22f1faed39cc1029cf57bc5d1619095e7c8634768e6dce4eca"}
+{"case": "refund-verified-before-funding", "funding": "b68daf7aee7908fbfeb472a0b9bc4279fc55de152bfa1f1c7a578764633bce8f", "network": "regtest", "refund": "5843ead4833171ba574651dd2987d4ad2cdb5d0325a6fe1d408dded344cc958a", "signer_exited": 0, "submitted": false}
+{"block": "03b50957ec4bdb1368a6335c3cbbdec2bbad8b29e4efe89f8b0d3678f4778906", "case": "generated", "height": 1, "network": "regtest"}
+{"block": "5cc49892256cd9b1b8f71fe0aa0e717527c865996ed8b0213ef4abb751eaa6ae", "case": "generated", "height": 10, "network": "regtest"}
+{"block": "7b7edbb5d6ffe0324f43f2ebce73009c4dd6e47f426b77f3a923b04fb09a78ba", "case": "generated", "height": 20, "network": "regtest"}
+{"block": "5da82194ef65b7ddb4ffd0961dd092e578d8deb2e2c51fe8ad45b67b87a4271f", "case": "generated", "height": 30, "network": "regtest"}
+{"block": "ea6a2a017b2dc929b10a39e72137de2025da4c3040714bcba464bc2862727f84", "case": "generated", "height": 40, "network": "regtest"}
+{"block": "e1053c7b7aa135406573bd1d899cb30d992e7296292da412edab15df94e2633c", "case": "generated", "height": 50, "network": "regtest"}

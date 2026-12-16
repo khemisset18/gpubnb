@@ -1,0 +1,6 @@
+Run: https://github.com/khemisset18/gpubnb/actions/runs/49447188367 (job 152211303053, ltc-zec-swap)
+Commit: 03e5788841901db01a63681d4fb513340d3f4f40
+Nodes: Litecoin Core 0.21.5.8 (sha256 43200c9f…), zebrad 7.1.0 (archive sha256 4b42a23e…, binary 6341e1f2…, GitHub attestation verified), Regtest, no peers
+ZEC leg tool: asset-exchange/qualification/zcash/pair_htlc.rs compiled as zebra-script example at Zebra v7.1.0 (534549fe…)
+Result: 4/4 PASS (provenance, happy_path, timeout_order, alice_vanishes); artifact ltc-zec-swap id 16836546308
+Real funds: none

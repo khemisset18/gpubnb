@@ -1,0 +1,4 @@
+run: https://github.com/khemisset18/gpubnb/actions/runs/49440153030
+job: 152187230990 (litecoin-regtest)
+commit: cd440132a2be0b76603fecd0e89d9aac6f663444
+full-log-sha256: b8424adf8018af2285f936a0c0eff3c37f33a83d423b6d4bd0ab1abe52c9291d

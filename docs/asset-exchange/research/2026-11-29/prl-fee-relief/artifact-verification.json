@@ -1,0 +1,45 @@
+{
+  "runtimeScope": {
+    "archivedBlocksToReplay": 316,
+    "baseline": "cdecf76e76ba51e4fccdb4b35c45d59f50d60091",
+    "executionCommit": "3c997f3704edeef8658dd05bba8613917be3dc88",
+    "generateBudget": 0,
+    "harnessCommit": "164961c5388b68ce5a28302ede8310264e93e4a6",
+    "nativeProcesses": 3,
+    "sendBudget": 5,
+    "signatureBudget": 0,
+    "tree": "a4b70e3bb2ee6af2b2f8b354e32776604a19fce1"
+  },
+  "verifiedDownload": {
+    "bytes": 2160,
+    "files": [
+      {
+        "bytes": 237,
+        "path": "SHA256SUMS",
+        "sha256": "00ae317e3afd68d6dc03964b79a73a331445df70a7ce4a8523293faaaff6d139"
+      },
+      {
+        "bytes": 2533,
+        "path": "native.jsonl",
+        "sha256": "cb26802cf22ed8d78680e9328da41581d9ee0e7409f7b36b0cc16fafb536ba32"
+      },
+      {
+        "bytes": 417,
+        "path": "provenance.txt",
+        "sha256": "39f0c8906715b4c86e585494a0cca0e6670153a4e71d3d3f86e2872760b45760"
+      },
+      {
+        "bytes": 366,
+        "path": "scope.json",
+        "sha256": "37121d3eb3ea5e7773bc86cc6208c004cabcb199e8e1eedbc3b140c5b3ac2726"
+      }
+    ],
+    "head": "3c997f3704edeef8658dd05bba8613917be3dc88",
+    "id": 15312752049,
+    "name": "pearl-private-fee-relief-evidence-3c997f3704edeef8658dd05bba8613917be3dc88",
+    "run": 46267515685,
+    "sha256": "811251505d469227c2ebdc752b6d537865ec6a0a5524bc2519974a71dae09d4d",
+    "verified": true,
+    "zipCrc": "PASS"
+  }
+}
