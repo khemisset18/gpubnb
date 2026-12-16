@@ -104,3 +104,24 @@ Règle tenue : aucune paire XMR n'utilise de HTLC transposé. Monero n'a pas de 
 3. ZEC/XMR : écrire une interface ZEC transparente pour BasicSwap (licence MIT), essayée sur Zebra et monerod.
 4. XMR : outil de récupération indépendant et matrice adverse (perte de connexion, redémarrage brutal, double dépense, rejeu).
 5. LTC : signataire externe et profil de frais.
+
+## 8. Durcissement des 7 paires testées (16/12)
+
+Décision du 16/12 : durcir les paires déjà testées en laboratoire avant d'ouvrir de nouvelles paires. Tous les essais tournent en Regtest, sans fonds réels.
+
+| Contrôle | Paires | Résultat | Preuve |
+|---|---|---|---|
+| Profondeur de confirmation : Bob n'accepte le verrou d'Alice qu'à 2 confirmations. Si une réorganisation retire ce verrou, il est refusé de nouveau jusqu'à ce qu'il soit reminé | LTC/BTC, LTC/DOGE, LTC/ZEC, BTC/ZEC, DOGE/ZEC | Réussi | [Run 49680768598](https://github.com/khemisset18/gpubnb/actions/runs/49680768598), `research/2026-12-16/pairs-hardening` |
+| Claim retiré par une réorganisation : il revient dans le mempool, Bob encaisse avec le secret déjà public, puis le claim est reconfirmé sur la nouvelle branche | Les mêmes | Réussi | Même run |
+| Échelle de frais : un claim à 1 sat est refusé (plancher de relais). Un claim à frais bas qui signale RBF est ensuite remplacé par des frais normaux. Le secret est retrouvé par l'outpoint dépensé, quel que soit le txid | Les mêmes | Réussi | Même run |
+| Litecoin Core 0.21 **refuse tout remplacement** (`txn-mempool-conflict`) | Jambes LTC | Constat. Le repli CPFP (un enfant à frais normaux dépense la sortie du claim) est testé | Même run |
+| Dogecoin 1.14.9 **accepte une dépense à 1 sat** comme transaction gratuite prioritaire | Jambes DOGE | Constat. Toutes les versions d'un claim signalent RBF, pour qu'une version bon marché ne bloque pas le claim | Même run |
+| Claim ZEC sous les frais conventionnels ZIP 317 : refusé par Zebra (« unpaid actions ») | Paires ZEC | Réussi | Même run |
+| Signataire externe : les clés sont dans deux processus séparés. Le signataire recalcule lui-même le condensat (BIP143 ou historique). Il refuse une sortie non autorisée, des frais au-dessus du plafond, un remboursement avant la hauteur CLTV et un script hors gabarit. Un échange complet est signé hors du harnais | LTC/BTC, LTC/DOGE | Réussi, chaque refus pour la raison attendue | `research/2026-12-16/external-signer` |
+| Verrou A (BTC ou LTC) retiré par une réorganisation en plein échange adaptatif. S'il revient dans le mempool, l'échange doit se terminer. Si le nœud l'abandonne, le suiveur ne doit jamais envoyer le verrou XMR, et les fonds du meneur doivent rester intacts | XMR/BTC, XMR/LTC | **Sûr mais bloqué.** Sur BTC comme sur LTC, le verrou n'est pas revenu dans le mempool, bien que le nœud l'accepterait, et BasicSwap ne l'a pas rediffusé en 180 s. Le suiveur n'a pas envoyé le verrou XMR et les fonds du meneur sont intacts, mais l'échange reste bloqué jusqu'à expiration. Il faudra rediffuser le verrou A après une réorganisation : à proposer en amont ou à ajouter dans notre surcouche | [Run 49685741897](https://github.com/khemisset18/gpubnb/actions/runs/49685741897), `research/2026-12-16/xmr-reorg` |
+
+Il reste à faire, avant le statut « qualifié en interne » :
+- mesurer les frais et la congestion sur un réseau de test public ;
+- qualifier un signataire matériel ;
+- réorganiser la jambe XMR elle-même (`monerod pop_blocks`) ;
+- obtenir un audit indépendant.
