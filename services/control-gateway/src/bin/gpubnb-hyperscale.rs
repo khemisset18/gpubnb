@@ -828,7 +828,9 @@ fn build_client_endpoint(gateway: SocketAddr, ca_cert: &Path) -> Result<quinn::E
     if cert_count == 0 {
         bail!("CA certificate file contained no certificates");
     }
-    let mut tls = rustls::ClientConfig::builder()
+    let mut tls = rustls::ClientConfig::builder_with_provider(ring_tls_provider())
+        .with_safe_default_protocol_versions()
+        .expect("ring provider supports the default TLS versions")
         .with_root_certificates(roots)
         .with_no_client_auth();
     tls.alpn_protocols = vec![CONTROL_GATEWAY_ALPN.as_bytes().to_vec()];
@@ -1004,4 +1006,13 @@ fn print_usage() {
     eprintln!(
         "Usage:\n  gpubnb-hyperscale model --profile <json> [--output report.json] [--require-pass]\n\n  gpubnb-hyperscale live --gateway 127.0.0.1:4443 --server-name localhost --ca-cert cert.pem \\\n    --redis-url redis://127.0.0.1:6379 --allow-test-auth-write [--scenario steady|reconnect-storm|replacement-fence] \\\n    [--connections 128] [--duration-seconds 5] [--heartbeat-ms 1000] [--ramp-ms 1000] \\\n    [--reconnect-cycles 3] [--reconnect-jitter-ms 1000] [--presence-sample-every 16] \\\n    [--max-connect-p99-ms 5000] [--max-failure-bps 100] [--output report.json] [--require-pass]"
     );
+}
+
+/// TLS provider of this binary: `ring`, kept on purpose (no C toolchain, licences already
+/// qualified). rustls 0.23.48 deprecates it because it offers no post-quantum key exchange;
+/// moving to a post-quantum provider is tracked in docs/compliance/GLOBAL_QUALIFICATION_MATRIX.md.
+fn ring_tls_provider() -> std::sync::Arc<rustls::crypto::CryptoProvider> {
+    #[allow(deprecated)]
+    let provider = rustls::crypto::ring::default_provider();
+    std::sync::Arc::new(provider)
 }

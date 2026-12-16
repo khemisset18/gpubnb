@@ -92,7 +92,7 @@ Restent :
   - 4 261 fichiers MIT, 60 Apache-2.0, 16 SGI-B-2.0 (GLX), 3 BSL-1.0 ;
   - du GPL seulement dans les en-têtes noyau, ou en double licence GPL/MIT ;
   - aucune clause non commerciale, de redevance ou de restriction d'usage.
-  
+
   Preuves : `0d1a0472ecc8` (`docs/license.rst`) et `951449c2b1db` (recensement SPDX). L'entrée reste UNKNOWN pour une seule raison de licence : SGI-B-2.0 et GPL-1.0-or-later ne sont pas encore classés par la politique (décision D-3, section 14). Mesa 25.0.7 de l'ISO reste régi par l'inventaire Debian.
 - **Chargeur Vulkan Khronos** : Apache-2.0. `43c0a37e6a0f`. CONDITIONAL (notice).
 - **Chargeur OpenCL ICD Khronos** : Apache-2.0. `c71d239df917`. CONDITIONAL.

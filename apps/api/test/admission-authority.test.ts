@@ -388,4 +388,3 @@ withDb('a booking without admission is refused by the guard', async (db, s, suff
     await app.close();
   }
 });
-
