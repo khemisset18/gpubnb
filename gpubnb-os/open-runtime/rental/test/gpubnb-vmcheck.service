@@ -1,0 +1,12 @@
+[Unit]
+Description=GPUbnb VM qualification report (test only)
+ConditionKernelCommandLine=gpubnb.vmcheck
+After=multi-user.target gpubnb-selftest.service docker.service cloud-final.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/gpubnb-vmcheck
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target

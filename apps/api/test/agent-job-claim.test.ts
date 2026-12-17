@@ -12,6 +12,7 @@ function fakeTransaction(options: {
   queued?: { id: string } | null;
   updateCount?: number;
   previousAttempts?: number;
+  session?: { id: string; admissionDecision: { imageDigest: string | null; revokedAt: Date | null } | null } | null;
 }) {
   const findQueries: any[] = [];
   const jobUpdates: any[] = [];
@@ -42,7 +43,9 @@ function fakeTransaction(options: {
         type: JobType.WORKSPACE_PREPARE,
         status: JobStatus.ASSIGNED,
         parameters: { workspaceSlug: 'developer' },
-        workspaceSession: { id: 'session-1' },
+        workspaceSession: options.session === undefined
+          ? { id: 'session-1', admissionDecision: { imageDigest: `sha256:${'a'.repeat(64)}`, revokedAt: null } }
+          : options.session,
       }),
     },
     jobAttempt: {
@@ -170,4 +173,18 @@ test('every new queued rental job is gated to five minutes before startsAt', asy
     '2026-08-11T00:05:00.000Z',
   );
   assert.equal(queuedQuery.where.booking.endsAt.gte, NOW);
+});
+
+test('a claimed launch job carries the image digest admitted for its session, and none once revoked', async () => {
+  const admitted = await claimNextAgentJobInTransaction(fakeTransaction({ abandoned: null, queued: { id: 'queued-job' } }).tx, claimOptions);
+  assert.deepEqual(admitted?.workspaceSession, { id: 'session-1', admittedImageDigest: `sha256:${'a'.repeat(64)}` });
+  const revoked = await claimNextAgentJobInTransaction(fakeTransaction({
+    abandoned: null, queued: { id: 'queued-job' },
+    session: { id: 'session-1', admissionDecision: { imageDigest: `sha256:${'a'.repeat(64)}`, revokedAt: NOW } },
+  }).tx, claimOptions);
+  assert.deepEqual(revoked?.workspaceSession, { id: 'session-1', admittedImageDigest: null });
+  const legacy = await claimNextAgentJobInTransaction(fakeTransaction({
+    abandoned: null, queued: { id: 'queued-job' }, session: { id: 'session-1', admissionDecision: null },
+  }).tx, claimOptions);
+  assert.deepEqual(legacy?.workspaceSession, { id: 'session-1', admittedImageDigest: null });
 });

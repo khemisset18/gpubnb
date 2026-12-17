@@ -1,0 +1,5 @@
+typescript@5.8.3 · Apache-2.0 section 4(d) NOTICE review
+Archive: https://registry.npmjs.org/typescript/-/typescript-5.8.3.tgz
+Archive tree sha256: 9158a34db34c1a864e0decc6e69a90c2002ff5cecf98dc9cc1e3eb0198460313
+The archive distributed by the licensor contains no NOTICE file. Section 4(d) therefore adds no attribution text; the licence text and copyright notices are reproduced in the package notice.
+Redistribution keeps the archive unmodified; GPUbnb does not add a NOTICE of its own to this component.

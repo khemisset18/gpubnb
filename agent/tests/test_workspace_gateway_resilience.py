@@ -34,7 +34,8 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from gpubnb_agent.workspace_gateway import GatewaySupervisor, names_for_session
+from gpubnb_agent.runtime_images import image_digest, workspace_image
+from gpubnb_agent.workspace_gateway import GATEWAY_WORKSPACE_SLUGS, GatewaySupervisor, names_for_session
 
 OFFICIAL_IMAGE = "ghcr.io/khemisset18/gpubnb-developer@sha256:" + ("d" * 64)
 
@@ -126,18 +127,31 @@ class FakeDocker:
         return subprocess.CompletedProcess(args, returncode, stdout, stderr)
 
 
+def _admitted(session: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]:
+    if "admittedImageDigest" in session:
+        return session
+    slug = str(session.get("workspaceSlug") or "developer")
+    if slug not in GATEWAY_WORKSPACE_SLUGS:
+        slug = "developer"
+    return {**session, "admittedImageDigest": image_digest(workspace_image(config, slug))}
+
+
 class FakeApi:
     def __init__(self) -> None:
         self.sessions: list[dict[str, Any]] = []
         self.calls: list[tuple[str, str, dict[str, Any] | None]] = []
         self.raise_on_desired: Exception | None = None
+        # Like the API (workspace-gateway.ts), /desired carries the image digest the
+        # admission authority admitted for each session; tests that exercise refusals
+        # set admittedImageDigest on the session explicitly.
+        self.config: dict[str, Any] = {"workspaceImages": {"developer": OFFICIAL_IMAGE}}
 
     def __call__(self, path: str, method: str = "GET", body: dict[str, Any] | None = None) -> dict[str, Any]:
         self.calls.append((path, method, body))
         if path.endswith("/desired"):
             if self.raise_on_desired is not None:
                 raise self.raise_on_desired
-            return {"sessions": self.sessions}
+            return {"sessions": [_admitted(session, self.config) for session in self.sessions]}
         if path.endswith("/register") and isinstance(body, dict):
             # Mirrors the real API (workspace-gateway.ts's /register handler):
             # persists connectionMetadata onto the session record, so the next
@@ -174,6 +188,7 @@ def make_supervisor(docker: FakeDocker, api: FakeApi) -> GatewaySupervisor:
         health_check=lambda port: True,
         mining_guard=lambda: True,
     )
+    api.config = supervisor.config
     supervisor._request = api  # type: ignore[method-assign]
     return supervisor
 

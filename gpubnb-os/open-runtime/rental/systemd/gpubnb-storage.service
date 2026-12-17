@@ -1,0 +1,15 @@
+[Unit]
+Description=GPUbnb dedicated rental storage
+DefaultDependencies=no
+After=systemd-udev-settle.service local-fs-pre.target gpubnb-recovery.service
+Wants=systemd-udev-settle.service
+Before=local-fs.target docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/gpubnb-storage boot
+StandardOutput=journal+console
+
+[Install]
+WantedBy=local-fs.target

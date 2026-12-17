@@ -1,0 +1,5 @@
+prisma@6.19.3 · Apache-2.0 section 4(d) NOTICE review
+Archive: https://registry.npmjs.org/prisma/-/prisma-6.19.3.tgz
+Archive tree sha256: 8b39ba92585727089a8524a4f081e939cdf6954a7a7bb1b2a11c1bb514ec19f9
+The archive distributed by the licensor contains no NOTICE file. Section 4(d) therefore adds no attribution text; the licence text and copyright notices are reproduced in the package notice.
+Redistribution keeps the archive unmodified; GPUbnb does not add a NOTICE of its own to this component.

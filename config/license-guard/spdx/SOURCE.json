@@ -1,0 +1,118 @@
+{
+  "source": "https://github.com/spdx/license-list-data",
+  "tag": "v3.28.0",
+  "files": {
+    "0BSD.template.txt": {
+      "sha256": "5b5b3cf0d303e1bed3144433e570f46f92810f6d9cb31073fb089786ff5472ff",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/0BSD.template.txt"
+    },
+    "Apache-2.0.header.template.txt": {
+      "sha256": "b9323286dbad7895322adee38a7b3fd23e1dfb87169d5c42870e135494c1ec56",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/json/details/Apache-2.0.json#standardLicenseHeaderTemplate"
+    },
+    "Apache-2.0.template.txt": {
+      "sha256": "5567209d3a634ebd6ed122a7302563b9668ab141941149a4e30d9c7b887f41b9",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/Apache-2.0.template.txt"
+    },
+    "BSD-2-Clause.template.txt": {
+      "sha256": "922ac644c79e7c2aa31bacac531a5d4d5b9d183853a3dc44a253fd9267c3c890",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/BSD-2-Clause.template.txt"
+    },
+    "BSD-3-Clause-Clear.template.txt": {
+      "sha256": "bcecc5843d0502c494aca1d79aac81380a352e3e6e4853d85858269a79498e58",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/BSD-3-Clause-Clear.template.txt"
+    },
+    "BSD-3-Clause.template.txt": {
+      "sha256": "c42368b683ceef1ad41b6f17999adf3b7534e3c47fbdd51449ed6690edb1fc5f",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/BSD-3-Clause.template.txt"
+    },
+    "BlueOak-1.0.0.template.txt": {
+      "sha256": "ed25ff0a3d7caace676bae18a2d06d6e61311b91b8f705548d91e2c1d5110ed8",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/BlueOak-1.0.0.template.txt"
+    },
+    "CC-BY-4.0.template.txt": {
+      "sha256": "bfa2020da290c1d8d04dcfc336b1738affa7621ade16912ed65cf4a36b2708db",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/CC-BY-4.0.template.txt"
+    },
+    "CC0-1.0.template.txt": {
+      "sha256": "11b0f2c2841f449603f36bf727342f194ffdda8cc98cb9b3416d7a1e1b31628e",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/CC0-1.0.template.txt"
+    },
+    "GPL-3.0-only.header.template.txt": {
+      "sha256": "d4d0510d2aae631b9c6186ce852da1cdfada3b600cc636d402100ca2f561e8e2",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/json/details/GPL-3.0-only.json#standardLicenseHeaderTemplate"
+    },
+    "GPL-3.0-only.template.txt": {
+      "sha256": "bd632df8d9c69b3bb583bcc464abd8216f973b228528f0fa50ddb778a8a90b6f",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/GPL-3.0-only.template.txt"
+    },
+    "ISC.template.txt": {
+      "sha256": "c4d7eeea621fc85334340d8bc20f59a3042a7d3451211dc123055c07b9733fb1",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/ISC.template.txt"
+    },
+    "LGPL-3.0-only.template.txt": {
+      "sha256": "5a2d695d75a998223610f949bd7b686bfe77bc61146a61b085cb04ee6ed6ec86",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/LGPL-3.0-only.template.txt"
+    },
+    "MIT-0.template.txt": {
+      "sha256": "c897e948891e3e587ba8e14acb51743a3ec69a671ce5a0f07f25ddf24f73de7a",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/MIT-0.template.txt"
+    },
+    "MIT.template.txt": {
+      "sha256": "6283193f4c437103f80b74e52677fd00271ba762237a33432597a07da79d6dc1",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/MIT.template.txt"
+    },
+    "MPL-2.0.header.template.txt": {
+      "sha256": "88c767f14adda4a79009e47b427228ad5865b17fb82c3393b8b5e0012c8d2a35",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/json/details/MPL-2.0.json#standardLicenseHeaderTemplate"
+    },
+    "MPL-2.0.template.txt": {
+      "sha256": "f8d0669c1b4aee55ae7018b6200098d07621014cc571e5455072fc1b551395d7",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/MPL-2.0.template.txt"
+    },
+    "Python-2.0.template.txt": {
+      "sha256": "e9bca0533ed70c07069797347e134da69d7eb3f5d4b0280aff9890688e6af730",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/Python-2.0.template.txt"
+    },
+    "Unlicense.template.txt": {
+      "sha256": "e6a01517253c197874d66ab30ca3f596cfce601aafcc310ec2944585a4a254bd",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/Unlicense.template.txt"
+    },
+    "W3C-20150513.header.template.txt": {
+      "sha256": "e142ee209c2292fca2e11b793cc314ed5fa281de4f6df00cd76e903fe446a46b",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/json/details/W3C-20150513.json#standardLicenseHeaderTemplate"
+    },
+    "W3C-20150513.template.txt": {
+      "sha256": "c434139d9f4bb30bb39d26fe5a90c8855cc116455f1bb5ea2148345d1b662cb0",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/W3C-20150513.template.txt"
+    },
+    "X11.template.txt": {
+      "sha256": "30fe15e95c81333bce7ccb6e6a27c9a4bbf67d80d2990d0f7c7268671f75da5e",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/X11.template.txt"
+    },
+    "Zlib.template.txt": {
+      "sha256": "517518a720051db892e77865041587abc99146359c9a0eb4de360bdab9e9255b",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/template/Zlib.template.txt"
+    },
+    "text/Apache-2.0.txt": {
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/text/Apache-2.0.txt"
+    },
+    "text/BSD-2-Clause.txt": {
+      "sha256": "f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/text/BSD-2-Clause.txt"
+    },
+    "text/BlueOak-1.0.0.txt": {
+      "sha256": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/text/BlueOak-1.0.0.txt"
+    },
+    "text/MIT.txt": {
+      "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/text/MIT.txt"
+    },
+    "text/MPL-2.0.txt": {
+      "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+      "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.28.0/text/MPL-2.0.txt"
+    }
+  }
+}

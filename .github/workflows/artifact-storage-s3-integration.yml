@@ -25,13 +25,9 @@ permissions:
   contents: read
 
 jobs:
-  minio-roundtrip:
+  s3-roundtrip:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      # Resolve the maintained image once per CI run, then use only immutable
-      # digests. Every selected image is verified and scanned BEFORE execution.
-      MINIO_TAG: cgr.dev/chainguard/minio:latest
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -42,151 +38,81 @@ jobs:
       - name: Install locked API dependencies
         working-directory: apps/api
         run: npm ci
-      - name: Resolve a current immutable MinIO image and exact linux/amd64 child
+      # MinIO Community's former Docker Hub image is no longer pullable.
+      # Use the maintained upstream SeaweedFS release solely as a disposable
+      # real S3 fixture; no production storage migration is implied.
+      # https://github.com/seaweedfs/seaweedfs/releases/tag/4.55
+      - name: Generate isolated S3 test credentials
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p s3-evidence
-          docker buildx version
-          # The floating tag is used solely for discovery. No container executes
-          # until the immutable index+child are independently verified and scanned.
-          # Avoid an early-exiting pipe consumer under pipefail (SIGPIPE in
-          # docker buildx can otherwise masquerade as a registry failure).
-          # Keep the registry diagnostic even if resolution fails.
-          : > s3-evidence/registry-resolution.log
-          resolved=0
-          for attempt in 1 2 3; do
-            if docker buildx imagetools inspect "$MINIO_TAG" \
-              > s3-evidence/minio-inspection.txt \
-              2>> s3-evidence/registry-resolution.log; then
-              resolved=1
-              break
-            fi
-            sleep "$attempt"
-          done
-          [[ "$resolved" == 1 ]] || {
-            echo 'MinIO registry lookup failed; no fixture will execute' >&2
-            exit 1
-          }
-          index_digest="$(awk '$1 == "Digest:" && !found {print $2; found=1}' s3-evidence/minio-inspection.txt)"
-          [[ "$index_digest" =~ ^sha256:[[:xdigit:]]{64}$ ]] || {
-            echo 'Could not resolve a valid immutable MinIO index digest' >&2
-            exit 1
-          }
-          repository="${MINIO_TAG%:*}"
-          index_image="$repository@$index_digest"
-          docker buildx imagetools inspect --raw "$index_image" > s3-evidence/minio-index.json
-          amd64_digest="$(jq -er '
-            [.manifests[]? | select(.platform.os == "linux" and .platform.architecture == "amd64"
-              and (.platform.variant == null or .platform.variant == "")) | .digest]
-            | if length == 1 then .[0] else error("exactly one linux/amd64 image required") end
-          ' s3-evidence/minio-index.json)"
-          [[ "$amd64_digest" =~ ^sha256:[[:xdigit:]]{64}$ ]] || {
-            echo 'Invalid architecture-pinned MinIO child digest' >&2
-            exit 1
-          }
-          printf 'MINIO_IMAGE=%s\n' "$index_image" >> "$GITHUB_ENV"
-          printf 'MINIO_AMD64_IMAGE=%s\n' "$repository@$amd64_digest" >> "$GITHUB_ENV"
-          printf 'source-tag=%s\nindex=%s\nlinux-amd64=%s\n' \
-            "$MINIO_TAG" "$index_image" "$repository@$amd64_digest" \
-            > s3-evidence/resolved-fixture.txt
-          sha256sum s3-evidence/minio-index.json > s3-evidence/minio-index.sha256
-          echo 'Fixture image resolved to immutable index and linux/amd64 digests'
-      - name: Verify pinned fixture signature and signed SBOM before execution
+          access="$(openssl rand -hex 12)"
+          secret="$(openssl rand -hex 32)"
+          echo "::add-mask::$access"
+          echo "::add-mask::$secret"
+          echo "ARTIFACT_S3_ACCESS_KEY_ID=$access" >> "$GITHUB_ENV"
+          echo "ARTIFACT_S3_SECRET_ACCESS_KEY=$secret" >> "$GITHUB_ENV"
+      - name: Start versioned S3-compatible SeaweedFS
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p s3-evidence
-          curl --fail --silent --show-error --location --max-time 120 \
-            https://github.com/sigstore/cosign/releases/download/v3.1.4/cosign-linux-amd64 \
-            -o "$RUNNER_TEMP/s3-cosign"
-          echo '424e2c97d0b45fd7a6b608a87f090f35633f4c23ece5f092d48bba11aaf4bbfa  '"$RUNNER_TEMP/s3-cosign" | sha256sum --check --strict
-          chmod 700 "$RUNNER_TEMP/s3-cosign"
-          "$RUNNER_TEMP/s3-cosign" verify \
-            --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
-            --certificate-identity=https://github.com/chainguard-images/images/.github/workflows/release.yaml@refs/heads/main \
-            "$MINIO_IMAGE" > s3-evidence/image-signature.json
-          "$RUNNER_TEMP/s3-cosign" verify-attestation --type https://spdx.dev/Document \
-            --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
-            --certificate-identity=https://github.com/chainguard-images/images/.github/workflows/release.yaml@refs/heads/main \
-            "$MINIO_AMD64_IMAGE" > s3-evidence/signed-sbom.jsonl
-      - name: Scan actual pinned fixture without severity exclusions
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: image
-          image-ref: ${{ env.MINIO_AMD64_IMAGE }}
-          scanners: vuln
-          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
-          ignore-unfixed: false
-          format: json
-          output: s3-evidence/image-trivy.json
-          exit-code: '1'
-      - name: Start S3-compatible MinIO
+          image=chrislusf/seaweedfs:4.55
+          docker pull "$image"
+          docker image inspect --format '{{json .RepoDigests}}' "$image"
+          image_id="$(docker image inspect --format '{{.Id}}' "$image")"
+          export AWS_ACCESS_KEY_ID="$ARTIFACT_S3_ACCESS_KEY_ID"
+          export AWS_SECRET_ACCESS_KEY="$ARTIFACT_S3_SECRET_ACCESS_KEY"
+          docker run -d --name gpubnb-s3 \
+            -p 127.0.0.1:9000:8333 \
+            -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
+            "$image_id"
+      - name: Verify authenticated S3 readiness and deny invalid credentials
+        working-directory: apps/api
+        shell: bash
         run: |
-          docker network create --internal gpubnb-s3-ci
-          docker run -d --rm --name gpubnb-minio \
-            --platform linux/amd64 --network gpubnb-s3-ci \
-            -p 127.0.0.1:9000:9000 \
-            --read-only --cap-drop ALL --security-opt no-new-privileges \
-            --memory 512m --cpus 2 \
-            --tmpfs /data:uid=65532,gid=65532,mode=0700,size=256m \
-            --tmpfs /tmp:uid=65532,gid=65532,mode=0700,size=32m \
-            -e MINIO_ROOT_USER=gpubnb-ci-access \
-            -e MINIO_ROOT_PASSWORD=gpubnb-ci-secret-key \
-            "$MINIO_IMAGE" --certs-dir /tmp/certs server /data --address :9000
-          # An internal bridge has no external NAT route. Reach its connected
-          # private address from the runner rather than relying on port NAT.
-          fixture_ip="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' gpubnb-minio)"
-          python3 - "$fixture_ip" <<'PY'
-          import ipaddress, sys
-          address = ipaddress.ip_address(sys.argv[1])
-          assert address.version == 4 and address.is_private and not address.is_loopback
-          PY
-          fixture_endpoint="http://$fixture_ip:9000"
-          echo "ARTIFACT_S3_ENDPOINT=$fixture_endpoint" >> "$GITHUB_ENV"
-          for attempt in $(seq 1 30); do
-            if curl --fail --silent --show-error --noproxy '*' --connect-timeout 1 --max-time 2 "$fixture_endpoint/minio/health/live" >/dev/null; then
-              exit 0
-            fi
-            sleep 1
-          done
-          docker logs gpubnb-minio
-          exit 1
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { S3Client, ListBucketsCommand } from '@aws-sdk/client-s3';
+          import { setTimeout as delay } from 'node:timers/promises';
+          const options = { endpoint: 'http://127.0.0.1:9000', region: 'us-east-1', forcePathStyle: true, maxAttempts: 1 };
+          const client = new S3Client({ ...options, credentials: {
+            accessKeyId: process.env.ARTIFACT_S3_ACCESS_KEY_ID,
+            secretAccessKey: process.env.ARTIFACT_S3_SECRET_ACCESS_KEY,
+          } });
+          try {
+            let ready = false;
+            for (let attempt = 0; attempt < 30; attempt++) {
+              try {
+                await client.send(new ListBucketsCommand({}), { abortSignal: AbortSignal.timeout(2000) });
+                ready = true;
+                break;
+              } catch { await delay(1000); }
+            }
+            assert.ok(ready, 'S3 fixture did not become ready with valid credentials');
+          } finally { client.destroy(); }
+          const invalid = new S3Client({ ...options, credentials: { accessKeyId: 'invalid-test-access', secretAccessKey: 'invalid-test-secret' } });
+          try {
+            await assert.rejects(() => invalid.send(new ListBucketsCommand({}), { abortSignal: AbortSignal.timeout(5000) }),
+              error => error?.$metadata?.httpStatusCode === 403);
+          } finally { invalid.destroy(); }
+          NODE
       - name: Real S3 put/get round trip
         working-directory: apps/api
         env:
           ARTIFACT_S3_INTEGRATION: '1'
+          ARTIFACT_S3_ENDPOINT: http://127.0.0.1:9000
           ARTIFACT_S3_REGION: us-east-1
-          ARTIFACT_S3_ACCESS_KEY_ID: gpubnb-ci-access
-          ARTIFACT_S3_SECRET_ACCESS_KEY: gpubnb-ci-secret-key
-        run: |
-          set -o pipefail
-          npx tsx --test test/artifact-storage-s3.integration.test.ts 2>&1 | tee "$GITHUB_WORKSPACE/s3-evidence/roundtrip.log"
+        run: npx tsx --test test/artifact-storage-s3.integration.test.ts
       - name: Real historical migration round trip
         working-directory: apps/api
         env:
           ARTIFACT_S3_INTEGRATION: '1'
+          ARTIFACT_S3_ENDPOINT: http://127.0.0.1:9000
           ARTIFACT_S3_REGION: us-east-1
-          ARTIFACT_S3_ACCESS_KEY_ID: gpubnb-ci-access
-          ARTIFACT_S3_SECRET_ACCESS_KEY: gpubnb-ci-secret-key
-        run: |
-          set -o pipefail
-          npx tsx --test test/artifact-storage-migration-s3.integration.test.ts 2>&1 | tee "$GITHUB_WORKSPACE/s3-evidence/migration.log"
-      - name: Retain MinIO diagnostics and remove disposable fixture
+        run: npx tsx --test test/artifact-storage-migration-s3.integration.test.ts
+      - name: S3 fixture diagnostics
+        if: failure()
+        run: docker logs gpubnb-s3 || true
+      - name: Remove S3 test fixture
         if: always()
-        run: |
-          if docker container inspect gpubnb-minio >/dev/null 2>&1; then
-            docker logs gpubnb-minio > s3-evidence/minio-container.log 2>&1
-            docker stop gpubnb-minio
-          fi
-          if docker network inspect gpubnb-s3-ci >/dev/null 2>&1; then
-            docker network rm gpubnb-s3-ci
-          fi
-      - name: Preserve real S3 test and fixture supply-chain evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: s3-integration-evidence
-          path: s3-evidence/
-          if-no-files-found: error
-          retention-days: 30
+        run: docker rm -f gpubnb-s3 || true

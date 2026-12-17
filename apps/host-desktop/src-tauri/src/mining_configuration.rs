@@ -205,10 +205,7 @@ fn approved_profile(cryptocurrency: &str, profile_id: &str) -> bool {
         (cryptocurrency, profile_id),
         ("ALPH", "lolminer_blake3")
             | ("CFX", "lolminer_octopus")
-            | ("KAS", "lolminer_kaspa")
             | ("ETC", "lolminer_etchash")
-            | ("RVN", "trex_kawpow")
-            | ("ERG", "lolminer_autolykos")
             | ("XMR", "xmrig_randomx")
     )
 }
@@ -304,11 +301,11 @@ mod tests {
             enabled: true,
             auto_mine_when_idle: true,
             performance_mode: MiningPerformanceMode::Balanced,
-            cryptocurrency: "KAS".into(),
-            miner_profile_id: "lolminer_kaspa".into(),
+            cryptocurrency: "ETC".into(),
+            miner_profile_id: "lolminer_etchash".into(),
             pool_mode: PoolMode::Custom,
             custom_pool_url: Some("stratum+tls://pool.example.com:443".into()),
-            wallet_address: "kaspa:qexamplewallet".into(),
+            wallet_address: "0x52908400098527886E0F7030069857D2E4169EE7".into(),
             worker_name: "host_001".into(),
             pool_credential_ref: Some("secret_pool_001".into()),
         }
@@ -328,7 +325,7 @@ mod tests {
     fn approved_custom_configuration_builds_structured_spec() {
         let configuration = custom_configuration();
         let spec = configuration.build_launch_spec(None).unwrap().unwrap();
-        assert_eq!(spec.miner_profile_id, "lolminer_kaspa");
+        assert_eq!(spec.miner_profile_id, "lolminer_etchash");
         assert_eq!(spec.pool_url, "stratum+tls://pool.example.com:443");
     }
 
@@ -386,6 +383,21 @@ mod tests {
             configuration.cryptocurrency = coin.into();
             configuration.miner_profile_id = profile.into();
             assert!(configuration.validate().is_ok());
+        }
+    }
+
+    #[test]
+    fn profiles_without_pinned_miner_are_rejected() {
+        // KAS is ASIC-only in practice and these three ids never had a pinned binary.
+        for (coin, profile) in [
+            ("KAS", "lolminer_kaspa"),
+            ("RVN", "trex_kawpow"),
+            ("ERG", "lolminer_autolykos"),
+        ] {
+            let mut configuration = custom_configuration();
+            configuration.cryptocurrency = coin.into();
+            configuration.miner_profile_id = profile.into();
+            assert_eq!(configuration.validate(), Err("mining_profile_not_approved"));
         }
     }
 

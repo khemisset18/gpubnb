@@ -83,7 +83,8 @@ export async function processAcceleratorHeartbeatTransactionally(
   db: PrismaClient,
   context: AcceleratorHeartbeatContext,
 ) {
-  return runBookingTransaction(db,
+  return runBookingTransaction(
+    db,
     (tx) => processAcceleratorHeartbeat(tx, context),
     { isolationLevel: 'Serializable' },
   );

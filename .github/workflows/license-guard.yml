@@ -1,0 +1,102 @@
+name: License Guard
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zero-royalty:
+    # OPEN_ZERO_ROYALTY profile (compliance/open-policy.json): the rights registry must
+    # describe the repository exactly; no component is approved by hand.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Test the Zero Royalty guard (positive and negative case per refusal type)
+        run: node --test scripts/zero-royalty.test.mjs scripts/os-sbom-compare.test.mjs scripts/marketplace-matrix.test.mjs scripts/global-matrix.test.mjs
+      - name: Check the global qualification matrix (statuses, evidence, NO-GO rule)
+        run: node scripts/global-matrix.mjs check
+      - name: Check the rights registry against the repository
+        # Fails on an un-inventoried component, a lockfile, pin, base image or download that
+        # changed, altered or expired evidence, a hand-edited registry or list, or an
+        # admission offer that cites a component that is not ALLOWED.
+        run: node scripts/zero-royalty.mjs check
+      - name: Re-derive the Cargo inventories from the published crate archives
+        run: |
+          node scripts/zero-royalty-inventory.mjs --cargo-only
+          git diff --exit-code -- compliance/inventory
+      - name: Re-derive the Rust notices shipped with the Host Desktop and the escrow program
+        run: |
+          node scripts/crate-notices.mjs apps/host-desktop/THIRD-PARTY-NOTICES.rust.txt "GPUbnb Host Desktop (Rust crates)" compliance/inventory/cargo-host-desktop.json --check
+          node scripts/crate-notices.mjs programs/gpu_escrow/THIRD-PARTY-NOTICES.rust.txt "GPUbnb escrow program (Rust crates)" compliance/inventory/cargo-gpu-escrow.json --check
+
+  npm-licenses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Test policy enforcement and qualification tooling
+        run: node --test scripts/license-guard.test.mjs scripts/npm-qualify.test.mjs
+      - name: Restore verified npm archives
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/npm-archives
+          key: npm-archives-${{ hashFiles('package-lock.json', 'apps/api/package-lock.json', 'apps/host-desktop/package-lock.json') }}
+          restore-keys: npm-archives-
+      - name: Re-derive every npm qualification from the archives
+        # Downloads each locked archive, verifies its integrity, re-matches the licence texts
+        # against the pinned SPDX templates, re-reads binaries and install scripts, and fails
+        # if the inventory, the policy reviews, the evidence or the notices would change.
+        run: |
+          node scripts/npm-binary-review.mjs --check
+          node scripts/npm-qualify.mjs check --cache "$RUNNER_TEMP/npm-archives"
+      - name: Check the entire npm inventory for Open distribution
+        run: node scripts/license-guard.mjs release "$RUNNER_TEMP/npm-licenses"
+      - name: Verify the pinned Prisma engines and crate notices
+        run: |
+          node scripts/prisma-engines-verify.mjs fetch
+          node scripts/crate-notices.mjs apps/api/THIRD-PARTY-NOTICES.rust.txt "$(head -n 1 apps/api/THIRD-PARTY-NOTICES.rust.txt | sed 's/^THIRD-PARTY NOTICES · //')" \
+            config/license-guard/components/prisma-engines-c2990dca-wasm.json \
+            config/license-guard/components/prisma-engines-c2990dca-native.json --check
+      - name: Generate the npm dependency graphs
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir "$RUNNER_TEMP/npm-sboms"
+          npm sbom --package-lock-only --sbom-format=cyclonedx > "$RUNNER_TEMP/npm-sboms/root.cdx.json"
+          npm --prefix apps/api sbom --package-lock-only --sbom-format=cyclonedx > "$RUNNER_TEMP/npm-sboms/api.cdx.json"
+          npm --prefix apps/host-desktop sbom --package-lock-only --sbom-format=cyclonedx > "$RUNNER_TEMP/npm-sboms/host-desktop.cdx.json"
+      - name: Generate repository SPDX SBOM
+        if: ${{ !cancelled() }}
+        uses: anchore/sbom-action@28d71544de8eaf1b958d335707167c5f783590ad # v0.22.2
+        with:
+          path: .
+          format: spdx-json
+          upload-release-assets: false
+          upload-artifact: false
+          output-file: ${{ runner.temp }}/repository.spdx.json
+          exclude: |
+            ./.git/**
+            ./.claude/worktrees/**
+      - name: Upload license diagnostics and SBOM
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: license-guard
+          path: |
+            ${{ runner.temp }}/npm-licenses
+            ${{ runner.temp }}/npm-sboms
+            ${{ runner.temp }}/repository.spdx.json
+          if-no-files-found: error

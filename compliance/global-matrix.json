@@ -1,0 +1,1977 @@
+{
+ "schema": 1,
+ "updated": "2026-12-16",
+ "statuses": [
+  "NON COMMENCÉ",
+  "EN DÉVELOPPEMENT",
+  "IMPLÉMENTÉ",
+  "TESTÉ EN LABORATOIRE",
+  "VALIDÉ EN CONDITIONS RÉELLES",
+  "AUDITÉ",
+  "PRÊT POUR LA PRODUCTION"
+ ],
+ "decision": "NO-GO",
+ "items": [
+  {
+   "domain": "marketplace",
+   "id": "accounts",
+   "name": "Inscription propriétaires et locataires (portefeuille, e-mail, Google)",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Implémenté sur main",
+   "recovered": "#437, #438, #446",
+   "changes": "aucune",
+   "tests": "account-architecture, security, security-v2",
+   "results": "verts (API 776/776 en local, 16/12)",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/account-architecture.test.ts"
+    },
+    {
+     "kind": "test",
+     "ref": "apps/api/test/security-v2.test.ts"
+    }
+   ],
+   "licences": "code GPUbnb sans licence déclarée (B-14)",
+   "blockers": [
+    "licence du code GPUbnb (D-5)",
+    "conditions Supabase non lues (B-15)"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "host-install",
+   "name": "Installation et configuration de GPUbnb Host",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Host Desktop Tauri ; ISO Debian ; installeurs Windows/macOS non signés",
+   "recovered": "#443, #445, 91 PR Windows conservées hors fusion",
+   "changes": "aucune",
+   "tests": "rust tests and lint (3 OS), host-desktop, diagnostic-iso",
+   "results": "verts sur main (run du 15/12) ; Host Rust 516/516 en local",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/HOST_DESKTOP_INSTALLATION.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/FINAL_GO_NO_GO.md"
+    }
+   ],
+   "licences": "459 crates ALLOWED ; signature Windows/macOS payante refusée (B-12)",
+   "blockers": [
+    "installeurs signés refusés : voie Linux seule",
+    "essai d'installation sur la machine du propriétaire"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "hardware-detection",
+   "name": "Détection automatique et inventaire GPU, CPU, RAM, stockage",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Implémenté",
+   "recovered": "#437, #443",
+   "changes": "le banc détecte le modèle exact (GTX 1650)",
+   "tests": "mining-resource-inventory-stability, accelerator-telemetry, banc gpu-bench 11/11",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/mining-resource-inventory-stability.test.ts"
+    },
+    {
+     "kind": "test",
+     "ref": "apps/api/test/accelerator-telemetry.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "listings",
+   "name": "Publication des annonces",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Implémenté",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "rental-listing-lifecycle, rental-publish-ui, rental-public-listings",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/rental-listing-lifecycle.test.ts"
+    },
+    {
+     "kind": "test",
+     "ref": "apps/api/test/rental-public-listings.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "registre d'admission zero-royalty vide : aucune annonce payante possible"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "search",
+   "name": "Recherche, filtres et comparaison des machines",
+   "status": "IMPLÉMENTÉ",
+   "initialState": "Catalogue et filtres côté API",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "rental-gpu-catalog",
+   "results": "vert",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/rental-gpu-catalog.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "comparaison côte à côte non vérifiée en E2E navigateur"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "availability",
+   "name": "Disponibilité en temps réel (présence, heartbeat)",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Implémenté",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "machine-presence, offline-sweep, scheduler-presence",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/machine-presence.test.ts"
+    },
+    {
+     "kind": "test",
+     "ref": "apps/api/test/offline-sweep.test.ts"
+    }
+   ],
+   "licences": "Valkey BSD-3-Clause",
+   "blockers": [
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "pricing-commission",
+   "name": "Tarification et commission de la marketplace",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Implémenté (escrow Solana, commission)",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "settlement-policy, settlement, marketplace-policy",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/settlement-policy.test.ts"
+    },
+    {
+     "kind": "test",
+     "ref": "apps/api/test/marketplace-policy.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "paiements réels non activés (accord requis)",
+    "statut juridique (MARKETPLACE_LEGAL_VIABILITY.md)"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "bookings",
+   "name": "Réservations et attribution atomique des ressources",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Implémenté",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "concurrency-allocation, booking-allocation-lifecycle, resource-allocation-service",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/concurrency-allocation.test.ts"
+    },
+    {
+     "kind": "test",
+     "ref": "apps/api/test/resource-allocation-service.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "whole-gpu",
+   "name": "Location de GPU entiers",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Implémenté ; essai physique RC1 sur GTX 1650 avec pilote propriétaire",
+   "recovered": "#446, #447",
+   "changes": "aucune",
+   "tests": "e2e-gpu-rental-lifecycle, e2e-exact-gpu-uuid-proof-contract",
+   "results": "verts ; essai physique 06/08/2026 avec composants refusés par Zero Royalty",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/e2e-gpu-rental-lifecycle.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/FIRST_REAL_GPU_RENTAL_RESULT.md"
+    }
+   ],
+   "licences": "pilote NVIDIA et Docker Desktop refusés pour la location",
+   "blockers": [
+    "l'essai physique a utilisé des composants refusés et un contournement de paiement de dev : il ne vaut pas validation en conditions réelles"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "vm-gpu",
+   "name": "Machines virtuelles KVM/QEMU/VFIO, GPU dédié",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Profil vm-gpu-vfio construit",
+   "recovered": "#445, #447",
+   "changes": "aucune",
+   "tests": "vm-gpu-passthrough (banc 5/5, location 16/16)",
+   "results": "verts en CI sur carte émulée",
+   "evidence": [
+    {
+     "kind": "ci-run",
+     "ref": "49363398572"
+    },
+    {
+     "kind": "ci-run",
+     "ref": "49426040483"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/VM_GPU_RENTAL_E2E.md"
+    }
+   ],
+   "licences": "KVM GPL-2.0, QEMU GPL-2.0, OVMF BSD-2-Clause-Patent : CONDITIONAL (notices/sources)",
+   "blockers": [
+    "essai sur la GTX 1650",
+    "effacement de la VRAM (B-VM-2)"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "browser-access",
+   "name": "Accès distant depuis le navigateur (noVNC, code-server, Jupyter)",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Passerelle Workspace",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "workspace-gateway-*, workspace-runtime-e2e",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/workspace-gateway-transport.test.ts"
+    },
+    {
+     "kind": "test",
+     "ref": "apps/api/test/workspace-browser-security.test.ts"
+    }
+   ],
+   "licences": "noVNC MPL-2.0",
+   "blockers": [
+    "streaming gaming faible latence non qualifié (voir gaming)"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "session-lifecycle",
+   "name": "Démarrage, arrêt et prolongation des sessions",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Implémenté",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "workspace-session-start-timer, workspace-stop-finalizer, workspace-developer-expiry-race",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/workspace-stop-finalizer.test.ts"
+    },
+    {
+     "kind": "test",
+     "ref": "apps/api/test/workspace-session-start-timer.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "prolongation payante dépend des paiements réels (désactivés)"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "billing",
+   "name": "Facturation et comptabilité",
+   "status": "IMPLÉMENTÉ",
+   "initialState": "Règlement escrow et réconciliation",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "settlement-transactions, dev-bypass-settlement-reconciler",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/settlement-transactions.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "factures légales (TVA, mentions) non produites",
+    "paiements réels désactivés"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "refunds",
+   "name": "Annulations et remboursements",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Implémenté",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "booking-cancel-stale-hold, orphaned-deposit-booking-reconciler",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/booking-cancel-stale-hold.test.ts"
+    },
+    {
+     "kind": "test",
+     "ref": "apps/api/test/orphaned-deposit-booking-reconciler.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "remboursements réels jamais exécutés"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "isolation",
+   "name": "Isolation des utilisateurs et protection des machines des propriétaires",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Sandbox, seccomp, nftables, VFIO",
+   "recovered": "main, #445",
+   "changes": "aucune",
+   "tests": "workspace-access-policy, vm-gpu-passthrough",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/workspace-access-policy.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/SANDBOX_SECURITY.md"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "audit de sécurité indépendant",
+    "essai d'évasion sur matériel réel"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "cleanup",
+   "name": "Nettoyage des données après chaque location",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Implémenté",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "runtime-cleanliness-authority, e2e-runtime-cleanup-proof-contract",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/runtime-cleanliness-authority.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "effacement VRAM non prouvé"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "recovery",
+   "name": "Récupération automatique après panne",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Implémenté",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "e2e-agent-restart-recovery-contract, job-lease-network-outage, stalled-activation-reconciler",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/e2e-agent-restart-recovery-contract.test.ts"
+    },
+    {
+     "kind": "test",
+     "ref": "apps/api/test/job-lease-network-outage.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "disputes",
+   "name": "Gestion des litiges",
+   "status": "EN DÉVELOPPEMENT",
+   "initialState": "Gel/dégel de paiement côté serveur",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "server-payment-unfreeze-registration",
+   "results": "vert",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/server-payment-unfreeze-registration.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "procédure de litige utilisateur et médiation à écrire",
+    "conditions d'utilisation à faire relire"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "admin",
+   "name": "Administration et supervision",
+   "status": "IMPLÉMENTÉ",
+   "initialState": "Quarantaine, diagnostics, observabilité",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "quarantine-diagnostics-system, workspace-observability-contract",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/quarantine-diagnostics-system.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "tableau d'administration web incomplet"
+   ]
+  },
+  {
+   "domain": "marketplace",
+   "id": "admission",
+   "name": "Garde d'admission Zero Royalty (combinaisons autorisées)",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Implémenté, registre vide",
+   "recovered": "#439, #446",
+   "changes": "aucune",
+   "tests": "admission-zero-royalty, admission-authority, zero-royalty (CI)",
+   "results": "verts ; 1 306 composants classés",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/admission-zero-royalty.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/FINAL_GO_NO_GO.md"
+    }
+   ],
+   "licences": "registre compliance/license-registry.json",
+   "blockers": [
+    "aucune combinaison qualifiée : toute réservation payante est refusée"
+   ]
+  },
+  {
+   "domain": "workspace-location",
+   "id": "compute",
+   "name": "Workspace de location « compute » (CPU batch; Vulkan/OpenCL option)",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "legacy-real-working-reported",
+   "recovered": "#437, #438, #446",
+   "changes": "aucune",
+   "tests": "cpu-compute, exact-config-license-review, reservation-gateway-stop-cleanup",
+   "results": "voir CI workspace-runtime-e2e et inventaire d'images",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/WORKSPACE_LICENSE_MATRIX.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "workspaces/open-runtime-plan.json"
+    },
+    {
+     "kind": "ci-run",
+     "ref": "49183915854"
+    }
+   ],
+   "licences": "CUDA refusé ; voie compute-open (Mesa Rusticl, PoCL, IREE) testée en CI",
+   "blockers": [
+    "installation, démarrage, performances, compatibilité matérielle, persistance, reprise après panne, sécurité, UX et nettoyage à qualifier sur matériel réel",
+    "licence de l'image : CUDA refusé ; voie compute-open (Mesa Rusticl, PoCL, IREE) testée en CI"
+   ]
+  },
+  {
+   "domain": "workspace-location",
+   "id": "developer",
+   "name": "Workspace de location « developer » (code-server; CPU baseline, optional GPU tooling)",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "legacy-real-working-reported",
+   "recovered": "#437, #438, #446",
+   "changes": "aucune",
+   "tests": "developer-session, exact-config-license-review, reservation-gateway-stop-cleanup",
+   "results": "voir CI workspace-runtime-e2e et inventaire d'images",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/WORKSPACE_LICENSE_MATRIX.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "workspaces/open-runtime-plan.json"
+    },
+    {
+     "kind": "test",
+     "ref": "apps/api/test/e2e-developer-workspace-full-lifecycle.test.ts"
+    }
+   ],
+   "licences": "code-server MIT ; image non inventoriée",
+   "blockers": [
+    "installation, démarrage, performances, compatibilité matérielle, persistance, reprise après panne, sécurité, UX et nettoyage à qualifier sur matériel réel",
+    "licence de l'image : code-server MIT ; image non inventoriée"
+   ]
+  },
+  {
+   "domain": "workspace-location",
+   "id": "data",
+   "name": "Workspace de location « data » (Jupyter CPU; optional accelerators)",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "legacy-real-working-reported",
+   "recovered": "#437, #438, #446",
+   "changes": "aucune",
+   "tests": "data-notebook, exact-config-license-review, reservation-gateway-stop-cleanup",
+   "results": "voir CI workspace-runtime-e2e et inventaire d'images",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/WORKSPACE_LICENSE_MATRIX.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "workspaces/open-runtime-plan.json"
+    },
+    {
+     "kind": "test",
+     "ref": "apps/api/test/e2e-developer-workspace-full-lifecycle.test.ts"
+    }
+   ],
+   "licences": "conda-forge et FFmpeg non inventoriés",
+   "blockers": [
+    "installation, démarrage, performances, compatibilité matérielle, persistance, reprise après panne, sécurité, UX et nettoyage à qualifier sur matériel réel",
+    "licence de l'image : conda-forge et FFmpeg non inventoriés"
+   ]
+  },
+  {
+   "domain": "workspace-location",
+   "id": "ai",
+   "name": "Workspace de location « ai » (PyTorch CPU/ROCm/XPU or qualified Vulkan inference; not CUDA parity)",
+   "status": "IMPLÉMENTÉ",
+   "initialState": "legacy-real-working-reported",
+   "recovered": "#437, #438, #446",
+   "changes": "aucune",
+   "tests": "ai-runtime, exact-config-license-review, reservation-gateway-stop-cleanup",
+   "results": "voir CI workspace-runtime-e2e et inventaire d'images",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/WORKSPACE_LICENSE_MATRIX.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "workspaces/open-runtime-plan.json"
+    }
+   ],
+   "licences": "CUDA refusé ; IREE/CubeCL à dériver",
+   "blockers": [
+    "installation, démarrage, performances, compatibilité matérielle, persistance, reprise après panne, sécurité, UX et nettoyage à qualifier sur matériel réel",
+    "licence de l'image : CUDA refusé ; IREE/CubeCL à dériver"
+   ]
+  },
+  {
+   "domain": "workspace-location",
+   "id": "video",
+   "name": "Workspace de location « video » (FFmpeg software VP8/VP9/AV1 or qualified hardware encode)",
+   "status": "IMPLÉMENTÉ",
+   "initialState": "legacy-real-working-reported",
+   "recovered": "#437, #438, #446",
+   "changes": "aucune",
+   "tests": "video-encode, exact-config-license-review, reservation-gateway-stop-cleanup",
+   "results": "voir CI workspace-runtime-e2e et inventaire d'images",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/WORKSPACE_LICENSE_MATRIX.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "workspaces/open-runtime-plan.json"
+    }
+   ],
+   "licences": "FFmpeg (options de compilation inconnues), H.264/HEVC exclus",
+   "blockers": [
+    "installation, démarrage, performances, compatibilité matérielle, persistance, reprise après panne, sécurité, UX et nettoyage à qualifier sur matériel réel",
+    "licence de l'image : FFmpeg (options de compilation inconnues), H.264/HEVC exclus"
+   ]
+  },
+  {
+   "domain": "workspace-location",
+   "id": "audio",
+   "name": "Workspace de location « audio » (FFmpeg DSP and Opus)",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "legacy-real-working-reported",
+   "recovered": "#437, #438, #446",
+   "changes": "aucune",
+   "tests": "audio-processing, exact-config-license-review, reservation-gateway-stop-cleanup",
+   "results": "voir CI workspace-runtime-e2e et inventaire d'images",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/WORKSPACE_LICENSE_MATRIX.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "workspaces/open-runtime-plan.json"
+    },
+    {
+     "kind": "test",
+     "ref": "apps/api/test/e2e-developer-workspace-full-lifecycle.test.ts"
+    }
+   ],
+   "licences": "conda-forge non inventorié ; Opus non lu",
+   "blockers": [
+    "installation, démarrage, performances, compatibilité matérielle, persistance, reprise après panne, sécurité, UX et nettoyage à qualifier sur matériel réel",
+    "licence de l'image : conda-forge non inventorié ; Opus non lu"
+   ]
+  },
+  {
+   "domain": "workspace-location",
+   "id": "api",
+   "name": "Workspace de location « api » (Jupyter server headless)",
+   "status": "IMPLÉMENTÉ",
+   "initialState": "legacy-real-working-reported",
+   "recovered": "#437, #438, #446",
+   "changes": "aucune",
+   "tests": "api-session, exact-config-license-review, reservation-gateway-stop-cleanup",
+   "results": "voir CI workspace-runtime-e2e et inventaire d'images",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/WORKSPACE_LICENSE_MATRIX.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "workspaces/open-runtime-plan.json"
+    }
+   ],
+   "licences": "non inventorié",
+   "blockers": [
+    "installation, démarrage, performances, compatibilité matérielle, persistance, reprise après panne, sécurité, UX et nettoyage à qualifier sur matériel réel",
+    "licence de l'image : non inventorié"
+   ]
+  },
+  {
+   "domain": "workspace-location",
+   "id": "mobile",
+   "name": "Workspace de location « mobile » (AOSP/Gradle; review SDK and dependencies separately)",
+   "status": "IMPLÉMENTÉ",
+   "initialState": "legacy-real-working-reported",
+   "recovered": "#437, #438, #446",
+   "changes": "aucune",
+   "tests": "android-build, exact-config-license-review, reservation-gateway-stop-cleanup",
+   "results": "voir CI workspace-runtime-e2e et inventaire d'images",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/WORKSPACE_LICENSE_MATRIX.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "workspaces/open-runtime-plan.json"
+    }
+   ],
+   "licences": "SDK Android non redistribuable ; open-tools candidat",
+   "blockers": [
+    "installation, démarrage, performances, compatibilité matérielle, persistance, reprise après panne, sécurité, UX et nettoyage à qualifier sur matériel réel",
+    "licence de l'image : SDK Android non redistribuable ; open-tools candidat"
+   ]
+  },
+  {
+   "domain": "workspace-location",
+   "id": "security-lab",
+   "name": "Workspace de location « security-lab » (Defensive analysis, isolated network)",
+   "status": "IMPLÉMENTÉ",
+   "initialState": "legacy-real-working-reported",
+   "recovered": "#437, #438, #446",
+   "changes": "aucune",
+   "tests": "defensive-analysis, exact-config-license-review, reservation-gateway-stop-cleanup",
+   "results": "voir CI workspace-runtime-e2e et inventaire d'images",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/WORKSPACE_LICENSE_MATRIX.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "workspaces/open-runtime-plan.json"
+    }
+   ],
+   "licences": "non inventorié",
+   "blockers": [
+    "installation, démarrage, performances, compatibilité matérielle, persistance, reprise après panne, sécurité, UX et nettoyage à qualifier sur matériel réel",
+    "licence de l'image : non inventorié"
+   ]
+  },
+  {
+   "domain": "workspace-location",
+   "id": "cloud-desktop",
+   "name": "Workspace de location « cloud-desktop » (Linux desktop, Mesa, isolated VM and browser streaming)",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "legacy-blocked",
+   "recovered": "#437, #438, #446",
+   "changes": "aucune",
+   "tests": "desktop-render-stream, exact-config-license-review, reservation-gateway-stop-cleanup",
+   "results": "voir CI workspace-runtime-e2e et inventaire d'images",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/WORKSPACE_LICENSE_MATRIX.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "workspaces/open-runtime-plan.json"
+    }
+   ],
+   "licences": "paquet non-free + composants sans licence",
+   "blockers": [
+    "installation, démarrage, performances, compatibilité matérielle, persistance, reprise après panne, sécurité, UX et nettoyage à qualifier sur matériel réel",
+    "licence de l'image : paquet non-free + composants sans licence"
+   ]
+  },
+  {
+   "domain": "workspace-location",
+   "id": "creator",
+   "name": "Workspace de location « creator » (Blender; distinguish UI rendering from Cycles CPU/HIP/oneAPI)",
+   "status": "IMPLÉMENTÉ",
+   "initialState": "legacy-blocked",
+   "recovered": "#437, #438, #446",
+   "changes": "aucune",
+   "tests": "blender-render-stream, exact-config-license-review, reservation-gateway-stop-cleanup",
+   "results": "voir CI workspace-runtime-e2e et inventaire d'images",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/WORKSPACE_LICENSE_MATRIX.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "workspaces/open-runtime-plan.json"
+    }
+   ],
+   "licences": "paquet non-free + composants sans licence",
+   "blockers": [
+    "installation, démarrage, performances, compatibilité matérielle, persistance, reprise après panne, sécurité, UX et nettoyage à qualifier sur matériel réel",
+    "licence de l'image : paquet non-free + composants sans licence"
+   ]
+  },
+  {
+   "domain": "workspace-location",
+   "id": "cad",
+   "name": "Workspace de location « cad » (FreeCAD with Mesa OpenGL, isolated VM and browser streaming)",
+   "status": "IMPLÉMENTÉ",
+   "initialState": "legacy-blocked",
+   "recovered": "#437, #438, #446",
+   "changes": "aucune",
+   "tests": "freecad-render-stream, exact-config-license-review, reservation-gateway-stop-cleanup",
+   "results": "voir CI workspace-runtime-e2e et inventaire d'images",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/WORKSPACE_LICENSE_MATRIX.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "workspaces/open-runtime-plan.json"
+    }
+   ],
+   "licences": "paquet non-free + composants sans licence",
+   "blockers": [
+    "installation, démarrage, performances, compatibilité matérielle, persistance, reprise après panne, sécurité, UX et nettoyage à qualifier sur matériel réel",
+    "licence de l'image : paquet non-free + composants sans licence"
+   ]
+  },
+  {
+   "domain": "workspace-location",
+   "id": "gaming",
+   "name": "Workspace de location « gaming » (Blank game-capable Linux desktop; renter installs own permitted launcher/games; no bundled Steam)",
+   "status": "EN DÉVELOPPEMENT",
+   "initialState": "legacy-blocked",
+   "recovered": "#437, #438, #446",
+   "changes": "aucune",
+   "tests": "gaming-render-input-audio, exact-config-license-review, reservation-gateway-stop-cleanup",
+   "results": "voir CI workspace-runtime-e2e et inventaire d'images",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/WORKSPACE_LICENSE_MATRIX.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "workspaces/open-runtime-plan.json"
+    }
+   ],
+   "licences": "paquet non-free + composants sans licence ; aucun jeu distribué",
+   "blockers": [
+    "installation, démarrage, performances, compatibilité matérielle, persistance, reprise après panne, sécurité, UX et nettoyage à qualifier sur matériel réel",
+    "licence de l'image : paquet non-free + composants sans licence ; aucun jeu distribué",
+    "streaming faible latence, audio et manettes non qualifiés : une console noVNC n'est pas du cloud gaming",
+    "aucun jeu ni logiciel propriétaire distribué"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "missions",
+   "name": "Espace AgentOS « missions »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "code-terminal",
+   "name": "Espace AgentOS « code-terminal »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "browser",
+   "name": "Espace AgentOS « browser »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "memory",
+   "name": "Espace AgentOS « memory »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "skills",
+   "name": "Espace AgentOS « skills »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "evolution-lab",
+   "name": "Espace AgentOS « evolution-lab »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "gpu-training",
+   "name": "Espace AgentOS « gpu-training »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "multi-agents",
+   "name": "Espace AgentOS « multi-agents »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "files-data",
+   "name": "Espace AgentOS « files-data »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "automation",
+   "name": "Espace AgentOS « automation »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "model-playground",
+   "name": "Espace AgentOS « model-playground »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "api-connectors",
+   "name": "Espace AgentOS « api-connectors »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "compute",
+   "name": "Espace AgentOS « compute »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "observability",
+   "name": "Espace AgentOS « observability »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "deployment",
+   "name": "Espace AgentOS « deployment »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-agentos",
+   "id": "budgets-permissions",
+   "name": "Espace AgentOS « budgets-permissions »",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pilote AgentOS",
+   "recovered": "#418 à #436 (consolidées par #435)",
+   "changes": "aucune",
+   "tests": "agentos-* (API)",
+   "results": "verts en local et en CI",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/agentos-runtime.test.ts"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/AGENTOS_QUALIFICATION_2026-11-29.md"
+    }
+   ],
+   "licences": "node:22 et Playwright non épinglés ; aucun modèle IA qualifié",
+   "blockers": [
+    "images à épingler par empreinte",
+    "modèles IA : licence Apache-2.0/MIT exigée, registre vide",
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "workspace-location",
+   "id": "vm-gpu",
+   "name": "Workspace « vm-gpu » (BETA, hors des 13)",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Ajouté par #447",
+   "recovered": "#445, #447",
+   "changes": "aucune",
+   "tests": "vm-gpu-passthrough",
+   "results": "verts sur carte émulée",
+   "evidence": [
+    {
+     "kind": "ci-run",
+     "ref": "49426040483"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/VM_GPU_RENTAL_E2E.md"
+    }
+   ],
+   "licences": "système de la VM fourni par le client",
+   "blockers": [
+    "essai sur GTX 1650",
+    "VRAM"
+   ]
+  },
+  {
+   "domain": "minage",
+   "id": "mining-free",
+   "name": "Minage gratuit : aucune commission GPUbnb",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Pool géré GPUbnb à 1 %",
+   "recovered": "#221 à #272 (non fusionnées, voir audit)",
+   "changes": "commission à 0 % (API et Host), pool géré refusé",
+   "tests": "mining-config-policy, idle_mining_managed_pool (Rust)",
+   "results": "verts (API 776/776, Host 516/516, 16/12)",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/mining-config-policy.test.ts"
+    },
+    {
+     "kind": "test",
+     "ref": "apps/host-desktop/src-tauri/tests/idle_mining_managed_pool.rs"
+    }
+   ],
+   "licences": "—",
+   "blockers": []
+  },
+  {
+   "domain": "minage",
+   "id": "mining-consent",
+   "name": "Consentement explicite du propriétaire, désactivé par défaut",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Implémenté",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "mining-ui, mining_configuration (Rust)",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/mining-ui.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "aucun essai sur matériel réel dans des conditions commerciales"
+   ]
+  },
+  {
+   "domain": "minage",
+   "id": "mining-rental-priority",
+   "name": "Arrêt automatique pour une location, reprise avec consentement",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Implémenté côté API ; reprise auto-resume partiellement sur PR non fusionnées",
+   "recovered": "main ; #242, #272 à reprendre",
+   "changes": "aucune",
+   "tests": "mining-resource-control, rental_mining_coordinator (Rust)",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/mining-resource-control.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "#242 et #272 (intention conservée à travers les locations) restent à consolider"
+   ]
+  },
+  {
+   "domain": "minage",
+   "id": "mining-fees-disclosure",
+   "name": "Frais des mineurs affichés avant activation",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Libellé « commission 0 % » trompeur",
+   "recovered": "—",
+   "changes": "frais par profil (lolMiner 0,7 à 2 %, XMRig officiel 1 %), avertissement ASIC",
+   "tests": "mining-address-policy, mining-ui",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/mining-address-policy.test.ts"
+    }
+   ],
+   "licences": "lolMiner fermé (DENIED) ; XMRig GPL-3.0-or-later",
+   "blockers": [
+    "build XMRig à 0 % depuis la source (D-4)",
+    "mineurs ouverts sans frais pour RVN, FIRO, ERG à intégrer"
+   ]
+  },
+  {
+   "domain": "minage",
+   "id": "mining-addresses",
+   "name": "Validation des adresses de portefeuille par réseau",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Longueur seule",
+   "recovered": "—",
+   "changes": "format par réseau, somme de contrôle Base58Check pour RVN",
+   "tests": "mining-address-policy",
+   "results": "vert",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/mining-address-policy.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "sommes de contrôle XMR (Keccak), ERG (Blake2b), CFX (base32) non vérifiées"
+   ]
+  },
+  {
+   "domain": "minage",
+   "id": "mining-thermal",
+   "name": "Températures, puissance, ventilateurs",
+   "status": "IMPLÉMENTÉ",
+   "initialState": "Garde thermique Host ; PR #221 à #227 non fusionnées",
+   "recovered": "#221 à #227",
+   "changes": "aucune",
+   "tests": "mining_thermal_guard (Rust)",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/host-desktop/src-tauri/src/mining_thermal_guard.rs"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "gestion des ventilateurs absente",
+    "essai thermique sur matériel"
+   ]
+  },
+  {
+   "domain": "minage",
+   "id": "mining-coins",
+   "name": "Registre des cryptomonnaies minables (21 actifs)",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Catalogue avec FLUX non minable et CTXC mal étiqueté",
+   "recovered": "#353 (comparateur)",
+   "changes": "registre sourcé, FLUX et CTXC jamais activables",
+   "tests": "mining-address-policy",
+   "results": "vert",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "compliance/mining/coin-registry.json"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/mining/COIN_QUALIFICATION_2026-12-16.md"
+    }
+   ],
+   "licences": "voir le registre",
+   "blockers": [
+    "BTC, BCH, LTC, DOGE, ZEC, KAS, ALEO, ALPH, ETC : ASIC dominant",
+    "QUBIC et PRL non vérifiables",
+    "rentabilité jamais vérifiée"
+   ]
+  },
+  {
+   "domain": "minage",
+   "id": "mining-pools",
+   "name": "Pools, reconnexion, TLS Stratum",
+   "status": "IMPLÉMENTÉ",
+   "initialState": "Vérification TLS côté Host",
+   "recovered": "#235, #259, #262 non fusionnées",
+   "changes": "aucune",
+   "tests": "mining_pool_probe (Rust)",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/host-desktop/src-tauri/src/mining_pool_probe.rs"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "paiements de pool réels jamais reçus (fonds réels interdits sans accord)"
+   ]
+  },
+  {
+   "domain": "exchange",
+   "id": "pair-ltc-btc",
+   "name": "Paire LTC/BTC",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
+   "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
+   "changes": "consolidée dans asset-exchange/ (PR #449)",
+   "tests": "HTLC",
+   "results": "nœuds Regtest réels",
+   "evidence": [
+    {
+     "kind": "ci-run",
+     "ref": "49444835052"
+    },
+    {
+     "kind": "ci-run",
+     "ref": "49680768598"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md"
+    }
+   ],
+   "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
+   "blockers": [
+    "frais et congestion sur réseau public",
+    "signataire matériel",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR"
+   ]
+  },
+  {
+   "domain": "exchange",
+   "id": "pair-ltc-doge",
+   "name": "Paire LTC/DOGE",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
+   "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
+   "changes": "consolidée dans asset-exchange/ (PR #449)",
+   "tests": "HTLC",
+   "results": "nœuds Regtest réels",
+   "evidence": [
+    {
+     "kind": "ci-run",
+     "ref": "49448860668"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md"
+    }
+   ],
+   "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
+   "blockers": [
+    "frais et congestion sur réseau public",
+    "signataire matériel",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR"
+   ]
+  },
+  {
+   "domain": "exchange",
+   "id": "pair-zec-ltc",
+   "name": "Paire ZEC/LTC",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
+   "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
+   "changes": "consolidée dans asset-exchange/ (PR #449)",
+   "tests": "HTLC",
+   "results": "nœuds Regtest réels",
+   "evidence": [
+    {
+     "kind": "ci-run",
+     "ref": "49447910374"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md"
+    }
+   ],
+   "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
+   "blockers": [
+    "frais et congestion sur réseau public",
+    "signataire matériel",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR"
+   ]
+  },
+  {
+   "domain": "exchange",
+   "id": "pair-zec-btc",
+   "name": "Paire ZEC/BTC",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
+   "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
+   "changes": "consolidée dans asset-exchange/ (PR #449)",
+   "tests": "HTLC",
+   "results": "nœuds Regtest réels",
+   "evidence": [
+    {
+     "kind": "ci-run",
+     "ref": "49447910374"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md"
+    }
+   ],
+   "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
+   "blockers": [
+    "frais et congestion sur réseau public",
+    "signataire matériel",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR"
+   ]
+  },
+  {
+   "domain": "exchange",
+   "id": "pair-zec-doge",
+   "name": "Paire ZEC/DOGE",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
+   "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
+   "changes": "consolidée dans asset-exchange/ (PR #449)",
+   "tests": "HTLC",
+   "results": "nœuds Regtest réels",
+   "evidence": [
+    {
+     "kind": "ci-run",
+     "ref": "49448860668"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md"
+    }
+   ],
+   "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
+   "blockers": [
+    "frais et congestion sur réseau public",
+    "signataire matériel",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR"
+   ]
+  },
+  {
+   "domain": "exchange",
+   "id": "pair-xmr-btc",
+   "name": "Paire XMR/BTC",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
+   "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
+   "changes": "consolidée dans asset-exchange/ (PR #449)",
+   "tests": "signatures adaptatrices (BasicSwap)",
+   "results": "nœuds Regtest réels",
+   "evidence": [
+    {
+     "kind": "ci-run",
+     "ref": "49444350719"
+    },
+    {
+     "kind": "ci-run",
+     "ref": "49696806692"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md"
+    }
+   ],
+   "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
+   "blockers": [
+    "frais et congestion sur réseau public",
+    "signataire matériel",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR"
+   ]
+  },
+  {
+   "domain": "exchange",
+   "id": "pair-xmr-ltc",
+   "name": "Paire XMR/LTC",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
+   "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
+   "changes": "consolidée dans asset-exchange/ (PR #449)",
+   "tests": "signatures adaptatrices (BasicSwap)",
+   "results": "nœuds Regtest réels",
+   "evidence": [
+    {
+     "kind": "ci-run",
+     "ref": "49444350719"
+    },
+    {
+     "kind": "ci-run",
+     "ref": "49696806692"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md"
+    }
+   ],
+   "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
+   "blockers": [
+    "frais et congestion sur réseau public",
+    "signataire matériel",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR"
+   ]
+  },
+  {
+   "domain": "exchange",
+   "id": "pair-xmr-doge",
+   "name": "Paire XMR/DOGE",
+   "status": "NON COMMENCÉ",
+   "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
+   "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
+   "changes": "consolidée dans asset-exchange/ (PR #449)",
+   "tests": "bloqué : DOGE sans SegWit, txid de verrou malléable ; BasicSwap v0.19.6 refuse la paire",
+   "results": "—",
+   "evidence": [
+    {
+     "kind": "ci-run",
+     "ref": "49454189123"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md"
+    }
+   ],
+   "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
+   "blockers": [
+    "frais et congestion sur réseau public",
+    "signataire matériel",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR"
+   ]
+  },
+  {
+   "domain": "exchange",
+   "id": "pair-zec-xmr",
+   "name": "Paire ZEC/XMR",
+   "status": "EN DÉVELOPPEMENT",
+   "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
+   "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
+   "changes": "consolidée dans asset-exchange/ (PR #449)",
+   "tests": "signatures adaptatrices à écrire : aucune implémentation libre n'a d'interface ZEC",
+   "results": "—",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md"
+    }
+   ],
+   "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
+   "blockers": [
+    "frais et congestion sur réseau public",
+    "signataire matériel",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR"
+   ]
+  },
+  {
+   "domain": "exchange",
+   "id": "exchange-free",
+   "name": "Exchange gratuit par construction",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Frais signés dans les offres, plafond admin 100 %",
+   "recovered": "#448",
+   "changes": "appariement refusant tout frais, plafond admin à 0",
+   "tests": "matching, admin-fee-service",
+   "results": "verts (338/338)",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "asset-exchange/core/test/matching.test.mjs"
+    },
+    {
+     "kind": "test",
+     "ref": "asset-exchange/api/test/admin-fee-service.test.mjs"
+    }
+   ],
+   "licences": "—",
+   "blockers": []
+  },
+  {
+   "domain": "exchange",
+   "id": "exchange-p2p-book",
+   "name": "Carnet d'ordres P2P signé, appariement local",
+   "status": "IMPLÉMENTÉ",
+   "initialState": "Serveur API + PostgreSQL",
+   "recovered": "—",
+   "changes": "p2p-offer-book.mjs (Ed25519, union, déterministe)",
+   "tests": "p2p-offer-book",
+   "results": "vert (4 scénarios)",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "asset-exchange/core/test/p2p-offer-book.test.mjs"
+    }
+   ],
+   "licences": "node:crypto",
+   "blockers": [
+    "transport réseau à choisir (SMSG BasicSwap ou Nostr)",
+    "serveur API, worker et SSO marketplace à rendre optionnels"
+   ]
+  },
+  {
+   "domain": "exchange",
+   "id": "exchange-mica",
+   "name": "Qualification MiCA / AMLR",
+   "status": "EN DÉVELOPPEMENT",
+   "initialState": "NO-GO (agrément CASP)",
+   "recovered": "#448",
+   "changes": "dossier préparatoire",
+   "tests": "—",
+   "results": "—",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/EXCHANGE_MICA_DECENTRALISATION_DOSSIER.md"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "avis d'un professionnel compétent",
+    "textes officiels non lus (sources inaccessibles depuis l'environnement)"
+   ]
+  },
+  {
+   "domain": "site",
+   "id": "site-honesty",
+   "name": "Site : pas de bouton inactif ni de fausse donnée",
+   "status": "EN DÉVELOPPEMENT",
+   "initialState": "Boutons et libellés trompeurs relevés (minage 1 %, profils désactivés, bouton DOGE inactif)",
+   "recovered": "—",
+   "changes": "page minage corrigée ; aperçu DOGE sorti du site",
+   "tests": "mining-ui, ui-navigation",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/mining-ui.test.ts"
+    },
+    {
+     "kind": "test",
+     "ref": "apps/api/test/ui-navigation.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "audit page par page du site restant",
+    "traductions, accessibilité, version mobile à qualifier"
+   ]
+  },
+  {
+   "domain": "site",
+   "id": "site-legal",
+   "name": "Conditions d'utilisation, confidentialité, frais",
+   "status": "EN DÉVELOPPEMENT",
+   "initialState": "Pages partielles",
+   "recovered": "—",
+   "changes": "aucune",
+   "tests": "—",
+   "results": "—",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "docs/compliance/MARKETPLACE_LEGAL_VIABILITY.md"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "rédaction et relecture juridique"
+   ]
+  },
+  {
+   "domain": "infrastructure",
+   "id": "ci",
+   "name": "CI GitHub (52 contrôles)",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "2 échecs sur main (diff-integrity, Data Plane)",
+   "recovered": "—",
+   "changes": "rustls 0.23.49, textes verbatim exemptés",
+   "tests": "CI de la PR #449",
+   "results": "en cours",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": ".github/workflows/ci.yml"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "4 installeurs dépendent de la signature payante"
+   ]
+  },
+  {
+   "domain": "infrastructure",
+   "id": "db-migrations",
+   "name": "Base de données et migrations Prisma",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Implémenté",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "prisma migrate deploy + tests API",
+   "results": "verts sur PostgreSQL 16 local",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "schema.prisma"
+    }
+   ],
+   "licences": "PostgreSQL (licence PostgreSQL)",
+   "blockers": [
+    "sauvegarde/restauration non testées"
+   ]
+  },
+  {
+   "domain": "infrastructure",
+   "id": "backups",
+   "name": "Sauvegardes, restauration, rollback",
+   "status": "NON COMMENCÉ",
+   "initialState": "Non trouvé",
+   "recovered": "—",
+   "changes": "aucune",
+   "tests": "—",
+   "results": "—",
+   "evidence": [],
+   "licences": "—",
+   "blockers": [
+    "procédure et test de restauration à écrire"
+   ]
+  },
+  {
+   "domain": "infrastructure",
+   "id": "secrets",
+   "name": "Gestion des secrets",
+   "status": "IMPLÉMENTÉ",
+   "initialState": "Références de secret, jamais de mot de passe brut",
+   "recovered": "main",
+   "changes": "aucune",
+   "tests": "mining-config-policy",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "test",
+     "ref": "apps/api/test/mining-config-policy.test.ts"
+    }
+   ],
+   "licences": "—",
+   "blockers": [
+    "coffre auto-hébergé à choisir"
+   ]
+  },
+  {
+   "domain": "infrastructure",
+   "id": "tls-pq",
+   "name": "Passerelle QUIC/TLS (provider ring, sans post-quantique)",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "API rustls dépréciée",
+   "recovered": "—",
+   "changes": "builder_with_provider(ring)",
+   "tests": "clippy -D warnings, tests edge et control-gateway",
+   "results": "verts",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "services/edge/Cargo.toml"
+    }
+   ],
+   "licences": "ring ISC/MIT",
+   "blockers": [
+    "échange de clés post-quantique non disponible avec ring"
+   ]
+  }
+ ]
+}

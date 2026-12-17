@@ -1,0 +1,3006 @@
+{
+ "schema": 1,
+ "note": "Identification indicative des puces NVIDIA. deviceIds : identifiant PCI vers puce et nom commercial, extrait de pci.ids. chipsets : registre PMC_BOOT_0 (bits 20-28) vers puce, extrait de nouveau ; c'est l'identification qui fait foi, lue par la VM de test sur la carte elle-même. Faits techniques seulement, aucune décision de licence.",
+ "sources": {
+  "pciIds": {
+   "package": "pci.ids 0.0~2024.03.31-1 (Ubuntu noble main)",
+   "url": "http://archive.ubuntu.com/ubuntu/pool/main/p/pci.ids/pci.ids_0.0~2024.03.31-1_all.deb",
+   "debSha256": "7d9c1388022acf166a9a887f4a6cdd653ee293975ceb5e8dc6beb78343072f7d",
+   "fileSha256": "5a215ec0a681bc87c70d25bc4439a2dc0651052ba0dcbb74d1afb3741e6e30d8",
+   "licence": "GPL-2.0-or-later OR BSD-3-Clause (en-tête de pci.ids)"
+  },
+  "nouveau": {
+   "file": "linux-6.8/drivers/gpu/drm/nouveau/nvkm/engine/device/base.c",
+   "url": "http://archive.ubuntu.com/ubuntu/pool/main/l/linux/linux_6.8.0.orig.tar.gz",
+   "tarSha256": "26512115972bdf017a4ac826cc7d3e9b0ba397d4f85cd330e4e4ff54c78061c8",
+   "fileSha256": "2accd21cdec82d74c23964f41d7256ef8bc6bd9aa8cceed5683d96b7c0b3138d",
+   "licence": "MIT"
+  }
+ },
+ "chipsets": {
+  "0x0e4": "GK104",
+  "0x0e6": "GK106",
+  "0x0e7": "GK107",
+  "0x0ea": "GK20A",
+  "0x0f0": "GK110",
+  "0x0f1": "GK110B",
+  "0x106": "GK208B",
+  "0x108": "GK208",
+  "0x117": "GM107",
+  "0x118": "GM108",
+  "0x120": "GM200",
+  "0x124": "GM204",
+  "0x126": "GM206",
+  "0x12b": "GM20B",
+  "0x130": "GP100",
+  "0x132": "GP102",
+  "0x134": "GP104",
+  "0x136": "GP106",
+  "0x137": "GP107",
+  "0x138": "GP108",
+  "0x13b": "GP10B",
+  "0x140": "GV100",
+  "0x162": "TU102",
+  "0x164": "TU104",
+  "0x166": "TU106",
+  "0x167": "TU117",
+  "0x168": "TU116",
+  "0x170": "GA100",
+  "0x172": "GA102",
+  "0x173": "GA103",
+  "0x174": "GA104",
+  "0x176": "GA106",
+  "0x177": "GA107",
+  "0x192": "AD102",
+  "0x193": "AD103",
+  "0x194": "AD104",
+  "0x196": "AD106",
+  "0x197": "AD107"
+ },
+ "deviceIds": {
+  "0e0a": {
+   "chip": "GK104",
+   "name": "HDMI Audio Controller"
+  },
+  "0e0b": {
+   "chip": "GK106",
+   "name": "HDMI Audio Controller"
+  },
+  "0e0f": {
+   "chip": "GK208",
+   "name": "HDMI/DP Audio Controller"
+  },
+  "0e1a": {
+   "chip": "GK110",
+   "name": "High Definition Audio Controller"
+  },
+  "0e1b": {
+   "chip": "GK107",
+   "name": "HDMI Audio Controller"
+  },
+  "0fb0": {
+   "chip": "GM200",
+   "name": "High Definition Audio"
+  },
+  "0fb8": {
+   "chip": "GP108",
+   "name": "High Definition Audio Controller"
+  },
+  "0fb9": {
+   "chip": "GP107",
+   "name": "High Definition Audio Controller"
+  },
+  "0fba": {
+   "chip": "GM206",
+   "name": "High Definition Audio Controller"
+  },
+  "0fbb": {
+   "chip": "GM204",
+   "name": "High Definition Audio Controller"
+  },
+  "0fbc": {
+   "chip": "GM107",
+   "name": "High Definition Audio Controller [GeForce 940MX"
+  },
+  "0fc0": {
+   "chip": "GK107",
+   "name": "GeForce GT 640 OEM"
+  },
+  "0fc1": {
+   "chip": "GK107",
+   "name": "GeForce GT 640"
+  },
+  "0fc2": {
+   "chip": "GK107",
+   "name": "GeForce GT 630 OEM"
+  },
+  "0fc4": {
+   "chip": "GK107",
+   "name": "D14P1-15"
+  },
+  "0fc5": {
+   "chip": "GK107",
+   "name": "GeForce GT 1030"
+  },
+  "0fc6": {
+   "chip": "GK107",
+   "name": "GeForce GTX 650"
+  },
+  "0fc8": {
+   "chip": "GK107",
+   "name": "GeForce GT 740"
+  },
+  "0fc9": {
+   "chip": "GK107",
+   "name": "GeForce GT 730"
+  },
+  "0fcb": {
+   "chip": "GK107",
+   "name": "EXK107"
+  },
+  "0fcc": {
+   "chip": "GK107",
+   "name": "GeForce GT 720"
+  },
+  "0fcd": {
+   "chip": "GK107",
+   "name": "GeForce GT 755M"
+  },
+  "0fce": {
+   "chip": "GK107",
+   "name": "GeForce GT 640M LE"
+  },
+  "0fcf": {
+   "chip": "GK107",
+   "name": "GEN3 ESI"
+  },
+  "0fd0": {
+   "chip": "GK107",
+   "name": "NB1G"
+  },
+  "0fd1": {
+   "chip": "GK107",
+   "name": "GeForce GT 650M"
+  },
+  "0fd2": {
+   "chip": "GK107",
+   "name": "GeForce GT 640M"
+  },
+  "0fd3": {
+   "chip": "GK107",
+   "name": "GeForce GT 640M LE"
+  },
+  "0fd4": {
+   "chip": "GK107",
+   "name": "GeForce GTX 660M"
+  },
+  "0fd5": {
+   "chip": "GK107",
+   "name": "GeForce GT 650M Mac Edition"
+  },
+  "0fd6": {
+   "chip": "GK107",
+   "name": "N13P-GS-W"
+  },
+  "0fd7": {
+   "chip": "GK107",
+   "name": "GK107-GTX"
+  },
+  "0fd8": {
+   "chip": "GK107",
+   "name": "GeForce GT 640M Mac Edition"
+  },
+  "0fd9": {
+   "chip": "GK107",
+   "name": "GeForce GT 645M"
+  },
+  "0fda": {
+   "chip": "GK107",
+   "name": "GK107-ES-A1"
+  },
+  "0fdb": {
+   "chip": "GK107",
+   "name": "GK107-ESP-A1"
+  },
+  "0fdc": {
+   "chip": "GK107",
+   "name": "GK107-INT22-A1"
+  },
+  "0fdd": {
+   "chip": "GK107",
+   "name": "GK107-INT11-A1"
+  },
+  "0fde": {
+   "chip": "GK107",
+   "name": "GK107-ES-KA-E1"
+  },
+  "0fdf": {
+   "chip": "GK107",
+   "name": "GeForce GT 740M"
+  },
+  "0fe0": {
+   "chip": "GK107",
+   "name": "GeForce GTX 660M Mac Edition"
+  },
+  "0fe1": {
+   "chip": "GK107",
+   "name": "GeForce GT 730M"
+  },
+  "0fe2": {
+   "chip": "GK107",
+   "name": "GeForce GT 745M"
+  },
+  "0fe3": {
+   "chip": "GK107",
+   "name": "GeForce GT 745M"
+  },
+  "0fe4": {
+   "chip": "GK107",
+   "name": "GeForce GT 750M"
+  },
+  "0fe5": {
+   "chip": "GK107",
+   "name": "GeForce K340 USM"
+  },
+  "0fe6": {
+   "chip": "GK107",
+   "name": "GRID K1 NVS USM"
+  },
+  "0fe7": {
+   "chip": "GK107",
+   "name": "GRID K100 vGPU"
+  },
+  "0fe8": {
+   "chip": "GK107",
+   "name": "N14P-GS"
+  },
+  "0fe9": {
+   "chip": "GK107",
+   "name": "GeForce GT 750M Mac Edition"
+  },
+  "0fea": {
+   "chip": "GK107",
+   "name": "GeForce GT 755M Mac Edition"
+  },
+  "0fec": {
+   "chip": "GK107",
+   "name": "GeForce 710A"
+  },
+  "0fed": {
+   "chip": "GK107",
+   "name": "GeForce 820M"
+  },
+  "0fee": {
+   "chip": "GK107",
+   "name": "GeForce 810M"
+  },
+  "0fef": {
+   "chip": "GK107",
+   "name": "GRID K340"
+  },
+  "0ff0": {
+   "chip": "GK107",
+   "name": "NB1Q"
+  },
+  "0ff1": {
+   "chip": "GK107",
+   "name": "NVS 1000"
+  },
+  "0ff2": {
+   "chip": "GK107",
+   "name": "GRID K1"
+  },
+  "0ff3": {
+   "chip": "GK107",
+   "name": "Quadro K420"
+  },
+  "0ff5": {
+   "chip": "GK107",
+   "name": "GRID K1 Tesla USM"
+  },
+  "0ff6": {
+   "chip": "GK107",
+   "name": "Quadro K1100M"
+  },
+  "0ff7": {
+   "chip": "GK107",
+   "name": "GRID K140Q vGPU"
+  },
+  "0ff8": {
+   "chip": "GK107",
+   "name": "Quadro K500M"
+  },
+  "0ff9": {
+   "chip": "GK107",
+   "name": "Quadro K2000D"
+  },
+  "0ffa": {
+   "chip": "GK107",
+   "name": "Quadro K600"
+  },
+  "0ffb": {
+   "chip": "GK107",
+   "name": "Quadro K2000M"
+  },
+  "0ffc": {
+   "chip": "GK107",
+   "name": "Quadro K1000M"
+  },
+  "0ffd": {
+   "chip": "GK107",
+   "name": "NVS 510"
+  },
+  "0ffe": {
+   "chip": "GK107",
+   "name": "Quadro K2000"
+  },
+  "0fff": {
+   "chip": "GK107",
+   "name": "Quadro 410"
+  },
+  "1001": {
+   "chip": "GK110B",
+   "name": "GeForce GTX TITAN Z"
+  },
+  "1003": {
+   "chip": "GK110",
+   "name": "GeForce GTX Titan LE"
+  },
+  "1004": {
+   "chip": "GK110",
+   "name": "GeForce GTX 780"
+  },
+  "1005": {
+   "chip": "GK110",
+   "name": "GeForce GTX TITAN"
+  },
+  "1007": {
+   "chip": "GK110",
+   "name": "GeForce GTX 780 Rev. 2"
+  },
+  "1008": {
+   "chip": "GK110",
+   "name": "GeForce GTX 780 Ti 6GB"
+  },
+  "100a": {
+   "chip": "GK110B",
+   "name": "GeForce GTX 780 Ti"
+  },
+  "100c": {
+   "chip": "GK110B",
+   "name": "GeForce GTX TITAN Black"
+  },
+  "101e": {
+   "chip": "GK110",
+   "name": "Tesla K20X"
+  },
+  "101f": {
+   "chip": "GK110",
+   "name": "Tesla K20"
+  },
+  "1020": {
+   "chip": "GK110",
+   "name": "Tesla K20X"
+  },
+  "1021": {
+   "chip": "GK110",
+   "name": "Tesla K20Xm"
+  },
+  "1022": {
+   "chip": "GK110",
+   "name": "Tesla K20c"
+  },
+  "1023": {
+   "chip": "GK110",
+   "name": "Tesla K40m"
+  },
+  "1024": {
+   "chip": "GK180",
+   "name": "Tesla K40c"
+  },
+  "1026": {
+   "chip": "GK110",
+   "name": "Tesla K20s"
+  },
+  "1027": {
+   "chip": "GK110",
+   "name": "Tesla K40st"
+  },
+  "1028": {
+   "chip": "GK110",
+   "name": "Tesla K20m"
+  },
+  "1029": {
+   "chip": "GK110",
+   "name": "Tesla K40s"
+  },
+  "102a": {
+   "chip": "GK110",
+   "name": "Tesla K40t"
+  },
+  "102d": {
+   "chip": "GK210",
+   "name": "Tesla K80"
+  },
+  "102e": {
+   "chip": "GK110",
+   "name": "Tesla K40d"
+  },
+  "102f": {
+   "chip": "GK110",
+   "name": "Tesla Stella Solo"
+  },
+  "103a": {
+   "chip": "GK110",
+   "name": "Quadro K6000"
+  },
+  "103c": {
+   "chip": "GK110",
+   "name": "Quadro K5200"
+  },
+  "103f": {
+   "chip": "GK110",
+   "name": "Tesla Stella SXM"
+  },
+  "10ef": {
+   "chip": "GP102",
+   "name": "HDMI Audio Controller"
+  },
+  "10f0": {
+   "chip": "GP104",
+   "name": "High Definition Audio Controller"
+  },
+  "10f1": {
+   "chip": "GP106",
+   "name": "High Definition Audio Controller"
+  },
+  "10f7": {
+   "chip": "TU102",
+   "name": "High Definition Audio Controller"
+  },
+  "10f8": {
+   "chip": "TU104",
+   "name": "HD Audio Controller"
+  },
+  "10f9": {
+   "chip": "TU106",
+   "name": "High Definition Audio Controller"
+  },
+  "1180": {
+   "chip": "GK104",
+   "name": "GeForce GTX 680"
+  },
+  "1182": {
+   "chip": "GK104",
+   "name": "GeForce GTX 760 Ti"
+  },
+  "1183": {
+   "chip": "GK104",
+   "name": "GeForce GTX 660 Ti"
+  },
+  "1184": {
+   "chip": "GK104",
+   "name": "GeForce GTX 770"
+  },
+  "1185": {
+   "chip": "GK104",
+   "name": "GeForce GTX 660 OEM"
+  },
+  "1186": {
+   "chip": "GK104",
+   "name": "GeForce GTX 660 Ti"
+  },
+  "1187": {
+   "chip": "GK104",
+   "name": "GeForce GTX 760"
+  },
+  "1188": {
+   "chip": "GK104",
+   "name": "GeForce GTX 690"
+  },
+  "1189": {
+   "chip": "GK104",
+   "name": "GeForce GTX 670"
+  },
+  "118a": {
+   "chip": "GK104",
+   "name": "GRID K520"
+  },
+  "118b": {
+   "chip": "GK104",
+   "name": "GRID K2 GeForce USM"
+  },
+  "118c": {
+   "chip": "GK104",
+   "name": "GRID K2 NVS USM"
+  },
+  "118d": {
+   "chip": "GK104",
+   "name": "GRID K200 vGPU"
+  },
+  "118e": {
+   "chip": "GK104",
+   "name": "GeForce GTX 760 OEM"
+  },
+  "118f": {
+   "chip": "GK104",
+   "name": "Tesla K10"
+  },
+  "1191": {
+   "chip": "GK104",
+   "name": "GeForce GTX 760 Rev. 2"
+  },
+  "1193": {
+   "chip": "GK104",
+   "name": "GeForce GTX 760 Ti OEM"
+  },
+  "1194": {
+   "chip": "GK104",
+   "name": "Tesla K8"
+  },
+  "1195": {
+   "chip": "GK104",
+   "name": "GeForce GTX 660 Rev. 2"
+  },
+  "1198": {
+   "chip": "GK104",
+   "name": "GeForce GTX 880M"
+  },
+  "1199": {
+   "chip": "GK104",
+   "name": "GeForce GTX 870M"
+  },
+  "119a": {
+   "chip": "GK104",
+   "name": "GeForce GTX 860M"
+  },
+  "119d": {
+   "chip": "GK104",
+   "name": "GeForce GTX 775M Mac Edition"
+  },
+  "119e": {
+   "chip": "GK104",
+   "name": "GeForce GTX 780M Mac Edition"
+  },
+  "119f": {
+   "chip": "GK104",
+   "name": "GeForce GTX 780M"
+  },
+  "11a0": {
+   "chip": "GK104",
+   "name": "GeForce GTX 680M"
+  },
+  "11a1": {
+   "chip": "GK104",
+   "name": "GeForce GTX 670MX"
+  },
+  "11a2": {
+   "chip": "GK104",
+   "name": "GeForce GTX 675MX Mac Edition"
+  },
+  "11a3": {
+   "chip": "GK104",
+   "name": "GeForce GTX 680MX"
+  },
+  "11a4": {
+   "chip": "GK104",
+   "name": "GK104-ESA"
+  },
+  "11a5": {
+   "chip": "GK104",
+   "name": "GK104-ESA"
+  },
+  "11a7": {
+   "chip": "GK104",
+   "name": "GeForce GTX 675MX"
+  },
+  "11a8": {
+   "chip": "GK104",
+   "name": "Quadro K5100M"
+  },
+  "11a9": {
+   "chip": "GK104",
+   "name": "GeForce GTX 870M"
+  },
+  "11aa": {
+   "chip": "GK104",
+   "name": "GK104-INT"
+  },
+  "11ac": {
+   "chip": "GK104",
+   "name": "GK104-CS"
+  },
+  "11af": {
+   "chip": "GK104",
+   "name": "GRID IceCube"
+  },
+  "11b0": {
+   "chip": "GK104",
+   "name": "GRID K240Q / K260Q vGPU"
+  },
+  "11b1": {
+   "chip": "GK104",
+   "name": "GRID K2 Tesla USM"
+  },
+  "11b4": {
+   "chip": "GK104",
+   "name": "Quadro K4200"
+  },
+  "11b6": {
+   "chip": "GK104",
+   "name": "Quadro K3100M"
+  },
+  "11b7": {
+   "chip": "GK104",
+   "name": "Quadro K4100M"
+  },
+  "11b8": {
+   "chip": "GK104",
+   "name": "Quadro K5100M"
+  },
+  "11b9": {
+   "chip": "GK104",
+   "name": "GK104"
+  },
+  "11ba": {
+   "chip": "GK104",
+   "name": "Quadro K5000"
+  },
+  "11bb": {
+   "chip": "GK104",
+   "name": "Quadro 4100"
+  },
+  "11bc": {
+   "chip": "GK104",
+   "name": "Quadro K5000M"
+  },
+  "11bd": {
+   "chip": "GK104",
+   "name": "Quadro K4000M"
+  },
+  "11be": {
+   "chip": "GK104",
+   "name": "Quadro K3000M"
+  },
+  "11bf": {
+   "chip": "GK104",
+   "name": "GRID K2"
+  },
+  "11c0": {
+   "chip": "GK106",
+   "name": "GeForce GTX 660"
+  },
+  "11c1": {
+   "chip": "GK106",
+   "name": "D14P2-30"
+  },
+  "11c2": {
+   "chip": "GK106",
+   "name": "GeForce GTX 650 Ti Boost"
+  },
+  "11c3": {
+   "chip": "GK106",
+   "name": "GeForce GTX 650 Ti OEM"
+  },
+  "11c4": {
+   "chip": "GK106",
+   "name": "GeForce GTX 645 OEM"
+  },
+  "11c5": {
+   "chip": "GK106",
+   "name": "GeForce GT 740"
+  },
+  "11c6": {
+   "chip": "GK106",
+   "name": "GeForce GTX 650 Ti"
+  },
+  "11c7": {
+   "chip": "GK106",
+   "name": "GeForce GTX 750 Ti"
+  },
+  "11c8": {
+   "chip": "GK106",
+   "name": "GeForce GTX 650 OEM"
+  },
+  "11cb": {
+   "chip": "GK106",
+   "name": "GeForce GT 740"
+  },
+  "11d0": {
+   "chip": "GK106",
+   "name": "GK106-INT353"
+  },
+  "11d1": {
+   "chip": "GK106",
+   "name": "GK106-INT343"
+  },
+  "11d2": {
+   "chip": "GK106",
+   "name": "GK106-INT232"
+  },
+  "11d3": {
+   "chip": "GK106",
+   "name": "GK106-ES"
+  },
+  "11e0": {
+   "chip": "GK106",
+   "name": "GeForce GTX 770M"
+  },
+  "11e1": {
+   "chip": "GK106",
+   "name": "GeForce GTX 765M"
+  },
+  "11e2": {
+   "chip": "GK106",
+   "name": "GeForce GTX 765M"
+  },
+  "11e3": {
+   "chip": "GK106",
+   "name": "GeForce GTX 760M"
+  },
+  "11e7": {
+   "chip": "GK106",
+   "name": "GK106"
+  },
+  "11fa": {
+   "chip": "GK106",
+   "name": "Quadro K4000"
+  },
+  "11fc": {
+   "chip": "GK106",
+   "name": "Quadro K2100M"
+  },
+  "11ff": {
+   "chip": "GK106",
+   "name": "NB1Q"
+  },
+  "1280": {
+   "chip": "GK208",
+   "name": "GeForce GT 635"
+  },
+  "1281": {
+   "chip": "GK208",
+   "name": "GeForce GT 710"
+  },
+  "1282": {
+   "chip": "GK208",
+   "name": "GeForce GT 640 Rev. 2"
+  },
+  "1283": {
+   "chip": "GK208",
+   "name": "D15M2-10"
+  },
+  "1284": {
+   "chip": "GK208",
+   "name": "GeForce GT 630 Rev. 2"
+  },
+  "1285": {
+   "chip": "GK208",
+   "name": "GK208-100"
+  },
+  "1286": {
+   "chip": "GK208",
+   "name": "GeForce GT 720"
+  },
+  "1287": {
+   "chip": "GK208B",
+   "name": "GeForce GT 730"
+  },
+  "1288": {
+   "chip": "GK208B",
+   "name": "GeForce GT 720"
+  },
+  "1289": {
+   "chip": "GK208",
+   "name": "GeForce GT 710"
+  },
+  "128a": {
+   "chip": "GK208B",
+   "name": "GK208B"
+  },
+  "128b": {
+   "chip": "GK208B",
+   "name": "GeForce GT 710"
+  },
+  "128c": {
+   "chip": "GK208B",
+   "name": "GK208B"
+  },
+  "1290": {
+   "chip": "GK208",
+   "name": "GeForce GT 730M"
+  },
+  "1291": {
+   "chip": "GK208",
+   "name": "GeForce GT 735M"
+  },
+  "1292": {
+   "chip": "GK208",
+   "name": "GeForce GT 740M"
+  },
+  "1293": {
+   "chip": "GK208",
+   "name": "GeForce GT 730M"
+  },
+  "1294": {
+   "chip": "GK208",
+   "name": "GeForce GT 740M"
+  },
+  "1295": {
+   "chip": "GK208",
+   "name": "GeForce 710M"
+  },
+  "1296": {
+   "chip": "GK208",
+   "name": "GeForce 825M"
+  },
+  "1298": {
+   "chip": "GK208",
+   "name": "GeForce GT 720M"
+  },
+  "1299": {
+   "chip": "GK208",
+   "name": "GeForce 920M"
+  },
+  "129a": {
+   "chip": "GK208",
+   "name": "GeForce 910M"
+  },
+  "12a0": {
+   "chip": "GK208",
+   "name": "GK208"
+  },
+  "12ad": {
+   "chip": "GK208",
+   "name": "GK208-ES"
+  },
+  "12ae": {
+   "chip": "GK208",
+   "name": "GK208-CS1-C"
+  },
+  "12af": {
+   "chip": "GK208",
+   "name": "GK208-INT"
+  },
+  "12b0": {
+   "chip": "GK208",
+   "name": "GK208-CS-Q"
+  },
+  "12b1": {
+   "chip": "GK208",
+   "name": "GK208 INT"
+  },
+  "12b9": {
+   "chip": "GK208",
+   "name": "Quadro K610M"
+  },
+  "12ba": {
+   "chip": "GK208",
+   "name": "Quadro K510M"
+  },
+  "130b": {
+   "chip": "GK110",
+   "name": "Q12U-1"
+  },
+  "1340": {
+   "chip": "GM108",
+   "name": "GeForce 830M"
+  },
+  "1341": {
+   "chip": "GM108",
+   "name": "GeForce 840M"
+  },
+  "1344": {
+   "chip": "GM108",
+   "name": "GeForce 845M"
+  },
+  "1346": {
+   "chip": "GM108",
+   "name": "GeForce 930M"
+  },
+  "1347": {
+   "chip": "GM108",
+   "name": "GeForce 940M"
+  },
+  "1348": {
+   "chip": "GM108",
+   "name": "GeForce 945M / 945A"
+  },
+  "1349": {
+   "chip": "GM108",
+   "name": "GeForce 930M"
+  },
+  "134b": {
+   "chip": "GM108",
+   "name": "GeForce 940MX"
+  },
+  "134d": {
+   "chip": "GM108",
+   "name": "GeForce 940MX"
+  },
+  "134e": {
+   "chip": "GM108",
+   "name": "GeForce 930MX"
+  },
+  "134f": {
+   "chip": "GM108",
+   "name": "GeForce 920MX"
+  },
+  "137a": {
+   "chip": "GM108",
+   "name": "Quadro K620M / Quadro M500M"
+  },
+  "137b": {
+   "chip": "GM108",
+   "name": "Quadro M520 Mobile"
+  },
+  "137d": {
+   "chip": "GM108",
+   "name": "GeForce 940A"
+  },
+  "1380": {
+   "chip": "GM107",
+   "name": "GeForce GTX 750 Ti"
+  },
+  "1381": {
+   "chip": "GM107",
+   "name": "GeForce GTX 750"
+  },
+  "1382": {
+   "chip": "GM107",
+   "name": "GeForce GTX 745"
+  },
+  "1389": {
+   "chip": "GM107",
+   "name": "GRID M30"
+  },
+  "1390": {
+   "chip": "GM107",
+   "name": "GeForce 845M"
+  },
+  "1391": {
+   "chip": "GM107",
+   "name": "GeForce GTX 850M"
+  },
+  "1392": {
+   "chip": "GM107",
+   "name": "GeForce GTX 860M"
+  },
+  "1393": {
+   "chip": "GM107",
+   "name": "GeForce 840M"
+  },
+  "1398": {
+   "chip": "GM107",
+   "name": "GeForce 845M"
+  },
+  "1399": {
+   "chip": "GM107",
+   "name": "GeForce 945M"
+  },
+  "139a": {
+   "chip": "GM107",
+   "name": "GeForce GTX 950M"
+  },
+  "139b": {
+   "chip": "GM107",
+   "name": "GeForce GTX 960M"
+  },
+  "139c": {
+   "chip": "GM107",
+   "name": "GeForce 940M"
+  },
+  "139d": {
+   "chip": "GM107",
+   "name": "GeForce GTX 750 Ti"
+  },
+  "13ad": {
+   "chip": "GM204",
+   "name": "GM107 INT52"
+  },
+  "13ae": {
+   "chip": "GM204",
+   "name": "GM107 CS1"
+  },
+  "13b0": {
+   "chip": "GM107",
+   "name": "Quadro M2000M"
+  },
+  "13b1": {
+   "chip": "GM107",
+   "name": "Quadro M1000M"
+  },
+  "13b2": {
+   "chip": "GM107",
+   "name": "Quadro M600M"
+  },
+  "13b3": {
+   "chip": "GM107",
+   "name": "Quadro K2200M"
+  },
+  "13b4": {
+   "chip": "GM107",
+   "name": "Quadro M620 Mobile"
+  },
+  "13b6": {
+   "chip": "GM107",
+   "name": "Quadro M1200 Mobile"
+  },
+  "13b9": {
+   "chip": "GM107",
+   "name": "NVS 810"
+  },
+  "13ba": {
+   "chip": "GM107",
+   "name": "Quadro K2200"
+  },
+  "13bb": {
+   "chip": "GM107",
+   "name": "Quadro K620"
+  },
+  "13bc": {
+   "chip": "GM107",
+   "name": "Quadro K1200"
+  },
+  "13bd": {
+   "chip": "GM107",
+   "name": "Tesla M10"
+  },
+  "13be": {
+   "chip": "GM204",
+   "name": "GM107 CS1"
+  },
+  "13bf": {
+   "chip": "GM204",
+   "name": "GM107 INT52"
+  },
+  "13c0": {
+   "chip": "GM204",
+   "name": "GeForce GTX 980"
+  },
+  "13c1": {
+   "chip": "GM204",
+   "name": "GM204"
+  },
+  "13c2": {
+   "chip": "GM204",
+   "name": "GeForce GTX 970"
+  },
+  "13c3": {
+   "chip": "GM204",
+   "name": "GM204"
+  },
+  "13c4": {
+   "chip": "GM204",
+   "name": "D17U-20"
+  },
+  "13d7": {
+   "chip": "GM204",
+   "name": "GeForce GTX 980M"
+  },
+  "13d8": {
+   "chip": "GM204",
+   "name": "GeForce GTX 960 OEM / 970M"
+  },
+  "13d9": {
+   "chip": "GM204",
+   "name": "GeForce GTX 965M"
+  },
+  "13da": {
+   "chip": "GM204",
+   "name": "GeForce GTX 980 Mobile"
+  },
+  "13e4": {
+   "chip": "GM204",
+   "name": "Graphics Device ES-A"
+  },
+  "13e7": {
+   "chip": "GM204",
+   "name": "GeForce GTX 980 Engineering Sample"
+  },
+  "13f0": {
+   "chip": "GM204",
+   "name": "Quadro M5000"
+  },
+  "13f1": {
+   "chip": "GM204",
+   "name": "Quadro M4000"
+  },
+  "13f2": {
+   "chip": "GM204",
+   "name": "Tesla M60"
+  },
+  "13f3": {
+   "chip": "GM204",
+   "name": "Tesla M6"
+  },
+  "13f8": {
+   "chip": "GM204",
+   "name": "Quadro M5000M / M5000 SE"
+  },
+  "13f9": {
+   "chip": "GM204",
+   "name": "Quadro M4000M"
+  },
+  "13fa": {
+   "chip": "GM204",
+   "name": "Quadro M3000M"
+  },
+  "13fb": {
+   "chip": "GM204",
+   "name": "Quadro M5500"
+  },
+  "1401": {
+   "chip": "GM206",
+   "name": "GeForce GTX 960"
+  },
+  "1402": {
+   "chip": "GM206",
+   "name": "GeForce GTX 950"
+  },
+  "1404": {
+   "chip": "GM206",
+   "name": "GeForce GTX 960 FAKE"
+  },
+  "1406": {
+   "chip": "GM206",
+   "name": "GeForce GTX 960 OEM"
+  },
+  "1407": {
+   "chip": "GM206",
+   "name": "GeForce GTX 750 v2"
+  },
+  "1427": {
+   "chip": "GM206",
+   "name": "GeForce GTX 965M"
+  },
+  "1430": {
+   "chip": "GM206",
+   "name": "Quadro M2000"
+  },
+  "1431": {
+   "chip": "GM206",
+   "name": "Tesla M4"
+  },
+  "1436": {
+   "chip": "GM206",
+   "name": "Quadro M2200 Mobile"
+  },
+  "15c2": {
+   "chip": "GP100",
+   "name": "CMP 100-100"
+  },
+  "15f0": {
+   "chip": "GP100",
+   "name": "Quadro GP100"
+  },
+  "15f1": {
+   "chip": "GP100",
+   "name": "GP100"
+  },
+  "15f7": {
+   "chip": "GP100",
+   "name": "Tesla P100 PCIe 12GB"
+  },
+  "15f8": {
+   "chip": "GP100",
+   "name": "Tesla P100 PCIe 16GB"
+  },
+  "15f9": {
+   "chip": "GP100",
+   "name": "Tesla P100 SXM2 16GB"
+  },
+  "15fa": {
+   "chip": "GP100",
+   "name": "DGX Station / PH402 SKU 200"
+  },
+  "15fb": {
+   "chip": "GP100",
+   "name": "GP100 SKU 200"
+  },
+  "15fc": {
+   "chip": "GP100",
+   "name": "Tesla P100-DGXS-16GB"
+  },
+  "15ff": {
+   "chip": "GP100",
+   "name": "GP100 SKU 15ff"
+  },
+  "1617": {
+   "chip": "GM204",
+   "name": "GeForce GTX 980M"
+  },
+  "1618": {
+   "chip": "GM204",
+   "name": "GeForce GTX 970M"
+  },
+  "1619": {
+   "chip": "GM204",
+   "name": "GeForce GTX 965M"
+  },
+  "161a": {
+   "chip": "GM204",
+   "name": "GeForce GTX 980 Mobile"
+  },
+  "1667": {
+   "chip": "GM204",
+   "name": "GeForce GTX 965M"
+  },
+  "1725": {
+   "chip": "GP100",
+   "name": "GP100"
+  },
+  "172e": {
+   "chip": "GP100",
+   "name": "GP100"
+  },
+  "172f": {
+   "chip": "GP100",
+   "name": "GP100"
+  },
+  "174d": {
+   "chip": "GM108",
+   "name": "GeForce MX130"
+  },
+  "174e": {
+   "chip": "GM108",
+   "name": "GeForce MX110"
+  },
+  "1789": {
+   "chip": "GM107",
+   "name": "GRID M3-3020"
+  },
+  "179c": {
+   "chip": "GM107",
+   "name": "GeForce 940MX"
+  },
+  "17c2": {
+   "chip": "GM200",
+   "name": "GeForce GTX TITAN X"
+  },
+  "17c8": {
+   "chip": "GM200",
+   "name": "GeForce GTX 980 Ti"
+  },
+  "17f0": {
+   "chip": "GM200",
+   "name": "Quadro M6000"
+  },
+  "17f1": {
+   "chip": "GM200",
+   "name": "Quadro M6000 24GB"
+  },
+  "17fd": {
+   "chip": "GM200",
+   "name": "Tesla M40"
+  },
+  "1ad6": {
+   "chip": "TU102",
+   "name": "USB 3.1 Host Controller"
+  },
+  "1ad7": {
+   "chip": "TU102",
+   "name": "USB Type-C UCSI Controller"
+  },
+  "1ad8": {
+   "chip": "TU104",
+   "name": "USB 3.1 Host Controller"
+  },
+  "1ad9": {
+   "chip": "TU104",
+   "name": "USB Type-C UCSI Controller"
+  },
+  "1ada": {
+   "chip": "TU106",
+   "name": "USB 3.1 Host Controller"
+  },
+  "1adb": {
+   "chip": "TU106",
+   "name": "USB Type-C UCSI Controller"
+  },
+  "1aeb": {
+   "chip": "TU116",
+   "name": "High Definition Audio Controller"
+  },
+  "1aec": {
+   "chip": "TU116",
+   "name": "USB 3.1 Host Controller"
+  },
+  "1aed": {
+   "chip": "TU116",
+   "name": "USB Type-C UCSI Controller"
+  },
+  "1aef": {
+   "chip": "GA102",
+   "name": "High Definition Audio Controller"
+  },
+  "1af1": {
+   "chip": "GA100",
+   "name": "A100 NVSwitch"
+  },
+  "1b00": {
+   "chip": "GP102",
+   "name": "TITAN X"
+  },
+  "1b01": {
+   "chip": "GP102",
+   "name": "GeForce GTX 1080 Ti 10GB"
+  },
+  "1b02": {
+   "chip": "GP102",
+   "name": "TITAN Xp"
+  },
+  "1b04": {
+   "chip": "GP102",
+   "name": "GP102"
+  },
+  "1b06": {
+   "chip": "GP102",
+   "name": "GeForce GTX 1080 Ti"
+  },
+  "1b07": {
+   "chip": "GP102",
+   "name": "P102-100"
+  },
+  "1b30": {
+   "chip": "GP102",
+   "name": "Quadro P6000"
+  },
+  "1b38": {
+   "chip": "GP102",
+   "name": "Tesla P40"
+  },
+  "1b39": {
+   "chip": "GP102",
+   "name": "Tesla P10"
+  },
+  "1b70": {
+   "chip": "GP102",
+   "name": "GP102"
+  },
+  "1b78": {
+   "chip": "GP102",
+   "name": "GP102"
+  },
+  "1b80": {
+   "chip": "GP104",
+   "name": "GeForce GTX 1080"
+  },
+  "1b81": {
+   "chip": "GP104",
+   "name": "GeForce GTX 1070"
+  },
+  "1b82": {
+   "chip": "GP104",
+   "name": "GeForce GTX 1070 Ti"
+  },
+  "1b83": {
+   "chip": "GP104",
+   "name": "GeForce GTX 1060 6GB"
+  },
+  "1b84": {
+   "chip": "GP104",
+   "name": "GeForce GTX 1060 3GB"
+  },
+  "1b87": {
+   "chip": "GP104",
+   "name": "P104-100"
+  },
+  "1ba0": {
+   "chip": "GP104",
+   "name": "GeForce GTX 1080 Mobile"
+  },
+  "1ba1": {
+   "chip": "GP104",
+   "name": "GeForce GTX 1070 Mobile"
+  },
+  "1ba2": {
+   "chip": "GP104",
+   "name": "GeForce GTX 1070 Mobile"
+  },
+  "1ba9": {
+   "chip": "GP104",
+   "name": "GP104"
+  },
+  "1baa": {
+   "chip": "GP104",
+   "name": "GP104"
+  },
+  "1bad": {
+   "chip": "GP104",
+   "name": "GeForce GTX 1070 Engineering Sample"
+  },
+  "1bb0": {
+   "chip": "GP104",
+   "name": "Quadro P5000"
+  },
+  "1bb1": {
+   "chip": "GP104",
+   "name": "Quadro P4000"
+  },
+  "1bb3": {
+   "chip": "GP104",
+   "name": "Tesla P4"
+  },
+  "1bb4": {
+   "chip": "GP104",
+   "name": "Tesla P6"
+  },
+  "1bb5": {
+   "chip": "GP104",
+   "name": "Quadro P5200 Mobile"
+  },
+  "1bb6": {
+   "chip": "GP104",
+   "name": "Quadro P5000 Mobile"
+  },
+  "1bb7": {
+   "chip": "GP104",
+   "name": "Quadro P4000 Mobile"
+  },
+  "1bb8": {
+   "chip": "GP104",
+   "name": "Quadro P3000 Mobile"
+  },
+  "1bb9": {
+   "chip": "GP104",
+   "name": "Quadro P4200 Mobile"
+  },
+  "1bbb": {
+   "chip": "GP104",
+   "name": "Quadro P3200 Mobile"
+  },
+  "1bc7": {
+   "chip": "GP104",
+   "name": "P104-101"
+  },
+  "1be0": {
+   "chip": "GP104",
+   "name": "GeForce GTX 1080 Mobile"
+  },
+  "1be1": {
+   "chip": "GP104",
+   "name": "GeForce GTX 1070 Mobile"
+  },
+  "1c00": {
+   "chip": "GP106",
+   "name": "GP106"
+  },
+  "1c01": {
+   "chip": "GP106",
+   "name": "GP106"
+  },
+  "1c02": {
+   "chip": "GP106",
+   "name": "GeForce GTX 1060 3GB"
+  },
+  "1c03": {
+   "chip": "GP106",
+   "name": "GeForce GTX 1060 6GB"
+  },
+  "1c04": {
+   "chip": "GP106",
+   "name": "GeForce GTX 1060 5GB"
+  },
+  "1c06": {
+   "chip": "GP106",
+   "name": "GeForce GTX 1060 6GB Rev. 2"
+  },
+  "1c07": {
+   "chip": "GP106",
+   "name": "P106-100"
+  },
+  "1c09": {
+   "chip": "GP106",
+   "name": "P106-090"
+  },
+  "1c20": {
+   "chip": "GP106",
+   "name": "GeForce GTX 1060 Mobile"
+  },
+  "1c21": {
+   "chip": "GP106",
+   "name": "GeForce GTX 1050 Ti Mobile"
+  },
+  "1c22": {
+   "chip": "GP106",
+   "name": "GeForce GTX 1050 Mobile"
+  },
+  "1c23": {
+   "chip": "GP106",
+   "name": "GeForce GTX 1060 Mobile Rev. 2"
+  },
+  "1c2d": {
+   "chip": "GP106",
+   "name": "GP106"
+  },
+  "1c30": {
+   "chip": "GP106",
+   "name": "Quadro P2000"
+  },
+  "1c31": {
+   "chip": "GP106",
+   "name": "Quadro P2200"
+  },
+  "1c35": {
+   "chip": "GP106",
+   "name": "Quadro P2000 Mobile / DRIVE PX 2 AutoChauffeur"
+  },
+  "1c36": {
+   "chip": "GP106",
+   "name": "P106M"
+  },
+  "1c60": {
+   "chip": "GP106",
+   "name": "GeForce GTX 1060 Mobile 6GB"
+  },
+  "1c61": {
+   "chip": "GP106",
+   "name": "GeForce GTX 1050 Ti Mobile"
+  },
+  "1c62": {
+   "chip": "GP106",
+   "name": "GeForce GTX 1050 Mobile"
+  },
+  "1c70": {
+   "chip": "GP106",
+   "name": "GP106"
+  },
+  "1c81": {
+   "chip": "GP107",
+   "name": "GeForce GTX 1050"
+  },
+  "1c82": {
+   "chip": "GP107",
+   "name": "GeForce GTX 1050 Ti"
+  },
+  "1c83": {
+   "chip": "GP107",
+   "name": "GeForce GTX 1050 3GB"
+  },
+  "1c8c": {
+   "chip": "GP107",
+   "name": "GeForce GTX 1050 Ti Mobile"
+  },
+  "1c8d": {
+   "chip": "GP107",
+   "name": "GeForce GTX 1050 Mobile"
+  },
+  "1c8e": {
+   "chip": "GP107",
+   "name": "GP107"
+  },
+  "1c8f": {
+   "chip": "GP107",
+   "name": "GeForce GTX 1050 Ti Max-Q"
+  },
+  "1c90": {
+   "chip": "GP107",
+   "name": "GeForce MX150"
+  },
+  "1c91": {
+   "chip": "GP107",
+   "name": "GeForce GTX 1050 3 GB Max-Q"
+  },
+  "1c92": {
+   "chip": "GP107",
+   "name": "GeForce GTX 1050 Mobile"
+  },
+  "1c94": {
+   "chip": "GP107",
+   "name": "GeForce MX350"
+  },
+  "1c96": {
+   "chip": "GP107",
+   "name": "GeForce MX350"
+  },
+  "1ca7": {
+   "chip": "GP107",
+   "name": "GP107"
+  },
+  "1ca8": {
+   "chip": "GP107",
+   "name": "GP107"
+  },
+  "1caa": {
+   "chip": "GP107",
+   "name": "GP107"
+  },
+  "1cb1": {
+   "chip": "GP107",
+   "name": "Quadro P1000"
+  },
+  "1cb2": {
+   "chip": "GP107",
+   "name": "Quadro P600"
+  },
+  "1cb3": {
+   "chip": "GP107",
+   "name": "Quadro P400"
+  },
+  "1cb6": {
+   "chip": "GP107",
+   "name": "Quadro P620"
+  },
+  "1cba": {
+   "chip": "GP107",
+   "name": "Quadro P2000 Mobile"
+  },
+  "1cbb": {
+   "chip": "GP107",
+   "name": "Quadro P1000 Mobile"
+  },
+  "1cbc": {
+   "chip": "GP107",
+   "name": "Quadro P600 Mobile"
+  },
+  "1cbd": {
+   "chip": "GP107",
+   "name": "Quadro P620"
+  },
+  "1ccc": {
+   "chip": "GP107",
+   "name": "GeForce GTX 1050 Ti Mobile"
+  },
+  "1ccd": {
+   "chip": "GP107",
+   "name": "GeForce GTX 1050 Mobile"
+  },
+  "1cfa": {
+   "chip": "GP107",
+   "name": "Quadro P2000"
+  },
+  "1cfb": {
+   "chip": "GP107",
+   "name": "Quadro P1000"
+  },
+  "1d01": {
+   "chip": "GP108",
+   "name": "GeForce GT 1030"
+  },
+  "1d02": {
+   "chip": "GP108",
+   "name": "GeForce GT 1010"
+  },
+  "1d10": {
+   "chip": "GP108",
+   "name": "GeForce MX150"
+  },
+  "1d11": {
+   "chip": "GP108",
+   "name": "GeForce MX230"
+  },
+  "1d12": {
+   "chip": "GP108",
+   "name": "GeForce MX150"
+  },
+  "1d13": {
+   "chip": "GP108",
+   "name": "GeForce MX250"
+  },
+  "1d16": {
+   "chip": "GP108",
+   "name": "GeForce MX330"
+  },
+  "1d33": {
+   "chip": "GP108",
+   "name": "Quadro P500 Mobile"
+  },
+  "1d34": {
+   "chip": "GP108",
+   "name": "Quadro P520"
+  },
+  "1d52": {
+   "chip": "GP108",
+   "name": "GeForce MX250"
+  },
+  "1d56": {
+   "chip": "GP108",
+   "name": "GeForce MX330"
+  },
+  "1d81": {
+   "chip": "GV100",
+   "name": "TITAN V"
+  },
+  "1d83": {
+   "chip": "GV100",
+   "name": "CMP 100-200"
+  },
+  "1d84": {
+   "chip": "GV100",
+   "name": "CMP 100-210"
+  },
+  "1db0": {
+   "chip": "GV100",
+   "name": "Tesla GV100 SXM2-16GB SKU 890"
+  },
+  "1db1": {
+   "chip": "GV100",
+   "name": "Tesla V100 SXM2 16GB"
+  },
+  "1db2": {
+   "chip": "GV100",
+   "name": "Tesla V100 DGXS 16GB"
+  },
+  "1db3": {
+   "chip": "GV100",
+   "name": "Tesla V100 FHHL 16GB"
+  },
+  "1db4": {
+   "chip": "GV100",
+   "name": "Tesla V100 PCIe 16GB"
+  },
+  "1db5": {
+   "chip": "GV100",
+   "name": "Tesla V100 SXM2 32GB"
+  },
+  "1db6": {
+   "chip": "GV100",
+   "name": "Tesla V100 PCIe 32GB"
+  },
+  "1db7": {
+   "chip": "GV100",
+   "name": "Tesla V100 DGXS 32GB"
+  },
+  "1db8": {
+   "chip": "GV100",
+   "name": "Tesla V100 SXM3 32GB"
+  },
+  "1dba": {
+   "chip": "GV100",
+   "name": "Quadro GV100"
+  },
+  "1dbd": {
+   "chip": "GV100",
+   "name": "Tesla GV100 DGX1-V"
+  },
+  "1dbe": {
+   "chip": "GV100",
+   "name": "Engineering Sample"
+  },
+  "1dc1": {
+   "chip": "GV100",
+   "name": "CMP 100-200"
+  },
+  "1df0": {
+   "chip": "GV100",
+   "name": "Tesla PG500-216"
+  },
+  "1df2": {
+   "chip": "GV100",
+   "name": "Tesla PG503-216"
+  },
+  "1df5": {
+   "chip": "GV100",
+   "name": "Tesla V100 SXM2 16GB"
+  },
+  "1df6": {
+   "chip": "GV100",
+   "name": "Tesla V100S PCIe 32GB"
+  },
+  "1e02": {
+   "chip": "TU102",
+   "name": "TITAN RTX"
+  },
+  "1e03": {
+   "chip": "TU102",
+   "name": "GeForce RTX 2080 Ti 12GB"
+  },
+  "1e04": {
+   "chip": "TU102",
+   "name": "GeForce RTX 2080 Ti"
+  },
+  "1e07": {
+   "chip": "TU102",
+   "name": "GeForce RTX 2080 Ti Rev. A"
+  },
+  "1e09": {
+   "chip": "TU102",
+   "name": "CMP 50HX"
+  },
+  "1e2d": {
+   "chip": "TU102",
+   "name": "GeForce RTX 2080 Ti Engineering Sample"
+  },
+  "1e2e": {
+   "chip": "TU102",
+   "name": "GeForce RTX 2080 Ti 12GB Engineering Sample"
+  },
+  "1e30": {
+   "chip": "TU102",
+   "name": "Quadro RTX 6000/8000"
+  },
+  "1e35": {
+   "chip": "TU102",
+   "name": "Tesla T10"
+  },
+  "1e36": {
+   "chip": "TU102",
+   "name": "Quadro RTX 6000"
+  },
+  "1e37": {
+   "chip": "TU102",
+   "name": "Tesla T10 16GB / GRID RTX T10-2/T10-4/T10-8"
+  },
+  "1e38": {
+   "chip": "TU102",
+   "name": "Tesla T40 24GB"
+  },
+  "1e3c": {
+   "chip": "TU102",
+   "name": "TU102"
+  },
+  "1e3d": {
+   "chip": "TU102",
+   "name": "TU102"
+  },
+  "1e3e": {
+   "chip": "TU102",
+   "name": "TU102"
+  },
+  "1e78": {
+   "chip": "TU102",
+   "name": "Quadro RTX 6000/8000"
+  },
+  "1e81": {
+   "chip": "TU104",
+   "name": "GeForce RTX 2080 SUPER"
+  },
+  "1e82": {
+   "chip": "TU104",
+   "name": "GeForce RTX 2080"
+  },
+  "1e84": {
+   "chip": "TU104",
+   "name": "GeForce RTX 2070 SUPER"
+  },
+  "1e87": {
+   "chip": "TU104",
+   "name": "GeForce RTX 2080 Rev. A"
+  },
+  "1e89": {
+   "chip": "TU104",
+   "name": "GeForce RTX 2060"
+  },
+  "1e90": {
+   "chip": "TU104",
+   "name": "GeForce RTX 2080 Mobile"
+  },
+  "1e91": {
+   "chip": "TU104",
+   "name": "GeForce RTX 2070 SUPER Mobile / Max-Q"
+  },
+  "1e93": {
+   "chip": "TU104",
+   "name": "GeForce RTX 2080 SUPER Mobile / Max-Q"
+  },
+  "1eab": {
+   "chip": "TU104",
+   "name": "TU104"
+  },
+  "1eae": {
+   "chip": "TU104",
+   "name": "GeForce GTX 2080 Engineering Sample"
+  },
+  "1eb0": {
+   "chip": "TU104",
+   "name": "Quadro RTX 5000"
+  },
+  "1eb1": {
+   "chip": "TU104",
+   "name": "Quadro RTX 4000"
+  },
+  "1eb4": {
+   "chip": "TU104",
+   "name": "T4G"
+  },
+  "1eb5": {
+   "chip": "TU104",
+   "name": "Quadro RTX 5000 Mobile / Max-Q"
+  },
+  "1eb6": {
+   "chip": "TU104",
+   "name": "Quadro RTX 4000 Mobile / Max-Q"
+  },
+  "1eb8": {
+   "chip": "TU104",
+   "name": "Tesla T4"
+  },
+  "1eb9": {
+   "chip": "TU104",
+   "name": "TU104"
+  },
+  "1eba": {
+   "chip": "TU104",
+   "name": "PG189 SKU600"
+  },
+  "1ebe": {
+   "chip": "TU104",
+   "name": "TU104"
+  },
+  "1ec2": {
+   "chip": "TU104",
+   "name": "GeForce RTX 2070 SUPER"
+  },
+  "1ec7": {
+   "chip": "TU104",
+   "name": "GeForce RTX 2070 SUPER"
+  },
+  "1ed0": {
+   "chip": "TU104",
+   "name": "GeForce RTX 2080 Mobile"
+  },
+  "1ed1": {
+   "chip": "TU104",
+   "name": "GeForce RTX 2070 SUPER Mobile / Max-Q"
+  },
+  "1ed3": {
+   "chip": "TU104",
+   "name": "GeForce RTX 2080 SUPER Mobile / Max-Q"
+  },
+  "1ef5": {
+   "chip": "TU104",
+   "name": "Quadro RTX 5000 Mobile Refresh"
+  },
+  "1f02": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2070"
+  },
+  "1f03": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2060 12GB"
+  },
+  "1f04": {
+   "chip": "TU106",
+   "name": "TU106"
+  },
+  "1f06": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2060 SUPER"
+  },
+  "1f07": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2070 Rev. A"
+  },
+  "1f08": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2060 Rev. A"
+  },
+  "1f09": {
+   "chip": "TU106",
+   "name": "GeForce GTX 1660 SUPER"
+  },
+  "1f0a": {
+   "chip": "TU106",
+   "name": "GeForce GTX 1650"
+  },
+  "1f0b": {
+   "chip": "TU106",
+   "name": "CMP 40HX"
+  },
+  "1f10": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2070 Mobile"
+  },
+  "1f11": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2060 Mobile"
+  },
+  "1f12": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2060 Max-Q"
+  },
+  "1f14": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2070 Mobile / Max-Q Refresh"
+  },
+  "1f15": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2060 Mobile"
+  },
+  "1f2e": {
+   "chip": "TU106",
+   "name": "TU106"
+  },
+  "1f36": {
+   "chip": "TU106",
+   "name": "Quadro RTX 3000 Mobile / Max-Q"
+  },
+  "1f42": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2060 SUPER"
+  },
+  "1f47": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2060 SUPER"
+  },
+  "1f50": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2070 Mobile / Max-Q"
+  },
+  "1f51": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2060 Mobile"
+  },
+  "1f54": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2070 Mobile"
+  },
+  "1f55": {
+   "chip": "TU106",
+   "name": "GeForce RTX 2060 Mobile"
+  },
+  "1f76": {
+   "chip": "TU106",
+   "name": "Quadro RTX 3000 Mobile Refresh"
+  },
+  "1f81": {
+   "chip": "TU117",
+   "name": "TU117"
+  },
+  "1f82": {
+   "chip": "TU117",
+   "name": "GeForce GTX 1650"
+  },
+  "1f83": {
+   "chip": "TU117",
+   "name": "GeForce GTX 1630"
+  },
+  "1f91": {
+   "chip": "TU117",
+   "name": "GeForce GTX 1650 Mobile / Max-Q"
+  },
+  "1f92": {
+   "chip": "TU117",
+   "name": "GeForce GTX 1650 Mobile"
+  },
+  "1f94": {
+   "chip": "TU117",
+   "name": "GeForce GTX 1650 Mobile"
+  },
+  "1f95": {
+   "chip": "TU117",
+   "name": "GeForce GTX 1650 Ti Mobile"
+  },
+  "1f96": {
+   "chip": "TU117",
+   "name": "GeForce GTX 1650 Mobile / Max-Q"
+  },
+  "1f97": {
+   "chip": "TU117",
+   "name": "GeForce MX450"
+  },
+  "1f98": {
+   "chip": "TU117",
+   "name": "GeForce MX450"
+  },
+  "1f99": {
+   "chip": "TU117",
+   "name": "GeForce GTX 1650 Mobile / Max-Q"
+  },
+  "1f9c": {
+   "chip": "TU117",
+   "name": "GeForce MX450"
+  },
+  "1f9d": {
+   "chip": "TU117",
+   "name": "GeForce GTX 1650 Mobile / Max-Q"
+  },
+  "1f9f": {
+   "chip": "TU117",
+   "name": "GeForce MX550"
+  },
+  "1fa0": {
+   "chip": "TU117",
+   "name": "GeForce MX550"
+  },
+  "1fa1": {
+   "chip": "TU117",
+   "name": "TU117"
+  },
+  "1fae": {
+   "chip": "TU117",
+   "name": "TU117"
+  },
+  "1fb0": {
+   "chip": "TU117",
+   "name": "Quadro T1000 Mobile"
+  },
+  "1fb1": {
+   "chip": "TU117",
+   "name": "T600"
+  },
+  "1fb2": {
+   "chip": "TU117",
+   "name": "Quadro T400 Mobile"
+  },
+  "1fb6": {
+   "chip": "TU117",
+   "name": "T600 Laptop GPU"
+  },
+  "1fb7": {
+   "chip": "TU117",
+   "name": "T550 Laptop GPU"
+  },
+  "1fb8": {
+   "chip": "TU117",
+   "name": "Quadro T2000 Mobile / Max-Q"
+  },
+  "1fb9": {
+   "chip": "TU117",
+   "name": "Quadro T1000 Mobile"
+  },
+  "1fba": {
+   "chip": "TU117",
+   "name": "T600 Mobile"
+  },
+  "1fbb": {
+   "chip": "TU117",
+   "name": "Quadro T500 Mobile"
+  },
+  "1fbc": {
+   "chip": "TU117",
+   "name": "T1200 Laptop GPU"
+  },
+  "1fbf": {
+   "chip": "TU117",
+   "name": "TU117"
+  },
+  "1fd9": {
+   "chip": "TU117",
+   "name": "GeForce GTX 1650 Mobile Refresh"
+  },
+  "1fdd": {
+   "chip": "TU117",
+   "name": "GeForce GTX 1650 Mobile Refresh"
+  },
+  "1ff0": {
+   "chip": "TU117",
+   "name": "T1000 8GB"
+  },
+  "1ff2": {
+   "chip": "TU117",
+   "name": "T400 4GB / T400E"
+  },
+  "1ff9": {
+   "chip": "TU117",
+   "name": "Quadro T1000 Mobile"
+  },
+  "2080": {
+   "chip": "GA100",
+   "name": "GA100"
+  },
+  "2081": {
+   "chip": "GA100",
+   "name": "GA100"
+  },
+  "2082": {
+   "chip": "GA100",
+   "name": "CMP 170HX"
+  },
+  "20b0": {
+   "chip": "GA100",
+   "name": "A100 SXM4 40GB"
+  },
+  "20b1": {
+   "chip": "GA100",
+   "name": "A100 PCIe 40GB"
+  },
+  "20b2": {
+   "chip": "GA100",
+   "name": "A100 SXM4 80GB"
+  },
+  "20b3": {
+   "chip": "GA100",
+   "name": "A100-SXM-64GB"
+  },
+  "20b4": {
+   "chip": "GA100",
+   "name": "GA100"
+  },
+  "20b5": {
+   "chip": "GA100",
+   "name": "A100 PCIe 80GB"
+  },
+  "20b6": {
+   "chip": "GA100",
+   "name": "PG506-232"
+  },
+  "20b7": {
+   "chip": "GA100",
+   "name": "A30 PCIe"
+  },
+  "20b8": {
+   "chip": "GA100",
+   "name": "A100X"
+  },
+  "20b9": {
+   "chip": "GA100",
+   "name": "A30X"
+  },
+  "20bb": {
+   "chip": "GA100",
+   "name": "DRIVE A100 PROD"
+  },
+  "20bd": {
+   "chip": "GA100",
+   "name": "A800 SXM4 40GB"
+  },
+  "20be": {
+   "chip": "GA100",
+   "name": "GRID A100A"
+  },
+  "20bf": {
+   "chip": "GA100",
+   "name": "GRID A100B"
+  },
+  "20c0": {
+   "chip": "GA100",
+   "name": "Initial DevID"
+  },
+  "20c2": {
+   "chip": "GA100",
+   "name": "CMP 170HX"
+  },
+  "20f0": {
+   "chip": "GA100",
+   "name": "A100-PG506-207"
+  },
+  "20f1": {
+   "chip": "GA100",
+   "name": "A100 PCIe 40GB"
+  },
+  "20f2": {
+   "chip": "GA100",
+   "name": "A100-PG506-217"
+  },
+  "20f3": {
+   "chip": "GA100",
+   "name": "A800-SXM4-80GB"
+  },
+  "20f5": {
+   "chip": "GA100",
+   "name": "A800 80GB PCIe"
+  },
+  "20f6": {
+   "chip": "GA100",
+   "name": "A800 40GB PCIe"
+  },
+  "20fd": {
+   "chip": "GA100",
+   "name": "AX800 Converged Accelerator"
+  },
+  "20fe": {
+   "chip": "GA100",
+   "name": "INT SKU"
+  },
+  "20ff": {
+   "chip": "GA100",
+   "name": "GA100"
+  },
+  "2182": {
+   "chip": "TU116",
+   "name": "GeForce GTX 1660 Ti"
+  },
+  "2183": {
+   "chip": "TU116",
+   "name": "TU116"
+  },
+  "2184": {
+   "chip": "TU116",
+   "name": "GeForce GTX 1660"
+  },
+  "2187": {
+   "chip": "TU116",
+   "name": "GeForce GTX 1650 SUPER"
+  },
+  "2188": {
+   "chip": "TU116",
+   "name": "GeForce GTX 1650"
+  },
+  "2189": {
+   "chip": "TU116",
+   "name": "CMP 30HX"
+  },
+  "2191": {
+   "chip": "TU116",
+   "name": "GeForce GTX 1660 Ti Mobile"
+  },
+  "2192": {
+   "chip": "TU116",
+   "name": "GeForce GTX 1650 Ti Mobile"
+  },
+  "21ae": {
+   "chip": "TU116",
+   "name": "TU116"
+  },
+  "21bf": {
+   "chip": "TU116",
+   "name": "TU116"
+  },
+  "21c2": {
+   "chip": "TU116",
+   "name": "TU116"
+  },
+  "21c3": {
+   "chip": "TU116",
+   "name": "TU116"
+  },
+  "21c4": {
+   "chip": "TU116",
+   "name": "GeForce GTX 1660 SUPER"
+  },
+  "21d1": {
+   "chip": "TU116",
+   "name": "GeForce GTX 1660 Ti Mobile"
+  },
+  "2200": {
+   "chip": "GA102",
+   "name": "GA102"
+  },
+  "2203": {
+   "chip": "GA102",
+   "name": "GeForce RTX 3090 Ti"
+  },
+  "2204": {
+   "chip": "GA102",
+   "name": "GeForce RTX 3090"
+  },
+  "2205": {
+   "chip": "GA102",
+   "name": "GeForce RTX 3080 Ti 20GB"
+  },
+  "2206": {
+   "chip": "GA102",
+   "name": "GeForce RTX 3080"
+  },
+  "2207": {
+   "chip": "GA102",
+   "name": "GeForce RTX 3070 Ti"
+  },
+  "2208": {
+   "chip": "GA102",
+   "name": "GeForce RTX 3080 Ti"
+  },
+  "220a": {
+   "chip": "GA102",
+   "name": "GeForce RTX 3080 12GB"
+  },
+  "220d": {
+   "chip": "GA102",
+   "name": "CMP 90HX"
+  },
+  "2216": {
+   "chip": "GA102",
+   "name": "GeForce RTX 3080 Lite Hash Rate"
+  },
+  "222b": {
+   "chip": "GA102",
+   "name": "GeForce RTX 3090 Engineering Sample"
+  },
+  "222f": {
+   "chip": "GA102",
+   "name": "GeForce RTX 3080 11GB / 12GB Engineering Sample"
+  },
+  "2230": {
+   "chip": "GA102",
+   "name": "RTX A6000"
+  },
+  "2231": {
+   "chip": "GA102",
+   "name": "RTX A5000"
+  },
+  "2232": {
+   "chip": "GA102",
+   "name": "RTX A4500"
+  },
+  "2233": {
+   "chip": "GA102",
+   "name": "RTX A5500"
+  },
+  "2235": {
+   "chip": "GA102",
+   "name": "A40"
+  },
+  "2236": {
+   "chip": "GA102",
+   "name": "A10"
+  },
+  "2237": {
+   "chip": "GA102",
+   "name": "A10G"
+  },
+  "2238": {
+   "chip": "GA102",
+   "name": "A10M"
+  },
+  "223f": {
+   "chip": "GA102",
+   "name": "GA102"
+  },
+  "228b": {
+   "chip": "GA104",
+   "name": "High Definition Audio Controller"
+  },
+  "228e": {
+   "chip": "GA106",
+   "name": "High Definition Audio Controller"
+  },
+  "22ba": {
+   "chip": "AD102",
+   "name": "High Definition Audio Controller"
+  },
+  "2414": {
+   "chip": "GA103",
+   "name": "GeForce RTX 3060 Ti"
+  },
+  "2420": {
+   "chip": "GA103",
+   "name": "GeForce RTX 3080 Ti Mobile"
+  },
+  "2438": {
+   "chip": "GA103",
+   "name": "RTX A5500 Laptop GPU"
+  },
+  "2460": {
+   "chip": "GA103",
+   "name": "GeForce RTX 3080 Ti Laptop GPU"
+  },
+  "2480": {
+   "chip": "GA104",
+   "name": "Reserved Dev ID A"
+  },
+  "2482": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3070 Ti"
+  },
+  "2483": {
+   "chip": "GA104",
+   "name": "GA104"
+  },
+  "2484": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3070"
+  },
+  "2486": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3060 Ti"
+  },
+  "2487": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3060"
+  },
+  "2488": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3070 Lite Hash Rate"
+  },
+  "2489": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3060 Ti Lite Hash Rate"
+  },
+  "248a": {
+   "chip": "GA104",
+   "name": "CMP 70HX"
+  },
+  "248c": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3070 Ti"
+  },
+  "248d": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3070"
+  },
+  "248e": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3060 Ti"
+  },
+  "249c": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3080 Mobile / Max-Q 8GB/16GB"
+  },
+  "249d": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3070 Mobile / Max-Q"
+  },
+  "249f": {
+   "chip": "GA104",
+   "name": "GA104"
+  },
+  "24a0": {
+   "chip": "GA104",
+   "name": "Geforce RTX 3070 Ti Laptop GPU"
+  },
+  "24a4": {
+   "chip": "GA104",
+   "name": "GA104"
+  },
+  "24ac": {
+   "chip": "GA104",
+   "name": "GeForce RTX 30x0 Engineering Sample"
+  },
+  "24ad": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3060 Engineering Sample"
+  },
+  "24af": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3070 Engineering Sample"
+  },
+  "24b0": {
+   "chip": "GA104",
+   "name": "RTX A4000"
+  },
+  "24b1": {
+   "chip": "GA104",
+   "name": "RTX A4000H"
+  },
+  "24b6": {
+   "chip": "GA104",
+   "name": "RTX A5000 Mobile"
+  },
+  "24b7": {
+   "chip": "GA104",
+   "name": "RTX A4000 Mobile"
+  },
+  "24b8": {
+   "chip": "GA104",
+   "name": "RTX A3000 Mobile"
+  },
+  "24b9": {
+   "chip": "GA104",
+   "name": "RTX A3000 12GB Laptop GPU"
+  },
+  "24ba": {
+   "chip": "GA104",
+   "name": "RTX A4500 Laptop GPU"
+  },
+  "24bb": {
+   "chip": "GA104",
+   "name": "RTX A3000 Laptop GPU"
+  },
+  "24bf": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3070 Engineering Sample"
+  },
+  "24c0": {
+   "chip": "GA104",
+   "name": "Initial Dev ID B"
+  },
+  "24c7": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3060 8GB"
+  },
+  "24c8": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3070 GDDR6X"
+  },
+  "24c9": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3060 Ti GDDR6X"
+  },
+  "24dc": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3080 Mobile / Max-Q 8GB/16GB"
+  },
+  "24dd": {
+   "chip": "GA104",
+   "name": "GeForce RTX 3070 Mobile / Max-Q"
+  },
+  "24df": {
+   "chip": "GA104",
+   "name": "GA104"
+  },
+  "24e0": {
+   "chip": "GA104",
+   "name": "Geforce RTX 3070 Ti Laptop GPU"
+  },
+  "24fa": {
+   "chip": "GA104",
+   "name": "RTX A4500 Embedded GPU "
+  },
+  "2501": {
+   "chip": "GA106",
+   "name": "GeForce RTX 3060"
+  },
+  "2503": {
+   "chip": "GA106",
+   "name": "GeForce RTX 3060"
+  },
+  "2504": {
+   "chip": "GA106",
+   "name": "GeForce RTX 3060 Lite Hash Rate"
+  },
+  "2505": {
+   "chip": "GA106",
+   "name": "GA106"
+  },
+  "2507": {
+   "chip": "GA106",
+   "name": "Geforce RTX 3050"
+  },
+  "2508": {
+   "chip": "GA106",
+   "name": "GeForce RTX 3050 OEM"
+  },
+  "2509": {
+   "chip": "GA106",
+   "name": "GeForce RTX 3060 12GB Rev. 2"
+  },
+  "2520": {
+   "chip": "GA106",
+   "name": "GeForce RTX 3060 Mobile / Max-Q"
+  },
+  "2521": {
+   "chip": "GA106",
+   "name": "GeForce RTX 3060 Laptop GPU"
+  },
+  "2523": {
+   "chip": "GA106",
+   "name": "GeForce RTX 3050 Ti Mobile / Max-Q"
+  },
+  "252f": {
+   "chip": "GA106",
+   "name": "GeForce RTX 3060 Engineering Sample"
+  },
+  "2531": {
+   "chip": "GA106",
+   "name": "RTX A2000"
+  },
+  "2544": {
+   "chip": "GA106",
+   "name": "GeForce RTX 3060"
+  },
+  "2560": {
+   "chip": "GA106",
+   "name": "GeForce RTX 3060 Mobile / Max-Q"
+  },
+  "2561": {
+   "chip": "GA106",
+   "name": "GeForce RTX 3060 Laptop GPU"
+  },
+  "2563": {
+   "chip": "GA106",
+   "name": "GeForce RTX 3050 Ti Mobile / Max-Q"
+  },
+  "2571": {
+   "chip": "GA106",
+   "name": "RTX A2000 12GB"
+  },
+  "2582": {
+   "chip": "GA107",
+   "name": "GeForce RTX 3050 8GB"
+  },
+  "2583": {
+   "chip": "GA107",
+   "name": "GeForce RTX 3050 4GB"
+  },
+  "2584": {
+   "chip": "GA107",
+   "name": "GeForce RTX 3050 6GB"
+  },
+  "25a0": {
+   "chip": "GA107",
+   "name": "GeForce RTX 3050 Ti Mobile"
+  },
+  "25a2": {
+   "chip": "GA107",
+   "name": "GeForce RTX 3050 Mobile"
+  },
+  "25a3": {
+   "chip": "GA107",
+   "name": "GA107"
+  },
+  "25a4": {
+   "chip": "GA107",
+   "name": "GA107"
+  },
+  "25a5": {
+   "chip": "GA107",
+   "name": "GeForce RTX 3050 Mobile"
+  },
+  "25a6": {
+   "chip": "GA107",
+   "name": "GeForce MX570"
+  },
+  "25a7": {
+   "chip": "GA107",
+   "name": "GeForce MX570"
+  },
+  "25a9": {
+   "chip": "GA107",
+   "name": "GeForce RTX 2050"
+  },
+  "25aa": {
+   "chip": "GA107",
+   "name": "GeForce MX570 A"
+  },
+  "25ab": {
+   "chip": "GA107",
+   "name": "GeForce RTX 3050 4GB Laptop GPU"
+  },
+  "25ad": {
+   "chip": "GA107",
+   "name": "GeForce RTX 2050"
+  },
+  "25af": {
+   "chip": "GA107",
+   "name": "GeForce RTX 3050 Engineering Sample"
+  },
+  "25b5": {
+   "chip": "GA107",
+   "name": "RTX A4 Mobile"
+  },
+  "25b6": {
+   "chip": "GA107",
+   "name": "A2 / A16"
+  },
+  "25b8": {
+   "chip": "GA107",
+   "name": "RTX A2000 Mobile"
+  },
+  "25b9": {
+   "chip": "GA107",
+   "name": "RTX A1000 Laptop GPU"
+  },
+  "25ba": {
+   "chip": "GA107",
+   "name": "RTX A2000 8GB Laptop GPU"
+  },
+  "25bb": {
+   "chip": "GA107",
+   "name": "RTX A500 Laptop GPU"
+  },
+  "25bc": {
+   "chip": "GA107",
+   "name": "RTX A1000 6GB Laptop GPU"
+  },
+  "25bd": {
+   "chip": "GA107",
+   "name": "RTX A500 Laptop GPU"
+  },
+  "25e0": {
+   "chip": "GA107",
+   "name": "GeForce RTX 3050 Ti Mobile"
+  },
+  "25e2": {
+   "chip": "GA107",
+   "name": "GeForce RTX 3050 Mobile"
+  },
+  "25e5": {
+   "chip": "GA107",
+   "name": "GeForce RTX 3050 Mobile"
+  },
+  "25ed": {
+   "chip": "GA107",
+   "name": "GeForce RTX 2050"
+  },
+  "25f9": {
+   "chip": "GA107",
+   "name": "RTX A1000 Embedded GPU "
+  },
+  "25fa": {
+   "chip": "GA107",
+   "name": "RTX A2000 Embedded GPU"
+  },
+  "25fb": {
+   "chip": "GA107",
+   "name": "RTX A500 Embedded GPU"
+  },
+  "2681": {
+   "chip": "AD102",
+   "name": "RTX TITAN Ada"
+  },
+  "2684": {
+   "chip": "AD102",
+   "name": "GeForce RTX 4090"
+  },
+  "2685": {
+   "chip": "AD102",
+   "name": "GeForce RTX 4090 D"
+  },
+  "26b1": {
+   "chip": "AD102",
+   "name": "RTX 6000 Ada Generation"
+  },
+  "26b2": {
+   "chip": "AD102",
+   "name": "RTX 5000 Ada Generation"
+  },
+  "26b3": {
+   "chip": "AD102",
+   "name": "RTX 5880 Ada Generation"
+  },
+  "26b5": {
+   "chip": "AD102",
+   "name": "L40"
+  },
+  "26b7": {
+   "chip": "AD102",
+   "name": "L20"
+  },
+  "26b8": {
+   "chip": "AD102",
+   "name": "L40G"
+  },
+  "26b9": {
+   "chip": "AD102",
+   "name": "L40S"
+  },
+  "26ba": {
+   "chip": "AD102",
+   "name": "L20"
+  },
+  "26f5": {
+   "chip": "AD102",
+   "name": "L40 CNX"
+  },
+  "2702": {
+   "chip": "AD103",
+   "name": "GeForce RTX 4080 SUPER"
+  },
+  "2703": {
+   "chip": "AD103",
+   "name": "GeForce RTX 4080 SUPER"
+  },
+  "2704": {
+   "chip": "AD103",
+   "name": "GeForce RTX 4080"
+  },
+  "2705": {
+   "chip": "AD103",
+   "name": "GeForce RTX 4070 Ti SUPER"
+  },
+  "2709": {
+   "chip": "AD103",
+   "name": "GeForce RTX 4070"
+  },
+  "2730": {
+   "chip": "AD103",
+   "name": "RTX 5000 Ada Generation Laptop GPU"
+  },
+  "2770": {
+   "chip": "AD103",
+   "name": "RTX 5000 Ada Generation Embedded GPU"
+  },
+  "2782": {
+   "chip": "AD104",
+   "name": "GeForce RTX 4070 Ti"
+  },
+  "2783": {
+   "chip": "AD104",
+   "name": "GeForce RTX 4070 SUPER"
+  },
+  "2785": {
+   "chip": "AD104",
+   "name": "AC AD104 20GB"
+  },
+  "2786": {
+   "chip": "AD104",
+   "name": "GeForce RTX 4070"
+  },
+  "2788": {
+   "chip": "AD104",
+   "name": "GeForce RTX 4060 Ti"
+  },
+  "27a0": {
+   "chip": "AD104",
+   "name": "GeForce RTX 4080 Max-Q / Mobile"
+  },
+  "27b0": {
+   "chip": "AD104",
+   "name": "RTX 4000 SFF Ada Generation"
+  },
+  "27b1": {
+   "chip": "AD104",
+   "name": "RTX 4500 Ada Generation"
+  },
+  "27b2": {
+   "chip": "AD104",
+   "name": "RTX 4000 Ada Generation"
+  },
+  "27b6": {
+   "chip": "AD104",
+   "name": "L2"
+  },
+  "27b7": {
+   "chip": "AD104",
+   "name": "L16"
+  },
+  "27b8": {
+   "chip": "AD104",
+   "name": "L4"
+  },
+  "27ba": {
+   "chip": "AD104",
+   "name": "RTX 4000 Ada Generation Laptop GPU"
+  },
+  "27bb": {
+   "chip": "AD104",
+   "name": "RTX 3500 Ada Generation Laptop GPU"
+  },
+  "27e0": {
+   "chip": "AD104",
+   "name": "GeForce RTX 4080 Max-Q / Mobile"
+  },
+  "27fa": {
+   "chip": "AD104",
+   "name": "RTX 4000 Ada Generation Embedded GPU"
+  },
+  "27fb": {
+   "chip": "AD104",
+   "name": "RTX 3500 Ada Generation Embedded GPU"
+  },
+  "2803": {
+   "chip": "AD106",
+   "name": "GeForce RTX 4060 Ti"
+  },
+  "2805": {
+   "chip": "AD106",
+   "name": "GeForce RTX 4060 Ti 16GB"
+  },
+  "2808": {
+   "chip": "AD106",
+   "name": "GeForce RTX 4060"
+  },
+  "2820": {
+   "chip": "AD106",
+   "name": "GeForce RTX 4070 Max-Q / Mobile"
+  },
+  "2838": {
+   "chip": "AD106",
+   "name": "RTX 3000 Ada Generation Laptop GPU"
+  },
+  "2860": {
+   "chip": "AD106",
+   "name": "GeForce RTX 4070 Max-Q / Mobile"
+  },
+  "2878": {
+   "chip": "AD106",
+   "name": "RTX 3000 Ada Generation Embedded GPU"
+  },
+  "2882": {
+   "chip": "AD107",
+   "name": "GeForce RTX 4060"
+  },
+  "28a0": {
+   "chip": "AD107",
+   "name": "GeForce RTX 4060 Max-Q / Mobile"
+  },
+  "28a1": {
+   "chip": "AD107",
+   "name": "GeForce RTX 4050 Max-Q / Mobile"
+  },
+  "28b0": {
+   "chip": "AD107",
+   "name": "RTX 2000 Ada Generation"
+  },
+  "28b8": {
+   "chip": "AD107",
+   "name": "RTX 2000 Ada Generation Laptop GPU"
+  },
+  "28b9": {
+   "chip": "AD107",
+   "name": "RTX 1000 Ada Generation Laptop GPU"
+  },
+  "28ba": {
+   "chip": "AD107",
+   "name": "RTX 500 Ada Generation Laptop GPU"
+  },
+  "28bb": {
+   "chip": "AD107",
+   "name": "RTX 500 Ada Generation Laptop GPU"
+  },
+  "28e0": {
+   "chip": "AD107",
+   "name": "GeForce RTX 4060 Max-Q / Mobile"
+  },
+  "28e1": {
+   "chip": "AD107",
+   "name": "GeForce RTX 4050 Max-Q / Mobile"
+  },
+  "28f8": {
+   "chip": "AD107",
+   "name": "RTX 2000 Ada Generation Embedded GPU"
+  }
+ }
+}

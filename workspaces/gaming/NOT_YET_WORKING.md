@@ -1,4 +1,4 @@
-# Gaming Workspace - architecture prepared, NOT working, NOT bookable
+# Gaming Workspace — experimental desktop
 
 **Not REAL_WORKING.** Not in `executableWorkspaceSlugs`, not bookable.
 Shares the exact same base image, GPU-rendering gap, and container-
@@ -6,7 +6,13 @@ hardening open questions as `workspaces/cloud-desktop/` - see
 `workspaces/cloud-desktop/NOT_YET_WORKING.md` for the full detail, not
 repeated here.
 
-## What's specific to Gaming
+The current image starts a blank Selkies desktop. Its Docker health check
+requests the local browser endpoint. The candidate CI starts the image in
+an isolated network namespace and checks both readiness and that Steam is
+absent from the base image. Images for distribution still need a license
+inventory and session isolation evidence.
+
+## Historical experiments
 
 - Sunshine/Moonlight investigated and ruled out: Sunshine has no TCP-only
   fallback at all (confirmed via web search - UDP-blocked means a real
@@ -23,15 +29,12 @@ repeated here.
   persistent "Xbox 360 pad" instances at startup) and real audio support
   confirmed live (`audio_enabled`/`microphone_enabled` in Selkies' own
   config, `pulseaudio` present).
-- `healthcheck.sh` additionally checks the real Steam binary is present
-  and executable (cheap, real, proves nothing about GPU rendering, live
-  game streaming, or actual input/audio round-trips through a real
-  browser session).
 
 ## Content and licensing (per explicit product requirement)
 
-GPUbnb redistributes no game and no Steam content. The renter brings their
-own Steam account and their own already-owned games. Storage persistence
+GPUbnb redistributes no game and no Steam content. Renters can bring
+software, credentials and games when the associated terms permit the
+intended remote use. Storage persistence
 (so a renter's Steam library survives across a session) reuses the same
 real per-session Docker volume every other workspace already has - no new
 mechanism needed. Which games/content are acceptable to install in a

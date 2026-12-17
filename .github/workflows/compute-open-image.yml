@@ -1,0 +1,50 @@
+name: Open compute Workspace
+
+# Builds workspaces/compute-open (Debian main, Mesa, PoCL, IREE; no CUDA) without
+# publishing it and runs its smoke test on the runner's CPU: OpenCL on PoCL and on
+# Mesa Rusticl (llvmpipe), Vulkan on lavapipe, IREE on llvm-cpu and vulkan-spirv.
+# Hardware drivers (RADV, ANV, NVK) are exercised only on a real GPU.
+on:
+  pull_request:
+    paths: ['workspaces/compute-open/**', 'services/compute/**', '.github/workflows/compute-open-image.yml']
+  push:
+    paths: ['workspaces/compute-open/**', 'services/compute/**', '.github/workflows/compute-open-image.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build the image (not pushed)
+        run: docker build --file workspaces/compute-open/Dockerfile --tag gpubnb-compute-open:ci .
+      - name: Run the smoke test without a GPU
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          docker run --rm --network none --read-only --tmpfs /tmp:exec --cap-drop ALL --security-opt no-new-privileges \
+            gpubnb-compute-open:ci | tee "$RUNNER_TEMP/evidence/smoke.log"
+          grep -Fx 'compute_open_smoke=ok' "$RUNNER_TEMP/evidence/smoke.log"
+          test "$(grep -c '^verified_elements=1048576$' "$RUNNER_TEMP/evidence/smoke.log")" -eq 2
+          grep -Fx 'iree_local-task=ok elements=4096' "$RUNNER_TEMP/evidence/smoke.log"
+          grep -Fx 'iree_vulkan=ok elements=4096' "$RUNNER_TEMP/evidence/smoke.log"
+          docker image inspect gpubnb-compute-open:ci --format '{{.Id}}' > "$RUNNER_TEMP/evidence/image-id.txt"
+          docker run --rm --entrypoint dpkg-query gpubnb-compute-open:ci -W -f '${Package} ${Version}\n' > "$RUNNER_TEMP/evidence/packages.txt"
+          if grep -Eiq 'cuda|nvidia|rocm' "$RUNNER_TEMP/evidence/packages.txt"; then
+            echo 'A CUDA, NVIDIA or ROCm package entered the open compute image' >&2
+            exit 1
+          fi
+      - name: Upload the evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: compute-open-smoke
+          path: ${{ runner.temp }}/evidence/
+          if-no-files-found: error

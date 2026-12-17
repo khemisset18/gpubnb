@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { parseSignedOffer, offerDigestHex } from "./offer.mjs";
 import { parseAtomicAmount } from "./amount.mjs";
-import { calculateFee } from "./fee-policy.mjs";
+import { calculateFee, isFreeFeePolicy } from "./fee-policy.mjs";
 import { invariant } from "./errors.mjs";
 import { getPairProtocol, pairSettlementAllowed } from "./pair-protocols.mjs";
 
@@ -13,7 +13,9 @@ import { getPairProtocol, pairSettlementAllowed } from "./pair-protocols.mjs";
 //   A.give == B.want and A.want == B.give (same chain, network, asset);
 //   B.giveAmount >= A.wantAmount and A.giveAmount >= B.wantAmount
 //     (each side receives at least what it asked for, amounts are exact);
-//   same deployment, distinct makers, neither expired.
+//   same deployment, distinct makers, neither expired;
+//   both offers carry the free fee policy: the protocol never matches an offer
+//   that pays anyone a platform fee (the exchange is free, 16 December 2026).
 // Candidates are ranked by the surplus they give the offer being matched,
 // then by offer digest, so the result is deterministic and replayable.
 
@@ -39,7 +41,8 @@ export function matchOffers(rawOffers, { nowUnixMs, usedOfferIds = new Set() } =
   invariant(Number.isSafeInteger(nowUnixMs) && nowUnixMs > 0, "MATCH_NOW", "nowUnixMs required");
   invariant(Array.isArray(rawOffers), "MATCH_OFFERS", "offers must be an array");
   const offers = rawOffers.map((o) => parseSignedOffer(o))
-    .filter((o) => o.expiryUnixMs > nowUnixMs && !usedOfferIds.has(o.offerId));
+    .filter((o) => o.expiryUnixMs > nowUnixMs && !usedOfferIds.has(o.offerId))
+    .filter((o) => isFreeFeePolicy(o.feePolicy));
   const ids = new Set();
   for (const o of offers) {
     invariant(!ids.has(o.offerId), "MATCH_DUPLICATE_OFFER", `duplicate offer ${o.offerId}`);

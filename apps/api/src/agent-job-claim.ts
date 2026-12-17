@@ -36,7 +36,7 @@ const AGENT_JOB_SELECT = {
   type: true,
   status: true,
   parameters: true,
-  workspaceSession: { select: { id: true } },
+  workspaceSession: { select: { id: true, admissionDecision: { select: { imageDigest: true, revokedAt: true } } } },
 } satisfies Prisma.JobSelect;
 
 type ClaimTransaction = Pick<
@@ -84,7 +84,18 @@ async function grantLease(
     where: { id: jobId },
     select: AGENT_JOB_SELECT,
   });
-  return job ? { ...job, attemptId: attempt.id, leaseToken, leaseExpiresAt } : null;
+  if (!job) return null;
+  // The agent runs a launch job only with the image digest the admission authority
+  // admitted for its session; a revoked or missing admission sends none, and the
+  // agent then refuses to start anything.
+  const { workspaceSession, ...rest } = job;
+  const admittedImageDigest = workspaceSession?.admissionDecision && !workspaceSession.admissionDecision.revokedAt
+    ? workspaceSession.admissionDecision.imageDigest : null;
+  return {
+    ...rest,
+    workspaceSession: workspaceSession ? { id: workspaceSession.id, admittedImageDigest } : null,
+    attemptId: attempt.id, leaseToken, leaseExpiresAt,
+  };
 }
 
 /**

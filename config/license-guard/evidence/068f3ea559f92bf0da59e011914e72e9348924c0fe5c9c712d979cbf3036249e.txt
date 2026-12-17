@@ -1,0 +1,5 @@
+fsevents@2.3.3 · binaries distributed in the archive
+fsevents.node macho 163626 bytes sha256 40f2f51199e4f5fc46fa6b985fb3461bb63e6cd86c62bfa9bcee45ed4438d5fb
+
+Review (reviewed): macOS-only Node addon compiled from the fsevents C sources (MIT). Dynamic links named in the Mach-O image: CoreFoundation and CoreServices frameworks, libSystem and libc++ from macOS, none of which is redistributed. Installed only on darwin as an optional development dependency of the Host Desktop build.
+component fsevents 2.3.3 licence MIT source https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz

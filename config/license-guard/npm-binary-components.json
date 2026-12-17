@@ -1,0 +1,2339 @@
+{
+  "@esbuild/android-arm@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "esbuild.wasm": {
+        "sha256": "cc8c5e14db584cd75c6c9fc16e1aae3d5b8e99ab7f333aeee71f59e23fa9f24e",
+        "format": "wasm"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/android-arm64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "087671da02d323e7915fafc13567c0929192633ed544bd8adee9bc020fddf5b4",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/android-x64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "esbuild.wasm": {
+        "sha256": "cc8c5e14db584cd75c6c9fc16e1aae3d5b8e99ab7f333aeee71f59e23fa9f24e",
+        "format": "wasm"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/darwin-arm64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "e2dc9a52440a2a34f09434a2f4843cb1e30f84e40dcf238976ec61ef8cd7f36a",
+        "format": "macho"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/darwin-x64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "dd53ccf32f9b5b3ab30d41388ef1fc8f81c44ca57ee7a32a7364a1753308d009",
+        "format": "macho"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/freebsd-arm64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "5fef5a5ef24d9660d7711b756be5ddeba1fb3ca8dd62d703682ebb9fab3b68b0",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/freebsd-x64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "4427a8cbfa0661943ccfef2606a65b35f3411ac73e447e86f7732aace61e4609",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/linux-arm@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "a2d93f7a8b1c9f91d47beec987888b4765c890501b6274f4bdff4061a5e0d9fd",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/linux-arm64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "51e829ba36f36be6d9aea6e329ddc4f9350302339b16aaca96a3cb97f64a8ebb",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/linux-ia32@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "9cd7515a75d6f96b0aa055861cf987498315428088cd6d18de5082f904ae5794",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/linux-loong64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "73fa76af9b13f7a27fdb20673b8c2af927fe1511d14e51edeb4b7b71f7f03d0e",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/linux-mips64el@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "d734787abc3c99d95242805047fe32da85a5822f04bf33d766a966bf5fd85488",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/linux-ppc64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "90709144617c2adf8f6c14937f03b114c259de0b9309666e3a9d89a1fb266d04",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/linux-riscv64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "86df35a46bedde8b756edb6565a1df7b5a832ad74dd0e179608cbf6509a2582a",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/linux-s390x@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "f8cad0db35132e5ac3065c4345c36e7ffe18fdc98417a61bcf5a95a6c694e57c",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/linux-x64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "0c6588b092a2c291a72bab90659f3c9e0e25e0fe59c9ac12b4dae4d945e5548c",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/netbsd-arm64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "490cfdac2d96d5608d91cf55bdf4052bbde7013dafe87ec7adc7784778ad4d4c",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/netbsd-x64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "c61e0e4c553a4986fd0e9d63a0425e93be831ff7b13bfb8a564368fb7590f85d",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/openbsd-arm64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "f9d814698e26c09c3f90d4c103cbdf3832c9f2c841d64a93889d63d23da9b8cf",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/openbsd-x64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "2e30dce11f7236aa362c1c57212cc696f51472169aa417f30e9b641f3b7dcade",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/openharmony-arm64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "esbuild.wasm": {
+        "sha256": "cc8c5e14db584cd75c6c9fc16e1aae3d5b8e99ab7f333aeee71f59e23fa9f24e",
+        "format": "wasm"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/sunos-x64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "bin/esbuild": {
+        "sha256": "770e0d2bc930b1a1d19d3f43243ff8f393efddb599e7f5843160feacd253267d",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/win32-arm64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "esbuild.exe": {
+        "sha256": "bfb8798ab678f1ce4a723739f4a3eabab3244d7a04eeb12be2eb9f58095c13ef",
+        "format": "pe"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/win32-ia32@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "esbuild.exe": {
+        "sha256": "8fa99b6e0945830fce8d7e208fdb21763aa4aea875751f4a0eec7f6e262af1dd",
+        "format": "pe"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@esbuild/win32-x64@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {
+      "esbuild.exe": {
+        "sha256": "ec02ee9b14ab332416fedd10614dfb80eed5304d94f67745067c011934a8c3c3",
+        "format": "pe"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Go program github.com/evanw/esbuild/cmd/esbuild built with go1.26.4. The embedded module graph lists no dependency other than golang.org/x/sys at c0bba94af5f8 (linked only on the platforms that need it). Statically linked: esbuild (MIT), the Go runtime and standard library (BSD-3-Clause) and golang.org/x/sys (BSD-3-Clause); their licence texts are appended to the package notice.",
+    "components": [
+      {
+        "name": "github.com/evanw/esbuild",
+        "version": "v0.28.1",
+        "license": "MIT",
+        "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+      },
+      {
+        "name": "Go runtime and standard library",
+        "version": "go1.26.4",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+      },
+      {
+        "name": "golang.org/x/sys",
+        "version": "v0.0.0-20220715151400-c0bba94af5f8",
+        "license": "BSD-3-Clause",
+        "source": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE"
+      }
+    ],
+    "noticeTexts": [
+      {
+        "url": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f8/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      }
+    ]
+  },
+  "@prisma/client@6.19.3": {
+    "distribution": "runtime-dependency",
+    "binaries": {},
+    "status": "reviewed",
+    "summary": "No binary in the archive.",
+    "installScripts": {
+      "files": {
+        "scripts/postinstall.js": "26a1ee611276787062e1518a5dab6f22c580efa721864d8206cd6bad55a21983",
+        "scripts/default-index.js": "8036a2646bbf3d6de5fa2fae2b284f5d8900d1000c35531cad1a8f2b92c40589"
+      },
+      "review": "postinstall writes a default client stub to node_modules/.prisma/client (scripts/default-index.js) and, when it finds a schema, runs the locally installed `prisma generate --postinstall`. Generation copies the query engine library downloaded by @prisma/engines (pinned in config/license-guard/components/prisma-engines-c2990dca-downloads.json) and the reviewed WebAssembly engine of prisma@6.19.3 into node_modules/.prisma/client. It downloads nothing itself."
+    }
+  },
+  "@prisma/engines@6.19.3": {
+    "distribution": "runtime-dependency",
+    "binaries": {},
+    "status": "reviewed",
+    "summary": "No binary in the archive.",
+    "installScripts": {
+      "files": {
+        "scripts/postinstall.js": "c4219fdab06232498675a5372968a9eed209696a1a825c88ccc4f247a922f1b0",
+        "dist/scripts/postinstall.js": "14bb8640afbce8a9cd1e7f05cf8676069a05d2058f704dfd1a272507a78f419e"
+      },
+      "review": "postinstall calls @prisma/fetch-engine to download, for the detected platform, the schema engine and the query engine Node-API library built from prisma/prisma-engines at c2990dca591cba766e3b7ef5d9e8a84796e47ab7 from binaries.prisma.sh, checking each against the .sha256 file published beside it. That check comes from the same server, so GPUbnb pins the expected artefacts itself in config/license-guard/components/prisma-engines-c2990dca-downloads.json: scripts/prisma-engines-verify.mjs fetch re-downloads them, checks both digests, the embedded engines commit and that every crate path compiled into them belongs to the reviewed inventory; scripts/prisma-engines-verify.mjs installed refuses any other engine file after npm ci, in CI and in the API image build. Licence: Apache-2.0 for prisma-engines; the crate notices are in apps/api/THIRD-PARTY-NOTICES.rust.txt, which the API image ships."
+    },
+    "downloads": {
+      "file": "config/license-guard/components/prisma-engines-c2990dca-downloads.json",
+      "sha256": "b222c62ed417351bf03a360c7a97bcc5e67f8c06e8a385c01dad589eddd9c087",
+      "commit": "c2990dca591cba766e3b7ef5d9e8a84796e47ab7",
+      "artefacts": [
+        "debian-openssl-3.0.x/libquery_engine.so.node sha256 a2924eab1c78a0a7bb67edac5738939fa10589ef073af5542f53812a22e4a7d8",
+        "debian-openssl-3.0.x/schema-engine sha256 5d42b181631fd20bb0ecc5abcdba72575e7f467a0d52f4d5ef1ff28f0c74e6e9",
+        "linux-arm64-openssl-3.0.x/libquery_engine.so.node sha256 3de76598179b95c6910e28547ee3af9236d978cd3e0917b63a3b531f84bfb8d0",
+        "linux-arm64-openssl-3.0.x/schema-engine sha256 95ebf7a1c1b2378d66c9e0974e929736344381f82e0a1fb1b9a7e7fef91cef22"
+      ]
+    }
+  },
+  "@rollup/rollup-android-arm-eabi@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.android-arm-eabi.node": {
+        "sha256": "fa072dd5e776c422d5fba533bc2110891f9f3a399f92bcfa73a928bd10020fbf",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-android-arm64@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.android-arm64.node": {
+        "sha256": "68292b4fa58ca98742031f0377f87530b6bc44e94daba3a9ccbd700695c3673a",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-darwin-arm64@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.darwin-arm64.node": {
+        "sha256": "1b14be77a4e56595d6d6a326855705aab673ad4f3f7cefe50055d8895f58c5f5",
+        "format": "macho"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-darwin-x64@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.darwin-x64.node": {
+        "sha256": "7b51e3a06c6805eefa9c76b814c08240f005a4f24c873dff2e160b438c83d4a0",
+        "format": "macho"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-freebsd-arm64@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.freebsd-arm64.node": {
+        "sha256": "9b154aac384243937b4209c2ee6bcfd46f9ebb17d61cdbffdd383fea6bd0432f",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-freebsd-x64@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.freebsd-x64.node": {
+        "sha256": "b5a5512a533e80ebd2926f9cc3c9167e132906264b8833d859cf5bd50b022b48",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-linux-arm-gnueabihf@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.linux-arm-gnueabihf.node": {
+        "sha256": "d2d4e4f70346016a74205c773906578593fdea80fca5ad47170a25e5e247fadb",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-linux-arm-musleabihf@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.linux-arm-musleabihf.node": {
+        "sha256": "14cf1aadaf23250b5360dee85983afe416ab3a34a446e7f38e077c4516cec402",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-linux-arm64-gnu@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.linux-arm64-gnu.node": {
+        "sha256": "dc6c9e319b50a0f3656da82b6a8bf23fdd6b00b5f061ef1fe91b73bf8e4bce5a",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-linux-arm64-musl@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.linux-arm64-musl.node": {
+        "sha256": "496ee05bab8f1a38b85039e4cfd851395939e3f422d4c8423be37e51fd068012",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-linux-loong64-gnu@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.linux-loong64-gnu.node": {
+        "sha256": "5831f1f46cc6e80ae36ad02466ee27afd3ff4c8ff1b203d2ec01982a11613343",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-linux-loong64-musl@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.linux-loong64-musl.node": {
+        "sha256": "001a34c491d0b659375d60c8454953663c8f05413df602d68a8b17b2d199689f",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-linux-ppc64-gnu@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.linux-ppc64-gnu.node": {
+        "sha256": "22bb45c2d3ab0c424760a78c26142ec0be7db84214c51b6540af08e28e603c91",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-linux-ppc64-musl@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.linux-ppc64-musl.node": {
+        "sha256": "076d1b96f6fd76ebd6b0ebeb40d3a605898276c5a5c55c218be2dccc8d9a97d5",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-linux-riscv64-gnu@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.linux-riscv64-gnu.node": {
+        "sha256": "9f2d2baedf6f549036d05859aaf1a75a5e47ceaf0e1fc9eb06edfad5cedfb441",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-linux-riscv64-musl@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.linux-riscv64-musl.node": {
+        "sha256": "10ac21ea671234521dc0fa7396bcf5bf7d912632b69e4effa14593919dcece03",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-linux-s390x-gnu@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.linux-s390x-gnu.node": {
+        "sha256": "c63efdfd5b6bc3ea3eec95d7815bf47633d17248845cf3b116b580a02c1dbcf7",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-linux-x64-gnu@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.linux-x64-gnu.node": {
+        "sha256": "bcb96b3e239fe566ace26cb267acab3cb67d5babf4a11257301a91706d5f158e",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-linux-x64-musl@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.linux-x64-musl.node": {
+        "sha256": "82a90832747bfa59884a3ac4514ca859f950c76e6c66c4ffb7e53cfafc3337c0",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-openbsd-x64@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.openbsd-x64.node": {
+        "sha256": "35494e977e314ce287ab26de63c58ae521e81160286b626e9fd0b56bf1172db8",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-openharmony-arm64@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.openharmony-arm64.node": {
+        "sha256": "501ed1d6286be422e1b4a60e26a9f145f7a717d718a8d4ccc78d0752a0b1580d",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-win32-arm64-msvc@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.win32-arm64-msvc.node": {
+        "sha256": "11f821604e8e50f9cba1978c72b71489f26149471364afba95b25b7faf6d0dc0",
+        "format": "pe"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-win32-ia32-msvc@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.win32-ia32-msvc.node": {
+        "sha256": "05c85275eb3cae3682e0f69d4da27715fc37b10b765aa0921efad5af4f3a0af4",
+        "format": "pe"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-win32-x64-gnu@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.win32-x64-gnu.node": {
+        "sha256": "a4296f17cddf99ee84cb358c8590d460d36b445775b64e42760d7c8308d60c13",
+        "format": "pe"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@rollup/rollup-win32-x64-msvc@4.62.2": {
+    "distribution": "development-only",
+    "binaries": {
+      "rollup.win32-x64-msvc.node": {
+        "sha256": "80e6b8d7d96e40f78138d39be7dcff13604c330d44f5a6b4dbccf1b47de32bba",
+        "format": "pe"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 197 crates reachable from bindings_napi in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 196, weak-copyleft 1.",
+    "componentInventory": {
+      "file": "config/license-guard/components/rollup-4.62.2-native.json",
+      "sha256": "7244089834409eac297fc1fa89916178f164025b10666f4eb7d0f92155cf9508",
+      "cargoLock": "https://raw.githubusercontent.com/rollup/rollup/8faa18777374582bb813d54ce3623f4acf1f9e0b/rust/Cargo.lock",
+      "cargoLockSha256": "56cd6d0ea5a3f0fa50e300632933269d141d38f1a0c55b8d073a95dc2438f7bc",
+      "roots": [
+        "bindings_napi"
+      ],
+      "crates": 197
+    },
+    "weakCopyleft": [
+      "smartstring@1.0.1 (MPL-2.0+)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@tauri-apps/cli-darwin-arm64@2.0.0": {
+    "distribution": "development-only",
+    "binaries": {
+      "cli.darwin-arm64.node": {
+        "sha256": "a381875ab22fd506f003bdea2ff8fd6143f887522c8832e8be83f9b850c13f93",
+        "format": "macho"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 844 crates reachable from tauri-cli-node in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 825, weak-copyleft 19.",
+    "componentInventory": {
+      "file": "config/license-guard/components/tauri-cli-2.0.0-native.json",
+      "sha256": "1bab0de00196c7c49fe56b723603610455f16c269d50dceae2db9d03f9c027eb",
+      "cargoLock": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/Cargo.lock",
+      "cargoLockSha256": "8fce6fd4a7f960fb8e84c54b6af1ef95204f4f82624b942da301baeb90d718e0",
+      "roots": [
+        "tauri-cli-node"
+      ],
+      "crates": 844
+    },
+    "weakCopyleft": [
+      "apple-bundles@0.19.0 (MPL-2.0)",
+      "apple-codesign@0.27.0 (MPL-2.0)",
+      "apple-flat-package@0.18.0 (MPL-2.0)",
+      "apple-xar@0.18.0 (MPL-2.0)",
+      "colored@2.1.0 (MPL-2.0)",
+      "cpio-archive@0.9.0 (MPL-2.0)",
+      "cryptographic-message-syntax@0.26.0 (MPL-2.0)",
+      "cssparser@0.27.2 (MPL-2.0)",
+      "cssparser-macros@0.6.1 (MPL-2.0)",
+      "dtoa-short@0.3.5 (MPL-2.0)",
+      "freedesktop_entry_parser@1.3.0 (MPL-2.0)",
+      "option-ext@0.2.0 (MPL-2.0)",
+      "resvg@0.43.0 (MPL-2.0)",
+      "selectors@0.22.0 (MPL-2.0)",
+      "thin-slice@0.1.1 (MPL-2.0)",
+      "usvg@0.43.0 (MPL-2.0)",
+      "webpki-roots@0.25.4 (MPL-2.0)",
+      "webpki-roots@0.26.6 (MPL-2.0)",
+      "x509-certificate@0.23.1 (MPL-2.0)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@tauri-apps/cli-darwin-x64@2.0.0": {
+    "distribution": "development-only",
+    "binaries": {
+      "cli.darwin-x64.node": {
+        "sha256": "9a0794822ae6d2f98c450b80d772e8f1065102809d1fdf775e4f9df7d7fa085d",
+        "format": "macho"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 844 crates reachable from tauri-cli-node in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 825, weak-copyleft 19.",
+    "componentInventory": {
+      "file": "config/license-guard/components/tauri-cli-2.0.0-native.json",
+      "sha256": "1bab0de00196c7c49fe56b723603610455f16c269d50dceae2db9d03f9c027eb",
+      "cargoLock": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/Cargo.lock",
+      "cargoLockSha256": "8fce6fd4a7f960fb8e84c54b6af1ef95204f4f82624b942da301baeb90d718e0",
+      "roots": [
+        "tauri-cli-node"
+      ],
+      "crates": 844
+    },
+    "weakCopyleft": [
+      "apple-bundles@0.19.0 (MPL-2.0)",
+      "apple-codesign@0.27.0 (MPL-2.0)",
+      "apple-flat-package@0.18.0 (MPL-2.0)",
+      "apple-xar@0.18.0 (MPL-2.0)",
+      "colored@2.1.0 (MPL-2.0)",
+      "cpio-archive@0.9.0 (MPL-2.0)",
+      "cryptographic-message-syntax@0.26.0 (MPL-2.0)",
+      "cssparser@0.27.2 (MPL-2.0)",
+      "cssparser-macros@0.6.1 (MPL-2.0)",
+      "dtoa-short@0.3.5 (MPL-2.0)",
+      "freedesktop_entry_parser@1.3.0 (MPL-2.0)",
+      "option-ext@0.2.0 (MPL-2.0)",
+      "resvg@0.43.0 (MPL-2.0)",
+      "selectors@0.22.0 (MPL-2.0)",
+      "thin-slice@0.1.1 (MPL-2.0)",
+      "usvg@0.43.0 (MPL-2.0)",
+      "webpki-roots@0.25.4 (MPL-2.0)",
+      "webpki-roots@0.26.6 (MPL-2.0)",
+      "x509-certificate@0.23.1 (MPL-2.0)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@tauri-apps/cli-linux-arm-gnueabihf@2.0.0": {
+    "distribution": "development-only",
+    "binaries": {
+      "cli.linux-arm-gnueabihf.node": {
+        "sha256": "d880d4d343ae1b10f4da80808cec3a9c6a7bca1ea6ad45e16ee607e6bbd105f1",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 844 crates reachable from tauri-cli-node in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 825, weak-copyleft 19.",
+    "componentInventory": {
+      "file": "config/license-guard/components/tauri-cli-2.0.0-native.json",
+      "sha256": "1bab0de00196c7c49fe56b723603610455f16c269d50dceae2db9d03f9c027eb",
+      "cargoLock": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/Cargo.lock",
+      "cargoLockSha256": "8fce6fd4a7f960fb8e84c54b6af1ef95204f4f82624b942da301baeb90d718e0",
+      "roots": [
+        "tauri-cli-node"
+      ],
+      "crates": 844
+    },
+    "weakCopyleft": [
+      "apple-bundles@0.19.0 (MPL-2.0)",
+      "apple-codesign@0.27.0 (MPL-2.0)",
+      "apple-flat-package@0.18.0 (MPL-2.0)",
+      "apple-xar@0.18.0 (MPL-2.0)",
+      "colored@2.1.0 (MPL-2.0)",
+      "cpio-archive@0.9.0 (MPL-2.0)",
+      "cryptographic-message-syntax@0.26.0 (MPL-2.0)",
+      "cssparser@0.27.2 (MPL-2.0)",
+      "cssparser-macros@0.6.1 (MPL-2.0)",
+      "dtoa-short@0.3.5 (MPL-2.0)",
+      "freedesktop_entry_parser@1.3.0 (MPL-2.0)",
+      "option-ext@0.2.0 (MPL-2.0)",
+      "resvg@0.43.0 (MPL-2.0)",
+      "selectors@0.22.0 (MPL-2.0)",
+      "thin-slice@0.1.1 (MPL-2.0)",
+      "usvg@0.43.0 (MPL-2.0)",
+      "webpki-roots@0.25.4 (MPL-2.0)",
+      "webpki-roots@0.26.6 (MPL-2.0)",
+      "x509-certificate@0.23.1 (MPL-2.0)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@tauri-apps/cli-linux-arm64-gnu@2.0.0": {
+    "distribution": "development-only",
+    "binaries": {
+      "cli.linux-arm64-gnu.node": {
+        "sha256": "c996628535fba4a316a11258932173b5b79f197447f617d977b327cc7b2e208f",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 844 crates reachable from tauri-cli-node in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 825, weak-copyleft 19.",
+    "componentInventory": {
+      "file": "config/license-guard/components/tauri-cli-2.0.0-native.json",
+      "sha256": "1bab0de00196c7c49fe56b723603610455f16c269d50dceae2db9d03f9c027eb",
+      "cargoLock": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/Cargo.lock",
+      "cargoLockSha256": "8fce6fd4a7f960fb8e84c54b6af1ef95204f4f82624b942da301baeb90d718e0",
+      "roots": [
+        "tauri-cli-node"
+      ],
+      "crates": 844
+    },
+    "weakCopyleft": [
+      "apple-bundles@0.19.0 (MPL-2.0)",
+      "apple-codesign@0.27.0 (MPL-2.0)",
+      "apple-flat-package@0.18.0 (MPL-2.0)",
+      "apple-xar@0.18.0 (MPL-2.0)",
+      "colored@2.1.0 (MPL-2.0)",
+      "cpio-archive@0.9.0 (MPL-2.0)",
+      "cryptographic-message-syntax@0.26.0 (MPL-2.0)",
+      "cssparser@0.27.2 (MPL-2.0)",
+      "cssparser-macros@0.6.1 (MPL-2.0)",
+      "dtoa-short@0.3.5 (MPL-2.0)",
+      "freedesktop_entry_parser@1.3.0 (MPL-2.0)",
+      "option-ext@0.2.0 (MPL-2.0)",
+      "resvg@0.43.0 (MPL-2.0)",
+      "selectors@0.22.0 (MPL-2.0)",
+      "thin-slice@0.1.1 (MPL-2.0)",
+      "usvg@0.43.0 (MPL-2.0)",
+      "webpki-roots@0.25.4 (MPL-2.0)",
+      "webpki-roots@0.26.6 (MPL-2.0)",
+      "x509-certificate@0.23.1 (MPL-2.0)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@tauri-apps/cli-linux-arm64-musl@2.0.0": {
+    "distribution": "development-only",
+    "binaries": {
+      "cli.linux-arm64-musl.node": {
+        "sha256": "99d6026ffc5688688629590dd51a20e6e0a22a2c9540bec593aa946b97db3d1f",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 844 crates reachable from tauri-cli-node in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 825, weak-copyleft 19.",
+    "componentInventory": {
+      "file": "config/license-guard/components/tauri-cli-2.0.0-native.json",
+      "sha256": "1bab0de00196c7c49fe56b723603610455f16c269d50dceae2db9d03f9c027eb",
+      "cargoLock": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/Cargo.lock",
+      "cargoLockSha256": "8fce6fd4a7f960fb8e84c54b6af1ef95204f4f82624b942da301baeb90d718e0",
+      "roots": [
+        "tauri-cli-node"
+      ],
+      "crates": 844
+    },
+    "weakCopyleft": [
+      "apple-bundles@0.19.0 (MPL-2.0)",
+      "apple-codesign@0.27.0 (MPL-2.0)",
+      "apple-flat-package@0.18.0 (MPL-2.0)",
+      "apple-xar@0.18.0 (MPL-2.0)",
+      "colored@2.1.0 (MPL-2.0)",
+      "cpio-archive@0.9.0 (MPL-2.0)",
+      "cryptographic-message-syntax@0.26.0 (MPL-2.0)",
+      "cssparser@0.27.2 (MPL-2.0)",
+      "cssparser-macros@0.6.1 (MPL-2.0)",
+      "dtoa-short@0.3.5 (MPL-2.0)",
+      "freedesktop_entry_parser@1.3.0 (MPL-2.0)",
+      "option-ext@0.2.0 (MPL-2.0)",
+      "resvg@0.43.0 (MPL-2.0)",
+      "selectors@0.22.0 (MPL-2.0)",
+      "thin-slice@0.1.1 (MPL-2.0)",
+      "usvg@0.43.0 (MPL-2.0)",
+      "webpki-roots@0.25.4 (MPL-2.0)",
+      "webpki-roots@0.26.6 (MPL-2.0)",
+      "x509-certificate@0.23.1 (MPL-2.0)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@tauri-apps/cli-linux-x64-gnu@2.0.0": {
+    "distribution": "development-only",
+    "binaries": {
+      "cli.linux-x64-gnu.node": {
+        "sha256": "757f080064bcf6d09d841e414c5b51ffb0e9e01c96373ea2e1346b7c2db6a197",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 844 crates reachable from tauri-cli-node in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 825, weak-copyleft 19.",
+    "componentInventory": {
+      "file": "config/license-guard/components/tauri-cli-2.0.0-native.json",
+      "sha256": "1bab0de00196c7c49fe56b723603610455f16c269d50dceae2db9d03f9c027eb",
+      "cargoLock": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/Cargo.lock",
+      "cargoLockSha256": "8fce6fd4a7f960fb8e84c54b6af1ef95204f4f82624b942da301baeb90d718e0",
+      "roots": [
+        "tauri-cli-node"
+      ],
+      "crates": 844
+    },
+    "weakCopyleft": [
+      "apple-bundles@0.19.0 (MPL-2.0)",
+      "apple-codesign@0.27.0 (MPL-2.0)",
+      "apple-flat-package@0.18.0 (MPL-2.0)",
+      "apple-xar@0.18.0 (MPL-2.0)",
+      "colored@2.1.0 (MPL-2.0)",
+      "cpio-archive@0.9.0 (MPL-2.0)",
+      "cryptographic-message-syntax@0.26.0 (MPL-2.0)",
+      "cssparser@0.27.2 (MPL-2.0)",
+      "cssparser-macros@0.6.1 (MPL-2.0)",
+      "dtoa-short@0.3.5 (MPL-2.0)",
+      "freedesktop_entry_parser@1.3.0 (MPL-2.0)",
+      "option-ext@0.2.0 (MPL-2.0)",
+      "resvg@0.43.0 (MPL-2.0)",
+      "selectors@0.22.0 (MPL-2.0)",
+      "thin-slice@0.1.1 (MPL-2.0)",
+      "usvg@0.43.0 (MPL-2.0)",
+      "webpki-roots@0.25.4 (MPL-2.0)",
+      "webpki-roots@0.26.6 (MPL-2.0)",
+      "x509-certificate@0.23.1 (MPL-2.0)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@tauri-apps/cli-linux-x64-musl@2.0.0": {
+    "distribution": "development-only",
+    "binaries": {
+      "cli.linux-x64-musl.node": {
+        "sha256": "c24feb27ef5978143d1b2ff117312182b42e0db8b1355756c755579a24a1a2d9",
+        "format": "elf"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 844 crates reachable from tauri-cli-node in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 825, weak-copyleft 19.",
+    "componentInventory": {
+      "file": "config/license-guard/components/tauri-cli-2.0.0-native.json",
+      "sha256": "1bab0de00196c7c49fe56b723603610455f16c269d50dceae2db9d03f9c027eb",
+      "cargoLock": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/Cargo.lock",
+      "cargoLockSha256": "8fce6fd4a7f960fb8e84c54b6af1ef95204f4f82624b942da301baeb90d718e0",
+      "roots": [
+        "tauri-cli-node"
+      ],
+      "crates": 844
+    },
+    "weakCopyleft": [
+      "apple-bundles@0.19.0 (MPL-2.0)",
+      "apple-codesign@0.27.0 (MPL-2.0)",
+      "apple-flat-package@0.18.0 (MPL-2.0)",
+      "apple-xar@0.18.0 (MPL-2.0)",
+      "colored@2.1.0 (MPL-2.0)",
+      "cpio-archive@0.9.0 (MPL-2.0)",
+      "cryptographic-message-syntax@0.26.0 (MPL-2.0)",
+      "cssparser@0.27.2 (MPL-2.0)",
+      "cssparser-macros@0.6.1 (MPL-2.0)",
+      "dtoa-short@0.3.5 (MPL-2.0)",
+      "freedesktop_entry_parser@1.3.0 (MPL-2.0)",
+      "option-ext@0.2.0 (MPL-2.0)",
+      "resvg@0.43.0 (MPL-2.0)",
+      "selectors@0.22.0 (MPL-2.0)",
+      "thin-slice@0.1.1 (MPL-2.0)",
+      "usvg@0.43.0 (MPL-2.0)",
+      "webpki-roots@0.25.4 (MPL-2.0)",
+      "webpki-roots@0.26.6 (MPL-2.0)",
+      "x509-certificate@0.23.1 (MPL-2.0)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@tauri-apps/cli-win32-arm64-msvc@2.0.0": {
+    "distribution": "development-only",
+    "binaries": {
+      "cli.win32-arm64-msvc.node": {
+        "sha256": "215b8a2c762bc87ccd6bb845aa5c80ee76d9a012341f515cacf8f541e37abd5a",
+        "format": "pe"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 844 crates reachable from tauri-cli-node in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 825, weak-copyleft 19.",
+    "componentInventory": {
+      "file": "config/license-guard/components/tauri-cli-2.0.0-native.json",
+      "sha256": "1bab0de00196c7c49fe56b723603610455f16c269d50dceae2db9d03f9c027eb",
+      "cargoLock": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/Cargo.lock",
+      "cargoLockSha256": "8fce6fd4a7f960fb8e84c54b6af1ef95204f4f82624b942da301baeb90d718e0",
+      "roots": [
+        "tauri-cli-node"
+      ],
+      "crates": 844
+    },
+    "weakCopyleft": [
+      "apple-bundles@0.19.0 (MPL-2.0)",
+      "apple-codesign@0.27.0 (MPL-2.0)",
+      "apple-flat-package@0.18.0 (MPL-2.0)",
+      "apple-xar@0.18.0 (MPL-2.0)",
+      "colored@2.1.0 (MPL-2.0)",
+      "cpio-archive@0.9.0 (MPL-2.0)",
+      "cryptographic-message-syntax@0.26.0 (MPL-2.0)",
+      "cssparser@0.27.2 (MPL-2.0)",
+      "cssparser-macros@0.6.1 (MPL-2.0)",
+      "dtoa-short@0.3.5 (MPL-2.0)",
+      "freedesktop_entry_parser@1.3.0 (MPL-2.0)",
+      "option-ext@0.2.0 (MPL-2.0)",
+      "resvg@0.43.0 (MPL-2.0)",
+      "selectors@0.22.0 (MPL-2.0)",
+      "thin-slice@0.1.1 (MPL-2.0)",
+      "usvg@0.43.0 (MPL-2.0)",
+      "webpki-roots@0.25.4 (MPL-2.0)",
+      "webpki-roots@0.26.6 (MPL-2.0)",
+      "x509-certificate@0.23.1 (MPL-2.0)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@tauri-apps/cli-win32-ia32-msvc@2.0.0": {
+    "distribution": "development-only",
+    "binaries": {
+      "cli.win32-ia32-msvc.node": {
+        "sha256": "ccf5f5e435713150d214e88155fafbf8d2b4b50986b3ffdc422f2652c49dda36",
+        "format": "pe"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 844 crates reachable from tauri-cli-node in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 825, weak-copyleft 19.",
+    "componentInventory": {
+      "file": "config/license-guard/components/tauri-cli-2.0.0-native.json",
+      "sha256": "1bab0de00196c7c49fe56b723603610455f16c269d50dceae2db9d03f9c027eb",
+      "cargoLock": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/Cargo.lock",
+      "cargoLockSha256": "8fce6fd4a7f960fb8e84c54b6af1ef95204f4f82624b942da301baeb90d718e0",
+      "roots": [
+        "tauri-cli-node"
+      ],
+      "crates": 844
+    },
+    "weakCopyleft": [
+      "apple-bundles@0.19.0 (MPL-2.0)",
+      "apple-codesign@0.27.0 (MPL-2.0)",
+      "apple-flat-package@0.18.0 (MPL-2.0)",
+      "apple-xar@0.18.0 (MPL-2.0)",
+      "colored@2.1.0 (MPL-2.0)",
+      "cpio-archive@0.9.0 (MPL-2.0)",
+      "cryptographic-message-syntax@0.26.0 (MPL-2.0)",
+      "cssparser@0.27.2 (MPL-2.0)",
+      "cssparser-macros@0.6.1 (MPL-2.0)",
+      "dtoa-short@0.3.5 (MPL-2.0)",
+      "freedesktop_entry_parser@1.3.0 (MPL-2.0)",
+      "option-ext@0.2.0 (MPL-2.0)",
+      "resvg@0.43.0 (MPL-2.0)",
+      "selectors@0.22.0 (MPL-2.0)",
+      "thin-slice@0.1.1 (MPL-2.0)",
+      "usvg@0.43.0 (MPL-2.0)",
+      "webpki-roots@0.25.4 (MPL-2.0)",
+      "webpki-roots@0.26.6 (MPL-2.0)",
+      "x509-certificate@0.23.1 (MPL-2.0)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "@tauri-apps/cli-win32-x64-msvc@2.0.0": {
+    "distribution": "development-only",
+    "binaries": {
+      "cli.win32-x64-msvc.node": {
+        "sha256": "dbec24c0ab33faa990d4d2f9e5e2b069bef168d21a62f9d926fa4af4fb8bd3b4",
+        "format": "pe"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust Node-API addon: 844 crates reachable from tauri-cli-node in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 825, weak-copyleft 19.",
+    "componentInventory": {
+      "file": "config/license-guard/components/tauri-cli-2.0.0-native.json",
+      "sha256": "1bab0de00196c7c49fe56b723603610455f16c269d50dceae2db9d03f9c027eb",
+      "cargoLock": "https://raw.githubusercontent.com/tauri-apps/tauri/ed9e4396ed1d8706906b83d003bf8c8c3e1fbf5f/Cargo.lock",
+      "cargoLockSha256": "8fce6fd4a7f960fb8e84c54b6af1ef95204f4f82624b942da301baeb90d718e0",
+      "roots": [
+        "tauri-cli-node"
+      ],
+      "crates": 844
+    },
+    "weakCopyleft": [
+      "apple-bundles@0.19.0 (MPL-2.0)",
+      "apple-codesign@0.27.0 (MPL-2.0)",
+      "apple-flat-package@0.18.0 (MPL-2.0)",
+      "apple-xar@0.18.0 (MPL-2.0)",
+      "colored@2.1.0 (MPL-2.0)",
+      "cpio-archive@0.9.0 (MPL-2.0)",
+      "cryptographic-message-syntax@0.26.0 (MPL-2.0)",
+      "cssparser@0.27.2 (MPL-2.0)",
+      "cssparser-macros@0.6.1 (MPL-2.0)",
+      "dtoa-short@0.3.5 (MPL-2.0)",
+      "freedesktop_entry_parser@1.3.0 (MPL-2.0)",
+      "option-ext@0.2.0 (MPL-2.0)",
+      "resvg@0.43.0 (MPL-2.0)",
+      "selectors@0.22.0 (MPL-2.0)",
+      "thin-slice@0.1.1 (MPL-2.0)",
+      "usvg@0.43.0 (MPL-2.0)",
+      "webpki-roots@0.25.4 (MPL-2.0)",
+      "webpki-roots@0.26.6 (MPL-2.0)",
+      "x509-certificate@0.23.1 (MPL-2.0)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ]
+  },
+  "esbuild@0.28.1": {
+    "distribution": "development-only",
+    "binaries": {},
+    "status": "reviewed",
+    "summary": "No binary in the archive.",
+    "installScripts": {
+      "files": {
+        "install.js": "612294e278914443bdcf81cb17f54afec34dbdd2ebd999a6ee187912320cc315"
+      },
+      "review": "postinstall runs install.js. It locates the binary of the locked platform package @esbuild/<platform>@0.28.1 and accepts it only if its SHA-256 equals the value recorded for that platform in esbuild.binaryHashes of package.json; it then runs it once to check the version. Only if the platform package is missing does it install it with npm or fetch the same archive from registry.npmjs.org, with the same SHA-256 check. GPUbnb installs with npm ci from the lockfile, so the locked, reviewed platform archive is used. esbuild is a development dependency and the API image prunes it."
+    }
+  },
+  "fsevents@2.3.3": {
+    "distribution": "development-only",
+    "binaries": {
+      "fsevents.node": {
+        "sha256": "40f2f51199e4f5fc46fa6b985fb3461bb63e6cd86c62bfa9bcee45ed4438d5fb",
+        "format": "macho"
+      }
+    },
+    "status": "reviewed",
+    "summary": "macOS-only Node addon compiled from the fsevents C sources (MIT). Dynamic links named in the Mach-O image: CoreFoundation and CoreServices frameworks, libSystem and libc++ from macOS, none of which is redistributed. Installed only on darwin as an optional development dependency of the Host Desktop build.",
+    "components": [
+      {
+        "name": "fsevents",
+        "version": "2.3.3",
+        "license": "MIT",
+        "source": "https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz"
+      }
+    ]
+  },
+  "prisma@6.19.3": {
+    "distribution": "runtime-dependency",
+    "binaries": {
+      "build/prisma_schema_build_bg.wasm": {
+        "sha256": "bca8b35bd5ebe0164323d5f761a7a5075fa6ad00e1dfc7906e9da5d4c13c0287",
+        "format": "wasm"
+      },
+      "build/query_compiler_bg.cockroachdb.wasm": {
+        "sha256": "0c0be7c7f30f8eb39660af59618c25c4a71c528da2123e949354874dee15700b",
+        "format": "wasm"
+      },
+      "build/query_compiler_bg.mysql.wasm": {
+        "sha256": "81b9f421679c368d5bb4704610694fb572be6fc0f17e4ef21f02e38e3f59b01c",
+        "format": "wasm"
+      },
+      "build/query_compiler_bg.postgresql.wasm": {
+        "sha256": "8ad65dab5c22d8ce70db4bcb6c8c0a5069feb9841d9154cfb59f2003c2bd0236",
+        "format": "wasm"
+      },
+      "build/query_compiler_bg.sqlite.wasm": {
+        "sha256": "7c60fa27fea5d94e15c4e1c790fd462c9f0d71200b59599bfd4a585a995d5cc0",
+        "format": "wasm"
+      },
+      "build/query_compiler_bg.sqlserver.wasm": {
+        "sha256": "7fb7970d603ce31a70f36b017f3a7b01c00b05b1f5256282bbf546b231eff4bf",
+        "format": "wasm"
+      },
+      "build/query_engine_bg.cockroachdb.wasm": {
+        "sha256": "df78ca5bd883dc3fb56a72e84002a862a1196053956547c3c2fc89d9e1d945ed",
+        "format": "wasm"
+      },
+      "build/query_engine_bg.mysql.wasm": {
+        "sha256": "730698cc82e65a39a8335c0b8752fa86412c2735deecf030045b0cfdc4dc6da0",
+        "format": "wasm"
+      },
+      "build/query_engine_bg.postgresql.wasm": {
+        "sha256": "b199ed8bf8f3610c20a3f7398b3cbb875f99b7d6565f4887fc0af2b47dceb30f",
+        "format": "wasm"
+      },
+      "build/query_engine_bg.sqlite.wasm": {
+        "sha256": "7ec8cd57e69e5e061c71accb0ae4ea5a258b074e51da112c6d871d398e259eba",
+        "format": "wasm"
+      },
+      "build/query_engine_bg.sqlserver.wasm": {
+        "sha256": "9bb7cbcae46069b0a02483798bf6667993c011a90e48d655a08c63ae3ff8436d",
+        "format": "wasm"
+      },
+      "build/schema_engine_bg.wasm": {
+        "sha256": "af2f6040f6ee6d2da252669091526247c15c846b871c25ddafa1102599aabd8a",
+        "format": "wasm"
+      }
+    },
+    "status": "reviewed",
+    "summary": "Rust crates compiled to WebAssembly by prisma-engines: 608 crates reachable from prisma-schema-build, query-compiler-wasm, query-engine-wasm, schema-engine-wasm in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 605, weak-copyleft 3.",
+    "componentInventory": {
+      "file": "config/license-guard/components/prisma-engines-c2990dca-wasm.json",
+      "sha256": "5f4f14397d1c4811733e71165b2dba11961e07470c54e7a5371c514103a91e99",
+      "cargoLock": "https://raw.githubusercontent.com/prisma/prisma-engines/c2990dca591cba766e3b7ef5d9e8a84796e47ab7/Cargo.lock",
+      "cargoLockSha256": "e5d07bec3fb61f3bc2b42db898de54fbc26d477e1f066cd407a7d326e0445189",
+      "roots": [
+        "prisma-schema-build",
+        "query-compiler-wasm",
+        "query-engine-wasm",
+        "schema-engine-wasm"
+      ],
+      "crates": 608
+    },
+    "weakCopyleft": [
+      "colored@2.2.0 (MPL-2.0)",
+      "colored@3.0.0 (MPL-2.0)",
+      "priority-queue@1.3.2 (LGPL-3.0 OR MPL-2.0)"
+    ],
+    "obligations": [
+      "Redistribution of the binary must carry the copyright and licence notices of the linked crates (texts are in each .crate archive named by the component inventory).",
+      "MPL-2.0 files: recipients must be told where the source of these crates is available (the crates.io archives named in the inventory)."
+    ],
+    "installScripts": {
+      "files": {
+        "scripts/preinstall-entry.js": "d6385b9abaee148d114260990efb85507429831b8e57ad7610d7afed08831dda",
+        "preinstall/index.js": "90395c828b92a1756433f6388ac7f1ab26d3967c2d679d8e22c1a89b5768586c"
+      },
+      "review": "preinstall runs scripts/preinstall-entry.js, which calls preinstall/index.js main(): it prints a message and exits when the Node.js version is unsupported. The bundled file neither requires child_process, http, https nor calls fetch; it downloads and writes nothing."
+    }
+  }
+}

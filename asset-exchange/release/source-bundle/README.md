@@ -8,7 +8,7 @@ Included scope:
 - `asset-exchange/**`;
 - `docs/asset-exchange/**`;
 - dedicated `.github/workflows/asset-exchange-*.yml`;
-- the exact `.github/workflows/workspace-reliability.yml` manual caller;
+- the exact `.github/workflows/asset-exchange-doge-manual.yml` manual caller;
 - generated `SOURCE_BUNDLE_INFO.json`.
 
 Excluded:

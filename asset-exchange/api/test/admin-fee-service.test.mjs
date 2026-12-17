@@ -16,44 +16,54 @@ function repository() {
   };
 }
 
+// The exchange is free: the only policy an administrator can publish is the zero policy.
 const policy = {
-  policyId: "owner-fee-v2",
+  policyId: "gpubnb-free-v1",
   version: 2,
-  rateBps: 75,
+  rateBps: 0,
   payerRole: "TAKER",
   feeAssetKey: "bitcoin|regtest|NATIVE|BTC_NATIVE|8",
-  recipient: "treasury:test"
+  recipient: "none:no-platform-fee"
 };
 
-test("owner can choose fee percentage within deployment safety maximum", async () => {
+test("the owner can only publish the zero-fee policy", async () => {
   const repo = repository();
   const svc = createAdminFeeService({
     repository: repo,
     challengeStore: createMemoryAdminChallengeStore(),
     deploymentId: "ae-test-01",
-    maxOperatorRateBps: 500,
     now: () => 1000,
     verifyStrongAdminAssertion: async () => ({ verified: true, userVerified: true, credentialId: "passkey-credential-001" }),
     authorizeAdminSubject: async ({ actorSubject }) => actorSubject === "owner:test:001"
   });
   const { intent } = await svc.createFeeChallenge({ actorSubject: "owner:test:001", proposedPolicy: policy });
   const result = await svc.activateFeePolicy({ intent, assertion: { opaque: true } });
-  assert.equal(result.rateBps, 75);
-  assert.equal(repo.calls[0].policy.rateBps, 75);
+  assert.equal(result.rateBps, 0);
+  assert.equal(repo.calls[0].policy.rateBps, 0);
 });
 
-test("fee above configured owner safety cap is rejected before challenge", async () => {
-  const svc = createAdminFeeService({
+test("no deployment can raise the fee cap above zero", () => {
+  assert.throws(() => createAdminFeeService({
     repository: repository(),
     challengeStore: createMemoryAdminChallengeStore(),
     deploymentId: "ae-test-01",
     maxOperatorRateBps: 500,
     verifyStrongAdminAssertion: async () => ({ verified: true, userVerified: true, credentialId: "passkey-credential-001" }),
+    authorizeAdminSubject: async () => true
+  }), /free/);
+});
+
+test("any non-zero fee is rejected before challenge", async () => {
+  const svc = createAdminFeeService({
+    repository: repository(),
+    challengeStore: createMemoryAdminChallengeStore(),
+    deploymentId: "ae-test-01",
+    verifyStrongAdminAssertion: async () => ({ verified: true, userVerified: true, credentialId: "passkey-credential-001" }),
     authorizeAdminSubject: async ({ actorSubject }) => actorSubject === "owner:test:001"
   });
   await assert.rejects(() => svc.createFeeChallenge({
     actorSubject: "owner:test:001",
-    proposedPolicy: { ...policy, rateBps: 501 }
+    proposedPolicy: { ...policy, rateBps: 1 }
   }));
 });
 

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the live GPUbnb diagnostic environment
+ConditionKernelCommandLine=boot=live
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /usr/local/libexec/gpubnb-diagnostic-ready
+StandardOutput=tty
+TTYPath=/dev/ttyS0
+StandardError=journal

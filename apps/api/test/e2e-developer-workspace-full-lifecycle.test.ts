@@ -70,6 +70,7 @@ const { activateGatewaySession } = await import('../src/workspace-gateway.js');
 const { finalizeVerifiedDeveloperStop } = await import('../src/workspace-stop-finalizer.js');
 const { requestSettlement, confirmSettlement } = await import('../src/settlement-transactions.js');
 const { devBypassSettlementSignature } = await import('../src/dev-booking-reconciler.js');
+const { admitBookingForTest, admitLaunchForTest } = await import('./helpers/admission.js');
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 
@@ -142,6 +143,7 @@ test('Developer Workspace full lifecycle: booking -> GPU proof -> Workspace read
   const endsAt = new Date(startsAt.getTime() + PURCHASED_SECONDS * 1000);
   const booking = await prisma.booking.create({
     data: {
+      ...await admitBookingForTest(prisma, { buyerId: renter.id, listingId: listing.id }),
       buyerId: renter.id, listingId: listing.id, idempotencyKey: `idem_deve2e_${suffix}`,
       startsAt, endsAt, quotedLamports: 2_500_000n, expectedSeconds: PURCHASED_SECONDS, status: BookingStatus.AWAITING_DEPOSIT,
     },
@@ -172,6 +174,7 @@ test('Developer Workspace full lifecycle: booking -> GPU proof -> Workspace read
   cleanup.push(() => prisma.job.delete({ where: { id: prepareJob.id } }).catch(() => {}));
   const session = await prisma.workspaceSession.create({
     data: {
+      admissionDecisionId: await admitLaunchForTest(prisma, { bookingId: booking.id, machineWorkspaceId: machineWorkspace.id }),
       bookingId: booking.id, renterId: renter.id, machineId: machine.id, machineWorkspaceId: machineWorkspace.id, jobId: prepareJob.id,
       status: WorkspaceSessionStatus.PREPARING, isolationType: 'DOCKER',
       resourceLimits: { maxRamMiB: 4096, maxCpuCores: 2, storageQuotaMiB: 10240, networkAccess: 'RESTRICTED', autoStopMinutes: 60 },
@@ -256,6 +259,7 @@ test('Developer Workspace full lifecycle: booking -> GPU proof -> Workspace read
   cleanup.push(() => prisma.user.delete({ where: { id: secondRenter.id } }));
   const secondBooking = await prisma.booking.create({
     data: {
+      ...await admitBookingForTest(prisma, { buyerId: secondRenter.id, listingId: listing.id }),
       buyerId: secondRenter.id, listingId: listing.id, idempotencyKey: `idem2_deve2e_${suffix}`,
       startsAt: new Date(endsAt.getTime() + 3_600_000), endsAt: new Date(endsAt.getTime() + 4_500_000),
       quotedLamports: 1_000_000n, expectedSeconds: 60, status: BookingStatus.AWAITING_DEPOSIT,

@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { inspectPublicDogeAddress, getTrustWalletDogeStatus } from '../../../apps/web/doge-wallet-core.mjs';
+import { inspectPublicDogeAddress, getTrustWalletDogeStatus } from '../preview/doge-wallet-core.mjs';
 
-const htmlUrl = new URL('../../../apps/web/doge-wallet.html', import.meta.url);
-const scriptUrl = new URL('../../../apps/web/doge-wallet.mjs', import.meta.url);
+const htmlUrl = new URL('../preview/doge-wallet.html', import.meta.url);
+const scriptUrl = new URL('../preview/doge-wallet.mjs', import.meta.url);
 const alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 function makeAddress(version, filled = 7) {
   const payload = Buffer.concat([Buffer.from([version]), Buffer.alloc(20, filled)]);
@@ -68,7 +68,10 @@ test('UI gives no secret, account-connect, provider, RPC, storage or transaction
   const [html, js] = await Promise.all([readFile(htmlUrl, 'utf8'), readFile(scriptUrl, 'utf8')]);
   assert.match(html, /Trust Wallet et Dogecoin/);
   assert.match(html, /aucun paiement|Aucun paiement/i);
-  assert.match(html, /disabled aria-disabled="true"/);
+  // No inactive "exchange" button: the page is a standalone offline preview, independent of the
+  // GPU marketplace, and offers no action it cannot perform.
+  assert.doesNotMatch(html, /<button[^>]*disabled/);
+  assert.doesNotMatch(html, /index\.html|dashboard\.html|Marketplace GPU/);
   assert.match(html, /type="module" src="doge-wallet\.mjs"/);
   assert.match(html, /doge-wallet\.css/);
   assert.match(js, /inspectPublicDogeAddress/);

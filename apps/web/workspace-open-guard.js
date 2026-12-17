@@ -10,6 +10,7 @@
     '[data-open-api]',
     '[data-open-mobile]',
     '[data-open-security-lab]',
+    '[data-open-vm-gpu]',
   ].join(',');
   const openInFlight = new Set();
 
@@ -22,6 +23,7 @@
     if (button.hasAttribute('data-open-api')) return `/bookings/${encodeURIComponent(bookingId)}/workspace/api/access`;
     if (button.hasAttribute('data-open-mobile')) return `/bookings/${encodeURIComponent(bookingId)}/workspace/mobile/access`;
     if (button.hasAttribute('data-open-security-lab')) return `/bookings/${encodeURIComponent(bookingId)}/workspace/security-lab/access`;
+    if (button.hasAttribute('data-open-vm-gpu')) return `/bookings/${encodeURIComponent(bookingId)}/workspace/vm-gpu/access`;
     return null;
   }
 
@@ -34,6 +36,7 @@
       || button.dataset.openApi
       || button.dataset.openMobile
       || button.dataset.openSecurityLab
+      || button.dataset.openVmGpu
       || '';
   }
 

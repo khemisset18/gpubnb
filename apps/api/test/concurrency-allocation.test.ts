@@ -32,6 +32,7 @@ const { allocateBookingResources, ResourceAllocationError } = await import('../s
 const { syncGpuMiningResourcesFromAccelerators } = await import('../src/mining-resource-inventory.js');
 const { createExactGpuListing } = await import('../src/rental-listing-service.js');
 import type { AcceleratorTelemetry } from '../src/accelerator-telemetry.js';
+import { admitBookingForTest } from './helpers/admission.js';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 
@@ -122,12 +123,13 @@ withPrisma('overlapping bookings on the same listing cannot even be created conc
     const renters = await Promise.all(Array.from({ length: CONCURRENCY }, (_, i) => seed.makeRenter(`w${i}`)));
 
     const creationResults = await Promise.allSettled(
-      renters.map((renter, i) => prisma.booking.create({
+      await Promise.all(renters.map(async (renter) => admitBookingForTest(prisma, { buyerId: renter.id, listingId: seed.listing.id }))).then((admissions) => renters.map((renter, i) => prisma.booking.create({
         data: {
+          ...admissions[i]!,
           buyerId: renter.id, listingId: seed.listing.id, idempotencyKey: `idem_conc_${suffix}_${i}`,
           startsAt, endsAt, quotedLamports: 1_000_000n, expectedSeconds: 60, status: BookingStatus.AWAITING_DEPOSIT,
         },
-      })),
+      }))),
     );
     const created = creationResults.filter((r) => r.status === 'fulfilled') as PromiseFulfilledResult<Awaited<ReturnType<typeof prisma.booking.create>>>[];
     const rejected = creationResults.filter((r) => r.status === 'rejected') as PromiseRejectedResult[];
@@ -159,6 +161,7 @@ withPrisma('the same booking allocated twice concurrently (client retry racing i
     const renter = await seed.makeRenter('dup');
     const booking = await prisma.booking.create({
       data: {
+        ...await admitBookingForTest(prisma, { buyerId: renter.id, listingId: seed.listing.id }),
         buyerId: renter.id, listingId: seed.listing.id, idempotencyKey: `idem_conc_dup_${suffix}`,
         startsAt: new Date(now.getTime() + 60_000), endsAt: new Date(now.getTime() + 3_660_000),
         quotedLamports: 1_000_000n, expectedSeconds: 60, status: BookingStatus.AWAITING_DEPOSIT,
@@ -195,6 +198,7 @@ withPrisma('non-overlapping windows on the same accelerator all succeed concurre
         const windowEnd = new Date(windowStart.getTime() + 3_000_000);
         const booking = await prisma.booking.create({
           data: {
+            ...await admitBookingForTest(prisma, { buyerId: renter.id, listingId: seed.listing.id }),
             buyerId: renter.id, listingId: seed.listing.id, idempotencyKey: `idem_conc_seq_${suffix}_${i}`,
             startsAt: windowStart, endsAt: windowEnd, quotedLamports: 1_000_000n, expectedSeconds: 60, status: BookingStatus.AWAITING_DEPOSIT,
           },

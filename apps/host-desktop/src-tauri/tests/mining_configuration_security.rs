@@ -10,12 +10,12 @@ fn configuration(pool_mode: PoolMode) -> MiningConfiguration {
         enabled: true,
         auto_mine_when_idle: true,
         performance_mode: Default::default(),
-        cryptocurrency: "KAS".into(),
-        miner_profile_id: "lolminer_kaspa".into(),
+        cryptocurrency: "ETC".into(),
+        miner_profile_id: "lolminer_etchash".into(),
         pool_mode,
         custom_pool_url: (pool_mode == PoolMode::Custom)
             .then(|| "stratum+tls://pool.example.com:443".into()),
-        wallet_address: "kaspa:qownerwallet".into(),
+        wallet_address: "0x52908400098527886E0F7030069857D2E4169EE7".into(),
         worker_name: "gpu_host_001".into(),
         pool_credential_ref: Some("secret_pool_001".into()),
     }
@@ -28,7 +28,10 @@ fn owner_pool_builds_structured_spec_and_managed_pool_stays_disabled() {
         .unwrap()
         .unwrap();
     assert_eq!(custom.pool_url, "stratum+tls://pool.example.com:443");
-    assert_eq!(custom.wallet_address, "kaspa:qownerwallet");
+    assert_eq!(
+        custom.wallet_address,
+        "0x52908400098527886E0F7030069857D2E4169EE7"
+    );
     assert_eq!(custom.worker_name, "gpu_host_001");
     assert_eq!(
         custom.pool_credential_ref.as_deref(),

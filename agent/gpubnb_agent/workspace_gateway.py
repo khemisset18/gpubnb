@@ -32,7 +32,7 @@ from .host_tunnel import HostTunnelSupervisor
 from .mining_guard import ProcessInspector, WindowsProcessInspector, miner_install_root, stop_all_miners_and_verify
 from .runner import DATA_HOME_TMPFS, DEVELOPER_HOME_TMPFS, MOBILE_HOME_TMPFS, gpu_passthrough_flags
 from .storage import load_config, load_key
-from .runtime_images import workspace_image
+from .runtime_images import assert_admitted_image, workspace_image
 
 PINNED_DEVELOPER_IMAGE = re.compile(r"^ghcr\.io/(?:khemisset18|gpubnb)/gpubnb-developer@sha256:[a-f0-9]{64}$")
 # Official upstream images, not GPUbnb-built ones - see runtime_images.DEFAULT_DATA_IMAGE / DEFAULT_AI_IMAGE / DEFAULT_VIDEO_IMAGE / DEFAULT_AUDIO_IMAGE.
@@ -796,6 +796,9 @@ class GatewaySupervisor:
                 if time.monotonic() < self.start_retry_at.get(session_id, 0.0):
                     continue
                 try:
+                    # Only the image the API's admission authority admitted for this
+                    # session may run, whether a container is started or adopted.
+                    assert_admitted_image(self._workspace_image(workspace_slug), session.get("admittedImageDigest"))
                     existing = self._adopt_or_start_runtime(session_id, workspace_slug)
                 except Exception:
                     failures = self.start_failures.get(session_id, 0) + 1

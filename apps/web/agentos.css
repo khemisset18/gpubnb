@@ -1,0 +1,19 @@
+.agentos-main{max-width:1180px;margin:0 auto;padding:40px 24px 70px}
+.agentos-main section{margin:0 0 42px}
+.agentos-intro h1{font-size:clamp(2rem,4vw,3.8rem);line-height:1.12;margin:18px 0}
+.agentos-intro p{max-width:75ch;line-height:1.6}
+.agentos-main h2{margin-bottom:20px}
+.agentos-main h3{margin:24px 0 12px}
+.agentos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px}
+.agentos-card{background:#0d1712;border:1px solid #294036;border-radius:12px;padding:18px;overflow-wrap:anywhere}
+.agentos-card h3{margin:8px 0}
+.agentos-card p{white-space:pre-wrap;line-height:1.5}
+.agentos-label{font-size:.84rem;color:#b5c5b9;display:block;margin-top:12px}
+.agentos-form{display:grid;gap:14px;max-width:700px}
+.agentos-form label{display:grid;gap:6px}
+.agentos-main input,.agentos-main textarea,.agentos-main select{width:100%;box-sizing:border-box;font:inherit;background:#0a120e;color:#eef6f0;border:1px solid #4d6656;border-radius:8px;padding:12px}
+.agentos-main button{font:inherit;background:#1f5138;color:#fff;border:1px solid #568c69;border-radius:8px;padding:10px 15px;cursor:pointer;margin:8px 8px 0 0}
+.agentos-main button:disabled{opacity:.5;cursor:default}
+.agentos-list{display:grid;gap:12px}
+.agentos-main [hidden]{display:none!important}
+.agentos-main a{color:#87dab0}

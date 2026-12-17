@@ -17,6 +17,7 @@ import {
 import { Redis } from 'ioredis';
 
 import { buildRentalResourceAuthority, type RentalResourceAuthority } from '../src/rental-resource-authority.js';
+import { admitBookingForTest, admitLaunchForTest } from './helpers/admission.js';
 
 // Real-database regression for the reported `rental_resource_authority_missing_for_session`
 // failure. Every fake-backed unit test for buildRentalResourceAuthority hands it an
@@ -151,6 +152,7 @@ test('buildRentalResourceAuthority resolves a real Compute/GPU_PROOF session (re
       });
       const booking = await tx.booking.create({
         data: {
+          ...await admitBookingForTest(tx, { buyerId: renter.id, listingId: listing.id }),
           buyerId: renter.id,
           listingId: listing.id,
           idempotencyKey: `idem_${suffix}`,
@@ -171,6 +173,7 @@ test('buildRentalResourceAuthority resolves a real Compute/GPU_PROOF session (re
       });
       const session = await tx.workspaceSession.create({
         data: {
+          admissionDecisionId: await admitLaunchForTest(tx, { bookingId: booking.id, machineWorkspaceId: machineWorkspace.id }),
           bookingId: booking.id,
           renterId: renter.id,
           machineId: machine.id,

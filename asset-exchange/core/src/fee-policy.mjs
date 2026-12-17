@@ -50,3 +50,26 @@ export function calculateFee(amountAtomic, policy) {
   invariant(fee <= amount, "FEE_EXCEEDS_AMOUNT", "fee cannot exceed traded amount");
   return atomicAmountToString(fee);
 }
+
+// The exchange is free (owner decision, 16 December 2026): no commission, no subscription and no
+// mandatory indirect revenue. The only policy the protocol accepts for matching is this one.
+export const FREE_FEE_POLICY_ID = "gpubnb-free-v1";
+export const FREE_FEE_RECIPIENT = "none:no-platform-fee";
+
+export function freeFeePolicy(feeAssetKey) {
+  return createFeePolicy({
+    policyId: FREE_FEE_POLICY_ID,
+    version: 1,
+    rateBps: 0,
+    payerRole: "TAKER",
+    feeAssetKey,
+    recipient: FREE_FEE_RECIPIENT
+  }, { maxRateBps: 0 });
+}
+
+export function isFreeFeePolicy(policy) {
+  const p = createFeePolicy(policy);
+  return p.rateBps === 0 &&
+    (p.minimumAtomic === null || p.minimumAtomic === "0") &&
+    p.recipient === FREE_FEE_RECIPIENT;
+}

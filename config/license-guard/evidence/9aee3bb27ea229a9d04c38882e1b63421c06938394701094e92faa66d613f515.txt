@@ -1,0 +1,4 @@
+@tauri-apps/cli-darwin-x64@2.0.0 · binaries distributed in the archive
+cli.darwin-x64.node macho 16085248 bytes sha256 9a0794822ae6d2f98c450b80d772e8f1065102809d1fdf775e4f9df7d7fa085d
+
+Review (reviewed): Rust Node-API addon: 844 crates reachable from tauri-cli-node in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 825, weak-copyleft 19.

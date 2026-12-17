@@ -1,0 +1,4 @@
+@tauri-apps/cli-win32-x64-msvc@2.0.0 · binaries distributed in the archive
+cli.win32-x64-msvc.node pe 15304192 bytes sha256 dbec24c0ab33faa990d4d2f9e5e2b069bef168d21a62f9d926fa4af4fb8bd3b4
+
+Review (reviewed): Rust Node-API addon: 844 crates reachable from tauri-cli-node in the upstream Cargo.lock (superset of what is linked). Licence classes: permissive 825, weak-copyleft 19.

@@ -1,0 +1,176 @@
+name: VM GPU passthrough host (KVM/QEMU + VFIO, no host GPU firmware)
+
+# Builds the GPUbnb VM GPU host live ISO (gpubnb-os/vm-gpu): Debian main only, no
+# GPU driver or firmware on the host. Boots it in QEMU with an emulated IOMMU and an
+# emulated display card, and runs the automated bench inside it: preflight, IOMMU
+# group checks, vfio-pci binding, test VMs that receive the card through VFIO, crash
+# recovery. Real cards (NVIDIA, AMD, Intel) run the same bench from the USB key on
+# the owner's computer. The ISO is a test image, never published as a release.
+#
+# The rental itself is tested the same way: the agent's VM runtime starts a real
+# QEMU (unprivileged, seccomp sandbox) and serves its screen to a real browser through
+# noVNC on the runner, then, inside the ISO booted with an emulated IOMMU, a rental
+# runs end to end with the card through VFIO: preparation, VM start, the renter's
+# screen over WebSocket, adoption after an agent restart, stop, wipe and card reset.
+on:
+  pull_request:
+    paths: ['gpubnb-os/vm-gpu/**', 'gpubnb-os/gpu-bench/bench/nvidia-generations.json', '.github/workflows/vm-gpu-passthrough.yml', 'agent/gpubnb_agent/vm_gpu_runtime.py', 'agent/gpubnb_agent/workspace_gateway_v8.py', 'agent/tests/test_vm_gpu_runtime.py']
+  push:
+    paths: ['gpubnb-os/vm-gpu/**', 'gpubnb-os/gpu-bench/bench/nvidia-generations.json', '.github/workflows/vm-gpu-passthrough.yml', 'agent/gpubnb_agent/vm_gpu_runtime.py', 'agent/gpubnb_agent/workspace_gateway_v8.py', 'agent/tests/test_vm_gpu_runtime.py']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Preflight, IOMMU groups, disk safety, QEMU command line, parsers
+        working-directory: gpubnb-os/vm-gpu
+        run: python3 -m unittest -v test_vmgpu
+      - name: Shell syntax and nftables rules
+        run: |
+          bash -n gpubnb-os/vm-gpu/live/prepare-vm-host-live.sh gpubnb-os/vm-gpu/live/build-vm-host-iso.sh \
+            gpubnb-os/vm-gpu/ci/qemu-vm-host-probe.sh gpubnb-os/vm-gpu/ci/qemu-vm-rental-e2e.sh
+          python3 -m py_compile gpubnb-os/vm-gpu/ci/rental_e2e.py
+          sh -n gpubnb-os/vm-gpu/live/gpubnb-vmgpu-boot
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends nftables
+          sudo useradd --system --no-create-home gpubnb-vm
+          sudo nft -c -f gpubnb-os/vm-gpu/host/gpubnb-vm-isolation.nft
+      - name: Preflight on the runner itself (read-only, informative)
+        run: python3 gpubnb-os/vm-gpu/gpubnb_vmgpu.py preflight || true
+
+  rental-runtime:
+    # The agent side of a rental with a real QEMU (TCG, no card) and a real browser:
+    # VM created and started by the VM host tool as an unprivileged process, noVNC
+    # page and VNC console through the loopback bridge, RFB over WebSocket, agent
+    # restart and adoption, stop and wipe; then Chromium draws the VM's screen.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: QEMU, OVMF and noVNC (Ubuntu archive)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf novnc
+          dpkg-query -W qemu-system-x86 novnc | tee "$RUNNER_TEMP/packages.txt"
+      - name: Agent and Playwright's Chromium
+        run: |
+          python -m pip install --disable-pip-version-check -e agent
+          mkdir "$RUNNER_TEMP/pw"
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save --no-audit --no-fund playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Rental lifecycle with a real QEMU, screen in a real browser
+        working-directory: agent/tests
+        env:
+          GPUBNB_VMGPU_BROWSER_CHECK: '1'
+          GPUBNB_VMGPU_EVIDENCE: ${{ runner.temp }}/vm-console
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: python -m unittest -v test_vm_gpu_runtime
+      - name: Upload the console screenshot
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpubnb-vm-console
+          path: |
+            ${{ runner.temp }}/vm-console/
+            ${{ runner.temp }}/packages.txt
+          if-no-files-found: warn
+
+  iso:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build the VM host ISO in an ephemeral Debian builder
+        run: |
+          chmod -R a+rX "$GITHUB_WORKSPACE"
+          mkdir "$RUNNER_TEMP/iso"
+          docker pull debian:trixie-slim
+          docker image inspect --format '{{json .RepoDigests}}' debian:trixie-slim > "$RUNNER_TEMP/iso/builder-image.json"
+          docker run --rm --privileged \
+            --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/repo,readonly" \
+            --mount "type=bind,src=$RUNNER_TEMP/iso,dst=/out" \
+            debian:trixie-slim bash -euc '
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends ca-certificates live-build debootstrap \
+                squashfs-tools xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin dosfstools mtools
+              dpkg-query -W > /out/builder-packages.txt
+              bash /repo/gpubnb-os/vm-gpu/live/build-vm-host-iso.sh /out
+            '
+          cat "$RUNNER_TEMP/iso/SHA256SUMS"
+          ls -l "$RUNNER_TEMP/iso/gpubnb-vm-host.iso"
+      - name: No GPU firmware, no GPU driver package, Debian main only
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends squashfs-tools qemu-system-x86 xorriso mtools dosfstools fdisk
+          xorriso -osirrox on -indev "$RUNNER_TEMP/iso/gpubnb-vm-host.iso" -extract /live/filesystem.squashfs "$RUNNER_TEMP/fs.squashfs" >/dev/null 2>&1
+          unsquashfs -l "$RUNNER_TEMP/fs.squashfs" > "$RUNNER_TEMP/iso/rootfs-files.txt"
+          if grep -E 'lib/firmware/(nvidia|amdgpu|radeon|i915|xe)/.' "$RUNNER_TEMP/iso/rootfs-files.txt"; then
+            echo 'GPU firmware in the host image' >&2; exit 1
+          fi
+          if grep -E '/nvidia(-drm|-modeset|-uvm|-peermem|-vgpu-vfio)?\.ko(\.(xz|zst|gz))?$' "$RUNNER_TEMP/iso/rootfs-files.txt"; then
+            echo 'NVIDIA kernel module in the host image' >&2; exit 1
+          fi
+          if grep -Ei '^(firmware-(nvidia|amd|intel|misc|linux-nonfree)|nvidia-|libnvidia|xserver-xorg-video-nvidia)' "$RUNNER_TEMP/iso/packages.txt"; then
+            echo 'GPU firmware or driver package in the host image' >&2; exit 1
+          fi
+          grep -E '^(qemu-system-x86|ovmf|nftables|linux-image-[0-9])' "$RUNNER_TEMP/iso/packages.txt"
+          grep -E 'opt/gpubnb/vmgpu/gpubnb_vmgpu.py' "$RUNNER_TEMP/iso/rootfs-files.txt"
+          grep -E 'opt/gpubnb/vmgpu/agent/vm_gpu_runtime.py' "$RUNNER_TEMP/iso/rootfs-files.txt"
+          grep -E 'opt/gpubnb/vmgpu/ci/rental_e2e.py' "$RUNNER_TEMP/iso/rootfs-files.txt"
+          grep -E 'usr/share/novnc/core/rfb.js' "$RUNNER_TEMP/iso/rootfs-files.txt"
+          grep -E '^novnc' "$RUNNER_TEMP/iso/packages.txt"
+          grep -E 'etc/modprobe.d/gpubnb-vm-host.conf' "$RUNNER_TEMP/iso/rootfs-files.txt"
+          ! grep -E 'usr/(lib|libexec)/udisks2' "$RUNNER_TEMP/iso/rootfs-files.txt"
+      - name: Nested test - card passed to VMs through an emulated IOMMU
+        run: |
+          if [ -e /dev/kvm ]; then sudo chmod 0666 /dev/kvm; fi
+          bash gpubnb-os/vm-gpu/ci/qemu-vm-host-probe.sh "$RUNNER_TEMP/iso/gpubnb-vm-host.iso" "$RUNNER_TEMP/boot"
+      - name: Nested test - a rental end to end, card through VFIO, screen over WebSocket
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -e /dev/kvm ]; then sudo chmod 0666 /dev/kvm; fi
+          bash gpubnb-os/vm-gpu/ci/qemu-vm-rental-e2e.sh "$RUNNER_TEMP/iso/gpubnb-vm-host.iso" "$RUNNER_TEMP/rental"
+      - name: Upload the evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpubnb-vm-host-evidence
+          path: |
+            ${{ runner.temp }}/iso/*.txt
+            ${{ runner.temp }}/iso/*.json
+            ${{ runner.temp }}/iso/build.log
+            ${{ runner.temp }}/iso/SHA256SUMS
+            ${{ runner.temp }}/boot/
+            ${{ runner.temp }}/rental/
+          if-no-files-found: error
+      - name: Upload the test ISO (for the owner's physical test, not a release)
+        if: ${{ success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpubnb-vm-host-iso
+          path: |
+            ${{ runner.temp }}/iso/gpubnb-vm-host.iso
+            ${{ runner.temp }}/iso/SHA256SUMS
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error

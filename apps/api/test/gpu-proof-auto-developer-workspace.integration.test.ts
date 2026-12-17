@@ -21,6 +21,7 @@ const { completeGpuProofJob } = await import('../src/gpu-proof-completion.js');
 const { allocateBookingResources } = await import('../src/resource-allocation-service.js');
 const { syncGpuMiningResourcesFromAccelerators } = await import('../src/mining-resource-inventory.js');
 const { createExactGpuListing } = await import('../src/rental-listing-service.js');
+const { admitBookingForTest } = await import('./helpers/admission.js');
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 
@@ -106,6 +107,7 @@ test('a fresh Compute rental needs no second renter click after verified GPU_PRO
 
     const booking = await db.booking.create({
       data: {
+        ...await admitBookingForTest(db, { buyerId: renterId, listingId: listingId }),
         buyerId: renterId,
         listingId,
         idempotencyKey: `idem_auto_${suffix}`,

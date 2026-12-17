@@ -26,7 +26,7 @@ class SourceArtifactTests(unittest.TestCase):
             'asset-exchange/example.py': 'print("public fixture")\n',
             'docs/asset-exchange/review.md': 'Public synthetic review.\n',
             '.github/workflows/asset-exchange-source-artifact.yml': 'name: fixture\n',
-            '.github/workflows/workspace-reliability.yml': 'name: caller fixture\n',
+            '.github/workflows/asset-exchange-doge-manual.yml': 'name: caller fixture\n',
             'outside.txt': 'Excluded from the closed scope.\n',
         }
         for name, data in entries.items():
@@ -106,7 +106,7 @@ class SourceArtifactTests(unittest.TestCase):
                     error='source Git blob mismatch')
 
     def test_self_consistent_omission_fails(self):
-        self.verify(self.rewritten(lambda p: (p / '.github/workflows/workspace-reliability.yml').unlink()),
+        self.verify(self.rewritten(lambda p: (p / '.github/workflows/asset-exchange-doge-manual.yml').unlink()),
                     error='source Git file-set mismatch')
 
     def test_self_consistent_extra_scoped_file_fails(self):

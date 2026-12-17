@@ -1,0 +1,14 @@
+[Unit]
+Description=GPUbnb rental host self-test (QEMU qualification only)
+ConditionKernelCommandLine=gpubnb.selftest
+Wants=docker.service network-online.target
+After=docker.service gpubnb-storage.service gpubnb-diagnostic-ready.service network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gpubnb-selftest
+StandardOutput=journal+console
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

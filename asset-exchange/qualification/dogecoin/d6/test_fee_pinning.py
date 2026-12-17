@@ -50,7 +50,7 @@ class FeeMatrixBoundaries(unittest.TestCase):
 
     def test_fee_mode_stays_in_the_existing_manual_executor_with_exact_branch_and_profile_gates(self):
         root=Path(__file__).resolve().parents[4]
-        workflow=(root/'.github/workflows/workspace-reliability.yml').read_text()
+        workflow=(root/'.github/workflows/asset-exchange-doge-manual.yml').read_text()
         d3=workflow.split('\n  doge-d3-private-manual:\n',1)[1].split('\n  doge-recovery-',1)[0]
         self.assertIn("inputs.doge_suite != 'fee-pinning'",d3)
         caller=workflow.split('\n  doge-recovery-multinode-private-manual:\n',1)[1]

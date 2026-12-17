@@ -1,0 +1,168 @@
+name: GPU bench ISO (NVIDIA Turing qualification)
+
+# Builds the GPUbnb GPU bench live ISO (gpubnb-os/gpu-bench), boots it in QEMU
+# without a GPU and checks from outside the VM that the bench runs, writes its
+# report to the emulated USB key, leaves the emulated internal disk unchanged, and
+# that the open chain (Vulkan lavapipe, CubeCL, IREE, Rusticl, PoCL) and the
+# isolation checks pass. NVIDIA modes need the real card: they run on the owner's
+# computer. The ISO is a test image (it carries firmware-nvidia-graphics from
+# non-free-firmware for the signed and GSP modes) and is never published.
+on:
+  pull_request:
+    paths: ['gpubnb-os/gpu-bench/**', 'workspaces/compute-open/iree_smoke.py', 'workspaces/compute-open/requirements-iree.txt', 'workspaces/compute-open/Dockerfile', '.github/workflows/gpu-bench-iso.yml']
+  push:
+    paths: ['gpubnb-os/gpu-bench/**', 'workspaces/compute-open/iree_smoke.py', 'workspaces/compute-open/requirements-iree.txt', 'workspaces/compute-open/Dockerfile', '.github/workflows/gpu-bench-iso.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Bench parsers, USB safety and decision rules
+        working-directory: gpubnb-os/gpu-bench/bench
+        run: python3 -m unittest -v test_bench
+      - name: Shell syntax
+        run: |
+          bash -n gpubnb-os/gpu-bench/live/prepare-bench-live.sh gpubnb-os/gpu-bench/live/build-bench-iso.sh \
+            gpubnb-os/gpu-bench/ci/qemu-bench-probe.sh
+          sh -n gpubnb-os/gpu-bench/live/gpubnb-gpu-bench-boot
+
+  cubecl-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.97.1
+      - name: Build the CubeCL probe (wgpu/Vulkan only, locked)
+        working-directory: gpubnb-os/gpu-bench/cubecl-probe
+        run: |
+          # Built in Debian trixie so that it links against the glibc of the live image
+          # (2.41), not against the newer glibc of the runner.
+          docker run --rm --user "$(id -u):$(id -g)" -e CARGO_HOME=/tmp/cargo \
+            --mount "type=bind,src=$PWD,dst=/src" -w /src rust:1.97.1-slim-trixie \
+            cargo build --release --locked
+          objdump -T target/release/gpubnb-cubecl-probe | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
+          cargo metadata --format-version 1 --locked > "$RUNNER_TEMP/cubecl-metadata.json"
+          python3 - "$RUNNER_TEMP/cubecl-metadata.json" <<'PY'
+          import collections, json, sys
+          meta = json.load(open(sys.argv[1]))
+          # A crate without a `license` expression must ship a licence file (cfg_block: Apache-2.0 in LICENSE).
+          deps = [p for p in meta["packages"] if p["name"] != "gpubnb-cubecl-probe"]
+          licences = collections.Counter(p["license"] or f"file:{p['name']}/{p['license_file']}" for p in deps)
+          for licence, count in licences.most_common():
+              print(f"{count:4d} {licence}")
+          bad = [p["name"] for p in deps if (not p["license"] and not p["license_file"]) or "GPL-3" in (p["license"] or "") or "AGPL" in (p["license"] or "")]
+          assert not bad, f"crates without licence or with a strong copyleft licence: {bad}"
+          PY
+          if cargo tree --locked -e normal --prefix none | grep -Ei '^cubecl-(cuda|hip|metal) '; then
+            echo 'a CUDA, HIP or Metal runtime is linked' >&2; exit 1
+          fi
+      - name: Run it on lavapipe (Mesa CPU Vulkan)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1
+          gpubnb-os/gpu-bench/cubecl-probe/target/release/gpubnb-cubecl-probe cpu 1048576 | tee "$RUNNER_TEMP/cubecl.log"
+          grep -Fx 'cubecl_probe=ok' "$RUNNER_TEMP/cubecl.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpubnb-cubecl-probe
+          path: gpubnb-os/gpu-bench/cubecl-probe/target/release/gpubnb-cubecl-probe
+          if-no-files-found: error
+
+  iso:
+    needs: [unit, cubecl-probe]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: gpubnb-cubecl-probe
+          path: ${{ runner.temp }}/probe
+      - name: Build the IREE runtime from source (compute-open recipe, no CUDA, HIP or Tracy)
+        run: |
+          docker build --file workspaces/compute-open/Dockerfile --target iree-runtime --tag gpubnb-iree-runtime:ci .
+          id=$(docker create gpubnb-iree-runtime:ci)
+          docker cp "$id:/wheels" "$RUNNER_TEMP/probe/wheels"
+          docker rm "$id"
+          ls -l "$RUNNER_TEMP/probe/wheels"
+          sha256sum "$RUNNER_TEMP"/probe/wheels/*.whl
+      - name: Build the bench ISO in an ephemeral Debian builder
+        run: |
+          chmod 0755 "$RUNNER_TEMP/probe/gpubnb-cubecl-probe"
+          chmod -R a+rX "$GITHUB_WORKSPACE"
+          mkdir "$RUNNER_TEMP/iso"
+          docker pull debian:trixie-slim
+          docker image inspect --format '{{json .RepoDigests}}' debian:trixie-slim > "$RUNNER_TEMP/iso/builder-image.json"
+          docker run --rm --privileged \
+            --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/repo,readonly" \
+            --mount "type=bind,src=$RUNNER_TEMP/probe,dst=/probe,readonly" \
+            --mount "type=bind,src=$RUNNER_TEMP/iso,dst=/out" \
+            debian:trixie-slim bash -euc '
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends ca-certificates live-build debootstrap \
+                squashfs-tools xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin dosfstools mtools
+              dpkg-query -W > /out/builder-packages.txt
+              bash /repo/gpubnb-os/gpu-bench/live/build-bench-iso.sh /out /probe/gpubnb-cubecl-probe /probe/wheels
+            '
+          cat "$RUNNER_TEMP/iso/SHA256SUMS"
+          ls -l "$RUNNER_TEMP/iso/gpubnb-gpu-bench.iso"
+      - name: Packages outside Debian main in the test ISO
+        run: |
+          grep -Ei 'nvidia|nonfree|non-free' "$RUNNER_TEMP/iso/packages.txt" | tee "$RUNNER_TEMP/iso/non-main.txt" || true
+          # Only the NVIDIA firmware package may come from non-free-firmware.
+          if grep -Ei 'firmware-' "$RUNNER_TEMP/iso/packages.txt" | grep -Ev '^firmware-nvidia-graphics\s' ; then
+            echo 'unexpected firmware package' >&2; exit 1
+          fi
+          grep -E '^firmware-nvidia-graphics\s' "$RUNNER_TEMP/iso/packages.txt"
+          grep -E '^(mesa-vulkan-drivers|mesa-opencl-icd|linux-image-[0-9])' "$RUNNER_TEMP/iso/packages.txt"
+      - name: NVK and NVIDIA firmware present in the image
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends squashfs-tools qemu-system-x86 xorriso mtools dosfstools fdisk
+          xorriso -osirrox on -indev "$RUNNER_TEMP/iso/gpubnb-gpu-bench.iso" -extract /live/filesystem.squashfs "$RUNNER_TEMP/fs.squashfs" >/dev/null 2>&1
+          unsquashfs -l "$RUNNER_TEMP/fs.squashfs" > "$RUNNER_TEMP/iso/rootfs-files.txt"
+          grep -E 'usr/share/vulkan/icd.d/nouveau_icd' "$RUNNER_TEMP/iso/rootfs-files.txt"
+          grep -E 'lib/firmware/nvidia/tu116/' "$RUNNER_TEMP/iso/rootfs-files.txt" | tee "$RUNNER_TEMP/iso/tu116-firmware-files.txt"
+          grep -E 'opt/gpubnb/bench/gpubnb-cubecl-probe' "$RUNNER_TEMP/iso/rootfs-files.txt"
+          grep -E 'opt/gpubnb/venv/bin/python3' "$RUNNER_TEMP/iso/rootfs-files.txt"
+          ! grep -E 'usr/(lib|libexec)/udisks2' "$RUNNER_TEMP/iso/rootfs-files.txt"
+      - name: Boot the ISO in QEMU with an emulated USB key and internal disk
+        run: |
+          if [ -e /dev/kvm ]; then sudo chmod 0666 /dev/kvm; fi
+          bash gpubnb-os/gpu-bench/ci/qemu-bench-probe.sh "$RUNNER_TEMP/iso/gpubnb-gpu-bench.iso" "$RUNNER_TEMP/boot"
+      - name: Upload the evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpubnb-gpu-bench-evidence
+          path: |
+            ${{ runner.temp }}/iso/*.txt
+            ${{ runner.temp }}/iso/*.json
+            ${{ runner.temp }}/iso/build.log
+            ${{ runner.temp }}/iso/SHA256SUMS
+            ${{ runner.temp }}/boot/
+          if-no-files-found: error
+      - name: Upload the test ISO (for the owner's physical test, not a release)
+        if: ${{ success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpubnb-gpu-bench-iso
+          path: |
+            ${{ runner.temp }}/iso/gpubnb-gpu-bench.iso
+            ${{ runner.temp }}/iso/SHA256SUMS
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error

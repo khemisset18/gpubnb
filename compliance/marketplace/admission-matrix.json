@@ -1,0 +1,799 @@
+{
+ "schema": 1,
+ "asOf": "2026-12-14",
+ "note": "Legal admission matrix by business model. Not legal advice and not a qualification: CANDIDATE means the licence texts allow the combination; hardware tests and legal review remain. UNCERTAIN and DENIED are refused by admission. See docs/compliance/MARKETPLACE_LEGAL_VIABILITY.md.",
+ "models": {
+  "physical-hardware": "1. Physical hardware rental",
+  "remote-machine": "2. Remote rental of a whole machine; client installs its own OS and firmware; host loads no GPU firmware",
+  "compute-sale": "3. Sale of compute power on the owner's software stack",
+  "task-execution": "4. Execution of defined tasks for the client",
+  "decentralised-matching": "5. Decentralised matching: inherits the model the parties use (1 to 4)"
+ },
+ "statuses": [
+  "CANDIDATE",
+  "UNCERTAIN",
+  "DENIED"
+ ],
+ "rows": [
+  {
+   "id": "physical-hardware/nvidia-kepler-gm107-gm108/nouveau-nvk-nofw",
+   "model": "physical-hardware",
+   "vendor": "NVIDIA",
+   "generations": [
+    "Kepler",
+    "GM107",
+    "GM108"
+   ],
+   "software": [
+    "nouveau (Linux GPL-2.0)",
+    "Mesa NVK (MIT)"
+   ],
+   "firmware": "none (nouveau MIT microcode)",
+   "license": "none NVIDIA",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "No NVIDIA file is loaded; every component is free software.",
+   "evidence": [
+    "82e3f794c8a8",
+    "dbf3d62b04a0"
+   ]
+  },
+  {
+   "id": "remote-machine/nvidia-kepler-gm107-gm108/nouveau-nvk-nofw",
+   "model": "remote-machine",
+   "vendor": "NVIDIA",
+   "generations": [
+    "Kepler",
+    "GM107",
+    "GM108"
+   ],
+   "software": [
+    "nouveau (Linux GPL-2.0)",
+    "Mesa NVK (MIT)"
+   ],
+   "firmware": "none (nouveau MIT microcode)",
+   "license": "none NVIDIA",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "No NVIDIA file is loaded; every component is free software.",
+   "evidence": [
+    "82e3f794c8a8",
+    "dbf3d62b04a0"
+   ]
+  },
+  {
+   "id": "compute-sale/nvidia-kepler-gm107-gm108/nouveau-nvk-nofw",
+   "model": "compute-sale",
+   "vendor": "NVIDIA",
+   "generations": [
+    "Kepler",
+    "GM107",
+    "GM108"
+   ],
+   "software": [
+    "nouveau (Linux GPL-2.0)",
+    "Mesa NVK (MIT)"
+   ],
+   "firmware": "none (nouveau MIT microcode)",
+   "license": "none NVIDIA",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "No NVIDIA file is loaded; every component is free software.",
+   "evidence": [
+    "82e3f794c8a8",
+    "dbf3d62b04a0"
+   ]
+  },
+  {
+   "id": "task-execution/nvidia-kepler-gm107-gm108/nouveau-nvk-nofw",
+   "model": "task-execution",
+   "vendor": "NVIDIA",
+   "generations": [
+    "Kepler",
+    "GM107",
+    "GM108"
+   ],
+   "software": [
+    "nouveau (Linux GPL-2.0)",
+    "Mesa NVK (MIT)"
+   ],
+   "firmware": "none (nouveau MIT microcode)",
+   "license": "none NVIDIA",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "No NVIDIA file is loaded; every component is free software.",
+   "evidence": [
+    "82e3f794c8a8",
+    "dbf3d62b04a0"
+   ]
+  },
+  {
+   "id": "physical-hardware/nvidia-maxwell2-to-blackwell/nouveau-nvk-licence.nvidia",
+   "model": "physical-hardware",
+   "vendor": "NVIDIA",
+   "generations": [
+    "Maxwell 2",
+    "Pascal",
+    "Volta",
+    "Turing",
+    "Ampere",
+    "Ada",
+    "Hopper",
+    "Blackwell"
+   ],
+   "software": [
+    "nouveau",
+    "Mesa NVK",
+    "Rusticl",
+    "IREE",
+    "CubeCL"
+   ],
+   "firmware": "signed firmware or GSP (linux-firmware nvidia/*)",
+   "license": "LICENCE.nvidia",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "Owner rents hardware only (preamble: hardware sale not covered); the client obtains the firmware and uses it in its own Enterprise (1.1, 2.1.1). Condition: no firmware supplied by owner or GPUbnb.",
+   "evidence": [
+    "bc5225a57f49",
+    "caca232b7d04",
+    "45e36f384792"
+   ]
+  },
+  {
+   "id": "remote-machine/nvidia-maxwell2-to-blackwell/nouveau-nvk-licence.nvidia",
+   "model": "remote-machine",
+   "vendor": "NVIDIA",
+   "generations": [
+    "Maxwell 2",
+    "Pascal",
+    "Volta",
+    "Turing",
+    "Ampere",
+    "Ada",
+    "Hopper",
+    "Blackwell"
+   ],
+   "software": [
+    "nouveau",
+    "Mesa NVK",
+    "Rusticl",
+    "IREE",
+    "CubeCL"
+   ],
+   "firmware": "signed firmware or GSP (linux-firmware nvidia/*)",
+   "license": "LICENCE.nvidia",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "Host binds the GPU to vfio-pci and loads no GPU firmware; the client installs firmware from its own distribution in its VM or bare-metal OS (1.1, 2.1.1). Conditions: hostGpuFirmware=none, client-sourced firmware (Q-2).",
+   "evidence": [
+    "bc5225a57f49",
+    "caca232b7d04",
+    "45e36f384792"
+   ]
+  },
+  {
+   "id": "compute-sale/nvidia-maxwell2-to-blackwell/nouveau-nvk-licence.nvidia",
+   "model": "compute-sale",
+   "vendor": "NVIDIA",
+   "generations": [
+    "Maxwell 2",
+    "Pascal",
+    "Volta",
+    "Turing",
+    "Ampere",
+    "Ada",
+    "Hopper",
+    "Blackwell"
+   ],
+   "software": [
+    "nouveau",
+    "Mesa NVK",
+    "Rusticl",
+    "IREE",
+    "CubeCL"
+   ],
+   "firmware": "signed firmware or GSP (linux-firmware nvidia/*)",
+   "license": "LICENCE.nvidia",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "UNCERTAIN",
+   "reason": "Owner runs the firmware for third parties: 2.1.1 'within Customer's Enterprise' and 2.1.3 'No Rental' not settled (Q-1).",
+   "evidence": [
+    "bc5225a57f49",
+    "caca232b7d04",
+    "45e36f384792"
+   ]
+  },
+  {
+   "id": "task-execution/nvidia-maxwell2-to-blackwell/nouveau-nvk-licence.nvidia",
+   "model": "task-execution",
+   "vendor": "NVIDIA",
+   "generations": [
+    "Maxwell 2",
+    "Pascal",
+    "Volta",
+    "Turing",
+    "Ampere",
+    "Ada",
+    "Hopper",
+    "Blackwell"
+   ],
+   "software": [
+    "nouveau",
+    "Mesa NVK",
+    "Rusticl",
+    "IREE",
+    "CubeCL"
+   ],
+   "firmware": "signed firmware or GSP (linux-firmware nvidia/*)",
+   "license": "LICENCE.nvidia",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "UNCERTAIN",
+   "reason": "Owner uses the firmware in its own business and sells results; stronger than compute-sale but not settled (Q-1).",
+   "evidence": [
+    "bc5225a57f49",
+    "caca232b7d04",
+    "45e36f384792"
+   ]
+  },
+  {
+   "id": "physical-hardware/nvidia-geforce-titan/proprietary-driver",
+   "model": "physical-hardware",
+   "vendor": "NVIDIA",
+   "generations": [
+    "all GeForce/Titan"
+   ],
+   "software": [
+    "NVIDIA driver 620.73.04",
+    "CUDA"
+   ],
+   "firmware": "GSP in driver package",
+   "license": "NVIDIA Driver License Agreement",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "DENIED",
+   "reason": "2.8: GeForce/Titan software licensed only on GeForce hardware 'you own'; the renter does not own the card.",
+   "evidence": [
+    "d088d505751b",
+    "ad6f5853fba0"
+   ]
+  },
+  {
+   "id": "remote-machine/nvidia-geforce-titan/proprietary-driver",
+   "model": "remote-machine",
+   "vendor": "NVIDIA",
+   "generations": [
+    "all GeForce/Titan"
+   ],
+   "software": [
+    "NVIDIA driver 620.73.04",
+    "CUDA"
+   ],
+   "firmware": "GSP in driver package",
+   "license": "NVIDIA Driver License Agreement",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "DENIED",
+   "reason": "2.8: 'you own'; 1.1c allows leased infrastructure but 2.8 is specific to GeForce/Titan.",
+   "evidence": [
+    "d088d505751b",
+    "ad6f5853fba0"
+   ]
+  },
+  {
+   "id": "compute-sale/nvidia-geforce-titan/proprietary-driver",
+   "model": "compute-sale",
+   "vendor": "NVIDIA",
+   "generations": [
+    "all GeForce/Titan"
+   ],
+   "software": [
+    "NVIDIA driver 620.73.04",
+    "CUDA"
+   ],
+   "firmware": "GSP in driver package",
+   "license": "NVIDIA Driver License Agreement",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "DENIED",
+   "reason": "2.7: no 'commercial hosting services with the SOFTWARE'; 1.1c 'for your own use'.",
+   "evidence": [
+    "d088d505751b",
+    "ad6f5853fba0"
+   ]
+  },
+  {
+   "id": "task-execution/nvidia-geforce-titan/proprietary-driver",
+   "model": "task-execution",
+   "vendor": "NVIDIA",
+   "generations": [
+    "all GeForce/Titan"
+   ],
+   "software": [
+    "NVIDIA driver 620.73.04",
+    "CUDA"
+   ],
+   "firmware": "GSP in driver package",
+   "license": "NVIDIA Driver License Agreement",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "DENIED",
+   "reason": "2.7 read conservatively: executing client tasks for a fee may be commercial hosting.",
+   "evidence": [
+    "d088d505751b",
+    "ad6f5853fba0"
+   ]
+  },
+  {
+   "id": "physical-hardware/nvidia-professional-datacenter/proprietary-driver",
+   "model": "physical-hardware",
+   "vendor": "NVIDIA",
+   "generations": [
+    "RTX professional",
+    "datacenter"
+   ],
+   "software": [
+    "NVIDIA driver"
+   ],
+   "firmware": "GSP in driver package",
+   "license": "NVIDIA Driver License Agreement (datacenter terms not read)",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "UNCERTAIN",
+   "reason": "Terms specific to these product lines not read (Q-4).",
+   "evidence": [
+    "d088d505751b"
+   ]
+  },
+  {
+   "id": "remote-machine/nvidia-professional-datacenter/proprietary-driver",
+   "model": "remote-machine",
+   "vendor": "NVIDIA",
+   "generations": [
+    "RTX professional",
+    "datacenter"
+   ],
+   "software": [
+    "NVIDIA driver"
+   ],
+   "firmware": "GSP in driver package",
+   "license": "NVIDIA Driver License Agreement (datacenter terms not read)",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "UNCERTAIN",
+   "reason": "1.1c 'infrastructure you own or lease' favours a renter-installed driver; product-line terms not read (Q-4).",
+   "evidence": [
+    "d088d505751b"
+   ]
+  },
+  {
+   "id": "compute-sale/nvidia-professional-datacenter/proprietary-driver",
+   "model": "compute-sale",
+   "vendor": "NVIDIA",
+   "generations": [
+    "RTX professional",
+    "datacenter"
+   ],
+   "software": [
+    "NVIDIA driver"
+   ],
+   "firmware": "GSP in driver package",
+   "license": "NVIDIA Driver License Agreement (datacenter terms not read)",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "DENIED",
+   "reason": "2.7 commercial hosting services.",
+   "evidence": [
+    "d088d505751b"
+   ]
+  },
+  {
+   "id": "task-execution/nvidia-professional-datacenter/proprietary-driver",
+   "model": "task-execution",
+   "vendor": "NVIDIA",
+   "generations": [
+    "RTX professional",
+    "datacenter"
+   ],
+   "software": [
+    "NVIDIA driver"
+   ],
+   "firmware": "GSP in driver package",
+   "license": "NVIDIA Driver License Agreement (datacenter terms not read)",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "DENIED",
+   "reason": "2.7 read conservatively.",
+   "evidence": [
+    "d088d505751b"
+   ]
+  },
+  {
+   "id": "physical-hardware/amd-gcn-to-rdna4-cdna/amdgpu-mesa",
+   "model": "physical-hardware",
+   "vendor": "AMD",
+   "generations": [
+    "GCN 1",
+    "GCN 1.2+",
+    "RDNA 1-4",
+    "CDNA"
+   ],
+   "software": [
+    "amdgpu/radeon (GPL-2.0)",
+    "Mesa RADV/RadeonSI/Rusticl"
+   ],
+   "firmware": "amdgpu/radeon firmware",
+   "license": "LICENSE.amdgpu / LICENSE.radeon",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "Firmware licence: free of fees, any person, no usage, hosting or rental restriction; binary only; notice; export laws. Under profile OPEN_ZERO_ROYALTY_FW_R1 (D-1).",
+   "evidence": [
+    "572872598565",
+    "fc6223d4bfe9"
+   ]
+  },
+  {
+   "id": "remote-machine/amd-gcn-to-rdna4-cdna/amdgpu-mesa",
+   "model": "remote-machine",
+   "vendor": "AMD",
+   "generations": [
+    "GCN 1",
+    "GCN 1.2+",
+    "RDNA 1-4",
+    "CDNA"
+   ],
+   "software": [
+    "amdgpu/radeon (GPL-2.0)",
+    "Mesa RADV/RadeonSI/Rusticl"
+   ],
+   "firmware": "amdgpu/radeon firmware",
+   "license": "LICENSE.amdgpu / LICENSE.radeon",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "Firmware licence: free of fees, any person, no usage, hosting or rental restriction; binary only; notice; export laws. Under profile OPEN_ZERO_ROYALTY_FW_R1 (D-1).",
+   "evidence": [
+    "572872598565",
+    "fc6223d4bfe9"
+   ]
+  },
+  {
+   "id": "compute-sale/amd-gcn-to-rdna4-cdna/amdgpu-mesa",
+   "model": "compute-sale",
+   "vendor": "AMD",
+   "generations": [
+    "GCN 1",
+    "GCN 1.2+",
+    "RDNA 1-4",
+    "CDNA"
+   ],
+   "software": [
+    "amdgpu/radeon (GPL-2.0)",
+    "Mesa RADV/RadeonSI/Rusticl"
+   ],
+   "firmware": "amdgpu/radeon firmware",
+   "license": "LICENSE.amdgpu / LICENSE.radeon",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "Firmware licence: free of fees, any person, no usage, hosting or rental restriction; binary only; notice; export laws. Under profile OPEN_ZERO_ROYALTY_FW_R1 (D-1).",
+   "evidence": [
+    "572872598565",
+    "fc6223d4bfe9"
+   ]
+  },
+  {
+   "id": "task-execution/amd-gcn-to-rdna4-cdna/amdgpu-mesa",
+   "model": "task-execution",
+   "vendor": "AMD",
+   "generations": [
+    "GCN 1",
+    "GCN 1.2+",
+    "RDNA 1-4",
+    "CDNA"
+   ],
+   "software": [
+    "amdgpu/radeon (GPL-2.0)",
+    "Mesa RADV/RadeonSI/Rusticl"
+   ],
+   "firmware": "amdgpu/radeon firmware",
+   "license": "LICENSE.amdgpu / LICENSE.radeon",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "Firmware licence: free of fees, any person, no usage, hosting or rental restriction; binary only; notice; export laws. Under profile OPEN_ZERO_ROYALTY_FW_R1 (D-1).",
+   "evidence": [
+    "572872598565",
+    "fc6223d4bfe9"
+   ]
+  },
+  {
+   "id": "physical-hardware/intel-gen9-gen12-no-guc/i915-mesa",
+   "model": "physical-hardware",
+   "vendor": "Intel",
+   "generations": [
+    "Gen9",
+    "Gen11",
+    "Gen12 before Alder Lake-P"
+   ],
+   "software": [
+    "i915 (GPL-2.0)",
+    "Mesa Iris/ANV/Rusticl",
+    "Compute Runtime (MIT)"
+   ],
+   "firmware": "none required for compute",
+   "license": "none",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "No firmware required for compute; untested on hardware.",
+   "evidence": [
+    "fb5a425bd3b3"
+   ]
+  },
+  {
+   "id": "remote-machine/intel-gen9-gen12-no-guc/i915-mesa",
+   "model": "remote-machine",
+   "vendor": "Intel",
+   "generations": [
+    "Gen9",
+    "Gen11",
+    "Gen12 before Alder Lake-P"
+   ],
+   "software": [
+    "i915 (GPL-2.0)",
+    "Mesa Iris/ANV/Rusticl",
+    "Compute Runtime (MIT)"
+   ],
+   "firmware": "none required for compute",
+   "license": "none",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "No firmware required for compute; untested on hardware.",
+   "evidence": [
+    "fb5a425bd3b3"
+   ]
+  },
+  {
+   "id": "compute-sale/intel-gen9-gen12-no-guc/i915-mesa",
+   "model": "compute-sale",
+   "vendor": "Intel",
+   "generations": [
+    "Gen9",
+    "Gen11",
+    "Gen12 before Alder Lake-P"
+   ],
+   "software": [
+    "i915 (GPL-2.0)",
+    "Mesa Iris/ANV/Rusticl",
+    "Compute Runtime (MIT)"
+   ],
+   "firmware": "none required for compute",
+   "license": "none",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "No firmware required for compute; untested on hardware.",
+   "evidence": [
+    "fb5a425bd3b3"
+   ]
+  },
+  {
+   "id": "task-execution/intel-gen9-gen12-no-guc/i915-mesa",
+   "model": "task-execution",
+   "vendor": "Intel",
+   "generations": [
+    "Gen9",
+    "Gen11",
+    "Gen12 before Alder Lake-P"
+   ],
+   "software": [
+    "i915 (GPL-2.0)",
+    "Mesa Iris/ANV/Rusticl",
+    "Compute Runtime (MIT)"
+   ],
+   "firmware": "none required for compute",
+   "license": "none",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "No firmware required for compute; untested on hardware.",
+   "evidence": [
+    "fb5a425bd3b3"
+   ]
+  },
+  {
+   "id": "physical-hardware/intel-arc-adl-p-plus/i915-xe-mesa-guc",
+   "model": "physical-hardware",
+   "vendor": "Intel",
+   "generations": [
+    "Alder Lake-P+",
+    "Arc",
+    "Xe2"
+   ],
+   "software": [
+    "i915/xe (GPL-2.0)",
+    "Mesa ANV",
+    "Compute Runtime"
+   ],
+   "firmware": "GuC/HuC/GSC",
+   "license": "LICENSE.i915 / LICENSE.xe",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "Binary use and redistribution without modification; patent licence limited to use alone or with an OSI-licensed OS (GPUbnb OS is Linux). Under FW_R1 (D-1).",
+   "evidence": [
+    "8542aeabf276",
+    "26b3c946f1f3"
+   ]
+  },
+  {
+   "id": "remote-machine/intel-arc-adl-p-plus/i915-xe-mesa-guc",
+   "model": "remote-machine",
+   "vendor": "Intel",
+   "generations": [
+    "Alder Lake-P+",
+    "Arc",
+    "Xe2"
+   ],
+   "software": [
+    "i915/xe (GPL-2.0)",
+    "Mesa ANV",
+    "Compute Runtime"
+   ],
+   "firmware": "GuC/HuC/GSC",
+   "license": "LICENSE.i915 / LICENSE.xe",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "Binary use and redistribution without modification; patent licence limited to use alone or with an OSI-licensed OS (GPUbnb OS is Linux). Under FW_R1 (D-1).",
+   "evidence": [
+    "8542aeabf276",
+    "26b3c946f1f3"
+   ]
+  },
+  {
+   "id": "compute-sale/intel-arc-adl-p-plus/i915-xe-mesa-guc",
+   "model": "compute-sale",
+   "vendor": "Intel",
+   "generations": [
+    "Alder Lake-P+",
+    "Arc",
+    "Xe2"
+   ],
+   "software": [
+    "i915/xe (GPL-2.0)",
+    "Mesa ANV",
+    "Compute Runtime"
+   ],
+   "firmware": "GuC/HuC/GSC",
+   "license": "LICENSE.i915 / LICENSE.xe",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "Binary use and redistribution without modification; patent licence limited to use alone or with an OSI-licensed OS (GPUbnb OS is Linux). Under FW_R1 (D-1).",
+   "evidence": [
+    "8542aeabf276",
+    "26b3c946f1f3"
+   ]
+  },
+  {
+   "id": "task-execution/intel-arc-adl-p-plus/i915-xe-mesa-guc",
+   "model": "task-execution",
+   "vendor": "Intel",
+   "generations": [
+    "Alder Lake-P+",
+    "Arc",
+    "Xe2"
+   ],
+   "software": [
+    "i915/xe (GPL-2.0)",
+    "Mesa ANV",
+    "Compute Runtime"
+   ],
+   "firmware": "GuC/HuC/GSC",
+   "license": "LICENSE.i915 / LICENSE.xe",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "Binary use and redistribution without modification; patent licence limited to use alone or with an OSI-licensed OS (GPUbnb OS is Linux). Under FW_R1 (D-1).",
+   "evidence": [
+    "8542aeabf276",
+    "26b3c946f1f3"
+   ]
+  }
+ ]
+}

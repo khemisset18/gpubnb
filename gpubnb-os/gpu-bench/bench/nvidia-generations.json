@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "note": "Ce que nouveau charge pour activer le moteur graphique et de calcul (PGRAPH) de chaque génération NVIDIA, et sous quelle licence. Sources : noyau Linux v7.4-rc7 (commit 0c2bc7e77f8a46125d6da37a048612fe7dd4be24), drivers/gpu/drm/nouveau/nvkm ; linux-firmware commit bccca66f16378bc0097dccadf42b64cf08afb8f5, WHENCE et LICENSES/LICENCE.nvidia (sha256 bc5225a57f49...). Ce fichier décrit la loi du logiciel ; il ne qualifie aucune combinaison.",
+  "licences": {
+    "LICENCE.nvidia": {
+      "sha256": "bc5225a57f49c5249dcf238e4ae6437811677a2a8a7f579c3d839e058653ee44",
+      "covers": "tous les fichiers nvidia/* de linux-firmware (une seule ligne Licence en fin de section nouveau du WHENCE)",
+      "rental": "DENIED",
+      "rentalQuote": "No Rental.  Customer may not rent or lease the SOFTWARE to someone else.",
+      "enterpriseQuote": "solely for Customer's use within Customer's Enterprise",
+      "redistribution": "CONDITIONAL",
+      "redistributionQuote": "may be copied and redistributed solely for use on operating systems distributed under the terms of an OSI-approved open source license [...] provided that the binary files thereof are not modified, and Customer provides a copy of this license",
+      "modification": "DENIED",
+      "royalty": "none",
+      "authorisation": "none"
+    },
+    "in-tree-fuc": {
+      "spdx": "MIT",
+      "rental": "ALLOWED",
+      "covers": "microcode FECS/GPCCS/PMU écrit par nouveau et compilé dans le module (fuc/*.fuc*.h), Kepler et Maxwell 1"
+    }
+  },
+  "families": [
+    {
+      "id": "kepler",
+      "chips": [
+        "GK104",
+        "GK106",
+        "GK107",
+        "GK110",
+        "GK110B",
+        "GK208",
+        "GK208B"
+      ],
+      "chipsetMin": "0xe0",
+      "chipsetMax": "0x10f",
+      "grFirmware": "in-tree",
+      "grSource": "gk104.c/gk110.c/gk208.c : { -1, gf100_gr_load }, { -1, gf100_gr_nofw } (microcode nouveau si aucun fichier)",
+      "nvk": "conformant (Vulkan 1.3)",
+      "reclocking": "manuel, expérimental (debugfs pstate)",
+      "zeroRoyalty": "candidate-strict"
+    },
+    {
+      "id": "maxwell1",
+      "chips": [
+        "GM107",
+        "GM108"
+      ],
+      "chipsetMin": "0x117",
+      "chipsetMax": "0x118",
+      "grFirmware": "in-tree",
+      "grSource": "gm107.c : { -1, gf100_gr_load, &gm107_gr }, { -1, gf100_gr_nofw, &gm107_gr }, fuc/hubgm107.fuc5.h",
+      "nvk": "conformant (Vulkan 1.3)",
+      "reclocking": "manuel, expérimental",
+      "zeroRoyalty": "candidate-strict"
+    },
+    {
+      "id": "maxwell2-pascal-volta",
+      "chips": [
+        "GM200",
+        "GM204",
+        "GM206",
+        "GP100",
+        "GP102",
+        "GP104",
+        "GP106",
+        "GP107",
+        "GP108",
+        "GV100"
+      ],
+      "chipsetMin": "0x120",
+      "chipsetMax": "0x140",
+      "grFirmware": "nvidia-signed",
+      "grSource": "gm200.c/gp102.c : { 0, gm200_gr_load, ..._acr }, { -1, gm200_gr_nofw } (sans fichier : « firmware unavailable », -ENODEV)",
+      "nvk": "conformant (Vulkan 1.3)",
+      "reclocking": "non (horloges de démarrage)",
+      "zeroRoyalty": "blocked-firmware-licence"
+    },
+    {
+      "id": "turing",
+      "chips": [
+        "TU102",
+        "TU104",
+        "TU106",
+        "TU116",
+        "TU117"
+      ],
+      "chipsetMin": "0x162",
+      "chipsetMax": "0x168",
+      "grFirmware": "nvidia-signed-or-gsp",
+      "grSource": "tu102.c : { 0, gm200_gr_load, &tu102_gr, &gp108_gr_fecs_acr, &gp108_gr_gpccs_acr }, { -1, gm200_gr_nofw } ; gsp/tu116.c : r570 570.144, r535 535.113.01, sinon gv100_gsp_nofw ; NvGspRm vaut true par défaut (tu102.c:461)",
+      "nvk": "conformant (Vulkan 1.4)",
+      "reclocking": "seulement avec GSP (aucun sous-système clk pour TU116 sans GSP)",
+      "zeroRoyalty": "blocked-firmware-licence"
+    },
+    {
+      "id": "ampere-ada",
+      "chips": [
+        "GA102",
+        "GA103",
+        "GA104",
+        "GA106",
+        "GA107",
+        "AD102",
+        "AD103",
+        "AD104",
+        "AD106",
+        "AD107"
+      ],
+      "chipsetMin": "0x170",
+      "chipsetMax": "0x197",
+      "grFirmware": "nvidia-signed-or-gsp",
+      "grSource": "ga102 : firmware signé ou GSP ; Ada : GSP seulement",
+      "nvk": "conformant (Vulkan 1.4)",
+      "reclocking": "avec GSP",
+      "zeroRoyalty": "blocked-firmware-licence"
+    },
+    {
+      "id": "blackwell",
+      "chips": [
+        "GB202",
+        "GB203",
+        "GB205",
+        "GB206",
+        "GB207"
+      ],
+      "chipsetMin": "0x1a0",
+      "chipsetMax": "0x1bf",
+      "grFirmware": "gsp",
+      "grSource": "GSP 570.144 seulement",
+      "nvk": "conformant (Blackwell B)",
+      "reclocking": "avec GSP",
+      "zeroRoyalty": "blocked-firmware-licence"
+    }
+  ],
+  "turingTu116Firmware": {
+    "signedNoGsp": [
+      "nvidia/tu116/acr/bl.bin",
+      "nvidia/tu116/acr/ucode_ahesasc.bin",
+      "nvidia/tu116/acr/ucode_asb.bin",
+      "nvidia/tu116/acr/ucode_unload.bin",
+      "nvidia/tu116/acr/unload_bl.bin",
+      "nvidia/tu116/gr/fecs_bl.bin",
+      "nvidia/tu116/gr/fecs_data.bin",
+      "nvidia/tu116/gr/fecs_inst.bin",
+      "nvidia/tu116/gr/fecs_sig.bin",
+      "nvidia/tu116/gr/gpccs_bl.bin",
+      "nvidia/tu116/gr/gpccs_data.bin",
+      "nvidia/tu116/gr/gpccs_inst.bin",
+      "nvidia/tu116/gr/gpccs_sig.bin",
+      "nvidia/tu116/gr/sw_bundle_init.bin",
+      "nvidia/tu116/gr/sw_ctx.bin",
+      "nvidia/tu116/gr/sw_method_init.bin",
+      "nvidia/tu116/gr/sw_nonctx.bin",
+      "nvidia/tu116/gr/sw_veid_bundle_init.bin",
+      "nvidia/tu116/nvdec/scrubber.bin",
+      "nvidia/tu116/sec2/desc.bin",
+      "nvidia/tu116/sec2/image.bin",
+      "nvidia/tu116/sec2/sig.bin"
+    ],
+    "gsp": [
+      "nvidia/tu116/gsp/booter_load-570.144.bin",
+      "nvidia/tu116/gsp/booter_unload-570.144.bin",
+      "nvidia/tu116/gsp/bootloader-570.144.bin (lien vers tu102)",
+      "nvidia/tu116/gsp/gen_bootloader-570.144.bin (lien vers tu102)",
+      "nvidia/tu116/gsp/gsp-570.144.bin (lien vers tu102, image GSP-RM)",
+      "nvidia/tu116/gsp/booter_load-535.113.01.bin",
+      "nvidia/tu116/gsp/booter_unload-535.113.01.bin",
+      "nvidia/tu116/gsp/bootloader-535.113.01.bin (lien vers tu102)",
+      "nvidia/tu116/gsp/gsp-535.113.01.bin (lien vers tu102, image GSP-RM)"
+    ],
+    "licence": "LICENCE.nvidia"
+  }
+}

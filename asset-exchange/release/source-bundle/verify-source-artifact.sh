@@ -57,7 +57,7 @@ from pathlib import PurePosixPath
 archive_path, sbom_path, expected_sha, expected_tree = sys.argv[1:5]
 root = "gpu.k.p2p-asset-exchange-source-v1"
 scope = [".github/workflows/asset-exchange-*.yml",
-         ".github/workflows/workspace-reliability.yml",
+         ".github/workflows/asset-exchange-doge-manual.yml",
          "asset-exchange/**", "docs/asset-exchange/**"]
 
 def git(*args):
@@ -70,7 +70,7 @@ source_epoch = int(git("show", "-s", "--format=%ct", expected_sha))
 def allowed(relative: str) -> bool:
     return (
         relative == "SOURCE_BUNDLE_INFO.json"
-        or relative == ".github/workflows/workspace-reliability.yml"
+        or relative == ".github/workflows/asset-exchange-doge-manual.yml"
         or relative.startswith("asset-exchange/")
         or relative.startswith("docs/asset-exchange/")
         or (
@@ -98,7 +98,7 @@ for record in git("ls-tree", "-r", "-z", expected_sha).split(b"\0"):
     if mode not in ("100644", "100755") or kind != "blob":
         raise SystemExit("nonregular source Git entry forbidden: " + relative)
     git_files[relative] = oid
-if ".github/workflows/workspace-reliability.yml" not in git_files:
+if ".github/workflows/asset-exchange-doge-manual.yml" not in git_files:
     raise SystemExit("source workflow caller missing")
 
 with open(sbom_path, "r", encoding="utf-8") as f:

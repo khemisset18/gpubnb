@@ -34,13 +34,14 @@ test('rejects impossible memory and metric values', () => {
   assert.throws(() => sanitizeAccelerators([{ ...valid, memoryTotalMiB: 10, memoryUsedMiB: 11 }]), /memory_used_exceeds_total/);
   assert.throws(() => sanitizeAccelerators([{ ...valid, utilizationPercent: 101 }]),
     (error: unknown) => error instanceof ZodError && error.issues.some(issue =>
-      issue.code === 'too_big' && issue.path.join('.') === '0.utilizationPercent'
-      && issue.maximum === 100 && issue.inclusive === true));
+      issue.code === 'too_big' && issue.maximum === 100 &&
+      issue.inclusive === true && issue.path.join('.') === '0.utilizationPercent'));
   assert.throws(() => sanitizeAccelerators([{ ...valid, temperatureC: -274 }]),
     (error: unknown) => error instanceof ZodError && error.issues.some(issue =>
-      issue.code === 'too_small' && issue.path.join('.') === '0.temperatureC'
-      && issue.minimum === -273.15 && issue.inclusive === true));
-  assert.doesNotThrow(() => sanitizeAccelerators([{ ...valid, utilizationPercent: 100, temperatureC: -273.15 }]));
+      issue.code === 'too_small' && issue.minimum === -273.15 &&
+      issue.inclusive === true && issue.path.join('.') === '0.temperatureC'));
+  // Exact boundary values remain legal.
+  assert.equal(sanitizeAccelerators([{ ...valid, utilizationPercent: 100, temperatureC: -273.15 }])[0]?.utilizationPercent, 100);
 });
 
 test('selects a compatible primary GPU without excluding other devices', () => {

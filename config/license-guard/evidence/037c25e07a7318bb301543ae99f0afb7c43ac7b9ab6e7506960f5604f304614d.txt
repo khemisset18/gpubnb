@@ -1,0 +1,6 @@
+giget@2.0.0 · licence determination
+Declared in package.json: MIT
+Determined licence: MIT
+Archive: https://registry.npmjs.org/giget/-/giget-2.0.0.tgz (sha512-L5bGsVkxJbJgdnwyuheIunkGatUF/zssUoxxjACCseZYAVbaqdh9Tsmmlkl8vYan09H7sbvKt4pS8GqKLBrEzA==)
+Files examined: LICENSE sha256 858a63872e40ca764098e48cfcec054efaa1330dfa6c7d5c0b3fdcb3a44a9d95
+LICENSE contains the MIT text of giget and, for bundled third-party code, the ISC texts of node-tar, fs-minipass, minipass and the Blue Oak Model License 1.0.0 text of the bundled isaacs packages that use it. ISC and BlueOak-1.0.0 are permissive and only require the licence text to accompany copies; all texts are reproduced in the notice.

@@ -1,0 +1,12 @@
+[Unit]
+Description=GPUbnb host reserve and rental resource limits
+Before=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/gpubnb-resources
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target

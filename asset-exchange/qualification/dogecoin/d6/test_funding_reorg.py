@@ -31,7 +31,7 @@ def job_condition(text,job):
 class FundingReorgBoundaries(unittest.TestCase):
     def test_manual_route_matrix_is_closed_for_all_existing_modes(self):
         root=Path(__file__).resolve().parents[4]
-        text=(root/'.github/workflows/workspace-reliability.yml').read_text()
+        text=(root/'.github/workflows/asset-exchange-doge-manual.yml').read_text()
         jobs=['doge-d3-private-manual','doge-recovery-multinode-private-manual',
               'doge-source-audit-manual','doge-recovery-consistency-private-manual',
               'doge-rbf-boundaries-private-manual']

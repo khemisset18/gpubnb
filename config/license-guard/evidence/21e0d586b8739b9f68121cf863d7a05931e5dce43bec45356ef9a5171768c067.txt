@@ -1,0 +1,6 @@
+exsolve@1.1.0 · licence determination
+Declared in package.json: MIT
+Determined licence: MIT
+Archive: https://registry.npmjs.org/exsolve/-/exsolve-1.1.0.tgz (sha512-D+42+T12DdIlJM3uepa55qGiL3sYdLBOxIl2ifQCzCHz4c7eiolaHsi3BIqEr7JxBzxv2pYZQX9kw16ziMcEmw==)
+Files examined: LICENSE sha256 d37af134e0d0b998393188394202052e2ff6cd5d18efb2fcc81ba7b00ad77b75
+LICENSE contains four MIT texts: exsolve (Pooya Parsa), the import-meta-resolve code it derives from (Titus Wormer), Node.js (Node.js contributors) and the parts of Node.js originating from joyent/node (Joyent, Inc.). Each text is MIT; all four are reproduced in the notice.

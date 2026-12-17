@@ -1,6 +1,9 @@
 use serde::{Deserialize, Serialize};
 
-pub const MANAGED_POOL_FEE_BPS: u16 = 100;
+/// GPUbnb takes no commission on mining, in any mode (owner decision, 16 December 2026).
+/// The only fees an owner pays are the pool's and, for closed miners, the miner author's,
+/// both shown before activation.
+pub const MANAGED_POOL_FEE_BPS: u16 = 0;
 pub const BASIS_POINTS_DENOMINATOR: u128 = 10_000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -42,11 +45,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn managed_pool_charges_exactly_one_percent() {
+    fn managed_pool_charges_no_gpubnb_commission() {
         let split = calculate_reward_split(1_000_000, MiningFeeMode::ManagedGpuBnbPool);
-        assert_eq!(split.platform_atomic_units, 10_000);
-        assert_eq!(split.owner_atomic_units, 990_000);
-        assert_eq!(split.fee_basis_points, 100);
+        assert_eq!(split.platform_atomic_units, 0);
+        assert_eq!(split.owner_atomic_units, 1_000_000);
+        assert_eq!(split.fee_basis_points, 0);
     }
 
     #[test]

@@ -11,6 +11,7 @@ import {
   WorkspaceSessionStatus,
 } from '@prisma/client';
 import { Redis } from 'ioredis';
+import { admitBookingForTest, admitLaunchForTest } from './helpers/admission.js';
 
 // Real concurrency tests against a real local Postgres+Redis for the two remaining
 // confirmed sites: finalizeVerifiedDeveloperStop (workspace-stop-finalizer.ts) and
@@ -63,6 +64,7 @@ async function seedBooking(prisma: PrismaClient, suffix: string, options: { book
   });
   const booking = await prisma.booking.create({
     data: {
+      ...await admitBookingForTest(prisma, { buyerId: renter.id, listingId: listing.id }),
       buyerId: renter.id, listingId: listing.id, idempotencyKey: `idem_stopset_${suffix}`,
       startsAt: new Date(now.getTime() - 3_600_000), endsAt: new Date(now.getTime() - 60_000),
       quotedLamports: 1_000_000n, validSeconds: 3600, expectedSeconds: 3600, status: options.bookingStatus,
@@ -134,6 +136,7 @@ withPrismaAndRedis('two concurrent finalizations of the same Developer stop: onl
     const activatedAt = new Date(Date.now() - 120_000);
     const session = await prisma.workspaceSession.create({
       data: {
+        admissionDecisionId: await admitLaunchForTest(prisma, { bookingId: seed.booking.id, machineWorkspaceId: machineWorkspace.id }),
         bookingId: seed.booking.id, renterId: seed.renter.id, machineId: seed.machine.id, machineWorkspaceId: machineWorkspace.id,
         status: WorkspaceSessionStatus.STOP_REQUESTED, isolationType: 'DOCKER', resourceLimits: {},
         startedAt: activatedAt, readyAt: activatedAt, expiresAt: new Date(Date.now() + 3_600_000),

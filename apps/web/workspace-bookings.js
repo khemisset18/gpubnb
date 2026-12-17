@@ -42,6 +42,9 @@ import { DeveloperPhase, deriveDeveloperPhase, preparationLabel, resolveWorkspac
   const securityLabActionInFlight=new Set();
   const securityLabErrors=new Map();
   const securityLabDetailByBooking=new Map();
+  const vmGpuActionInFlight=new Set();
+  const vmGpuErrors=new Map();
+  const vmGpuDetailByBooking=new Map();
 
   async function request(path,options={}){
     const headers={accept:'application/json',...(options.headers||{})};
@@ -283,6 +286,32 @@ import { DeveloperPhase, deriveDeveloperPhase, preparationLabel, resolveWorkspac
     return `<article class="list-row" data-security-lab-row="${escapeHTML(booking.id)}"><div><strong>Security Lab · ${title}</strong>${errorHTML}</div><div class="actions">${action}${badge}</div></article>`;
   }
 
+  function vmGpuBlockHTML(booking,job,detail,errorMessage){
+    const phase=deriveDeveloperPhase({bookingStatus:booking.status,gpuProofJob:job,workspaceDetail:detail});
+    if(phase===DeveloperPhase.HIDDEN)return '';
+    const title=escapeHTML(booking.listing?.title||'Réservation GPU');
+    const errorHTML=errorMessage?`<div class="muted">${escapeHTML(errorMessage)}</div>`:'';
+    let action='';let badge=`<span class="badge">${escapeHTML(detail?.status||'')}</span>`;
+    if(phase===DeveloperPhase.CREATE){
+      action=`<button class="button button-primary" type="button" data-create-vm-gpu="${escapeHTML(booking.id)}">Créer ma machine virtuelle GPU</button>`;
+      badge='';
+    }else if(phase===DeveloperPhase.PREPARING){
+      action=`<span class="muted">${escapeHTML(preparationLabel(detail))}</span>`;
+      badge='';
+    }else if(phase===DeveloperPhase.OPEN){
+      // The VM's own screen (noVNC) in a new tab: the renter installs and runs
+      // their own system and drivers with the whole card (VFIO).
+      action=`<button class="button button-primary" type="button" data-open-vm-gpu="${escapeHTML(booking.id)}">Ouvrir l'écran de la VM</button>`;
+      badge='<span class="badge ok">PRÊT</span>';
+    }else if(phase===DeveloperPhase.RETRY){
+      action=`<button class="button" type="button" data-retry-vm-gpu="${escapeHTML(booking.id)}">Réessayer</button>`;
+      badge=`<span class="badge warn">${escapeHTML(detail?.preparation?.errorCode||detail?.status||'ÉCHEC')}</span>`;
+    }else if(phase===DeveloperPhase.ENDED){
+      badge=`<span class="badge">${escapeHTML(detail?.status||'TERMINÉ')}</span>`;
+    }
+    return `<article class="list-row" data-vm-gpu-row="${escapeHTML(booking.id)}"><div><strong>Machine virtuelle GPU · ${title}</strong>${errorHTML}</div><div class="actions">${action}${badge}</div></article>`;
+  }
+
   function rowHTML(booking,job,history=false){
     const title=escapeHTML(booking.listing?.title||'Réservation GPU');
     if(!job){
@@ -449,7 +478,20 @@ import { DeveloperPhase, deriveDeveloperPhase, preparationLabel, resolveWorkspac
         row.booking,row.job,securityLabDetailByBooking.get(row.booking.id)||null,securityLabErrors.get(row.booking.id),
       )).join('');
 
-      root.innerHTML=`${active.length?active.map(row=>rowHTML(row.booking,row.job)).join(''):'<div class="empty-state"><p class="muted">Aucune réservation active.</p></div>'}${developerHTML}${dataHTML}${aiHTML}${videoHTML}${audioHTML}${apiHTML}${mobileHTML}${securityLabHTML}${failureNotice}${history.length?`<details class="workspace-history"><summary>Historique des réservations (${history.length})</summary>${history.map(row=>rowHTML(row.booking,row.job,true)).join('')}</details>`:''}`;
+      await Promise.all(eligible.filter(row=>!vmGpuActionInFlight.has(row.booking.id)).map(async row=>{
+        try{
+          const detail=await request(`/bookings/${encodeURIComponent(row.booking.id)}/workspace/vm-gpu/status`);
+          vmGpuDetailByBooking.set(row.booking.id,detail);
+        }catch(error){
+          if(error.status===404){vmGpuDetailByBooking.set(row.booking.id,null);}
+        }
+      }));
+
+      const vmGpuHTML=eligible.map(row=>vmGpuBlockHTML(
+        row.booking,row.job,vmGpuDetailByBooking.get(row.booking.id)||null,vmGpuErrors.get(row.booking.id),
+      )).join('');
+
+      root.innerHTML=`${active.length?active.map(row=>rowHTML(row.booking,row.job)).join(''):'<div class="empty-state"><p class="muted">Aucune réservation active.</p></div>'}${developerHTML}${dataHTML}${aiHTML}${videoHTML}${audioHTML}${apiHTML}${mobileHTML}${securityLabHTML}${vmGpuHTML}${failureNotice}${history.length?`<details class="workspace-history"><summary>Historique des réservations (${history.length})</summary>${history.map(row=>rowHTML(row.booking,row.job,true)).join('')}</details>`:''}`;
 
       root.querySelectorAll('[data-prepare-compute]').forEach(button=>button.addEventListener('click',async()=>{
         button.disabled=true;button.textContent='Préparation Compute…';
@@ -784,6 +826,46 @@ import { DeveloperPhase, deriveDeveloperPhase, preparationLabel, resolveWorkspac
         const bookingId=button.dataset.openSecurityLab;
         runSecurityLabAction(bookingId,button,'Ouverture…',async()=>{
           const access=await request(`/bookings/${encodeURIComponent(bookingId)}/workspace/security-lab/access`,{method:'POST'});
+          const url=resolveWorkspaceOpenUrl(GATEWAY,access);
+          window.open(url,'_blank','noopener');
+        });
+      }));
+
+      async function runVmGpuAction(bookingId,button,busyText,run){
+        if(vmGpuActionInFlight.has(bookingId))return;
+        vmGpuActionInFlight.add(bookingId);
+        button.disabled=true;const originalText=button.textContent;button.textContent=busyText;
+        vmGpuErrors.delete(bookingId);
+        try{
+          await run();
+          vmGpuActionInFlight.delete(bookingId);
+          await render();
+        }catch(error){
+          vmGpuActionInFlight.delete(bookingId);
+          vmGpuErrors.set(bookingId,error.message||'Action impossible.');
+          button.disabled=false;button.textContent=originalText;
+          await render();
+        }
+      }
+
+      root.querySelectorAll('[data-create-vm-gpu]').forEach(button=>button.addEventListener('click',()=>{
+        const bookingId=button.dataset.createVmGpu;
+        runVmGpuAction(bookingId,button,'Création…',()=>
+          request(`/bookings/${encodeURIComponent(bookingId)}/workspace/vm-gpu`,{method:'POST'}),
+        );
+      }));
+
+      root.querySelectorAll('[data-retry-vm-gpu]').forEach(button=>button.addEventListener('click',()=>{
+        const bookingId=button.dataset.retryVmGpu;
+        runVmGpuAction(bookingId,button,'Nouvelle tentative…',()=>
+          request(`/bookings/${encodeURIComponent(bookingId)}/workspace/retry`,{method:'POST'}),
+        );
+      }));
+
+      root.querySelectorAll('[data-open-vm-gpu]').forEach(button=>button.addEventListener('click',()=>{
+        const bookingId=button.dataset.openVmGpu;
+        runVmGpuAction(bookingId,button,'Ouverture…',async()=>{
+          const access=await request(`/bookings/${encodeURIComponent(bookingId)}/workspace/vm-gpu/access`,{method:'POST'});
           const url=resolveWorkspaceOpenUrl(GATEWAY,access);
           window.open(url,'_blank','noopener');
         });
