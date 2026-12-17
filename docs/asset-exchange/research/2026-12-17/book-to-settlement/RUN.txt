@@ -1,0 +1,6 @@
+Run: https://github.com/khemisset18/gpubnb/actions/runs/50141736275 (commit 41923b1b6a1b532e6bbd7cab6e131a5594ebb627), job ltc-btc-swap, step "Order book to settlement, BTC/DOGE". All 4 jobs green (LTC/BTC 9/9, LTC/DOGE 9/9, ZEC pairs 5/5 each unchanged).
+1. Gossip transport: 5 multi-node tests pass in the job (node --test asset-exchange/p2p-node/test).
+2. Two order-book nodes (separate TCP peers) receive Alice's BTC->DOGE offer and Bob's DOGE->BTC offer by gossip; both compute the same single match: free (fees 0/0), custody NONE, HTLC_SECRET_HASH_V1.
+3. The Regtest HTLC harness takes its amounts from that match (4 BTC against 1000 DOGE) and runs 10/10 scenarios on Bitcoin Core 31.1 + Dogecoin Core 1.14.9: book_match, provenance, timeout_ordering, happy_path, bob_refuses_lock, alice_vanishes, wrong_amount_lock, reorg_lock_and_claim, fees_and_rbf, external_signer.
+Field names such as aliceLockLtc/bobClaimLtc are the harness's historical labels for the long leg (here BTC).
+settlementAllowedCommercially=false: lab only, Regtest, no real funds.
