@@ -115,6 +115,8 @@ jobs:
             if ($ids -notcontains $id) { throw "vm-gpu-readiness is missing check $id (got: $($ids -join ', '))." }
           }
           if (($readinessExit -eq 0) -ne [bool]$readiness.ready) { throw 'vm-gpu-readiness exit code and verdict disagree.' }
+          # Exit 1 (not ready) is the expected verdict here; do not let it end the step.
+          $global:LASTEXITCODE = 0
 
       - name: Build standalone agent
         shell: pwsh
