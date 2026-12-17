@@ -132,3 +132,29 @@ Il reste à faire, avant le statut « qualifié en interne » :
 - mesurer les frais et la congestion sur un réseau de test public ;
 - qualifier un signataire matériel ;
 - obtenir un audit indépendant.
+
+## 9. Exchange complet : transport, routes et BTC/DOGE (17/12)
+
+Tout reste en Regtest, sans fonds réels.
+
+| Élément | Ce qui est fait | Preuve |
+|---|---|---|
+| **Transport du carnet d'ordres** (`asset-exchange/p2p-node/`) | Chaque utilisateur lance un nœud (`bin/gpubnb-book-node.mjs`) et choisit ses pairs. À la connexion, deux nœuds comparent l'empreinte de leur carnet et s'envoient ce qui manque. Une offre nouvelle est relayée une seule fois par nœud. Chaque élément reçu est revérifié (signature du créateur, gratuité). Un pair qui envoie trop d'éléments invalides ou une trame trop grande est déconnecté. GPUbnb ne fait tourner aucun serveur | 5 tests : ligne de 5 nœuds, réseau coupé puis recollé, relais qui forge une offre, pair qui inonde, triangle sans boucle. Essai manuel à deux processus |
+| **BTC/DOGE en HTLC** | La paire manquait. Le banc HTLC accepte maintenant BTC comme jambe longue (`PAIR_LONG=bitcoin`, 12 blocs BTC contre 30 blocs DOGE, marge 30 min). 10 scénarios sur 10, dont réorganisations, frais et signataire externe | [Run 50141736275](https://github.com/khemisset18/gpubnb/actions/runs/50141736275), `research/2026-12-17/book-to-settlement` |
+| **De l'offre au règlement** | Deux nœuds du carnet reçoivent les offres d'Alice et de Bob par le réseau, calculent chacun le même appariement (frais 0, aucune garde), puis le banc Regtest règle l'échange avec ces montants | Même run, scénario `book_match` |
+| **XMR/DOGE et ZEC/XMR** (`core/src/swap-routes.mjs`) | Pas de protocole direct sûr. Le planificateur propose deux échanges testés via LTC (ou BTC). Il signale que la route n'est pas atomique de bout en bout : entre les deux échanges, l'utilisateur détient des LTC dans son propre portefeuille (risque de prix, et il les garde si personne ne prend le second échange). Personne d'autre ne détient les fonds. Aucune route n'est inventée si une jambe manque | 4 tests |
+
+Matrice des 9 paires de la mission plus BTC/DOGE :
+
+| Paire | Statut | Protocole |
+|---|---|---|
+| LTC/BTC, LTC/DOGE, BTC/DOGE | Testé en laboratoire | HTLC |
+| ZEC/LTC, ZEC/BTC, ZEC/DOGE | Testé en laboratoire | HTLC (ZEC transparent) |
+| XMR/BTC, XMR/LTC | Testé en laboratoire | Signatures adaptatrices (BasicSwap) + veilleur GPUbnb |
+| XMR/DOGE, ZEC/XMR | Route en deux échanges testés via LTC | Adaptateur + HTLC |
+
+Ce qui ne peut pas se faire dans ce dépôt sans argent ni tiers :
+- mesurer les frais et la congestion sur un réseau public ;
+- qualifier un portefeuille matériel ;
+- un audit indépendant ;
+- l'avis d'un avocat sur MiCA (dossier prêt, voir `docs/compliance/EXCHANGE_MICA_DECENTRALISATION_DOSSIER.md`).

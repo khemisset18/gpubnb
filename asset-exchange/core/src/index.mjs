@@ -13,3 +13,4 @@ export * from "./state-machine.mjs";
 export * from "./pair-protocols.mjs";
 export * from "./matching.mjs";
 export * from "./p2p-offer-book.mjs";
+export * from "./swap-routes.mjs";

@@ -8,6 +8,8 @@ on:
       - asset-exchange/qualification/litecoin/**
       - asset-exchange/qualification/monero/**
       - asset-exchange/qualification/pairs/**
+      - asset-exchange/p2p-node/**
+      - asset-exchange/core/src/**
       - asset-exchange/qualification/zcash/pair_htlc.rs
       - .github/workflows/asset-exchange-ltc-xmr-regtest.yml
   workflow_dispatch:
@@ -156,6 +158,38 @@ jobs:
             -connect=0 -listen=0 -dnsseed=0 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
           for i in $(seq 60); do
             "$DOGECOIN_BIN_DIR/dogecoin-cli" -regtest -datadir="$DOGECOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 && break
+            sleep 1
+          done
+          python3 asset-exchange/qualification/pairs/segwit_htlc_swap.py
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+
+      - name: Order book to settlement, BTC/DOGE (offers gossiped between two P2P nodes, then HTLC on Regtest)
+        env:
+          BITCOIN_REGTEST_DATADIR: ${{ runner.temp }}/pair/btc2
+          DOGECOIN_REGTEST_DATADIR: ${{ runner.temp }}/pair/doge2
+          PAIR_LONG: bitcoin
+          PAIR_SHORT: dogecoin
+          PAIR_MATCH: ${{ runner.temp }}/pair/evidence/btc-doge-book-match.json
+          PAIR_EVIDENCE: ${{ runner.temp }}/pair/evidence/btc-doge-swap.jsonl
+        run: |
+          set -euo pipefail
+          node --test asset-exchange/p2p-node/test/*.test.mjs
+          node asset-exchange/p2p-node/tools/regtest-match.mjs --long bitcoin --short dogecoin \
+            --long-amount 400000000 --short-amount 100000000000 | tee "$PAIR_MATCH"
+          "$BITCOIN_BIN_DIR/bitcoin-cli" -regtest -datadir="$LAB/btc" stop
+          "$DOGECOIN_BIN_DIR/dogecoin-cli" -regtest -datadir="$LAB/doge" stop
+          while pgrep -x bitcoind >/dev/null || pgrep -x dogecoind >/dev/null; do sleep 1; done
+          mkdir -m 700 "$BITCOIN_REGTEST_DATADIR" "$DOGECOIN_REGTEST_DATADIR"
+          "$BITCOIN_BIN_DIR/bitcoind" -regtest -daemon -server -txindex=1 -datadir="$BITCOIN_REGTEST_DATADIR" \
+            -connect=0 -listen=0 -dnsseed=0 -fallbackfee=0.0001 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          "$DOGECOIN_BIN_DIR/dogecoind" -regtest -daemon -server -txindex=1 -datadir="$DOGECOIN_REGTEST_DATADIR" \
+            -connect=0 -listen=0 -dnsseed=0 -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1
+          for i in $(seq 60); do
+            "$BITCOIN_BIN_DIR/bitcoin-cli" -regtest -datadir="$BITCOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 \
+              && "$DOGECOIN_BIN_DIR/dogecoin-cli" -regtest -datadir="$DOGECOIN_REGTEST_DATADIR" getblockcount >/dev/null 2>&1 && break
             sleep 1
           done
           python3 asset-exchange/qualification/pairs/segwit_htlc_swap.py

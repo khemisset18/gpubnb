@@ -69,10 +69,11 @@ Statut technique, pas commercial. Toutes les preuves viennent de Regtest, sans f
 | LTC/BTC, LTC/DOGE (HTLC) | Testé en laboratoire, 9 scénarios chacune (réorganisation, frais/RBF/CPFP, signataire externe) | [Run 49688806489](https://github.com/khemisset18/gpubnb/actions/runs/49688806489) |
 | LTC/ZEC, BTC/ZEC, DOGE/ZEC (HTLC, ZEC transparent) | Testé en laboratoire, 5 scénarios chacune | Même run |
 | XMR/BTC, XMR/LTC (signatures adaptatrices, BasicSwap MIT) | Testé en laboratoire. Réorganisation du verrou A : l'échange se termine avec le veilleur GPUbnb qui rediffuse le verrou, et s'arrête sans perte sans lui. Réorganisation du verrou XMR : l'échange se termine | [Run 49688790683](https://github.com/khemisset18/gpubnb/actions/runs/49688790683) |
-| XMR/DOGE | Bloqué : BasicSwap refuse la paire | Run 49458476447 |
-| ZEC/XMR | Recherche | — |
+| BTC/DOGE (HTLC) | Testé en laboratoire le 17/12, 10 scénarios, montants pris dans un appariement calculé par deux nœuds du carnet P2P | [Run 50141736275](https://github.com/khemisset18/gpubnb/actions/runs/50141736275) |
+| XMR/DOGE | Pas de protocole direct (BasicSwap refuse la paire, run 49458476447). Disponible en **deux échanges** via LTC : XMR/LTC puis LTC/DOGE, chacun testé, mais pas atomique de bout en bout | `core/src/swap-routes.mjs` |
+| ZEC/XMR | Pas de protocole direct (recherche). Disponible en deux échanges via LTC : ZEC/LTC puis LTC/XMR, même réserve | Même module |
 
-Le détail est dans `docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md`, section 8. Le verdict commercial de la section 1 ne change pas.
+Le détail est dans `docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md`, sections 8 et 9. Le verdict commercial de la section 1 ne change pas.
 
 ## 5. Réglementation France et UE (vérifiée le 15 décembre 2026)
 
@@ -142,6 +143,6 @@ Décision du propriétaire : l'Exchange est gratuit (aucune commission, aucun ab
 | Carnet d'ordres pair à pair : offres et annulations signées Ed25519 par la clé du créateur, fusion par union d'ensembles (convergence quel que soit l'ordre des messages), appariement déterministe calculé par chaque client | `core/src/p2p-offer-book.mjs` (vérification) et `wallet-agent/p2p-book-signer.mjs` (signature, sur l'appareil de l'utilisateur) | `core/test/p2p-offer-book.test.mjs` (convergence de 3 pairs, offre forgée, offre altérée, annulation par une autre clé, offre payante, résurrection impossible) |
 | Aperçu DOGE déplacé hors du site de la marketplace | `asset-exchange/web/preview/` | `web/test/trust-wallet-doge.test.mjs` |
 
-Ce qui reste central et doit devenir optionnel (liste complète C-1 à C-14 dans `EXCHANGE_MICA_DECENTRALISATION_DOSSIER.md`) : le serveur API et ses sessions liées au SSO de la marketplace, PostgreSQL et Redis comme carnet, l'interrupteur `operator_state`, le liage des offres à un `deploymentId` d'opérateur, le worker qui diffuse les transactions et le veilleur de verrou XMR prévu sur une machine d'opérateur. Le transport du carnet n'est pas encore choisi : le réseau SMSG de BasicSwap (MIT) et les relais Nostr sont les deux candidats.
+Ce qui reste central et doit devenir optionnel (liste complète C-1 à C-14 dans `EXCHANGE_MICA_DECENTRALISATION_DOSSIER.md`) : le serveur API et ses sessions liées au SSO de la marketplace, PostgreSQL et Redis comme carnet, l'interrupteur `operator_state`, le liage des offres à un `deploymentId` d'opérateur, le worker qui diffuse les transactions et le veilleur de verrou XMR prévu sur une machine d'opérateur. Le transport du carnet existe depuis le 17/12 : `asset-exchange/p2p-node/` relie directement les nœuds des utilisateurs en TCP, chacun choisissant ses pairs, sans serveur ni liste d'amorçage GPUbnb (5 tests à plusieurs nœuds, [run 50141736275](https://github.com/khemisset18/gpubnb/actions/runs/50141736275)). Un pont vers le réseau SMSG de BasicSwap ou vers Nostr reste possible plus tard.
 
 Ce qui ne change pas : la gratuité, le code ouvert ou l'absence de garde ne suffisent pas à sortir de MiCA (considérant 22, appréciation au cas par cas). **NO-GO maintenu** jusqu'à l'avis d'un professionnel sur le dossier.

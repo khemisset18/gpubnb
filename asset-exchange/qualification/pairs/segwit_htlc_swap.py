@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Cross-chain HTLC swap LTC <-> BTC (both P2WSH) or LTC <-> DOGE (DOGE leg legacy P2SH) on Regtest.
+"""Cross-chain HTLC swap on Regtest: Alice's long leg on LTC or BTC (P2WSH), Bob's short leg on BTC
+(P2WSH) or DOGE (legacy P2SH, doge_leg.DogeChain).
 
-PAIR_SHORT selects Bob's chain: bitcoin (default) or dogecoin (doge_leg.DogeChain).
+PAIR_LONG selects Alice's chain: litecoin (default) or bitcoin. PAIR_SHORT selects Bob's chain:
+bitcoin (default) or dogecoin.
 
 Protocol HTLC_SECRET_HASH_V1, both legs P2WSH with the same SHA-256 hash:
   Alice gives LTC, wants BTC. Bob gives BTC, wants LTC.
@@ -47,7 +49,12 @@ BOB_LOCK_BLOCKS = {"bitcoin": 6, "dogecoin": 30}
 BOB_AMOUNT = {"bitcoin": 1 * 100_000_000, "dogecoin": 1000 * 100_000_000}
 # (refused, accepted) Alice/Bob block counts for the ordering scenario
 ORDER_GRID = {"bitcoin": ([[20, 20], [24, 6]], [[40, 6], [48, 6]]),
-              "dogecoin": ([[12, 30], [20, 30]], [[24, 30], [48, 30]])}
+              "dogecoin": ([[12, 30], [20, 30]], [[24, 30], [48, 30]]),
+              # BTC (long, 600 s blocks) against DOGE (short, 60 s blocks)
+              ("bitcoin", "dogecoin"): ([[3, 30], [5, 30]], [[6, 30], [12, 30]])}
+# Alice's (long) lock, in blocks of her own chain. PAIR_LONG selects her chain.
+ALICE_LOCK_BLOCKS = {"litecoin": 48, "bitcoin": 12}
+LONG_TICKER = {"litecoin": "LTC", "bitcoin": "BTC"}
 SAFETY_SECONDS = 1800  # Bob's refund must open at least 30 min before Alice's
 
 
@@ -140,17 +147,22 @@ def bob_accepts_lock(chain: Chain, txid: str, script: bytes, agreed: int) -> boo
     return seen["value"] == agreed and seen["confirmations"] >= 1
 
 
-def check_timeouts(alice_blocks_ltc: int, bob_blocks_btc: int, short: str = "bitcoin") -> None:
-    alice_s = alice_blocks_ltc * BLOCK_SECONDS["litecoin"]
+def check_timeouts(alice_blocks_ltc: int, bob_blocks_btc: int, short: str = "bitcoin",
+                   long: str = "litecoin") -> None:
+    alice_s = alice_blocks_ltc * BLOCK_SECONDS[long]
     bob_s = bob_blocks_btc * BLOCK_SECONDS[short]
     require(bob_s + SAFETY_SECONDS <= alice_s,
             f"unsafe time-lock ordering: Bob {bob_s}s, Alice {alice_s}s")
 
 
 def main() -> int:
-    ltc = Chain("litecoin", os.path.join(os.environ["LITECOIN_BIN_DIR"], "litecoin-cli"),
-                os.environ["LITECOIN_REGTEST_DATADIR"])
+    long = os.environ.get("PAIR_LONG", "litecoin")
+    require(long in ALICE_LOCK_BLOCKS, f"unsupported PAIR_LONG {long}")
+    ltc = Chain(long, os.path.join(os.environ[f"{long.upper()}_BIN_DIR"], f"{long}-cli"),
+                os.environ[f"{long.upper()}_REGTEST_DATADIR"])
+    alice_blocks = ALICE_LOCK_BLOCKS[long]
     short = os.environ.get("PAIR_SHORT", "bitcoin")
+    require(short != long, "PAIR_LONG and PAIR_SHORT must differ")
     if short == "dogecoin":
         from doge_leg import DogeChain
         btc = DogeChain(os.path.join(os.environ["DOGECOIN_BIN_DIR"], "dogecoin-cli"),
@@ -158,7 +170,7 @@ def main() -> int:
     else:
         btc = Chain("bitcoin", os.path.join(os.environ["BITCOIN_BIN_DIR"], "bitcoin-cli"),
                     os.environ["BITCOIN_REGTEST_DATADIR"])
-    pair = "LTC/" + {"bitcoin": "BTC", "dogecoin": "DOGE"}[short]
+    pair = LONG_TICKER[long] + "/" + {"bitcoin": "BTC", "dogecoin": "DOGE"}[short]
     bob_blocks = BOB_LOCK_BLOCKS[short]
     evidence = Path(os.environ.get("PAIR_EVIDENCE", pair.replace("/", "-").lower() + "-swap.jsonl")).open("w")
     results: dict[str, str] = {}
@@ -174,11 +186,23 @@ def main() -> int:
     os.chmod(tmp, 0o700)
     keys = []
     try:
-        record("provenance", litecoin=ltc.setup(), counterChain=short, counterNode=btc.setup())
+        record("provenance", **{long: ltc.setup()}, counterChain=short, counterNode=btc.setup())
         alice = EphemeralKey(tmp, "alice")
         bob = EphemeralKey(tmp, "bob")
         keys += [alice, bob]
         ltc_amount, btc_amount = 4 * COIN, BOB_AMOUNT[short]
+        match = None
+        if os.environ.get("PAIR_MATCH"):
+            # Amounts come from a match computed by two order-book nodes over the gossip
+            # transport (p2p-node/tools/regtest-match.mjs), not from constants.
+            match = json.loads(Path(os.environ["PAIR_MATCH"]).read_text())
+            require(match["long"]["chain"] == long and match["short"]["chain"] == short, "match is for another pair")
+            require(match["custody"] == "NONE" and set(match["feesAtomic"]) == {"0"}, "match is not free and non-custodial")
+            ltc_amount, btc_amount = int(match["long"]["amountAtomic"]), int(match["short"]["amountAtomic"])
+            record("book_match", matchId=match["matchId"], bookDigest=match["bookDigest"],
+                   transport=match["transport"], protocol=match["protocol"], feesAtomic=match["feesAtomic"],
+                   longAmount=ltc_amount, shortAmount=btc_amount,
+                   settlementAllowedCommercially=match["settlementAllowedCommercially"], labOnly=True)
 
         def scripts(secret_hash, t_ltc, t_btc):
             s_ltc = build_synthetic_htlc_script(secret_hash, bob.public, alice.public, t_ltc)
@@ -188,8 +212,8 @@ def main() -> int:
         # --- happy path ------------------------------------------------------
         secret = os.urandom(32)
         h = hashlib.sha256(secret).digest()
-        t_ltc, t_btc = ltc.height() + 48, btc.height() + bob_blocks
-        check_timeouts(t_ltc - ltc.height(), t_btc - btc.height(), short)
+        t_ltc, t_btc = ltc.height() + alice_blocks, btc.height() + bob_blocks
+        check_timeouts(t_ltc - ltc.height(), t_btc - btc.height(), short, long)
         s_ltc, s_btc = scripts(h, t_ltc, t_btc)
         a_lock = ltc.lock(s_ltc, ltc_amount)
         # Bob verifies Alice's lock independently before locking.
@@ -199,14 +223,15 @@ def main() -> int:
         pre = extract_preimage(btc, claim_btc, s_btc, h, b_lock)
         claim_ltc = ltc.broadcast(ltc.spend(s_ltc, a_lock, ltc.new_spk(), bob, branch="claim", preimage=pre))
         record("happy_path", aliceLockLtc=a_lock["txid"], bobLockBtc=b_lock["txid"], aliceClaimCounter=claim_btc,
-               bobClaimLtc=claim_ltc, preimageExtractedFromChain=True)
+               bobClaimLtc=claim_ltc, preimageExtractedFromChain=True,
+               fromBookMatch=match["matchId"] if match else None)
 
         # --- time-lock ordering ---------------------------------------------
-        grid = ORDER_GRID[short]
+        grid = ORDER_GRID[(long, short)] if long != "litecoin" else ORDER_GRID[short]
         refused_orders = []
         for a_blocks, b_blocks in grid[0] + grid[1]:
             try:
-                check_timeouts(a_blocks, b_blocks, short)
+                check_timeouts(a_blocks, b_blocks, short, long)
             except Fail:
                 refused_orders.append([a_blocks, b_blocks])
         require(refused_orders == grid[0], f"ordering check wrong: {refused_orders}")
@@ -227,8 +252,8 @@ def main() -> int:
         # --- Alice vanishes after both locks: both refund ----------------------
         secret = os.urandom(32)
         h = hashlib.sha256(secret).digest()
-        t_ltc, t_btc = ltc.height() + 48, btc.height() + bob_blocks
-        check_timeouts(t_ltc - ltc.height(), t_btc - btc.height(), short)
+        t_ltc, t_btc = ltc.height() + alice_blocks, btc.height() + bob_blocks
+        check_timeouts(t_ltc - ltc.height(), t_btc - btc.height(), short, long)
         s_ltc, s_btc = scripts(h, t_ltc, t_btc)
         a_lock = ltc.lock(s_ltc, ltc_amount)
         b_lock = btc.lock(s_btc, btc_amount)
@@ -245,7 +270,7 @@ def main() -> int:
         # --- Bob refuses an under-funded Alice lock ----------------------------
         secret = os.urandom(32)
         h = hashlib.sha256(secret).digest()
-        s_ltc, _ = scripts(h, ltc.height() + 48, btc.height() + bob_blocks)
+        s_ltc, _ = scripts(h, ltc.height() + alice_blocks, btc.height() + bob_blocks)
         underfunded = ltc.lock(s_ltc, ltc_amount - 1)
         require(not bob_accepts_lock(ltc, underfunded["txid"], s_ltc, ltc_amount), "under-funded lock accepted")
         record("wrong_amount_lock", lockedSats=underfunded["value"], agreedSats=ltc_amount, bobLocks=False)
@@ -254,7 +279,7 @@ def main() -> int:
         import hardening as H
         secret = os.urandom(32)
         h = hashlib.sha256(secret).digest()
-        t_ltc, t_btc = ltc.height() + 48, btc.height() + bob_blocks
+        t_ltc, t_btc = ltc.height() + alice_blocks, btc.height() + bob_blocks
         s_ltc, s_btc = scripts(h, t_ltc, t_btc)
         a_lock = ltc.lock(s_ltc, ltc_amount)
         require(not H.accepts_lock(ltc, a_lock, s_ltc, ltc_amount), "lock accepted at 1 confirmation")
@@ -277,7 +302,7 @@ def main() -> int:
         # --- hardening: fees, congestion and replacement (RBF) ---------------------
         secret = os.urandom(32)
         h = hashlib.sha256(secret).digest()
-        t_ltc, t_btc = ltc.height() + 48, btc.height() + bob_blocks
+        t_ltc, t_btc = ltc.height() + alice_blocks, btc.height() + bob_blocks
         s_ltc, s_btc = scripts(h, t_ltc, t_btc)
         a_lock = ltc.lock(s_ltc, ltc_amount)
         ltc.mine(H.MIN_CONF - 1)
@@ -301,7 +326,7 @@ def main() -> int:
         from external_signer import ExternalKey
         # Each signer spends on both chains (a claim on one, a refund on the other),
         # so its fee cap covers the larger of the two normal fees.
-        cap = max(H.NORMAL_FEE[btc.name], H.NORMAL_FEE["litecoin"])
+        cap = max(H.NORMAL_FEE[btc.name], H.NORMAL_FEE[ltc.name])
         ext_a = ExternalKey(max_fee=cap)  # Alice: claims the counter leg, refunds LTC
         ext_b = ExternalKey(max_fee=cap)  # Bob: claims LTC, refunds the counter leg
         keys += [ext_a, ext_b]
@@ -313,8 +338,8 @@ def main() -> int:
             k.seal()
         secret = os.urandom(32)
         h = hashlib.sha256(secret).digest()
-        t_ltc, t_btc = ltc.height() + 48, btc.height() + bob_blocks
-        check_timeouts(t_ltc - ltc.height(), t_btc - btc.height(), btc.name)
+        t_ltc, t_btc = ltc.height() + alice_blocks, btc.height() + bob_blocks
+        check_timeouts(t_ltc - ltc.height(), t_btc - btc.height(), btc.name, long)
         s_ltc = build_synthetic_htlc_script(h, ext_b.public, ext_a.public, t_ltc)
         s_btc = build_synthetic_htlc_script(h, ext_a.public, ext_b.public, t_btc)
         a_lock = ltc.lock(s_ltc, ltc_amount)
