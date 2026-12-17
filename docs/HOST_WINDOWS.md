@@ -9,7 +9,7 @@ Mise à jour : 17 décembre 2026.
 | Installer l'application, le service et le tunnel | Oui (`gpubnb-host-windows-x64.exe`, une seule fenêtre d'autorisation) | Oui (`.deb`) | Intégré |
 | Lier la machine au compte, prix, disponibilités | Oui | Oui | Oui |
 | Diagnostic du PC pour la location de VM avec GPU dédié | Oui : `gpubnb-agent vm-gpu-readiness` | `gpubnb-vmgpu preflight` | `gpubnb-vmgpu preflight` |
-| **Louer la carte entière en VM** | **Depuis le même PC, démarré sur GPUbnb OS** (clé USB ou second disque ; Windows et ses disques ne sont pas modifiés) | Sur GPUbnb OS | Oui (KVM/QEMU + VFIO) |
+| **Louer la carte entière en VM** | **Depuis le même PC** : il reste sous Windows et bascule tout seul sur GPUbnb OS le temps d'une location, puis revient (§4 bis) | Sur GPUbnb OS | Oui (KVM/QEMU + VFIO) |
 | Location de conteneurs GPU (Workspaces) dans Windows | Non (voir §3) | Non hors GPUbnb OS | Selon la qualification de chaque Workspace |
 
 La location tourne toujours sous GPUbnb OS. Sous Windows, l'application installe, relie, configure et vérifie le PC ; pour louer, le PC démarre sur GPUbnb OS, puis revient à Windows au redémarrage suivant.
@@ -48,6 +48,43 @@ Limite : les runners GitHub sont des Windows Server. Aucun essai n'a été fait 
 
    Il vérifie le démarrage UEFI, la virtualisation (VT-x/AMD-V, en tenant compte d'un Hyper-V actif qui masque ces drapeaux), la présence d'une carte dédiée NVIDIA, AMD ou Intel Arc, la mémoire (mêmes seuils que `gpubnb-vmgpu preflight`), Secure Boot et BitLocker (rappel de noter la clé de récupération). L'IOMMU et le groupe de la carte ne sont lisibles que depuis Linux : GPUbnb OS les vérifie à son premier démarrage. Code de sortie : 0 prêt, 1 pas prêt, 2 vérification impossible. `--json` donne le rapport machine. Aucun identifiant de la machine n'est collecté.
 3. Préparer la clé GPUbnb OS et démarrer dessus : `gpubnb-os/vm-gpu/windows/PROCEDURE_WINDOWS.md`.
+
+## 4 bis. Bascule automatique : le PC reste sous Windows tant que personne ne loue
+
+Demande du propriétaire (17 décembre 2026) : l'utilisateur se sert de son PC normalement ; s'il n'est pas là, la bascule se fait toute seule.
+
+Prérequis : GPUbnb OS installé à côté de Windows, sur un second disque ou une partition, avec sa propre entrée de démarrage UEFI nommée `GPUbnb OS`. L'entrée par défaut reste Windows et n'est jamais modifiée : une coupure de courant ou un plantage ramène toujours sous Windows.
+
+Règles (`agent/gpubnb_agent/boot_switch.py`, fonctions pures testées) :
+
+| Situation au moment d'une location de carte entière | Action |
+|---|---|
+| Bascule automatique non activée par le fournisseur, ou hors de ses disponibilités | Refus, la location n'est pas acceptée par ce PC |
+| Personne n'est connecté à Windows | Bascule automatique après 60 s d'avertissement |
+| L'utilisateur n'a touché ni clavier ni souris depuis 10 min | Bascule automatique après 3 min de compte à rebours annulable |
+| L'utilisateur est actif | Il est prévenu ; s'il ne répond pas en 2 min, il est considéré absent et la bascule suit (compte à rebours de 3 min) |
+| L'utilisateur refuse ou repousse | Refus définitif pour cette location |
+
+Retour à Windows, sous GPUbnb OS : seulement quand aucune location n'est active, que l'effacement (disque, variables UEFI, réinitialisation de la carte) est confirmé, qu'aucune réservation ne commence dans les 5 min, et 5 min après la fin de la location ; après un démarrage sans location, GPUbnb OS attend 15 min la réservation qui l'a déclenché. Un PC dédié peut rester sous GPUbnb OS.
+
+Mécanismes, tous intégrés aux systèmes et gratuits : `bcdedit /set {fwbootmgr} bootsequence {GUID}` puis `shutdown /r` sous Windows, `efibootmgr --bootnext` puis `systemctl reboot` sous GPUbnb OS. Ce sont des démarrages « une seule fois » (UEFI BootNext).
+
+Commandes (administrateur) :
+
+```text
+gpubnb-agent boot-switch status                    # entrées de démarrage ; code 0 si la cible est trouvée
+gpubnb-agent boot-switch to-gpubnb-os --yes [--countdown 60]
+gpubnb-agent boot-switch cancel --yes              # annule le redémarrage et le démarrage unique
+gpubnb-agent boot-switch to-windows --yes          # depuis GPUbnb OS
+```
+
+Preuves : 25 tests unitaires (bcdedit en français et dans une langue inconnue, efibootmgr, entrée absente ou en double refusée, identifiant injecté refusé, règles ci-dessus) ; en CI Windows, `boot-switch status` lit la vraie sortie de `bcdedit`.
+
+Reste à relier, dans l'ordre :
+
+1. **API** : une machine, deux systèmes. Windows annonce la capacité « carte entière par redémarrage » ; la réservation lui est attribuée, puis reprise par l'agent de GPUbnb OS de la même machine.
+2. **Host Desktop** : réglage « bascule automatique », fenêtre de prévenance (accepter, repousser, refuser) et lecture de l'inactivité dans la session de l'utilisateur (le service Windows, en session 0, ne la voit pas).
+3. **GPUbnb OS installé sur disque** avec son entrée UEFI `GPUbnb OS` et l'agent en service ; aujourd'hui l'ISO est une clé de test en mémoire vive.
 
 ## 5. Signature de l'installeur (B-12)
 

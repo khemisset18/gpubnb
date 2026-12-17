@@ -115,7 +115,16 @@ jobs:
             if ($ids -notcontains $id) { throw "vm-gpu-readiness is missing check $id (got: $($ids -join ', '))." }
           }
           if (($readinessExit -eq 0) -ne [bool]$readiness.ready) { throw 'vm-gpu-readiness exit code and verdict disagree.' }
-          # Exit 1 (not ready) is the expected verdict here; do not let it end the step.
+          # Real bcdedit output (admin runner, UEFI VM): the parser must find the
+          # firmware entries; no GPUbnb OS entry exists here, so exit 1 is expected.
+          $bootJson = (python -m gpubnb_agent boot-switch status | Out-String)
+          $bootExit = $LASTEXITCODE
+          Write-Host $bootJson
+          if ($bootExit -notin @(0, 1)) { throw "boot-switch status failed to run (exit $bootExit)." }
+          $boot = $bootJson | ConvertFrom-Json
+          if (@($boot.entries).Count -lt 1) { throw 'boot-switch status parsed no firmware entry from bcdedit.' }
+          if (@($boot.entries | Where-Object { $_.id -notmatch '^(\{[0-9a-f-]{36}\}|\{bootmgr\})$' }).Count -gt 0) { throw 'boot-switch status returned a malformed identifier.' }
+          # Exit 1 (not ready / no GPUbnb OS entry) is expected here; do not let it end the step.
           $global:LASTEXITCODE = 0
 
       - name: Build standalone agent

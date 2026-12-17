@@ -251,6 +251,60 @@ def command_vm_gpu_readiness(args: argparse.Namespace) -> int:
     return 0 if report["ready"] else 1
 
 
+def command_boot_switch(args: argparse.Namespace) -> int:
+    """Windows <-> GPUbnb OS on the same PC, one boot at a time (boot_switch.py)."""
+    from . import boot_switch as bs
+
+    windows = os.name == "nt"
+    try:
+        if args.boot_action == "status":
+            listing = bs.default_runner(["bcdedit", "/enum", "firmware"] if windows else ["efibootmgr"])
+            if listing.returncode != 0:
+                raise RuntimeError("boot_entries_unreadable (droits administrateur requis)")
+            entries = (bs.parse_bcdedit_firmware if windows else bs.parse_efibootmgr)(listing.stdout)
+            target = bs.GPUBNB_OS_LABEL if windows else bs.WINDOWS_LABEL
+            found = [entry for entry in entries if entry.label == target]
+            print_json({
+                "system": "windows" if windows else "gpubnb-os",
+                "target": target,
+                "targetFound": len(found) == 1,
+                "entries": [{"id": entry.identifier, "label": entry.label} for entry in entries],
+            })
+            return 0 if len(found) == 1 else 1
+        if not args.yes:
+            print("Ajoutez --yes : cette commande redémarre l'ordinateur.", file=sys.stderr)
+            return 2
+        if args.boot_action == "cancel":
+            if not windows:
+                raise RuntimeError("windows_only")
+            bs.execute(bs.plan_cancel_switch(), tolerate_first_failure=True)
+            print("Redémarrage annulé ; Windows reste le système de démarrage.")
+            return 0
+        if args.boot_action == "to-gpubnb-os":
+            if not windows:
+                raise RuntimeError("windows_only")
+            listing = bs.default_runner(["bcdedit", "/enum", "firmware"])
+            if listing.returncode != 0:
+                raise RuntimeError("boot_entries_unreadable (droits administrateur requis)")
+            entry = bs.find_entry(bs.parse_bcdedit_firmware(listing.stdout), bs.GPUBNB_OS_LABEL)
+            bs.execute(bs.plan_switch_to_gpubnb_os(entry, args.countdown))
+            print(f"Redémarrage sur GPUbnb OS dans {args.countdown} s (annuler : gpubnb-agent boot-switch cancel --yes).")
+            return 0
+        if args.boot_action == "to-windows":
+            if windows:
+                raise RuntimeError("gpubnb_os_only")
+            listing = bs.default_runner(["efibootmgr"])
+            if listing.returncode != 0:
+                raise RuntimeError("boot_entries_unreadable")
+            entry = bs.find_entry(bs.parse_efibootmgr(listing.stdout), bs.WINDOWS_LABEL)
+            bs.execute(bs.plan_return_to_windows(entry))
+            return 0
+    except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
+        print(f"Bascule impossible : {error}", file=sys.stderr)
+        return 2
+    return 2
+
+
 def command_status(_: argparse.Namespace) -> int:
     config = load_config()
     pid = _running_agent_pid()
@@ -1286,6 +1340,11 @@ def parser() -> argparse.ArgumentParser:
     list_cmd = file_commands.add_parser("list", help="lister les artefacts d'un job")
     list_cmd.add_argument("job_id", help="identifiant du job")
     list_cmd.set_defaults(handler=command_files_list)
+    boot = commands.add_parser("boot-switch", help="basculer ce PC entre Windows et GPUbnb OS, un démarrage à la fois")
+    boot.add_argument("boot_action", choices=["status", "to-gpubnb-os", "cancel", "to-windows"])
+    boot.add_argument("--yes", action="store_true", help="confirmer (redémarre l'ordinateur)")
+    boot.add_argument("--countdown", type=int, default=60, help="secondes avant le redémarrage (0 à 600)")
+    boot.set_defaults(handler=command_boot_switch)
     vm_gpu_readiness = commands.add_parser(
         "vm-gpu-readiness", help="Windows : ce PC peut-il louer sa carte entière via GPUbnb OS ?"
     )
