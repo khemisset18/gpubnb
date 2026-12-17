@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { planRoute } from "../src/swap-routes.mjs";
+import { PAIR_PROTOCOLS } from "../src/pair-protocols.mjs";
+
+const { HTLC_SECRET_HASH_V1: HTLC, ADAPTOR_SIG_XMR_V1: ADAPTOR } = PAIR_PROTOCOLS;
 
 test("a tested pair is traded directly and atomically", () => {
   const r = planRoute("litecoin", "zcash");
   assert.equal(r.kind, "DIRECT");
   assert.equal(r.atomicEndToEnd, true);
-  assert.equal(r.legs[0].protocol, "HTLC_SECRET_HASH_V1");
+  assert.equal(r.legs[0].protocol, HTLC);
 });
 
 test("XMR/DOGE has no direct protocol: two tested swaps through LTC, flagged as non-atomic end to end", () => {
@@ -22,14 +25,14 @@ test("XMR/DOGE has no direct protocol: two tested swaps through LTC, flagged as 
     assert.match(r.userExposure, /own wallet/);
   }
   const legs = planRoute("monero", "dogecoin").legs.map((l) => l.protocol);
-  assert.deepEqual(legs, ["ADAPTOR_SIG_XMR_V1", "HTLC_SECRET_HASH_V1"]);
+  assert.deepEqual(legs, [ADAPTOR, HTLC]);
 });
 
 test("ZEC/XMR goes ZEC -> LTC by HTLC, then LTC -> XMR by adaptor signatures", () => {
   const r = planRoute("zcash", "monero");
   assert.equal(r.kind, "TWO_LEGS");
   assert.equal(r.via, "litecoin");
-  assert.deepEqual(r.legs.map((l) => l.protocol), ["HTLC_SECRET_HASH_V1", "ADAPTOR_SIG_XMR_V1"]);
+  assert.deepEqual(r.legs.map((l) => l.protocol), [HTLC, ADAPTOR]);
   assert.equal(r.directPair.status, "RESEARCH");
 });
 
