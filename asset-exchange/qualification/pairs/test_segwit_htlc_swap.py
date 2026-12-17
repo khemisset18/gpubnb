@@ -20,6 +20,16 @@ class TimeoutOrdering(unittest.TestCase):
         for alice, bob in ORDER_GRID["dogecoin"][1]:
             check_timeouts(alice, bob, "dogecoin")
 
+    def test_bitcoin_long_against_dogecoin(self):
+        from segwit_htlc_swap import ALICE_LOCK_BLOCKS, BOB_LOCK_BLOCKS, ORDER_GRID
+        check_timeouts(ALICE_LOCK_BLOCKS["bitcoin"], BOB_LOCK_BLOCKS["dogecoin"], "dogecoin", "bitcoin")
+        refused, accepted = ORDER_GRID[("bitcoin", "dogecoin")]
+        for alice, bob in refused:
+            with self.assertRaises(Fail):
+                check_timeouts(alice, bob, "dogecoin", "bitcoin")
+        for alice, bob in accepted:
+            check_timeouts(alice, bob, "dogecoin", "bitcoin")
+
 
 if __name__ == "__main__":
     unittest.main()
