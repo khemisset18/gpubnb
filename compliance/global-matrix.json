@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "statuses": [
   "NON COMMENCÉ",
   "EN DÉVELOPPEMENT",
@@ -1557,6 +1557,34 @@
   },
   {
    "domain": "exchange",
+   "id": "pair-btc-doge",
+   "name": "Paire BTC/DOGE",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
+   "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
+   "changes": "banc HTLC avec BTC en jambe longue (PAIR_LONG), montants issus du carnet P2P (17/12)",
+   "tests": "segwit_htlc_swap PAIR_LONG=bitcoin PAIR_SHORT=dogecoin",
+   "results": "10/10",
+   "evidence": [
+    {
+     "kind": "ci-run",
+     "ref": "50141736275"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md"
+    }
+   ],
+   "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
+   "blockers": [
+    "frais et congestion sur réseau public",
+    "signataire matériel",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR"
+   ]
+  },
+  {
+   "domain": "exchange",
    "id": "pair-zec-ltc",
    "name": "Paire ZEC/LTC",
    "status": "TESTÉ EN LABORATOIRE",
@@ -1707,12 +1735,12 @@
    "domain": "exchange",
    "id": "pair-xmr-doge",
    "name": "Paire XMR/DOGE",
-   "status": "NON COMMENCÉ",
+   "status": "IMPLÉMENTÉ",
    "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
    "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
-   "changes": "consolidée dans asset-exchange/ (PR #449)",
-   "tests": "bloqué : DOGE sans SegWit, txid de verrou malléable ; BasicSwap v0.19.6 refuse la paire",
-   "results": "—",
+   "changes": "pas de protocole direct ; route en deux échanges testés via LTC (XMR/LTC puis LTC/DOGE), core/src/swap-routes.mjs (17/12)",
+   "tests": "swap-routes (4 scénarios) ; chaque jambe testée en laboratoire",
+   "results": "vert ; route non atomique de bout en bout (l'utilisateur détient des LTC entre les deux échanges)",
    "evidence": [
     {
      "kind": "ci-run",
@@ -1721,10 +1749,15 @@
     {
      "kind": "doc",
      "ref": "docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md"
+    },
+    {
+     "kind": "test",
+     "ref": "asset-exchange/core/test/swap-routes.test.mjs"
     }
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
+    "échange direct atomique impossible ou non implémenté",
     "frais et congestion sur réseau public",
     "signataire matériel",
     "audit indépendant",
@@ -1735,12 +1768,12 @@
    "domain": "exchange",
    "id": "pair-zec-xmr",
    "name": "Paire ZEC/XMR",
-   "status": "EN DÉVELOPPEMENT",
+   "status": "IMPLÉMENTÉ",
    "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
    "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
-   "changes": "consolidée dans asset-exchange/ (PR #449)",
-   "tests": "signatures adaptatrices à écrire : aucune implémentation libre n'a d'interface ZEC",
-   "results": "—",
+   "changes": "pas de protocole direct ; route en deux échanges testés via LTC (ZEC/LTC puis LTC/XMR), core/src/swap-routes.mjs (17/12)",
+   "tests": "swap-routes (4 scénarios) ; chaque jambe testée en laboratoire",
+   "results": "vert ; route non atomique de bout en bout (l'utilisateur détient des LTC entre les deux échanges)",
    "evidence": [
     {
      "kind": "doc",
@@ -1749,10 +1782,15 @@
     {
      "kind": "doc",
      "ref": "docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md"
+    },
+    {
+     "kind": "test",
+     "ref": "asset-exchange/core/test/swap-routes.test.mjs"
     }
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
+    "échange direct atomique impossible ou non implémenté",
     "frais et congestion sur réseau public",
     "signataire matériel",
     "audit indépendant",
@@ -1786,22 +1824,31 @@
    "domain": "exchange",
    "id": "exchange-p2p-book",
    "name": "Carnet d'ordres P2P signé, appariement local",
-   "status": "IMPLÉMENTÉ",
+   "status": "TESTÉ EN LABORATOIRE",
    "initialState": "Serveur API + PostgreSQL",
    "recovered": "—",
-   "changes": "p2p-offer-book.mjs (Ed25519, union, déterministe)",
-   "tests": "p2p-offer-book",
-   "results": "vert (4 scénarios)",
+   "changes": "p2p-offer-book.mjs (Ed25519, union, déterministe) ; transport TCP entre pairs choisis par l'utilisateur, asset-exchange/p2p-node/ (17/12)",
+   "tests": "p2p-offer-book, gossip-node (5 nœuds, partition, relais forgé, inondation, triangle) ; appariement réseau puis règlement BTC/DOGE en Regtest",
+   "results": "vert (4 + 5 scénarios ; run 50141736275)",
    "evidence": [
     {
      "kind": "test",
      "ref": "asset-exchange/core/test/p2p-offer-book.test.mjs"
+    },
+    {
+     "kind": "test",
+     "ref": "asset-exchange/p2p-node/test/gossip-node.test.mjs"
+    },
+    {
+     "kind": "ci-run",
+     "ref": "50141736275"
     }
    ],
    "licences": "node:crypto",
    "blockers": [
-    "transport réseau à choisir (SMSG BasicSwap ou Nostr)",
-    "serveur API, worker et SSO marketplace à rendre optionnels"
+    "serveur API, worker et SSO marketplace à rendre optionnels",
+    "pont éventuel vers SMSG BasicSwap ou Nostr",
+    "audit indépendant"
    ]
   },
   {
