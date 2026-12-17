@@ -13,6 +13,7 @@ on:
       - 'Cargo.lock'
       - '.github/workflows/publish-host-test-release.yml'
       - 'scripts/verify-windows-release.ps1'
+      - 'scripts/windows/**'
 
 permissions:
   contents: write
@@ -116,13 +117,11 @@ jobs:
           if (-not (Test-Path dist/gpubnb-agent.exe)) { throw 'Standalone agent was not generated.' }
           $builtCommit = (& ./dist/gpubnb-agent.exe build-info | ConvertFrom-Json).buildCommit
           if ($builtCommit -ne $commit) { throw "Frozen exe reports buildCommit '$builtCommit', expected '$commit' - the commit stamp did not make it into the build." }
-          cargo build --manifest-path services/edge/Cargo.toml --release --bin gpubnb-host-tunnel
-          if (-not (Test-Path services/edge/target/release/gpubnb-host-tunnel.exe)) { throw 'Host tunnel sidecar was not generated.' }
+          ./scripts/windows/Build-HostTunnel.ps1
           $target = (rustc -vV | Select-String '^host:' | ForEach-Object { ($_ -split ':', 2)[1].Trim() })
           if (-not $target) { throw 'Rust target triple could not be determined.' }
           New-Item -ItemType Directory -Force apps/host-desktop/src-tauri/binaries | Out-Null
           Copy-Item dist/gpubnb-agent.exe "apps/host-desktop/src-tauri/binaries/gpubnb-agent-$target.exe"
-          Copy-Item services/edge/target/release/gpubnb-host-tunnel.exe "apps/host-desktop/src-tauri/binaries/gpubnb-host-tunnel-$target.exe"
           & ./dist/gpubnb-agent.exe version
           if ($LASTEXITCODE -ne 0) { throw 'Standalone agent validation failed.' }
           & ./dist/gpubnb-agent.exe runtime-check
@@ -210,9 +209,11 @@ jobs:
           New-Item -ItemType Directory -Path $portableDir -Force | Out-Null
           Copy-Item $portable "$portableDir/GPUbnb-Host-Portable.exe"
           if (-not (Test-Path 'dist/gpubnb-agent.exe')) { throw 'Windows agent sidecar is missing.' }
-          if (-not (Test-Path 'services/edge/target/release/gpubnb-host-tunnel.exe')) { throw 'Windows Host tunnel sidecar is missing.' }
+          $tunnel = 'services/edge/target/x86_64-pc-windows-msvc/release/gpubnb-host-tunnel.exe'
+          if (-not (Test-Path $tunnel)) { throw 'Windows Host tunnel sidecar is missing.' }
           Copy-Item 'dist/gpubnb-agent.exe' "$portableDir/gpubnb-agent.exe"
-          Copy-Item 'services/edge/target/release/gpubnb-host-tunnel.exe' "$portableDir/gpubnb-host-tunnel.exe"
+          Copy-Item $tunnel "$portableDir/gpubnb-host-tunnel.exe"
+          ./scripts/windows/Assert-NoMsvcRuntimeImport.ps1 -Path "$portableDir/GPUbnb-Host-Portable.exe", "$portableDir/gpubnb-host-tunnel.exe" -ShowImports
           @'
           GPUbnb Host — version portable Windows (sans installation)
 

@@ -77,3 +77,7 @@ L’interface utilisateur ne doit jamais exécuter directement une commande arbi
 L’interface guidée, le contrat d’association et les contrôles fail-closed sont en place.
 
 Le service d’association distant, le coffre de secrets natif, le service système signé et les installateurs signés restent à connecter avant une publication publique.
+
+## Windows
+
+Installation sur un PC neuf, diagnostic de location et raisons pour lesquelles la location de VM avec GPU dédié passe par GPUbnb OS : [`HOST_WINDOWS.md`](HOST_WINDOWS.md).

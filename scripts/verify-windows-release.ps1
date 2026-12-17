@@ -52,6 +52,16 @@ try {
         throw 'Installed Host tunnel sidecar is not a valid Windows PE file.'
     }
 
+    # The desktop app and the tunnel must start on a fresh Windows PC without
+    # the Visual C++ Redistributable; the PyInstaller agent carries its own.
+    $nativeExecutables = @(Get-ChildItem $installDirectory -Filter '*.exe' -File |
+        Where-Object { $_.Name -notin @('uninstall.exe', 'gpubnb-agent.exe') } |
+        ForEach-Object { $_.FullName })
+    if ($nativeExecutables.Count -lt 2) {
+        throw "Expected the desktop app and the tunnel in the install directory, found: $($nativeExecutables -join ', ')"
+    }
+    & (Join-Path $PSScriptRoot 'windows\Assert-NoMsvcRuntimeImport.ps1') -Path $nativeExecutables -ShowImports
+
     $installedAgentVersion = (& $sidecar version | Out-String).Trim()
     if ($LASTEXITCODE -ne 0) { throw 'Installed agent version command failed.' }
     if ($installedAgentVersion -ne $expectedAgentVersion) {
@@ -70,6 +80,17 @@ try {
 
     & $sidecar runtime-check
     if ($LASTEXITCODE -ne 0) { throw 'Installed agent runtime-check failed.' }
+
+    # Whole-GPU rental readiness (read-only). No dedicated GPU on CI: exit 1
+    # with a valid report is expected; any other exit means the frozen build
+    # lacks the module or the CIM query broke.
+    $readinessJson = (& $sidecar vm-gpu-readiness --json | Out-String)
+    $readinessExit = $LASTEXITCODE
+    if ($readinessExit -notin @(0, 1)) { throw "Installed agent vm-gpu-readiness failed (exit $readinessExit)." }
+    $readiness = $readinessJson | ConvertFrom-Json
+    if ($readiness.path -ne 'gpubnb-os-boot' -or @($readiness.checks).Count -lt 4) {
+        throw "Installed agent vm-gpu-readiness returned an incomplete report: $readinessJson"
+    }
 
     $service = Get-CimInstance Win32_Service -Filter "Name='GPUbnbAgent'"
     if (-not $service) { throw 'Published installer did not register GPUbnbAgent.' }

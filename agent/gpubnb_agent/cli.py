@@ -90,6 +90,17 @@ def print_json(value: Any) -> None:
         print(payload, flush=True)
 
 
+def _write_text(text: str) -> None:
+    try:
+        print(text, flush=True)
+    except UnicodeEncodeError:
+        buffer = getattr(sys.stdout, "buffer", None)
+        if buffer is None:
+            raise
+        buffer.write(text.encode("utf-8", errors="replace") + b"\n")
+        buffer.flush()
+
+
 def client(config: dict[str, Any]) -> ApiClient:
     return ApiClient(str(config.get("apiUrl") or DEFAULT_API), config.get("caFile"))
 
@@ -219,6 +230,25 @@ def command_runtime_check(_: argparse.Namespace) -> int:
         "tlsContext": True,
     })
     return 0
+
+
+def command_vm_gpu_readiness(args: argparse.Namespace) -> int:
+    """Read-only: can this Windows PC rent its whole GPU through GPUbnb OS?"""
+    from .windows_vm_gpu_readiness import collect_windows_facts, evaluate, format_report
+
+    if os.name != "nt":
+        print("Cette vérification est faite pour Windows. Sous GPUbnb OS : gpubnb-vmgpu preflight", file=sys.stderr)
+        return 2
+    try:
+        report = evaluate(collect_windows_facts())
+    except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
+        print(f"Vérification impossible : {error}", file=sys.stderr)
+        return 2
+    if args.json:
+        print_json(report)
+    else:
+        _write_text(format_report(report))
+    return 0 if report["ready"] else 1
 
 
 def command_status(_: argparse.Namespace) -> int:
@@ -1256,6 +1286,11 @@ def parser() -> argparse.ArgumentParser:
     list_cmd = file_commands.add_parser("list", help="lister les artefacts d'un job")
     list_cmd.add_argument("job_id", help="identifiant du job")
     list_cmd.set_defaults(handler=command_files_list)
+    vm_gpu_readiness = commands.add_parser(
+        "vm-gpu-readiness", help="Windows : ce PC peut-il louer sa carte entière via GPUbnb OS ?"
+    )
+    vm_gpu_readiness.add_argument("--json", action="store_true", help="rapport JSON")
+    vm_gpu_readiness.set_defaults(handler=command_vm_gpu_readiness)
     commands.add_parser("version", help="afficher la version").set_defaults(handler=lambda _: print(__version__) or 0)
     commands.add_parser(
         "build-info", help="afficher la version, le commit de build et le chemin de l'exécutable"
