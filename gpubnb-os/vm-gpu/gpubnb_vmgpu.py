@@ -536,6 +536,9 @@ def first(paths) -> str | None:
     return next((p for p in paths if os.path.exists(p)), None)
 
 
+NO_GPU = "none"  # `start --gpu none` : VM sans carte (mode vm-cpu)
+
+
 def build_argv(cfg: dict, functions: list[str], *, accel: str = "kvm") -> list[str]:
     """QEMU command line of a rental VM. `cfg` comes from vm.json; `functions` are
     the PCI functions of the GPU slot, function 0 first.
@@ -559,7 +562,8 @@ def build_argv(cfg: dict, functions: list[str], *, accel: str = "kvm") -> list[s
     if cfg.get("firmware") == "uefi":
         argv += ["-drive", f"if=pflash,format=raw,readonly=on,file={cfg['ovmfCode']}",
                  "-drive", f"if=pflash,format=raw,file={d / 'OVMF_VARS.fd'}"]
-    argv += ["-device", "pcie-root-port,id=gpubnb-rp0,chassis=1,slot=1"]
+    if functions:
+        argv += ["-device", "pcie-root-port,id=gpubnb-rp0,chassis=1,slot=1"]
     for i, f in enumerate(functions):
         fn = f.rsplit(".", 1)[1]
         opts = f"vfio-pci,host={f},bus=gpubnb-rp0,addr=0.{fn}"
@@ -1131,7 +1135,8 @@ def parse_args(argv=None):
     p.add_argument("--iso"); p.add_argument("--ssh-port", type=int); p.add_argument("--firmware", choices=("uefi", "bios"), default="uefi")
     p.add_argument("--yes", action="store_true")
     for name in ("argv", "start"):
-        p = sub.add_parser(name); p.add_argument("--name", required=True); p.add_argument("--gpu", required=True)
+        p = sub.add_parser(name); p.add_argument("--name", required=True)
+        p.add_argument("--gpu", required=True, help="adresse PCI de la carte, ou « none » pour une VM sans carte (vm-cpu)")
         p.add_argument("--yes", action="store_true"); p.add_argument("--foreground", action="store_true")
     p = sub.add_parser("stop"); p.add_argument("--name", required=True); p.add_argument("--yes", action="store_true")
     p = sub.add_parser("wipe"); p.add_argument("--name", required=True); p.add_argument("--gpu"); p.add_argument("--yes", action="store_true")
@@ -1173,10 +1178,17 @@ def main(argv=None) -> int:
             print(json.dumps(r, indent=1)); return 0
         if a.cmd in ("argv", "start"):
             cfg = load_vm(a.name)
-            pl = plan(host, a.gpu)
-            if any(f["driver"] != "vfio-pci" for f in pl["functions"]):
-                raise Refused("la carte n'est pas liée à vfio-pci : lancer `bind` d'abord")
-            argv = build_argv(cfg, [f["bdf"] for f in pl["functions"]])
+            if a.gpu == NO_GPU:
+                # Mode vm-cpu : VM sans carte, pour les machines sans IOMMU ou dont la
+                # carte n'est pas isolable. Seule la virtualisation CPU est exigée.
+                if not host.p("dev/kvm").exists():
+                    raise Refused("/dev/kvm absent : activer VT-x ou AMD SVM dans le BIOS/UEFI")
+                argv = build_argv(cfg, [])
+            else:
+                pl = plan(host, a.gpu)
+                if any(f["driver"] != "vfio-pci" for f in pl["functions"]):
+                    raise Refused("la carte n'est pas liée à vfio-pci : lancer `bind` d'abord")
+                argv = build_argv(cfg, [f["bdf"] for f in pl["functions"]])
             if a.cmd == "argv":
                 print(json.dumps(argv, indent=1)); return 0
             require_root(a.yes)

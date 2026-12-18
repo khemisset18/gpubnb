@@ -255,6 +255,47 @@ class QemuArgv(unittest.TestCase):
         self.assertNotIn("9p", text)
         self.assertIn("-nodefaults", argv)
 
+    def test_argv_without_gpu_for_vm_cpu(self):
+        # Mode vm-cpu : même VM, même sandbox, sans carte ni port PCIe pour elle.
+        cfg = {"name": "c1", "dir": "/var/lib/gpubnb/vm/c1", "cpus": 2, "memoryMiB": 4096, "firmware": "uefi",
+               "ovmfCode": "/usr/share/OVMF/OVMF_CODE_4M.fd"}
+        argv = vm.build_argv(cfg, [])
+        text = " ".join(argv)
+        self.assertNotIn("vfio-pci", text)
+        self.assertNotIn("pcie-root-port", text)
+        self.assertIn("-sandbox on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny", text)
+        self.assertIn("q35,accel=kvm", text)
+        self.assertNotIn("/dev/", text)
+
+
+class VmCpuCommand(unittest.TestCase):
+    """`argv --gpu none` builds a VM without card and only needs /dev/kvm."""
+
+    def run_main(self, root: Path, state: Path) -> tuple[int, str]:
+        import contextlib
+        import io
+        out = io.StringIO()
+        cfg = {"name": "c1", "dir": str(state / "c1"), "cpus": 2, "memoryMiB": 2048, "firmware": "bios"}
+        with mock.patch.object(vm, "load_vm", lambda name: cfg), contextlib.redirect_stdout(out):
+            try:
+                code = vm.main(["--root", str(root), "argv", "--name", "c1", "--gpu", "none"])
+            except SystemExit as exc:
+                code = int(exc.code or 0)
+        return code, out.getvalue()
+
+    def test_vm_cpu_argv_with_kvm(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t) / "root"; FakeHost(root)
+            code, out = self.run_main(root, Path(t) / "state")
+            self.assertEqual(code, 0)
+            self.assertNotIn("vfio-pci", out)
+
+    def test_vm_cpu_refused_without_kvm(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t) / "root"; FakeHost(root, kvm=False)
+            code, _ = self.run_main(root, Path(t) / "state")
+            self.assertNotEqual(code, 0)
+
 
 FAKE_QEMU = r"""
 import os, socket, sys, time

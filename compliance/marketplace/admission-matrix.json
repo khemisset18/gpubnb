@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "asOf": "2026-12-14",
+ "asOf": "2026-12-18",
  "note": "Legal admission matrix by business model. Not legal advice and not a qualification: CANDIDATE means the licence texts allow the combination; hardware tests and legal review remain. UNCERTAIN and DENIED are refused by admission. See docs/compliance/MARKETPLACE_LEGAL_VIABILITY.md.",
  "models": {
   "physical-hardware": "1. Physical hardware rental",
@@ -793,6 +793,120 @@
    "evidence": [
     "8542aeabf276",
     "26b3c946f1f3"
+   ]
+  },
+  {
+   "id": "physical-hardware/cpu-x86-64-arm64/linux-kvm-qemu-pocl",
+   "model": "physical-hardware",
+   "vendor": "any CPU (x86-64, arm64)",
+   "generations": [
+    "any CPU with Linux support"
+   ],
+   "software": [
+    "Linux (GPL-2.0)",
+    "KVM/QEMU (GPL-2.0)",
+    "OVMF (BSD-2-Clause-Patent)",
+    "Docker Engine moby (Apache-2.0)",
+    "PoCL (MIT)"
+   ],
+   "firmware": "none loaded by the host (board firmware only)",
+   "license": "GPL-2.0, Apache-2.0, MIT, BSD-2-Clause-Patent",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "No GPU and no GPU firmware. The host system is Debian main (Linux GPL-2.0); CPU microcode is the one the board firmware already applies (intel-microcode and amd64-microcode, non-free-firmware, are not in the ISO).",
+   "evidence": [
+    "fb5a425bd3b3"
+   ]
+  },
+  {
+   "id": "remote-machine/cpu-x86-64-arm64/linux-kvm-qemu-pocl",
+   "model": "remote-machine",
+   "vendor": "any CPU (x86-64, arm64)",
+   "generations": [
+    "any CPU with Linux support"
+   ],
+   "software": [
+    "Linux (GPL-2.0)",
+    "KVM/QEMU (GPL-2.0)",
+    "OVMF (BSD-2-Clause-Patent)",
+    "Docker Engine moby (Apache-2.0)",
+    "PoCL (MIT)"
+   ],
+   "firmware": "none loaded by the host (board firmware only)",
+   "license": "GPL-2.0, Apache-2.0, MIT, BSD-2-Clause-Patent",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "KVM virtual machine without a GPU (gpubnb-vmgpu start --gpu none): Linux KVM GPL-2.0, QEMU GPL-2.0, OVMF BSD-2-Clause-Patent; the renter installs its own system under its own licence. No GPU firmware is loaded.",
+   "evidence": [
+    "fb5a425bd3b3",
+    "139c64b7a9ae",
+    "4dc477bbbff9"
+   ]
+  },
+  {
+   "id": "compute-sale/cpu-x86-64-arm64/linux-kvm-qemu-pocl",
+   "model": "compute-sale",
+   "vendor": "any CPU (x86-64, arm64)",
+   "generations": [
+    "any CPU with Linux support"
+   ],
+   "software": [
+    "Linux (GPL-2.0)",
+    "KVM/QEMU (GPL-2.0)",
+    "OVMF (BSD-2-Clause-Patent)",
+    "Docker Engine moby (Apache-2.0)",
+    "PoCL (MIT)"
+   ],
+   "firmware": "none loaded by the host (board firmware only)",
+   "license": "GPL-2.0, Apache-2.0, MIT, BSD-2-Clause-Patent",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "Hardened container without devices on the owner's free stack: Linux GPL-2.0, Docker Engine/moby Apache-2.0, PoCL MIT. No licence restricts rental, hosting or charges.",
+   "evidence": [
+    "fb5a425bd3b3",
+    "7c87873291f2",
+    "45fb93fabdc1"
+   ]
+  },
+  {
+   "id": "task-execution/cpu-x86-64-arm64/linux-kvm-qemu-pocl",
+   "model": "task-execution",
+   "vendor": "any CPU (x86-64, arm64)",
+   "generations": [
+    "any CPU with Linux support"
+   ],
+   "software": [
+    "Linux (GPL-2.0)",
+    "KVM/QEMU (GPL-2.0)",
+    "OVMF (BSD-2-Clause-Patent)",
+    "Docker Engine moby (Apache-2.0)",
+    "PoCL (MIT)"
+   ],
+   "firmware": "none loaded by the host (board firmware only)",
+   "license": "GPL-2.0, Apache-2.0, MIT, BSD-2-Clause-Patent",
+   "jurisdictions": [
+    "FR",
+    "EU",
+    "US-CA-contract"
+   ],
+   "status": "CANDIDATE",
+   "reason": "Same free stack as compute-sale, run for the client's defined tasks; no component restricts use, hosting or fees.",
+   "evidence": [
+    "fb5a425bd3b3",
+    "7c87873291f2",
+    "45fb93fabdc1"
    ]
   }
  ]
