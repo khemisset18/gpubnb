@@ -104,8 +104,8 @@ Premier démarrage (`gpubnb.host=1`, service `gpubnb-host`) : formate la partiti
 
 Preuves en CI :
 
-* `host-windows-preflight.yml`, job `gpubnb-os-next-to-windows` : installation réelle sur un Windows (machine virtuelle UEFI jetable de GitHub), contrôle des partitions, de `host.json`, de l'ordre de démarrage (inchangé, « GPUbnb OS » en dernier), de l'entrée trouvée par l'agent ; démarrage unique posé puis annulé ; désinstallation et C: rendu à l'octet près.
-* `vm-gpu-passthrough.yml`, `qemu-next-to-windows.sh` : disque GPT construit comme l'installeur, démarrage UEFI (OVMF) par `\EFI\gpubnb\shimx64.efi`, service hôte lancé, partition de données formatée ext4, carte émulée trouvée, configuration de l'agent écrite, partition « Windows » inchangée.
+* `host-windows-preflight.yml`, job `gpubnb-os-next-to-windows` (vert : run 50200581504) : installation réelle sur un Windows (machine virtuelle UEFI jetable de GitHub), contrôle des partitions, de `host.json`, de l'ordre de démarrage (inchangé, « GPUbnb OS » en dernier), de l'entrée trouvée par l'agent ; démarrage unique posé puis annulé ; désinstallation et C: rendu à l'octet près.
+* `vm-gpu-passthrough.yml`, `qemu-next-to-windows.sh` (vert : run 50199124730) : disque GPT construit comme l'installeur, démarrage UEFI (OVMF) par `\EFI\gpubnb\shimx64.efi`, service hôte lancé, partition de données formatée ext4, carte émulée trouvée, configuration de l'agent écrite, partition « Windows » inchangée.
 
 Limites connues : Secure Boot doit accepter l'autorité « Microsoft UEFI CA » qui signe shim (désactivée par défaut sur certains PC « Secured-core ») ; non essayé sur un PC physique ; la liaison réelle avec l'API n'est pas jouée en CI (pas de réseau dans la VM de test) ; l'interface Host Desktop n'a pas encore de bouton « Installer GPUbnb OS » (script en administrateur).
 
