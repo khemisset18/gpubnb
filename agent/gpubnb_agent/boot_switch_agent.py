@@ -15,7 +15,8 @@ in the person's session, writes ``user-presence.json`` (idle seconds, answer);
 the service writes ``boot-switch-request.json`` for the app to show the prompt.
 No presence file means nobody to ask: the timeout then counts as no answer.
 
-Configuration (``config.json``)::
+Configuration: ``boot-switch.json`` next to ``config.json`` (written by the Host
+app, read again at every heartbeat), over ``config.json``'s ``bootSwitch``::
 
     "bootSwitch": {
       "autoSwitch": true,                        # Windows: owner opted in
@@ -39,6 +40,8 @@ from . import boot_switch as bs
 
 PRESENCE_FILE = "user-presence.json"
 REQUEST_FILE = "boot-switch-request.json"
+# Written by the Host app (owner's choices); read again at every heartbeat.
+SETTINGS_FILE = "boot-switch.json"
 PRESENCE_MAX_AGE_SECONDS = 90
 ENTRY_CACHE_SECONDS = 600
 _CUID = re.compile(r"^c[a-z0-9]{20,32}$")
@@ -94,6 +97,22 @@ class Settings:
             return True  # no window set: always available
         minute = local.hour * 60 + local.minute
         return any(local.weekday() in days and start <= minute < end for days, start, end in self.availability)
+
+
+def effective_config(config: dict[str, Any], data_dir: Path) -> dict[str, Any]:
+    """config.json's bootSwitch, overridden by the Host app's boot-switch.json."""
+    merged = dict(config.get("bootSwitch") or {}) if isinstance(config.get("bootSwitch"), dict) else {}
+    try:
+        app = json.loads((data_dir / SETTINGS_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        app = None
+    if isinstance(app, dict):
+        for key in ("autoSwitch", "availability"):
+            if key in app:
+                merged[key] = app[key]
+    if not merged:
+        return config
+    return {**config, "bootSwitch": merged}
 
 
 def heartbeat_report(config: dict[str, Any], *, windows_ready: Callable[[], bool] | None = None) -> dict[str, Any] | None:
@@ -193,10 +212,22 @@ class WindowsCoordinator:
                 self._clear_request()
             return None
         key = str(instruction.get("bookingId") or f"job:{instruction.get('companionMachineId')}")
-        if request and request.get("key") == key and request.get("state") in {"switching", "refused"}:
-            return None
         now = self.clock()
         presence = self._read(PRESENCE_FILE)
+        if request and request.get("key") == key and request.get("state") == "switching":
+            # The person pressed "Annuler" during the countdown: stop the restart and
+            # remove the one-time boot entry, then treat it as a refusal.
+            answer_now = presence.get("answer") if presence else None
+            if isinstance(answer_now, dict) and answer_now.get("key") == key and answer_now.get("value") == "cancel":
+                bs.execute(bs.plan_cancel_switch(), self.runner, tolerate_first_failure=True)
+                self._write_request({"key": key, "bookingId": instruction.get("bookingId"), "state": "refused",
+                                     "reason": "user_cancel", "at": _now_iso(now)})
+                self.emit({"event": "boot_switch_decision", "target": "gpubnb-os", "action": "refuse",
+                           "reason": "user_cancel", "key": key, "countdownSeconds": 0})
+                return bs.Decision("refuse", "user_cancel")
+            return None
+        if request and request.get("key") == key and request.get("state") == "refused":
+            return None
         presence_at = _parse_iso(presence.get("at")) if presence else None
         fresh = presence is not None and presence_at is not None and now - presence_at <= PRESENCE_MAX_AGE_SECONDS
         idle = presence.get("idleSeconds") if fresh and presence else None
@@ -315,18 +346,25 @@ class Hooks:
 
 
 def make_hooks(config: dict[str, Any], data_dir: Path, emit: Emit) -> Hooks | None:
-    """Heartbeat report and answer hook for the agent loop; None when not configured."""
-    settings = Settings.from_config(config)
-    if settings is None:
-        return None
+    """Heartbeat report and answer hook for the agent loop; None when not configured.
+
+    On Windows the hooks always exist (the owner may turn the switch on in the Host
+    app at any time); settings are read again at every heartbeat.
+    """
     if os.name == "nt":
         windows = WindowsCoordinator(data_dir, emit)
 
-        def windows_hook(result: dict[str, Any]) -> None:
-            windows.on_heartbeat(result, settings)
+        def windows_report() -> dict[str, Any] | None:
+            return heartbeat_report(effective_config(config, data_dir), windows_ready=windows.ready)
 
-        return Hooks(lambda: heartbeat_report(config, windows_ready=windows.ready), windows_hook)
-    if settings.companion_machine_id is None:
+        def windows_hook(result: dict[str, Any]) -> None:
+            settings = Settings.from_config(effective_config(config, data_dir))
+            if settings is not None:
+                windows.on_heartbeat(result, settings)
+
+        return Hooks(windows_report, windows_hook)
+    settings = Settings.from_config(config)
+    if settings is None or settings.companion_machine_id is None:
         return None
     gpubnb_os = GpubnbOsCoordinator(config, emit)
 

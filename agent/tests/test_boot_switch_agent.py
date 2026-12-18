@@ -141,6 +141,17 @@ class WindowsCoordinatorTests(unittest.TestCase):
         self.assertEqual(coordinator.on_heartbeat(INSTRUCTION, ON).reason, "boot_entry_missing")
         self.assertEqual(self.runner.ran(["shutdown"]), [])
 
+    def test_cancel_during_countdown_removes_the_one_time_boot(self):
+        self.session = False
+        coordinator = self.coordinator()
+        coordinator.on_heartbeat(INSTRUCTION, ON)
+        self.presence(idle=0, answer="cancel")
+        decision = coordinator.on_heartbeat(INSTRUCTION, ON)
+        self.assertEqual(decision.reason, "user_cancel")
+        self.assertEqual(self.runner.ran(["shutdown", "/a"]), [["shutdown", "/a"]])
+        self.assertEqual(self.runner.ran(["bcdedit", "/deletevalue"]), [["bcdedit", "/deletevalue", "{fwbootmgr}", "bootsequence"]])
+        self.assertEqual(self.request()["state"], "refused")
+
     def test_no_instruction_clears_a_pending_question(self):
         self.presence(idle=5)
         coordinator = self.coordinator()
@@ -209,8 +220,25 @@ class GpubnbOsCoordinatorTests(unittest.TestCase):
 
 
 class HooksTests(unittest.TestCase):
+    def test_host_app_settings_override_and_are_read_each_time(self):
+        data = Path(tempfile.mkdtemp())
+        config = {"bootSwitch": {"autoSwitch": False}}
+        self.assertEqual(agent.effective_config(config, data), config)
+        (data / agent.SETTINGS_FILE).write_text(json.dumps({"autoSwitch": True, "companionMachineId": "ignored"}))
+        merged = agent.effective_config(config, data)
+        self.assertEqual(merged["bootSwitch"], {"autoSwitch": True})
+        (data / agent.SETTINGS_FILE).write_text("not json")
+        self.assertEqual(agent.effective_config(config, data), config)
+        with mock.patch.object(agent.os, "name", "nt"):
+            hooks = agent.make_hooks({}, data, lambda e: None)
+            assert hooks is not None
+            self.assertIsNone(hooks.report())  # nothing configured yet
+            (data / agent.SETTINGS_FILE).write_text(json.dumps({"autoSwitch": False}))
+            self.assertEqual(hooks.report(), {"ready": False})
+
     def test_not_configured(self):
-        self.assertIsNone(agent.make_hooks({}, Path(tempfile.mkdtemp()), lambda e: None))
+        with mock.patch.object(agent.os, "name", "posix"):
+            self.assertIsNone(agent.make_hooks({}, Path(tempfile.mkdtemp()), lambda e: None))
         with mock.patch.object(agent.os, "name", "posix"):
             self.assertIsNone(agent.make_hooks({"bootSwitch": {"autoSwitch": True}}, Path(tempfile.mkdtemp()), lambda e: None))
 
