@@ -533,11 +533,29 @@ def heartbeat_loop(
     )
     if os.name != "nt":
         pid_path().chmod(0o600)
+    boot_hooks = None
+    try:
+        from .boot_switch_agent import make_hooks
+
+        boot_hooks = make_hooks(config, config_dir(), emit)
+    except Exception as exc:  # the switch must never stop heartbeats
+        emit({"event": "boot_switch_error", "type": type(exc).__name__, "message": str(exc)[:300]})
     try:
         while stop_event is None or not stop_event.is_set():
             try:
-                result = heartbeat(client(config), key, machine_id)
+                boot_report = None
+                if boot_hooks is not None:
+                    try:
+                        boot_report = boot_hooks.report()
+                    except Exception as exc:
+                        emit({"event": "boot_switch_error", "type": type(exc).__name__, "message": str(exc)[:300]})
+                result = heartbeat(client(config), key, machine_id, boot_report)
                 emit({"event": "heartbeat", "result": result})
+                if boot_hooks is not None and isinstance(result, dict):
+                    try:
+                        boot_hooks.on_heartbeat(result)
+                    except Exception as exc:
+                        emit({"event": "boot_switch_error", "type": type(exc).__name__, "message": str(exc)[:300]})
                 if job_thread is None or not job_thread.is_alive():
                     job_thread = threading.Thread(
                         target=poll_and_run_job,

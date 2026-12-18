@@ -6,6 +6,7 @@ import test from 'node:test';
 import { PrismaClient, type Prisma } from '@prisma/client';
 import {
   applyBootSwitchReport,
+  bootReturnHint,
   BOOT_SWITCH_LEAD_SECONDS,
   BootCompanionError,
   pendingBootSwitch,
@@ -137,7 +138,24 @@ test('the heartbeat applies a boot-switch report only from a fully signed body a
   // Linking or readiness from the legacy canonical signature alone (which does not cover
   // these fields) would let a replayed body change them: the V2 body signature is required.
   assert.match(source, /if\(b\.bootSwitch&&b\.telemetry\)\{try\{awaitapplyBootSwitchReport\(tx,/);
-  assert.match(source, /constbootSwitch=awaitpendingBootSwitch\(db,m\.id,newDate\(\),config\.HEARTBEAT_OFFLINE_SECONDS\);return\{ok:true,publishable:heartbeatResult\.publishable,bootSwitch,/);
+  assert.match(source, /pendingBootSwitch\(db,m\.id,bootNow,config\.HEARTBEAT_OFFLINE_SECONDS\),bootReturnHint\(db,/);
+  assert.match(source, /return\{ok:true,publishable:heartbeatResult\.publishable,bootSwitch,bootReturn,/);
   // Listings and bookings use the same reachability rule.
   assert.equal(source.match(/reachableMachineWhere\(/g)?.length, 3);
+});
+
+withDb('GPUbnb OS learns when a rental is live and when the next one starts', async w => {
+  assert.equal(await bootReturnHint(w.db, { id: w.s.machine.id, bootCompanionId: null }, new Date()), null);
+  const linked = { id: w.s.machine.id, bootCompanionId: w.windows.id };
+  assert.deepEqual(await bootReturnHint(w.db, linked, new Date()), { rentalActive: false, nextBookingStartsAt: null });
+  const decision = await w.db.admissionDecision.create({ data: {
+    scope: 'BOOKING', profile: 'OPEN', buyerId: w.s.renter.id, listingId: w.s.listing.id, registrySha256: 'a'.repeat(64), subject: {},
+    expiresAt: new Date(Date.now() + 3_600_000),
+  } });
+  const startsAt = new Date(Date.now() + 30 * 60_000);
+  await w.db.booking.create({ data: bookingData(w.s, w.suffix, {
+    admissionProfile: 'OPEN', admissionDecisionId: decision.id, status: 'FUNDED', startsAt, endsAt: new Date(startsAt.getTime() + 3_600_000),
+  }) });
+  assert.deepEqual(await bootReturnHint(w.db, linked, new Date()), { rentalActive: false, nextBookingStartsAt: startsAt.toISOString() });
+  assert.deepEqual(await bootReturnHint(w.db, linked, new Date(startsAt.getTime() + 60_000)), { rentalActive: true, nextBookingStartsAt: null });
 });

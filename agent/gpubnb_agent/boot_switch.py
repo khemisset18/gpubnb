@@ -123,6 +123,18 @@ def plan_cancel_switch() -> list[list[str]]:
     ]
 
 
+def parse_boot_current(text: str) -> str | None:
+    match = re.search(r"^BootCurrent:\s*([0-9A-Fa-f]{4})\s*$", text, re.MULTILINE)
+    return match.group(1).upper() if match else None
+
+
+def plan_reboot_gpubnb_os(boot_current: str) -> list[list[str]]:
+    """Restart GPUbnb OS itself once (default entry stays Windows)."""
+    if not re.fullmatch(r"[0-9A-F]{4}", boot_current):
+        raise RuntimeError("boot_entry_invalid")
+    return [["efibootmgr", "--bootnext", boot_current], ["systemctl", "reboot"]]
+
+
 def plan_return_to_windows(entry: FirmwareEntry) -> list[list[str]]:
     if not re.fullmatch(r"[0-9A-F]{4}", entry.identifier):
         raise RuntimeError("boot_entry_invalid")
@@ -204,6 +216,7 @@ class ReturnState:
     seconds_since_rental_end: int | None  # None: no rental since boot
     uptime_seconds: int
     stay_on_gpubnb_os: bool = False  # provider chose a PC that stays on GPUbnb OS
+    card_used_since_boot: bool = False  # vm_gpu_runtime.used_mark: VRAM not cleared yet (B-VM-2)
 
 
 def decide_return(state: ReturnState) -> Decision:
@@ -216,6 +229,10 @@ def decide_return(state: ReturnState) -> Decision:
         # Never hand the PC back with a renter's disk or VRAM content still there.
         return Decision("refuse", "wipe_not_confirmed")
     if state.next_booking_within_seconds is not None and state.next_booking_within_seconds <= RETURN_LINGER_SECONDS:
+        if state.card_used_since_boot:
+            # The card already served a renter since this boot and a reset does not
+            # erase its VRAM: restart GPUbnb OS itself before the next renter.
+            return Decision("reboot", "vram_clear_before_next_renter")
         return Decision("refuse", "next_booking_soon")
     if state.seconds_since_rental_end is None and state.uptime_seconds < BOOT_GRACE_SECONDS:
         return Decision("refuse", "waiting_for_booking")

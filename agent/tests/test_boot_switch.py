@@ -173,6 +173,12 @@ class DecideReturnTests(unittest.TestCase):
         self.assertEqual(bs.decide_return(state(seconds_since_rental_end=None, uptime_seconds=60)).reason, "waiting_for_booking")
         self.assertEqual(bs.decide_return(state(seconds_since_rental_end=None, uptime_seconds=bs.BOOT_GRACE_SECONDS)).action, "switch")
 
+    def test_used_card_and_next_renter_soon_restarts_gpubnb_os_itself(self):
+        decision = bs.decide_return(state(next_booking_within_seconds=60, card_used_since_boot=True))
+        self.assertEqual((decision.action, decision.reason), ("reboot", "vram_clear_before_next_renter"))
+        self.assertEqual(bs.parse_boot_current(EFIBOOTMGR), "0003")
+        self.assertEqual(bs.plan_reboot_gpubnb_os("0003"), [["efibootmgr", "--bootnext", "0003"], ["systemctl", "reboot"]])
+
     def test_dedicated_host_stays(self):
         self.assertEqual(bs.decide_return(state(stay_on_gpubnb_os=True)).action, "refuse")
 

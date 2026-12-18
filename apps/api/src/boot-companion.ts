@@ -183,3 +183,40 @@ export async function pendingBootSwitch(
   if (job) return { target: 'gpubnb-os', companionMachineId: gpubnbOs.id, reason: 'job_pending', bookingId: null, startsAt: null };
   return null;
 }
+
+export interface BootReturnHint {
+  /** A booking is in its window or a workspace session is live on this machine. */
+  rentalActive: boolean;
+  /** Start of the next booking not yet in its window, if any. */
+  nextBookingStartsAt: string | null;
+}
+
+const LIVE_SESSION_STATUSES = ['RESERVED', 'PREPARING', 'READY', 'RUNNING', 'STOP_REQUESTED', 'STOPPING'] as const;
+
+/**
+ * For a GPUbnb OS heartbeat: what the agent needs to decide when to give the PC
+ * back to Windows (boot_switch.decide_return). Null for a machine with no companion.
+ */
+export async function bootReturnHint(
+  db: PrismaClient | Prisma.TransactionClient,
+  machine: { id: string; bootCompanionId: string | null },
+  now: Date,
+): Promise<BootReturnHint | null> {
+  if (machine.bootCompanionId === null) return null;
+  const [current, next, session] = await Promise.all([
+    db.booking.findFirst({
+      where: { listing: { machineId: machine.id }, status: { in: DUE_BOOKING_STATUSES }, startsAt: { lte: now }, endsAt: { gt: now } },
+      select: { id: true },
+    }),
+    db.booking.findFirst({
+      where: { listing: { machineId: machine.id }, status: { in: DUE_BOOKING_STATUSES }, startsAt: { gt: now } },
+      select: { startsAt: true },
+      orderBy: { startsAt: 'asc' },
+    }),
+    db.workspaceSession.findFirst({
+      where: { machineId: machine.id, status: { in: [...LIVE_SESSION_STATUSES] } },
+      select: { id: true },
+    }),
+  ]);
+  return { rentalActive: current !== null || session !== null, nextBookingStartsAt: next ? next.startsAt.toISOString() : null };
+}
