@@ -1,6 +1,8 @@
 import { invoke } from '@tauri-apps/api/core';
 import { openUrl } from '@tauri-apps/plugin-opener';
+import { bindBootSwitchCard, renderBootSwitchCard, startBootSwitch } from './boot-switch-ui';
 import { completeIntroduction, readOnboardingState } from './onboarding-state';
+import './boot-switch.css';
 import './styles.css';
 import './pairing.css';
 
@@ -813,7 +815,7 @@ async function refresh(showLoading = true): Promise<void> {
       <div class="status-stack"><span class="status-pill ${status.lifecycle}">${lifecycleLabel(status.lifecycle)}</span><span class="badge">${escapeHtml(status.platform)} · ${escapeHtml(status.architecture)}</span></div></header>
       ${stopped ? '<section class="alert-card danger"><strong>Arrêt d’urgence actif</strong></section>' : ''}
       <section class="progress-card"><div class="progress-heading"><div><p class="eyebrow">État de préparation</p><h2>${escapeHtml(status.summary)}</h2></div><strong>${progress}%</strong></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span style="width:${progress}%"></span></div></section>
-      ${renderPairing(status)}${renderGpuInventory(status)}${renderGpuRelease(status)}<p id="action-status" class="action-status" aria-live="polite"></p><ul class="checks">${renderChecks(status.checks)}</ul>
+      ${renderPairing(status)}${renderGpuInventory(status)}${renderGpuRelease(status)}${renderBootSwitchCard()}<p id="action-status" class="action-status" aria-live="polite"></p><ul class="checks">${renderChecks(status.checks)}</ul>
       <div class="actions"><button id="refresh" class="secondary large">Revérifier</button><button id="publish" class="primary large" ${status.ready && !stopped && !online ? '' : 'disabled'}>${online ? 'Machine déjà en ligne' : 'Mettre en ligne'}</button></div></section>`;
     const miningPage = `<section class="content mining-page"><header class="topbar"><div><p class="eyebrow">Minage personnel</p><h1>Choisissez une cryptomonnaie.</h1><p class="lead">Le minage personnel est indépendant de la publication GPUbnb. Le rendement sera calculé à partir du test réel de cette machine.</p></div>
       <div class="status-stack"><span class="badge">${escapeHtml(status.platform)} · ${escapeHtml(status.architecture)}</span></div></header>
@@ -831,6 +833,7 @@ async function refresh(showLoading = true): Promise<void> {
       bindPairing();
       bindActions(status);
       bindGpuRelease();
+      bindBootSwitchCard();
     } else {
       const coin = MINING_CATALOG.find((entry) => entry.symbol === selectedMiningCoin);
       if (coin?.profileId) bindMining(coin, mining, installation, miningConfiguration);
@@ -844,6 +847,19 @@ async function refresh(showLoading = true): Promise<void> {
   }
 }
 
+let bootSwitchStarted = false;
+const startBootSwitchOnce = (): void => {
+  if (bootSwitchStarted) return;
+  bootSwitchStarted = true;
+  void startBootSwitch(() => {
+    const card = document.querySelector<HTMLElement>('#boot-switch-card');
+    if (!card) return;
+    card.outerHTML = renderBootSwitchCard();
+    bindBootSwitchCard();
+  });
+};
+
+startBootSwitchOnce();
 if (readOnboardingState().introductionCompleted) void refresh();
 else {
   app.innerHTML = '<main class="welcome-shell"><section class="welcome-card"><div class="brand"><span class="brand-mark">G</span><strong>GPUbnb Host</strong></div><h1>Préparons votre ordinateur.</h1><p>La configuration reste bloquée tant qu’une protection obligatoire manque.</p><button id="start-onboarding" class="primary large">Commencer</button></section></main>';

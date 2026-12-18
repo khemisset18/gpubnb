@@ -1,0 +1,10 @@
+.boot-switch-card { border: 1px solid rgba(127, 127, 127, 0.25); border-radius: 12px; padding: 20px; margin: 16px 0; display: grid; gap: 12px; }
+.boot-switch-form { display: grid; gap: 10px; }
+.boot-switch-form button[type="submit"] { justify-self: start; padding: 10px 24px; }
+.boot-switch-form fieldset { border: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.boot-switch-form .days { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.boot-switch-form .day { display: inline-flex; gap: 4px; align-items: center; }
+.boot-switch-dialog { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: grid; place-items: center; z-index: 1000; }
+.boot-switch-dialog .panel { background: #111827; color: #f3f4f6; border: 1px solid rgba(148, 163, 184, 0.3); max-width: 520px; width: calc(100% - 32px); border-radius: 14px; padding: 24px; display: grid; gap: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); }
+.boot-switch-dialog .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.boot-switch-dialog .note { min-height: 1.2em; font-size: 0.9em; }

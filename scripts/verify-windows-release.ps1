@@ -95,6 +95,10 @@ try {
     $service = Get-CimInstance Win32_Service -Filter "Name='GPUbnbAgent'"
     if (-not $service) { throw 'Published installer did not register GPUbnbAgent.' }
     if ($service.StartMode -ne 'Auto') { throw "GPUbnbAgent is not automatic: $($service.StartMode)" }
+    $runValue = (Get-ItemProperty -Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'GPUbnb Host' -ErrorAction SilentlyContinue).'GPUbnb Host'
+    if (-not $runValue -or $runValue -notlike '*--background') { throw "GPUbnb Host does not start at sign-in: '$runValue'" }
+    $runExe = ($runValue -split '"')[1]
+    if (-not $runExe -or -not (Test-Path -LiteralPath $runExe)) { throw "Sign-in entry points to a missing app: '$runValue'" }
     if ($service.PathName -notlike "*$sidecar*") {
         throw "GPUbnbAgent does not point to installed sidecar: $($service.PathName)"
     }
@@ -135,6 +139,9 @@ try {
     }
     if (Test-Path $sidecar) { throw 'Uninstaller left gpubnb-agent.exe behind.' }
     if (Test-Path $tunnel) { throw 'Uninstaller left gpubnb-host-tunnel.exe behind.' }
+    if ((Get-ItemProperty -Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' -ErrorAction SilentlyContinue).'GPUbnb Host') {
+        throw 'Uninstaller left the GPUbnb Host sign-in entry behind.'
+    }
     if (Get-CimInstance Win32_Service -Filter "Name='GPUbnbAgent'") {
         throw 'Uninstaller left GPUbnbAgent registered.'
     }

@@ -236,6 +236,10 @@ jobs:
           if ($service.PathName -notlike "*$installedSidecar*") {
             throw "The service does not execute the installed sidecar: $($service.PathName)"
           }
+          $runValue = (Get-ItemProperty -Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'GPUbnb Host' -ErrorAction SilentlyContinue).'GPUbnb Host'
+          if (-not $runValue -or $runValue -notlike '*--background') { throw "GPUbnb Host does not start at sign-in: '$runValue'" }
+          $runExe = ($runValue -split '"')[1]
+          if (-not $runExe -or -not (Test-Path -LiteralPath $runExe)) { throw "Sign-in entry points to a missing app: '$runValue'" }
           $dataDirectory = Join-Path $env:PROGRAMDATA 'GPUbnb'
           if (-not (Test-Path $dataDirectory -PathType Container)) {
             throw 'The installer did not create the shared service data directory.'

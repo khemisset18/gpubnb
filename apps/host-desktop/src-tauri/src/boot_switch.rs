@@ -55,6 +55,8 @@ pub struct BootSwitchRequest {
     pub countdown_seconds: Option<u32>,
     #[serde(default)]
     pub reason: Option<String>,
+    #[serde(default)]
+    pub at: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -244,6 +246,23 @@ pub fn tick(dir: &Path, now: SystemTime) -> Result<Option<BootSwitchRequest>, &'
     Ok(request)
 }
 
+/// True the first time a given request (key and state) needs the person:
+/// the window is then brought to the front once, never repeatedly.
+pub fn needs_attention(
+    last: &mut Option<(String, String)>,
+    request: Option<&BootSwitchRequest>,
+) -> bool {
+    let Some(request) = request.filter(|r| r.state == "asking" || r.state == "switching") else {
+        return false;
+    };
+    let current = (request.key.clone(), request.state.clone());
+    if last.as_ref() == Some(&current) {
+        return false;
+    }
+    *last = Some(current);
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -335,5 +354,28 @@ mod tests {
         )
         .unwrap();
         assert!(read_request(&dir).is_none());
+    }
+
+    #[test]
+    fn attention_is_requested_once_per_request_state() {
+        let mut last = None;
+        let mut request = BootSwitchRequest {
+            key: "b1".into(),
+            state: "asking".into(),
+            booking_id: None,
+            starts_at: None,
+            asked_at: None,
+            timeout_seconds: Some(120),
+            countdown_seconds: None,
+            reason: None,
+            at: None,
+        };
+        assert!(needs_attention(&mut last, Some(&request)));
+        assert!(!needs_attention(&mut last, Some(&request)));
+        request.state = "switching".into();
+        assert!(needs_attention(&mut last, Some(&request)));
+        request.state = "refused".into();
+        assert!(!needs_attention(&mut last, Some(&request)));
+        assert!(!needs_attention(&mut last, None));
     }
 }

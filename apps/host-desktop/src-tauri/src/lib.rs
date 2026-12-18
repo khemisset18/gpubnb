@@ -487,6 +487,35 @@ fn boot_switch_tick() -> Result<Option<boot_switch::BootSwitchRequest>, &'static
     boot_switch::tick(&dir, std::time::SystemTime::now())
 }
 
+/// Reports presence from a native thread (the web view's timers are slowed
+/// down while the window is minimized) and brings the window to the front
+/// when the agent asks the person about a restart.
+#[cfg(feature = "desktop-runtime")]
+fn start_boot_switch_presence(app: tauri::AppHandle) {
+    use tauri::Manager;
+
+    let Some(dir) = boot_switch::data_dir() else {
+        return;
+    };
+    std::thread::spawn(move || {
+        let mut last = None;
+        loop {
+            if let Ok(request) = boot_switch::tick(&dir, std::time::SystemTime::now()) {
+                if boot_switch::needs_attention(&mut last, request.as_ref()) {
+                    if let Some(window) = app.get_webview_window("main") {
+                        let _ = window.unminimize();
+                        let _ = window.show();
+                        let _ = window.set_focus();
+                        let _ =
+                            window.request_user_attention(Some(tauri::UserAttentionType::Critical));
+                    }
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_secs(15));
+        }
+    });
+}
+
 #[cfg(feature = "desktop-runtime")]
 #[tauri::command]
 fn boot_switch_answer(key: String, value: String) -> Result<(), &'static str> {
@@ -782,6 +811,13 @@ pub fn run() {
         .manage(MiningThermalSafetyState::default())
         .setup(|app| {
             start_mining_thermal_monitor(app.handle().clone());
+            start_boot_switch_presence(app.handle().clone());
+            if std::env::args().any(|arg| arg == "--background") {
+                use tauri::Manager;
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.minimize();
+                }
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
