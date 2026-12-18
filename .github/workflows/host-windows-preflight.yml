@@ -345,9 +345,10 @@ jobs:
         shell: pwsh
         run: |
           $src = Join-Path $env:RUNNER_TEMP 'gpubnb-os-src'
-          foreach ($f in 'live\vmlinuz', 'live\initrd.img', 'live\filesystem.squashfs', 'EFI\boot\bootx64.efi', 'EFI\boot\grubx64.efi', 'EFI\boot\mmx64.efi') {
+          foreach ($f in 'live\vmlinuz', 'live\initrd.img', 'live\filesystem.squashfs', 'EFI\boot\bootx64.efi', 'EFI\boot\grubx64.efi', 'EFI\boot\mmx64.efi', 'boot\grub\grub.cfg', '.disk\info') {
             $path = Join-Path $src $f; New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
             [IO.File]::WriteAllBytes($path, [byte[]](1..255) * 4096)
+            (Get-Item $path).Attributes = 'ReadOnly'   # as on a mounted ISO
           }
           ./scripts/windows/Install-GpubnbOs.ps1 -SourceDirectory $src -WindowsMachineId ckzzzzzzzzzzzzzzzzzzzzzz1 -ApiUrl https://api.gpubnb.test -LinkCode ABCDEF0123 -SystemSizeGB 2 -DataSizeGB 1 -KeepFreeGB 5 -DryRun
           if ((Get-Partition -DriveLetter C).Size -ne [int64](Get-Content "$env:RUNNER_TEMP\c-before.txt")) { throw 'DryRun changed C:' }

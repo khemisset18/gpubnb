@@ -150,8 +150,11 @@ try {
     # ------------------------------------------------------------ files
     New-Item -ItemType Directory -Path $mountDir | Out-Null
     Add-PartitionAccessPath -DiskNumber $disk.Number -PartitionNumber $system.PartitionNumber -AccessPath "$mountDir\"
-    $robocopy = Start-Process -FilePath "$env:SystemRoot\System32\robocopy.exe" -ArgumentList @("`"$SourceDirectory`"", "`"$mountDir`"", '/E', '/R:1', '/W:1', '/NFL', '/NDL', '/NJH', '/NJS', '/XJ') -Wait -PassThru -NoNewWindow
-    if ($robocopy.ExitCode -ge 8) { Fail "copie des fichiers échouée (robocopy $($robocopy.ExitCode))." }
+    # Copy-Item rather than robocopy: robocopy tries to set attributes on the
+    # root of the target volume, which Windows refuses (error 87). Files from
+    # an ISO are read-only: cleared so grub.cfg can be replaced.
+    Get-ChildItem -LiteralPath $SourceDirectory -Force | Copy-Item -Destination "$mountDir\" -Recurse -Force
+    Get-ChildItem -LiteralPath $mountDir -Recurse -Force -File | ForEach-Object { $_.Attributes = [IO.FileAttributes]::Normal }
     $grub = Get-Content -LiteralPath $GrubConfigPath -Raw
     New-Item -ItemType Directory -Force -Path "$mountDir\boot\grub", "$mountDir\.disk", "$mountDir\gpubnb" | Out-Null
     Remove-Item -LiteralPath "$mountDir\boot\grub\x86_64-efi\grub.cfg" -ErrorAction SilentlyContinue
