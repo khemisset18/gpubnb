@@ -10,6 +10,7 @@ on:
       - Cargo.lock
       - rust-toolchain.toml
       - scripts/windows/**
+      - gpubnb-os/vm-gpu/install/**
       - .github/workflows/host-windows-preflight.yml
   workflow_dispatch:
 
@@ -313,3 +314,108 @@ jobs:
           path: apps/host-desktop/dist-windows/**
           if-no-files-found: error
           retention-days: 14
+
+  gpubnb-os-next-to-windows:
+    # Real install on a real Windows (the runner is a throwaway UEFI VM): C:
+    # shrunk, two partitions, \EFI\gpubnb, firmware entry "GPUbnb OS" found by
+    # the agent, one-time boot set then cancelled, then uninstalled and C:
+    # given back. Boot files are placeholders here; the boot itself is tested
+    # in QEMU by vm-gpu-passthrough.yml (qemu-next-to-windows.sh).
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Agent
+        run: python -m pip install ./agent
+      - name: Before
+        shell: pwsh
+        run: |
+          bcdedit /enum '{fwbootmgr}' | Tee-Object "$env:RUNNER_TEMP\fwbootmgr-before.txt"
+          (Get-Partition -DriveLetter C).Size | Set-Content "$env:RUNNER_TEMP\c-before.txt"
+          Get-Partition -DiskNumber (Get-Partition -DriveLetter C).DiskNumber | Format-Table -AutoSize | Out-String | Write-Host
+          python -m gpubnb_agent boot-switch status
+          if ($LASTEXITCODE -ne 1) { throw "GPUbnb OS must not be found before the install (exit $LASTEXITCODE)" }
+          $global:LASTEXITCODE = 0
+      - name: Dry run changes nothing
+        shell: pwsh
+        run: |
+          $src = Join-Path $env:RUNNER_TEMP 'gpubnb-os-src'
+          foreach ($f in 'live\vmlinuz', 'live\initrd.img', 'live\filesystem.squashfs', 'EFI\boot\bootx64.efi', 'EFI\boot\grubx64.efi', 'EFI\boot\mmx64.efi') {
+            $path = Join-Path $src $f; New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
+            [IO.File]::WriteAllBytes($path, [byte[]](1..255) * 4096)
+          }
+          ./scripts/windows/Install-GpubnbOs.ps1 -SourceDirectory $src -WindowsMachineId ckzzzzzzzzzzzzzzzzzzzzzz1 -ApiUrl https://api.gpubnb.test -LinkCode ABCDEF0123 -SystemSizeGB 2 -DataSizeGB 1 -KeepFreeGB 5 -DryRun
+          if ((Get-Partition -DriveLetter C).Size -ne [int64](Get-Content "$env:RUNNER_TEMP\c-before.txt")) { throw 'DryRun changed C:' }
+          if (Get-Volume -FileSystemLabel GPUBNBOS -ErrorAction SilentlyContinue) { throw 'DryRun created a partition' }
+      - name: Install
+        shell: pwsh
+        run: |
+          $src = Join-Path $env:RUNNER_TEMP 'gpubnb-os-src'
+          ./scripts/windows/Install-GpubnbOs.ps1 -SourceDirectory $src -WindowsMachineId ckzzzzzzzzzzzzzzzzzzzzzz1 -ApiUrl https://api.gpubnb.test -LinkCode ABCDEF0123 -SystemSizeGB 2 -DataSizeGB 1 -KeepFreeGB 5 -Yes
+      - name: Check the install
+        shell: pwsh
+        run: |
+          $state = Get-Content "$env:ProgramData\GPUbnb\gpubnb-os-install.json" -Raw | ConvertFrom-Json
+          $system = Get-Partition | Where-Object Guid -eq $state.systemPartitionGuid
+          $data = Get-Partition | Where-Object Guid -eq $state.dataPartitionGuid
+          if (-not $system -or -not $data) { throw 'partitions missing' }
+          if ($data.GptType -ne '{0fc63daf-8483-4772-8e79-3d69d8477de4}') { throw "data partition type $($data.GptType)" }
+          if ((Get-Volume -Partition $system).FileSystemLabel -ne 'GPUBNBOS') { throw 'label' }
+          if ($system.DriveLetter -and $system.DriveLetter -ne [char]0) { throw "GPUBNBOS must have no drive letter ($($system.DriveLetter))" }
+          $c = [int64](Get-Content "$env:RUNNER_TEMP\c-before.txt")
+          if ((Get-Partition -DriveLetter C).Size -ne $c - 3GB) { throw 'C: not shrunk by exactly 3 GB' }
+          $mnt = Join-Path $env:RUNNER_TEMP 'mnt'; New-Item -ItemType Directory $mnt | Out-Null
+          Add-PartitionAccessPath -InputObject $system -AccessPath "$mnt\"
+          try {
+            $host_ = Get-Content "$mnt\gpubnb\host.json" -Raw | ConvertFrom-Json
+            if ($host_.windowsMachineId -ne 'ckzzzzzzzzzzzzzzzzzzzzzz1' -or $host_.linkCode -ne 'ABCDEF0123') { throw "host.json $host_" }
+            if ($host_.dataPartitionGuid -ne $state.dataPartitionGuid.Trim('{}').ToLowerInvariant()) { throw 'host.json data partition' }
+            foreach ($f in '.disk\gpubnb-os', 'boot\grub\grub.cfg', 'live\filesystem.squashfs') { if (-not (Test-Path "$mnt\$f")) { throw "missing $f" } }
+            if ((Get-Content "$mnt\boot\grub\grub.cfg" -Raw) -notmatch 'gpubnb\.host=1') { throw 'grub.cfg' }
+          } finally { Remove-PartitionAccessPath -InputObject $system -AccessPath "$mnt\" }
+          $fw = bcdedit /enum firmware | Out-String
+          Write-Host $fw
+          if ($fw -notmatch [regex]::Escape($state.bootEntry)) { throw 'entry not in firmware list' }
+          if ($fw -notmatch '\\EFI\\gpubnb\\shimx64\.efi') { throw 'entry path' }
+          # The boot order is unchanged, with GPUbnb OS added at the end.
+          function Order($text) { $block = ((($text -split 'displayorder')[1]) -split '(?m)^\S')[0]; @([regex]::Matches($block, '\{[^}]+\}') | ForEach-Object Value) }
+          $before = Order (Get-Content "$env:RUNNER_TEMP\fwbootmgr-before.txt" -Raw)
+          $after = Order (bcdedit /enum '{fwbootmgr}' | Out-String)
+          Write-Host "before: $before`nafter: $after"
+          if (($after -join ' ') -ne ((@($before) + $state.bootEntry) -join ' ')) { throw 'boot order changed beyond adding GPUbnb OS last' }
+          python -m gpubnb_agent boot-switch status | Tee-Object -Variable status
+          if ($LASTEXITCODE -ne 0) { throw 'agent did not find GPUbnb OS' }
+          $id = ($status | Out-String | ConvertFrom-Json).entries | Where-Object label -eq 'GPUbnb OS'
+          if ($id.id -ne $state.bootEntry) { throw "agent found $($id.id), install created $($state.bootEntry)" }
+      - name: One-time boot set, then cancelled
+        shell: pwsh
+        run: |
+          $state = Get-Content "$env:ProgramData\GPUbnb\gpubnb-os-install.json" -Raw | ConvertFrom-Json
+          python -m gpubnb_agent boot-switch to-gpubnb-os --yes --countdown 600
+          if ($LASTEXITCODE -ne 0) { throw 'switch' }
+          $fw = bcdedit /enum '{fwbootmgr}' | Out-String
+          if ($fw -notmatch "bootsequence\s+$([regex]::Escape($state.bootEntry))") { throw "bootsequence not set: $fw" }
+          python -m gpubnb_agent boot-switch cancel --yes
+          if ($LASTEXITCODE -ne 0) { throw 'cancel' }
+          $fw = bcdedit /enum '{fwbootmgr}' | Out-String
+          if ($fw -match 'bootsequence') { throw "bootsequence still set: $fw" }
+          $global:LASTEXITCODE = 0
+      - name: Uninstall gives everything back
+        if: always()
+        shell: pwsh
+        run: |
+          shutdown /a 2>$null; $global:LASTEXITCODE = 0
+          if (-not (Test-Path "$env:ProgramData\GPUbnb\gpubnb-os-install.json")) { Write-Host 'nothing installed'; exit 0 }
+          $state = Get-Content "$env:ProgramData\GPUbnb\gpubnb-os-install.json" -Raw | ConvertFrom-Json
+          ./scripts/windows/Uninstall-GpubnbOs.ps1 -Yes
+          if (Get-Partition | Where-Object { $_.Guid -in @($state.systemPartitionGuid, $state.dataPartitionGuid) }) { throw 'partitions left' }
+          if ((bcdedit /enum firmware | Out-String) -match [regex]::Escape($state.bootEntry)) { throw 'entry left' }
+          if ((Get-Partition -DriveLetter C).Size -ne [int64](Get-Content "$env:RUNNER_TEMP\c-before.txt")) { throw 'C: not given back' }
+          python -m gpubnb_agent boot-switch status
+          if ($LASTEXITCODE -ne 1) { throw 'GPUbnb OS still found' }
+          $global:LASTEXITCODE = 0

@@ -14,9 +14,9 @@ name: VM GPU passthrough host (KVM/QEMU + VFIO, no host GPU firmware)
 # screen over WebSocket, adoption after an agent restart, stop, wipe and card reset.
 on:
   pull_request:
-    paths: ['gpubnb-os/vm-gpu/**', 'gpubnb-os/gpu-bench/bench/nvidia-generations.json', '.github/workflows/vm-gpu-passthrough.yml', 'agent/gpubnb_agent/vm_gpu_runtime.py', 'agent/gpubnb_agent/workspace_gateway_v8.py', 'agent/tests/test_vm_gpu_runtime.py']
+    paths: ['gpubnb-os/vm-gpu/**', 'gpubnb-os/gpu-bench/bench/nvidia-generations.json', '.github/workflows/vm-gpu-passthrough.yml', 'agent/gpubnb_agent/vm_gpu_runtime.py', 'agent/gpubnb_agent/workspace_gateway_v8.py', 'agent/tests/test_vm_gpu_runtime.py', 'agent/gpubnb_agent/companion_setup.py', 'agent/gpubnb_agent/boot_switch.py', 'agent/gpubnb_agent/boot_switch_agent.py']
   push:
-    paths: ['gpubnb-os/vm-gpu/**', 'gpubnb-os/gpu-bench/bench/nvidia-generations.json', '.github/workflows/vm-gpu-passthrough.yml', 'agent/gpubnb_agent/vm_gpu_runtime.py', 'agent/gpubnb_agent/workspace_gateway_v8.py', 'agent/tests/test_vm_gpu_runtime.py']
+    paths: ['gpubnb-os/vm-gpu/**', 'gpubnb-os/gpu-bench/bench/nvidia-generations.json', '.github/workflows/vm-gpu-passthrough.yml', 'agent/gpubnb_agent/vm_gpu_runtime.py', 'agent/gpubnb_agent/workspace_gateway_v8.py', 'agent/tests/test_vm_gpu_runtime.py', 'agent/gpubnb_agent/companion_setup.py', 'agent/gpubnb_agent/boot_switch.py', 'agent/gpubnb_agent/boot_switch_agent.py']
   workflow_dispatch:
 
 permissions:
@@ -36,7 +36,9 @@ jobs:
       - name: Shell syntax and nftables rules
         run: |
           bash -n gpubnb-os/vm-gpu/live/prepare-vm-host-live.sh gpubnb-os/vm-gpu/live/build-vm-host-iso.sh \
-            gpubnb-os/vm-gpu/ci/qemu-vm-host-probe.sh gpubnb-os/vm-gpu/ci/qemu-vm-rental-e2e.sh
+            gpubnb-os/vm-gpu/ci/qemu-vm-host-probe.sh gpubnb-os/vm-gpu/ci/qemu-vm-rental-e2e.sh \
+            gpubnb-os/vm-gpu/ci/qemu-next-to-windows.sh
+          sh -n gpubnb-os/vm-gpu/host/gpubnb-host-start
           python3 -m py_compile gpubnb-os/vm-gpu/ci/rental_e2e.py
           sh -n gpubnb-os/vm-gpu/live/gpubnb-vmgpu-boot
           sudo apt-get update -qq
@@ -137,6 +139,10 @@ jobs:
           grep -E 'opt/gpubnb/vmgpu/gpubnb_vmgpu.py' "$RUNNER_TEMP/iso/rootfs-files.txt"
           grep -E 'opt/gpubnb/vmgpu/agent/vm_gpu_runtime.py' "$RUNNER_TEMP/iso/rootfs-files.txt"
           grep -E 'opt/gpubnb/vmgpu/ci/rental_e2e.py' "$RUNNER_TEMP/iso/rootfs-files.txt"
+          grep -E 'opt/gpubnb/agent/gpubnb_agent/companion_setup.py' "$RUNNER_TEMP/iso/rootfs-files.txt"
+          grep -E 'usr/local/sbin/gpubnb-host-start' "$RUNNER_TEMP/iso/rootfs-files.txt"
+          grep -E 'etc/systemd/system/gpubnb-host.service' "$RUNNER_TEMP/iso/rootfs-files.txt"
+          for p in python3-nacl python3-base58 python3-websocket python3-aioquic efibootmgr e2fsprogs; do grep -E "^$p\s" "$RUNNER_TEMP/iso/packages.txt"; done
           grep -E 'usr/share/novnc/core/rfb.js' "$RUNNER_TEMP/iso/rootfs-files.txt"
           grep -E '^novnc' "$RUNNER_TEMP/iso/packages.txt"
           grep -E 'etc/modprobe.d/gpubnb-vm-host.conf' "$RUNNER_TEMP/iso/rootfs-files.txt"
@@ -150,6 +156,12 @@ jobs:
         run: |
           if [ -e /dev/kvm ]; then sudo chmod 0666 /dev/kvm; fi
           bash gpubnb-os/vm-gpu/ci/qemu-vm-rental-e2e.sh "$RUNNER_TEMP/iso/gpubnb-vm-host.iso" "$RUNNER_TEMP/rental"
+      - name: Installed next to Windows - booted from the internal disk (UEFI, no ISO, no key)
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get install -y --no-install-recommends ovmf e2fsprogs
+          if [ -e /dev/kvm ]; then sudo chmod 0666 /dev/kvm; fi
+          bash gpubnb-os/vm-gpu/ci/qemu-next-to-windows.sh "$RUNNER_TEMP/iso/gpubnb-vm-host.iso" "$RUNNER_TEMP/next-to-windows"
       - name: Upload the evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -162,6 +174,7 @@ jobs:
             ${{ runner.temp }}/iso/SHA256SUMS
             ${{ runner.temp }}/boot/
             ${{ runner.temp }}/rental/
+            ${{ runner.temp }}/next-to-windows/
           if-no-files-found: error
       - name: Upload the test ISO (for the owner's physical test, not a release)
         if: ${{ success() }}

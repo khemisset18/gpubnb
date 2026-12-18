@@ -1,0 +1,19 @@
+[Unit]
+Description=GPUbnb OS installed next to Windows: rental host (agent, VM storage)
+After=network-online.target nftables.service
+Wants=network-online.target
+ConditionKernelCommandLine=gpubnb.host=1
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/gpubnb-host-start
+Restart=on-failure
+RestartSec=30
+# The agent starts rental VMs as their own processes: stopping or restarting
+# the agent must never kill a renter's VM (vm_gpu_runtime adopts them back).
+KillMode=process
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target

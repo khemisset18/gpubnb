@@ -251,6 +251,48 @@ def command_vm_gpu_readiness(args: argparse.Namespace) -> int:
     return 0 if report["ready"] else 1
 
 
+def command_companion_code(args: argparse.Namespace) -> int:
+    """Windows: a 30-day link code for the GPUbnb OS installed next to Windows."""
+    config = load_config()
+    machine_id = config.get("machineId")
+    if not isinstance(machine_id, str):
+        print("Machine non liée : liez d'abord Windows à votre compte.", file=sys.stderr)
+        return 2
+    result = agent_request(client(config), load_key(), machine_id, "/agent/companion-link-code", "POST", {"machineId": machine_id})
+    code = result.get("code")
+    if not isinstance(code, str):
+        raise RuntimeError("Réponse invalide")
+    report = {"linkCode": code, "expiresIn": result.get("expiresIn"), "windowsMachineId": machine_id,
+              "apiUrl": str(config.get("apiUrl") or DEFAULT_API).rstrip("/")}
+    print(json.dumps(report) if args.json else f"Code : {code}")
+    return 0
+
+
+def command_companion_setup(args: argparse.Namespace) -> int:
+    """GPUbnb OS, first boot: link this system and attach it to its Windows."""
+    from .companion_setup import companion_config, forget_code, needs_link, read_host_file
+
+    host_file = Path(args.host_file)
+    host = read_host_file(host_file)
+    generate_key()
+    config = companion_config(load_config(), host, args.gpu)
+    save_config(config)
+    if needs_link(config, host):
+        key = load_key()
+        inventory = {"system": system_inventory(), "gpus": gpu_inventory(), "agentVersion": __version__}
+        result = client(config).link(host["linkCode"], public_key(key), inventory)
+        machine_id = result.get("machineId")
+        if not isinstance(machine_id, str):
+            raise RuntimeError("Réponse de liaison invalide")
+        config.update({"machineId": machine_id, "linkedAt": result.get("linkedAt")})
+        save_config(config)
+    if host.get("linkCode") is not None and isinstance(config.get("machineId"), str):
+        forget_code(host_file, host)
+    print(json.dumps({"machineId": config.get("machineId"), "companionMachineId": host["windowsMachineId"],
+                      "gpu": (config.get("vmGpu") or {}).get("gpu")}))
+    return 0 if isinstance(config.get("machineId"), str) else 1
+
+
 def command_boot_switch(args: argparse.Namespace) -> int:
     """Windows <-> GPUbnb OS on the same PC, one boot at a time (boot_switch.py)."""
     from . import boot_switch as bs
@@ -1363,6 +1405,13 @@ def parser() -> argparse.ArgumentParser:
     boot.add_argument("--yes", action="store_true", help="confirmer (redémarre l'ordinateur)")
     boot.add_argument("--countdown", type=int, default=60, help="secondes avant le redémarrage (0 à 600)")
     boot.set_defaults(handler=command_boot_switch)
+    companion_code = commands.add_parser("companion-code", help="Windows : code de liaison pour GPUbnb OS installé à côté")
+    companion_code.add_argument("--json", action="store_true")
+    companion_code.set_defaults(handler=command_companion_code)
+    companion_setup = commands.add_parser("companion-setup", help="GPUbnb OS : premier démarrage à côté de Windows")
+    companion_setup.add_argument("--host-file", required=True)
+    companion_setup.add_argument("--gpu", help="adresse PCI de la carte louée (0000:01:00.0)")
+    companion_setup.set_defaults(handler=command_companion_setup)
     vm_gpu_readiness = commands.add_parser(
         "vm-gpu-readiness", help="Windows : ce PC peut-il louer sa carte entière via GPUbnb OS ?"
     )

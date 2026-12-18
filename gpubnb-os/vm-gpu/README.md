@@ -10,6 +10,7 @@ Location d'une machine virtuelle avec un GPU entier et exclusif, par KVM/QEMU et
 | `live/` | ISO live Debian main (`prepare-vm-host-live.sh`, `build-vm-host-iso.sh`) et script de démarrage du banc |
 | `ci/qemu-vm-host-probe.sh` | essai imbriqué en CI : IOMMU émulé, carte émulée passée aux VM de test |
 | `windows/` | essai physique depuis un PC Windows, sans toucher aux disques |
+| `install/grub.cfg`, `host/gpubnb-host*` | GPUbnb OS installé sur le disque à côté de Windows (`scripts/windows/Install-GpubnbOs.ps1`) : démarrage `gpubnb.host=1`, partition de données ext4 formatée au premier démarrage, agent lié automatiquement ; essai `ci/qemu-next-to-windows.sh` |
 | `test_vmgpu.py` | tests unitaires sur des arborescences `/sys` et `/proc` factices |
 
 ## Commandes

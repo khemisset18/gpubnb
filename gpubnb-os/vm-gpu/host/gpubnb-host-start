@@ -1,0 +1,59 @@
+#!/bin/sh
+# GPUbnb OS installed next to Windows (gpubnb.host=1). Runs from RAM like the
+# test key, with two partitions written by Install-GpubnbOs.ps1:
+#   GPUBNBOS   (FAT32)  this system, and gpubnb/host.json
+#   GPUBNBDATA (raw, then ext4 formatted here on first boot) VM disks and the
+#              agent's key; found by its partition GUID from host.json, and
+#              formatted only if it carries no filesystem signature at all.
+# Then: link with the code from Windows (first boot), attach to the Windows
+# machine, and run the agent, which hands the PC back to Windows after rentals.
+set -u
+medium=/run/live/medium
+host_file=$medium/gpubnb/host.json
+data=/var/lib/gpubnb
+serial=/dev/ttyS0
+log() { printf '%s\n' "$*"; [ -w "$serial" ] && printf '%s\n' "$*" > "$serial" 2>/dev/null || true; }
+fail() { log "GPUBNB_HOST_FAIL $*"; exit 1; }
+
+[ -f "$host_file" ] || fail "no_host_file"
+mount -o remount,rw "$medium" || fail "medium_read_only"
+part_guid=$(python3 -I - "$host_file" <<'PY'
+import json, re, sys
+raw = json.load(open(sys.argv[1], encoding="utf-8"))
+value = str(raw.get("dataPartitionGuid") or "").lower().strip("{}")
+print(value if re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", value) else "")
+PY
+) || fail "host_file_invalid"
+[ -n "$part_guid" ] || fail "no_data_partition_guid"
+dev=/dev/disk/by-partuuid/$part_guid
+for _ in $(seq 1 30); do [ -b "$dev" ] && break; sleep 1; done
+[ -b "$dev" ] || fail "data_partition_missing"
+if ! mountpoint -q "$data"; then
+  fstype=$(blkid -p -o value -s TYPE "$dev" 2>/dev/null || true)
+  if [ -z "$fstype" ]; then
+    # Never format anything that carries a signature (wipefs lists none).
+    [ -z "$(wipefs -n -p "$dev" 2>/dev/null | grep -v '^#')" ] || fail "data_partition_has_signature"
+    log "GPUBNB_HOST formatting data partition $dev"
+    mkfs.ext4 -q -L GPUBNBDATA "$dev" || fail "mkfs"
+    fstype=ext4
+  fi
+  [ "$fstype" = ext4 ] || fail "data_partition_not_ext4:$fstype"
+  mkdir -p "$data" && mount -o nodev,nosuid "$dev" "$data" || fail "mount_data"
+fi
+mkdir -p "$data/agent" "$data/vm" && chmod 0700 "$data/agent"
+export GPUBNB_CONFIG_DIR=$data/agent
+
+gpu=$(/opt/gpubnb/vmgpu/gpubnb-vmgpu preflight 2>/dev/null | python3 -I -c 'import json,sys
+try: print((json.load(sys.stdin).get("eligible") or [""])[0])
+except Exception: print("")')
+log "GPUBNB_HOST gpu=${gpu:-none}"
+if [ -n "$gpu" ]; then
+  /usr/local/sbin/gpubnb-agent companion-setup --host-file "$host_file" --gpu "$gpu"
+else
+  /usr/local/sbin/gpubnb-agent companion-setup --host-file "$host_file"
+fi
+rc=$?
+log "GPUBNB_HOST_SETUP rc=$rc"
+[ "$rc" = 0 ] || fail "companion_setup"
+log "GPUBNB_HOST_AGENT_START"
+exec /usr/local/sbin/gpubnb-agent start

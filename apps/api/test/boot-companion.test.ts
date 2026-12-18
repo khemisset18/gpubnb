@@ -159,3 +159,18 @@ withDb('GPUbnb OS learns when a rental is live and when the next one starts', as
   assert.deepEqual(await bootReturnHint(w.db, linked, new Date()), { rentalActive: false, nextBookingStartsAt: startsAt.toISOString() });
   assert.deepEqual(await bootReturnHint(w.db, linked, new Date(startsAt.getTime() + 60_000)), { rentalActive: true, nextBookingStartsAt: null });
 });
+
+test('companion link code: same redis key as /machines/link-code, valid 30 days, retried on collision', async () => {
+  const { issueCompanionLinkCode, COMPANION_LINK_CODE_TTL_SECONDS } = await import('../src/boot-companion.js');
+  const calls: unknown[][] = [];
+  let first = true;
+  const store = { set: async (...args: unknown[]) => { calls.push(args); if (first) { first = false; return null; } return 'OK'; } };
+  const result = await issueCompanionLinkCode(store, 'owner_1', n => Buffer.alloc(n, calls.length + 1), v => `h(${v})`);
+  assert.equal(COMPANION_LINK_CODE_TTL_SECONDS, 30 * 24 * 3600);
+  assert.equal(calls.length, 2);
+  assert.match(result.code, /^[A-F0-9]{10}$/);
+  assert.deepEqual(calls[1], [`machine-link:h(${result.code})`, 'owner_1', 'EX', COMPANION_LINK_CODE_TTL_SECONDS, 'NX']);
+  assert.equal(result.expiresIn, COMPANION_LINK_CODE_TTL_SECONDS);
+  const never = { set: async () => null };
+  await assert.rejects(issueCompanionLinkCode(never, 'o', n => Buffer.alloc(n), v => v), BootCompanionError);
+});

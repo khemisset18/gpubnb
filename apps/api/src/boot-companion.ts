@@ -220,3 +220,28 @@ export async function bootReturnHint(
   ]);
   return { rentalActive: current !== null || session !== null, nextBookingStartsAt: next ? next.startsAt.toISOString() : null };
 }
+
+// Installing GPUbnb OS next to Windows (scripts/windows/Install-GpubnbOs.ps1):
+// the Windows agent, already linked and signed, asks for a link code that the
+// GPUbnb OS agent uses on its first boot (POST /agent/link). Same code format
+// and redis key as POST /machines/link-code, so /agent/link is unchanged, but
+// valid for 30 days: the owner may restart into GPUbnb OS much later.
+export const COMPANION_LINK_CODE_TTL_SECONDS = 30 * 24 * 3600;
+
+export interface LinkCodeStore {
+  set(key: string, value: string, mode: 'EX', seconds: number, flag: 'NX'): Promise<unknown>;
+}
+
+export async function issueCompanionLinkCode(
+  store: LinkCodeStore,
+  ownerId: string,
+  random: (bytes: number) => Buffer,
+  sha256: (value: string) => string,
+): Promise<{ code: string; expiresIn: number }> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const code = random(5).toString('hex').toUpperCase();
+    const stored = await store.set(`machine-link:${sha256(code)}`, ownerId, 'EX', COMPANION_LINK_CODE_TTL_SECONDS, 'NX');
+    if (stored) return { code, expiresIn: COMPANION_LINK_CODE_TTL_SECONDS };
+  }
+  throw new BootCompanionError('link_code_unavailable');
+}
