@@ -159,6 +159,9 @@ jobs:
       - run: node --check apps/web/publish.js
       - run: node --check apps/web/choose-workspace.js
       - run: node --check apps/web/rental-owner.js
+      - run: node --check apps/web/i18n.js
+      - name: Check interface translations (12 languages)
+        run: node --test scripts/i18n/check-locales.test.mjs
       - run: node scripts/devnet-doctor.mjs
       - name: Validate qualification PowerShell syntax
         shell: pwsh
