@@ -101,7 +101,7 @@ qemu-system-x86_64 -machine "q35,accel=$accel,kernel-irqchip=split" -cpu "$cpu" 
 qemu=$!
 deadline=$(( SECONDS + 1500 ))
 while kill -0 "$qemu" 2>/dev/null && (( SECONDS < deadline )); do
-  grep -aq 'GPUBNB_HOST_SETUP rc=\|GPUBNB_HOST_FAIL' "$serial" && { sleep 5; break; }
+  grep -aq 'GPUBNB_HOST_SETUP rc=\|GPUBNB_HOST_FAIL' "$serial" && { sleep 20; break; }
   sleep 5
 done
 kill "$qemu" 2>/dev/null || true
@@ -121,6 +121,7 @@ blkid -o export "$work/data.img" | tee "$ev/data-partition.txt"
 grep -q '^TYPE=ext4$' "$ev/data-partition.txt" || { echo 'data partition is not ext4' >&2; exit 1; }
 grep -q '^LABEL=GPUBNBDATA$' "$ev/data-partition.txt" || { echo 'data partition label' >&2; exit 1; }
 # The agent saved its configuration on the data partition before trying to link.
+debugfs -R 'ls -l /agent' "$work/data.img" 2>/dev/null | tee "$ev/agent-dir.txt"
 debugfs -R 'cat /agent/config.json' "$work/data.img" 2>/dev/null | tee "$ev/agent-config.json"
 python3 - "$ev/agent-config.json" <<'PY'
 import json, sys

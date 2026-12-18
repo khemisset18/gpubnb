@@ -47,12 +47,12 @@ gpu=$(/opt/gpubnb/vmgpu/gpubnb-vmgpu preflight 2>/dev/null | python3 -I -c 'impo
 try: print((json.load(sys.stdin).get("eligible") or [""])[0])
 except Exception: print("")')
 log "GPUBNB_HOST gpu=${gpu:-none}"
-if [ -n "$gpu" ]; then
-  /usr/local/sbin/gpubnb-agent companion-setup --host-file "$host_file" --gpu "$gpu"
-else
-  /usr/local/sbin/gpubnb-agent companion-setup --host-file "$host_file"
-fi
+set -- companion-setup --host-file "$host_file"
+[ -n "$gpu" ] && set -- "$@" --gpu "$gpu"
+out=$(/usr/local/sbin/gpubnb-agent "$@" 2>&1)
 rc=$?
+sync
+printf '%s\n' "$out" | tail -n 15 | while IFS= read -r line; do log "GPUBNB_HOST_AGENT $line"; done
 log "GPUBNB_HOST_SETUP rc=$rc"
 [ "$rc" = 0 ] || fail "companion_setup"
 log "GPUBNB_HOST_AGENT_START"

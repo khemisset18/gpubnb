@@ -368,7 +368,7 @@ jobs:
           if ((Get-Volume -Partition $system).FileSystemLabel -ne 'GPUBNBOS') { throw 'label' }
           if ($system.DriveLetter -and $system.DriveLetter -ne [char]0) { throw "GPUBNBOS must have no drive letter ($($system.DriveLetter))" }
           $c = [int64](Get-Content "$env:RUNNER_TEMP\c-before.txt")
-          if ((Get-Partition -DriveLetter C).Size -ne $c - 3GB) { throw 'C: not shrunk by exactly 3 GB' }
+          if ((Get-Partition -DriveLetter C).Size -ne $c - 3GB - 64MB) { throw 'C: not shrunk by exactly 3 GB + 64 MB' }
           $mnt = Join-Path $env:RUNNER_TEMP 'mnt'; New-Item -ItemType Directory $mnt | Out-Null
           Add-PartitionAccessPath -InputObject $system -AccessPath "$mnt\"
           try {
@@ -410,7 +410,12 @@ jobs:
         shell: pwsh
         run: |
           shutdown /a 2>$null; $global:LASTEXITCODE = 0
-          if (-not (Test-Path "$env:ProgramData\GPUbnb\gpubnb-os-install.json")) { Write-Host 'nothing installed'; exit 0 }
+          if (-not (Test-Path "$env:ProgramData\GPUbnb\gpubnb-os-install.json")) {
+            # Nothing left installed (or rolled back): C: must still be whole.
+            if ((Get-Partition -DriveLetter C).Size -ne [int64](Get-Content "$env:RUNNER_TEMP\c-before.txt")) { throw 'C: not given back' }
+            if ((bcdedit /enum firmware | Out-String) -match 'GPUbnb OS') { throw 'GPUbnb OS entry left' }
+            Write-Host 'nothing installed; C: whole'; exit 0
+          }
           $state = Get-Content "$env:ProgramData\GPUbnb\gpubnb-os-install.json" -Raw | ConvertFrom-Json
           ./scripts/windows/Uninstall-GpubnbOs.ps1 -Yes
           if (Get-Partition | Where-Object { $_.Guid -in @($state.systemPartitionGuid, $state.dataPartitionGuid) }) { throw 'partitions left' }

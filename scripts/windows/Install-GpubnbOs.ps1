@@ -89,7 +89,9 @@ $esp = Get-Partition -DiskNumber $disk.Number | Where-Object { $_.GptType -eq $E
 if (-not $esp) { Fail 'partition EFI introuvable sur le disque de Windows.' }
 
 $supported = Get-PartitionSupportedSize -DriveLetter C
-$needed = [int64]($SystemSizeGB + $DataSizeGB) * $GB
+# Partitions are aligned on 1 MiB boundaries: keep a little slack so the second
+# one always fits in the space freed (CI: "Not enough available capacity").
+$needed = [int64]($SystemSizeGB + $DataSizeGB) * $GB + 64MB
 $shrinkable = $windowsPartition.Size - $supported.SizeMin
 $freeOnC = (Get-Volume -DriveLetter C).SizeRemaining
 if ($shrinkable -lt $needed) { Fail ("Windows ne peut libérer que {0:N0} Go sur C: ; il en faut {1}." -f ($shrinkable / $GB), ($SystemSizeGB + $DataSizeGB)) }
