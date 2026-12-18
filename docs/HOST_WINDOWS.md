@@ -53,7 +53,7 @@ Limite : les runners GitHub sont des Windows Server. Aucun essai n'a été fait 
 
 Demande du propriétaire (17 décembre 2026) : l'utilisateur se sert de son PC normalement ; s'il n'est pas là, la bascule se fait toute seule.
 
-Prérequis : GPUbnb OS installé à côté de Windows, sur un second disque ou une partition, avec sa propre entrée de démarrage UEFI nommée `GPUbnb OS`. L'entrée par défaut reste Windows et n'est jamais modifiée : une coupure de courant ou un plantage ramène toujours sous Windows.
+Prérequis : GPUbnb OS installé à côté de Windows (§4 ter), sur une partition du même disque, avec sa propre entrée de démarrage UEFI nommée `GPUbnb OS`. L'entrée par défaut reste Windows et n'est jamais modifiée : une coupure de courant ou un plantage ramène toujours sous Windows.
 
 Règles (`agent/gpubnb_agent/boot_switch.py`, fonctions pures testées) :
 
@@ -80,11 +80,34 @@ gpubnb-agent boot-switch to-windows --yes          # depuis GPUbnb OS
 
 Preuves : 25 tests unitaires (bcdedit en français et dans une langue inconnue, efibootmgr, entrée absente ou en double refusée, identifiant injecté refusé, règles ci-dessus) ; en CI Windows, `boot-switch status` lit la vraie sortie de `bcdedit`.
 
-Reste à relier, dans l'ordre :
+Les trois pièces sont reliées (branche `claude/project-thread-2349mm`) :
 
-1. **API** : une machine, deux systèmes. Windows annonce la capacité « carte entière par redémarrage » ; la réservation lui est attribuée, puis reprise par l'agent de GPUbnb OS de la même machine.
-2. **Host Desktop** : réglage « bascule automatique », fenêtre de prévenance (accepter, repousser, refuser) et lecture de l'inactivité dans la session de l'utilisateur (le service Windows, en session 0, ne la voit pas).
-3. **GPUbnb OS installé sur disque** avec son entrée UEFI `GPUbnb OS` et l'agent en service ; aujourd'hui l'ISO est une clé de test en mémoire vive.
+1. **API** (`apps/api/src/boot-companion.ts`) : la machine GPUbnb OS désigne sa machine Windows (`bootCompanionId`, même propriétaire). Tant que Windows est en ligne et prêt, l'annonce GPUbnb OS reste réservable (« démarrage de la machine en 2 min environ ») ; le heartbeat Windows reçoit l'ordre de bascule 10 min avant la location, celui de GPUbnb OS l'indication de retour.
+2. **Host Desktop** : carte « Bascule automatique vers GPUbnb OS » (activer, jours et horaires), fenêtre « Quelqu'un veut louer votre carte graphique » (Redémarrer maintenant, Pas maintenant, Refuser) puis compte à rebours avec « Annuler le redémarrage ». L'inactivité clavier/souris est lue dans la session de l'utilisateur par un fil natif toutes les 15 s ; l'application démarre réduite à chaque ouverture de session (clé `Run` posée par l'installeur, retirée à la désinstallation, vérifiée en CI) et revient au premier plan une seule fois par demande.
+3. **GPUbnb OS sur le disque** (§4 ter).
+
+## 4 ter. Installer GPUbnb OS à côté de Windows
+
+`scripts/windows/Install-GpubnbOs.ps1` (administrateur ; `-DryRun` affiche le plan sans rien changer) :
+
+| Étape | Ce qui est fait | Ce qui n'est jamais fait |
+|---|---|---|
+| Vérifications | UEFI, disque GPT, place réellement libérable sur C: (30 Go laissés libres par défaut), BitLocker signalé | Aucune modification sans `-Yes` |
+| Partitions | C: réduit de `SystemSizeGB + DataSizeGB` (4 + 100 Go par défaut) ; `GPUBNBOS` (FAT32, sans lettre de lecteur) ; partition de données de type Linux, formatée ext4 par GPUbnb OS au premier démarrage | Aucun fichier de Windows touché ; aucune partition existante formatée |
+| Fichiers | Contenu de l'ISO vérifié par SHA-256, copie contrôlée par empreinte ; `gpubnb\host.json` (machine Windows, API, code de liaison 30 jours) | |
+| Démarrage | shim et GRUB signés par Debian dans `\EFI\gpubnb` ; entrée « GPUbnb OS » (`bcdedit /copy {bootmgr}`) **ajoutée en dernier** | L'entrée par défaut et l'ordre existant ne changent pas |
+| Échec | Retour en arrière automatique (`Uninstall-GpubnbOs.ps1`) | |
+
+Premier démarrage (`gpubnb.host=1`, service `gpubnb-host`) : formate la partition de données seulement si elle ne porte aucune signature, détecte la carte éligible, lie sa propre clé avec le code (effacé ensuite), se rattache à la machine Windows, puis lance l'agent. La location et l'effacement sont ceux de l'ISO de test (KVM/VFIO, aucun firmware GPU sur l'hôte).
+
+`Uninstall-GpubnbOs.ps1 -Yes` retire l'entrée, `\EFI\gpubnb`, les deux partitions (vérifiées par leur GUID) et rend l'espace à C:.
+
+Preuves en CI :
+
+* `host-windows-preflight.yml`, job `gpubnb-os-next-to-windows` : installation réelle sur un Windows (machine virtuelle UEFI jetable de GitHub), contrôle des partitions, de `host.json`, de l'ordre de démarrage (inchangé, « GPUbnb OS » en dernier), de l'entrée trouvée par l'agent ; démarrage unique posé puis annulé ; désinstallation et C: rendu à l'octet près.
+* `vm-gpu-passthrough.yml`, `qemu-next-to-windows.sh` : disque GPT construit comme l'installeur, démarrage UEFI (OVMF) par `\EFI\gpubnb\shimx64.efi`, service hôte lancé, partition de données formatée ext4, carte émulée trouvée, configuration de l'agent écrite, partition « Windows » inchangée.
+
+Limites connues : Secure Boot doit accepter l'autorité « Microsoft UEFI CA » qui signe shim (désactivée par défaut sur certains PC « Secured-core ») ; non essayé sur un PC physique ; la liaison réelle avec l'API n'est pas jouée en CI (pas de réseau dans la VM de test) ; l'interface Host Desktop n'a pas encore de bouton « Installer GPUbnb OS » (script en administrateur).
 
 ## 5. Signature de l'installeur (B-12)
 
