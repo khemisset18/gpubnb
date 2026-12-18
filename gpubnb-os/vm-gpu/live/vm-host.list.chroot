@@ -14,3 +14,9 @@ qemu-utils
 ovmf
 nftables
 novnc
+python3-nacl
+python3-base58
+python3-websocket
+python3-aioquic
+efibootmgr
+e2fsprogs

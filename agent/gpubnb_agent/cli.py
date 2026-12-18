@@ -90,6 +90,17 @@ def print_json(value: Any) -> None:
         print(payload, flush=True)
 
 
+def _write_text(text: str) -> None:
+    try:
+        print(text, flush=True)
+    except UnicodeEncodeError:
+        buffer = getattr(sys.stdout, "buffer", None)
+        if buffer is None:
+            raise
+        buffer.write(text.encode("utf-8", errors="replace") + b"\n")
+        buffer.flush()
+
+
 def client(config: dict[str, Any]) -> ApiClient:
     return ApiClient(str(config.get("apiUrl") or DEFAULT_API), config.get("caFile"))
 
@@ -219,6 +230,121 @@ def command_runtime_check(_: argparse.Namespace) -> int:
         "tlsContext": True,
     })
     return 0
+
+
+def command_vm_gpu_readiness(args: argparse.Namespace) -> int:
+    """Read-only: can this Windows PC rent its whole GPU through GPUbnb OS?"""
+    from .windows_vm_gpu_readiness import collect_windows_facts, evaluate, format_report
+
+    if os.name != "nt":
+        print("Cette vérification est faite pour Windows. Sous GPUbnb OS : gpubnb-vmgpu preflight", file=sys.stderr)
+        return 2
+    try:
+        report = evaluate(collect_windows_facts())
+    except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
+        print(f"Vérification impossible : {error}", file=sys.stderr)
+        return 2
+    if args.json:
+        print_json(report)
+    else:
+        _write_text(format_report(report))
+    return 0 if report["ready"] else 1
+
+
+def command_companion_code(args: argparse.Namespace) -> int:
+    """Windows: a 30-day link code for the GPUbnb OS installed next to Windows."""
+    config = load_config()
+    machine_id = config.get("machineId")
+    if not isinstance(machine_id, str):
+        print("Machine non liée : liez d'abord Windows à votre compte.", file=sys.stderr)
+        return 2
+    result = agent_request(client(config), load_key(), machine_id, "/agent/companion-link-code", "POST", {"machineId": machine_id})
+    code = result.get("code")
+    if not isinstance(code, str):
+        raise RuntimeError("Réponse invalide")
+    report = {"linkCode": code, "expiresIn": result.get("expiresIn"), "windowsMachineId": machine_id,
+              "apiUrl": str(config.get("apiUrl") or DEFAULT_API).rstrip("/")}
+    print(json.dumps(report) if args.json else f"Code : {code}")
+    return 0
+
+
+def command_companion_setup(args: argparse.Namespace) -> int:
+    """GPUbnb OS, first boot: link this system and attach it to its Windows."""
+    from .companion_setup import companion_config, forget_code, needs_link, read_host_file
+
+    host_file = Path(args.host_file)
+    host = read_host_file(host_file)
+    generate_key()
+    config = companion_config(load_config(), host, args.gpu)
+    save_config(config)
+    if needs_link(config, host):
+        key = load_key()
+        inventory = {"system": system_inventory(), "gpus": gpu_inventory(), "agentVersion": __version__}
+        result = client(config).link(host["linkCode"], public_key(key), inventory)
+        machine_id = result.get("machineId")
+        if not isinstance(machine_id, str):
+            raise RuntimeError("Réponse de liaison invalide")
+        config.update({"machineId": machine_id, "linkedAt": result.get("linkedAt")})
+        save_config(config)
+    if host.get("linkCode") is not None and isinstance(config.get("machineId"), str):
+        forget_code(host_file, host)
+    print(json.dumps({"machineId": config.get("machineId"), "companionMachineId": host["windowsMachineId"],
+                      "gpu": (config.get("vmGpu") or {}).get("gpu")}))
+    return 0 if isinstance(config.get("machineId"), str) else 1
+
+
+def command_boot_switch(args: argparse.Namespace) -> int:
+    """Windows <-> GPUbnb OS on the same PC, one boot at a time (boot_switch.py)."""
+    from . import boot_switch as bs
+
+    windows = os.name == "nt"
+    try:
+        if args.boot_action == "status":
+            listing = bs.default_runner(["bcdedit", "/enum", "firmware"] if windows else ["efibootmgr"])
+            if listing.returncode != 0:
+                raise RuntimeError("boot_entries_unreadable (droits administrateur requis)")
+            entries = (bs.parse_bcdedit_firmware if windows else bs.parse_efibootmgr)(listing.stdout)
+            target = bs.GPUBNB_OS_LABEL if windows else bs.WINDOWS_LABEL
+            found = [entry for entry in entries if entry.label == target]
+            print_json({
+                "system": "windows" if windows else "gpubnb-os",
+                "target": target,
+                "targetFound": len(found) == 1,
+                "entries": [{"id": entry.identifier, "label": entry.label} for entry in entries],
+            })
+            return 0 if len(found) == 1 else 1
+        if not args.yes:
+            print("Ajoutez --yes : cette commande redémarre l'ordinateur.", file=sys.stderr)
+            return 2
+        if args.boot_action == "cancel":
+            if not windows:
+                raise RuntimeError("windows_only")
+            bs.execute(bs.plan_cancel_switch(), tolerate_first_failure=True)
+            print("Redémarrage annulé ; Windows reste le système de démarrage.")
+            return 0
+        if args.boot_action == "to-gpubnb-os":
+            if not windows:
+                raise RuntimeError("windows_only")
+            listing = bs.default_runner(["bcdedit", "/enum", "firmware"])
+            if listing.returncode != 0:
+                raise RuntimeError("boot_entries_unreadable (droits administrateur requis)")
+            entry = bs.find_entry(bs.parse_bcdedit_firmware(listing.stdout), bs.GPUBNB_OS_LABEL)
+            bs.execute(bs.plan_switch_to_gpubnb_os(entry, args.countdown))
+            print(f"Redémarrage sur GPUbnb OS dans {args.countdown} s (annuler : gpubnb-agent boot-switch cancel --yes).")
+            return 0
+        if args.boot_action == "to-windows":
+            if windows:
+                raise RuntimeError("gpubnb_os_only")
+            listing = bs.default_runner(["efibootmgr"])
+            if listing.returncode != 0:
+                raise RuntimeError("boot_entries_unreadable")
+            entry = bs.find_entry(bs.parse_efibootmgr(listing.stdout), bs.WINDOWS_LABEL)
+            bs.execute(bs.plan_return_to_windows(entry))
+            return 0
+    except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
+        print(f"Bascule impossible : {error}", file=sys.stderr)
+        return 2
+    return 2
 
 
 def command_status(_: argparse.Namespace) -> int:
@@ -449,11 +575,29 @@ def heartbeat_loop(
     )
     if os.name != "nt":
         pid_path().chmod(0o600)
+    boot_hooks = None
+    try:
+        from .boot_switch_agent import make_hooks
+
+        boot_hooks = make_hooks(config, config_dir(), emit)
+    except Exception as exc:  # the switch must never stop heartbeats
+        emit({"event": "boot_switch_error", "type": type(exc).__name__, "message": str(exc)[:300]})
     try:
         while stop_event is None or not stop_event.is_set():
             try:
-                result = heartbeat(client(config), key, machine_id)
+                boot_report = None
+                if boot_hooks is not None:
+                    try:
+                        boot_report = boot_hooks.report()
+                    except Exception as exc:
+                        emit({"event": "boot_switch_error", "type": type(exc).__name__, "message": str(exc)[:300]})
+                result = heartbeat(client(config), key, machine_id, boot_report)
                 emit({"event": "heartbeat", "result": result})
+                if boot_hooks is not None and isinstance(result, dict):
+                    try:
+                        boot_hooks.on_heartbeat(result)
+                    except Exception as exc:
+                        emit({"event": "boot_switch_error", "type": type(exc).__name__, "message": str(exc)[:300]})
                 if job_thread is None or not job_thread.is_alive():
                     job_thread = threading.Thread(
                         target=poll_and_run_job,
@@ -1256,6 +1400,23 @@ def parser() -> argparse.ArgumentParser:
     list_cmd = file_commands.add_parser("list", help="lister les artefacts d'un job")
     list_cmd.add_argument("job_id", help="identifiant du job")
     list_cmd.set_defaults(handler=command_files_list)
+    boot = commands.add_parser("boot-switch", help="basculer ce PC entre Windows et GPUbnb OS, un démarrage à la fois")
+    boot.add_argument("boot_action", choices=["status", "to-gpubnb-os", "cancel", "to-windows"])
+    boot.add_argument("--yes", action="store_true", help="confirmer (redémarre l'ordinateur)")
+    boot.add_argument("--countdown", type=int, default=60, help="secondes avant le redémarrage (0 à 600)")
+    boot.set_defaults(handler=command_boot_switch)
+    companion_code = commands.add_parser("companion-code", help="Windows : code de liaison pour GPUbnb OS installé à côté")
+    companion_code.add_argument("--json", action="store_true")
+    companion_code.set_defaults(handler=command_companion_code)
+    companion_setup = commands.add_parser("companion-setup", help="GPUbnb OS : premier démarrage à côté de Windows")
+    companion_setup.add_argument("--host-file", required=True)
+    companion_setup.add_argument("--gpu", help="adresse PCI de la carte louée (0000:01:00.0)")
+    companion_setup.set_defaults(handler=command_companion_setup)
+    vm_gpu_readiness = commands.add_parser(
+        "vm-gpu-readiness", help="Windows : ce PC peut-il louer sa carte entière via GPUbnb OS ?"
+    )
+    vm_gpu_readiness.add_argument("--json", action="store_true", help="rapport JSON")
+    vm_gpu_readiness.set_defaults(handler=command_vm_gpu_readiness)
     commands.add_parser("version", help="afficher la version").set_defaults(handler=lambda _: print(__version__) or 0)
     commands.add_parser(
         "build-info", help="afficher la version, le commit de build et le chemin de l'exécutable"

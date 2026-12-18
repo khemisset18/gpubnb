@@ -356,6 +356,14 @@ model Machine {
   lifecycleStatus MachineLifecycleStatus @default(ACTIVE)
   retiredAt DateTime?
   retiredReason String? @db.VarChar(500)
+  // Same PC, two systems (boot-companion.ts, docs/HOST_WINDOWS.md): a GPUbnb OS
+  // machine names the Windows machine it shares a PC with. Windows reports whether
+  // it may reboot into GPUbnb OS for a rental (owner opted in, inside availability).
+  bootCompanionId String? @unique
+  bootSwitchReady Boolean @default(false)
+  bootSwitchReportedAt DateTime?
+  bootCompanion Machine? @relation("BootCompanion", fields: [bootCompanionId], references: [id], onDelete: SetNull)
+  bootCompanionOf Machine? @relation("BootCompanion")
   owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   listings GpuListing[]
   accelerators Accelerator[]

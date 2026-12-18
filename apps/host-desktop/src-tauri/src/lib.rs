@@ -2,6 +2,7 @@
 
 mod agent_bridge;
 mod approved_miner_manifest;
+mod boot_switch;
 mod diagnostics;
 mod miner_installer;
 mod miner_paths;
@@ -460,6 +461,69 @@ fn link_local_agent(code: String) -> Result<AgentStatus, String> {
     agent_bridge::link(&code)
 }
 
+/// Windows <-> GPUbnb OS switch (boot_switch.rs): the owner's choices.
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command]
+fn boot_switch_settings_get() -> Result<boot_switch::BootSwitchSettings, &'static str> {
+    let dir = boot_switch::data_dir().ok_or("boot_switch_unavailable")?;
+    Ok(boot_switch::load_settings(&dir))
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command]
+fn boot_switch_settings_save(
+    settings: boot_switch::BootSwitchSettings,
+) -> Result<(), &'static str> {
+    let dir = boot_switch::data_dir().ok_or("boot_switch_unavailable")?;
+    boot_switch::save_settings(&dir, &settings)
+}
+
+/// Called every few seconds by the UI: reports the person's presence to the
+/// agent service and returns the switch it is asking about, if any.
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command]
+fn boot_switch_tick() -> Result<Option<boot_switch::BootSwitchRequest>, &'static str> {
+    let dir = boot_switch::data_dir().ok_or("boot_switch_unavailable")?;
+    boot_switch::tick(&dir, std::time::SystemTime::now())
+}
+
+/// Reports presence from a native thread (the web view's timers are slowed
+/// down while the window is minimized) and brings the window to the front
+/// when the agent asks the person about a restart.
+#[cfg(feature = "desktop-runtime")]
+fn start_boot_switch_presence(app: tauri::AppHandle) {
+    use tauri::Manager;
+
+    let Some(dir) = boot_switch::data_dir() else {
+        return;
+    };
+    std::thread::spawn(move || {
+        let mut last = None;
+        loop {
+            if let Ok(request) = boot_switch::tick(&dir, std::time::SystemTime::now()) {
+                if boot_switch::needs_attention(&mut last, request.as_ref()) {
+                    if let Some(window) = app.get_webview_window("main") {
+                        let _ = window.unminimize();
+                        let _ = window.show();
+                        let _ = window.set_focus();
+                        let _ =
+                            window.request_user_attention(Some(tauri::UserAttentionType::Critical));
+                    }
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_secs(15));
+        }
+    });
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command]
+fn boot_switch_answer(key: String, value: String) -> Result<(), &'static str> {
+    boot_switch::set_answer(&key, &value)?;
+    let dir = boot_switch::data_dir().ok_or("boot_switch_unavailable")?;
+    boot_switch::tick(&dir, std::time::SystemTime::now()).map(|_| ())
+}
+
 /// Lists what currently holds a context on the machine's GPU, classified by
 /// the agent (system/GPUbnb/user application/unknown). Read-only: this never
 /// closes anything on its own.
@@ -747,6 +811,13 @@ pub fn run() {
         .manage(MiningThermalSafetyState::default())
         .setup(|app| {
             start_mining_thermal_monitor(app.handle().clone());
+            start_boot_switch_presence(app.handle().clone());
+            if std::env::args().any(|arg| arg == "--background") {
+                use tauri::Manager;
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.minimize();
+                }
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -772,7 +843,11 @@ pub fn run() {
             mining_configuration_get,
             mining_configuration_save,
             mining_configuration_test_connection,
-            mining_configuration_clear
+            mining_configuration_clear,
+            boot_switch_settings_get,
+            boot_switch_settings_save,
+            boot_switch_tick,
+            boot_switch_answer
         ])
         .run(tauri::generate_context!())
         .expect("failed to run GPUbnb Host");
