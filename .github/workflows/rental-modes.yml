@@ -1,0 +1,43 @@
+name: rental-modes
+
+# Fallback rental modes (agent/gpubnb_agent/rental_modes.py, docs/compliance/RENTAL_MODES_ALL_HARDWARE.md):
+# classification tests, VM without GPU (gpubnb-vmgpu --gpu none), legal matrix check,
+# and a real container run with the container-cpu flags.
+on:
+  pull_request:
+    paths:
+      - 'agent/gpubnb_agent/rental_modes.py'
+      - 'agent/gpubnb_agent/nvidia_chips.py'
+      - 'agent/tests/test_rental_modes.py'
+      - 'agent/tools/rental-modes-probe/**'
+      - 'gpubnb-os/vm-gpu/**'
+      - 'gpubnb-os/gpu-bench/bench/nvidia-generations.json'
+      - 'compliance/marketplace/**'
+      - '.github/workflows/rental-modes.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rental-modes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rental-modes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v6
+        with: { node-version: '22' }
+      - run: python -m pip install --disable-pip-version-check -e agent
+      - run: python -m unittest agent/tests/test_rental_modes.py -v
+      - run: python -m unittest discover -s gpubnb-os/vm-gpu -p 'test_vmgpu.py' -v
+      - run: node scripts/marketplace-matrix.mjs check
+      - name: Container-cpu probe (OpenCL on PoCL under the rental flags)
+        run: agent/tools/rental-modes-probe/run.sh
+      - name: Rental modes of the runner itself
+        run: python -m gpubnb_agent rental-modes --json || true

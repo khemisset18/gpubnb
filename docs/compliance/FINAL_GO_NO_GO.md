@@ -1,6 +1,6 @@
 # Décision finale · offre commerciale Zero Royalty
 
-Mise à jour : 14 décembre 2026 (profil VM GPU ajouté, PR #445 ; consolidation des 412 PR et correction du test E2E « audio », section 16 ; location de VM GPU reliée de bout en bout et testée sans matériel, section 17). Rapport en 15 points. Chaque constat cite une preuve stockée sous `compliance/evidence/` par son empreinte SHA-256, un run de CI ou un fichier du dépôt. Ce document ne donne pas de taux de conformité : un seul composant refusé dans une combinaison suffit à refuser la combinaison.
+Mise à jour : 18 décembre 2026 (modes de location de repli pour tout matériel, section 20 ; profil VM GPU ajouté, PR #445 ; consolidation des 412 PR et correction du test E2E « audio », section 16 ; location de VM GPU reliée de bout en bout et testée sans matériel, section 17). Rapport en 15 points. Chaque constat cite une preuve stockée sous `compliance/evidence/` par son empreinte SHA-256, un run de CI ou un fichier du dépôt. Ce document ne donne pas de taux de conformité : un seul composant refusé dans une combinaison suffit à refuser la combinaison.
 
 ## 1. Décision
 
@@ -149,6 +149,9 @@ Aucune de ces briques ne demande de redevance, de contrat ni d'autorisation. Il 
 | GPU NVIDIA Maxwell 2 à Blackwell avec nouveau/NVK (dont GTX 1660) | **Refusé** | Le calcul exige un firmware signé NVIDIA (avec ou sans GSP), sous `LICENCE.nvidia` qui interdit la location ; sans firmware, pas de calcul | B-01 · `bc5225a57f49`, `caca232b7d04`, `45e36f384792` |
 | GPU NVIDIA Kepler, GM107, GM108 avec nouveau/NVK | **Inconnu** | Microcode libre de nouveau, aucun fichier NVIDIA ; jamais essayé sur matériel | `82e3f794c8a8` · NVIDIA_TURING_QUALIFICATION.md |
 | GPU NVIDIA Maxwell 2 à Blackwell, nouveau/NVK, location du matériel ou de la machine entière, firmware installé par le client | **Inconnu** (CANDIDATE sur le texte) | Le propriétaire ne fournit ni n'exécute aucun firmware NVIDIA ; le client est le licencié ; profil d'hôte VFIO **construit et testé en CI sur carte émulée** (PR #445), essai sur la GTX 1650 à faire ; questions Q-2 et Q-3 | `bc5225a57f49`, `781942bb6d42` · VM_GPU_PASSTHROUGH.md |
+| Modes de repli `vm-cpu`, `container-cpu` (toute machine Linux ou GPUbnb OS, sans GPU) | **Inconnu** (CANDIDATE sur le texte) | Linux, KVM/QEMU, OVMF, moby, PoCL : aucune restriction de location ; essai conteneur réel réussi ; admission API d'une location CPU à construire | RENTAL_MODES_ALL_HARDWARE.md |
+| Mode `container-gpu` (AMD, Intel, NVIDIA Kepler/GM107/GM108, sans IOMMU) | **Inconnu** (CANDIDATE sur le texte) | Pilote libre et firmware FW_R1 sur l'hôte, un nœud de rendu par client ; jamais essayé sur carte réelle ; VRAM : redémarrage entre clients | RENTAL_MODES_ALL_HARDWARE.md |
+| Mode `container-gpu`, NVIDIA Maxwell 2 et suivants | **Refusé** | L'hôte chargerait un firmware `LICENCE.nvidia` (« No Rental ») : `compute-sale` UNCERTAIN ; seule voie : `vm-gpu` | `bc5225a57f49` · RENTAL_MODES_ALL_HARDWARE.md |
 | Profil d'hôte VM GPU `vm-gpu-vfio` (KVM, QEMU, VFIO, OVMF, aucun firmware GPU) | **Inconnu** | Composants libres sans restriction de location (`fb5a425bd3b3`, `139c64b7a9ae`, `4dc477bbbff9`) ; notices et sources GPL de l'ISO à livrer (B-04) ; aucun essai sur carte réelle ; effacement de la VRAM entre clients non résolu (B-VM-2) | VM_GPU_PASSTHROUGH.md |
 | Pilote propriétaire GeForce installé par le client dans une VM louée | **Refusé** | 1.1c (« infrastructure you own or lease ») est favorable, mais 2.8 limite le logiciel GeForce aux cartes « you own » | `d088d505751b` |
 | GPU AMD | **Refusé (strict) ; droits établis sous FW_R1** | Firmware binaire sans droit de modification. Le profil `OPEN_ZERO_ROYALTY_FW_R1`, approuvé le 14 décembre 2026, lève ce seul motif : il ne reste que la notice à livrer dans l'ISO | B-02 · `572872598565` |
@@ -245,3 +248,15 @@ Détail : `VM_GPU_RENTAL_E2E.md`. Branche `claude/vm-gpu-rental-e2e`, PR brouill
 - **Défaut de la clé de test corrigé** (établi) : le service de démarrage attendait `tty1`, tenu par le login, et le banc ou l'essai ne démarrait parfois jamais ; même cause pour le contrôle `fullGuest`, qui expirait déjà sur la branche de base. Après correction, banc 5 contrôles sur 5 (dont la VM complète qui voit la carte sans firmware GPU) et location 16 sur 16 (runs 49426040483 et 49426032402, commit `58f01e48`) ; les 41 contrôles CI de la PR sont verts.
 - **Ce que ces preuves ne couvrent pas** : une carte NVIDIA réelle (aucun émulateur n'en expose), l'effacement de la VRAM, la lecture des copyrights de l'ISO (B-04, dont noVNC), les questions juridiques de la section 4 de `VM_GPU_PASSTHROUGH.md` et les décisions de la section 14.
 - **Décision : NO-GO inchangé.** Le registre d'admission reste vide ; aucune location payante ne peut démarrer. Le parcours `gpubnb.rentale2e=1` de la clé de test est prêt pour l'essai sur la GTX 1650 du propriétaire.
+
+## 20. Modes de location de repli : rendre chaque machine louable (18 décembre 2026)
+
+Détail : `RENTAL_MODES_ALL_HARDWARE.md`. Branche `claude/project-thread-5wi95m`, PR brouillon.
+
+- **Problème** : `vm-gpu` exige IOMMU, groupe isolable et carte cessible ; portables hybrides, cartes mères anciennes et iGPU d'affichage n'avaient aucun mode.
+- **Construit** : `gpubnb-agent rental-modes` décide pour la machine et chaque carte entre `vm-gpu`, `vm-cpu` (VM KVM sans carte, `gpubnb-vmgpu start --gpu none`), `container-gpu` (un seul nœud de rendu, Mesa libre), `container-cpu` et `vm-gpu-venus` (recensé, jamais proposé), avec le statut de la matrice juridique par modèle économique. 4 lignes CPU ajoutées à la matrice (CANDIDATE).
+- **Résultat** : toute machine sous Linux ou démarrable sur GPUbnb OS devient louable au moins en CPU ; AMD, Intel et NVIDIA Kepler/GM107/GM108 deviennent louables avec leur GPU sans IOMMU. NVIDIA Maxwell 2 et suivants restent louables avec leur GPU **seulement** en `vm-gpu`.
+- **Preuves** : 18 tests agent, 3 tests de l'outil VM, essai réel OpenCL dans un conteneur aux options de `container-cpu` (un défaut `noexec` trouvé et corrigé), CI `rental-modes`.
+- **Non prouvé** : aucun essai `container-gpu` sur carte réelle, VM sans carte non démarrée sous KVM réel, admission API d'une location CPU absente.
+- **Décision : NO-GO inchangé.**
+
