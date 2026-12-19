@@ -1922,9 +1922,9 @@
    "status": "TESTÉ EN LABORATOIRE",
    "initialState": "Identité et documents seulement",
    "recovered": "—",
-   "changes": "processus séparé, socket local, règles figées au départ ; signataire factice (19/12)",
-   "tests": "test_external_signer, test_swap_engine, signataire débranché",
-   "results": "vert ; la clé n'est jamais dans le moteur",
+   "changes": "processus séparé, règles figées au départ ; application Ledger réelle dans l'émulateur officiel pour BTC, LTC, DOGE, BCH (19/12)",
+   "tests": "test_external_signer, test_swap_engine, signataire débranché ; 5 scénarios × 4 monnaies avec l'émulateur : encaissement, remboursement, refus, mauvais destinataire, politique",
+   "results": "20/20 avec l'émulateur Ledger, transactions confirmées par de vrais nœuds Regtest",
    "evidence": [
     {
      "kind": "doc",
@@ -1933,16 +1933,25 @@
     {
      "kind": "test",
      "ref": "asset-exchange/core/test/swap-routes.test.mjs"
+    },
+    {
+     "kind": "ci-run",
+     "ref": "50530628860"
+    },
+    {
+     "kind": "test",
+     "ref": "asset-exchange/qualification/pairs/qualify_ledger.py"
     }
    ],
-   "licences": "code GPUbnb",
+   "licences": "code GPUbnb ; application Ledger Apache-2.0, outil de test non distribué",
    "blockers": [
+    "aucun appareil physique essayé",
+    "l'écran Ledger ne montre ni la date de remboursement ni le rôle",
+    "ZEC, PRL et XMR sans application essayée",
     "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
     "frais Mainnet non mesurés",
-    "signataire matériel non essayé",
     "audit indépendant",
-    "avis juridique MiCA/AMLR",
-    "aucun appareil matériel essayé : achat et choix à décider"
+    "avis juridique MiCA/AMLR"
    ]
   },
   {

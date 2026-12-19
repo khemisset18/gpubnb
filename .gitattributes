@@ -17,4 +17,4 @@ compliance/evidence/** -whitespace
 **/THIRD-PARTY-NOTICES*.txt -whitespace
 docs/asset-exchange/research/2026-10-30/sources/** -text -whitespace
 # Raw campaign evidence is listed by SHA-256: keep the bytes.
-asset-exchange/qualification/evidence/2026-12-19/** -text
+asset-exchange/qualification/evidence/2026-12-19*/** -text
