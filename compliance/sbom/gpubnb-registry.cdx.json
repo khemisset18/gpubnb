@@ -2,7 +2,7 @@
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
  "version": 1,
- "serialNumber": "urn:uuid:f64a4512-a775-5c2b-8cb0-8fb25819460d",
+ "serialNumber": "urn:uuid:a9ab1630-f76f-5f19-8631-55d11871fd7b",
  "metadata": {
   "timestamp": "2026-12-13T00:00:00Z",
   "component": {
@@ -42678,6 +42678,156 @@
     {
      "name": "gpubnb:context",
      "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "exchange-node:basicswap@ba9db2e55f6a",
+   "name": "BasicSwap (XMR adaptor-signature swaps)",
+   "version": "ba9db2e55f6a",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "ALLOWED"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "exchange-node:bitcoin-cash-node@29.2.0",
+   "name": "Bitcoin Cash Node",
+   "version": "29.2.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "ALLOWED"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "exchange-node:bitcoin-core@31.1",
+   "name": "Bitcoin Core",
+   "version": "31.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "ALLOWED"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "exchange-node:dogecoin-core@1.14.9",
+   "name": "Dogecoin Core",
+   "version": "1.14.9",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "ALLOWED"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "exchange-node:litecoin-core@0.21.5.8",
+   "name": "Litecoin Core",
+   "version": "0.21.5.8",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "ALLOWED"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "exchange-node:monero@0.18.5.5",
+   "name": "Monero node and wallet RPC",
+   "version": "0.18.5.5",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "ALLOWED"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "exchange-node:pearl@1.6.3",
+   "name": "Pearl node (pearld)",
+   "version": "1.6.3",
+   "licenses": [
+    {
+     "license": {
+      "id": "ISC"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "ALLOWED"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "exchange-node:zebra@8.0.1",
+   "name": "Zebra (Zcash node)",
+   "version": "8.0.1",
+   "licenses": [
+    {
+     "expression": "MIT OR Apache-2.0"
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "ALLOWED"
     }
    ]
   },

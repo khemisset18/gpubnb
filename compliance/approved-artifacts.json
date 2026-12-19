@@ -4986,6 +4986,46 @@
    ]
   },
   {
+   "id": "exchange-node:basicswap@ba9db2e55f6a",
+   "digest": null,
+   "contexts": []
+  },
+  {
+   "id": "exchange-node:bitcoin-cash-node@29.2.0",
+   "digest": null,
+   "contexts": []
+  },
+  {
+   "id": "exchange-node:bitcoin-core@31.1",
+   "digest": null,
+   "contexts": []
+  },
+  {
+   "id": "exchange-node:dogecoin-core@1.14.9",
+   "digest": null,
+   "contexts": []
+  },
+  {
+   "id": "exchange-node:litecoin-core@0.21.5.8",
+   "digest": null,
+   "contexts": []
+  },
+  {
+   "id": "exchange-node:monero@0.18.5.5",
+   "digest": null,
+   "contexts": []
+  },
+  {
+   "id": "exchange-node:pearl@1.6.3",
+   "digest": null,
+   "contexts": []
+  },
+  {
+   "id": "exchange-node:zebra@8.0.1",
+   "digest": null,
+   "contexts": []
+  },
+  {
    "id": "npm:@aws-sdk/checksums@3.1000.29",
    "digest": "sha256:3a2d676aec07e9a9bad28ba55c3455ed0ec3bfaaba00e6a6faed74e184ee8ec0",
    "contexts": [
