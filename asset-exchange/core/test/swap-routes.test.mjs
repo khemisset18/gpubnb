@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { planRoute } from "../src/swap-routes.mjs";
-import { PAIR_PROTOCOLS } from "../src/pair-protocols.mjs";
+import { PAIR_PROTOCOLS, pairSettlementAllowed } from "../src/pair-protocols.mjs";
 
 const { HTLC_SECRET_HASH_V1: HTLC, ADAPTOR_SIG_XMR_V1: ADAPTOR } = PAIR_PROTOCOLS;
 
@@ -34,6 +34,21 @@ test("ZEC/XMR goes ZEC -> LTC by HTLC, then LTC -> XMR by adaptor signatures", (
   assert.equal(r.via, "litecoin");
   assert.deepEqual(r.legs.map((l) => l.protocol), [HTLC, ADAPTOR]);
   assert.equal(r.directPair.status, "RESEARCH");
+});
+
+test("BCH and PRL: tested pairs only, and nothing is open to settlement", () => {
+  for (const chain of ["bitcoin-cash", "pearl"]) {
+    for (const other of ["bitcoin", "dogecoin", "litecoin", "zcash"]) {
+      const r = planRoute(chain, other);
+      assert.equal(r.kind, "DIRECT");
+      assert.equal(r.legs[0].protocol, HTLC);
+      assert.equal(pairSettlementAllowed(chain, other), false);
+    }
+    const xmr = planRoute(chain, "monero");
+    assert.equal(xmr.kind, "TWO_LEGS");
+    assert.equal(xmr.atomicEndToEnd, false);
+    assert.equal(planRoute(chain, "solana").kind, "NONE");
+  }
 });
 
 test("no route is invented when no qualified leg exists", () => {
