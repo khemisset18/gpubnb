@@ -466,9 +466,10 @@ class Pair:
         return [n for n in self.nodes if n not in self.frozen and n.process.poll() is None]
 
     def link(self) -> None:
-        if self.p2p:
-            for n in self.nodes[1:]:
-                n.connect(self.first)
+        if self.p2p and self.first in self.up():
+            for n in self.up():
+                if n is not self.first:
+                    n.connect(self.first)
 
     def gossip(self) -> None:
         """Relay unconfirmed transactions now: Core waits several seconds, here a block takes no time."""
@@ -498,9 +499,14 @@ class Pair:
                     require(reply in (None, "duplicate", "inconclusive"),
                             f"{b.kind} refused a block of {a.kind}: {reply}")
             self.gossip()
-        deadline = time.monotonic() + timeout
+        began = linked = time.monotonic()
         while len({n.rpc("getbestblockhash") for n in nodes}) > 1:
-            require(time.monotonic() < deadline, f"{self.first.chain}: observers did not converge")
+            now = time.monotonic()
+            require(now < began + timeout, f"{self.first.chain}: observers did not converge: "
+                                           f"{[(n.kind, n.height()) for n in nodes]}")
+            if now > linked + 5:  # a suspended computer drops every connection, and nobody else reconnects them
+                self.link()
+                linked = now
             time.sleep(0.05)
 
     def mine(self, n=1, sync=True) -> list[str]:

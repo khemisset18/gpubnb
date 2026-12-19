@@ -140,7 +140,7 @@ class SignerProcess:
         (self.directory / "socket").unlink(missing_ok=True)
         self.process = subprocess.Popen([sys.executable, "-I", "-B", str(Path(__file__).resolve()), "serve",
                                          str(self.directory)], stdin=subprocess.DEVNULL)
-        for _ in range(200):
+        for _ in range(1500):  # a loaded computer may need seconds to start Python
             try:
                 require(self.client().ask({"op": "pubkey"})["pubkey"] == self.public.hex(), "signer key changed")
                 return self

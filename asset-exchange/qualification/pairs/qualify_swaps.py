@@ -77,7 +77,10 @@ def lose_mempool(pair: Pair) -> None:
         # A killed Regtest node also forgets blocks it had not flushed: give them back, not the mempool.
         for block in chain[node.height():]:
             require(node.rpc("submitblock", block) in (None, "duplicate", "inconclusive"), "block refused")
-        require(node.height() == len(chain) and not node.mempool(), "the mempool was not lost")
+        if node.height() > len(chain):  # Zebra also restores a block that was invalidated just before
+            node.rpc("invalidateblock", node.block_hash(len(chain) + 1))
+        require(node.height() == len(chain), f"{node.kind}: height {node.height()} instead of {len(chain)}")
+        require(not node.mempool(), f"{node.kind}: the mempool was not lost")
     pair.link()
     pair.sync()
 
@@ -220,6 +223,8 @@ class Lab:
                 self.chains[name] = Pair(*pair)
                 self.chains[name].link()
                 if OWN_NODES and name not in self.miners:
+                    # A node still at the genesis block asks one peer only for headers: give all of them a first block.
+                    self.chains[name].mine(1)
                     self.chains[name].of("bob")[0].mine(25)  # coins for the wallet of Bob's own node
                     self.chains[name].sync()
                 self.chains[name].mine(440 if name == "litecoin" else 130)  # LTC: with MWEB active, as on Mainnet
