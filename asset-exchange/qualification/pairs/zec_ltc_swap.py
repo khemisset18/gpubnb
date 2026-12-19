@@ -14,7 +14,7 @@ Scenarios:
                   ZEC; Bob reads the preimage from the public Zebra block and
                   claims LTC
   timeout_order   Bob's ZEC refund opens well before Alice's LTC refund
-                  (checked in Mainnet wall-clock time: ZEC 75 s, LTC 150 s)
+                  (checked in Mainnet wall-clock time: ZEC 25 s since NU7, LTC 150 s)
   alice_vanishes  both lock, Alice never claims: Zebra refuses Bob's early
                   refund, then confirms it; Alice refunds LTC later
 Disposable nodes, no peers, no real funds.
@@ -40,10 +40,11 @@ from candidate_htlc import build_synthetic_htlc_script  # noqa: E402
 from native_regtest import EphemeralKey, Fail, require  # noqa: E402
 import qualify as zq  # noqa: E402  (Zebra node launcher and RPC from #429)
 
-BLOCK_SECONDS = {"litecoin": 150, "bitcoin": 600, "dogecoin": 60, "zcash": 75}
+BLOCK_SECONDS = {"litecoin": 150, "bitcoin": 600, "dogecoin": 60, "zcash": 25}  # ZIP 218: 25 s since NU7
 OTHER_LOCK_BLOCKS = {"litecoin": 48, "bitcoin": 6, "dogecoin": 120}
 OTHER_AMOUNT = {"litecoin": 4 * 100_000_000, "bitcoin": 4 * 100_000_000, "dogecoin": 1000 * 100_000_000}
 SAFETY_SECONDS = 1800
+ZEC_LOCK_BLOCKS = 36  # 15 minutes
 ZEC_CONTRACT = 1_000_000
 ZEC_FEE = 10_000
 
@@ -134,7 +135,7 @@ def main() -> int:
             # --- happy path --------------------------------------------------
             secret = os.urandom(32)
             h = hashlib.sha256(secret).digest()
-            t_ltc, t_zec = ltc.height() + lock_blocks, zheight() + 12
+            t_ltc, t_zec = ltc.height() + lock_blocks, zheight() + ZEC_LOCK_BLOCKS
             check_timeouts(t_ltc - ltc.height(), t_zec - zheight(), name)
             s_ltc = build_synthetic_htlc_script(h, bob.public, alice.public, t_ltc)
             a_lock = ltc.lock(s_ltc, ltc_amount)
@@ -159,9 +160,9 @@ def main() -> int:
                    preimageReadFromZebraBlock=claim_block, bobClaimSegwit=ltc_claim, zecFeeZat=ZEC_FEE)
 
             # --- time-lock ordering ------------------------------------------
-            grid = {"litecoin": ([[12, 12], [16, 12]], [[24, 12], [48, 12]]),
-                    "bitcoin": ([[3, 12], [4, 12]], [[5, 12], [6, 12]]),
-                    "dogecoin": ([[30, 12], [40, 12]], [[45, 12], [120, 12]])}[name]
+            grid = {"litecoin": ([[12, 36], [16, 36]], [[24, 36], [48, 36]]),
+                    "bitcoin": ([[3, 36], [4, 36]], [[5, 36], [6, 36]]),
+                    "dogecoin": ([[30, 36], [40, 36]], [[45, 36], [120, 36]])}[name]
             refused = []
             for a_blocks, b_blocks in grid[0] + grid[1]:
                 try:
@@ -175,7 +176,7 @@ def main() -> int:
             # --- Alice vanishes after both locks -------------------------------
             secret = os.urandom(32)
             h = hashlib.sha256(secret).digest()
-            t_ltc, t_zec = ltc.height() + lock_blocks, zheight() + 12
+            t_ltc, t_zec = ltc.height() + lock_blocks, zheight() + ZEC_LOCK_BLOCKS
             check_timeouts(t_ltc - ltc.height(), t_zec - zheight(), name)
             s_ltc = build_synthetic_htlc_script(h, bob.public, alice.public, t_ltc)
             a_lock = ltc.lock(s_ltc, ltc_amount)
@@ -205,7 +206,7 @@ def main() -> int:
             secret = os.urandom(32)
             h = hashlib.sha256(secret).digest()
             # Room for the reorg and the confirmation blocks mined before Bob locks.
-            t_ltc, t_zec = ltc.height() + lock_blocks + H.MIN_CONF + 1, zheight() + 12
+            t_ltc, t_zec = ltc.height() + lock_blocks + H.MIN_CONF + 1, zheight() + ZEC_LOCK_BLOCKS
             s_ltc = build_synthetic_htlc_script(h, bob.public, alice.public, t_ltc)
             a_lock = ltc.lock(s_ltc, ltc_amount)
             require(not H.accepts_lock(ltc, a_lock, s_ltc, ltc_amount), "lock accepted at 1 confirmation")
@@ -214,7 +215,7 @@ def main() -> int:
             require(not H.accepts_lock(ltc, a_lock, s_ltc, ltc_amount), "reorged lock still accepted")
             H.mine_fresh(ltc, H.MIN_CONF)
             require(H.accepts_lock(ltc, a_lock, s_ltc, ltc_amount), "lock not accepted at MIN_CONF")
-            t_zec = zheight() + 12
+            t_zec = zheight() + ZEC_LOCK_BLOCKS
             check_timeouts(t_ltc - ltc.height(), t_zec - zheight(), name)
             cb, value = coinbase(2)
             leg = tool.ask(f"fund {cb} 0 {value} {h.hex()} {t_zec}", 3)
