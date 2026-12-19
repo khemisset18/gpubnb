@@ -1,0 +1,13 @@
+faults litecoin:pearl exit=0 {"suite": "faults", "PASS": 16, "FAIL": 0}
+faults bitcoin:dogecoin exit=0 {"suite": "faults", "PASS": 16, "FAIL": 0}
+crash bitcoin:zcash exit=0 {"suite": "crash", "PASS": 22, "FAIL": 0}
+faults bitcoin:bitcoin-cash exit=0 {"suite": "faults", "PASS": 16, "FAIL": 0}
+faults bitcoin:zcash exit=0 {"suite": "faults", "PASS": 16, "FAIL": 0}
+faults bitcoin:pearl exit=0 {"suite": "faults", "PASS": 16, "FAIL": 0}
+faults dogecoin:bitcoin-cash exit=0 {"suite": "faults", "PASS": 16, "FAIL": 0}
+faults dogecoin:zcash exit=0 {"suite": "faults", "PASS": 16, "FAIL": 0}
+faults dogecoin:pearl exit=0 {"suite": "faults", "PASS": 16, "FAIL": 0}
+faults zcash:pearl exit=0 {"suite": "faults", "PASS": 16, "FAIL": 0}
+crash bitcoin-cash:pearl exit=0 {"suite": "crash", "PASS": 22, "FAIL": 0}
+faults zcash:bitcoin-cash exit=0 {"suite": "faults", "PASS": 16, "FAIL": 0}
+faults bitcoin-cash:pearl exit=0 {"suite": "faults", "PASS": 16, "FAIL": 0}

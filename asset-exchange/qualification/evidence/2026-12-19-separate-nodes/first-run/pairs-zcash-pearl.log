@@ -1,0 +1,5 @@
+{"scenario": "provenance", "status": "INFO", "commit": "e712ccbaba3c8eab00ecee5146df616b2b289c12", "ownNodes": true, "nodes": {"zcash": ["zebrad 8.0.1+git.ffb7970", "zebrad 8.0.1+git.ffb7970", "zebrad 8.0.1+git.ffb7970", "zebrad 8.0.1+git.ffb7970"], "pearl": ["pearld version 1.6.3+18ef9a0", "pearld version 1.6.3+18ef9a0", "pearld version 1.6.3+18ef9a0", "pearld version 1.6.3+18ef9a0"]}, "sha256": {"zcash": ["4251d0cf
+{"scenario": "settlement", "pair": "zcash:pearl", "status": "FAIL", "error": "Fail: fake signer did not answer", "seconds": 4.9}
+{"scenario": "bob_never_locks", "pair": "zcash:pearl", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "never funded", "engine": {"alice": "refunded", "bob": "unexposed"}, "rounds": 54, "crashes": [], "seconds": 85.1}
+{"scenario": "alice_vanishes", "pair": "zcash:pearl", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "refunded", "engine": {"alice": "refunded", "bob": "refunded"}, "rounds": 45, "crashes": [], "seconds": 52.5}
+{"suite": "pairs", "PASS": 2, "FAIL": 1}

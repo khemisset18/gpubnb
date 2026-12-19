@@ -1503,7 +1503,7 @@
    "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
    "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
    "changes": "moteur de reprise après coupure, signataire dans un processus séparé, frais relevés dans des blocs pleins (19/12)",
-   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne",
+   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; règlement, remboursement et pannes avec des nœuds séparés par partie",
    "results": "44/44 sur nœuds Regtest réels (19/12)",
    "evidence": [
     {
@@ -1521,13 +1521,17 @@
     {
      "kind": "doc",
      "ref": "asset-exchange/qualification/evidence/2026-12-19/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-19-separate-nodes/REPORT.md"
     }
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
     "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
     "frais Mainnet non mesurés",
-    "signataire matériel non essayé",
+    "application Ledger essayée en émulateur, pas sur un appareil",
     "audit indépendant",
     "avis juridique MiCA/AMLR"
    ]
@@ -1540,7 +1544,7 @@
    "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
    "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
    "changes": "moteur de reprise après coupure, signataire dans un processus séparé, frais relevés dans des blocs pleins (19/12)",
-   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne",
+   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; règlement, remboursement et pannes avec des nœuds séparés par partie",
    "results": "44/44 sur nœuds Regtest réels (19/12)",
    "evidence": [
     {
@@ -1554,13 +1558,17 @@
     {
      "kind": "doc",
      "ref": "asset-exchange/qualification/evidence/2026-12-19/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-19-separate-nodes/REPORT.md"
     }
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
     "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
     "frais Mainnet non mesurés",
-    "signataire matériel non essayé",
+    "application Ledger essayée en émulateur, pas sur un appareil",
     "audit indépendant",
     "avis juridique MiCA/AMLR"
    ]
@@ -1573,7 +1581,7 @@
    "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
    "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
    "changes": "moteur de reprise après coupure, signataire dans un processus séparé, frais relevés dans des blocs pleins (19/12)",
-   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne",
+   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; règlement, remboursement et pannes avec des nœuds séparés par partie",
    "results": "44/44 sur nœuds Regtest réels (19/12)",
    "evidence": [
     {
@@ -1587,13 +1595,17 @@
     {
      "kind": "doc",
      "ref": "asset-exchange/qualification/evidence/2026-12-19/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-19-separate-nodes/REPORT.md"
     }
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
     "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
     "frais Mainnet non mesurés",
-    "signataire matériel non essayé",
+    "application Ledger essayée en émulateur, pas sur un appareil",
     "audit indépendant",
     "avis juridique MiCA/AMLR"
    ]
@@ -1606,7 +1618,7 @@
    "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
    "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
    "changes": "faille corrigée : le secret doit faire 32 octets ; blocs ZEC de 25 s (ZIP 218) ; nouvelle signature après une mise à niveau réseau (19/12)",
-   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; passage NU7 vers NU8",
+   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; passage NU7 vers NU8 ; règlement, remboursement et pannes avec des nœuds séparés par partie",
    "results": "46/46 sur nœuds Regtest réels (19/12)",
    "evidence": [
     {
@@ -1620,6 +1632,10 @@
     {
      "kind": "doc",
      "ref": "asset-exchange/qualification/evidence/2026-12-19/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-19-separate-nodes/REPORT.md"
     }
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
@@ -1641,7 +1657,7 @@
    "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
    "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
    "changes": "faille corrigée : le secret doit faire 32 octets ; blocs ZEC de 25 s (ZIP 218) ; nouvelle signature après une mise à niveau réseau (19/12)",
-   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; passage NU7 vers NU8",
+   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; passage NU7 vers NU8 ; règlement, remboursement et pannes avec des nœuds séparés par partie",
    "results": "46/46 sur nœuds Regtest réels (19/12)",
    "evidence": [
     {
@@ -1655,6 +1671,10 @@
     {
      "kind": "doc",
      "ref": "asset-exchange/qualification/evidence/2026-12-19/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-19-separate-nodes/REPORT.md"
     }
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
@@ -1676,7 +1696,7 @@
    "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
    "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
    "changes": "faille corrigée : le secret doit faire 32 octets ; blocs ZEC de 25 s (ZIP 218) ; nouvelle signature après une mise à niveau réseau (19/12)",
-   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; passage NU7 vers NU8",
+   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; passage NU7 vers NU8 ; règlement, remboursement et pannes avec des nœuds séparés par partie",
    "results": "46/46 sur nœuds Regtest réels (19/12)",
    "evidence": [
     {
@@ -1690,6 +1710,10 @@
     {
      "kind": "doc",
      "ref": "asset-exchange/qualification/evidence/2026-12-19/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-19-separate-nodes/REPORT.md"
     }
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
@@ -1859,7 +1883,7 @@
    "initialState": "Identité et documents seulement",
    "recovered": "—",
    "changes": "jambe BCH ajoutée : P2SH, signature FORKID (19/12)",
-   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne",
+   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; règlement, remboursement et pannes avec des nœuds séparés par partie",
    "results": "44/44 par paire (19/12)",
    "evidence": [
     {
@@ -1869,13 +1893,17 @@
     {
      "kind": "test",
      "ref": "asset-exchange/core/test/swap-routes.test.mjs"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-19-separate-nodes/REPORT.md"
     }
    ],
    "licences": "Bitcoin Cash Node MIT",
    "blockers": [
     "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
     "frais Mainnet non mesurés",
-    "signataire matériel non essayé",
+    "application Ledger essayée en émulateur, pas sur un appareil",
     "audit indépendant",
     "avis juridique MiCA/AMLR",
     "frais élevés dès le départ : pas de remplacement par les frais",
@@ -1890,7 +1918,7 @@
    "initialState": "Identité et documents seulement",
    "recovered": "—",
    "changes": "jambe PRL ajoutée : Taproot, réseau privé Simnet (19/12)",
-   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne",
+   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; règlement, remboursement et pannes avec des nœuds séparés par partie",
    "results": "44/44 par paire (19/12)",
    "evidence": [
     {
@@ -1900,6 +1928,10 @@
     {
      "kind": "test",
      "ref": "asset-exchange/core/test/swap-routes.test.mjs"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-19-separate-nodes/REPORT.md"
     }
    ],
    "licences": "pearld ISC",
@@ -1909,9 +1941,8 @@
     "signataire matériel non essayé",
     "audit indépendant",
     "avis juridique MiCA/AMLR",
-    "identité de l'actif non confirmée",
+    "ni le sigle PRL ni l'adresse ne prouvent le réseau Pearl",
     "pearld 1.5.8 et 1.6.3 incompatibles sur une même chaîne Simnet",
-    "blocs pleins non essayés",
     "désactivé"
    ]
   },
@@ -1976,13 +2007,17 @@
     {
      "kind": "doc",
      "ref": "docs/asset-exchange/SWAP_RECOVERY_RUNBOOK_2026-12-19.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-19-separate-nodes/REPORT.md"
     }
    ],
    "licences": "code GPUbnb",
    "blockers": [
     "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
     "frais Mainnet non mesurés",
-    "signataire matériel non essayé",
+    "application Ledger essayée en émulateur, pas sur un appareil",
     "audit indépendant",
     "avis juridique MiCA/AMLR",
     "échanges XMR : reprise propre à BasicSwap",

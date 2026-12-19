@@ -40,7 +40,7 @@ python3 swap_engine.py tick <dossier de l'échange>
 | Un nœud arrêté ou en retard | Le remettre en route | Encaisse et rembourse avec l'autre nœud. Aucun nouvel engagement tant que les deux ne sont pas d'accord | `kill -9`, `observer …` |
 | Réorganisation | Rien | Renvoie ce qui a disparu de la chaîne | `reorg …` |
 | Signataire débranché | Le rebrancher avant l'expiration | Attend | `signer unplugged` |
-| Blocs pleins | Rien | Augmente les frais : remplacement (BTC, DOGE, PRL ; blocs pleins non essayés pour PRL) ou transaction enfant (LTC). Frais élevés dès le départ pour ZEC et BCH | `congestion.py` |
+| Blocs pleins | Rien | Augmente les frais : remplacement (BTC, DOGE, PRL) ou transaction enfant (LTC). Frais élevés dès le départ pour ZEC et BCH | `congestion.py` |
 | Mise à niveau du réseau Zcash | Mettre Zebra à jour **avant** la date | Signe à nouveau pour la nouvelle version | `upgrade` |
 
 ## Limites

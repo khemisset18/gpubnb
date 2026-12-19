@@ -1,0 +1,4 @@
+pairs bitcoin-cash:litecoin exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+pairs zcash:pearl exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+pairs pearl:bitcoin-cash exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+faults litecoin:zcash exit=0 {"suite": "faults", "PASS": 16, "FAIL": 0}

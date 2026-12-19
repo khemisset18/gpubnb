@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/home/hicham/gpubnb-exchange-finish/repo3/asset-exchange/qualification/pairs/qualify_swaps.py", line 608, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/hicham/gpubnb-exchange-finish/repo3/asset-exchange/qualification/pairs/qualify_swaps.py", line 594, in main
+    with laboratory(config, [long, short], log, **options) as lab:
+         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/home/hicham/gpubnb-exchange-finish/repo3/asset-exchange/qualification/pairs/qualify_swaps.py", line 575, in laboratory
+    lab = Lab(config, names, log, **options)
+  File "/home/hicham/gpubnb-exchange-finish/repo3/asset-exchange/qualification/pairs/qualify_swaps.py", line 224, in __init__
+    self.chains[name].sync()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/hicham/gpubnb-exchange-finish/repo3/asset-exchange/qualification/pairs/lab_nodes.py", line 503, in sync
+    require(time.monotonic() < deadline, f"{self.first.chain}: observers did not converge")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hicham/gpubnb-exchange-finish/repo3/asset-exchange/qualification/litecoin/native_regtest.py", line 50, in require
+    raise Fail(msg)
+native_regtest.Fail: bitcoin-cash: observers did not converge

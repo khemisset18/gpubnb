@@ -1,0 +1,8 @@
+congestion bitcoin exit=0 {"chain": "bitcoin", "scenario": "refund evicted then sent again", "status": "PASS", "evicted": "b91472a50b93f42314e2f9d1bd34575a0fb71bd1dae44d412b5eacd1cd2454d
+congestion litecoin exit=0 {"chain": "litecoin", "scenario": "refund evicted then sent again", "status": "PASS", "evicted": "335fe15cdf15edb26f6bc2a22ca711e49d23e3543b0a408822d5b980dafccb
+congestion dogecoin exit=0 {"chain": "dogecoin", "scenario": "refund through full blocks", "status": "PASS", "bump": "rbf", "control": {"fee": 1000000, "leftOutOfBlocks": 3}, "blocksWaite
+congestion bitcoin-cash exit=0 {"chain": "bitcoin-cash", "scenario": "refund through full blocks", "status": "PASS", "bump": "none", "control": null, "blocksWaited": 1, "startedAt": 225, "ref
+congestion zcash exit=0 {"chain": "zcash", "scenario": "refund through full blocks", "status": "PASS", "bump": "none", "control": null, "blocksWaited": 1, "startedAt": 264, "refund": "
+congestion pearl exit=0 {"chain": "pearl", "scenario": "refund through full blocks", "status": "PASS", "bump": "rbf", "control": {"fee": 400, "leftOutOfBlocks": 3}, "blocksWaited": 3, 
+mutations litecoin:bitcoin exit=0 {"mutation": "claim does not survive a reorganisation", "scenario": "reorg of alice's claim", "pair": "litecoin:bitcoin", "status": "CAUGHT", "how": "Fail: unfa
+mutations litecoin:zcash exit=0 {"mutation": "claim does not survive a reorganisation", "scenario": "reorg of alice's claim", "pair": "litecoin:zcash", "status": "CAUGHT", "how": "Fail: unfair

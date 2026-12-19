@@ -1,0 +1,5 @@
+{"scenario": "provenance", "status": "INFO", "commit": "e712ccbaba3c8eab00ecee5146df616b2b289c12", "ownNodes": true, "nodes": {"litecoin": ["Litecoin Core version v0.21.5.8", "Litecoin Core version v0.21.4", "Litecoin Core version v0.21.5.8", "Litecoin Core version v0.21.4"], "dogecoin": ["Dogecoin Core Daemon version v1.14.9", "Dogecoin Core Daemon version v1.14.8", "Dogecoin Core Daemon version v1.14.9", "Dogecoin 
+{"scenario": "settlement", "pair": "litecoin:dogecoin", "status": "PASS", "outcome": "SETTLED", "long": "claimed", "short": "claimed", "engine": {"alice": "settled", "bob": "settled"}, "rounds": 7, "crashes": [], "seconds": 4.4}
+{"scenario": "bob_never_locks", "pair": "litecoin:dogecoin", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "never funded", "engine": {"alice": "refunded", "bob": "unexposed"}, "rounds": 50, "crashes": [], "seconds": 31.3}
+{"scenario": "alice_vanishes", "pair": "litecoin:dogecoin", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "refunded", "engine": {"alice": "refunded", "bob": "refunded"}, "rounds": 43, "crashes": [], "seconds": 24.4}
+{"suite": "pairs", "PASS": 3, "FAIL": 0}
