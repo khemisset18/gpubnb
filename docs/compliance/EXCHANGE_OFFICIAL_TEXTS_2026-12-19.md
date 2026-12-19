@@ -40,7 +40,7 @@ Versions anglaises publiées au Journal officiel, téléchargées depuis l'Offic
 
 | Référence | Ce que dit le texte | Lien avec le projet |
 |---|---|---|
-| Art. 2(4) | Ne s'applique pas à un transfert « person-to-person » effectué « without the involvement of a crypto-asset service provider » | Correspond à un échange direct entre deux portefeuilles, si aucun CASP n'intervient |
+| Art. 2(4), troisième alinéa, point (b) | Ne s'applique pas à un transfert « person-to-person » effectué « without the involvement of a crypto-asset service provider » | Correspond à un échange direct entre deux portefeuilles, si aucun CASP n'intervient |
 | Considérant 39 | Au-delà de 1 000 EUR vers ou depuis une adresse auto-hébergée, le CASP devrait vérifier que son client la contrôle | S'appliquerait si GPUbnb était CASP |
 
 ## Questions pour un professionnel
