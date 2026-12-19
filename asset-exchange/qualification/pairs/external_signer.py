@@ -3,9 +3,13 @@
 
 The swap harness never sees a private key. It sends the full spend (script,
 amount, outputs, locktime, branch); the signer recomputes the digest itself
-(BIP143 for Litecoin/Bitcoin P2WSH, legacy sighash for Dogecoin P2SH) and
-signs only if its own policy holds:
+(BIP143 for Litecoin/Bitcoin P2WSH, legacy for Dogecoin P2SH, ZIP 244 for Zcash
+transparent P2SH, FORKID for Bitcoin Cash P2SH) and signs only if its own policy
+holds:
 
+  * the spend has exactly one input: with more, the fee computed from the HTLC
+    amount alone would not be the fee really paid;
+  * the signer's own key is the key of the requested branch;
   * every output pays a scriptPubKey the operator allowed at start-up;
   * the fee stays under the operator's cap;
   * a refund is signed only with nLockTime >= the script's CLTV height,
@@ -15,7 +19,7 @@ JSON lines on stdin/stdout:
   {"op":"pubkey"}                      -> {"pubkey": hex}
   {"op":"allow","spk": hex}            -> {"ok": true}       (operator, setup only)
   {"op":"seal"}                        -> {"ok": true}       (no more allow after this)
-  {"op":"sign", "sighash":"bip143"|"legacy", "script": hex, "amount": int,
+  {"op":"sign", "sighash":"bip143"|"legacy"|"zip244"|"forkid", "script": hex, "amount": int,
    "inputs":[{txid,vout,sequence}], "outputs":[[value, spk_hex]],
    "locktime": int, "branch": "claim"|"refund"}
                                        -> {"sig": hex} or {"refused": reason}
@@ -36,10 +40,7 @@ from native_regtest import EphemeralKey  # noqa: E402
 from segwit_v0 import bip143_digest  # noqa: E402
 from doge_leg import legacy_sighash  # noqa: E402
 from candidate_htlc import inspect_synthetic_htlc_script  # noqa: E402
-
-def cltv_height(script: bytes) -> int:
-    """Strict parse of the candidate HTLC template; anything else is refused."""
-    return inspect_synthetic_htlc_script(script)["refundHeight"]
+from legs import forkid_digest, p2sh_spk, zip244_sighash  # noqa: E402
 
 
 def main() -> int:
@@ -80,26 +81,37 @@ def main() -> int:
 def sign(req, key, allowed, max_fee) -> dict:
     script = bytes.fromhex(req["script"])
     outputs = [(int(v), bytes.fromhex(s)) for v, s in req["outputs"]]
-    fee = int(req["amount"]) - sum(v for v, _ in outputs)
-    if any(spk.hex() not in allowed for _, spk in outputs):
+    amount, locktime, branch = int(req["amount"]), int(req["locktime"]), req["branch"]
+    fee = amount - sum(v for v, _ in outputs)
+    if not outputs or any(spk.hex() not in allowed for _, spk in outputs):
         return {"refused": "output pays a scriptPubKey the operator did not allow"}
     if fee < 0 or fee > max_fee:
         return {"refused": f"fee {fee} outside [0, {max_fee}]"}
     try:
-        lock = cltv_height(script)
+        terms = inspect_synthetic_htlc_script(script)
     except Exception as error:  # ScriptRefused or a malformed template
         return {"refused": f"script is not the agreed HTLC template: {error}"}
-    if req["branch"] == "refund" and int(req["locktime"]) < lock:
-        return {"refused": f"refund locktime {req['locktime']} below script height {lock}"}
-    if req["branch"] not in ("claim", "refund"):
+    if branch not in ("claim", "refund"):
         return {"refused": "unknown branch"}
+    if len(req["inputs"]) != 1:
+        return {"refused": "exactly one input expected"}
+    if branch == "refund" and locktime < terms["refundHeight"]:
+        return {"refused": f"refund locktime {locktime} below script height {terms['refundHeight']}"}
+    if terms["redeemPubkeyHex" if branch == "claim" else "refundPubkeyHex"] != key.public.hex():
+        return {"refused": f"this signer does not hold the {branch} key of the script"}
+    hashtype = b"\x01"
     if req["sighash"] == "bip143":
-        digest = bip143_digest(2, req["inputs"], 0, script, int(req["amount"]), outputs, int(req["locktime"]))
+        digest = bip143_digest(2, req["inputs"], 0, script, amount, outputs, locktime)
     elif req["sighash"] == "legacy":
-        digest = legacy_sighash(1, req["inputs"], 0, script, outputs, int(req["locktime"]))
+        digest = legacy_sighash(1, req["inputs"], 0, script, outputs, locktime)
+    elif req["sighash"] == "zip244":
+        digest = zip244_sighash(int(req["consensusBranch"]), req["inputs"], 0, [(amount, p2sh_spk(script))],
+                                outputs, locktime)
+    elif req["sighash"] == "forkid":
+        digest, hashtype = forkid_digest(2, req["inputs"], 0, script, amount, outputs, locktime), b"\x41"
     else:
         return {"refused": "unknown sighash"}
-    return {"sig": key.sign(digest).hex()}
+    return {"sig": (key.sign(digest)[:-1] + hashtype).hex()}
 
 
 if __name__ == "__main__":

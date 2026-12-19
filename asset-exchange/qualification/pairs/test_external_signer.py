@@ -19,6 +19,8 @@ class Policy(unittest.TestCase):
         cls.dest = bytes.fromhex("0014" + "11" * 20)
         cls.a.allow(cls.dest)
         cls.a.seal()
+        cls.b.allow(cls.dest)
+        cls.b.seal()
         cls.script = build_synthetic_htlc_script(hashlib.sha256(b"x" * 32).digest(), cls.a.public, cls.b.public, 500)
         cls.inputs = [{"txid": "ab" * 32, "vout": 0, "sequence": 0xfffffffe}]
 
@@ -27,11 +29,11 @@ class Policy(unittest.TestCase):
         cls.a.destroy()
         cls.b.destroy()
 
-    def req(self, **over):
+    def req(self, signer=None, **over):
         base = dict(sighash="bip143", script=self.script, amount=100_000, inputs=self.inputs,
                     outputs=[(90_000, self.dest)], locktime=0, branch="claim")
         base.update(over)
-        return self.a.try_sign(**base)
+        return (signer or self.a).try_sign(**base)
 
     def test_signs_allowed_claim(self):
         self.assertIn("sig", self.req())
@@ -43,8 +45,25 @@ class Policy(unittest.TestCase):
         self.assertIn("refused", self.req(outputs=[(10_000, self.dest)]))
 
     def test_refuses_early_refund(self):
-        self.assertIn("refused", self.req(branch="refund", locktime=499))
-        self.assertIn("sig", self.req(branch="refund", locktime=500))
+        self.assertIn("refused", self.req(self.b, branch="refund", locktime=499))
+        self.assertIn("sig", self.req(self.b, branch="refund", locktime=500))
+
+    def test_refuses_a_branch_of_the_other_party(self):
+        self.assertIn("does not hold", self.req(self.a, branch="refund", locktime=500)["refused"])
+        self.assertIn("does not hold", self.req(self.b, branch="claim")["refused"])
+
+    def test_refuses_a_second_input(self):
+        # The fee cap is computed from the HTLC amount: value from another input would escape it.
+        two = [*self.inputs, {"txid": "cd" * 32, "vout": 1, "sequence": 0xfffffffe}]
+        self.assertIn("exactly one input", self.req(inputs=two)["refused"])
+
+    def test_every_chain_digest_is_distinct(self):
+        sigs = {}
+        for kind, hashtype in (("bip143", "01"), ("legacy", "01"), ("zip244", "01"), ("forkid", "41")):
+            extra = {"consensusBranch": 0x77190AD9} if kind == "zip244" else {}
+            sigs[kind] = self.req(sighash=kind, **extra)["sig"]
+            self.assertTrue(sigs[kind].endswith(hashtype), kind)
+        self.assertEqual(len(set(sigs.values())), 4)
 
     def test_refuses_non_template_script(self):
         self.assertIn("refused", self.req(script=b"\x51"))
