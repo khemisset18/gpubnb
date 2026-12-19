@@ -1,4 +1,4 @@
-"""XMR adaptor-signature swaps under a chain-A reorg (BasicSwap, MIT, Regtest).
+"""XMR adaptor-signature swaps under reorgs and node crashes (BasicSwap, MIT, Regtest).
 
 Copied into BasicSwap's tests/basicswap/extended/ by the CI workflow.
 
@@ -18,10 +18,12 @@ import sys
 import threading
 
 from basicswap.basicswap import BidStates, Coins, SwapTypes
-from tests.basicswap.util.common import wait_for_bid, wait_for_offer
+from basicswap import config as cfg
+from basicswap.bin.run import startDaemon, startXmrDaemon
+from tests.basicswap.util.common import make_rpc_func, wait_for_bid, wait_for_offer, waitForRPC
 from basicswap.rpc_xmr import callrpc_xmr, callrpc_xmr2
 from tests.basicswap.test_xmr import (
-    NUM_XMR_NODES, XMR_BASE_RPC_PORT, callnoderpc, pause_event, test_delay_event,
+    NUM_XMR_NODES, TEST_DIR, XMR_BASE_RPC_PORT, callnoderpc, pause_event, test_delay_event, waitForXMRNode,
 )
 from tests.basicswap.test_btc_xmr import TestBTC as _BTCHarness
 from tests.basicswap.test_ltc_xmr import TestLTC as _LTCHarness
@@ -249,6 +251,47 @@ class _ReorgScenario:
         wait_for_bid(test_delay_event, sc[0], bid_id, BidStates.SWAP_COMPLETED, wait_for=900)
         wait_for_bid(test_delay_event, sc[1], bid_id, BidStates.SWAP_COMPLETED, sent=True, wait_for=900)
         _evidence(f"GPUBNB_XMR_REORG_AFTER_RELEASE_RESULT completed leader_state_at_reorg={leader_state}")
+
+
+    def _kill_and_restart(self, kind, index, down=20):
+        """SIGKILL one node while the swap clients keep running, then start it again on its own data."""
+        daemons = self.xmr_daemons if kind == "xmr" else self._chain_daemons()
+        # monerod and its wallet RPC alternate in xmr_daemons
+        slot = index * 2 if kind == "xmr" else index
+        process = daemons[slot].handle
+        process.kill()
+        process.wait()
+        test_delay_event.wait(down)
+        node_dir = os.path.join(TEST_DIR, f"{kind}_{index}")
+        if kind == "xmr":
+            daemons[slot] = startXmrDaemon(node_dir, cfg.XMR_BINDIR, cfg.XMRD)
+            waitForXMRNode(index)
+        else:
+            ltc = kind == "ltc"
+            daemons[slot] = startDaemon(node_dir, cfg.LITECOIN_BINDIR if ltc else cfg.BITCOIN_BINDIR,
+                                        cfg.LITECOIND if ltc else cfg.BITCOIND)
+            waitForRPC(make_rpc_func(index, base_rpc_port=self.base_rpc_port), test_delay_event)
+            self.swap_clients[index].setDaemon(self.test_coin_from, daemons[slot])
+        return f"{kind}_{index} pid {process.pid} exit {process.returncode} down {down}s"
+
+    def test_gpubnb_nodes_killed_mid_swap(self):
+        """Both parties lose a node while funds are locked; the swap must still complete on both sides."""
+        coin_from, sc, bid_id = self._start_swap()
+        kind = "ltc" if coin_from == Coins.LTC else "btc"
+        txid = self._a_lock_confirmed(sc[0], bid_id)
+        killed = []
+        pause_event.clear()  # nobody mines on a chain whose node is down
+        try:
+            for index in (0, 1):  # 0: leader, 1: follower
+                state = int(sc[index].getBid(bid_id).state)
+                killed.append(f"{self._kill_and_restart(kind, index)} state={state}")
+                killed.append(self._kill_and_restart("xmr", index))
+        finally:
+            pause_event.set()
+        _evidence(f"GPUBNB_NODE_KILL {coin_from.name} a_lock={txid} {' ; '.join(killed)}")
+        wait_for_bid(test_delay_event, sc[0], bid_id, BidStates.SWAP_COMPLETED, wait_for=900)
+        wait_for_bid(test_delay_event, sc[1], bid_id, BidStates.SWAP_COMPLETED, sent=True, wait_for=900)
+        _evidence(f"GPUBNB_NODE_KILL_RESULT {coin_from.name} completed_after_four_sigkills")
 
 
 class TestGpubnbBtcXmrHardening(_ReorgScenario, _BTCHarness):
