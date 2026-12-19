@@ -1121,6 +1121,23 @@ def command_stop(_: argparse.Namespace) -> int:
     return 0
 
 
+def command_rental_modes(args: argparse.Namespace) -> int:
+    """Read-only: which rental modes this machine and each of its cards can offer."""
+    from .rental_modes import collect_linux_facts, evaluate, format_report
+
+    if not sys.platform.startswith("linux"):
+        print("Les modes de location sont évalués sous GPUbnb OS (Linux). "
+              "Sous Windows : gpubnb-agent vm-gpu-readiness, puis démarrer sur GPUbnb OS.", file=sys.stderr)
+        return 2
+    report = evaluate(collect_linux_facts())
+    if args.json:
+        print_json(report)
+    else:
+        print(format_report(report), flush=True)
+    rentable = report["machine"]["rentableNow"] or any(card["rentableNow"] for card in report["gpus"])
+    return 0 if rentable else 1
+
+
 def command_benchmark(_: argparse.Namespace) -> int:
     started = time.monotonic()
     gpus = gpu_inventory()
@@ -1341,6 +1358,10 @@ def parser() -> argparse.ArgumentParser:
     reset.add_argument("--yes", action="store_true")
     reset.set_defaults(handler=command_reset_key)
     commands.add_parser("benchmark", help="lancer le diagnostic GPU local").set_defaults(handler=command_benchmark)
+    rental_modes = commands.add_parser(
+        "rental-modes", help="modes de location possibles pour la machine et chaque carte (lecture seule)")
+    rental_modes.add_argument("--json", action="store_true")
+    rental_modes.set_defaults(handler=command_rental_modes)
     logs = commands.add_parser("logs", help="afficher les derniers journaux")
     logs.add_argument("--lines", type=int, default=100)
     logs.set_defaults(handler=command_logs)
