@@ -48,6 +48,19 @@ SH
 chmod 0755 "$dest/gpubnb-vmgpu"
 ln -s /opt/gpubnb/vmgpu/gpubnb-vmgpu config/includes.chroot/usr/local/sbin/gpubnb-vmgpu
 install -m 0755 -- "$live/gpubnb-vmgpu-boot" config/includes.chroot/usr/local/sbin/gpubnb-vmgpu-boot
+# Installed next to Windows (gpubnb.host=1, install/grub.cfg): the full agent
+# (Debian's python3-nacl, -base58, -websocket, -aioquic) and its host service.
+mkdir -p config/includes.chroot/opt/gpubnb/agent
+cp -R -- "$repo/agent/gpubnb_agent" config/includes.chroot/opt/gpubnb/agent/
+find config/includes.chroot/opt/gpubnb/agent -name '__pycache__' -prune -exec rm -rf {} +
+cat > config/includes.chroot/usr/local/sbin/gpubnb-agent <<'SH'
+#!/bin/sh
+cd /opt/gpubnb/agent && exec env PYTHONPATH=/opt/gpubnb/agent PYTHONSAFEPATH=1 /usr/bin/python3 -m gpubnb_agent "$@"
+SH
+chmod 0755 config/includes.chroot/usr/local/sbin/gpubnb-agent
+install -m 0755 -- "$vmgpu/host/gpubnb-host-start" config/includes.chroot/usr/local/sbin/gpubnb-host-start
+install -m 0644 -- "$vmgpu/host/gpubnb-host.service" config/includes.chroot/etc/systemd/system/gpubnb-host.service
+ln -s ../gpubnb-host.service config/includes.chroot/etc/systemd/system/multi-user.target.wants/gpubnb-host.service
 install -m 0644 -- "$vmgpu/host/gpubnb-vm-host.modprobe.conf" config/includes.chroot/etc/modprobe.d/gpubnb-vm-host.conf
 install -m 0644 -- "$vmgpu/host/gpubnb-vm-isolation.nft" config/includes.chroot/etc/nftables.d/gpubnb-vm-isolation.nft
 install -m 0644 -- "$vmgpu/host/gpubnb-vmgpu-boot.service" config/includes.chroot/etc/systemd/system/gpubnb-vmgpu-boot.service
@@ -56,7 +69,8 @@ cat > config/hooks/normal/9300-gpubnb-vm-host.hook.chroot <<'HOOK'
 #!/bin/sh
 set -eu
 chown -R root:root /opt/gpubnb /usr/local/sbin/gpubnb-vmgpu-boot /etc/modprobe.d/gpubnb-vm-host.conf \
-  /etc/nftables.d /etc/systemd/system/gpubnb-vmgpu-boot.service
+  /etc/nftables.d /etc/systemd/system/gpubnb-vmgpu-boot.service \
+  /usr/local/sbin/gpubnb-agent /usr/local/sbin/gpubnb-host-start /etc/systemd/system/gpubnb-host.service
 chmod -R go-w /opt/gpubnb
 # Unprivileged user that runs QEMU (launch_vm starts it with this uid and the kvm group).
 useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin gpubnb-vm

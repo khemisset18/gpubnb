@@ -67,9 +67,14 @@
   Delete "$TEMP\gpubnb-secure-data-directory.ps1"
   !insertmacro GPUbnbExecChecked '"$INSTDIR\gpubnb-agent.exe" service install' "Unable to install the GPUbnb Windows service"
   !insertmacro GPUbnbExecChecked '"$INSTDIR\gpubnb-agent.exe" service start' "Unable to start the GPUbnb Windows service"
+  ; Start the app minimized at every Windows sign-in: the service cannot see
+  ; the keyboard or mouse (session 0), so the app reports whether someone is
+  ; using the PC and shows the warning before a restart for a rental.
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Run" "GPUbnb Host" '"$INSTDIR\${MAINBINARYNAME}.exe" --background'
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
+  DeleteRegValue HKLM "Software\Microsoft\Windows\CurrentVersion\Run" "GPUbnb Host"
   nsExec::ExecToLog '"$SYSDIR\sc.exe" stop GPUbnbAgent'
   Sleep 2000
   !insertmacro GPUbnbForceKillAgent

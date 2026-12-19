@@ -183,7 +183,9 @@ def agent_request(client: ApiClient, key: SigningKey, machine_id: str, path: str
     raise last_error  # type: ignore[misc]
 
 
-def heartbeat(client: ApiClient, key: SigningKey, machine_id: str) -> dict[str, Any]:
+def heartbeat(
+    client: ApiClient, key: SigningKey, machine_id: str, boot_switch: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     # A heartbeat is one inventory transaction. Legacy heartbeat fields, v2
     # telemetry and generic accelerator providers must observe the same physical
     # snapshot instead of independently re-running nvidia-smi/Docker/CIM probes.
@@ -247,6 +249,10 @@ def heartbeat(client: ApiClient, key: SigningKey, machine_id: str) -> dict[str, 
                 "telemetry": telemetry,
                 **sys_info,
             }
+            if boot_switch is not None:
+                # Only accepted by the API with the whole-body (V2) signature, which
+                # signed_headers adds because telemetry is present.
+                payload["bootSwitch"] = boot_switch
             result = client.request(
                 "/agent/heartbeat", "POST", payload,
                 signed_headers(key, machine_id, "POST", "/agent/heartbeat", payload),
