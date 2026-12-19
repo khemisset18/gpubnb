@@ -1,0 +1,44 @@
+"""The public runner must refuse every main network and must not weaken the laboratory engine."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import swap_engine
+from lab_nodes import Fail
+
+LAB_CHECK = swap_engine.check_terms
+import public_swap  # noqa: E402
+
+swap_engine.check_terms = LAB_CHECK
+
+
+class PublicSwapTest(unittest.TestCase):
+    def test_main_networks_are_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "nodes.json"
+            path.write_text(json.dumps([{"chain": c, "kind": k, "rpcPort": 1, "cookie": "x"}
+                                        for c, k in (("bitcoin", "bitcoind"), ("bitcoin-cash", "bchn"))]))
+            for network in ("main", "chip", "regtest", ""):
+                with mock.patch("lab_nodes.Rpc.__call__", return_value={"chain": network}):
+                    with self.assertRaisesRegex(Fail, "refused, test networks only"):
+                        public_swap.attach(str(path))
+
+    def test_terms(self):
+        terms = {"version": 1, "network": "public-test", "long": "bitcoin", "short": "bitcoin-cash", "feeBps": 0,
+                 "alice": "a", "bob": "b", "longStart": 100, "shortStart": 100, "longLock": 134, "shortLock": 114}
+        public_swap.check_terms(terms)
+        for bad in ({"network": "regtest"}, {"network": "main"}, {"feeBps": 1}, {"longLock": 115}):
+            with self.assertRaises(Fail):
+                public_swap.check_terms(terms | bad)
+        with self.assertRaises(Fail):  # the laboratory engine itself still refuses public terms
+            LAB_CHECK(terms)
+
+    def test_both_modes_have_a_safe_order(self):
+        for blocks in public_swap.BLOCKS.values():
+            self.assertTrue(swap_engine.safe_order("bitcoin", blocks["long"], "bitcoin-cash", blocks["short"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

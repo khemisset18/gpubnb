@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""One HTLC swap on PUBLIC TEST networks: Bitcoin Signet against Bitcoin Cash testnet4. Coins without any value.
+
+    public_swap.py address <directory> <nodes.json>                     where to send faucet coins; balances
+    public_swap.py start   <directory> <nodes.json> <settle|refund>     new keys, signers and terms
+    public_swap.py run     <directory> <nodes.json>                     tick both parties until the swap is over
+
+The engine is the laboratory one, unchanged: it accepts "regtest" terms only. This runner replaces that single check
+with a stricter one, and refuses every node that does not report a known test network. A main network is refused
+whatever the options. Stopping `run` at any time is safe: start it again on the same directory.
+
+refund: Bob never locks and Alice has to take her coins back after the time-lock.
+Limits: one node per chain, shared by both parties.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import swap_engine
+from lab_nodes import CHAINS, Node, Unreachable, require
+from signer_service import SignerProcess
+
+TEST_NETWORKS = {"bitcoin": {"signet"}, "bitcoin-cash": {"test4", "testnet4"}}
+LONG, SHORT = "bitcoin", "bitcoin-cash"
+AMOUNT = {"bitcoin": 20_000, "bitcoin-cash": 50_000}
+BLOCKS = {"settle": {"long": 34, "short": 14}, "refund": {"long": 20, "short": 7}}
+NETWORK = "public-test"
+
+
+def check_terms(t: dict) -> None:
+    require(t["network"] == NETWORK and (t["long"], t["short"]) == (LONG, SHORT), "public test network terms only")
+    swap_engine_check({**t, "network": "regtest"})
+
+
+swap_engine_check, swap_engine.check_terms = swap_engine.check_terms, check_terms
+
+
+def attach(path: str) -> dict[str, Node]:
+    nodes = {}
+    for spec in json.loads(Path(path).read_text()):
+        node = Node(spec)
+        network = node.rpc("getblockchaininfo")["chain"]
+        require(network in TEST_NETWORKS[node.chain], f"{node.chain}: network {network!r} refused, test networks only")
+        nodes[node.chain] = node
+    require(set(nodes) == {LONG, SHORT}, "one Signet node and one Bitcoin Cash testnet4 node expected")
+    return nodes
+
+
+def address(root: Path, nodes) -> None:
+    saved = root / "faucet.json"
+    if not saved.exists():
+        saved.write_text(json.dumps({c: n.rpc("getnewaddress") for c, n in nodes.items()}))
+    for chain, value in json.loads(saved.read_text()).items():
+        n, info = nodes[chain], nodes[chain].rpc("getblockchaininfo")
+        print(json.dumps({"chain": chain, "network": info["chain"], "address": value, "height": info["blocks"],
+                          "synced": not info["initialblockdownload"], "confirmed": str(n.rpc("getbalance")),
+                          "needed": AMOUNT[chain] / 1e8}))
+
+
+def signer(root: Path, party: str) -> SignerProcess:
+    out = object.__new__(SignerProcess)
+    out.directory, out.process = root / f"signer-{party}", None
+    out.public = bytes.fromhex((root / f"signer-{party}.pub").read_text())
+    return out
+
+
+def start(root: Path, nodes, mode: str) -> None:
+    require(not (root / "mode").exists(), "this directory already holds a swap")
+    secret, public = os.urandom(32), {}
+    legs = {"long": nodes[LONG], "short": nodes[SHORT]}
+    dest = {p: {leg: n.new_spk().hex() for leg, n in legs.items()} for p in ("alice", "bob")}
+    for p in ("alice", "bob"):
+        policy = {n.chain: {"allowed": [dest[p][leg]], "maxFee": n.cfg["fees"][1 if n.chain == LONG else 0]}
+                  for leg, n in legs.items()}
+        public[p] = SignerProcess(root / f"signer-{p}", policy).public
+        (root / f"signer-{p}.pub").write_text(public[p].hex())
+    heights = {leg: n.height() for leg, n in legs.items()}
+    terms = {"version": 1, "network": NETWORK, "long": LONG, "short": SHORT, "feeBps": 0,
+             "secretHash": hashlib.sha256(secret).hexdigest(), **{p: k.hex() for p, k in public.items()},
+             **{leg + "Amount": AMOUNT[n.chain] for leg, n in legs.items()},
+             **{leg + "Start": h for leg, h in heights.items()},
+             **{leg + "Lock": h + BLOCKS[mode][leg] for leg, h in heights.items()}}
+    check_terms(terms)
+    for p in ("alice", "bob"):
+        d = root / p
+        d.mkdir(mode=0o700)
+        (d / "terms.json").write_text(json.dumps(terms))
+        if p == "alice":
+            (d / "secret").write_text(secret.hex())
+        (d / "runtime.json").write_text(json.dumps({
+            "role": p, "fresh": True, "signer": str(root / f"signer-{p}" / "socket"), "destinations": dest[p],
+            "nodes": {leg: [n.spec] for leg, n in legs.items()}}))
+    (root / "mode").write_text(mode)
+    print(json.dumps(terms))
+
+
+def run(root: Path, nodes, pause=45) -> None:
+    mode, final = (root / "mode").read_text(), ("settled", "refunded", "unexposed", "LOST")
+    # The laboratory ladder goes far above Signet fees: two rungs are enough here.
+    CHAINS[LONG]["fees"] = CHAINS[LONG]["fees"][:2]
+    signers = [signer(root, p).start() for p in ("alice", "bob")]
+    last = {}
+    try:
+        while True:
+            states = {}
+            for p in ("alice", "bob"):
+                if p == "bob" and mode == "refund":
+                    continue
+                try:
+                    engine = swap_engine.Engine(root / p, nodes={"long": [nodes[LONG]], "short": [nodes[SHORT]]})
+                    try:
+                        states[p] = engine.tick()
+                    finally:
+                        engine.close()
+                except Unreachable as error:
+                    states[p] = {"state": "waiting", "notes": [str(error)]}
+                row = {k: states[p].get(k) for k in ("state", "ownLock", "notes")}
+                if row != last.get(p) and (row["notes"] or row["state"] != (last.get(p) or {}).get("state")):
+                    line = json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "party": p,
+                                       "tips": states[p].get("tips"), **row})
+                    with open(root / "public-log.jsonl", "a") as log:
+                        log.write(line + "\n")
+                    print(line, flush=True)
+                last[p] = row
+            if all(s["state"] in final for s in states.values()):
+                break
+            time.sleep(pause)
+    finally:
+        for s in signers:
+            s.process.terminate()
+    terms, out = json.loads((root / "alice" / "terms.json").read_text()), {}
+    for leg, chain in (("long", LONG), ("short", SHORT)):
+        n = nodes[chain]
+        view = n.scan(n.lock_spk(swap_engine.scripts(terms)[leg]), terms[leg + "Start"])
+        out[leg] = {"chain": chain, "locks": [f"{t}:{i}" for t, i in view["outputs"]],
+                    "spends": [s["txid"] for s in view["spends"].values()]}
+    print(json.dumps({"mode": mode, "result": {p: s["state"] for p, s in states.items()}, **out}))
+
+
+def main() -> None:
+    os.umask(0o077)
+    command, root, nodes = sys.argv[1], Path(sys.argv[2]), attach(sys.argv[3])
+    root.mkdir(mode=0o700, exist_ok=True)
+    {"address": address, "start": start, "run": run}[command](root, nodes, *sys.argv[4:])
+
+
+if __name__ == "__main__":
+    main()
