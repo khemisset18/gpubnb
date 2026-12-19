@@ -6,12 +6,14 @@ from pathlib import Path
 from unittest import mock
 
 import swap_engine
-from lab_nodes import Fail
+from lab_nodes import CHAINS, Fail
 
-LAB_CHECK = swap_engine.check_terms
+LAB_CHECK, LAB_FEES = swap_engine.check_terms, {c: v["fees"] for c, v in CHAINS.items()}
 import public_swap  # noqa: E402
 
 swap_engine.check_terms = LAB_CHECK
+for _chain, _fees in LAB_FEES.items():
+    CHAINS[_chain]["fees"] = _fees
 
 
 class PublicSwapTest(unittest.TestCase):
@@ -38,6 +40,10 @@ class PublicSwapTest(unittest.TestCase):
     def test_both_modes_have_a_safe_order(self):
         for blocks in public_swap.BLOCKS.values():
             self.assertTrue(swap_engine.safe_order("bitcoin", blocks["long"], "bitcoin-cash", blocks["short"]))
+
+    def test_every_fee_leaves_most_of_the_amount(self):
+        for chain, fees in public_swap.FEES.items():
+            self.assertLess(max(fees) * 4, public_swap.AMOUNT[chain])
 
 
 if __name__ == "__main__":

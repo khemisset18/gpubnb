@@ -14,6 +14,7 @@ Limits: one node per chain, shared by both parties.
 """
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import os
@@ -22,12 +23,14 @@ import time
 from pathlib import Path
 
 import swap_engine
-from lab_nodes import CHAINS, Node, Unreachable, require
+from lab_nodes import CHAINS, Fail, Node, require
 from signer_service import SignerProcess
 
 TEST_NETWORKS = {"bitcoin": {"signet"}, "bitcoin-cash": {"test4", "testnet4"}}
 LONG, SHORT = "bitcoin", "bitcoin-cash"
-AMOUNT = {"bitcoin": 20_000, "bitcoin-cash": 50_000}
+AMOUNT = {"bitcoin": 100_000, "bitcoin-cash": 50_000}
+# The laboratory ladder goes far above Signet fees, up to more than the amount itself.
+FEES = {"bitcoin": [300, 5_000], "bitcoin-cash": [10_000]}
 BLOCKS = {"settle": {"long": 34, "short": 14}, "refund": {"long": 20, "short": 7}}
 NETWORK = "public-test"
 
@@ -38,6 +41,8 @@ def check_terms(t: dict) -> None:
 
 
 swap_engine_check, swap_engine.check_terms = swap_engine.check_terms, check_terms
+for _chain, _fees in FEES.items():
+    CHAINS[_chain]["fees"] = _fees
 
 
 def attach(path: str) -> dict[str, Node]:
@@ -75,7 +80,7 @@ def start(root: Path, nodes, mode: str) -> None:
     legs = {"long": nodes[LONG], "short": nodes[SHORT]}
     dest = {p: {leg: n.new_spk().hex() for leg, n in legs.items()} for p in ("alice", "bob")}
     for p in ("alice", "bob"):
-        policy = {n.chain: {"allowed": [dest[p][leg]], "maxFee": n.cfg["fees"][1 if n.chain == LONG else 0]}
+        policy = {n.chain: {"allowed": [dest[p][leg]], "maxFee": FEES[n.chain][-1]}
                   for leg, n in legs.items()}
         public[p] = SignerProcess(root / f"signer-{p}", policy).public
         (root / f"signer-{p}.pub").write_text(public[p].hex())
@@ -101,8 +106,8 @@ def start(root: Path, nodes, mode: str) -> None:
 
 def run(root: Path, nodes, pause=45) -> None:
     mode, final = (root / "mode").read_text(), ("settled", "refunded", "unexposed", "LOST")
-    # The laboratory ladder goes far above Signet fees: two rungs are enough here.
-    CHAINS[LONG]["fees"] = CHAINS[LONG]["fees"][:2]
+    guard = open(root / "run.lock", "w")  # held until this process ends, however it ends
+    fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
     signers = [signer(root, p).start() for p in ("alice", "bob")]
     last = {}
     try:
@@ -117,7 +122,7 @@ def run(root: Path, nodes, pause=45) -> None:
                         states[p] = engine.tick()
                     finally:
                         engine.close()
-                except Unreachable as error:
+                except Fail as error:  # a node or signer that does not answer: say it and try again
                     states[p] = {"state": "waiting", "notes": [str(error)]}
                 row = {k: states[p].get(k) for k in ("state", "ownLock", "notes")}
                 if row != last.get(p) and (row["notes"] or row["state"] != (last.get(p) or {}).get("state")):
