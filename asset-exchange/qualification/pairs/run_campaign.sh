@@ -31,7 +31,7 @@ export -f one
 chains=(litecoin bitcoin dogecoin zcash bitcoin-cash pearl)
 {
   for a in "${chains[@]}"; do
-    [[ $a == pearl ]] || echo "congestion $a"
+    echo "congestion $a"
     for b in "${chains[@]}"; do
       [[ $a == "$b" ]] || echo "pairs $a:$b"
     done

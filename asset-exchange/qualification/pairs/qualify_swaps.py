@@ -12,7 +12,8 @@ Suites:
 
 Invariant checked after every scenario, from the chain itself and not from the engine's opinion: both parties
 settled, or every lock that was funded went back to its owner; and no party ever funded twice.
-Both parties share the two observers of each chain (laboratory limit). No real funds.
+Both parties share the two observers of each chain, unless OWN_NODES=1: each party then has its own two nodes and
+its own wallets, and only blocks and relayed transactions go from one side to the other. No real funds.
 """
 from __future__ import annotations
 
@@ -35,6 +36,7 @@ from swap_engine import CLAIM_MARGIN, FAST, SLOW, Engine, make_terms, scripts
 
 HERE = Path(__file__).resolve().parent
 ENGINE = HERE / "swap_engine.py"
+OWN_NODES = os.environ.get("OWN_NODES") == "1"
 ALICE_FUND = ["before_fund_journal", "torn:FUND", "after_fund_journal", "after_fund_broadcast"]
 ALICE_CLAIM = ["before_claim_journal", "torn:CLAIM_SHORT", "after_claim_journal", "after_claim_broadcast"]
 BOB_CLAIM = ["before_preimage_journal", "torn:PREIMAGE", "after_preimage_journal", "before_claim_journal",
@@ -43,18 +45,18 @@ REFUND = ["before_refund_journal", "after_refund_journal", "after_refund_broadca
 
 
 def stable(pair: Pair, fn, timeout=30):
-    """Both nodes of a pair must give the same answer."""
+    """All the nodes of a pair must give the same answer."""
     deadline = time.monotonic() + timeout
     while True:
         values = [fn(n) for n in pair.nodes]
-        if values[0] == values[1]:
+        if all(v == values[0] for v in values):
             return values[0]
         require(time.monotonic() < deadline, f"{pair.first.chain}: observers give different answers")
         time.sleep(0.05)
 
 
 def reorg(pair: Pair, txid: str) -> str:
-    """Remove the block holding txid from both observers."""
+    """Remove the block holding txid from every observer."""
     block = pair.first.tx(txid).get("blockhash")
     if not block:  # Zebra: find it by height
         block = next(h for h in (pair.first.block_hash(x) for x in range(pair.first.height(), 0, -1))
@@ -87,7 +89,7 @@ class Swap:
         self.step = max(150, CHAINS[long]["seconds"], CHAINS[short]["seconds"])  # simulated seconds per round
         rounds = 10
         self.secret, self.signers, self.nodes, self.ticks = os.urandom(32), {}, {}, 0
-        dest = {p: {leg: self.pairs[leg].first.new_spk().hex() for leg in ("long", "short")} for p in ("alice", "bob")}
+        dest = {p: {leg: self.pairs[leg].of(p)[0].new_spk().hex() for leg in ("long", "short")} for p in ("alice", "bob")}
         for p in ("alice", "bob"):
             policy = {self.pairs[leg].first.chain: {"allowed": [dest[p][leg]],
                                                     "maxFee": CHAINS[self.pairs[leg].first.chain]["fees"][-1]}
@@ -113,7 +115,7 @@ class Swap:
             if p == "alice":
                 (d / "secret").write_text(self.secret.hex())
             self.runtime(p, fresh=True, dest=dest[p])
-            self.nodes[p] = {leg: [Node(n.spec) for n in self.pairs[leg].nodes] for leg in ("long", "short")}
+            self.nodes[p] = {leg: [Node(n.spec) for n in self.pairs[leg].of(p)] for leg in ("long", "short")}
 
     def runtime(self, party: str, *, fresh: bool, dest=None):
         path = self.root / party / "runtime.json"
@@ -121,7 +123,7 @@ class Swap:
         path.write_text(json.dumps({
             "role": party, "fresh": fresh, "signer": str(self.root / f"signer-{party}" / "socket"),
             "destinations": dest,
-            "nodes": {leg: [n.spec for n in self.pairs[leg].nodes] for leg in ("long", "short")}}))
+            "nodes": {leg: [n.spec for n in self.pairs[leg].of(party)] for leg in ("long", "short")}}))
 
     def per_round(self, leg: str) -> int:
         return self.step // self.pairs[leg].first.cfg["seconds"]
@@ -129,6 +131,14 @@ class Swap:
     def tick(self, party: str, crash: str | None = None) -> dict | None:
         """One tick. With `crash`, in a child process that kills itself there; returns None if it died."""
         self.ticks += 1
+        try:
+            return self._tick(party, crash)
+        finally:
+            if OWN_NODES:  # what one party broadcast reaches the other before the next block
+                for pair in self.pairs.values():
+                    pair.gossip()
+
+    def _tick(self, party: str, crash: str | None) -> dict | None:
         if crash is None:
             engine = Engine(self.root / party, nodes=self.nodes[party])
             try:
@@ -202,18 +212,22 @@ class Lab:
         try:
             for name in names:
                 pair = []
-                for i, (kind, path, *heights) in enumerate(config[name]):
+                for i, (kind, path, *heights) in enumerate(config[name] * (2 if OWN_NODES else 1)):
                     extra = {"miner_key": self.miners[name]} if name in self.miners else {}
                     if name == "zcash" and (activations or heights):
                         extra["activations"] = activations or heights[0]
                     pair.append(Daemon(kind, path, self.root / f"{name}{i}", **extra).start())
                 self.chains[name] = Pair(*pair)
                 self.chains[name].link()
+                if OWN_NODES and name not in self.miners:
+                    self.chains[name].of("bob")[0].mine(25)  # coins for the wallet of Bob's own node
+                    self.chains[name].sync()
                 self.chains[name].mine(440 if name == "litecoin" else 130)  # LTC: with MWEB active, as on Mainnet
         except BaseException:
             self.stop()
             raise
         self.write({"scenario": "provenance", "status": "INFO", "commit": os.environ.get("GPUBNB_COMMIT"),
+                    "ownNodes": OWN_NODES,
                     "nodes": {n: [x.spec["version"] for x in p.nodes] for n, p in self.chains.items()},
                     "sha256": {n: [x.spec["sha256"] for x in p.nodes] for n, p in self.chains.items()}})
 
@@ -392,36 +406,30 @@ def suite_faults(lab, long, short):
     def lagging(s):
         """Bob's second observer of Alice's chain is stuck: he must not lock until it catches up."""
         pair, seen = s.pairs["long"], []
-        pair.second.stop()
-        real, pair.sync = pair.sync, lambda *a, **k: None
+        gone = pair.of("bob")[1]
+        gone.stop()
 
         def hook(_, n, states):
             if n < 4:
                 require(own_lock(states, "bob") is None, "Bob locked funds on an incomplete view")
                 seen.append(states["bob"]["notes"])
             elif n == 4:
-                pair.second.start()
-                pair.sync = real
+                gone.start()
                 pair.link()
                 pair.sync()
-        try:
-            # Alice needs both observers too: let her lock first, then remove one.
-            result = s.run(hook=hook)
-        finally:
-            pair.sync = real
-        return result | {"bobRefusals": seen}
+        return s.run(hook=hook) | {"bobRefusals": seen}
     lab.case("observer missing then back", long, short, lagging)
 
     def stale(s):
         """The second observer answers but is stuck on an old tip after Bob locked: Alice must not reveal."""
         pair, frozen = s.pairs["short"], []
-        real = pair.sync
+        late = pair.of("alice")[1]
 
         def hook(_, n, states):
             if own_lock(states, "bob") and not frozen:
                 if pair.p2p:
-                    pair.second.rpc("setnetworkactive", False)
-                pair.sync = lambda *a, **k: None
+                    late.rpc("setnetworkactive", False)
+                pair.frozen.add(late)
                 frozen.append(n)
             if frozen:
                 require(not any("CLAIM_SHORT" in x for x in states["alice"]["notes"]),
@@ -429,9 +437,9 @@ def suite_faults(lab, long, short):
         try:
             result = s.run(hook=hook)
         finally:
-            pair.sync = real
+            pair.frozen.clear()
             if pair.p2p:
-                pair.second.rpc("setnetworkactive", True)
+                late.rpc("setnetworkactive", True)
                 pair.link()
             pair.sync()
         require(frozen, "observer never frozen")
@@ -441,21 +449,19 @@ def suite_faults(lab, long, short):
     def missing(s):
         """One of Alice's observers is down when she should reveal: the other one alone is not enough."""
         pair, down = s.pairs["short"], []
-        real = pair.sync
+        gone = pair.of("alice")[1]
 
         def hook(_, n, states):
             if own_lock(states, "bob") and not down:
-                pair.second.stop()
-                pair.sync = lambda *a, **k: None
+                gone.stop()
                 down.append(n)
             require(not any("CLAIM_SHORT" in x for x in states["alice"]["notes"]),
                     "Alice revealed the secret with a single observer")
         try:
             result = s.run(hook=hook)
         finally:
-            pair.sync = real
             if down:
-                pair.second.start()
+                gone.start()
             pair.link()
             pair.sync()
         require(down, "observer never stopped")

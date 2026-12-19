@@ -451,36 +451,55 @@ miner_address = "{self._miner_address()}"
 
 
 class Pair:
-    """Two observers of one chain kept in step, whatever their software."""
+    """The observers of one chain kept in step, whatever their software: two shared by both parties, or four
+    when each party runs its own (the first two belong to Alice, the last two to Bob)."""
 
-    def __init__(self, first: Daemon, second: Daemon):
-        self.first, self.second, self.nodes = first, second, [first, second]
-        self.p2p = not {"zebrad", "pearld"} & {first.kind, second.kind}
+    def __init__(self, *nodes: Daemon):
+        self.first, self.second, self.nodes = nodes[0], nodes[1], list(nodes)
+        self.p2p = not {"zebrad", "pearld"} & {n.kind for n in nodes}
+        self.frozen: set[Daemon] = set()  # cut off from the others by a scenario
+
+    def of(self, party: str) -> list[Daemon]:
+        return self.nodes[:2] if party == "alice" else self.nodes[-2:]
+
+    def up(self) -> list[Daemon]:
+        return [n for n in self.nodes if n not in self.frozen and n.process.poll() is None]
 
     def link(self) -> None:
         if self.p2p:
-            self.second.connect(self.first)
+            for n in self.nodes[1:]:
+                n.connect(self.first)
+
+    def gossip(self) -> None:
+        """Relay unconfirmed transactions now: Core waits several seconds, here a block takes no time."""
+        nodes = self.up()
+        pools = {n: set(n.mempool()) for n in nodes}
+        for a in nodes:
+            for txid in [t for t in a.mempool() if any(t not in pools[b] for b in nodes)]:
+                for b in nodes:
+                    if txid not in pools[b]:
+                        try:
+                            b.rpc("sendrawtransaction", a.rpc("getrawtransaction", txid, 0))
+                            pools[b].add(txid)
+                        except RpcError:
+                            pass  # the caller checks what it needs; relay policy may differ
 
     def sync(self, timeout=60) -> None:
-        """Bring both to the best tip. Zebra and Pearl get blocks through submitblock, not gossip."""
+        """Bring all to the best tip. Zebra and Pearl get blocks through submitblock, not gossip."""
+        nodes = self.up()
         if not self.p2p:
-            a, b = sorted(self.nodes, key=lambda n: -n.height())
-            fork = b.height()
-            while a.block_hash(fork) != b.block_hash(fork):
-                fork -= 1
-            for h in range(fork + 1, a.height() + 1):
-                reply = b.rpc("submitblock", a.rpc("getblock", a.block_hash(h), 0))
-                require(reply in (None, "duplicate", "inconclusive"),
-                        f"{b.kind} refused a block of {a.kind}: {reply}")
-            known = set(b.mempool())
-            for txid in a.mempool():
-                if txid not in known:
-                    try:
-                        b.rpc("sendrawtransaction", a.rpc("getrawtransaction", txid, 0))
-                    except RpcError:
-                        pass  # the caller checks what it needs; relay policy may differ
+            a = max(nodes, key=lambda n: n.height())
+            for b in nodes:
+                fork = b.height()
+                while a.block_hash(fork) != b.block_hash(fork):
+                    fork -= 1
+                for h in range(fork + 1, a.height() + 1):
+                    reply = b.rpc("submitblock", a.rpc("getblock", a.block_hash(h), 0))
+                    require(reply in (None, "duplicate", "inconclusive"),
+                            f"{b.kind} refused a block of {a.kind}: {reply}")
+            self.gossip()
         deadline = time.monotonic() + timeout
-        while self.first.rpc("getbestblockhash") != self.second.rpc("getbestblockhash"):
+        while len({n.rpc("getbestblockhash") for n in nodes}) > 1:
             require(time.monotonic() < deadline, f"{self.first.chain}: observers did not converge")
             time.sleep(0.05)
 

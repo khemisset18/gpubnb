@@ -26,20 +26,21 @@ import tempfile
 import time
 from pathlib import Path
 
-from lab_nodes import (CHAINS, Daemon, DirectSigner, EphemeralKey, Fail, Node, Pair, RpcError, atomic, require,
-                       legs, require_isolation)
+from lab_nodes import (CHAINS, Daemon, DirectSigner, EphemeralKey, Fail, FileKey, Node, Pair, RpcError, atomic, require,
+                       legs, require_isolation, serialize_witness_tx, taproot)
 from candidate_htlc import build_synthetic_htlc_script
 from swap_engine import Engine, Side
 
 CAP = {"bitcoind": ["-blockmaxweight=400000"], "litecoind": ["-blockmaxweight=400000"],
        # no free space for old coins, as a miner who sorts by fee only
-       "dogecoind": ["-blockmaxsize=100000", "-blockprioritysize=0"], "bchn": ["-blockmaxsize=100000"], "zebrad": []}
+       "dogecoind": ["-blockmaxsize=100000", "-blockprioritysize=0"], "bchn": ["-blockmaxsize=100000"], "zebrad": [],
+       "pearld": ["--blockmaxvsize=100000"]}
 # fee rate of the traffic, atomic units per kB: above the bottom rung, below the top rung of the engine's ladder
-TRAFFIC_RATE = {"bitcoin": 100_000, "litecoin": 100_000, "dogecoin": 50_000_000, "bitcoin-cash": 5_000}
+TRAFFIC_RATE = {"bitcoin": 100_000, "litecoin": 100_000, "dogecoin": 50_000_000, "bitcoin-cash": 5_000, "pearl": 100_000}
 DEPTH = 8  # blocks of backlog
 
 
-DUST = {"bitcoin": 2_000, "litecoin": 10_000, "dogecoin": 2_000_000, "bitcoin-cash": 2_000}
+DUST = {"bitcoin": 2_000, "litecoin": 10_000, "dogecoin": 2_000_000, "bitcoin-cash": 2_000, "pearl": 2_000}
 # Outputs per transaction: three large ones, then smaller and smaller ones so that no gap is left in a block.
 SIZES = [1000, 1000, 1000, 500, 250, 120, 60, 30, 15, 8, 4, 2, 1, 1, 1, 1, 1]
 
@@ -55,8 +56,34 @@ def unsigned(inputs: bytes, outputs: list) -> str:
             + b"\x00" * 4).hex()
 
 
+class PearlTraffic:
+    """pearld has no wallet: coins of the laboratory miner key, spent through their Taproot key path."""
+
+    def __init__(self, node: Node, count: int):
+        self.node, self.spk, self.size, self.coins = node, node.new_spk(), coin_size("pearl"), []
+        self.key = FileKey(Path(node.spec["minerKey"]))
+        while len(self.coins) < count:
+            n = min(200, count - len(self.coins))
+            txid, raw = node.coinbase_spend([(self.size, self.spk)] * n)
+            require(node.send(raw) == txid, "txid differs")
+            self.coins += [(txid, i) for i in range(n)]
+
+    def __call__(self) -> list[str]:
+        sent = []
+        require(len(self.coins) >= len(SIZES), "pearl: not enough laboratory coins for the traffic")
+        for rank, count in enumerate(SIZES):
+            txid, n = self.coins.pop()
+            outputs = [(DUST["pearl"], b"\x51\x20" + legs.hashlib.sha256(b"%d" % i).digest()) for i in range(count)]
+            fee = TRAFFIC_RATE["pearl"] * (112 + 43 * count) * (100 - rank) // 100_000
+            outputs.append((self.size - fee - count * DUST["pearl"], self.spk))
+            inputs = [{"txid": txid, "vout": n, "sequence": 0xFFFFFFFD}]
+            sig = taproot.sign_with_key(self.key, taproot.digest(inputs, 0, [(self.size, self.spk)], outputs, 0))
+            sent.append(self.node.send(serialize_witness_tx(2, inputs, outputs, [[sig]], 0)))
+        return sent
+
+
 def coin_size(chain: str) -> int:
-    return 2 * (1000 * DUST[chain] + 33 * TRAFFIC_RATE[chain])
+    return 2 * (1000 * DUST[chain] + 44 * TRAFFIC_RATE[chain])
 
 
 def split_coins(node: Node, count: int) -> None:
@@ -128,12 +155,13 @@ class MemoryJournal:
 
 def full(node: Node, block: str) -> dict:
     info = node.rpc("getblock", block, 1)
-    return {"height": info["height"], "bytes": info.get("size"), "weight": info.get("weight"), "txs": len(info["tx"])}
+    return {"height": info["height"], "bytes": info.get("size"), "weight": info.get("weight"), "vsize": info.get("vsize"),
+            "txs": len(info["tx"])}
 
 
 def one_chain(chain: str, config, root: Path, record) -> None:
     miner = EphemeralKey(root, f"miner-{chain}")
-    extra = {"miner_key": miner, "activations": (config[chain][0] + [None])[2]} if chain == "zcash" else {}
+    extra = {"miner_key": miner, "activations": (config[chain][0] + [None])[2]} if chain == "zcash" else {"miner_key": miner} if chain == "pearl" else {}
     pair = Pair(*(Daemon(kind, path, root / f"{chain}{i}", extra=CAP[kind], **extra).start()
                   for i, (kind, path, *_) in enumerate(config[chain])))
     keys = [EphemeralKey(root, f"{chain}-{n}") for n in ("refund", "other")]
@@ -141,8 +169,10 @@ def one_chain(chain: str, config, root: Path, record) -> None:
         pair.link()
         node, cfg = pair.first, CHAINS[chain]
         pair.mine({"zcash": 260, "litecoin": 440}.get(chain, 220))
+        pearl = PearlTraffic(node, 600) if chain == "pearl" else None
         if chain != "zcash":
-            split_coins(node, 600)
+            if not pearl:
+                split_coins(node, 600)
             pair.mine(1)
         signer, secret = DirectSigner(keys[0]), os.urandom(32)
         lock = node.height() + 4
@@ -155,7 +185,7 @@ def one_chain(chain: str, config, root: Path, record) -> None:
         def traffic():
             if chain == "zcash":
                 return zcash_filler(node, 24)          # about 2.2 MB, one full block
-            return filler(node)  # 1.3 blocks for each block mined
+            return pearl() if pearl else filler(node)  # 1.3 blocks for each block mined
 
         backlog = []
         for _ in range(3 if chain == "zcash" else DEPTH):
@@ -194,7 +224,7 @@ def one_chain(chain: str, config, root: Path, record) -> None:
         sizes = [full(node, b) for b in blocks]
         left = len(node.mempool())
         require(left > 0, f"{chain}: the backlog was empty, no congestion")
-        used = [b["weight"] / 400_000 if cfg["sighash"] == "bip143" else
+        used = [b["weight"] / 400_000 if cfg["sighash"] == "bip143" else b["vsize"] / 100_000 if chain == "pearl" else
                 b["bytes"] / (2_000_000 if chain == "zcash" else 100_000) for b in sizes]
         require(min(used) >= 0.95, f"{chain}: blocks were not full: {used}")
         record(chain=chain, scenario="refund through full blocks", status="PASS", bump=cfg["bump"], control=control,
