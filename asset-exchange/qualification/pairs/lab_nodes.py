@@ -8,6 +8,7 @@ different releases (or different implementations) whenever possible:
   dogecoin      Dogecoin Core           P2SH / legacy sighash
   zcash         Zebra, zcashd           P2SH / V5 ZIP 244, transparent only
   bitcoin-cash  Bitcoin Cash Node       P2SH / FORKID
+  pearl         pearld                  P2TR script paths / BIP 341, Simnet (private, simplified certificates)
 
 require_isolation() refuses to start anything outside a network namespace that only has loopback.
 """
@@ -17,6 +18,7 @@ import base64
 import hashlib
 import http.client
 import json
+import os
 import signal
 import socket
 import subprocess
@@ -29,12 +31,14 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "litecoin")]
 
 import legs  # noqa: E402
+import taproot  # noqa: E402
 from doge_leg import legacy_sighash, serialize_legacy_tx  # noqa: E402
 from native_regtest import EphemeralKey, Fail, require  # noqa: E402
 from segwit_v0 import bip143_digest, p2wsh_script_pubkey, serialize_witness_tx  # noqa: E402
 
 COIN = 100_000_000
 RBF = 0xFFFFFFFD
+MWEB_HEIGHT = 432  # Litecoin Regtest
 
 # fees: ladder, in atomic units, for one 250-330 byte spend. bump: how a stuck spend is sped up.
 CHAINS = {
@@ -48,9 +52,11 @@ CHAINS = {
     "zcash": dict(seconds=25, sighash="zip244", bump="none", fees=[40_000], amount=1_000_000),
     # First seen wins on Bitcoin Cash Node (no RBF): the first version must already pay enough.
     "bitcoin-cash": dict(seconds=600, sighash="forkid", bump="none", fees=[10_000], amount=COIN),
+    # Relay floor: 1 grain per vbyte. Replacement by fee is accepted by pearld unless --rejectreplacement.
+    "pearl": dict(seconds=194, sighash="bip341", bump="rbf", fees=[400, 20_000, 200_000], amount=COIN // 10),
 }
 BINARIES = {"bitcoind": "bitcoin", "litecoind": "litecoin", "dogecoind": "dogecoin", "bchn": "bitcoin-cash",
-            "zebrad": "zcash", "zcashd": "zcash"}
+            "zebrad": "zcash", "zcashd": "zcash", "pearld": "pearl"}
 ZCASHD_BRANCHES = ("5ba81b19", "76b809bb", "2bb40e60", "f5b9230b", "e9ff75a6",  # Overwinter .. Canopy at 1
                    "c2d6d0b4", "c8e71055", "4dec4df0", "5437f330")              # NU5 .. NU6.2 at 2
 ZEBRA_DEFAULT = {"NU5": 1, "NU7": 2}  # a nodes.json entry may override it, e.g. {"NU5": 1, "NU8": 3}
@@ -154,7 +160,7 @@ class Node:
 
     def block_txs(self, block_hash: str) -> list[dict]:
         if block_hash not in self.blocks:
-            if self.kind in ("dogecoind", "zebrad"):  # no decoded transactions in getblock
+            if self.kind in ("dogecoind", "zebrad", "pearld"):  # no decoded transactions in getblock
                 ids = self.rpc("getblock", block_hash, 1)["tx"]
                 self.blocks[block_hash] = [self.tx(t) for t in ids]
             else:
@@ -193,6 +199,8 @@ class Node:
 
     # --- building ----------------------------------------------------------------------------
     def lock_spk(self, script: bytes) -> bytes:
+        if self.chain == "pearl":
+            return taproot.lock_spk(script)
         return p2wsh_script_pubkey(script) if self.cfg["sighash"] == "bip143" else legs.p2sh_spk(script)
 
     def spend(self, script, point, value, dest, signer, *, branch, preimage=b"", locktime=0, fee=None,
@@ -208,6 +216,8 @@ class Node:
         if kind == "bip143":
             stack = [sig, preimage, b"\x01", script] if branch == "claim" else [sig, b"", script]
             return serialize_witness_tx(2, inputs, outputs, [stack], locktime)
+        if kind == "bip341":
+            return serialize_witness_tx(2, inputs, outputs, [taproot.witness(script, branch, sig, preimage)], locktime)
         script_sig = legs.htlc_script_sig(sig, script, branch, preimage)
         if kind == "legacy":
             return serialize_legacy_tx(1, inputs, [script_sig], outputs, locktime)
@@ -221,11 +231,13 @@ class Node:
     def new_spk(self) -> bytes:
         if self.chain == "zcash":  # no wallet in Zebra: pay the laboratory miner key
             return legs.p2pkh_spk(bytes.fromhex(self.spec["minerPublic"]))
+        if self.chain == "pearl":  # idem: key-path output of the laboratory miner key
+            return b"\x51\x20" + bytes.fromhex(self.spec["minerPublic"])[1:]
         return bytes.fromhex(self.rpc("validateaddress", self.rpc("getnewaddress"))["scriptPubKey"])
 
     def funding(self, script: bytes, amount: int) -> tuple[str, bytes]:
         """Signed funding transaction, NOT broadcast: the caller journals it first."""
-        if self.chain == "zcash":
+        if "minerKey" in self.spec:
             return self.coinbase_spend([(amount, self.lock_spk(script))])
         decoded = self.rpc("decodescript", script.hex())
         if self.cfg["sighash"] == "bip143":
@@ -241,9 +253,9 @@ class Node:
         return self.rpc("decoderawtransaction", signed["hex"])["txid"], bytes.fromhex(signed["hex"])
 
     def coinbase_spend(self, outputs, fee: int | None = None) -> tuple[str, bytes]:
-        """Zcash only: pay `outputs` from the next unused mature coinbase of the laboratory miner key."""
+        """Zcash and Pearl: pay `outputs` from the next unused mature coinbase of the laboratory miner key."""
         key = FileKey(Path(self.spec["minerKey"]))
-        miner = legs.p2pkh_spk(key.public)
+        miner, pearl = self.new_spk(), self.chain == "pearl"
         used = Path(self.spec["minerKey"] + ".used")
         start = int(used.read_text()) if used.exists() else 1
         for height in range(start, self.height() - 99):
@@ -253,16 +265,20 @@ class Node:
                     continue
                 value = atomic(out["value"])
                 size = sum(9 + len(s) for _, s in outputs) + 34
-                cost = fee or 4 * 5_000 * max(2, -(-size // 34))
+                cost = fee or (20 * (size + 150) if pearl else 4 * 5_000 * max(2, -(-size // 34)))
                 change = value - cost - sum(v for v, _ in outputs)
-                require(change > 0, "zcash: coinbase too small for this payment")
+                require(change > 0, f"{self.chain}: coinbase too small for this payment")
                 used.write_text(str(height + 1))
                 inputs = [{"txid": txid, "vout": n, "sequence": 0xFFFFFFFE}]
-                outs, branch = [*outputs, (change, miner)], self.next_branch()
+                outs = [*outputs, (change, miner)]
+                if pearl:
+                    sig = taproot.sign_with_key(key, taproot.digest(inputs, 0, [(value, miner)], outs, 0))
+                    return taproot.txid(inputs, outs, 0), serialize_witness_tx(2, inputs, outs, [[sig]], 0)
+                branch = self.next_branch()
                 sig = key.sign(legs.zip244_sighash(branch, inputs, 0, [(value, miner)], outs, 0))
                 return (legs.v5_txid(branch, inputs, outs, 0),
                         legs.serialize_v5(branch, inputs, [legs.push(sig) + legs.push(key.public)], outs, 0))
-        raise Fail("zcash: no mature coinbase left")
+        raise Fail(f"{self.chain}: no mature coinbase left")
 
     def cpfp(self, parent: str, fee: int) -> str:
         """Child spending output 0 of the parent (an address of this wallet), paying for both."""
@@ -274,7 +290,13 @@ class Node:
         return self.rpc("sendrawtransaction", signed["hex"])
 
     def mine(self, n: int = 1) -> list[str]:
-        if self.kind not in ("zebrad", "zcashd"):
+        if self.kind not in ("zebrad", "zcashd", "pearld"):
+            before = MWEB_HEIGHT - 1 - self.height() if self.kind == "litecoind" else -1
+            if 0 <= before < n:
+                # MWEB activates: Litecoin Core can only build that block with a first peg-in.
+                out = self.rpc("generatetoaddress", before, self.rpc("getnewaddress")) if before else []
+                self.rpc("sendtoaddress", self.rpc("getnewaddress", "", "mweb"), "1")
+                return out + self.rpc("generatetoaddress", n - before, self.rpc("getnewaddress"))
             return self.rpc("generatetoaddress", n, self.rpc("getnewaddress"))
         out = []
         while len(out) < n:
@@ -302,6 +324,9 @@ class DirectSigner:
     def sign_spend(self, *, sighash, script, amount, inputs, outputs, locktime, consensusBranch=None, **_):
         if sighash == "bip143":
             return self.key.sign(bip143_digest(2, inputs, 0, script, amount, outputs, locktime))
+        if sighash == "bip341":
+            return taproot.sign_with_key(self.key, taproot.digest(
+                inputs, 0, [(amount, taproot.lock_spk(script))], outputs, locktime, taproot.leaves(script)[_["branch"]]))
         if sighash == "legacy":
             return self.key.sign(legacy_sighash(1, inputs, 0, script, outputs, locktime))
         if sighash == "forkid":
@@ -318,7 +343,7 @@ class Daemon(Node):
         self.binary, self.extra, self.dir = str(binary), list(extra), root
         root.mkdir(mode=0o700, parents=True)
         self.p2p, self.activations, self.process = free_port(), activations or ZEBRA_DEFAULT, None
-        cookie = root / ".cookie" if kind == "zebrad" else root / "regtest" / ".cookie"
+        cookie = root / ".cookie" if kind in ("zebrad", "pearld") else root / "regtest" / ".cookie"
         spec = {"chain": BINARIES[kind], "kind": kind, "rpcPort": free_port(), "cookie": str(cookie)}
         if miner_key:
             spec |= {"minerKey": str(miner_key.path), "minerPublic": miner_key.public.hex()}
@@ -358,6 +383,17 @@ enable_cookie_auth = true
 miner_address = "{self._miner_address()}"
 """)
             return [self.binary, "-c", str(self.dir / "zebrad.toml"), "start"]
+        if self.kind == "pearld":
+            if not (self.dir / ".cookie").exists():
+                secret = os.urandom(32).hex()
+                (self.dir / ".cookie").write_text("lab:" + secret)
+                (self.dir / "node.conf").write_text(f"rpcuser=lab\nrpcpass={secret}\n")
+            miner = taproot.address(self.new_spk(), "rprl")
+            # --connect to a port nobody listens on: no other peer is ever tried
+            return [self.binary, "--simnet", f"--configfile={self.dir / 'node.conf'}", f"--datadir={self.dir / 'data'}",
+                    f"--logdir={self.dir / 'logs'}", f"--rpclisten=127.0.0.1:{self.spec['rpcPort']}", "--notls",
+                    "--nolisten", "--noonion", "--nodnsseed", f"--connect=127.0.0.1:{self.p2p}", "--txindex",
+                    f"--miningaddr={miner}", "--rejectnonstd", "--rpcmaxclients=50", *self.extra]
         cmd = [self.binary, "-regtest", "-server", f"-datadir={self.dir}", "-txindex=1", "-dnsseed=0",
                "-listen=1", f"-port={self.p2p}", f"-bind=127.0.0.1:{self.p2p}", "-listenonion=0",
                f"-rpcport={self.spec['rpcPort']}", "-rpcbind=127.0.0.1", "-rpcallowip=127.0.0.1", *self.extra]
@@ -395,7 +431,7 @@ miner_address = "{self._miner_address()}"
             for other in self.rpc("listwallets"):
                 if other != "lab":
                     self.rpc("unloadwallet", other)
-        require(self.rpc("getblockchaininfo")["chain"] in ("regtest", "test"), f"{self.kind}: Regtest required")
+        require(self.rpc("getblockchaininfo")["chain"] in ("regtest", "test", "simnet"), f"{self.kind}: Regtest required")
         return self
 
     def kill9(self) -> None:
@@ -419,14 +455,14 @@ class Pair:
 
     def __init__(self, first: Daemon, second: Daemon):
         self.first, self.second, self.nodes = first, second, [first, second]
-        self.p2p = "zebrad" not in (first.kind, second.kind)
+        self.p2p = not {"zebrad", "pearld"} & {first.kind, second.kind}
 
     def link(self) -> None:
         if self.p2p:
             self.second.connect(self.first)
 
     def sync(self, timeout=60) -> None:
-        """Bring both to the best tip. Regtest Zebra gets blocks through submitblock, not gossip."""
+        """Bring both to the best tip. Zebra and Pearl get blocks through submitblock, not gossip."""
         if not self.p2p:
             a, b = sorted(self.nodes, key=lambda n: -n.height())
             fork = b.height()

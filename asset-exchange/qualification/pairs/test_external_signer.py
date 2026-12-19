@@ -59,11 +59,11 @@ class Policy(unittest.TestCase):
 
     def test_every_chain_digest_is_distinct(self):
         sigs = {}
-        for kind, hashtype in (("bip143", "01"), ("legacy", "01"), ("zip244", "01"), ("forkid", "41")):
+        for kind, hashtype in (("bip143", "01"), ("legacy", "01"), ("zip244", "01"), ("forkid", "41"), ("bip341", "01")):
             extra = {"consensusBranch": 0x77190AD9} if kind == "zip244" else {}
             sigs[kind] = self.req(sighash=kind, **extra)["sig"]
             self.assertTrue(sigs[kind].endswith(hashtype), kind)
-        self.assertEqual(len(set(sigs.values())), 4)
+        self.assertEqual(len(set(sigs.values())), 5)
 
     def test_refuses_non_template_script(self):
         self.assertIn("refused", self.req(script=b"\x51"))

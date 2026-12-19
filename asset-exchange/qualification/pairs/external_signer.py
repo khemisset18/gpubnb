@@ -4,7 +4,7 @@
 The swap harness never sees a private key. It sends the full spend (script,
 amount, outputs, locktime, branch); the signer recomputes the digest itself
 (BIP143 for Litecoin/Bitcoin P2WSH, legacy for Dogecoin P2SH, ZIP 244 for Zcash
-transparent P2SH, FORKID for Bitcoin Cash P2SH) and signs only if its own policy
+transparent P2SH, FORKID for Bitcoin Cash P2SH, BIP341 for Pearl) and signs only if its own policy
 holds:
 
   * the spend has exactly one input: with more, the fee computed from the HTLC
@@ -19,7 +19,7 @@ JSON lines on stdin/stdout:
   {"op":"pubkey"}                      -> {"pubkey": hex}
   {"op":"allow","spk": hex}            -> {"ok": true}       (operator, setup only)
   {"op":"seal"}                        -> {"ok": true}       (no more allow after this)
-  {"op":"sign", "sighash":"bip143"|"legacy"|"zip244"|"forkid", "script": hex, "amount": int,
+  {"op":"sign", "sighash":"bip143"|"legacy"|"zip244"|"forkid"|"bip341", "script": hex, "amount": int,
    "inputs":[{txid,vout,sequence}], "outputs":[[value, spk_hex]],
    "locktime": int, "branch": "claim"|"refund"}
                                        -> {"sig": hex} or {"refused": reason}
@@ -41,6 +41,7 @@ from segwit_v0 import bip143_digest  # noqa: E402
 from doge_leg import legacy_sighash  # noqa: E402
 from candidate_htlc import inspect_synthetic_htlc_script  # noqa: E402
 from legs import forkid_digest, p2sh_spk, zip244_sighash  # noqa: E402
+import taproot  # noqa: E402
 
 
 def main() -> int:
@@ -100,6 +101,10 @@ def sign(req, key, allowed, max_fee) -> dict:
     if terms["redeemPubkeyHex" if branch == "claim" else "refundPubkeyHex"] != key.public.hex():
         return {"refused": f"this signer does not hold the {branch} key of the script"}
     hashtype = b"\x01"
+    if req["sighash"] == "bip341":
+        digest = taproot.digest(req["inputs"], 0, [(amount, taproot.lock_spk(script))], outputs, locktime,
+                                taproot.leaves(script)[branch])
+        return {"sig": taproot.sign_with_key(key, digest).hex()}
     if req["sighash"] == "bip143":
         digest = bip143_digest(2, req["inputs"], 0, script, amount, outputs, locktime)
     elif req["sighash"] == "legacy":

@@ -79,13 +79,15 @@ class Swap:
                       for leg in ("long", "short")}
             self.signers[p] = SignerProcess(root / f"signer-{p}", policy).start()
         # Room for the locks to be mined before Bob checks the order again.
-        long_rounds = math.ceil(((rounds * SLOW) + 1800 / self.step) / FAST) + 5
+        short_blocks = short_lock or rounds * self.per_round("short")
+        worst = short_blocks * CHAINS[short]["seconds"] * SLOW + 1800
+        long_rounds = math.ceil(worst / FAST / CHAINS[long]["seconds"] / self.per_round("long")) + 5
         self.terms = make_terms(long=long, short=short, secret_hash=hashlib.sha256(self.secret).digest(),
                                 alice=self.signers["alice"].public, bob=self.signers["bob"].public,
                                 long_height=self.pairs["long"].first.height(),
                                 short_height=self.pairs["short"].first.height(),
                                 long_blocks=long_rounds * self.per_round("long"),
-                                short_blocks=short_lock or rounds * self.per_round("short"))
+                                short_blocks=short_blocks)
         if amounts:
             self.terms["longAmount"], self.terms["shortAmount"] = amounts
         self.max_rounds = long_rounds + 12
@@ -181,18 +183,18 @@ class Lab:
         self.log, self.results = log, {"PASS": 0, "FAIL": 0}
         self.tmp = tempfile.TemporaryDirectory(prefix="exchange-lab-")
         self.root, self.chains, self.count = Path(self.tmp.name), {}, 0
-        self.miner = EphemeralKey(self.root, "miner")
+        self.miners = {n: EphemeralKey(self.root, f"miner-{n}") for n in names if n in ("zcash", "pearl")}
         try:
             for name in names:
                 pair = []
                 for i, (kind, path, *heights) in enumerate(config[name]):
-                    extra = {"miner_key": self.miner} if name == "zcash" else {}
+                    extra = {"miner_key": self.miners[name]} if name in self.miners else {}
                     if name == "zcash" and (activations or heights):
                         extra["activations"] = activations or heights[0]
                     pair.append(Daemon(kind, path, self.root / f"{name}{i}", **extra).start())
                 self.chains[name] = Pair(*pair)
                 self.chains[name].link()
-                self.chains[name].mine(130)
+                self.chains[name].mine(440 if name == "litecoin" else 130)  # LTC: with MWEB active, as on Mainnet
         except BaseException:
             self.stop()
             raise
@@ -242,7 +244,8 @@ class Lab:
     def stop(self):
         for pair in self.chains.values():
             pair.stop()
-        self.miner.destroy()
+        for key in self.miners.values():
+            key.destroy()
         self.tmp.cleanup()
 
 

@@ -140,7 +140,7 @@ def one_chain(chain: str, config, root: Path, record) -> None:
     try:
         pair.link()
         node, cfg = pair.first, CHAINS[chain]
-        pair.mine(260 if chain == "zcash" else 220)
+        pair.mine({"zcash": 260, "litecoin": 440}.get(chain, 220))
         if chain != "zcash":
             split_coins(node, 600)
             pair.mine(1)
@@ -212,7 +212,7 @@ def eviction(chain: str, config, root: Path, record) -> None:
     node = Daemon(kind, path, root / f"{chain}-small", extra=["-maxmempool=5", *CAP[kind]]).start()
     keys = [EphemeralKey(root, f"{chain}-ev-{n}") for n in ("refund", "other")]
     try:
-        node.mine(330)
+        node.mine(440 if chain == "litecoin" else 330)
         split_coins(node, 900)
         node.mine(1)
         start, lock = node.height(), node.height() + 2

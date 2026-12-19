@@ -12,6 +12,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "litecoin")]
 import legs  # noqa: E402
 import signer_service  # noqa: E402
 import swap_engine as se  # noqa: E402
+import taproot  # noqa: E402
 from lab_nodes import CHAINS, EphemeralKey, Fail  # noqa: E402
 
 # Regtest transaction accepted and mined by zebrad 8.0.1+git.ffb7970; the txid is the node's.
@@ -154,6 +155,34 @@ class DigestTest(unittest.TestCase):
     def test_template_checks_the_size_of_the_secret(self):
         for script in se.scripts(terms(secret_hash=hashlib.sha256(b"s" * 32).digest())).values():
             self.assertEqual(script[:5].hex(), "6382012088")  # IF SIZE 32 EQUALVERIFY
+
+
+class TaprootTest(unittest.TestCase):
+    def test_bip340_vectors(self):
+        for secret, public, aux, message, sig in (
+            ("3", "F9308A019258C31049344F85F89D5229B531C845836F99B08601F113BCE036F9", "00" * 32, "00" * 32,
+             "E907831F80848D1069A5371B402410364BDF1C5F8307B0084C55F1CE2DCA8215"
+             "25F66A4A85EA8B71E482A74F382D2CE5EBEEE8FDB2172F477DF4900D310536C0"),
+            ("B7E151628AED2A6ABF7158809CF4F3C762E7160F38B4DA56A784D9045190CFEF",
+             "DFF1D77F2A671C5F36183726DB2341BE58FEAE1DA2DECED843240F7B502BA659", "00" * 31 + "01",
+             "243F6A8885A308D313198A2E03707344A4093822299F31D0082EFA98EC4E6C89",
+             "6896BD60EEAE296DB48A229FF71DFE071BDE413E6D43F917DC8DCF8C78DE3341"
+             "8906D11AC976ABCCB20B091292BFF4EA897EFCB639EA871CFA95F6DE339E4B0A")):
+            sig, message = bytes.fromhex(sig), bytes.fromhex(message)
+            self.assertEqual(taproot.schnorr_sign(int(secret, 16), message, bytes.fromhex(aux)), sig)
+            self.assertTrue(taproot.schnorr_verify(bytes.fromhex(public), message, sig))
+            self.assertFalse(taproot.schnorr_verify(bytes.fromhex(public), b"\x01" + message[1:], sig))
+
+    def test_leaves_keep_the_rules_of_the_template(self):
+        t = terms()
+        leaf = taproot.leaves(se.scripts(t)["short"])
+        self.assertTrue(leaf["claim"].startswith(bytes.fromhex("82012088a820" + t["secretHash"])))  # SIZE 32
+        self.assertIn(bytes.fromhex(t["alice"])[1:], leaf["claim"])
+        self.assertIn(b"\xb1\x75\x20" + bytes.fromhex(t["bob"])[1:], leaf["refund"])  # CLTV DROP <key>
+
+    def test_only_private_addresses(self):
+        with self.assertRaises(ValueError):
+            taproot.address(b"\x51\x20" + b"a" * 32, "prl")
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
 #
 #   NODE=<node binary> run_campaign.sh <nodes.json> <output directory> [parallel jobs]
 #
+# /root is an empty tmpfs inside the namespace: pearld insists on creating a directory in its home.
 # Run it from a clean checkout: the commit is written in every evidence file. No root, no public network.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -22,15 +23,15 @@ one() {
   esac
   rm -f "$out/$name.jsonl"
   code=0
-  (cd "$here" && unshare -Urn bash -c 'ip link set lo up; exec python3 "$@"' lab "${cmd[@]}") >"$out/$name.log" 2>&1 || code=$?
+  (cd "$here" && unshare -Urnm bash -c 'mount -t tmpfs tmpfs /root; ip link set lo up; exec python3 "$@"' lab "${cmd[@]}") >"$out/$name.log" 2>&1 || code=$?
   echo "$suite $pair exit=$code $(tail -n 1 "$out/$name.log" | cut -c1-160)"
 }
 export -f one
 
-chains=(litecoin bitcoin dogecoin zcash bitcoin-cash)
+chains=(litecoin bitcoin dogecoin zcash bitcoin-cash pearl)
 {
   for a in "${chains[@]}"; do
-    echo "congestion $a"
+    [[ $a == pearl ]] || echo "congestion $a"
     for b in "${chains[@]}"; do
       [[ $a == "$b" ]] || echo "pairs $a:$b"
     done
