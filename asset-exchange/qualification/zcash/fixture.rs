@@ -66,7 +66,9 @@ fn contract_script(leaf: &[u8]) -> Script {
 }
 
 fn redeem(preimage: &[u8; 32], claim: &SecretKey, refund: &SecretKey) -> Vec<u8> {
-    let mut script = vec![0x63, 0xa8]; // OP_IF OP_SHA256
+    // The size check is what makes both legs accept the same secrets: without it the claimer of this
+    // leg could use a 33-byte secret that LTC, BTC and DOGE refuse (pairs/preimage_size.py).
+    let mut script = vec![0x63, 0x82, 0x01, 0x20, 0x88, 0xa8]; // OP_IF OP_SIZE 32 OP_EQUALVERIFY OP_SHA256
     push(&mut script, &Sha256::digest(preimage));
     script.push(0x88); // OP_EQUALVERIFY
     push(&mut script, &PublicKey::from_secret_key(claim).serialize());
