@@ -68,7 +68,7 @@ const profileInput=z.object({
  lastName:z.string().trim().min(1).max(80),
  phone:z.string().trim().max(30).nullable().optional(),
  countryCode:z.string().trim().regex(/^[A-Z]{2}$/),
- language:z.enum(['fr','en']),
+ language:z.enum(['fr','en','ru','zh','ko','hi','ar','ur','de','ja','fi','it']),
  canRent:z.boolean(),
  canHost:z.boolean(),
  bio:z.string().trim().max(800).nullable().optional(),

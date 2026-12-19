@@ -1,3 +1,4 @@
+import './i18n';
 import { invoke } from '@tauri-apps/api/core';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { bindBootSwitchCard, renderBootSwitchCard, startBootSwitch } from './boot-switch-ui';

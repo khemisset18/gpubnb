@@ -6,6 +6,8 @@ export default defineConfig({
     port: 1420,
     strictPort: true,
     host: '127.0.0.1',
+    // Le moteur de traduction et les dictionnaires sont partagés avec apps/web.
+    fs: { allow: ['.', '../web/i18n.js', '../web/i18n.css', '../web/locales'] },
   },
   envPrefix: ['VITE_', 'TAURI_'],
   build: {
