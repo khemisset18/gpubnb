@@ -65,6 +65,21 @@ def reorg(pair: Pair, txid: str) -> str:
     return block
 
 
+def lose_mempool(pair: Pair) -> None:
+    """Both nodes are killed and come back with the same blocks and an empty mempool."""
+    chain = [pair.first.rpc("getblock", pair.first.block_hash(h), 0) for h in range(1, pair.first.height() + 1)]
+    for node in pair.nodes:
+        node.kill9()
+    for node in pair.nodes:
+        node.start()
+        # A killed Regtest node also forgets blocks it had not flushed: give them back, not the mempool.
+        for block in chain[node.height():]:
+            require(node.rpc("submitblock", block) in (None, "duplicate", "inconclusive"), "block refused")
+        require(node.height() == len(chain) and not node.mempool(), "the mempool was not lost")
+    pair.link()
+    pair.sync()
+
+
 class Swap:
     def __init__(self, root: Path, chains: dict[str, Pair], long: str, short: str, *, amounts=None, short_lock=None):
         root.mkdir(mode=0o700)
@@ -284,18 +299,15 @@ def suite_faults(lab, long, short):
         """Alice dies just after broadcasting her lock, and both nodes lose their mempool."""
         require(s.tick("alice", "after_fund_broadcast") is None, "Alice did not crash")
         pair = s.pairs["long"]
-        chain = [pair.first.rpc("getblock", pair.first.block_hash(h), 0) for h in range(1, pair.first.height() + 1)]
-        for node in pair.nodes:
-            node.kill9()
-        for node in pair.nodes:
-            node.start()
-            # A killed Regtest node also forgets blocks it had not flushed: give them back, not the mempool.
-            for block in chain[node.height():]:
-                require(node.rpc("submitblock", block) in (None, "duplicate", "inconclusive"), "block refused")
-            require(node.height() == len(chain) and not node.mempool(), "the mempool was not lost")
-        pair.link()
-        pair.sync()
-        return s.run()
+        signed = next(r["data"]["txid"] for r in map(json.loads, (s.root / "alice" / "journal.jsonl").read_text()
+                                                     .splitlines()) if r["type"] == "FUND")
+        lose_mempool(pair)
+        result = s.run()
+        # Someone may still hold the first transaction: a second one, signed anew, could lock her coins twice.
+        mined = [p[0] for p in pair.first.scan(pair.first.lock_spk(scripts(s.terms)["long"]),
+                                               s.terms["longStart"])["outputs"]]
+        require(mined == [signed], f"Alice signed another funding transaction: {mined} instead of {signed}")
+        return result
     lab.case("funding lost with both mempools", long, short, mempool_lost, expect="SETTLED")
 
     def late(s):
@@ -340,7 +352,7 @@ def suite_faults(lab, long, short):
     lab.case("reorg of bob's lock", long, short, reorg_of("short", "bob"), expect="SETTLED")
 
     def reorg_claim(s):
-        """Alice's confirmed claim is reorganised out after Bob learnt the secret."""
+        """Alice's confirmed claim is reorganised out after Bob learnt the secret, and no node remembers it."""
         done = []
 
         def hook(_, n, states):
@@ -351,6 +363,9 @@ def suite_faults(lab, long, short):
             spend = view["spends"].get(tuple(own_lock(states, "bob")))
             if spend and spend["height"]:
                 done.append(reorg(pair, spend["txid"]))
+                if any(spend["txid"] in node.mempool() for node in pair.nodes):
+                    lose_mempool(pair)  # Core-like nodes put it back by themselves: the engine must not rely on it
+                require(not any(spend["txid"] in node.mempool() for node in pair.nodes), "claim still known")
         result = s.run(hook=hook)
         require(done, "the reorganisation never happened")
         return result | {"reorgedBlock": done[0]}
@@ -422,6 +437,30 @@ def suite_faults(lab, long, short):
         require(frozen, "observer never frozen")
         return result
     lab.case("observer stuck on an old tip", long, short, stale, expect="REFUNDED")
+
+    def missing(s):
+        """One of Alice's observers is down when she should reveal: the other one alone is not enough."""
+        pair, down = s.pairs["short"], []
+        real = pair.sync
+
+        def hook(_, n, states):
+            if own_lock(states, "bob") and not down:
+                pair.second.stop()
+                pair.sync = lambda *a, **k: None
+                down.append(n)
+            require(not any("CLAIM_SHORT" in x for x in states["alice"]["notes"]),
+                    "Alice revealed the secret with a single observer")
+        try:
+            result = s.run(hook=hook)
+        finally:
+            pair.sync = real
+            if down:
+                pair.second.start()
+            pair.link()
+            pair.sync()
+        require(down, "observer never stopped")
+        return result
+    lab.case("observer down when alice should reveal", long, short, missing, expect="REFUNDED")
 
     def lost_journal(party, when):
         def body(s):
@@ -541,10 +580,14 @@ def main() -> int:
     with open(sys.argv[2], "a") as log:
         for item in sys.argv[4:]:
             long, short = item.split(":")
-            options = {"activations": {"NU5": 1, "NU7": 2, "NU8": 160}} if suite == "upgrade" else {}
+            # A round lasts as long as one block of the slowest chain (150 s at least). Bob locks by the third
+            # round and the first refund opens at the tenth: the upgrade comes in between.
+            turn = max(150, CHAINS[long]["seconds"], CHAINS[short]["seconds"]) // CHAINS["zcash"]["seconds"]
+            upgrade = 130 + 5 * turn
+            options = {"activations": {"NU5": 1, "NU7": 2, "NU8": upgrade}} if suite == "upgrade" else {}
             with laboratory(config, [long, short], log, **options) as lab:
                 if suite == "upgrade":
-                    suite_upgrade(lab, long, short, 160)
+                    suite_upgrade(lab, long, short, upgrade)
                 else:
                     {"pairs": suite_pairs, "crash": suite_crash, "faults": suite_faults}[suite](lab, long, short)
                     if suite == "faults":

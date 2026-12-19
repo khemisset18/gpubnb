@@ -29,7 +29,7 @@ MUTATIONS = {
         "other.safe_lock()", "faults", "^alice too late to reveal$"),
     "observers may disagree": (
         "        if point is None or not self.agreed:", "        if point is None:",
-        "faults", "^observer stuck on an old tip$"),
+        "faults", "^observer down when alice should reveal$"),
     "recovery mode may fund": (
         "        if not self.may_fund:\n", "        if False:\n", "faults", "^bob loses his journal before locking$"),
     "no refund after the time-lock": (

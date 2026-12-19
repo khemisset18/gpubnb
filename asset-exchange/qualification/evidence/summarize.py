@@ -2,11 +2,12 @@
 """Rebuild the result tables of a campaign from its raw evidence files.
 
     summarize.py <campaign directory>            print the Markdown tables
-    summarize.py <campaign directory> check      fail if a scenario failed, a job is missing or commits differ
+    summarize.py <campaign directory> check      fail if a scenario failed, a job is missing or the engine changed
 
 The tables are computed, never typed: an absent file shows as missing, not as a success.
 """
 import json
+import subprocess
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -54,7 +55,7 @@ def main() -> int:
                 cells.append(f"{ok}/{ok + ko}" if ok + ko else "—")
             print(f"| {'/'.join(SYMBOL[c] for c in key)} | " + " | ".join(cells) + " |")
             if node_set.name == "main":
-                want = {"pairs": 6, "crash": 22, "faults": 15}
+                want = {"pairs": 6, "crash": 22, "faults": 16}
                 for suite, n in want.items():
                     if table[key][(suite, "PASS")] != n:
                         problems.append(f"{key} {suite}: {table[key][(suite, 'PASS')]} of {n}")
@@ -74,8 +75,12 @@ def main() -> int:
     for (name, chain), names in sorted(versions.items()):
         print(f"| {name} | {SYMBOL[chain]} | {' ; '.join(sorted(names))} |")
     print(f"\nCommit testé : {', '.join(f'`{c}`' for c in sorted(commits, key=str))}")
-    if len(commits) != 1 or None in commits:
-        problems.append(f"evidence from several or unknown commits: {commits}")
+    # Scenarios may be repaired between two runs; what they test must not change.
+    for name in ("swap_engine.py", "lab_nodes.py", "signer_service.py"):
+        blobs = {subprocess.run(["git", "-C", str(Path(__file__).parent), "rev-parse", f"{c}:./../pairs/{name}"],
+                                capture_output=True, text=True).stdout.strip() for c in commits}
+        if len(blobs) != 1 or not all(blobs):
+            problems.append(f"{name} differs between the tested commits, or a commit is unknown: {commits}")
     if len(sys.argv) > 2:
         for p in problems:
             print("PROBLEM", p, file=sys.stderr)
