@@ -232,11 +232,11 @@ class DeviceSigner:
             last = text
             seen.append(text)
             joined = re.sub(r"[^A-Za-z0-9.]", "", re.sub(r"\(\d+/\d+\)|Address|Amount|Fees?", "", " ".join(seen)))
-            decide = re.match(r"(?i)\W*(accept|approve|confirm|reject|cancel)", text)
+            decide = re.match(r"(?i)\W*(accept|reject)\b", text)
             if not decide:
                 self.device.press("right")
                 continue
-            accept = decide[1].lower() in ("accept", "approve", "confirm")
+            accept = decide[1].lower() == "accept"
             # Amount and address are checked before the output is accepted, the fee before the whole payment is.
             last_step = "send" in text.lower()
             missing = [a for a in addresses if a not in joined] + [w for w in wanted[:-1] if w not in joined]
