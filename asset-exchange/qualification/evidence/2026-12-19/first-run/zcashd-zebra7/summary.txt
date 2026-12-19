@@ -1,0 +1,4 @@
+pairs zcash:litecoin exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+pairs litecoin:zcash exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+crash litecoin:zcash exit=0 {"suite": "crash", "PASS": 22, "FAIL": 0}
+faults litecoin:zcash exit=0 {"suite": "faults", "PASS": 15, "FAIL": 0}

@@ -1,0 +1,5 @@
+{"scenario": "provenance", "status": "INFO", "commit": "f75b1e894cbd7c1727fac39521e5851b6418fb27", "nodes": {"pearl": ["pearld version 1.5.8+3db05e0", "pearld version 1.5.8+3db05e0"], "litecoin": ["Litecoin Core version v0.21.5.8", "Litecoin Core version v0.21.4"]}, "sha256": {"pearl": ["bd025be5b17dbe9b1f224f5bd5aadd1bd74406073e956a7847dc9d07782bcca9", "bd025be5b17dbe9b1f224f5bd5aadd1bd74406073e956a7847dc9d07782bcca
+{"scenario": "settlement", "pair": "pearl:litecoin", "status": "PASS", "outcome": "SETTLED", "long": "claimed", "short": "claimed", "engine": {"alice": "settled", "bob": "settled"}, "rounds": 8, "crashes": [], "seconds": 2.5}
+{"scenario": "bob_never_locks", "pair": "pearl:litecoin", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "never funded", "engine": {"alice": "refunded", "bob": "unexposed"}, "rounds": 46, "crashes": [], "seconds": 10.5}
+{"scenario": "alice_vanishes", "pair": "pearl:litecoin", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "refunded", "engine": {"alice": "refunded", "bob": "refunded"}, "rounds": 39, "crashes": [], "seconds": 9.9}
+{"suite": "pairs", "PASS": 3, "FAIL": 0}

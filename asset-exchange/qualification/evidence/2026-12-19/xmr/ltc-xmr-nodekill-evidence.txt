@@ -1,0 +1,2 @@
+GPUBNB_NODE_KILL LTC a_lock=d7b2e68850649ca1f9325041ab5cf323a0cefbbf93ef23293c6fbeb432145445 ltc_0 pid 224 exit -9 down 20s state=9 ; xmr_0 pid 298 exit -9 down 20s ; ltc_1 pid 249 exit -9 down 20s state=9 ; xmr_1 pid 322 exit -9 down 20s
+GPUBNB_NODE_KILL_RESULT LTC completed_after_four_sigkills

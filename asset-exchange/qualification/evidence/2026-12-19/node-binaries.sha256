@@ -1,0 +1,13 @@
+986e63b3c8770f08d0059820ad3dd085d1ab9e1bea23946c243f858a06888a08 bitcoin nodes/bitcoin-31.1-x86_64-linux-gnu/bitcoin-31.1/bin/bitcoind
+580ac61190154da31aac3f82d13c4254ef453d70e1bf2c39d338dac5129c92ac bitcoin nodes/bitcoin-32.1-x86_64-linux-gnu/bitcoin-32.1/bin/bitcoind
+c56cd18435c50c2c621df6d8fb93567531209a081ecc2c7b044cd5a7b361e31e bitcoin-cash nodes/bitcoin-cash-node-29.1.0-x86_64-linux-gnu/bitcoin-cash-node-29.1.0/bin/bitcoind
+e883a170968fda3e05e6b9eedd5cf3216f2b392b2eb7c8517b345c341927f905 bitcoin-cash nodes/bitcoin-cash-node-29.2.0-x86_64-linux-gnu/bitcoin-cash-node-29.2.0/bin/bitcoind
+1b398de860b8a9d5a89f067ca1ca638f6b237a671cffb554d789b34efa637b53 dogecoin nodes/dogecoin-1.14.8-x86_64-linux-gnu/dogecoin-1.14.8/bin/dogecoind
+897494db97d4a0be43a712151dafd4b06d0a66339d55350457505506fd5a6aca dogecoin nodes/dogecoin-1.14.9-x86_64-linux-gnu/dogecoin-1.14.9/bin/dogecoind
+1a4be79807face61719207cbb4af85e83ddaa9ffec1577d6116fa7c8ded2cf82 litecoin nodes/litecoin-0.21.4-x86_64-linux-gnu/litecoin-0.21.4/bin/litecoind
+63fb440cdc5e2e7d46144b8e3a47dab4725fa9c056a77b8b12b11854504f4838 litecoin nodes/litecoin-0.21.5.8-x86_64-linux-gnu/litecoin-0.21.5.8/bin/litecoind
+bd025be5b17dbe9b1f224f5bd5aadd1bd74406073e956a7847dc9d07782bcca9 pearl nodes/pearl-1.5.8/pearld
+30420c32e503857b10f2e914761ef15dc239ab70f16669eea995ba5912b05f0c pearl nodes/pearl-1.6.3/pearld
+ce44170ad00548b0dfcf8ed9ba07b4083edd17f7037ffcfca010ae1a0ce16a67 zcash nodes/zcash-6.20.0-bookworm/zcash-6.20.0/bin/zcashd
+6341e1f2f3acb53896d0163584092cd9c52ac906e5833cd202eac56bc1434e2c zcash nodes/zebrad-7.1.0-x86_64-unknown-linux-gnu/zebrad
+4251d0cf40e52bc964618c0df3921a6b8c76480f7a404b3963a3ef4afa6a8752 zcash nodes/zebrad-8.0.1-x86_64-unknown-linux-gnu/zebrad

@@ -1,0 +1,5 @@
+{"scenario": "provenance", "status": "INFO", "commit": "f75b1e894cbd7c1727fac39521e5851b6418fb27", "nodes": {"zcash": ["Zcash Daemon version v6.20.0", "zebrad 7.1.0+git.534549f"], "litecoin": ["Litecoin Core version v0.21.5.8", "Litecoin Core version v0.21.4"]}, "sha256": {"zcash": ["ce44170ad00548b0dfcf8ed9ba07b4083edd17f7037ffcfca010ae1a0ce16a67", "6341e1f2f3acb53896d0163584092cd9c52ac906e5833cd202eac56bc1434e2c"],
+{"scenario": "settlement", "pair": "zcash:litecoin", "status": "PASS", "outcome": "SETTLED", "long": "claimed", "short": "claimed", "engine": {"alice": "settled", "bob": "settled"}, "rounds": 7, "crashes": [], "seconds": 3.7}
+{"scenario": "bob_never_locks", "pair": "zcash:litecoin", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "never funded", "engine": {"alice": "refunded", "bob": "unexposed"}, "rounds": 54, "crashes": [], "seconds": 49.6}
+{"scenario": "alice_vanishes", "pair": "zcash:litecoin", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "refunded", "engine": {"alice": "refunded", "bob": "refunded"}, "rounds": 45, "crashes": [], "seconds": 43.5}
+{"suite": "pairs", "PASS": 3, "FAIL": 0}

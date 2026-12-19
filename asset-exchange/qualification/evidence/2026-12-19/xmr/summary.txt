@@ -1,0 +1,11 @@
+JOB ltc-xmr-1 exit 0 ================ 6 passed, 61 deselected in 1041.68s (0:17:21) =================
+JOB xmr-restart-offline-1 exit 0 ======================== 1 passed in 299.87s (0:04:59) =========================
+JOB xmr-restart-offline-2 exit 1 ======================== 1 failed in 1142.13s (0:19:02) ========================
+JOB ltc-xmr-reorg-1 exit 0 ================ 4 passed, 67 deselected in 1107.30s (0:18:27) =================
+JOB btc-xmr-1 exit 0 ================ 7 passed, 61 deselected in 1319.76s (0:21:59) =================
+JOB btc-xmr-adversarial-1 exit 0 ================ 7 passed, 61 deselected in 1547.69s (0:25:47) =================
+JOB btc-xmr-reorg-1 exit 0 ================ 5 passed, 68 deselected in 1486.79s (0:24:46) =================
+JOB doge-xmr-1 exit 0 ================= 2 passed, 30 deselected in 100.38s (0:01:40) =================
+ALL DONE
+JOB ltc-xmr-nodekill-1 exit 0 ================= 1 passed, 71 deselected in 333.85s (0:05:33) =================
+JOB offline-rerun-1 exit 0 ======================== 1 passed in 441.07s (0:07:21) =========================

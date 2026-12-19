@@ -1,0 +1,2 @@
+pairs pearl:litecoin exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+pairs litecoin:pearl exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}

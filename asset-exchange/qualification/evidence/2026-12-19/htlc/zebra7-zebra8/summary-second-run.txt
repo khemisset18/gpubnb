@@ -1,0 +1,1 @@
+faults litecoin:zcash exit=0 {"suite": "faults", "PASS": 16, "FAIL": 0}

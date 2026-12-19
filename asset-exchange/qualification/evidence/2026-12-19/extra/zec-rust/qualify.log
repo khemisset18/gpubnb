@@ -1,0 +1,12 @@
+{"case": "private-regtest-namespace", "interfaces": ["lo"], "routes": 0}
+{"case": "node-started", "genesis": "029f11d80ef9765602235e1bc9727e3eb6ba20839319f761fee920d63401e327", "observer": "claim", "peers": 0}
+{"case": "public-refund-verified-after-signatory-exit", "fee_zat": 10000, "leaf_lock": 104, "lifetime_height": 0, "mutated_amount_refused": true, "txid": "d467e3a933a8d1ce427d22b58e2c7bf00a954bdd7442cd72afade69c8ca5fa34"}
+{"case": "node-started", "genesis": "029f11d80ef9765602235e1bc9727e3eb6ba20839319f761fee920d63401e327", "observer": "refund", "peers": 0}
+{"amount_zat": 1000000, "block": "a9fd994c709a61a59366c8b4cb8c75e4e2b059768bdbdba3ab5c76fce49e3d91", "case": "funding-confirmed", "height": 102, "observers": 2, "txid": "0dc3f59421c9e7c5f058d0eeb1e0c45d0a3d35738ddc91c92544483fc247aa30"}
+{"case": "immature-refund-refused", "height": 102, "lock": 104, "reason": "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction is locked until after block height 104"}
+{"amount_zat": 990000, "block": "584c0db7a10fedbb718afb0b90c4e8c9075b6774e45d31b0d26b98fbac8600cb", "case": "claim-confirmed", "height": 103, "txid": "7a31f18046e2d70cf8e182c00621746eefeeefed47913ae79c71c9c2ff1aee63"}
+{"amount_zat": 990000, "block": "c0e01db19ecb042f597358cdf6f5a21750051ce06066c599a433a9fb578ddccf", "case": "refund-confirmed", "height": 105, "txid": "d467e3a933a8d1ce427d22b58e2c7bf00a954bdd7442cd72afade69c8ca5fa34"}
+{"case": "canonical-refund-after-reorg", "claim_outpoint_removed": true, "final_block": "c0e01db19ecb042f597358cdf6f5a21750051ce06066c599a433a9fb578ddccf", "height": 105, "observers": 2, "prior_block": "584c0db7a10fedbb718afb0b90c4e8c9075b6774e45d31b0d26b98fbac8600cb"}
+{"case": "node-stopped", "code": 0, "observer": "refund"}
+{"case": "node-stopped", "code": 0, "observer": "claim"}
+{"branch": "77190ad9", "case": "transparent-qualification-complete", "generated_blocks": 106, "network": "regtest", "private_data_removed": true, "published_canonical_blocks": 105, "signing_processes": 1, "transaction_version": 5}

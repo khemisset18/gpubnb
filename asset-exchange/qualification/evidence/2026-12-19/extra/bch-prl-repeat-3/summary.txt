@@ -1,0 +1,1 @@
+faults bitcoin-cash:pearl exit=0 {"suite": "faults", "PASS": 16, "FAIL": 0}
