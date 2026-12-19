@@ -1,0 +1,459 @@
+"""Disposable Regtest nodes for the exchange qualification (loopback only, no real funds).
+
+Every chain is driven through the same small interface, with two observers per chain running
+different releases (or different implementations) whenever possible:
+
+  bitcoin       Bitcoin Core            P2WSH / BIP143
+  litecoin      Litecoin Core           P2WSH / BIP143 (no MWEB output)
+  dogecoin      Dogecoin Core           P2SH / legacy sighash
+  zcash         Zebra, zcashd           P2SH / V5 ZIP 244, transparent only
+  bitcoin-cash  Bitcoin Cash Node       P2SH / FORKID
+
+require_isolation() refuses to start anything outside a network namespace that only has loopback.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import http.client
+import json
+import signal
+import socket
+import subprocess
+import sys
+import time
+from decimal import Decimal
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent / "litecoin")]
+
+import legs  # noqa: E402
+from doge_leg import legacy_sighash, serialize_legacy_tx  # noqa: E402
+from native_regtest import EphemeralKey, Fail, require  # noqa: E402
+from segwit_v0 import bip143_digest, p2wsh_script_pubkey, serialize_witness_tx  # noqa: E402
+
+COIN = 100_000_000
+RBF = 0xFFFFFFFD
+
+# fees: ladder, in atomic units, for one 250-330 byte spend. bump: how a stuck spend is sped up.
+CHAINS = {
+    "bitcoin": dict(seconds=600, sighash="bip143", bump="rbf", fees=[300, 20_000, 200_000], amount=COIN),
+    "litecoin": dict(seconds=150, sighash="bip143", bump="cpfp", fees=[3_000, 20_000, 200_000], amount=4 * COIN),
+    "dogecoin": dict(seconds=60, sighash="legacy", bump="rbf", fees=[1_000_000, COIN, 5 * COIN], amount=1000 * COIN),
+    # ZIP 317: two logical actions = 10 000 zat. Block templates weight a transaction by its fee over
+    # the conventional fee, capped at 4: above 40 000 zat nothing is gained. No replacement by fee.
+    # ZIP 218: 25 s between blocks since NU7, not 75 s. Assuming 75 s made a ZEC time-lock expire three times
+    # sooner than planned.
+    "zcash": dict(seconds=25, sighash="zip244", bump="none", fees=[40_000], amount=1_000_000),
+    # First seen wins on Bitcoin Cash Node (no RBF): the first version must already pay enough.
+    "bitcoin-cash": dict(seconds=600, sighash="forkid", bump="none", fees=[10_000], amount=COIN),
+}
+BINARIES = {"bitcoind": "bitcoin", "litecoind": "litecoin", "dogecoind": "dogecoin", "bchn": "bitcoin-cash",
+            "zebrad": "zcash", "zcashd": "zcash"}
+ZCASHD_BRANCHES = ("5ba81b19", "76b809bb", "2bb40e60", "f5b9230b", "e9ff75a6",  # Overwinter .. Canopy at 1
+                   "c2d6d0b4", "c8e71055", "4dec4df0", "5437f330")              # NU5 .. NU6.2 at 2
+ZEBRA_DEFAULT = {"NU5": 1, "NU7": 2}  # a nodes.json entry may override it, e.g. {"NU5": 1, "NU8": 3}
+
+
+class RpcError(Fail):
+    """The node answered and refused."""
+
+
+class Unreachable(Fail):
+    """The node did not answer."""
+
+
+def require_isolation() -> None:
+    links = json.loads(subprocess.check_output(["ip", "-j", "link", "show"], timeout=5))
+    require([x["ifname"] for x in links] == ["lo"], "refusing to run outside a loopback-only network namespace")
+
+
+def free_port() -> int:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+def sha256_file(path) -> str:
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def atomic(value) -> int:
+    return int(Decimal(str(value)) * COIN)
+
+
+class Rpc:
+    """JSON-RPC over loopback with cookie authentication; usable from any process."""
+
+    def __init__(self, port: int, cookie: str):
+        self.port, self.cookie = port, cookie
+
+    def __call__(self, method, *params, timeout=180):
+        try:
+            credential = base64.b64encode(Path(self.cookie).read_bytes().strip()).decode()
+            c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=timeout)
+            c.request("POST", "/", json.dumps({"jsonrpc": "1.0", "id": 1, "method": method, "params": params}),
+                      {"Authorization": "Basic " + credential, "Content-Type": "application/json"})
+            body = c.getresponse().read()
+            c.close()
+        except (OSError, http.client.HTTPException) as error:
+            raise Unreachable(f"{method}: node unreachable ({error})") from error
+        try:
+            reply = json.loads(body, parse_float=Decimal)
+        except json.JSONDecodeError:
+            raise RpcError(f"{method}: {body[:200]!r}") from None
+        if reply.get("error"):
+            raise RpcError(f"{method}: {reply['error'].get('message')}")
+        return reply["result"]
+
+
+def pushes(vin: dict) -> list[bytes]:
+    out = [bytes.fromhex(x) for x in vin.get("txinwitness", []) if x]
+    raw = bytes.fromhex((vin.get("scriptSig") or {}).get("hex") or "")
+    i = 0
+    while i < len(raw):
+        op = raw[i]
+        i += 1
+        if op == 0x4C and i < len(raw):
+            n, i = raw[i], i + 1
+        elif op == 0x4D and i + 1 < len(raw):
+            n, i = raw[i] | raw[i + 1] << 8, i + 2
+        elif 1 <= op <= 75:
+            n = op
+        else:
+            continue
+        out.append(raw[i:i + n])
+        i += n
+    return out
+
+
+class Node:
+    """One observer of one chain. `spec` is JSON-serialisable so that another process can attach."""
+
+    def __init__(self, spec: dict):
+        self.spec, self.chain, self.kind = spec, spec["chain"], spec["kind"]
+        self.rpc = Rpc(spec["rpcPort"], spec["cookie"])
+        self.cfg = CHAINS[self.chain]
+        self.blocks: dict[str, list] = {}
+        self.txs: dict[str, dict] = {}
+
+    # --- views -------------------------------------------------------------------------------
+    def height(self) -> int:
+        return self.rpc("getblockcount")
+
+    def block_hash(self, height: int) -> str:
+        return self.rpc("getblockhash", height)
+
+    def mempool(self) -> list[str]:
+        return self.rpc("getrawmempool")
+
+    def tx(self, txid: str) -> dict:
+        return self.rpc("getrawtransaction", txid, 1)
+
+    def block_txs(self, block_hash: str) -> list[dict]:
+        if block_hash not in self.blocks:
+            if self.kind in ("dogecoind", "zebrad"):  # no decoded transactions in getblock
+                ids = self.rpc("getblock", block_hash, 1)["tx"]
+                self.blocks[block_hash] = [self.tx(t) for t in ids]
+            else:
+                self.blocks[block_hash] = self.rpc("getblock", block_hash, 2)["tx"]
+        return self.blocks[block_hash]
+
+    def scan(self, spk: bytes, since: int) -> dict:
+        """Outputs paying spk and their spends, in blocks >= since and in the mempool."""
+        outputs, spends, tip = {}, {}, self.height()
+        want = spk.hex()
+        pages = [(h, self.block_txs(self.block_hash(h))) for h in range(since, tip + 1)]
+        pool = []
+        for txid in self.mempool():
+            try:
+                if txid not in self.txs:
+                    self.txs[txid] = self.tx(txid)
+                pool.append(self.txs[txid])
+            except RpcError:  # it left the mempool between the two calls
+                continue
+        pages.append((None, pool))
+        for height, txs in pages:
+            for tx in txs:
+                for n, out in enumerate(tx["vout"]):
+                    if out["scriptPubKey"]["hex"] == want:
+                        outputs.setdefault((tx["txid"], n), {"value": atomic(out["value"]), "height": height})
+        for height, txs in pages:  # second pass: mempool order is arbitrary
+            for tx in txs:
+                for vin in tx["vin"]:
+                    point = (vin.get("txid"), vin.get("vout"))
+                    if point in outputs:
+                        spends.setdefault(point, {"txid": tx["txid"], "height": height, "pushes": pushes(vin)})
+        return {"tip": tip, "tipHash": self.block_hash(tip), "outputs": outputs, "spends": spends}
+
+    def next_branch(self) -> int:
+        return int(self.rpc("getblockchaininfo")["consensus"]["nextblock"], 16)
+
+    # --- building ----------------------------------------------------------------------------
+    def lock_spk(self, script: bytes) -> bytes:
+        return p2wsh_script_pubkey(script) if self.cfg["sighash"] == "bip143" else legs.p2sh_spk(script)
+
+    def spend(self, script, point, value, dest, signer, *, branch, preimage=b"", locktime=0, fee=None,
+              consensus_branch=None) -> bytes:
+        fee = self.cfg["fees"][-1] if fee is None else fee
+        kind = self.cfg["sighash"]
+        sequence = RBF if self.cfg["bump"] == "rbf" else 0xFFFFFFFE
+        inputs = [{"txid": point[0], "vout": point[1], "sequence": sequence}]
+        outputs = [(value - fee, dest)]
+        extra = {"consensusBranch": consensus_branch or self.next_branch()} if kind == "zip244" else {}
+        sig = signer.sign_spend(chain=self.chain, sighash=kind, script=script, amount=value, inputs=inputs,
+                                outputs=outputs, locktime=locktime, branch=branch, **extra)
+        if kind == "bip143":
+            stack = [sig, preimage, b"\x01", script] if branch == "claim" else [sig, b"", script]
+            return serialize_witness_tx(2, inputs, outputs, [stack], locktime)
+        script_sig = legs.htlc_script_sig(sig, script, branch, preimage)
+        if kind == "legacy":
+            return serialize_legacy_tx(1, inputs, [script_sig], outputs, locktime)
+        if kind == "forkid":
+            return serialize_legacy_tx(2, inputs, [script_sig], outputs, locktime)
+        return legs.serialize_v5(extra["consensusBranch"], inputs, [script_sig], outputs, locktime)
+
+    def send(self, raw: bytes) -> str:
+        return self.rpc("sendrawtransaction", raw.hex())
+
+    def new_spk(self) -> bytes:
+        if self.chain == "zcash":  # no wallet in Zebra: pay the laboratory miner key
+            return legs.p2pkh_spk(bytes.fromhex(self.spec["minerPublic"]))
+        return bytes.fromhex(self.rpc("validateaddress", self.rpc("getnewaddress"))["scriptPubKey"])
+
+    def funding(self, script: bytes, amount: int) -> tuple[str, bytes]:
+        """Signed funding transaction, NOT broadcast: the caller journals it first."""
+        if self.chain == "zcash":
+            return self.coinbase_spend([(amount, self.lock_spk(script))])
+        decoded = self.rpc("decodescript", script.hex())
+        if self.cfg["sighash"] == "bip143":
+            decoded = decoded["segwit"]
+            require(decoded["hex"] == self.lock_spk(script).hex(), "P2WSH mismatch")
+            address = decoded.get("address") or decoded["addresses"][0]
+        else:
+            address = decoded["p2sh"]
+        raw = self.rpc("createrawtransaction", [], {address: str(Decimal(amount) / COIN)})
+        raw = self.rpc("fundrawtransaction", raw, {"lockUnspents": True})["hex"]
+        signed = self.rpc("signrawtransaction" if self.kind == "dogecoind" else "signrawtransactionwithwallet", raw)
+        require(signed["complete"], f"{self.chain}: funding not signed")
+        return self.rpc("decoderawtransaction", signed["hex"])["txid"], bytes.fromhex(signed["hex"])
+
+    def coinbase_spend(self, outputs, fee: int | None = None) -> tuple[str, bytes]:
+        """Zcash only: pay `outputs` from the next unused mature coinbase of the laboratory miner key."""
+        key = FileKey(Path(self.spec["minerKey"]))
+        miner = legs.p2pkh_spk(key.public)
+        used = Path(self.spec["minerKey"] + ".used")
+        start = int(used.read_text()) if used.exists() else 1
+        for height in range(start, self.height() - 99):
+            txid = self.rpc("getblock", self.block_hash(height), 1)["tx"][0]
+            for n, out in enumerate(self.tx(txid)["vout"]):
+                if out["scriptPubKey"]["hex"] != miner.hex() or self.rpc("gettxout", txid, n, True) is None:
+                    continue
+                value = atomic(out["value"])
+                size = sum(9 + len(s) for _, s in outputs) + 34
+                cost = fee or 4 * 5_000 * max(2, -(-size // 34))
+                change = value - cost - sum(v for v, _ in outputs)
+                require(change > 0, "zcash: coinbase too small for this payment")
+                used.write_text(str(height + 1))
+                inputs = [{"txid": txid, "vout": n, "sequence": 0xFFFFFFFE}]
+                outs, branch = [*outputs, (change, miner)], self.next_branch()
+                sig = key.sign(legs.zip244_sighash(branch, inputs, 0, [(value, miner)], outs, 0))
+                return (legs.v5_txid(branch, inputs, outs, 0),
+                        legs.serialize_v5(branch, inputs, [legs.push(sig) + legs.push(key.public)], outs, 0))
+        raise Fail("zcash: no mature coinbase left")
+
+    def cpfp(self, parent: str, fee: int) -> str:
+        """Child spending output 0 of the parent (an address of this wallet), paying for both."""
+        value = Decimal(str(self.tx(parent)["vout"][0]["value"])) - Decimal(fee) / COIN
+        raw = self.rpc("createrawtransaction", [{"txid": parent, "vout": 0}],
+                       {self.rpc("getnewaddress"): str(value)})
+        signed = self.rpc("signrawtransactionwithwallet", raw)
+        require(signed["complete"], f"{self.chain}: CPFP child not signed")
+        return self.rpc("sendrawtransaction", signed["hex"])
+
+    def mine(self, n: int = 1) -> list[str]:
+        if self.kind not in ("zebrad", "zcashd"):
+            return self.rpc("generatetoaddress", n, self.rpc("getnewaddress"))
+        out = []
+        while len(out) < n:
+            out += self.rpc("generate", min(n - len(out), 50))
+        return out
+
+
+class FileKey(EphemeralKey):
+    """Re-opens a Regtest key created earlier by EphemeralKey (it survives a process crash)."""
+
+    def __init__(self, path: Path):  # pylint: disable=super-init-not-called
+        self.path = Path(path)
+        der = self._ssl("pkey", "-in", str(path), "-pubout", "-outform", "DER")
+        point = der[-64:]
+        require(der[-65] == 4, "uncompressed secp256k1 point expected")
+        self.public = bytes([2 | (point[-1] & 1)]) + point[:32]
+
+
+class DirectSigner:
+    """In-process key for single-chain scenarios; the swap engine uses signer_service instead."""
+
+    def __init__(self, key):
+        self.key, self.public = key, key.public
+
+    def sign_spend(self, *, sighash, script, amount, inputs, outputs, locktime, consensusBranch=None, **_):
+        if sighash == "bip143":
+            return self.key.sign(bip143_digest(2, inputs, 0, script, amount, outputs, locktime))
+        if sighash == "legacy":
+            return self.key.sign(legacy_sighash(1, inputs, 0, script, outputs, locktime))
+        if sighash == "forkid":
+            return self.key.sign(legs.forkid_digest(2, inputs, 0, script, amount, outputs, locktime))[:-1] + b"\x41"
+        return self.key.sign(legs.zip244_sighash(consensusBranch, inputs, 0, [(amount, legs.p2sh_spk(script))],
+                                                 outputs, locktime))
+
+
+class Daemon(Node):
+    """A node process owned by the laboratory."""
+
+    def __init__(self, kind: str, binary: str, root: Path, *, extra=(), miner_key: EphemeralKey | None = None,
+                 activations: dict | None = None):
+        self.binary, self.extra, self.dir = str(binary), list(extra), root
+        root.mkdir(mode=0o700, parents=True)
+        self.p2p, self.activations, self.process = free_port(), activations or ZEBRA_DEFAULT, None
+        cookie = root / ".cookie" if kind == "zebrad" else root / "regtest" / ".cookie"
+        spec = {"chain": BINARIES[kind], "kind": kind, "rpcPort": free_port(), "cookie": str(cookie)}
+        if miner_key:
+            spec |= {"minerKey": str(miner_key.path), "minerPublic": miner_key.public.hex()}
+        version = subprocess.run([binary, "--version"], capture_output=True, text=True, timeout=30).stdout
+        spec["version"], spec["sha256"] = version.splitlines()[0].strip(), sha256_file(binary)
+        super().__init__(spec)
+
+    def _miner_address(self) -> str:
+        raw = bytes.fromhex("1d25") + legs.hash160(bytes.fromhex(self.spec["minerPublic"]))  # "tm" prefix
+        raw += hashlib.sha256(hashlib.sha256(raw).digest()).digest()[:4]
+        n, text = int.from_bytes(raw, "big"), ""
+        while n:
+            n, r = divmod(n, 58)
+            text = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"[r] + text
+        return text
+
+    def _command(self) -> list[str]:
+        if self.kind == "zebrad":
+            heights = "\n".join(f'"{k}" = {v}' for k, v in self.activations.items())
+            (self.dir / "zebrad.toml").write_text(f"""
+[network]
+network = "Regtest"
+listen_addr = "127.0.0.1:{self.p2p}"
+initial_mainnet_peers = []
+initial_testnet_peers = []
+cache_dir = false
+[network.testnet_parameters.activation_heights]
+{heights}
+[state]
+ephemeral = false
+cache_dir = {json.dumps(str(self.dir / 'state'))}
+[rpc]
+listen_addr = "127.0.0.1:{self.spec['rpcPort']}"
+cookie_dir = {json.dumps(str(self.dir))}
+enable_cookie_auth = true
+[mining]
+miner_address = "{self._miner_address()}"
+""")
+            return [self.binary, "-c", str(self.dir / "zebrad.toml"), "start"]
+        cmd = [self.binary, "-regtest", "-server", f"-datadir={self.dir}", "-txindex=1", "-dnsseed=0",
+               "-listen=1", f"-port={self.p2p}", f"-bind=127.0.0.1:{self.p2p}", "-listenonion=0",
+               f"-rpcport={self.spec['rpcPort']}", "-rpcbind=127.0.0.1", "-rpcallowip=127.0.0.1", *self.extra]
+        if self.kind in ("bitcoind", "litecoind", "bchn"):
+            cmd.append("-fallbackfee=0.0001")
+        if self.kind == "zcashd":
+            (self.dir / "zcash.conf").touch()
+            cmd += ["-i-am-aware-zcashd-will-be-replaced-by-zebrad-and-zallet-in-2025", "-showmetrics=0",
+                    f"-mineraddress={self._miner_address()}", "-minetolocalwallet=0"]
+            cmd += [f"-nuparams={b}:{1 if i < 5 else 2}" for i, b in enumerate(ZCASHD_BRANCHES)]
+        return cmd
+
+    def start(self, timeout=90) -> "Daemon":
+        with open(self.dir / "console.log", "ab") as log:
+            self.process = subprocess.Popen(self._command(), stdout=log, stderr=log, cwd=self.dir,
+                                            env={"HOME": str(self.dir), "PATH": "/usr/bin:/bin", "LC_ALL": "C",
+                                                 "RAYON_NUM_THREADS": "2"})
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                self.rpc("getblockcount", timeout=5)
+                break
+            except Fail as error:
+                if self.process.poll() is not None or time.monotonic() > deadline:
+                    self.process.kill()
+                    raise Fail(f"{self.kind} did not start: {error}\n"
+                               + (self.dir / "console.log").read_text(errors="replace")[-1500:]) from None
+                time.sleep(0.1)
+        if self.kind in ("bitcoind", "litecoind", "bchn"):
+            if "lab" not in self.rpc("listwallets"):
+                try:
+                    self.rpc("loadwallet", "lab")
+                except RpcError:
+                    self.rpc("createwallet", "lab")
+            for other in self.rpc("listwallets"):
+                if other != "lab":
+                    self.rpc("unloadwallet", other)
+        require(self.rpc("getblockchaininfo")["chain"] in ("regtest", "test"), f"{self.kind}: Regtest required")
+        return self
+
+    def kill9(self) -> None:
+        self.process.send_signal(signal.SIGKILL)
+        self.process.wait()
+
+    def stop(self) -> None:
+        if self.process and self.process.poll() is None:
+            self.process.send_signal(signal.SIGINT)
+            try:
+                self.process.wait(timeout=40)
+            except subprocess.TimeoutExpired:
+                self.kill9()
+
+    def connect(self, other: "Daemon") -> None:
+        self.rpc("addnode", f"127.0.0.1:{other.p2p}", "onetry")
+
+
+class Pair:
+    """Two observers of one chain kept in step, whatever their software."""
+
+    def __init__(self, first: Daemon, second: Daemon):
+        self.first, self.second, self.nodes = first, second, [first, second]
+        self.p2p = "zebrad" not in (first.kind, second.kind)
+
+    def link(self) -> None:
+        if self.p2p:
+            self.second.connect(self.first)
+
+    def sync(self, timeout=60) -> None:
+        """Bring both to the best tip. Regtest Zebra gets blocks through submitblock, not gossip."""
+        if not self.p2p:
+            a, b = sorted(self.nodes, key=lambda n: -n.height())
+            fork = b.height()
+            while a.block_hash(fork) != b.block_hash(fork):
+                fork -= 1
+            for h in range(fork + 1, a.height() + 1):
+                reply = b.rpc("submitblock", a.rpc("getblock", a.block_hash(h), 0))
+                require(reply in (None, "duplicate", "inconclusive"),
+                        f"{b.kind} refused a block of {a.kind}: {reply}")
+            known = set(b.mempool())
+            for txid in a.mempool():
+                if txid not in known:
+                    try:
+                        b.rpc("sendrawtransaction", a.rpc("getrawtransaction", txid, 0))
+                    except RpcError:
+                        pass  # the caller checks what it needs; relay policy may differ
+        deadline = time.monotonic() + timeout
+        while self.first.rpc("getbestblockhash") != self.second.rpc("getbestblockhash"):
+            require(time.monotonic() < deadline, f"{self.first.chain}: observers did not converge")
+            time.sleep(0.05)
+
+    def mine(self, n=1, sync=True) -> list[str]:
+        out = self.first.mine(n)
+        if sync:
+            self.sync()
+        return out
+
+    def stop(self) -> None:
+        for n in self.nodes:
+            n.stop()
