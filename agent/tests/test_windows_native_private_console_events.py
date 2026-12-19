@@ -15,6 +15,27 @@ from gpubnb_agent import workspace_gateway_v2 as batching
 SHA = "f664a07ec500c57bf9a508838f51b7c0305ba92d"
 
 
+
+_ARMED_PATCH = None
+
+
+def setUpModule():
+    # The Windows service arms the WTS fence in SvcDoRun. These tests model that
+    # production precondition; the "not armed" refusal has its own test below.
+    global _ARMED_PATCH
+    from gpubnb_agent import windows_native_private_console as _policy
+    import threading as _threading
+    from unittest.mock import patch as _patch
+    armed = _threading.Event()
+    armed.set()
+    _ARMED_PATCH = _patch.object(_policy, "_FENCE_ARMED", armed)
+    _ARMED_PATCH.start()
+
+
+def tearDownModule():
+    if _ARMED_PATCH is not None:
+        _ARMED_PATCH.stop()
+
 class WindowsSessionChangeFenceTests(unittest.TestCase):
     def test_console_authority_is_revoked_and_cannot_rearm_on_unlock(self):
         session = {

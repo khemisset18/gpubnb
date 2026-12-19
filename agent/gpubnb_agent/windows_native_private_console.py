@@ -26,6 +26,12 @@ IDDCX_BACKEND = "iddcx"
 # capture authorization in this Agent process. Clearing this fence requires
 # an explicit service restart; never rearm on unlock/login alone.
 _SESSION_CHANGE_FENCE = threading.Event()
+# The fence can only ever trip when this process is the Windows service that
+# registered SERVICE_ACCEPT_SESSIONCHANGE. Console capture is refused unless the
+# service has explicitly armed it: an Agent started from a console, a script or
+# a scheduled task never receives WTS notifications, so it must not be allowed
+# to stream the physical console on the strength of a fence that cannot fire.
+_FENCE_ARMED = threading.Event()
 # WTS HandlerEx must not perform socket, API, or service operations. Wake the
 # interested gateway supervisors; their guardian threads close channels and
 # request physical STOP outside the SCM control callback.
@@ -51,11 +57,21 @@ def console_session_change_fenced() -> bool:
     return _SESSION_CHANGE_FENCE.is_set()
 
 
+def arm_console_session_fence() -> None:
+    """Called once by the Windows service entry point (SvcDoRun) and nowhere else."""
+    _FENCE_ARMED.set()
+
+
+def console_session_fence_armed() -> bool:
+    return _FENCE_ARMED.is_set()
+
+
 def selected_capture_backend(
     desired_session: Mapping[str, Any],
     *,
     local_opt_in: bool | None = None,
     build_commit: str = BUILD_COMMIT,
+    fence_armed: bool | None = None,
 ) -> str:
     backend = desired_session.get("captureBackend")
     if backend is None or backend == IDDCX_BACKEND:
@@ -87,6 +103,10 @@ def selected_capture_backend(
         raise RuntimeError("native_console_local_opt_in_required")
     if console_session_change_fenced():
         raise RuntimeError("native_console_session_change_fenced")
+    if fence_armed is None:
+        fence_armed = console_session_fence_armed()
+    if fence_armed is not True:
+        raise RuntimeError("native_console_wts_fence_not_armed")
 
     pinned = desired_session.get("consoleAgentCommit")
     if (

@@ -206,6 +206,12 @@ def _service_class() -> type:
             # Only now is it safe to import the full Agent/Workspace stack on a
             # cold Windows boot without consuming SCM's dispatcher deadline.
             servicemanager.LogInfoMsg(f"{SERVICE_NAME} starting")
+            # SERVICE_ACCEPT_SESSIONCHANGE is reported with SERVICE_RUNNING, so WTS
+            # notifications now reach SvcOtherEx. Only a process that got here may
+            # use the dedicated-console backend (see selected_capture_backend).
+            from .windows_native_private_console import arm_console_session_fence
+
+            arm_console_session_fence()
             logger = _service_logger()
             event_sink = _service_event_sink(logger)
             logger.info("%s starting", SERVICE_NAME)
