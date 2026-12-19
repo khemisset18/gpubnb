@@ -2,7 +2,7 @@
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
  "version": 1,
- "serialNumber": "urn:uuid:a9ab1630-f76f-5f19-8631-55d11871fd7b",
+ "serialNumber": "urn:uuid:31faac36-b970-5678-8a82-c42d611a4860",
  "metadata": {
   "timestamp": "2026-12-13T00:00:00Z",
   "component": {
@@ -41807,6 +41807,148 @@
   },
   {
    "type": "application",
+   "bom-ref": "download:https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz",
+   "name": "https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "download:https://bitcoincore.org/bin/bitcoin-core-32.1/bitcoin-32.1-x86_64-linux-gnu.tar.gz",
+   "name": "https://bitcoincore.org/bin/bitcoin-core-32.1/bitcoin-32.1-x86_64-linux-gnu.tar.gz",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
    "bom-ref": "download:https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
    "name": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
    "properties": [
@@ -42036,8 +42178,292 @@
   },
   {
    "type": "application",
+   "bom-ref": "download:https://download.litecoin.org/litecoin-0.21.4/linux/litecoin-0.21.4-x86_64-linux-gnu.tar.gz",
+   "name": "https://download.litecoin.org/litecoin-0.21.4/linux/litecoin-0.21.4-x86_64-linux-gnu.tar.gz",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "download:https://download.litecoin.org/litecoin-0.21.5.8/linux/litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz",
+   "name": "https://download.litecoin.org/litecoin-0.21.5.8/linux/litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
    "bom-ref": "download:https://files.pythonhosted.org/packages/3a/cf/a6ddb755d7f38cd69ca1dd8d7720963cd2f9ff0b15ec9e5ae175910add51/lief-0.12.3-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
    "name": "https://files.pythonhosted.org/packages/3a/cf/a6ddb755d7f38cd69ca1dd8d7720963cd2f9ff0b15ec9e5ae175910add51/lief-0.12.3-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "download:https://github.com/dogecoin/dogecoin/releases/download/v1.14.8/dogecoin-1.14.8-x86_64-linux-gnu.tar.gz",
+   "name": "https://github.com/dogecoin/dogecoin/releases/download/v1.14.8/dogecoin-1.14.8-x86_64-linux-gnu.tar.gz",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "download:https://github.com/dogecoin/dogecoin/releases/download/v1.14.9/dogecoin-1.14.9-x86_64-linux-gnu.tar.gz",
+   "name": "https://github.com/dogecoin/dogecoin/releases/download/v1.14.9/dogecoin-1.14.9-x86_64-linux-gnu.tar.gz",
    "properties": [
     {
      "name": "gpubnb:status",

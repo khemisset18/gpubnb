@@ -6503,6 +6503,54 @@
    ]
   },
   {
+   "id": "download:https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "build"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "download:https://bitcoincore.org/bin/bitcoin-core-32.1/bitcoin-32.1-x86_64-linux-gnu.tar.gz",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "build"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
    "id": "download:https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
    "status": "UNKNOWN",
    "digest": null,
@@ -6579,7 +6627,103 @@
    ]
   },
   {
+   "id": "download:https://download.litecoin.org/litecoin-0.21.4/linux/litecoin-0.21.4-x86_64-linux-gnu.tar.gz",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "build"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "download:https://download.litecoin.org/litecoin-0.21.5.8/linux/litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "build"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
    "id": "download:https://files.pythonhosted.org/packages/3a/cf/a6ddb755d7f38cd69ca1dd8d7720963cd2f9ff0b15ec9e5ae175910add51/lief-0.12.3-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "build"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "download:https://github.com/dogecoin/dogecoin/releases/download/v1.14.8/dogecoin-1.14.8-x86_64-linux-gnu.tar.gz",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "build"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "download:https://github.com/dogecoin/dogecoin/releases/download/v1.14.9/dogecoin-1.14.9-x86_64-linux-gnu.tar.gz",
    "status": "UNKNOWN",
    "digest": null,
    "contexts": [

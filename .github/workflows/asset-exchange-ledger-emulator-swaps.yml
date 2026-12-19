@@ -1,0 +1,105 @@
+name: Exchange HTLC with emulated Ledger signer
+
+# Free runner, Regtest nodes and the official Ledger emulator. No physical device, no public network, no real funds.
+on:
+  push:
+    branches: [qualification/exchange-finish]
+    paths:
+      - .github/workflows/asset-exchange-ledger-emulator-swaps.yml
+      - asset-exchange/qualification/pairs/ledger_signer.py
+      - asset-exchange/qualification/pairs/qualify_ledger.py
+
+permissions:
+  contents: read
+
+jobs:
+  htlc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { chain: bitcoin, coin: bitcoin_testnet_legacy, kind: bitcoind }
+          - { chain: litecoin, coin: litecoin, kind: litecoind }
+          - { chain: dogecoin, coin: dogecoin, kind: dogecoind }
+          - { chain: bitcoin-cash, coin: bitcoin_cash, kind: bchn }
+    env:
+      LEDGER_APP_SHA: 79f3036daec38347747fb498470bed3cfb103440
+      BUILDER: ghcr.io/ledgerhq/ledger-app-builder/ledger-app-builder-lite@sha256:45ec491f28489aa0337eea8d50e9962a700ed41054081ee1b639bc1b128e6a32
+      SPECULOS: ghcr.io/ledgerhq/speculos@sha256:56c7ec84c903147dac28e68706d3241218a3d9beb9562dd4a8c02947b2a24f47
+      CHAIN: ${{ matrix.chain }}
+      COIN: ${{ matrix.coin }}
+      KIND: ${{ matrix.kind }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Offline tests of the gateway
+        working-directory: asset-exchange/qualification/pairs
+        run: python3 -B -m unittest -v test_ledger_signer
+      - name: Build the Ledger application from its pinned source
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/app"
+          git clone -q --filter=blob:none https://github.com/LedgerHQ/app-bitcoin-legacy.git "$app"
+          cd "$app"
+          git checkout -q --detach "$LEDGER_APP_SHA"
+          git config -f .gitmodules submodule.lib-app-bitcoin.url https://github.com/LedgerHQ/lib-app-bitcoin.git
+          git submodule sync -q --recursive
+          git submodule update -q --init --recursive
+          test "$(git -C lib-app-bitcoin rev-parse HEAD)" = 2664e6e10e2df7b8ec35aec87c30503f4661682b
+          docker pull -q "$BUILDER"
+          docker run --rm --network none --entrypoint /bin/bash -e COIN -v "$app:/app" -w /app "$BUILDER" \
+            -lc 'set -euo pipefail; make -j4 BOLOS_SDK="$NANOSP_SDK" COIN="$COIN" >/tmp/build.log 2>&1 || { tail -n 60 /tmp/build.log; exit 1; }'
+          elf="$(find "$app" -type f -name app.elf | head -n 1)"
+          mkdir "$RUNNER_TEMP/elf"
+          cp "$elf" "$RUNNER_TEMP/elf/app.elf"
+          echo "LEDGER_APP_ELF_SHA256=$(sha256sum "$RUNNER_TEMP/elf/app.elf" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+      - name: Fetch two releases of the node, pinned by hash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/nodes"
+          cd "$RUNNER_TEMP/nodes"
+          get() { curl -fsSL --retry 3 -o "$2.tar.gz" "$3"; echo "$1  $2.tar.gz" | sha256sum -c -; mkdir "$2"; tar -xzf "$2.tar.gz" -C "$2"; }
+          case "$CHAIN" in
+            bitcoin)
+              get b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e a https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz
+              get 61545c17c3120fb7412f896d248b11993af04ec8817aad3649c55b2afb044963 b https://bitcoincore.org/bin/bitcoin-core-32.1/bitcoin-32.1-x86_64-linux-gnu.tar.gz ;;
+            litecoin)
+              get 43200c9f9d65ebc126ea5833ca9429e144c4b3273da6bb9f4e89fd7450ab1be9 a https://download.litecoin.org/litecoin-0.21.5.8/linux/litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz
+              get 857fc41091f2bae65c3bf0fd4d388fca915fc93a03f16dd2578ac3cc92898390 b https://download.litecoin.org/litecoin-0.21.4/linux/litecoin-0.21.4-x86_64-linux-gnu.tar.gz ;;
+            dogecoin)
+              get 4f227117b411a7c98622c970986e27bcfc3f547a72bef65e7d9e82989175d4f8 a https://github.com/dogecoin/dogecoin/releases/download/v1.14.9/dogecoin-1.14.9-x86_64-linux-gnu.tar.gz
+              get fb2354fc18beb708e9aff7b8f1ba62bec5c92e39f6f0ac6e4367729bd88d387c b https://github.com/dogecoin/dogecoin/releases/download/v1.14.8/dogecoin-1.14.8-x86_64-linux-gnu.tar.gz ;;
+            bitcoin-cash)
+              base=https://github.com/bitcoin-cash-node/bitcoin-cash-node/releases/download
+              get 23bbe9ff749136a9b832a2a59023ce76a5391322c1ea2f4f24b5b91f035081bc a $base/v29.2.0/bitcoin-cash-node-29.2.0-x86_64-linux-gnu.tar.gz
+              get 2d52f6c3091351095839415bfd9ad6ee5cdd34aa6c726f2078ae28aa9015acc4 b $base/v29.1.0/bitcoin-cash-node-29.1.0-x86_64-linux-gnu.tar.gz ;;
+          esac
+          python3 - <<'PY'
+          import glob, json, os
+          paths = [glob.glob(f"{d}/*/bin/{'bitcoind' if os.environ['KIND'] == 'bchn' else os.environ['KIND']}")[0] for d in "ab"]
+          json.dump({os.environ["CHAIN"]: [[os.environ["KIND"], os.path.abspath(p)] for p in paths]}, open("nodes.json", "w"))
+          PY
+      - name: Claims and refunds signed by the emulated device
+        run: |
+          set -euo pipefail
+          docker pull -q "$SPECULOS"
+          docker run -d --network none --name device -v "$RUNNER_TEMP/elf:/speculos/apps:ro" "$SPECULOS" \
+            --model nanosp --display headless --api-port 5000 apps/app.elf
+          trap 'docker logs device 2>&1 | tail -n 40; docker rm -f device >/dev/null' EXIT
+          pid="$(docker inspect -f '{{.State.Pid}}' device)"
+          # The nodes join the network namespace of the emulator: loopback only, no way out.
+          sudo nsenter -t "$pid" -n ip -j link show | python3 -c 'import json,sys; assert [x["ifname"] for x in json.load(sys.stdin)] == ["lo"]'
+          for _ in $(seq 60); do sudo nsenter -t "$pid" -n curl -fs -o /dev/null http://127.0.0.1:5000/ && break; sleep 1; done
+          cd asset-exchange/qualification/pairs
+          sudo nsenter -t "$pid" -n setpriv --reuid "$(id -u)" --regid "$(id -g)" --clear-groups \
+            env HOME="$HOME" PATH=/usr/bin:/bin GPUBNB_COMMIT="$GITHUB_SHA" LEDGER_APP_ELF_SHA256="$LEDGER_APP_ELF_SHA256" \
+            python3 -B qualify_ledger.py "$RUNNER_TEMP/nodes/nodes.json" "$RUNNER_TEMP/ledger-$CHAIN.jsonl" "$CHAIN" 5000
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: ledger-emulator-${{ matrix.chain }}
+          path: ${{ runner.temp }}/ledger-${{ matrix.chain }}.jsonl
+          retention-days: 30
