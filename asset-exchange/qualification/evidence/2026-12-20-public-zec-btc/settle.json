@@ -1,0 +1,388 @@
+{
+ "terms": {
+  "version": 1,
+  "network": "public-test",
+  "long": "bitcoin",
+  "short": "zcash",
+  "feeBps": 0,
+  "alice": "0333154fce221a3095cbfb6da3afec37a1a815b71e89321a7b3ec426ed74cfd891",
+  "bob": "02f92a55a0bce65b282b13e7887a68abaaba47475e9d4ad77601d7f96fb3d86d20",
+  "longAmount": 100000,
+  "shortAmount": 1000000,
+  "longStart": 336050,
+  "shortStart": 4766182,
+  "longLock": 336084,
+  "shortLock": 4766482,
+  "hashlock": "b46cff6b0fe376b6d522c763ea39fc68a1d6d5f40de1283398edad58cbe235da"
+ },
+ "result": {
+  "mode": "settle",
+  "result": {
+   "alice": "settled",
+   "bob": "settled"
+  },
+  "long": {
+   "chain": "bitcoin",
+   "locks": [
+    "3f2febbc0ea1617849a14eab84f0888ff47084df0601dcc42ca350ae6cb7e755:0"
+   ],
+   "spends": [
+    "e65470108276359498539274da51fb66f888f07d993eea09af1a6fbcd1af8267"
+   ]
+  },
+  "short": {
+   "chain": "zcash",
+   "locks": [
+    "c43ad5167bada348bdbafb6309c344aa2f8ec1adddb276f24f9816e374cdb68e:0"
+   ],
+   "spends": [
+    "8bb9cd5b356c29240c055792942688459741d73ad5a7c2156bab422ff9912b02"
+   ]
+  }
+ },
+ "nodes": {
+  "bitcoin": "/Satoshi:31.1.0/",
+  "zcash": "lightwalletd v0.7.0 (testnet.zec.rocks:443)"
+ },
+ "transactions": [
+  {
+   "chain": "bitcoin",
+   "height": 336051,
+   "block": "000000117925d8db04fe7f5b88d00b3dcf32d4bbb6b51c72f133ebafd25ab709",
+   "txid": "3f2febbc0ea1617849a14eab84f0888ff47084df0601dcc42ca350ae6cb7e755",
+   "outputs": [
+    "0.00100000",
+    "0.00099168"
+   ],
+   "hex": "0200000000010256f37a2a2c2891c45b83ad8ba5896082e0cdf3926351a0cade1241b123a4d0190000000000fdffffffe4e517854c2927e7e59c0fc32514defc8e75b0c753084935a35d45557386a4770000000000fdffffff02a086010000000000220020230c26bbf7a9bc8f42d8319e4679732373eb1b39cd06a7f16f7213ea2254012560830100000000002251201d5abdccca9e48ede4bc3a85f65a5c27c81d644be539617cdf403f011743577502473044022020fc1c1c90174cde1ae665ce4130693e5b3532004c1f630cde2c7b7e8a354969022020362a3f103e0afc0439bccbd4af64a1159c8c8caf6c7d4b5e677552175e35f9012103d7667a8e47bef30777cebdb768c5eda128f4303ad87708473aa08bed4135c3b30247304402202bf329a09bcf333b2bdfff821cd0f1c92efb344be189d9a8dd029ccc099c6c3502203b681e08173cf47a5bc09266bff3214cb6788a3e262aef93bea1b7f87fab3c460121039e2193792622b7d2a93e075b7b4499f4a8269a4f0c9ae7fe2542cfe050d663b500000000"
+  },
+  {
+   "chain": "bitcoin",
+   "height": 336055,
+   "block": "0000001086d11e3a77f156ba2d02ce2aabd2af653b70b31b848c442e871ae05e",
+   "txid": "e65470108276359498539274da51fb66f888f07d993eea09af1a6fbcd1af8267",
+   "outputs": [
+    "0.00099700"
+   ],
+   "hex": "0200000000010155e7b76cae50a32cc4dc0106df8470f48f88f084ab4ea1497861a10ebceb2f3f0000000000fdffffff017485010000000000160014c3e3bf92fae086e4a9f611b34ecd44b6fb0d841f04473044022066c4846c70a01c1b8e93166d4dfd06ac700705e1433a51c897f4495b8c1748c4022064f2a72d4154d3a02a54db90a3ba7d9bf6118a39a4fc24e80e2f803ee2e1ffdf01209960ec593acf379e041e664ec35757de230ee4fe7786b1eca89aaeca0feb51b10101766382012088a820b46cff6b0fe376b6d522c763ea39fc68a1d6d5f40de1283398edad58cbe235da882102f92a55a0bce65b282b13e7887a68abaaba47475e9d4ad77601d7f96fb3d86d20ac6703d42005b175210333154fce221a3095cbfb6da3afec37a1a815b71e89321a7b3ec426ed74cfd891ac6800000000"
+  },
+  {
+   "chain": "zcash",
+   "height": 4766293,
+   "block": "00000cdd06ff0487b75c998d34ad27750a21b38f659135a5048185e3062239b5",
+   "txid": "c43ad5167bada348bdbafb6309c344aa2f8ec1adddb276f24f9816e374cdb68e",
+   "outputs": [
+    1000000,
+    11460000
+   ],
+   "hex": "050000800a27a7269230e14200000000000000000125b772f1857c9525391a915c24617753e3a766d2fbd0d75dfcb6b79aac46835c000000006a47304402206af6fffd79b10a5c7cb8827cc5824529e778afc274f1c602f6166a5876036e0402205a4aae7fd07a07671d74a03b99b69ae0c9b175fb48310f2bc001d6eb67101ed501210336e94c62b0468dc2a8f86cc346bec2c466b51215ca271494ab816f5166ffda71feffffff0240420f000000000017a914dbcaf6ed6d588a069056f476524d704c3087caa487a0ddae00000000001976a914afd193a5152d18238f1272be5520255bcb15441c88ac000000"
+  },
+  {
+   "chain": "zcash",
+   "height": 4766298,
+   "block": "0000139a783975fa5880d9b1152ea41df47e624dd7cef44a7567410c1d29770c",
+   "txid": "8bb9cd5b356c29240c055792942688459741d73ad5a7c2156bab422ff9912b02",
+   "outputs": [
+    960000
+   ],
+   "hex": "050000800a27a7269230e1420000000000000000018eb6cd74e316984ff276b2ddadc18e2faa44c30963fbbabd48a3ad7b16d53ac400000000e34830450221009fd4c9f7103b740200cdab54f66f3c4f7cc5c11901810ff7ceda12d76daddd3302201985115ad4befd1128a0fe545b5a569c76ed0d1e1912a7a0f3638af8dba4e9a501209960ec593acf379e041e664ec35757de230ee4fe7786b1eca89aaeca0feb51b1514c766382012088a820b46cff6b0fe376b6d522c763ea39fc68a1d6d5f40de1283398edad58cbe235da88210333154fce221a3095cbfb6da3afec37a1a815b71e89321a7b3ec426ed74cfd891ac670312bb48b1752102f92a55a0bce65b282b13e7887a68abaaba47475e9d4ad77601d7f96fb3d86d20ac68feffffff0100a60e00000000001976a914afd193a5152d18238f1272be5520255bcb15441c88ac000000"
+  }
+ ],
+ "log": [
+  {
+   "at": "2026-12-20T14:58:00Z",
+   "party": "alice",
+   "tips": {
+    "long": 336050,
+    "short": 4766182
+   },
+   "state": "running",
+   "ownLock": [
+    "3f2febbc0ea1617849a14eab84f0888ff47084df0601dcc42ca350ae6cb7e755",
+    0
+   ],
+   "notes": [
+    "funding sent: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-20T14:58:02Z",
+   "party": "bob",
+   "tips": {
+    "short": 4766182,
+    "long": 336050
+   },
+   "state": "running",
+   "ownLock": null,
+   "notes": [
+    "Alice's lock is not confirmed on every observer"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:12:34Z",
+   "party": "alice",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "zcash: no node answers"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:12:54Z",
+   "party": "bob",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "GetLightdInfo: b'curl: (6) Could not resolve host: testnet.zec.rocks\\n'"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:14:16Z",
+   "party": "bob",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "GetLatestBlock: b'curl: (6) Could not resolve host: testnet.zec.rocks\\n'"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:15:42Z",
+   "party": "bob",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "GetLightdInfo: b'curl: (6) Could not resolve host: testnet.zec.rocks\\n'"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:18:34Z",
+   "party": "bob",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "GetLatestBlock: b'curl: (6) Could not resolve host: testnet.zec.rocks\\n'"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:19:59Z",
+   "party": "bob",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "GetLightdInfo: b'curl: (6) Could not resolve host: testnet.zec.rocks\\n'"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:22:55Z",
+   "party": "bob",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "GetLatestBlock: b'curl: (6) Could not resolve host: testnet.zec.rocks\\n'"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:24:20Z",
+   "party": "bob",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "GetLightdInfo: b'curl: (6) Could not resolve host: testnet.zec.rocks\\n'"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:27:15Z",
+   "party": "bob",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "GetLatestBlock: b'curl: (6) Could not resolve host: testnet.zec.rocks\\n'"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:28:41Z",
+   "party": "bob",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "GetLightdInfo: b'curl: (6) Could not resolve host: testnet.zec.rocks\\n'"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:31:40Z",
+   "party": "bob",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "GetLatestBlock: b'curl: (6) Could not resolve host: testnet.zec.rocks\\n'"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:33:05Z",
+   "party": "bob",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "GetLightdInfo: b'curl: (6) Could not resolve host: testnet.zec.rocks\\n'"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:36:00Z",
+   "party": "bob",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "GetLatestBlock: b'curl: (6) Could not resolve host: testnet.zec.rocks\\n'"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:37:25Z",
+   "party": "bob",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "GetLightdInfo: b'curl: (6) Could not resolve host: testnet.zec.rocks\\n'"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:40:20Z",
+   "party": "bob",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "GetLatestBlock: b'curl: (6) Could not resolve host: testnet.zec.rocks\\n'"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:41:46Z",
+   "party": "bob",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "GetLightdInfo: b'curl: (6) Could not resolve host: testnet.zec.rocks\\n'"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:44:01Z",
+   "party": "alice",
+   "tips": {
+    "long": 336054,
+    "short": 4766291
+   },
+   "state": "running",
+   "ownLock": [
+    "3f2febbc0ea1617849a14eab84f0888ff47084df0601dcc42ca350ae6cb7e755",
+    0
+   ],
+   "notes": []
+  },
+  {
+   "at": "2026-12-20T15:44:07Z",
+   "party": "bob",
+   "tips": {
+    "short": 4766291,
+    "long": 336054
+   },
+   "state": "running",
+   "ownLock": [
+    "c43ad5167bada348bdbafb6309c344aa2f8ec1adddb276f24f9816e374cdb68e",
+    0
+   ],
+   "notes": [
+    "funding sent: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:44:54Z",
+   "party": "alice",
+   "tips": {
+    "long": 336054,
+    "short": 4766296
+   },
+   "state": "running",
+   "ownLock": [
+    "3f2febbc0ea1617849a14eab84f0888ff47084df0601dcc42ca350ae6cb7e755",
+    0
+   ],
+   "notes": [
+    "CLAIM_SHORT level 0: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:44:55Z",
+   "party": "bob",
+   "tips": {
+    "short": 4766296,
+    "long": 336054
+   },
+   "state": "running",
+   "ownLock": [
+    "c43ad5167bada348bdbafb6309c344aa2f8ec1adddb276f24f9816e374cdb68e",
+    0
+   ],
+   "notes": [
+    "CLAIM_LONG level 0: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:45:41Z",
+   "party": "alice",
+   "tips": {
+    "long": 336054,
+    "short": 4766297
+   },
+   "state": "running",
+   "ownLock": [
+    "3f2febbc0ea1617849a14eab84f0888ff47084df0601dcc42ca350ae6cb7e755",
+    0
+   ],
+   "notes": [
+    "CLAIM_SHORT level 0: {'ok': False, 'errors': ['sendtransaction: any transaction with the same effects will be rejected from the mempool until a chain reset: transaction was committed to the best chain']}"
+   ]
+  },
+  {
+   "at": "2026-12-20T16:17:16Z",
+   "party": "alice",
+   "tips": {
+    "long": 336057,
+    "short": 4766380
+   },
+   "state": "settled",
+   "ownLock": [
+    "3f2febbc0ea1617849a14eab84f0888ff47084df0601dcc42ca350ae6cb7e755",
+    0
+   ],
+   "notes": []
+  },
+  {
+   "at": "2026-12-20T16:17:16Z",
+   "party": "bob",
+   "tips": {
+    "short": 4766380,
+    "long": 336057
+   },
+   "state": "settled",
+   "ownLock": [
+    "c43ad5167bada348bdbafb6309c344aa2f8ec1adddb276f24f9816e374cdb68e",
+    0
+   ],
+   "notes": []
+  }
+ ]
+}

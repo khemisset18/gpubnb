@@ -56,6 +56,8 @@ def main() -> int:
             print(f"| {'/'.join(SYMBOL[c] for c in key)} | " + " | ".join(cells) + " |")
             if node_set.name == "main":
                 want = {"pairs": 6, "crash": 22, "faults": 16}
+                if any(suite == "blackout" for counts in table.values() for suite, _ in counts):
+                    want["blackout"] = 2  # added on 2026-12-20: older campaigns do not have it
                 for suite, n in want.items():
                     if table[key][(suite, "PASS")] != n:
                         problems.append(f"{key} {suite}: {table[key][(suite, 'PASS')]} of {n}")

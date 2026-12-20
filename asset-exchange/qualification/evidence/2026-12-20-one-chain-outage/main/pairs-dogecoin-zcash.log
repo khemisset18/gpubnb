@@ -1,0 +1,5 @@
+{"scenario": "provenance", "status": "INFO", "commit": "3f9ffa31657d51b4014a18fe73134b5fdc41322d", "ownNodes": false, "nodes": {"dogecoin": ["Dogecoin Core Daemon version v1.14.9", "Dogecoin Core Daemon version v1.14.8"], "zcash": ["zebrad 8.0.1+git.ffb7970", "zebrad 8.0.1+git.ffb7970"]}, "sha256": {"dogecoin": ["897494db97d4a0be43a712151dafd4b06d0a66339d55350457505506fd5a6aca", "1b398de860b8a9d5a89f067ca1ca638f6b237
+{"scenario": "settlement", "pair": "dogecoin:zcash", "status": "PASS", "outcome": "SETTLED", "long": "claimed", "short": "claimed", "engine": {"alice": "settled", "bob": "settled"}, "rounds": 5, "crashes": [], "seconds": 1.8}
+{"scenario": "bob_never_locks", "pair": "dogecoin:zcash", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "never funded", "engine": {"alice": "refunded", "bob": "unexposed"}, "rounds": 64, "crashes": [], "seconds": 46.9}
+{"scenario": "alice_vanishes", "pair": "dogecoin:zcash", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "refunded", "engine": {"alice": "refunded", "bob": "refunded"}, "rounds": 56, "crashes": [], "seconds": 42.1}
+{"suite": "pairs", "PASS": 3, "FAIL": 0}
