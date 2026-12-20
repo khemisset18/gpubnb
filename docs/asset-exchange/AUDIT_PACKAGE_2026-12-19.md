@@ -29,7 +29,8 @@ Tous les chemins sont sous `asset-exchange/qualification/`.
 
 - **Bob absent trop longtemps** : après la date d'Alice, elle peut se rembourser et avoir aussi encaissé. C'est une propriété de tout HTLC.
 - **Option gratuite** : Alice peut attendre, puis renoncer si le cours change. Aucune garantie n'est prévue contre cela.
-- **Marges de temps** : 3 blocs, 30 minutes et un tiers d'irrégularité sont des choix, pas des résultats mesurés. Seuls deux échanges ont eu lieu sur réseau public de test (`evidence/2026-12-19-public-test-networks/`).
+- **Marges de temps** : 3 blocs, 30 minutes et un tiers d'irrégularité sont des choix, pas des résultats mesurés. Seuls quatre échanges ont eu lieu sur réseau public de test (`evidence/2026-12-19-public-test-networks/`, `evidence/2026-12-20-public-ltc-btc/`).
+- **Nœuds tous en retard** : le moteur compare ses nœuds entre eux, pas à l'heure réelle. S'ils redémarrent ensemble, il peut s'engager sur une vieille hauteur. Vu lors d'un essai public, corrigé seulement dans `pairs/public_swap.py`.
 - **Frais** : échelle fixe, sans estimation du marché. BCH et ZEC n'ont pas de seconde chance.
 - **Confirmations** : 2 avant d'agir et 3 pour conclure. Trop peu pour de fortes sommes, et identique pour toutes les chaînes.
 - **Écran Ledger** : montant, destinataire et frais sont visibles ; date de remboursement et rôle ne le sont pas. Cette partie repose sur la passerelle.

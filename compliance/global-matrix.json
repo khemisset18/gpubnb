@@ -1503,7 +1503,7 @@
    "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
    "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
    "changes": "moteur de reprise après coupure, signataire dans un processus séparé, frais relevés dans des blocs pleins (19/12)",
-   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; règlement, remboursement et pannes avec des nœuds séparés par partie",
+   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; règlement, remboursement et pannes avec des nœuds séparés par partie ; BTC Signet contre Litecoin testnet",
    "results": "44/44 sur nœuds Regtest réels (19/12)",
    "evidence": [
     {
@@ -1525,11 +1525,15 @@
     {
      "kind": "doc",
      "ref": "asset-exchange/qualification/evidence/2026-12-19-separate-nodes/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-20-public-ltc-btc/REPORT.md"
     }
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
-    "réseau public (Signet/Testnet) non essayé",
+    "réseau public : un règlement et un remboursement BTC seulement, un nœud par chaîne",
     "frais Mainnet non mesurés",
     "application Ledger essayée en émulateur, pas sur un appareil",
     "audit indépendant",
@@ -1566,7 +1570,7 @@
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
-    "réseau public (Signet/Testnet) non essayé",
+    "réseau public non essayé : testnet DOGE trop grand pour ce PC (68 millions de blocs)",
     "frais Mainnet non mesurés",
     "application Ledger essayée en émulateur, pas sur un appareil",
     "audit indépendant",
@@ -1603,7 +1607,7 @@
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
-    "réseau public (Signet/Testnet) non essayé",
+    "réseau public non essayé : testnet DOGE trop grand pour ce PC (68 millions de blocs)",
     "frais Mainnet non mesurés",
     "application Ledger essayée en émulateur, pas sur un appareil",
     "audit indépendant",
@@ -2023,6 +2027,10 @@
     {
      "kind": "doc",
      "ref": "asset-exchange/qualification/evidence/2026-12-19-public-test-networks/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-20-public-ltc-btc/REPORT.md"
     }
    ],
    "licences": "code GPUbnb",
@@ -2033,7 +2041,8 @@
     "audit indépendant",
     "avis juridique MiCA/AMLR",
     "échanges XMR : reprise propre à BasicSwap",
-    "moteur non relié à l'interface"
+    "moteur non relié à l'interface",
+    "un nœud en retard n'est refusé que par le programme d'essai public, pas encore par le moteur"
    ]
   },
   {

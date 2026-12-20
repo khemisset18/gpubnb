@@ -1,0 +1,198 @@
+{
+ "terms": {
+  "version": 1,
+  "network": "public-test",
+  "long": "bitcoin",
+  "short": "litecoin",
+  "feeBps": 0,
+  "alice": "0233e3fffed73da5330011e321c2ad0ee260f482a5ec4c9cd97de0b1545941d79f",
+  "bob": "03a3a7c31c2d74051bf2cd613aa2a7f17ac92de6b5082fdb7846ef4b3481cb11a0",
+  "longAmount": 100000,
+  "shortAmount": 200000,
+  "longStart": 335981,
+  "shortStart": 5158707,
+  "longLock": 336015,
+  "shortLock": 5158755,
+  "hashlock": "69027153834bfbc1e209572a49c7cb3bb5d846a68d34b7997076b9dfdd33008b"
+ },
+ "result": {
+  "mode": "settle",
+  "result": {
+   "alice": "settled",
+   "bob": "settled"
+  },
+  "long": {
+   "chain": "bitcoin",
+   "locks": [
+    "ba73bb87859041e2423494352d78a9559aaf83ed42b477df5b53eb2a366260ef:1"
+   ],
+   "spends": [
+    "77a4867355455da335490853c7b0758efcde1425c30f9ce5e727294c8517e5e4"
+   ]
+  },
+  "short": {
+   "chain": "litecoin",
+   "locks": [
+    "8a783b11077a5b49499eef163930179c7f417372c90f9bee0a2504bba2247234:0"
+   ],
+   "spends": [
+    "0d21f406d957ba9c0ea875d8d5688882e553fa10412ea6e6e53afbdeee916fb7"
+   ]
+  }
+ },
+ "nodes": {
+  "bitcoin": "/Satoshi:31.1.0/",
+  "litecoin": "/LitecoinCore:0.21.5.8/"
+ },
+ "transactions": [
+  {
+   "chain": "bitcoin",
+   "height": 335982,
+   "block": "00000005ffa33592945eaf3fdd33c0ea29e7d425cc2e9718e87c75f25309fd9b",
+   "txid": "ba73bb87859041e2423494352d78a9559aaf83ed42b477df5b53eb2a366260ef",
+   "outputs": [
+    "0.00361081",
+    "0.00100000"
+   ],
+   "hex": "0200000000010130b69ec9a2fce7ad5e616a1424c96a991e008a15a5635e3828a2ad9b91a304a30100000000fdffffff027982050000000000225120920722932065b914fe01051029eeb560f48c05e2eac1f8d0d6ef0a6b9c7f5885a0860100000000002200206ef007086a87a33be04d7b8d20f598da3270bf64232086450a344412f96e49ec01405ae3f18f3ce501d3a5626a2a146f7dd9f2efd90afde3f1b6fc11dacfbe80c60b8fc5343cdb5e931ecb11605b80c851878534025571236347cffbeeb70a4def5300000000"
+  },
+  {
+   "chain": "bitcoin",
+   "height": 335986,
+   "block": "000000127ea321ceb8a78bebec75464f9f34abb70d9d9d8b99c35e730d8c25a3",
+   "txid": "77a4867355455da335490853c7b0758efcde1425c30f9ce5e727294c8517e5e4",
+   "outputs": [
+    "0.00099700"
+   ],
+   "hex": "02000000000101ef6062362aeb535bdf77b442ed83af9a55a9782d35943442e241908587bb73ba0100000000fdffffff01748501000000000016001432b696282f25ed96d399c2fe02d4b7f2891ef0ad044730440220318e3ea183125182b56a6a21c0f037a14535014a01584a43997f0bd7526be60402207d7b4352665d20f0aa0b840d50aa8cad75f1cc0882d6ad11a7611b73ef83910f01204c583d31a2b6be758adb3b538c6ea6cd5362995486b9348caabd6b63189020e20101766382012088a82069027153834bfbc1e209572a49c7cb3bb5d846a68d34b7997076b9dfdd33008b882103a3a7c31c2d74051bf2cd613aa2a7f17ac92de6b5082fdb7846ef4b3481cb11a0ac67038f2005b175210233e3fffed73da5330011e321c2ad0ee260f482a5ec4c9cd97de0b1545941d79fac6800000000"
+  },
+  {
+   "chain": "litecoin",
+   "height": 5158709,
+   "block": "03f9a9ffdc3df9d0a602d738624b1ddafb26f65dbf82e75dfbf54eb6270f5f84",
+   "txid": "8a783b11077a5b49499eef163930179c7f417372c90f9bee0a2504bba2247234",
+   "outputs": [
+    "0.00200000",
+    "0.00798470"
+   ],
+   "hex": "0200000000010165514d40c8b570e82fb93b92316e312b7153e68432cee500fc9d3bf137a1dbc20100000000feffffff02400d030000000000220020b74dea8b01439b07f49cc97b2801e0a59858d73d4b438e9231b9e1f0d4f4ac44062f0c0000000000160014624c2425393859d55bf4ddee0d9f1023a22833dd024730440220454ffe803428acc127629472fda4a06551a36b46fc3bfa234ca47030ef265a2202201e9b3f8187e54258d74d28384d7f585130a21438f7cbf6d6d93cb63693fa311501210292fe9b6e1a36b5eba32d4d51b2a7de3603f6c7bd507f0da527a24c764e33b6ef00000000"
+  },
+  {
+   "chain": "litecoin",
+   "height": 5158711,
+   "block": "72ad21399a5c3a56e84e21de2ab6b0a568eb9ef727458f1c214778ef22df4389",
+   "txid": "0d21f406d957ba9c0ea875d8d5688882e553fa10412ea6e6e53afbdeee916fb7",
+   "outputs": [
+    "0.00197000"
+   ],
+   "hex": "02000000000101347224a2bb04250aee9b0fc97273417f9c17303916ef9e49495b7a07113b788a0000000000feffffff018801030000000000160014b65f3b053ee6c39a28096b1bb56025c99ddea201044730440220069e1515eb9aa9ab3589f3550e69ce36e4b75cc130a69fcb2fb67b9ae4337281022059fbc49c3ff5559a30e8c98ed5030b8202dff27438be813221301345ba9b3a3901204c583d31a2b6be758adb3b538c6ea6cd5362995486b9348caabd6b63189020e20101766382012088a82069027153834bfbc1e209572a49c7cb3bb5d846a68d34b7997076b9dfdd33008b88210233e3fffed73da5330011e321c2ad0ee260f482a5ec4c9cd97de0b1545941d79fac670363b74eb1752103a3a7c31c2d74051bf2cd613aa2a7f17ac92de6b5082fdb7846ef4b3481cb11a0ac6800000000"
+  }
+ ],
+ "log": [
+  {
+   "at": "2026-12-20T04:39:42Z",
+   "party": "alice",
+   "tips": {
+    "long": 335981,
+    "short": 5158707
+   },
+   "state": "running",
+   "ownLock": [
+    "ba73bb87859041e2423494352d78a9559aaf83ed42b477df5b53eb2a366260ef",
+    1
+   ],
+   "notes": [
+    "funding sent: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-20T04:39:42Z",
+   "party": "bob",
+   "tips": {
+    "short": 5158707,
+    "long": 335981
+   },
+   "state": "running",
+   "ownLock": null,
+   "notes": [
+    "Alice's lock is not confirmed on every observer"
+   ]
+  },
+  {
+   "at": "2026-12-20T04:44:57Z",
+   "party": "bob",
+   "tips": {
+    "short": 5158708,
+    "long": 335983
+   },
+   "state": "running",
+   "ownLock": [
+    "8a783b11077a5b49499eef163930179c7f417372c90f9bee0a2504bba2247234",
+    0
+   ],
+   "notes": [
+    "funding sent: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-20T04:55:28Z",
+   "party": "alice",
+   "tips": {
+    "long": 335985,
+    "short": 5158710
+   },
+   "state": "running",
+   "ownLock": [
+    "ba73bb87859041e2423494352d78a9559aaf83ed42b477df5b53eb2a366260ef",
+    1
+   ],
+   "notes": [
+    "CLAIM_SHORT level 0: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-20T04:55:29Z",
+   "party": "bob",
+   "tips": {
+    "short": 5158710,
+    "long": 335985
+   },
+   "state": "running",
+   "ownLock": [
+    "8a783b11077a5b49499eef163930179c7f417372c90f9bee0a2504bba2247234",
+    0
+   ],
+   "notes": [
+    "CLAIM_LONG level 0: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-20T05:33:02Z",
+   "party": "alice",
+   "tips": {
+    "long": 335988,
+    "short": 5158718
+   },
+   "state": "settled",
+   "ownLock": [
+    "ba73bb87859041e2423494352d78a9559aaf83ed42b477df5b53eb2a366260ef",
+    1
+   ],
+   "notes": []
+  },
+  {
+   "at": "2026-12-20T05:33:02Z",
+   "party": "bob",
+   "tips": {
+    "short": 5158718,
+    "long": 335988
+   },
+   "state": "settled",
+   "ownLock": [
+    "8a783b11077a5b49499eef163930179c7f417372c90f9bee0a2504bba2247234",
+    0
+   ],
+   "notes": []
+  }
+ ]
+}
