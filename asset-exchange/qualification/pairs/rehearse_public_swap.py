@@ -16,9 +16,9 @@ import time
 from pathlib import Path
 
 import public_swap
-from lab_nodes import Daemon, Node, require, require_isolation
+from lab_nodes import Daemon, EphemeralKey, Node, require, require_isolation
 
-public_swap.TEST_NETWORKS = {chain: {"regtest"} for chain in public_swap.TEST_NETWORKS}
+public_swap.TEST_NETWORKS = {chain: {"regtest"} for chain in public_swap.TEST_NETWORKS} | {"zcash": {"test"}}  # Zebra says "test"
 
 
 def miner(specs, stop, failures) -> None:
@@ -45,7 +45,7 @@ def swap(tmp: Path, config: Path, mode: str, kill: bool) -> dict:
             time.sleep(0.05)
         os.killpg(first.pid, signal.SIGKILL)  # the runner and both signers, like a power cut
         first.wait()
-    out = subprocess.run(command, capture_output=True, text=True, timeout=240)
+    out = subprocess.run(command, capture_output=True, text=True, timeout=600)
     require(out.returncode == 0, out.stderr[-1500:])
     return json.loads(out.stdout.splitlines()[-1])
 
@@ -59,7 +59,8 @@ def main() -> None:
         try:
             for chain in (public_swap.LONG, sys.argv[2]):
                 kind, binary = binaries[chain][0][:2]
-                daemons.append(Daemon(kind, binary, tmp / chain).start())
+                key = EphemeralKey(tmp, "zcash") if chain == "zcash" else None
+                daemons.append(Daemon(kind, binary, tmp / chain, miner_key=key).start())
                 daemons[-1].mine(440 if chain == "litecoin" else 110)  # past MWEB activation
             specs = [d.spec for d in daemons]
             config = tmp / "nodes.json"

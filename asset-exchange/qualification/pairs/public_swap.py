@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""One HTLC swap on PUBLIC TEST networks: Bitcoin Signet against Bitcoin Cash testnet4 or Litecoin testnet.
+"""One HTLC swap on PUBLIC TEST networks: Bitcoin Signet against Bitcoin Cash testnet4, Litecoin
+testnet or Zcash testnet (transparent only).
 Coins without any value. nodes.json holds one node per chain and so chooses the pair.
 
     public_swap.py address <directory> <nodes.json>                     where to send faucet coins; balances
@@ -24,16 +25,19 @@ import time
 from pathlib import Path
 
 import swap_engine
-from lab_nodes import CHAINS, Fail, Node, require
+from lab_nodes import CHAINS, Daemon, Fail, FileKey, Node, require
+import legs  # needs the path set by lab_nodes
 from signer_service import SignerProcess
 
-TEST_NETWORKS = {"bitcoin": {"signet"}, "bitcoin-cash": {"test4", "testnet4"}, "litecoin": {"test"}}
-LONG, SHORTS = "bitcoin", ("bitcoin-cash", "litecoin")
-AMOUNT = {"bitcoin": 100_000, "bitcoin-cash": 50_000, "litecoin": 200_000}
+TEST_NETWORKS = {"bitcoin": {"signet"}, "bitcoin-cash": {"test4", "testnet4"}, "litecoin": {"test"},
+                 "zcash": {"test"}}
+LONG, SHORTS = "bitcoin", ("bitcoin-cash", "litecoin", "zcash")
+AMOUNT = {"bitcoin": 100_000, "bitcoin-cash": 50_000, "litecoin": 200_000, "zcash": 1_000_000}
 # The laboratory ladder goes far above Signet fees, up to more than the amount itself.
-FEES = {"bitcoin": [300, 5_000], "bitcoin-cash": [10_000], "litecoin": [3_000, 20_000]}
-BLOCKS = {"settle": {"long": 34, "bitcoin-cash": 14, "litecoin": 48},
-          "refund": {"long": 20, "bitcoin-cash": 7, "litecoin": 20}}
+FEES = {"bitcoin": [300, 5_000], "bitcoin-cash": [10_000], "litecoin": [3_000, 20_000],
+        "zcash": [40_000]}
+BLOCKS = {"settle": {"long": 34, "bitcoin-cash": 14, "litecoin": 48, "zcash": 300},
+          "refund": {"long": 20, "bitcoin-cash": 7, "litecoin": 20, "zcash": 120}}
 NETWORK = "public-test"
 
 
@@ -47,10 +51,30 @@ for _chain, _fees in FEES.items():
     CHAINS[_chain]["fees"] = _fees
 
 
+class ZebraWithKey(Node):
+    """Zebra has no wallet: the faucet coins belong to one test key, and change goes back to it."""
+
+    def funding(self, script: bytes, amount: int) -> tuple[str, bytes]:
+        key, own, fee = FileKey(Path(self.spec["minerKey"])), self.new_spk(), self.cfg["fees"][0]
+        address = Daemon._miner_address(self)  # "tm" prefix, shared by Testnet and Regtest
+        for u in self.rpc("getaddressutxos", {"addresses": [address]}):
+            value, change = u["satoshis"], u["satoshis"] - amount - fee
+            # 100 blocks: also right for a mining reward, which the rehearsal spends.
+            if change < 100_000 or u["height"] > self.height() - 100 or u["script"] != own.hex() \
+                    or self.rpc("gettxout", u["txid"], u["outputIndex"], True) is None:
+                continue
+            inputs = [{"txid": u["txid"], "vout": u["outputIndex"], "sequence": 0xFFFFFFFE}]
+            outputs, branch = [(amount, self.lock_spk(script)), (change, own)], self.next_branch()
+            sig = key.sign(legs.zip244_sighash(branch, inputs, 0, [(value, own)], outputs, 0))
+            return (legs.v5_txid(branch, inputs, outputs, 0),
+                    legs.serialize_v5(branch, inputs, [legs.push(sig) + legs.push(key.public)], outputs, 0))
+        raise Fail("zcash: no spendable test coin on this key")
+
+
 def attach(path: str) -> dict[str, Node]:
     nodes = {}
     for spec in json.loads(Path(path).read_text()):
-        node = Node(spec)
+        node = (ZebraWithKey if spec["kind"] == "zebrad" else Node)(spec)
         network = node.rpc("getblockchaininfo")["chain"]
         require(network in TEST_NETWORKS[node.chain], f"{node.chain}: network {network!r} refused, test networks only")
         nodes[node.chain] = node
@@ -59,6 +83,7 @@ def attach(path: str) -> dict[str, Node]:
 
 
 def address(root: Path, nodes) -> None:
+    require("zcash" not in nodes, "the Zcash test address is the one of the key in nodes.json")
     saved = root / "faucet.json"
     if not saved.exists():
         saved.write_text(json.dumps({c: n.rpc("getnewaddress") for c, n in nodes.items()}))

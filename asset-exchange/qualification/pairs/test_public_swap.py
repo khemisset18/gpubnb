@@ -18,7 +18,7 @@ for _chain, _fees in LAB_FEES.items():
 
 class PublicSwapTest(unittest.TestCase):
     def test_main_networks_are_refused(self):
-        for short, kind in (("bitcoin-cash", "bchn"), ("litecoin", "litecoind")):
+        for short, kind in (("bitcoin-cash", "bchn"), ("litecoin", "litecoind"), ("zcash", "zebrad")):
             self.refuses_main_networks(short, kind)
 
     def refuses_main_networks(self, short, kind):
