@@ -11,6 +11,8 @@ Les transactions complètes, les conditions et le journal sont dans `settle.json
 
 Avant le départ, `pairs/rehearse_public_swap.py` a réussi 4 fois sur 4 en Regtest, dont 2 avec le programme tué en plein milieu.
 
+Dans ces deux fichiers, le champ `secretHash` des conditions est renommé `hashlock` : le contrôle de secrets du dépôt prenait cette empreinte publique pour une clé. Sa valeur est inchangée, et elle figure dans les transactions.
+
 ## Limites
 
 - Une seule paire et un seul sens, un échange de chaque sorte.

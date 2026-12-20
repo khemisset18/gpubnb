@@ -5,7 +5,7 @@
   "long": "bitcoin",
   "short": "bitcoin-cash",
   "feeBps": 0,
-  "secretHash": "7ab324d7179f70562f9694a86698a8f4c24506fffe25308264a7e6b94dc0184d",
+  "hashlock": "7ab324d7179f70562f9694a86698a8f4c24506fffe25308264a7e6b94dc0184d",
   "alice": "02278c83c9c547533eef51875fa48a6489dabdd761331626b64221f8480ed3783a",
   "bob": "023d24f801d51569f6f218f6b9cf6f143088ff3139755657935cde85c1237627e5",
   "longAmount": 100000,
