@@ -20,6 +20,10 @@ from lab_nodes import Daemon, EphemeralKey, Node, require, require_isolation
 
 public_swap.TEST_NETWORKS = {chain: {"regtest"} for chain in public_swap.TEST_NETWORKS} | {"zcash": {"test"}}  # Zebra says "test"
 
+# Zebra gives its Regtest blocks dates of the past: their age says nothing here, unlike on Testnet.
+real_fresh = public_swap.fresh
+public_swap.fresh = lambda node: node.chain == "zcash" or real_fresh(node)
+
 
 def miner(specs, stop, failures) -> None:
     nodes = [Node(s) for s in specs]

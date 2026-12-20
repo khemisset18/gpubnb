@@ -1,6 +1,7 @@
 """The public runner must refuse every main network and must not weaken the laboratory engine."""
 import json
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -30,6 +31,19 @@ class PublicSwapTest(unittest.TestCase):
                 with mock.patch("lab_nodes.Rpc.__call__", return_value={"chain": network}):
                     with self.assertRaisesRegex(Fail, "refused, test networks only"):
                         public_swap.attach(str(path))
+
+    def test_a_node_that_is_late_is_not_fresh(self):
+        node = public_swap.Node({"chain": "bitcoin", "kind": "bitcoind", "rpcPort": 1, "cookie": "x"})
+
+        def seen(headers, age):
+            replies = {"getblockchaininfo": {"blocks": 100, "headers": headers}, "getblockhash": "00",
+                       "getblockheader": {"time": time.time() - age}}
+            with mock.patch("lab_nodes.Rpc.__call__", side_effect=lambda method, *_: replies[method]):
+                return public_swap.fresh(node)
+
+        self.assertTrue(seen(100, 900))
+        self.assertFalse(seen(100, 3 * 3600))  # stopped for hours, not yet told about newer blocks
+        self.assertFalse(seen(116, 900))       # knows about blocks it does not have
 
     def test_terms(self):
         terms = {"version": 1, "network": "public-test", "long": "bitcoin", "short": "bitcoin-cash", "feeBps": 0,

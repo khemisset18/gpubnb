@@ -101,6 +101,14 @@ def signer(root: Path, party: str) -> SignerProcess:
     return out
 
 
+def fresh(node) -> bool:
+    """The node shows the present, not the past. One that was stopped for hours first reports its old tip as if it
+    were current: terms made from it have time-locks that are too short."""
+    info = node.rpc("getblockchaininfo")
+    age = time.time() - node.rpc("getblockheader", node.block_hash(info["blocks"]), True)["time"]
+    return info["blocks"] >= info.get("headers", 0) and age < max(600, 6 * node.cfg["seconds"])
+
+
 def short_of(nodes) -> str:
     return next(c for c in nodes if c != LONG)
 
@@ -108,6 +116,9 @@ def short_of(nodes) -> str:
 def start(root: Path, nodes, mode: str) -> None:
     short = short_of(nodes)
     require(not (root / "mode").exists(), "this directory already holds a swap")
+    while not all([fresh(n) for n in nodes.values()]):
+        print("waiting for a recent block on both chains", file=sys.stderr, flush=True)
+        time.sleep(10)
     secret, public = os.urandom(32), {}
     legs = {"long": nodes[LONG], "short": nodes[short]}
     dest = {p: {leg: n.new_spk().hex() for leg, n in legs.items()} for p in ("alice", "bob")}
@@ -151,6 +162,9 @@ def run(root: Path, nodes, pause=45) -> None:
                 if p == "bob" and mode == "refund":
                     continue
                 try:
+                    journal = root / p / "journal.jsonl"
+                    if not (journal.exists() and '"FUND"' in journal.read_text()):  # nothing at stake yet
+                        require(all([fresh(n) for n in nodes.values()]), "a node is late: no new exposure")
                     engine = swap_engine.Engine(root / p, nodes={"long": [nodes[LONG]], "short": [nodes[short]]})
                     try:
                         states[p] = engine.tick()
