@@ -40,6 +40,7 @@ chains=(litecoin bitcoin dogecoin zcash bitcoin-cash pearl)
     for ((j = i + 1; j < ${#chains[@]}; j++)); do
       echo "crash ${chains[i]}:${chains[j]}"
       echo "faults ${chains[i]}:${chains[j]}"
+      echo "blackout ${chains[i]}:${chains[j]}"
     done
   done
   for b in litecoin bitcoin dogecoin; do echo "upgrade $b:zcash"; echo "upgrade zcash:$b"; done

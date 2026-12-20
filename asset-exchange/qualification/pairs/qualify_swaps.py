@@ -516,6 +516,35 @@ def suite_faults(lab, long, short):
     lab.case("bob's signer unplugged", long, short, dead_signer, expect="SETTLED")
 
 
+def suite_blackout(lab, long, short):
+    """Every node of one chain is unreachable for one party, while the other chain asks for action."""
+    def dark(s, leg):
+        return [Node(n.spec | {"rpcPort": 1}) for n in s.nodes["alice"][leg]]
+
+    def refund(s):
+        """Bob never locks and Alice loses sight of his chain for good: she must still take her coins back."""
+        def hook(_, n, states):
+            if own_lock(states, "alice"):
+                s.nodes["alice"]["short"] = dark(s, "short")
+        return s.run(hook=hook, absent=lambda p, n: p == "bob")
+    lab.case("alice refunds while the other chain is dark", long, short, refund, expect="REFUNDED")
+
+    def claim(s):
+        """Bob dies just after saving the secret. When he restarts, the chain where he read it is dark."""
+        seen, back = s.nodes["bob"]["short"], []
+        s.nodes["bob"]["short"] = dark(s, "short")  # used from the restart on: the crashing child reads runtime.json
+
+        def hook(_, n, states):
+            if not back and states["alice"]["state"] == "settled":  # Bob's claim is final although he is half blind
+                require(states["bob"]["state"] == "running", "Bob declared the swap over without seeing it")
+                s.nodes["bob"]["short"] = seen
+                back.append(n)
+        result = s.run(hook=hook, crash={"bob": "after_preimage_journal"})
+        require(back, "Bob's claim waited for the dark chain")
+        return result
+    lab.case("bob claims while the other chain is dark", long, short, claim, expect="SETTLED")
+
+
 def book_match(lab, long, short):
     """Terms come from two order-book nodes that no longer exist when the swap runs."""
     amounts = [CHAINS[long]["amount"] // 2, CHAINS[short]["amount"] // 2]
@@ -600,7 +629,8 @@ def main() -> int:
                 if suite == "upgrade":
                     suite_upgrade(lab, long, short, upgrade)
                 else:
-                    {"pairs": suite_pairs, "crash": suite_crash, "faults": suite_faults}[suite](lab, long, short)
+                    {"pairs": suite_pairs, "crash": suite_crash, "faults": suite_faults,
+                     "blackout": suite_blackout}[suite](lab, long, short)
                     if suite == "faults":
                         book_match(lab, long, short)
                 for k, v in lab.results.items():

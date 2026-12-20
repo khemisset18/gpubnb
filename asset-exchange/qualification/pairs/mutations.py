@@ -34,6 +34,9 @@ MUTATIONS = {
         "        if not self.may_fund:\n", "        if False:\n", "faults", "^bob loses his journal before locking$"),
     "no refund after the time-lock": (
         '                self._spend(self.own, own_point, "refund")', "                pass", "pairs", "^alice_vanishes$"),
+    "an outage of one chain blocks the other": (
+        "        require(any(side.views for side in self.side.values())", "        require(all(side.views for side in self.side.values())",
+        "blackout", "^alice refunds while the other chain is dark$"),
     "claim does not survive a reorganisation": (
         "        if seen and not stuck:\n            return\n", "        if last:\n            return\n",
         "faults", "^reorg of alice's claim$"),

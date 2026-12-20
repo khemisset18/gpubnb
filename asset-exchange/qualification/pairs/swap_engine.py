@@ -10,7 +10,8 @@ and does at most what is needed now, so that killing it anywhere and starting it
   * claims and refunds spend one fixed outpoint to one fixed address, so building them again is harmless.
     They are rebuilt, never replayed: a Zcash network upgrade invalidates a signature made before it;
   * NEW exposure needs every configured observer of both chains to be reachable and to agree on the tip.
-    Claims and refunds of money already locked only need one working node;
+    Claims and refunds of money already locked only need one working node of THEIR chain: an outage of the other
+    chain, or an error there, must not hold them back;
   * Alice reveals the secret only if enough blocks remain before Bob's refund opens;
   * the order book plays no part once the terms are signed.
 
@@ -166,7 +167,9 @@ class Side:
                 self.live.append(node)
             except (Unreachable, RpcError):
                 continue
-        require(self.views, f"{self.chain}: no node answers")
+        if not self.views:  # dark: nothing is known, so nothing here may be acted on or declared over
+            self.best, self.tip, self.agreed = {"tip": None, "outputs": {}, "spends": {}}, None, False
+            return
         self.best = max(self.views, key=lambda v: v["tip"])
         self.tip = self.best["tip"]
         # A lagging, partitioned or stopped observer shows as a different tip or a missing view.
@@ -305,8 +308,7 @@ class Engine:
     def tick(self) -> dict:
         self.notes = []
         own, other = self.side[self.own], self.side[self.other]
-        own.look()
-        other.look()
+        self._look()
         own_point, other_point = own.lock(), other.lock()
         own_spend = own.spend_of(own_point) if own_point else None
         other_spend = other.spend_of(other_point) if other_point else None
@@ -315,24 +317,36 @@ class Engine:
         if self.role == "bob" and self.secret is None:
             self._learn(own_spend)
 
-        if own_point is None:
+        if own_point is None and own.views:
             if funded and own.tip + CLAIM_MARGIN < self.terms[self.own + "Lock"]:
                 self._resend_funding()  # reorganised out or evicted: same bytes again
             elif funded is None and self._may_expose(own, other):
                 self._fund()
 
+        failed = None
         claiming = self.journal.last(f"CLAIM_{self.other.upper()}") is not None
         if self.secret and other_point and (other_spend is None or other_spend["height"] is None):
             # Alice publishes the secret by claiming. Once it is out, or for Bob, claim without conditions.
             if claiming or self.role == "bob" or (
                     other.safe_lock() and other.tip + CLAIM_MARGIN < self.terms[self.other + "Lock"]):
                 if not (other_spend and self._is_refund(other_spend)):
-                    self._spend(self.other, other_point, "claim", self.secret)
+                    try:
+                        self._spend(self.other, other_point, "claim", self.secret)
+                    except Fail as error:
+                        failed = error  # our own refund may be due in this same tick: raise only afterwards
 
         if own_point and own.tip >= self.terms[self.own + "Lock"]:
             if own_spend is None or (own_spend["height"] is None and self._is_refund(own_spend)):
                 self._spend(self.own, own_point, "refund")
+        if failed:
+            raise failed
         return self.state()
+
+    def _look(self) -> None:
+        for side in self.side.values():
+            side.look()
+        require(any(side.views for side in self.side.values()), "no node answers on either chain")
+        self.notes += [f"{side.chain}: no node answers" for side in self.side.values() if not side.views]
 
     def _is_refund(self, spend: dict) -> bool:
         return not any(len(p) == 32 and hashlib.sha256(p).hexdigest() == self.terms["secretHash"]
@@ -374,8 +388,8 @@ class Engine:
     def state(self) -> dict:
         """settled / refunded / unexposed are final; everything else means: keep ticking."""
         own, other = self.side[self.own], self.side[self.other]
-        own.look()
-        other.look()
+        self._look()
+        self.notes = list(dict.fromkeys(self.notes))
         own_point, other_point = own.lock(), other.lock()
 
         def final(side, spend):
@@ -384,7 +398,9 @@ class Engine:
         own_spend = own.spend_of(own_point) if own_point else None
         other_spend = other.spend_of(other_point) if other_point else None
         name = "running"
-        if own_point is None:
+        if own_point is None and not (own.views and other.views):
+            pass  # unknown is not the same as unexposed
+        elif own_point is None:
             over = min(own.tip - self.terms[self.own + "Lock"], other.tip - self.terms[self.other + "Lock"]) >= 0
             if over or not (self.may_fund or self.observers_disagree()):
                 name = "unexposed"

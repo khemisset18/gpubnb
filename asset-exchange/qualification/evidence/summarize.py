@@ -14,7 +14,7 @@ from pathlib import Path
 
 CHAINS = ["litecoin", "bitcoin", "dogecoin", "zcash", "bitcoin-cash", "pearl"]
 SYMBOL = {"litecoin": "LTC", "bitcoin": "BTC", "dogecoin": "DOGE", "zcash": "ZEC", "bitcoin-cash": "BCH", "pearl": "PRL"}
-SUITES = ["pairs", "crash", "faults", "upgrade"]
+SUITES = ["pairs", "crash", "faults", "upgrade", "blackout"]
 
 
 def rows(path: Path):
@@ -46,8 +46,8 @@ def main() -> int:
                     if r["status"] not in ("PASS", "CAUGHT"):
                         problems.append(f"{path.name}: {r}")
         print(f"\n### Nœuds « {node_set.name} »\n")
-        print("| Paire | Règlement et remboursement | Coupures brutales | Pannes | Mise à niveau ZEC |")
-        print("|---|---|---|---|---|")
+        print("| Paire | Règlement et remboursement | Coupures brutales | Pannes | Mise à niveau ZEC | Autre réseau muet |")
+        print("|---|---|---|---|---|---|")
         for key in sorted(table, key=lambda k: [CHAINS.index(x) for x in k]):
             cells = []
             for suite in SUITES:
