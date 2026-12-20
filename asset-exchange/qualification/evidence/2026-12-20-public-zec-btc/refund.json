@@ -1,0 +1,147 @@
+{
+ "terms": {
+  "version": 1,
+  "network": "public-test",
+  "long": "bitcoin",
+  "short": "zcash",
+  "feeBps": 0,
+  "alice": "03a9a7e23ae6c8f27cb8b58aa72f6cc58d92d3894cd9ad35e54acb50378f693c80",
+  "bob": "026daf9008cf53ec53ecd42c98ed2acc2023381bf399c9b94ee335d8724f294d1f",
+  "longAmount": 100000,
+  "shortAmount": 1000000,
+  "longStart": 336050,
+  "shortStart": 4766184,
+  "longLock": 336070,
+  "shortLock": 4766304,
+  "hashlock": "ba6ed421b6f2e67bf4b19ccbb7a9b48d68ade74301407053f186460474111b55"
+ },
+ "result": {
+  "mode": "refund",
+  "result": {
+   "alice": "refunded"
+  },
+  "long": {
+   "chain": "bitcoin",
+   "locks": [
+    "0867bfb87e3a93d91d48be23ef84677ca444b4c02002f3eb019affa54adae6c0:0"
+   ],
+   "spends": [
+    "5c6366fc48e1e2b8eb5c126ec1c35f6039b648eddf16fedc335207139908a330"
+   ]
+  },
+  "short": {
+   "chain": "zcash",
+   "locks": [],
+   "spends": []
+  }
+ },
+ "nodes": {
+  "bitcoin": "/Satoshi:31.1.0/",
+  "zcash": "lightwalletd v0.7.0 (testnet.zec.rocks:443)"
+ },
+ "transactions": [
+  {
+   "chain": "bitcoin",
+   "height": 336051,
+   "block": "000000117925d8db04fe7f5b88d00b3dcf32d4bbb6b51c72f133ebafd25ab709",
+   "txid": "0867bfb87e3a93d91d48be23ef84677ca444b4c02002f3eb019affa54adae6c0",
+   "outputs": [
+    "0.00100000",
+    "0.00360037"
+   ],
+   "hex": "02000000000102814dccfe03b440fd4015ad6d76a9b0b47dbb283d385c506aad0f7a2a23c932e50000000000fdffffffef6062362aeb535bdf77b442ed83af9a55a9782d35943442e241908587bb73ba0000000000fdffffff02a086010000000000220020493b121a7e7fb81b6f1096ff1e86928e2af9a82b9415b37b53d143ef88341943657e0500000000002251202bc2faee8c32165b1dee60091321057afc431c262af8266d68ef777407c348dd0140a5af2cb880d88fa27556b9649ffaa05c0a77adfd44994101b7465dc075f23e299ce2eeb1f552e9a7ee87bce65b3efbe6320f815742f8590263104abff001d8e0014017a047d8401f8b01183481a1487e3c4acb7255ff2a3ff7de949314621a3bc9211b964edd065b004878390f931702a3ecd798a60895971f7c08cacc9f1bc519fa00000000"
+  },
+  {
+   "chain": "bitcoin",
+   "height": 336071,
+   "block": "00000000100e3f9edab5614202367806b78c9a5d2350df1adcc5bba9810163a4",
+   "txid": "5c6366fc48e1e2b8eb5c126ec1c35f6039b648eddf16fedc335207139908a330",
+   "outputs": [
+    "0.00099700"
+   ],
+   "hex": "02000000000101c0e6da4aa5ff9a01ebf30220c0b444a47c6784ef23be481dd9933a7eb8bf67080000000000fdffffff017485010000000000160014f86cd6fcacca42285a8ef8d278bdd717c0f317b3034730440220488b4e7e9bbd3c7b1973c10692f2b36ccf38fab81f2b2a02da3ad0e143ad20f902204baf2343fef1641e0b4e37c7ee42a9ef7f8cf5ce5cfcee57845f76dba7e0d5bb0100766382012088a820ba6ed421b6f2e67bf4b19ccbb7a9b48d68ade74301407053f186460474111b558821026daf9008cf53ec53ecd42c98ed2acc2023381bf399c9b94ee335d8724f294d1fac6703c62005b1752103a9a7e23ae6c8f27cb8b58aa72f6cc58d92d3894cd9ad35e54acb50378f693c80ac68c6200500"
+  }
+ ],
+ "log": [
+  {
+   "at": "2026-12-20T14:59:06Z",
+   "party": "alice",
+   "tips": {
+    "long": 336050,
+    "short": 4766184
+   },
+   "state": "running",
+   "ownLock": [
+    "0867bfb87e3a93d91d48be23ef84677ca444b4c02002f3eb019affa54adae6c0",
+    0
+   ],
+   "notes": [
+    "funding sent: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:12:48Z",
+   "party": "alice",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "zcash: no node answers"
+   ]
+  },
+  {
+   "at": "2026-12-20T15:43:21Z",
+   "party": "alice",
+   "tips": {
+    "long": 336053,
+    "short": 4766287
+   },
+   "state": "running",
+   "ownLock": [
+    "0867bfb87e3a93d91d48be23ef84677ca444b4c02002f3eb019affa54adae6c0",
+    0
+   ],
+   "notes": []
+  },
+  {
+   "at": "2026-12-20T18:27:59Z",
+   "party": "alice",
+   "tips": {
+    "long": 336070,
+    "short": 4766685
+   },
+   "state": "running",
+   "ownLock": [
+    "0867bfb87e3a93d91d48be23ef84677ca444b4c02002f3eb019affa54adae6c0",
+    0
+   ],
+   "notes": [
+    "REFUND_LONG level 0: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-20T18:48:56Z",
+   "party": "alice",
+   "tips": null,
+   "state": "waiting",
+   "ownLock": null,
+   "notes": [
+    "bitcoin: no node answers"
+   ]
+  },
+  {
+   "at": "2026-12-20T19:19:49Z",
+   "party": "alice",
+   "tips": {
+    "long": 336073,
+    "short": 4766816
+   },
+   "state": "refunded",
+   "ownLock": [
+    "0867bfb87e3a93d91d48be23ef84677ca444b4c02002f3eb019affa54adae6c0",
+    0
+   ],
+   "notes": []
+  }
+ ]
+}
