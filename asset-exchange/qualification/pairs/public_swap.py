@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """One HTLC swap on PUBLIC TEST networks: Bitcoin Signet against Bitcoin Cash testnet4, Litecoin
-testnet or Zcash testnet (transparent only).
+testnet or Zcash testnet (transparent only, through Zebra or a public lightwalletd server).
 Coins without any value. nodes.json holds one node per chain and so chooses the pair.
 
     public_swap.py address <directory> <nodes.json>                     where to send faucet coins; balances
@@ -27,6 +27,7 @@ from pathlib import Path
 import swap_engine
 from lab_nodes import CHAINS, Daemon, Fail, FileKey, Node, require
 import legs  # needs the path set by lab_nodes
+from lightwalletd import LightNode
 from signer_service import SignerProcess
 
 TEST_NETWORKS = {"bitcoin": {"signet"}, "bitcoin-cash": {"test4", "testnet4"}, "litecoin": {"test"},
@@ -51,17 +52,15 @@ for _chain, _fees in FEES.items():
     CHAINS[_chain]["fees"] = _fees
 
 
-class ZebraWithKey(Node):
-    """Zebra has no wallet: the faucet coins belong to one test key, and change goes back to it."""
+class KeyFunding:
+    """No wallet on Zcash: the faucet coins belong to one test key, and change goes back to it."""
 
     def funding(self, script: bytes, amount: int) -> tuple[str, bytes]:
         key, own, fee = FileKey(Path(self.spec["minerKey"])), self.new_spk(), self.cfg["fees"][0]
-        address = Daemon._miner_address(self)  # "tm" prefix, shared by Testnet and Regtest
-        for u in self.rpc("getaddressutxos", {"addresses": [address]}):
+        for u in self.coins(own):
             value, change = u["satoshis"], u["satoshis"] - amount - fee
             # 100 blocks: also right for a mining reward, which the rehearsal spends.
-            if change < 100_000 or u["height"] > self.height() - 100 or u["script"] != own.hex() \
-                    or self.rpc("gettxout", u["txid"], u["outputIndex"], True) is None:
+            if change < 100_000 or u["height"] > self.height() - 100 or u["script"] != own.hex():
                 continue
             inputs = [{"txid": u["txid"], "vout": u["outputIndex"], "sequence": 0xFFFFFFFE}]
             outputs, branch = [(amount, self.lock_spk(script)), (change, own)], self.next_branch()
@@ -71,10 +70,20 @@ class ZebraWithKey(Node):
         raise Fail("zcash: no spendable test coin on this key")
 
 
+class ZebraWithKey(KeyFunding, Node):
+    def coins(self, _spk: bytes) -> list[dict]:
+        found = self.rpc("getaddressutxos", {"addresses": [Daemon._miner_address(self)]})  # "tm": Testnet and Regtest
+        return [u for u in found if self.rpc("gettxout", u["txid"], u["outputIndex"], True) is not None]
+
+
+class LightWithKey(KeyFunding, LightNode):
+    pass
+
+
 def attach(path: str) -> dict[str, Node]:
     nodes = {}
     for spec in json.loads(Path(path).read_text()):
-        node = (ZebraWithKey if spec["kind"] == "zebrad" else Node)(spec)
+        node = {"zebrad": ZebraWithKey, "lightwalletd": LightWithKey}.get(spec["kind"], Node)(spec)
         network = node.rpc("getblockchaininfo")["chain"]
         require(network in TEST_NETWORKS[node.chain], f"{node.chain}: network {network!r} refused, test networks only")
         nodes[node.chain] = node
