@@ -18,10 +18,14 @@ for _chain, _fees in LAB_FEES.items():
 
 class PublicSwapTest(unittest.TestCase):
     def test_main_networks_are_refused(self):
+        for short, kind in (("bitcoin-cash", "bchn"), ("litecoin", "litecoind")):
+            self.refuses_main_networks(short, kind)
+
+    def refuses_main_networks(self, short, kind):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "nodes.json"
             path.write_text(json.dumps([{"chain": c, "kind": k, "rpcPort": 1, "cookie": "x"}
-                                        for c, k in (("bitcoin", "bitcoind"), ("bitcoin-cash", "bchn"))]))
+                                        for c, k in (("bitcoin", "bitcoind"), (short, kind))]))
             for network in ("main", "chip", "regtest", ""):
                 with mock.patch("lab_nodes.Rpc.__call__", return_value={"chain": network}):
                     with self.assertRaisesRegex(Fail, "refused, test networks only"):
@@ -39,7 +43,8 @@ class PublicSwapTest(unittest.TestCase):
 
     def test_both_modes_have_a_safe_order(self):
         for blocks in public_swap.BLOCKS.values():
-            self.assertTrue(swap_engine.safe_order("bitcoin", blocks["long"], "bitcoin-cash", blocks["short"]))
+            for short in public_swap.SHORTS:
+                self.assertTrue(swap_engine.safe_order("bitcoin", blocks["long"], short, blocks[short]))
 
     def test_every_fee_leaves_most_of_the_amount(self):
         for chain, fees in public_swap.FEES.items():

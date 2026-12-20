@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rehearsal of public_swap.py on private Regtest nodes: settlement, refund, and `run` killed half-way.
 
-    unshare -Urnm bash -c 'ip link set lo up; python3 -B rehearse_public_swap.py nodes.json'
+    unshare -Urnm bash -c 'ip link set lo up; python3 -B rehearse_public_swap.py nodes.json litecoin'
 
 Blocks arrive about every second, whatever the parties do, as on a public network.
 """
@@ -57,10 +57,10 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="exchange-lab-") as name:
         tmp, daemons, stop, failures = Path(name), [], threading.Event(), []
         try:
-            for chain in (public_swap.LONG, public_swap.SHORT):
+            for chain in (public_swap.LONG, sys.argv[2]):
                 kind, binary = binaries[chain][0][:2]
                 daemons.append(Daemon(kind, binary, tmp / chain).start())
-                daemons[-1].mine(110)
+                daemons[-1].mine(440 if chain == "litecoin" else 110)  # past MWEB activation
             specs = [d.spec for d in daemons]
             config = tmp / "nodes.json"
             config.write_text(json.dumps(specs))
@@ -71,7 +71,7 @@ def main() -> None:
                 locks = (1, 1) if mode == "settle" else (1, 0)
                 got = tuple(len(row[leg]["locks"]) for leg in ("long", "short"))
                 require(row["result"] == want and got == locks and not failures, f"{row} {failures}")
-                print(json.dumps({"rehearsal": mode, "killed": kill, "status": "PASS", "result": row["result"]}), flush=True)
+                print(json.dumps({"rehearsal": mode, "short": sys.argv[2], "killed": kill, "status": "PASS", "result": row["result"]}), flush=True)
         finally:
             stop.set()
             for d in daemons:

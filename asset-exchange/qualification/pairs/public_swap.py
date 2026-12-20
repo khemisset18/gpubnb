@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""One HTLC swap on PUBLIC TEST networks: Bitcoin Signet against Bitcoin Cash testnet4. Coins without any value.
+"""One HTLC swap on PUBLIC TEST networks: Bitcoin Signet against Bitcoin Cash testnet4 or Litecoin testnet.
+Coins without any value. nodes.json holds one node per chain and so chooses the pair.
 
     public_swap.py address <directory> <nodes.json>                     where to send faucet coins; balances
     public_swap.py start   <directory> <nodes.json> <settle|refund>     new keys, signers and terms
@@ -26,17 +27,18 @@ import swap_engine
 from lab_nodes import CHAINS, Fail, Node, require
 from signer_service import SignerProcess
 
-TEST_NETWORKS = {"bitcoin": {"signet"}, "bitcoin-cash": {"test4", "testnet4"}}
-LONG, SHORT = "bitcoin", "bitcoin-cash"
-AMOUNT = {"bitcoin": 100_000, "bitcoin-cash": 50_000}
+TEST_NETWORKS = {"bitcoin": {"signet"}, "bitcoin-cash": {"test4", "testnet4"}, "litecoin": {"test"}}
+LONG, SHORTS = "bitcoin", ("bitcoin-cash", "litecoin")
+AMOUNT = {"bitcoin": 100_000, "bitcoin-cash": 50_000, "litecoin": 200_000}
 # The laboratory ladder goes far above Signet fees, up to more than the amount itself.
-FEES = {"bitcoin": [300, 5_000], "bitcoin-cash": [10_000]}
-BLOCKS = {"settle": {"long": 34, "short": 14}, "refund": {"long": 20, "short": 7}}
+FEES = {"bitcoin": [300, 5_000], "bitcoin-cash": [10_000], "litecoin": [3_000, 20_000]}
+BLOCKS = {"settle": {"long": 34, "bitcoin-cash": 14, "litecoin": 48},
+          "refund": {"long": 20, "bitcoin-cash": 7, "litecoin": 20}}
 NETWORK = "public-test"
 
 
 def check_terms(t: dict) -> None:
-    require(t["network"] == NETWORK and (t["long"], t["short"]) == (LONG, SHORT), "public test network terms only")
+    require(t["network"] == NETWORK and t["long"] == LONG and t["short"] in SHORTS, "public test network terms only")
     swap_engine_check({**t, "network": "regtest"})
 
 
@@ -52,7 +54,7 @@ def attach(path: str) -> dict[str, Node]:
         network = node.rpc("getblockchaininfo")["chain"]
         require(network in TEST_NETWORKS[node.chain], f"{node.chain}: network {network!r} refused, test networks only")
         nodes[node.chain] = node
-    require(set(nodes) == {LONG, SHORT}, "one Signet node and one Bitcoin Cash testnet4 node expected")
+    require(len(nodes) == 2 and LONG in nodes, "one Signet node and one node of another test network expected")
     return nodes
 
 
@@ -74,10 +76,15 @@ def signer(root: Path, party: str) -> SignerProcess:
     return out
 
 
+def short_of(nodes) -> str:
+    return next(c for c in nodes if c != LONG)
+
+
 def start(root: Path, nodes, mode: str) -> None:
+    short = short_of(nodes)
     require(not (root / "mode").exists(), "this directory already holds a swap")
     secret, public = os.urandom(32), {}
-    legs = {"long": nodes[LONG], "short": nodes[SHORT]}
+    legs = {"long": nodes[LONG], "short": nodes[short]}
     dest = {p: {leg: n.new_spk().hex() for leg, n in legs.items()} for p in ("alice", "bob")}
     for p in ("alice", "bob"):
         policy = {n.chain: {"allowed": [dest[p][leg]], "maxFee": FEES[n.chain][-1]}
@@ -85,11 +92,11 @@ def start(root: Path, nodes, mode: str) -> None:
         public[p] = SignerProcess(root / f"signer-{p}", policy).public
         (root / f"signer-{p}.pub").write_text(public[p].hex())
     heights = {leg: n.height() for leg, n in legs.items()}
-    terms = {"version": 1, "network": NETWORK, "long": LONG, "short": SHORT, "feeBps": 0,
+    terms = {"version": 1, "network": NETWORK, "long": LONG, "short": short, "feeBps": 0,
              "secretHash": hashlib.sha256(secret).hexdigest(), **{p: k.hex() for p, k in public.items()},
              **{leg + "Amount": AMOUNT[n.chain] for leg, n in legs.items()},
              **{leg + "Start": h for leg, h in heights.items()},
-             **{leg + "Lock": h + BLOCKS[mode][leg] for leg, h in heights.items()}}
+             **{leg + "Lock": h + BLOCKS[mode]["long" if leg == "long" else short] for leg, h in heights.items()}}
     check_terms(terms)
     for p in ("alice", "bob"):
         d = root / p
@@ -105,6 +112,8 @@ def start(root: Path, nodes, mode: str) -> None:
 
 
 def run(root: Path, nodes, pause=45) -> None:
+    short = json.loads((root / "alice" / "terms.json").read_text())["short"]
+    require(short in nodes, f"this swap needs a {short} node")
     mode, final = (root / "mode").read_text(), ("settled", "refunded", "unexposed", "LOST")
     guard = open(root / "run.lock", "w")  # held until this process ends, however it ends
     fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -117,7 +126,7 @@ def run(root: Path, nodes, pause=45) -> None:
                 if p == "bob" and mode == "refund":
                     continue
                 try:
-                    engine = swap_engine.Engine(root / p, nodes={"long": [nodes[LONG]], "short": [nodes[SHORT]]})
+                    engine = swap_engine.Engine(root / p, nodes={"long": [nodes[LONG]], "short": [nodes[short]]})
                     try:
                         states[p] = engine.tick()
                     finally:
@@ -139,7 +148,7 @@ def run(root: Path, nodes, pause=45) -> None:
         for s in signers:
             s.process.terminate()
     terms, out = json.loads((root / "alice" / "terms.json").read_text()), {}
-    for leg, chain in (("long", LONG), ("short", SHORT)):
+    for leg, chain in (("long", LONG), ("short", short)):
         n = nodes[chain]
         view = n.scan(n.lock_spk(swap_engine.scripts(terms)[leg]), terms[leg + "Start"])
         out[leg] = {"chain": chain, "locks": [f"{t}:{i}" for t, i in view["outputs"]],
