@@ -1529,7 +1529,7 @@
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
-    "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
+    "réseau public (Signet/Testnet) non essayé",
     "frais Mainnet non mesurés",
     "application Ledger essayée en émulateur, pas sur un appareil",
     "audit indépendant",
@@ -1566,7 +1566,7 @@
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
-    "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
+    "réseau public (Signet/Testnet) non essayé",
     "frais Mainnet non mesurés",
     "application Ledger essayée en émulateur, pas sur un appareil",
     "audit indépendant",
@@ -1603,7 +1603,7 @@
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
-    "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
+    "réseau public (Signet/Testnet) non essayé",
     "frais Mainnet non mesurés",
     "application Ledger essayée en émulateur, pas sur un appareil",
     "audit indépendant",
@@ -1640,7 +1640,7 @@
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
-    "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
+    "réseau public (Signet/Testnet) non essayé",
     "frais Mainnet non mesurés",
     "signataire matériel non essayé",
     "audit indépendant",
@@ -1679,7 +1679,7 @@
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
-    "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
+    "réseau public (Signet/Testnet) non essayé",
     "frais Mainnet non mesurés",
     "signataire matériel non essayé",
     "audit indépendant",
@@ -1718,7 +1718,7 @@
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
-    "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
+    "réseau public (Signet/Testnet) non essayé",
     "frais Mainnet non mesurés",
     "signataire matériel non essayé",
     "audit indépendant",
@@ -1757,7 +1757,7 @@
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
-    "réseau public non essayé : pas de pièces de test",
+    "réseau public non essayé",
     "signataire matériel non pris en charge par BasicSwap",
     "audit indépendant",
     "avis juridique MiCA/AMLR",
@@ -1794,7 +1794,7 @@
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
-    "réseau public non essayé : pas de pièces de test",
+    "réseau public non essayé",
     "signataire matériel non pris en charge par BasicSwap",
     "audit indépendant",
     "avis juridique MiCA/AMLR",
@@ -1833,7 +1833,7 @@
    "blockers": [
     "échange direct impossible : l'identifiant d'une transaction DOGE peut changer, le remboursement signé d'avance ne tiendrait pas",
     "route en deux échanges non atomique de bout en bout",
-    "réseau public non essayé : pas de pièces de test",
+    "réseau public non essayé",
     "signataire matériel non pris en charge par BasicSwap",
     "audit indépendant",
     "avis juridique MiCA/AMLR",
@@ -1868,7 +1868,7 @@
    "blockers": [
     "échange direct non implémenté : aucun logiciel libre, pas de verrou relatif sur Zcash, signature perdue à chaque mise à niveau ; conception et audit à financer",
     "route en deux échanges non atomique de bout en bout",
-    "réseau public non essayé : pas de pièces de test",
+    "réseau public non essayé",
     "signataire matériel non pris en charge par BasicSwap",
     "audit indépendant",
     "avis juridique MiCA/AMLR",
@@ -1883,7 +1883,7 @@
    "initialState": "Identité et documents seulement",
    "recovered": "—",
    "changes": "jambe BCH ajoutée : P2SH, signature FORKID (19/12)",
-   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; règlement, remboursement et pannes avec des nœuds séparés par partie",
+   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; règlement, remboursement et pannes avec des nœuds séparés par partie ; BTC Signet contre BCH testnet4",
    "results": "44/44 par paire (19/12)",
    "evidence": [
     {
@@ -1897,11 +1897,15 @@
     {
      "kind": "doc",
      "ref": "asset-exchange/qualification/evidence/2026-12-19-separate-nodes/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-19-public-test-networks/REPORT.md"
     }
    ],
    "licences": "Bitcoin Cash Node MIT",
    "blockers": [
-    "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
+    "réseau public : BTC/BCH seulement, un règlement et un remboursement BTC ; autres paires BCH non essayées",
     "frais Mainnet non mesurés",
     "application Ledger essayée en émulateur, pas sur un appareil",
     "audit indépendant",
@@ -1936,7 +1940,7 @@
    ],
    "licences": "pearld ISC",
    "blockers": [
-    "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
+    "réseau public (Signet/Testnet) non essayé",
     "frais Mainnet non mesurés",
     "signataire matériel non essayé",
     "audit indépendant",
@@ -1972,6 +1976,10 @@
     {
      "kind": "test",
      "ref": "asset-exchange/qualification/pairs/qualify_ledger.py"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-19-public-test-networks/REPORT.md"
     }
    ],
    "licences": "code GPUbnb ; application Ledger Apache-2.0, outil de test non distribué",
@@ -1979,7 +1987,7 @@
     "aucun appareil physique essayé",
     "l'écran Ledger ne montre ni la date de remboursement ni le rôle",
     "ZEC, PRL et XMR sans application essayée",
-    "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
+    "réseau public : signataire factice seulement",
     "frais Mainnet non mesurés",
     "audit indépendant",
     "avis juridique MiCA/AMLR"
@@ -2011,11 +2019,15 @@
     {
      "kind": "doc",
      "ref": "asset-exchange/qualification/evidence/2026-12-19-separate-nodes/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-19-public-test-networks/REPORT.md"
     }
    ],
    "licences": "code GPUbnb",
    "blockers": [
-    "réseau public (Signet/Testnet) non essayé : pas de pièces de test",
+    "réseau public : un remboursement BTC essayé, pas de panne",
     "frais Mainnet non mesurés",
     "application Ledger essayée en émulateur, pas sur un appareil",
     "audit indépendant",
