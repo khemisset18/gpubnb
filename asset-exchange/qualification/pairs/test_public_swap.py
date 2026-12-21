@@ -68,6 +68,25 @@ class PublicSwapTest(unittest.TestCase):
                          [("aa", 0, 10 * 10**8, 851, False), ("bb", 0, 2 * 10**8, 998, True)])
         self.assertEqual(own, b"\x51\x20" + bytes.fromhex(key)[1:])
 
+    def test_two_swaps_never_spend_the_same_test_coin(self):
+        key = "02" + "11" * 32
+        with tempfile.TemporaryDirectory() as tmp:
+            node = public_swap.PearlWithKey({"chain": "pearl", "kind": "pearld", "rpcPort": 1, "cookie": "x",
+                                             "minerPublic": key, "minerKey": str(Path(tmp) / "key.pem")})
+            own = node.new_spk().hex()
+            coins = [{"txid": t, "outputIndex": 1, "script": own, "satoshis": 10**9, "height": 10, "coinbase": False}
+                     for t in ("aa" * 32, "bb" * 32)]
+            with mock.patch.object(node, "coins", return_value=coins), \
+                    mock.patch.object(node, "height", return_value=100), \
+                    mock.patch.object(node, "lock_spk", return_value=b"\x51\x20" + b"\x33" * 32), \
+                    mock.patch.object(public_swap, "FileKey"), \
+                    mock.patch.object(public_swap.taproot, "sign_with_key", return_value=b"s" * 64):
+                spent = [node.funding(b"script", 5 * 10**7) for _ in range(2)]
+                with self.assertRaisesRegex(Fail, "no spendable test coin"):
+                    node.funding(b"script", 5 * 10**7)
+            self.assertEqual((Path(tmp) / "key.pem.reserved").read_text().split(), ["aa" * 32 + ":1", "bb" * 32 + ":1"])
+            self.assertNotEqual(spent[0][0], spent[1][0])
+
     def test_terms(self):
         terms = {"version": 1, "network": "public-test", "long": "bitcoin", "short": "bitcoin-cash", "feeBps": 0,
                  "alice": "a", "bob": "b", "longStart": 100, "shortStart": 100, "longLock": 134, "shortLock": 114}

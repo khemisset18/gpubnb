@@ -75,22 +75,37 @@ class KeyFunding:
     """No wallet on Zcash nor Pearl: the faucet coins belong to one test key, and change goes back to it."""
 
     def funding(self, script: bytes, amount: int) -> tuple[str, bytes]:
+        """Swaps running side by side share the key: each coin is reserved, under a lock, before it is spent.
+        Without this two of them picked the same coin on 21/12 and the second deposit could never confirm."""
+        reserved = Path(self.spec["minerKey"] + ".reserved")
+        with open(reserved, "a+") as book:
+            fcntl.flock(book, fcntl.LOCK_EX)
+            book.seek(0)
+            taken = set(book.read().split())
+            txid, raw, point = self._funding(script, amount, taken)
+            book.write(point + "\n")
+            book.flush()
+            os.fsync(book.fileno())
+        return txid, raw
+
+    def _funding(self, script: bytes, amount: int, taken: set[str]) -> tuple[str, bytes, str]:
         key, own, fee = FileKey(Path(self.spec["minerKey"])), self.new_spk(), self.cfg["fees"][0]
         for u in self.coins(own):
             value, change = u["satoshis"], u["satoshis"] - amount - fee
             # 100 blocks for a mining reward, which the rehearsal spends; one for any other coin.
             depth = 100 if u.get("coinbase", True) else 1
-            if change < 100_000 or u["height"] > self.height() + 1 - depth or u["script"] != own.hex():
+            point = f"{u['txid']}:{u['outputIndex']}"
+            if change < 100_000 or u["height"] > self.height() + 1 - depth or u["script"] != own.hex() or point in taken:
                 continue
             inputs = [{"txid": u["txid"], "vout": u["outputIndex"], "sequence": 0xFFFFFFFE}]
             outputs = [(amount, self.lock_spk(script)), (change, own)]
             if self.chain == "pearl":  # key path of the untweaked test key, as in the laboratory
                 sig = taproot.sign_with_key(key, taproot.digest(inputs, 0, [(value, own)], outputs, 0))
-                return taproot.txid(inputs, outputs, 0), serialize_witness_tx(2, inputs, outputs, [[sig]], 0)
+                return taproot.txid(inputs, outputs, 0), serialize_witness_tx(2, inputs, outputs, [[sig]], 0), point
             branch = self.next_branch()
             sig = key.sign(legs.zip244_sighash(branch, inputs, 0, [(value, own)], outputs, 0))
             return (legs.v5_txid(branch, inputs, outputs, 0),
-                    legs.serialize_v5(branch, inputs, [legs.push(sig) + legs.push(key.public)], outputs, 0))
+                    legs.serialize_v5(branch, inputs, [legs.push(sig) + legs.push(key.public)], outputs, 0), point)
         raise Fail(f"{self.chain}: no spendable test coin on this key")
 
 
