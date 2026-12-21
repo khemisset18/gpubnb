@@ -45,7 +45,7 @@ BLOCKS = {"settle": {"long": 34, "bitcoin-cash": 14, "litecoin": 48, "zcash": 30
 # Other directions: (long, short) -> blocks per mode. Measured on 21/12 Signet ran up to three times slower than
 # 10 minutes and Pearl testnet2 faster than its nominal 194 s (about 140 s): these keep the order of the two refunds
 # even then, beyond what safe_order assumes.
-OTHER_PAIRS = {("pearl", "bitcoin"): {"settle": (180, 10), "refund": (80, 4)},
+OTHER_PAIRS = {("pearl", "bitcoin"): {"settle": (180, 10), "refund": (130, 7)},
                ("pearl", "zcash"): {"settle": (150, 300), "refund": (80, 120)},
                ("zcash", "pearl"): {"settle": (816, 40), "refund": (480, 20)}}
 

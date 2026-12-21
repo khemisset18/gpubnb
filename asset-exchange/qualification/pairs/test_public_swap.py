@@ -94,6 +94,13 @@ class PublicSwapTest(unittest.TestCase):
                 self.assertLess(short_blocks * worst[short][1] + swap_engine.SAFETY_SECONDS,
                                 long_blocks * worst[long][0], (long, short))
 
+    def test_alice_can_still_lock_at_the_start(self):
+        # the engine refuses to lock with too few short blocks left: such a swap could never start
+        for long, short in [("bitcoin", s) for s in public_swap.SHORTS] + list(public_swap.OTHER_PAIRS):
+            for mode in ("settle", "refund"):
+                self.assertGreater(public_swap.blocks(mode, long, short)[1],
+                                   swap_engine.CLAIM_MARGIN + swap_engine.MIN_CONF, (long, short, mode))
+
     def test_other_directions_terms(self):
         for (long, short) in public_swap.OTHER_PAIRS:
             long_blocks, short_blocks = public_swap.blocks("settle", long, short)
