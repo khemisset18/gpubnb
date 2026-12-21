@@ -1,0 +1,131 @@
+{
+ "terms": {
+  "version": 1,
+  "network": "public-test",
+  "long": "bitcoin",
+  "short": "pearl",
+  "feeBps": 0,
+  "alice": "03a5b643c49755cc9d52dde23f19ccb9f8d16b2b77ffcc03075f7df6505af07e95",
+  "bob": "02472f064fdbad577074c6d2a24ef2e32e4fe3dc1d747f3e7a9e27266067c951ed",
+  "longAmount": 100000,
+  "shortAmount": 50000000,
+  "longStart": 336128,
+  "shortStart": 174134,
+  "longLock": 336148,
+  "shortLock": 174154,
+  "hashlock": "4a987b6d13f133d4514fa7c0481879ea2f2c3c1e7d7576f6f9f776fb64270672"
+ },
+ "result": {
+  "mode": "refund",
+  "result": {
+   "alice": "refunded"
+  },
+  "long": {
+   "chain": "bitcoin",
+   "locks": [
+    "0093bdd81035f529c3b6673be350b47eae7006ca528c35f5d3bae33a545667b1:1"
+   ],
+   "spends": [
+    "3f74f027c6d776946359c4c388452da6e86bf45478c943aa127e5dfec9ee031b"
+   ]
+  },
+  "short": {
+   "chain": "pearl",
+   "locks": [],
+   "spends": []
+  }
+ },
+ "nodes": {
+  "bitcoin": "/Satoshi:31.1.0/",
+  "pearl": "/pearlwire:0.5.0/pearld:1.6.3/"
+ },
+ "transactions": [
+  {
+   "chain": "bitcoin",
+   "height": 336129,
+   "block": "00000004f427fb45fa05c809f1a2acca68bb0b2462093a28348e816461f1c07a",
+   "txid": "0093bdd81035f529c3b6673be350b47eae7006ca528c35f5d3bae33a545667b1",
+   "outputs": [
+    "0.00097932",
+    "0.00100000"
+   ],
+   "hex": "0200000000010238aac0287aa77145a631fc056fc0b567b52a829bf431be1ca0516ee74b66a58a0100000000fdffffff30a3089913075233dcfe16dfed48b639605fc3c16e125cebb8e2e148fc66635c0000000000fdffffff028c7e010000000000225120f749507f9e4c9fb5d4b3451926ea177bdc374f34d9ad84ae868305239d191d20a086010000000000220020730febbc01e9cf41ee45318e7b9bad725bec025ea5e28c1071ec3dc3e078ec4401408f3b3f6664c18ff84c07092392aeddabaebcb35a137d49221f8e6322fd55d43c38d49e942985d8f47df09295e65561e6052eeac35f7b40a5b7f2a6c4e5eb39a1024730440220145bd9f8066e4278c49773e6d5a9edb943a26e83e01ce2b64b8017dab7fc02f0022006065703251364f0b5af3297867280c30fdcc46d24317dfbaaf66df591e4d293012103c3c7031412c658181fe1eeda1cbfb888348bdaebb016684a37eeb8ba7233466500000000",
+   "source": "mempool.space"
+  },
+  {
+   "chain": "bitcoin",
+   "height": 336157,
+   "block": "0000000f953590ee4694facb29cbd605a9b3102927085797d1876beb64d432aa",
+   "txid": "3f74f027c6d776946359c4c388452da6e86bf45478c943aa127e5dfec9ee031b",
+   "outputs": [
+    "0.00095000"
+   ],
+   "hex": "02000000000101b16756543ae3bad3f5358c52ca0670ae7eb450e33b67b6c329f53510d8bd93000100000000fdffffff011873010000000000160014a37d3821b7fec5927865920719f16c5eea1c3a2003483045022100ef9962ea67338133a16d2cb63dba2b36fa45d749a8757773b75db7882cff31700220416f2da8ca852562e65b651ee6fd78350ef22e31d477321a7b91c64ed1bb13c10100766382012088a8204a987b6d13f133d4514fa7c0481879ea2f2c3c1e7d7576f6f9f776fb64270672882102472f064fdbad577074c6d2a24ef2e32e4fe3dc1d747f3e7a9e27266067c951edac6703142105b1752103a5b643c49755cc9d52dde23f19ccb9f8d16b2b77ffcc03075f7df6505af07e95ac6814210500",
+   "source": "mempool.space"
+  }
+ ],
+ "log": [
+  {
+   "at": "2026-12-21T05:54:57Z",
+   "party": "alice",
+   "tips": {
+    "long": 336128,
+    "short": 174134
+   },
+   "state": "running",
+   "ownLock": [
+    "0093bdd81035f529c3b6673be350b47eae7006ca528c35f5d3bae33a545667b1",
+    1
+   ],
+   "notes": [
+    "funding sent: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T10:33:04Z",
+   "party": "alice",
+   "tips": {
+    "long": 336156,
+    "short": 174180
+   },
+   "state": "running",
+   "ownLock": [
+    "0093bdd81035f529c3b6673be350b47eae7006ca528c35f5d3bae33a545667b1",
+    1
+   ],
+   "notes": [
+    "REFUND_LONG level 0: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T10:33:50Z",
+   "party": "alice",
+   "tips": {
+    "long": 336156,
+    "short": 174222
+   },
+   "state": "running",
+   "ownLock": [
+    "0093bdd81035f529c3b6673be350b47eae7006ca528c35f5d3bae33a545667b1",
+    1
+   ],
+   "notes": [
+    "REFUND_LONG level 1: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T12:54:27Z",
+   "party": "alice",
+   "tips": {
+    "long": 336165,
+    "short": 174277
+   },
+   "state": "refunded",
+   "ownLock": [
+    "0093bdd81035f529c3b6673be350b47eae7006ca528c35f5d3bae33a545667b1",
+    1
+   ],
+   "notes": []
+  }
+ ]
+}

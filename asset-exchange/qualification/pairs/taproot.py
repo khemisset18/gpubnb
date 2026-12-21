@@ -154,7 +154,7 @@ def txid(inputs, outputs, locktime: int, version: int = 2) -> str:
 
 def address(spk: bytes, prefix: str) -> str:
     """Bech32m address of a witness v1 output (BIP 350). Laboratory prefixes only."""
-    if prefix != "rprl" or len(spk) != 34 or spk[:2] != b"\x51\x20":
+    if prefix not in ("rprl", "tprl") or len(spk) != 34 or spk[:2] != b"\x51\x20":
         raise ValueError("Regtest/Simnet witness v1 output expected")
     bits = "".join(f"{b:08b}" for b in spk[2:]) + "0000"
     data = [1] + [int(bits[i:i + 5], 2) for i in range(0, 260, 5)]

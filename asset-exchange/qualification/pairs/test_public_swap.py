@@ -19,7 +19,7 @@ for _chain, _fees in LAB_FEES.items():
 
 class PublicSwapTest(unittest.TestCase):
     def test_main_networks_are_refused(self):
-        for short, kind in (("bitcoin-cash", "bchn"), ("litecoin", "litecoind"), ("zcash", "zebrad")):
+        for short, kind in (("bitcoin-cash", "bchn"), ("litecoin", "litecoind"), ("zcash", "zebrad"), ("pearl", "pearld")):
             self.refuses_main_networks(short, kind)
 
     def refuses_main_networks(self, short, kind):
@@ -27,7 +27,7 @@ class PublicSwapTest(unittest.TestCase):
             path = Path(tmp) / "nodes.json"
             path.write_text(json.dumps([{"chain": c, "kind": k, "rpcPort": 1, "cookie": "x"}
                                         for c, k in (("bitcoin", "bitcoind"), (short, kind))]))
-            for network in ("main", "chip", "regtest", ""):
+            for network in ("main", "mainnet", "chip", "regtest", "simnet", "testnet", ""):
                 with mock.patch("lab_nodes.Rpc.__call__", return_value={"chain": network}):
                     with self.assertRaisesRegex(Fail, "refused, test networks only"):
                         public_swap.attach(str(path))
@@ -44,6 +44,29 @@ class PublicSwapTest(unittest.TestCase):
         self.assertTrue(seen(100, 900))
         self.assertFalse(seen(100, 3 * 3600))  # stopped for hours, not yet told about newer blocks
         self.assertFalse(seen(116, 900))       # knows about blocks it does not have
+
+    def test_pearl_coins_are_unspent_outputs_of_the_test_key(self):
+        key = "02" + "11" * 32
+        node = public_swap.PearlWithKey({"chain": "pearl", "kind": "pearld", "rpcPort": 1, "cookie": "x",
+                                         "minerPublic": key})
+        own, other = node.new_spk(), b"\x51\x20" + b"\x22" * 32
+        txs = [{"txid": "aa", "confirmations": 150, "vout": [
+                    {"n": 0, "value": "10", "scriptPubKey": {"hex": own.hex()}},
+                    {"n": 1, "value": "5", "scriptPubKey": {"hex": other.hex()}}]},
+               {"txid": "bb", "confirmations": 3, "vout": [{"n": 0, "value": "2", "scriptPubKey": {"hex": own.hex()}}]},
+               {"txid": "cc", "confirmations": 200, "vout": [{"n": 0, "value": "7", "scriptPubKey": {"hex": own.hex()}}]}]
+        replies = {"getblockcount": 1000, "searchrawtransactions": txs}
+
+        def rpc(method, *params):
+            if method == "gettxout":
+                return None if params[0] == "cc" else {"value": 1}  # cc is already spent
+            return replies[method]
+
+        with mock.patch("lab_nodes.Rpc.__call__", side_effect=rpc):
+            coins = node.coins(own)
+        self.assertEqual([(c["txid"], c["outputIndex"], c["satoshis"], c["height"]) for c in coins],
+                         [("aa", 0, 10 * 10**8, 851), ("bb", 0, 2 * 10**8, 998)])
+        self.assertEqual(own, b"\x51\x20" + bytes.fromhex(key)[1:])
 
     def test_terms(self):
         terms = {"version": 1, "network": "public-test", "long": "bitcoin", "short": "bitcoin-cash", "feeBps": 0,

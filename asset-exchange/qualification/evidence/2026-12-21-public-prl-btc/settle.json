@@ -1,0 +1,203 @@
+{
+ "terms": {
+  "version": 1,
+  "network": "public-test",
+  "long": "bitcoin",
+  "short": "pearl",
+  "feeBps": 0,
+  "alice": "03ac52289ad3a26ca4dd9466ff8da8345d39da9cf5b1d2433bf2c16b39b9dfcf2c",
+  "bob": "0358418e0eea9761b0d7b569cdcb63fe3fb2d71b48a82e3f4778627bec6f9ff4c6",
+  "longAmount": 100000,
+  "shortAmount": 50000000,
+  "longStart": 336128,
+  "shortStart": 174133,
+  "longLock": 336162,
+  "shortLock": 174173,
+  "hashlock": "27fffc859ab0214afa47b006cce785795c6fbd7c756a1470dcf74bb4fa9acf3f"
+ },
+ "result": {
+  "mode": "settle",
+  "result": {
+   "alice": "settled",
+   "bob": "settled"
+  },
+  "long": {
+   "chain": "bitcoin",
+   "locks": [
+    "8aa5664be76e51a01cbe31f49b822ab567b5c06f05fc31a64571a77a28c0aa38:0"
+   ],
+   "spends": [
+    "7811f460dc02669e55ad5f6f35126e141fac976c516beb4dcac81b415edc7956"
+   ]
+  },
+  "short": {
+   "chain": "pearl",
+   "locks": [
+    "a266f3a3ccd84ac2d59c7f39568f92db2da24bf4cb2bfd1a35c1de81c6bf03f3:0"
+   ],
+   "spends": [
+    "38d840e3f3cfadd067fe314d983d762cb49eb89f2b9ac82447b8605b139cd1ba"
+   ]
+  }
+ },
+ "nodes": {
+  "bitcoin": "/Satoshi:31.1.0/",
+  "pearl": "/pearlwire:0.5.0/pearld:1.6.3/"
+ },
+ "transactions": [
+  {
+   "chain": "bitcoin",
+   "height": 336129,
+   "block": "00000004f427fb45fa05c809f1a2acca68bb0b2462093a28348e816461f1c07a",
+   "txid": "8aa5664be76e51a01cbe31f49b822ab567b5c06f05fc31a64571a77a28c0aa38",
+   "outputs": [
+    "0.00100000",
+    "0.00098454"
+   ],
+   "hex": "020000000001026782afd1bc6f1aaf09ea3e997df088f866fb51da7492539894357682107054e60000000000fdffffff22cdacff12b24e4d22f9bbd7571508e437328d03613f5aa41e406d4fc7bae6cf0000000000fdffffff02a08601000000000022002006d1c54fe38fe1288361c6532cb61632b4831352432d7f06fb7310f2cb0f596796800100000000002251205d6169fb8ab8228a1561a95f4ab3fc393fd70399ec03f696cc6fc99cfba8ccb302473044022002ef48c14812f15b0d9c790c1cc7c7bd6487287ee678f4d3352e1bfd370d314202205a6dd39a476d629b9b7025ca905c55f0d5082da977d48348a61b1fc61f401fba012103b72eb5ec698d730342a4cba06b00ebee5470f7f3540f3b64b642180f3e6df8fc0247304402207b4e5a6d8459fff7d68e9ae3d5972658ebf68d5744d036f06b0698e5d106a7d90220509f6b8a08c3d08baf4976ec4cd98a95c232c3e247abe8033f649485b0b98a12012103bf2acc27d9bba3b012c26c47604e5630d3152412c3a2a8610bc89f824e3df4aa00000000",
+   "source": "mempool.space"
+  },
+  {
+   "chain": "bitcoin",
+   "height": 336131,
+   "block": "00000006005a1ebe704eb02c3da36601144355ddeb204cfa8582ff48ac49df92",
+   "txid": "7811f460dc02669e55ad5f6f35126e141fac976c516beb4dcac81b415edc7956",
+   "outputs": [
+    "0.00099700"
+   ],
+   "hex": "0200000000010138aac0287aa77145a631fc056fc0b567b52a829bf431be1ca0516ee74b66a58a0000000000fdffffff0174850100000000001600146341486923f62ef57750e7d70cd53341d5d950850447304402203621274e07454e66082309a04b1c369bb2fa498e4005d95c0802279a9c251c0602206205e78c072c247c2c81ff35bbdb1cc9f326a38a98bdfde5a4b1f4215cd949740120310f0fb5d72cfc604b702b434acf019d536e391555c61ca71c564b5265da3eff0101766382012088a82027fffc859ab0214afa47b006cce785795c6fbd7c756a1470dcf74bb4fa9acf3f88210358418e0eea9761b0d7b569cdcb63fe3fb2d71b48a82e3f4778627bec6f9ff4c6ac6703222105b1752103ac52289ad3a26ca4dd9466ff8da8345d39da9cf5b1d2433bf2c16b39b9dfcf2cac6800000000",
+   "source": "mempool.space"
+  },
+  {
+   "chain": "pearl",
+   "height": 174141,
+   "block": "43ab9bd3f1e37a98648f78469c08f50458c9394c07e5a55542cefb827e11c3d6",
+   "txid": "a266f3a3ccd84ac2d59c7f39568f92db2da24bf4cb2bfd1a35c1de81c6bf03f3",
+   "outputs": [
+    "0.50000000",
+    "9.49998000"
+   ],
+   "hex": "0200000000010161ef26be2c0c2323cd871a858f6dfbb51d527a75b1f99db35de0a9ed653410430000000000feffffff0280f0fa0200000000225120c910823dcc301f9501e59ca96b763eac5058d7aaa54a1a9066d58510a51272d9b0d19f38000000002251207edff3f5ec62e6d9099c82b033419e3dcea00e1ee4894ad7c3a696cdd3b479610141750919ba1ba3cd9bef283cf23ae96a800bc250eed501aa49925d9b4c91298c361099830a29493901a0e5320aaac08552ab426f382cd49d84785f1daf5d6529d00100000000",
+   "source": "pearld"
+  },
+  {
+   "chain": "pearl",
+   "height": 174144,
+   "block": "76123909de2f7bf2ac3de0e0c98a5705e7af35ea90890d1bb10937fbe4d7671a",
+   "txid": "38d840e3f3cfadd067fe314d983d762cb49eb89f2b9ac82447b8605b139cd1ba",
+   "outputs": [
+    "0.49998000"
+   ],
+   "hex": "02000000000101f303bfc681dec1351afd2bcbf44ba22ddb928f56397f9cd5c24ad8cca3f366a20000000000fdffffff01b0e8fa02000000002251207edff3f5ec62e6d9099c82b033419e3dcea00e1ee4894ad7c3a696cdd3b47961044160ecd7141fd272fbd05fe2fc95ec9bffbe91ca499877fabda56e1898244c993326518582b4fd32a6a15b22a4bc535a315ea8f523f6462dde9cf1b5515162cee80120310f0fb5d72cfc604b702b434acf019d536e391555c61ca71c564b5265da3eff4982012088a82027fffc859ab0214afa47b006cce785795c6fbd7c756a1470dcf74bb4fa9acf3f8820ac52289ad3a26ca4dd9466ff8da8345d39da9cf5b1d2433bf2c16b39b9dfcf2cac41c150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0f2d87c296330e16058d3dc935dbc46730df48364bd8d662289989678daadc1d100000000",
+   "source": "pearld",
+   "note": "pearld getrawtransaction answers from its mempool, where this mined transaction stayed; block found with getblock"
+  }
+ ],
+ "log": [
+  {
+   "at": "2026-12-21T05:53:51Z",
+   "party": "alice",
+   "tips": {
+    "long": 336128,
+    "short": 174133
+   },
+   "state": "running",
+   "ownLock": [
+    "8aa5664be76e51a01cbe31f49b822ab567b5c06f05fc31a64571a77a28c0aa38",
+    0
+   ],
+   "notes": [
+    "funding sent: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T05:53:51Z",
+   "party": "bob",
+   "tips": {
+    "short": 174133,
+    "long": 336128
+   },
+   "state": "running",
+   "ownLock": null,
+   "notes": [
+    "Alice's lock is not confirmed on every observer"
+   ]
+  },
+  {
+   "at": "2026-12-21T06:11:54Z",
+   "party": "bob",
+   "tips": {
+    "short": 174140,
+    "long": 336130
+   },
+   "state": "running",
+   "ownLock": [
+    "a266f3a3ccd84ac2d59c7f39568f92db2da24bf4cb2bfd1a35c1de81c6bf03f3",
+    0
+   ],
+   "notes": [
+    "funding sent: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T06:14:54Z",
+   "party": "alice",
+   "tips": {
+    "long": 336130,
+    "short": 174142
+   },
+   "state": "running",
+   "ownLock": [
+    "8aa5664be76e51a01cbe31f49b822ab567b5c06f05fc31a64571a77a28c0aa38",
+    0
+   ],
+   "notes": [
+    "CLAIM_SHORT level 0: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T06:14:54Z",
+   "party": "bob",
+   "tips": {
+    "short": 174142,
+    "long": 336130
+   },
+   "state": "running",
+   "ownLock": [
+    "a266f3a3ccd84ac2d59c7f39568f92db2da24bf4cb2bfd1a35c1de81c6bf03f3",
+    0
+   ],
+   "notes": [
+    "CLAIM_LONG level 0: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T08:22:40Z",
+   "party": "alice",
+   "tips": {
+    "long": 336144,
+    "short": 174179
+   },
+   "state": "settled",
+   "ownLock": [
+    "8aa5664be76e51a01cbe31f49b822ab567b5c06f05fc31a64571a77a28c0aa38",
+    0
+   ],
+   "notes": []
+  },
+  {
+   "at": "2026-12-21T08:22:40Z",
+   "party": "bob",
+   "tips": {
+    "short": 174179,
+    "long": 336144
+   },
+   "state": "settled",
+   "ownLock": [
+    "a266f3a3ccd84ac2d59c7f39568f92db2da24bf4cb2bfd1a35c1de81c6bf03f3",
+    0
+   ],
+   "notes": []
+  }
+ ]
+}

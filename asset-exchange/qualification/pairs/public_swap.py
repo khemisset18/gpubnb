@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """One HTLC swap on PUBLIC TEST networks: Bitcoin Signet against Bitcoin Cash testnet4, Litecoin
-testnet or Zcash testnet (transparent only, through Zebra or a public lightwalletd server).
+testnet, Zcash testnet (transparent only, through Zebra or a public lightwalletd server) or Pearl testnet2.
 Coins without any value. nodes.json holds one node per chain and so chooses the pair.
 
     public_swap.py address <directory> <nodes.json>                     where to send faucet coins; balances
@@ -25,20 +25,22 @@ import time
 from pathlib import Path
 
 import swap_engine
-from lab_nodes import CHAINS, Daemon, Fail, FileKey, Node, require
+from lab_nodes import CHAINS, Daemon, Fail, FileKey, Node, RpcError, atomic, require
 import legs  # needs the path set by lab_nodes
+import taproot
+from segwit_v0 import serialize_witness_tx
 from lightwalletd import LightNode
 from signer_service import SignerProcess
 
 TEST_NETWORKS = {"bitcoin": {"signet"}, "bitcoin-cash": {"test4", "testnet4"}, "litecoin": {"test"},
-                 "zcash": {"test"}}
-LONG, SHORTS = "bitcoin", ("bitcoin-cash", "litecoin", "zcash")
-AMOUNT = {"bitcoin": 100_000, "bitcoin-cash": 50_000, "litecoin": 200_000, "zcash": 1_000_000}
+                 "zcash": {"test"}, "pearl": {"testnet2"}}
+LONG, SHORTS = "bitcoin", ("bitcoin-cash", "litecoin", "zcash", "pearl")
+AMOUNT = {"bitcoin": 100_000, "bitcoin-cash": 50_000, "litecoin": 200_000, "zcash": 1_000_000, "pearl": 50_000_000}
 # The laboratory ladder goes far above Signet fees, up to more than the amount itself.
 FEES = {"bitcoin": [300, 5_000], "bitcoin-cash": [10_000], "litecoin": [3_000, 20_000],
-        "zcash": [40_000]}
-BLOCKS = {"settle": {"long": 34, "bitcoin-cash": 14, "litecoin": 48, "zcash": 300},
-          "refund": {"long": 20, "bitcoin-cash": 7, "litecoin": 20, "zcash": 120}}
+        "zcash": [40_000], "pearl": [2_000, 20_000]}
+BLOCKS = {"settle": {"long": 34, "bitcoin-cash": 14, "litecoin": 48, "zcash": 300, "pearl": 40},
+          "refund": {"long": 20, "bitcoin-cash": 7, "litecoin": 20, "zcash": 120, "pearl": 20}}
 NETWORK = "public-test"
 
 
@@ -53,7 +55,7 @@ for _chain, _fees in FEES.items():
 
 
 class KeyFunding:
-    """No wallet on Zcash: the faucet coins belong to one test key, and change goes back to it."""
+    """No wallet on Zcash nor Pearl: the faucet coins belong to one test key, and change goes back to it."""
 
     def funding(self, script: bytes, amount: int) -> tuple[str, bytes]:
         key, own, fee = FileKey(Path(self.spec["minerKey"])), self.new_spk(), self.cfg["fees"][0]
@@ -63,11 +65,15 @@ class KeyFunding:
             if change < 100_000 or u["height"] > self.height() - 100 or u["script"] != own.hex():
                 continue
             inputs = [{"txid": u["txid"], "vout": u["outputIndex"], "sequence": 0xFFFFFFFE}]
-            outputs, branch = [(amount, self.lock_spk(script)), (change, own)], self.next_branch()
+            outputs = [(amount, self.lock_spk(script)), (change, own)]
+            if self.chain == "pearl":  # key path of the untweaked test key, as in the laboratory
+                sig = taproot.sign_with_key(key, taproot.digest(inputs, 0, [(value, own)], outputs, 0))
+                return taproot.txid(inputs, outputs, 0), serialize_witness_tx(2, inputs, outputs, [[sig]], 0)
+            branch = self.next_branch()
             sig = key.sign(legs.zip244_sighash(branch, inputs, 0, [(value, own)], outputs, 0))
             return (legs.v5_txid(branch, inputs, outputs, 0),
                     legs.serialize_v5(branch, inputs, [legs.push(sig) + legs.push(key.public)], outputs, 0))
-        raise Fail("zcash: no spendable test coin on this key")
+        raise Fail(f"{self.chain}: no spendable test coin on this key")
 
 
 class ZebraWithKey(KeyFunding, Node):
@@ -80,10 +86,26 @@ class LightWithKey(KeyFunding, LightNode):
     pass
 
 
+class PearlWithKey(KeyFunding, Node):
+    def coins(self, spk: bytes) -> list[dict]:
+        """Needs pearld --addrindex. Unspent outputs paying the test key, from the node's own index."""
+        found, tip = [], self.height()
+        try:
+            txs = self.rpc("searchrawtransactions", taproot.address(spk, "tprl"), 1, 0, 1000)
+        except RpcError:  # no transaction yet for this address
+            return []
+        for tx in txs:
+            for out in tx["vout"]:
+                if out["scriptPubKey"]["hex"] == spk.hex() and self.rpc("gettxout", tx["txid"], out["n"], True):
+                    found.append({"txid": tx["txid"], "outputIndex": out["n"], "script": spk.hex(),
+                                  "satoshis": atomic(out["value"]), "height": tip + 1 - tx.get("confirmations", 0)})
+        return found
+
+
 def attach(path: str) -> dict[str, Node]:
     nodes = {}
     for spec in json.loads(Path(path).read_text()):
-        node = {"zebrad": ZebraWithKey, "lightwalletd": LightWithKey}.get(spec["kind"], Node)(spec)
+        node = {"zebrad": ZebraWithKey, "lightwalletd": LightWithKey, "pearld": PearlWithKey}.get(spec["kind"], Node)(spec)
         network = node.rpc("getblockchaininfo")["chain"]
         require(network in TEST_NETWORKS[node.chain], f"{node.chain}: network {network!r} refused, test networks only")
         nodes[node.chain] = node
@@ -92,7 +114,7 @@ def attach(path: str) -> dict[str, Node]:
 
 
 def address(root: Path, nodes) -> None:
-    require("zcash" not in nodes, "the Zcash test address is the one of the key in nodes.json")
+    require(not {"zcash", "pearl"} & set(nodes), "the Zcash or Pearl test address is the one of the key in nodes.json")
     saved = root / "faucet.json"
     if not saved.exists():
         saved.write_text(json.dumps({c: n.rpc("getnewaddress") for c, n in nodes.items()}))

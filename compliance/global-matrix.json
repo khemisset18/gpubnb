@@ -1930,7 +1930,7 @@
    "initialState": "Identité et documents seulement",
    "recovered": "—",
    "changes": "jambe PRL ajoutée : Taproot, réseau privé Simnet (19/12)",
-   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; règlement, remboursement et pannes avec des nœuds séparés par partie",
+   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; règlement, remboursement et pannes avec des nœuds séparés par partie ; BTC Signet contre Pearl testnet2 (21/12)",
    "results": "44/44 par paire (19/12)",
    "evidence": [
     {
@@ -1944,11 +1944,16 @@
     {
      "kind": "doc",
      "ref": "asset-exchange/qualification/evidence/2026-12-19-separate-nodes/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-21-public-prl-btc/REPORT.md"
     }
    ],
    "licences": "pearld ISC",
    "blockers": [
-    "réseau public (Signet/Testnet) non essayé",
+    "réseau public : BTC/PRL seulement, un règlement et un remboursement BTC ; autres paires PRL non essayées",
+    "clé Pearl sans ajustement Taproot (tweak), comme en laboratoire",
     "frais Mainnet non mesurés",
     "signataire matériel non essayé",
     "audit indépendant",
