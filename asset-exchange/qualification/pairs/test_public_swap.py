@@ -50,11 +50,11 @@ class PublicSwapTest(unittest.TestCase):
         node = public_swap.PearlWithKey({"chain": "pearl", "kind": "pearld", "rpcPort": 1, "cookie": "x",
                                          "minerPublic": key})
         own, other = node.new_spk(), b"\x51\x20" + b"\x22" * 32
-        txs = [{"txid": "aa", "confirmations": 150, "vout": [
+        txs = [{"txid": "aa", "confirmations": 150, "vin": [{"txid": "00"}], "vout": [
                     {"n": 0, "value": "10", "scriptPubKey": {"hex": own.hex()}},
                     {"n": 1, "value": "5", "scriptPubKey": {"hex": other.hex()}}]},
-               {"txid": "bb", "confirmations": 3, "vout": [{"n": 0, "value": "2", "scriptPubKey": {"hex": own.hex()}}]},
-               {"txid": "cc", "confirmations": 200, "vout": [{"n": 0, "value": "7", "scriptPubKey": {"hex": own.hex()}}]}]
+               {"txid": "bb", "confirmations": 3, "vin": [{"coinbase": "00"}], "vout": [{"n": 0, "value": "2", "scriptPubKey": {"hex": own.hex()}}]},
+               {"txid": "cc", "confirmations": 200, "vin": [{"txid": "00"}], "vout": [{"n": 0, "value": "7", "scriptPubKey": {"hex": own.hex()}}]}]
         replies = {"getblockcount": 1000, "searchrawtransactions": txs}
 
         def rpc(method, *params):
@@ -64,8 +64,8 @@ class PublicSwapTest(unittest.TestCase):
 
         with mock.patch("lab_nodes.Rpc.__call__", side_effect=rpc):
             coins = node.coins(own)
-        self.assertEqual([(c["txid"], c["outputIndex"], c["satoshis"], c["height"]) for c in coins],
-                         [("aa", 0, 10 * 10**8, 851), ("bb", 0, 2 * 10**8, 998)])
+        self.assertEqual([(c["txid"], c["outputIndex"], c["satoshis"], c["height"], c["coinbase"]) for c in coins],
+                         [("aa", 0, 10 * 10**8, 851, False), ("bb", 0, 2 * 10**8, 998, True)])
         self.assertEqual(own, b"\x51\x20" + bytes.fromhex(key)[1:])
 
     def test_terms(self):
@@ -82,6 +82,26 @@ class PublicSwapTest(unittest.TestCase):
         for blocks in public_swap.BLOCKS.values():
             for short in public_swap.SHORTS:
                 self.assertTrue(swap_engine.safe_order("bitcoin", blocks["long"], short, blocks[short]))
+        for (long, short), modes in public_swap.OTHER_PAIRS.items():
+            for long_blocks, short_blocks in modes.values():
+                self.assertTrue(swap_engine.safe_order(long, long_blocks, short, short_blocks))
+
+    def test_other_directions_hold_with_measured_block_times(self):
+        # Signet up to 3 x 600 s, Pearl testnet2 down to 120 s: Bob's refund still opens first.
+        worst = {"bitcoin": (600, 1800), "pearl": (120, 260), "zcash": (20, 35)}
+        for (long, short), modes in public_swap.OTHER_PAIRS.items():
+            for long_blocks, short_blocks in modes.values():
+                self.assertLess(short_blocks * worst[short][1] + swap_engine.SAFETY_SECONDS,
+                                long_blocks * worst[long][0], (long, short))
+
+    def test_other_directions_terms(self):
+        for (long, short) in public_swap.OTHER_PAIRS:
+            long_blocks, short_blocks = public_swap.blocks("settle", long, short)
+            public_swap.check_terms({"version": 1, "network": "public-test", "long": long, "short": short,
+                                     "feeBps": 0, "alice": "a", "bob": "b", "longStart": 0, "shortStart": 0,
+                                     "longLock": long_blocks, "shortLock": short_blocks})
+        with self.assertRaises(Fail):  # not offered: Litecoin leading against Bitcoin
+            public_swap.blocks("settle", "litecoin", "bitcoin")
 
     def test_every_fee_leaves_most_of_the_amount(self):
         for chain, fees in public_swap.FEES.items():

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """One HTLC swap on PUBLIC TEST networks: Bitcoin Signet against Bitcoin Cash testnet4, Litecoin
 testnet, Zcash testnet (transparent only, through Zebra or a public lightwalletd server) or Pearl testnet2.
-Coins without any value. nodes.json holds one node per chain and so chooses the pair.
+Coins without any value. nodes.json holds one node per chain and so chooses the pair. Alice locks first, on the
+long chain: Bitcoin unless named. Pearl may also lead against Bitcoin or Zcash, and Zcash against Pearl.
 
     public_swap.py address <directory> <nodes.json>                     where to send faucet coins; balances
-    public_swap.py start   <directory> <nodes.json> <settle|refund>     new keys, signers and terms
+    public_swap.py start   <directory> <nodes.json> <settle|refund> [long chain]   new keys, signers and terms
     public_swap.py run     <directory> <nodes.json>                     tick both parties until the swap is over
 
 The engine is the laboratory one, unchanged: it accepts "regtest" terms only. This runner replaces that single check
@@ -34,18 +35,34 @@ from signer_service import SignerProcess
 
 TEST_NETWORKS = {"bitcoin": {"signet"}, "bitcoin-cash": {"test4", "testnet4"}, "litecoin": {"test"},
                  "zcash": {"test"}, "pearl": {"testnet2"}}
-LONG, SHORTS = "bitcoin", ("bitcoin-cash", "litecoin", "zcash", "pearl")
+LONG, SHORTS = "bitcoin", ("bitcoin-cash", "litecoin", "zcash", "pearl")  # the original direction
 AMOUNT = {"bitcoin": 100_000, "bitcoin-cash": 50_000, "litecoin": 200_000, "zcash": 1_000_000, "pearl": 50_000_000}
 # The laboratory ladder goes far above Signet fees, up to more than the amount itself.
 FEES = {"bitcoin": [300, 5_000], "bitcoin-cash": [10_000], "litecoin": [3_000, 20_000],
         "zcash": [40_000], "pearl": [2_000, 20_000]}
 BLOCKS = {"settle": {"long": 34, "bitcoin-cash": 14, "litecoin": 48, "zcash": 300, "pearl": 40},
           "refund": {"long": 20, "bitcoin-cash": 7, "litecoin": 20, "zcash": 120, "pearl": 20}}
+# Other directions: (long, short) -> blocks per mode. Measured on 21/12 Signet ran up to three times slower than
+# 10 minutes and Pearl testnet2 faster than its nominal 194 s (about 140 s): these keep the order of the two refunds
+# even then, beyond what safe_order assumes.
+OTHER_PAIRS = {("pearl", "bitcoin"): {"settle": (180, 10), "refund": (80, 4)},
+               ("pearl", "zcash"): {"settle": (150, 300), "refund": (80, 120)},
+               ("zcash", "pearl"): {"settle": (816, 40), "refund": (480, 20)}}
+
+
+def blocks(mode: str, long: str, short: str) -> tuple[int, int]:
+    if long == LONG:
+        require(short in SHORTS, f"{long}/{short}: pair not offered")
+        return BLOCKS[mode]["long"], BLOCKS[mode][short]
+    require((long, short) in OTHER_PAIRS, f"{long}/{short}: pair not offered")
+    return OTHER_PAIRS[long, short][mode]
 NETWORK = "public-test"
 
 
 def check_terms(t: dict) -> None:
-    require(t["network"] == NETWORK and t["long"] == LONG and t["short"] in SHORTS, "public test network terms only")
+    pair = (t["long"], t["short"])
+    require(t["network"] == NETWORK and (pair in OTHER_PAIRS or (t["long"] == LONG and t["short"] in SHORTS)),
+            "public test network terms only")
     swap_engine_check({**t, "network": "regtest"})
 
 
@@ -61,8 +78,9 @@ class KeyFunding:
         key, own, fee = FileKey(Path(self.spec["minerKey"])), self.new_spk(), self.cfg["fees"][0]
         for u in self.coins(own):
             value, change = u["satoshis"], u["satoshis"] - amount - fee
-            # 100 blocks: also right for a mining reward, which the rehearsal spends.
-            if change < 100_000 or u["height"] > self.height() - 100 or u["script"] != own.hex():
+            # 100 blocks for a mining reward, which the rehearsal spends; one for any other coin.
+            depth = 100 if u.get("coinbase", True) else 1
+            if change < 100_000 or u["height"] > self.height() + 1 - depth or u["script"] != own.hex():
                 continue
             inputs = [{"txid": u["txid"], "vout": u["outputIndex"], "sequence": 0xFFFFFFFE}]
             outputs = [(amount, self.lock_spk(script)), (change, own)]
@@ -98,7 +116,8 @@ class PearlWithKey(KeyFunding, Node):
             for out in tx["vout"]:
                 if out["scriptPubKey"]["hex"] == spk.hex() and self.rpc("gettxout", tx["txid"], out["n"], True):
                     found.append({"txid": tx["txid"], "outputIndex": out["n"], "script": spk.hex(),
-                                  "satoshis": atomic(out["value"]), "height": tip + 1 - tx.get("confirmations", 0)})
+                                  "satoshis": atomic(out["value"]), "height": tip + 1 - (tx.get("confirmations") or 0),
+                                  "coinbase": "coinbase" in tx["vin"][0]})
         return found
 
 
@@ -109,7 +128,7 @@ def attach(path: str) -> dict[str, Node]:
         network = node.rpc("getblockchaininfo")["chain"]
         require(network in TEST_NETWORKS[node.chain], f"{node.chain}: network {network!r} refused, test networks only")
         nodes[node.chain] = node
-    require(len(nodes) == 2 and LONG in nodes, "one Signet node and one node of another test network expected")
+    require(len(nodes) == 2, "one node on each of two test networks expected")
     return nodes
 
 
@@ -140,18 +159,20 @@ def fresh(node) -> bool:
     return info["blocks"] >= info.get("headers", 0) and age < max(600, 6 * node.cfg["seconds"])
 
 
-def short_of(nodes) -> str:
-    return next(c for c in nodes if c != LONG)
+def short_of(nodes, long: str) -> str:
+    require(long in nodes, f"no {long} node")
+    return next(c for c in nodes if c != long)
 
 
-def start(root: Path, nodes, mode: str) -> None:
-    short = short_of(nodes)
+def start(root: Path, nodes, mode: str, long: str = LONG) -> None:
+    short = short_of(nodes, long)
+    long_blocks, short_blocks = blocks(mode, long, short)
     require(not (root / "mode").exists(), "this directory already holds a swap")
     while not all([fresh(n) for n in nodes.values()]):
         print("waiting for a recent block on both chains", file=sys.stderr, flush=True)
         time.sleep(10)
     secret, public = os.urandom(32), {}
-    legs = {"long": nodes[LONG], "short": nodes[short]}
+    legs = {"long": nodes[long], "short": nodes[short]}
     dest = {p: {leg: n.new_spk().hex() for leg, n in legs.items()} for p in ("alice", "bob")}
     for p in ("alice", "bob"):
         policy = {n.chain: {"allowed": [dest[p][leg]], "maxFee": FEES[n.chain][-1]}
@@ -159,11 +180,11 @@ def start(root: Path, nodes, mode: str) -> None:
         public[p] = SignerProcess(root / f"signer-{p}", policy).public
         (root / f"signer-{p}.pub").write_text(public[p].hex())
     heights = {leg: n.height() for leg, n in legs.items()}
-    terms = {"version": 1, "network": NETWORK, "long": LONG, "short": short, "feeBps": 0,
+    terms = {"version": 1, "network": NETWORK, "long": long, "short": short, "feeBps": 0,
              "secretHash": hashlib.sha256(secret).hexdigest(), **{p: k.hex() for p, k in public.items()},
              **{leg + "Amount": AMOUNT[n.chain] for leg, n in legs.items()},
              **{leg + "Start": h for leg, h in heights.items()},
-             **{leg + "Lock": h + BLOCKS[mode]["long" if leg == "long" else short] for leg, h in heights.items()}}
+             "longLock": heights["long"] + long_blocks, "shortLock": heights["short"] + short_blocks}
     check_terms(terms)
     for p in ("alice", "bob"):
         d = root / p
@@ -179,8 +200,9 @@ def start(root: Path, nodes, mode: str) -> None:
 
 
 def run(root: Path, nodes, pause=45) -> None:
-    short = json.loads((root / "alice" / "terms.json").read_text())["short"]
-    require(short in nodes, f"this swap needs a {short} node")
+    pair = json.loads((root / "alice" / "terms.json").read_text())
+    long, short = pair["long"], pair["short"]
+    require(long in nodes and short in nodes, f"this swap needs a {long} node and a {short} node")
     mode, final = (root / "mode").read_text(), ("settled", "refunded", "unexposed", "LOST")
     guard = open(root / "run.lock", "w")  # held until this process ends, however it ends
     fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -196,7 +218,7 @@ def run(root: Path, nodes, pause=45) -> None:
                     journal = root / p / "journal.jsonl"
                     if not (journal.exists() and '"FUND"' in journal.read_text()):  # nothing at stake yet
                         require(all([fresh(n) for n in nodes.values()]), "a node is late: no new exposure")
-                    engine = swap_engine.Engine(root / p, nodes={"long": [nodes[LONG]], "short": [nodes[short]]})
+                    engine = swap_engine.Engine(root / p, nodes={"long": [nodes[long]], "short": [nodes[short]]})
                     try:
                         states[p] = engine.tick()
                     finally:
@@ -218,7 +240,7 @@ def run(root: Path, nodes, pause=45) -> None:
         for s in signers:
             s.process.terminate()
     terms, out = json.loads((root / "alice" / "terms.json").read_text()), {}
-    for leg, chain in (("long", LONG), ("short", short)):
+    for leg, chain in (("long", long), ("short", short)):
         n = nodes[chain]
         view = n.scan(n.lock_spk(swap_engine.scripts(terms)[leg]), terms[leg + "Start"])
         out[leg] = {"chain": chain, "locks": [f"{t}:{i}" for t, i in view["outputs"]],
