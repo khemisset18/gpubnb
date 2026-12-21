@@ -1739,7 +1739,7 @@
    "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
    "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
    "changes": "scénario ajouté : nœuds BTC et XMR tués au milieu d'un échange (19/12)",
-   "tests": "signatures adaptatrices (BasicSwap)",
+   "tests": "signatures adaptatrices (BasicSwap) ; BTC Signet contre Monero Stagenet : un règlement, un remboursement (21/12)",
    "results": "19/19 sur vrais nœuds (19/12) : règlement, récupérations, cas hostiles, réorganisations BTC et XMR, 4 nœuds tués",
    "evidence": [
     {
@@ -1757,11 +1757,15 @@
     {
      "kind": "doc",
      "ref": "asset-exchange/qualification/evidence/2026-12-19/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-21-public-xmr-btc/REPORT.md"
     }
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
-    "réseau public non essayé",
+    "réseau public : un règlement et un remboursement BTC seulement, nœud Monero public tiers, punition de Bob non essayée",
     "signataire matériel non pris en charge par BasicSwap",
     "audit indépendant",
     "avis juridique MiCA/AMLR",

@@ -1,0 +1,26 @@
+{
+ "alice": "XMR_SWAP_FAILED_REFUNDED",
+ "bob": "XMR_SWAP_FAILED",
+ "seenByAlice": {
+  "a_lock_tx_id": "60b01d758e47a95702f57920352f62cc00d0a749cf8dc6757a7d78569b64668e",
+  "a_lock_spend_tx_id": "180414e897c6329cf2bc876366cadf1f640c300ff0ec705675b077195ae523ad",
+  "a_lock_refund_tx_id": "17cc6b759a4da46431836d43648b2982f5deb4be5b574ec2ea3ef7a28bff2676",
+  "a_lock_refund_spend_tx_id": "e7e04a35e8a69b903531ee16072ad3cf695a88ea4d04e6a3e527eb72b63f21c0",
+  "xmr_a_lock_tx": {
+   "txid": "60b01d758e47a95702f57920352f62cc00d0a749cf8dc6757a7d78569b64668e",
+   "height": 336083,
+   "spend": "17cc6b759a4da46431836d43648b2982f5deb4be5b574ec2ea3ef7a28bff2676"
+  }
+ },
+ "seenByBob": {
+  "a_lock_tx_id": "60b01d758e47a95702f57920352f62cc00d0a749cf8dc6757a7d78569b64668e",
+  "a_lock_spend_tx_id": "180414e897c6329cf2bc876366cadf1f640c300ff0ec705675b077195ae523ad",
+  "a_lock_refund_tx_id": "17cc6b759a4da46431836d43648b2982f5deb4be5b574ec2ea3ef7a28bff2676",
+  "a_lock_refund_spend_tx_id": "e7e04a35e8a69b903531ee16072ad3cf695a88ea4d04e6a3e527eb72b63f21c0",
+  "xmr_a_lock_tx": {
+   "txid": "60b01d758e47a95702f57920352f62cc00d0a749cf8dc6757a7d78569b64668e",
+   "height": 336083,
+   "spend": "180414e897c6329cf2bc876366cadf1f640c300ff0ec705675b077195ae523ad"
+  }
+ }
+}

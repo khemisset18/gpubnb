@@ -1,0 +1,20 @@
+{
+ "source": "http://stagenet.xmr-tw.org:38081/get_transactions",
+ "status": "OK",
+ "txs": [
+  {
+   "tx_hash": "0cf17a88b2c2ba24dc4f9a67e5f3719e7a542e02f0365c6354b9e5f97f780ac0",
+   "block_height": 2276386,
+   "block_timestamp": 1797803185,
+   "in_pool": false,
+   "double_spend_seen": false
+  },
+  {
+   "tx_hash": "210f2180da70e66d486bc65061a884c47a4a3a9ce75d1fb374b2716e061e9720",
+   "block_height": 2276397,
+   "block_timestamp": 1797804312,
+   "in_pool": false,
+   "double_spend_seen": false
+  }
+ ]
+}
