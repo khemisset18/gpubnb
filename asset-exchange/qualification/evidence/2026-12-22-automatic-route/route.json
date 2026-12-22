@@ -1,0 +1,51 @@
+{
+ "from": "pearl",
+ "to": "monero",
+ "plan": {
+  "kind": "TWO_LEGS",
+  "atomicEndToEnd": false,
+  "custody": "NONE",
+  "via": "bitcoin",
+  "through": [
+   "bitcoin"
+  ],
+  "directPair": {
+   "status": "BLOCKED",
+   "blocker": "no qualified non-custodial protocol recorded for this pair"
+  },
+  "legs": [
+   {
+    "from": "pearl",
+    "to": "bitcoin",
+    "protocol": "HTLC_SECRET_HASH_V1",
+    "status": "LAB_TESTED"
+   },
+   {
+    "from": "bitcoin",
+    "to": "monero",
+    "protocol": "ADAPTOR_SIG_XMR_V1",
+    "status": "LAB_TESTED"
+   }
+  ],
+  "userExposure": "between the swaps the user holds bitcoin in their own wallet: price risk on it, and if a later swap finds no counterparty the user keeps it. Each swap is atomic on its own; no third party holds funds."
+ },
+ "legs": [
+  {
+   "from": "pearl",
+   "to": "bitcoin",
+   "protocol": "HTLC_SECRET_HASH_V1",
+   "status": "LAB_TESTED",
+   "dir": "leg1-pearl-bitcoin",
+   "state": "settled",
+   "received": "4927e755b3396a513829f62f2aedd10fdfd30e1ca5c61c1cd99309153be56df5:0"
+  },
+  {
+   "from": "bitcoin",
+   "to": "monero",
+   "protocol": "ADAPTOR_SIG_XMR_V1",
+   "status": "LAB_TESTED",
+   "dir": "leg2-bitcoin-monero",
+   "state": "settled"
+  }
+ ]
+}
