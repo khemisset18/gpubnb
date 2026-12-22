@@ -87,6 +87,31 @@ class PublicSwapTest(unittest.TestCase):
             self.assertEqual((Path(tmp) / "key.pem.reserved").read_text().split(), ["aa" * 32 + ":1", "bb" * 32 + ":1"])
             self.assertNotEqual(spent[0][0], spent[1][0])
 
+    def test_a_route_lock_spends_exactly_the_coin_received_before(self):
+        key = "02" + "11" * 32
+        with tempfile.TemporaryDirectory() as tmp:
+            node = public_swap.PearlWithKey({"chain": "pearl", "kind": "pearld", "rpcPort": 1, "cookie": "x",
+                                             "minerPublic": key, "minerKey": str(Path(tmp) / "key.pem")})
+            own = node.new_spk().hex()
+            fee = node.cfg["fees"][0]  # public_swap.FEES when it runs; the laboratory fees here
+            coins = [{"txid": "aa" * 32, "outputIndex": 0, "script": own, "satoshis": 10**9, "height": 10},
+                     {"txid": "bb" * 32, "outputIndex": 0, "script": own, "satoshis": 49_998_000, "height": 99}]
+            with mock.patch.object(node, "coins", return_value=coins), \
+                    mock.patch.object(node, "height", return_value=100), \
+                    mock.patch.object(node, "lock_spk", return_value=b"\x51\x20" + b"\x33" * 32), \
+                    mock.patch.object(public_swap, "FileKey"), \
+                    mock.patch.object(public_swap, "serialize_witness_tx", side_effect=lambda *a: a) as tx, \
+                    mock.patch.object(public_swap.taproot, "sign_with_key", return_value=b"s" * 64):
+                self.assertEqual(public_swap.coin_value(node, "bb" * 32 + ":0"), 49_998_000)
+                with self.assertRaisesRegex(Fail, "all of it"):  # the amount must take the whole coin, fee aside
+                    node.fund_exact(b"script", 49_998_000, "bb" * 32 + ":0")
+                node.fund_exact(b"script", 49_998_000 - fee, "bb" * 32 + ":0")
+                _, inputs, outputs, *_ = tx.call_args.args
+                self.assertEqual([(i["txid"], i["vout"]) for i in inputs], [("bb" * 32, 0)], "not the larger coin")
+                self.assertEqual(outputs, [(49_998_000 - fee, b"\x51\x20" + b"\x33" * 32)], "no change")
+                with self.assertRaisesRegex(Fail, "not an unspent coin"):
+                    public_swap.coin_value(node, "cc" * 32 + ":0")
+
     def test_terms(self):
         terms = {"version": 1, "network": "public-test", "long": "bitcoin", "short": "bitcoin-cash", "feeBps": 0,
                  "alice": "a", "bob": "b", "longStart": 100, "shortStart": 100, "longLock": 134, "shortLock": 114}

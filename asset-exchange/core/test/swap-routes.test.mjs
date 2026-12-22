@@ -115,3 +115,12 @@ test("a new coin tested against one chain only is reached in three swaps when ne
   assert.equal(planRoute("newcoin", "bitcoin", { pairs }).kind, "NONE", "a pair below the floor is no leg");
   assert.equal(planRoute("newcoin", "bitcoin", { pairs, minStatus: "IMPLEMENTED", maxLegs: 4 }).legs.length, 4);
 });
+
+test("only the chains at hand: PRL to XMR goes through BTC when LTC is not available", () => {
+  const r = planRoute("pearl", "monero", { only: ["bitcoin", "pearl", "zcash", "monero"] });
+  assert.equal(r.kind, "TWO_LEGS");
+  assert.equal(r.via, "bitcoin");
+  assert.equal(planRoute("pearl", "monero", { only: ["pearl", "zcash", "monero"] }).kind, "NONE");
+  assert.equal(planRoute("pearl", "zcash", { only: ["pearl", "zcash"] }).kind, "DIRECT");
+  assert.throws(() => planRoute("pearl", "monero", { only: ["pearl"] }), /only/);
+});

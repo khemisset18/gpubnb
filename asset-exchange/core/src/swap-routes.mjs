@@ -79,9 +79,16 @@ function paths(fromChain, toChain, ok, maxLegs, pairs) {
   return scored.sort(compare);
 }
 
-export function planRoute(fromChain, toChain, { minStatus = "LAB_TESTED", maxLegs = MAX_LEGS, pairs = listPairProtocols() } = {}) {
+// `only`: the chains the user can hold (wallets or nodes at hand); no leg touches another chain.
+export function planRoute(fromChain, toChain,
+  { minStatus = "LAB_TESTED", maxLegs = MAX_LEGS, pairs = listPairProtocols(), only = null } = {}) {
   invariant(typeof fromChain === "string" && typeof toChain === "string" && fromChain !== toChain,
     "ROUTE_CHAINS", "two distinct chain ids required");
+  if (only !== null) {
+    invariant(Array.isArray(only) && only.includes(fromChain) && only.includes(toChain), "ROUTE_ONLY",
+      "only must list the chains at hand, both ends included");
+    pairs = pairs.filter((p) => only.includes(p.a) && only.includes(p.b));
+  }
   invariant(Number.isInteger(maxLegs) && maxLegs >= 1 && maxLegs <= 6, "ROUTE_LEGS", "maxLegs must be 1 to 6");
   const ok = usable(minStatus);
 

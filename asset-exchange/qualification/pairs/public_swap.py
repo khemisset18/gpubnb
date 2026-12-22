@@ -5,7 +5,7 @@ Coins without any value. nodes.json holds one node per chain and so chooses the 
 long chain: Bitcoin unless named. Pearl may also lead against Bitcoin or Zcash, and Zcash against Pearl.
 
     public_swap.py address <directory> <nodes.json>                     where to send faucet coins; balances
-    public_swap.py start   <directory> <nodes.json> <settle|refund> [long chain]   new keys, signers and terms
+    public_swap.py start   <directory> <nodes.json> <settle|refund> [long chain [txid:vout]]   new keys, signers, terms
     public_swap.py run     <directory> <nodes.json>                     tick both parties until the swap is over
 
 The engine is the laboratory one, unchanged: it accepts "regtest" terms only. This runner replaces that single check
@@ -13,6 +13,8 @@ with a stricter one, and refuses every node that does not report a known test ne
 whatever the options. Stopping `run` at any time is safe: start it again on the same directory.
 
 refund: Bob never locks and Alice has to take her coins back after the time-lock.
+txid:vout: Alice's lock spends that coin and nothing else, all of it but the fee: the coin she received in the
+previous swap of a route (route_runner.py).
 Limits: one node per chain, shared by both parties.
 """
 from __future__ import annotations
@@ -23,6 +25,7 @@ import json
 import os
 import sys
 import time
+from decimal import Decimal
 from pathlib import Path
 
 import swap_engine
@@ -88,17 +91,20 @@ class KeyFunding:
             os.fsync(book.fileno())
         return txid, raw
 
-    def _funding(self, script: bytes, amount: int, taken: set[str]) -> tuple[str, bytes, str]:
+    def _funding(self, script: bytes, amount: int, taken: set[str], only: str | None = None) -> tuple[str, bytes, str]:
         key, own, fee = FileKey(Path(self.spec["minerKey"])), self.new_spk(), self.cfg["fees"][0]
         for u in self.coins(own):
             value, change = u["satoshis"], u["satoshis"] - amount - fee
             # 100 blocks for a mining reward, which the rehearsal spends; one for any other coin.
-            depth = 100 if u.get("coinbase", True) else 1
+            depth = 1 if only else 100 if u.get("coinbase", True) else 1
             point = f"{u['txid']}:{u['outputIndex']}"
-            if change < 100_000 or u["height"] > self.height() + 1 - depth or u["script"] != own.hex() or point in taken:
+            if only and point != only:
+                continue
+            if (change != 0 if only else change < 100_000) or u["height"] > self.height() + 1 - depth \
+                    or u["script"] != own.hex() or point in taken:
                 continue
             inputs = [{"txid": u["txid"], "vout": u["outputIndex"], "sequence": 0xFFFFFFFE}]
-            outputs = [(amount, self.lock_spk(script)), (change, own)]
+            outputs = [(amount, self.lock_spk(script))] + ([(change, own)] if change else [])
             if self.chain == "pearl":  # key path of the untweaked test key, as in the laboratory
                 sig = taproot.sign_with_key(key, taproot.digest(inputs, 0, [(value, own)], outputs, 0))
                 return taproot.txid(inputs, outputs, 0), serialize_witness_tx(2, inputs, outputs, [[sig]], 0), point
@@ -106,7 +112,48 @@ class KeyFunding:
             sig = key.sign(legs.zip244_sighash(branch, inputs, 0, [(value, own)], outputs, 0))
             return (legs.v5_txid(branch, inputs, outputs, 0),
                     legs.serialize_v5(branch, inputs, [legs.push(sig) + legs.push(key.public)], outputs, 0), point)
-        raise Fail(f"{self.chain}: no spendable test coin on this key")
+        raise Fail(f"{self.chain}: no spendable test coin on this key" + (f" ({only}, confirmed, all of it)" if only else ""))
+
+    def fund_exact(self, script: bytes, amount: int, point: str) -> tuple[str, bytes]:
+        reserved = Path(self.spec["minerKey"] + ".reserved")
+        with open(reserved, "a+") as book:
+            fcntl.flock(book, fcntl.LOCK_EX)
+            book.seek(0)
+            taken = set(book.read().split())
+            txid, raw, point = self._funding(script, amount, taken, only=point)
+            book.write(point + "\n")
+            book.flush()
+            os.fsync(book.fileno())
+        return txid, raw
+
+
+def coin_value(node, point: str) -> int:
+    """Value of an unspent coin that Alice's side holds: on the test key, or in the node's wallet."""
+    txid, vout = point.split(":")
+    if isinstance(node, KeyFunding):
+        found = [u for u in node.coins(node.new_spk()) if (u["txid"], u["outputIndex"]) == (txid, int(vout))]
+        require(len(found) >= 1, f"{node.chain}: {point} is not an unspent coin of the test key")
+        return found[0]["satoshis"]
+    out = node.rpc("gettxout", txid, int(vout), True)
+    require(out is not None and out["confirmations"] >= 1, f"{node.chain}: {point} is not a confirmed unspent output")
+    return atomic(out["value"])
+
+
+def wallet_fund_exact(node, script: bytes, amount: int, point: str) -> tuple[str, bytes]:
+    """Bitcoin-like node with a wallet: the lock spends exactly `point`, the rest is the fee. Not broadcast."""
+    txid, vout = point.split(":")
+    decoded = node.rpc("decodescript", script.hex())
+    if node.cfg["sighash"] == "bip143":
+        decoded = decoded["segwit"]
+        require(decoded["hex"] == node.lock_spk(script).hex(), "P2WSH mismatch")
+        address = decoded.get("address") or decoded["addresses"][0]
+    else:
+        address = decoded["p2sh"]
+    raw = node.rpc("createrawtransaction", [{"txid": txid, "vout": int(vout), "sequence": 0xFFFFFFFE}],
+                   {address: str(Decimal(amount) / 10**8)})
+    signed = node.rpc("signrawtransactionwithwallet", raw)
+    require(signed["complete"], f"{node.chain}: route funding not signed")
+    return node.rpc("decoderawtransaction", signed["hex"])["txid"], bytes.fromhex(signed["hex"])
 
 
 class ZebraWithKey(KeyFunding, Node):
@@ -179,10 +226,15 @@ def short_of(nodes, long: str) -> str:
     return next(c for c in nodes if c != long)
 
 
-def start(root: Path, nodes, mode: str, long: str = LONG) -> None:
+def start(root: Path, nodes, mode: str, long: str = LONG, fund_from: str | None = None) -> None:
     short = short_of(nodes, long)
     long_blocks, short_blocks = blocks(mode, long, short)
     require(not (root / "mode").exists(), "this directory already holds a swap")
+    amount = AMOUNT[long]
+    if fund_from:
+        amount = coin_value(nodes[long], fund_from) - FEES[long][0]
+        require(amount >= AMOUNT[long] // 2, f"{long}: {fund_from} is too small for a swap")
+        (root / "route.json").write_text(json.dumps({"fundFrom": fund_from, "amount": amount}))
     while not all([fresh(n) for n in nodes.values()]):
         print("waiting for a recent block on both chains", file=sys.stderr, flush=True)
         time.sleep(10)
@@ -197,7 +249,7 @@ def start(root: Path, nodes, mode: str, long: str = LONG) -> None:
     heights = {leg: n.height() for leg, n in legs.items()}
     terms = {"version": 1, "network": NETWORK, "long": long, "short": short, "feeBps": 0,
              "secretHash": hashlib.sha256(secret).hexdigest(), **{p: k.hex() for p, k in public.items()},
-             **{leg + "Amount": AMOUNT[n.chain] for leg, n in legs.items()},
+             "longAmount": amount, "shortAmount": AMOUNT[short],
              **{leg + "Start": h for leg, h in heights.items()},
              "longLock": heights["long"] + long_blocks, "shortLock": heights["short"] + short_blocks}
     check_terms(terms)
@@ -221,6 +273,12 @@ def run(root: Path, nodes, pause=45) -> None:
     mode, final = (root / "mode").read_text(), ("settled", "refunded", "unexposed", "LOST")
     guard = open(root / "run.lock", "w")  # held until this process ends, however it ends
     fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    if (root / "route.json").exists():  # Alice's lock spends the coin of the previous swap, and only it
+        route, node = json.loads((root / "route.json").read_text()), nodes[long]
+        require(route["amount"] == pair["longAmount"], "route amount and terms differ")
+        exact = node.fund_exact if isinstance(node, KeyFunding) else \
+            (lambda script, amount, point: wallet_fund_exact(node, script, amount, point))
+        node.funding = lambda script, amount: exact(script, amount, route["fundFrom"])
     signers = [signer(root, p).start() for p in ("alice", "bob")]
     last = {}
     try:
