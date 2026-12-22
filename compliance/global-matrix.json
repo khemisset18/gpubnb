@@ -1739,7 +1739,7 @@
    "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
    "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
    "changes": "scénario ajouté : nœuds BTC et XMR tués au milieu d'un échange (19/12)",
-   "tests": "signatures adaptatrices (BasicSwap) ; BTC Signet contre Monero Stagenet : un règlement, un remboursement (21/12)",
+   "tests": "signatures adaptatrices (BasicSwap) ; BTC Signet contre Monero Stagenet : un règlement, un remboursement (21/12) ; route PRL → BTC → XMR sur réseaux publics, BTC reçus de PRL réutilisés tels quels (22/12)",
    "results": "19/19 sur vrais nœuds (19/12) : règlement, récupérations, cas hostiles, réorganisations BTC et XMR, 4 nœuds tués",
    "evidence": [
     {
@@ -1761,11 +1761,15 @@
     {
      "kind": "doc",
      "ref": "asset-exchange/qualification/evidence/2026-12-21-public-xmr-btc/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-22-public-prl-routes/REPORT.md"
     }
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
-    "réseau public : un règlement et un remboursement BTC seulement, nœud Monero public tiers, punition de Bob non essayée",
+    "réseau public : deux règlements (dont une route depuis PRL) et un remboursement BTC seulement, nœud Monero public tiers, punition de Bob non essayée",
     "signataire matériel non pris en charge par BasicSwap",
     "audit indépendant",
     "avis juridique MiCA/AMLR",
@@ -1930,7 +1934,7 @@
    "initialState": "Identité et documents seulement",
    "recovered": "—",
    "changes": "jambe PRL ajoutée : Taproot, réseau privé Simnet (19/12)",
-   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; règlement, remboursement et pannes avec des nœuds séparés par partie ; BTC Signet contre Pearl testnet2 (21/12)",
+   "tests": "moteur swap_engine : 2 sens, règlement, remboursements, 22 coupures brutales, 16 pannes ; blocs pleins par chaîne ; règlement, remboursement et pannes avec des nœuds séparés par partie ; BTC Signet contre Pearl testnet2 (21/12) ; Pearl testnet2 contre BTC Signet et Zcash testnet, dans les deux sens pour ZEC : règlement et remboursement chacun (21-22/12)",
    "results": "44/44 par paire (19/12)",
    "evidence": [
     {
@@ -1948,11 +1952,15 @@
     {
      "kind": "doc",
      "ref": "asset-exchange/qualification/evidence/2026-12-21-public-prl-btc/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-22-public-prl-routes/REPORT.md"
     }
    ],
    "licences": "pearld ISC",
    "blockers": [
-    "réseau public : BTC/PRL seulement, un règlement et un remboursement BTC ; autres paires PRL non essayées",
+    "réseau public : PRL/BTC et PRL/ZEC dans les deux sens, un règlement et un remboursement chacun ; PRL/LTC, PRL/BCH et PRL/DOGE non essayées",
     "clé Pearl sans ajustement Taproot (tweak), comme en laboratoire",
     "frais Mainnet non mesurés",
     "signataire matériel non essayé",

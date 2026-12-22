@@ -1,0 +1,289 @@
+{
+ "route": "PRL -> BTC -> XMR",
+ "amounts": {
+  "prl": "0.5",
+  "btcBetween": "0.00099700",
+  "btcOffered": "0.0009",
+  "xmr": "0.0018"
+ },
+ "btcChain": [
+  {
+   "step": "PRL -> BTC: Alice claims Bob's BTC (first leg, see prl-btc-settle.json)",
+   "txid": "40245abe5674c29534857fad154b46024fd5e0bb217488a4fde87245c9db9755",
+   "height": 336205,
+   "inputs": [
+    "4b0c0695f138749c456d5fb5adff18b94ea89abbdb86cf00e1eac022f6976212:0"
+   ],
+   "outputs": [
+    99700
+   ],
+   "hex": "02000000000101126297f622c0eae100cf86dbbb9aa84eb918ffadb55f6d459c7438f195060c4b0000000000fdffffff01748501000000000016001467c7191ec208984b81264898340592956bba7fac0447304402200f034b9165fe98b95596cd92db7ac39797b0ac38d3a9f9e383edf9fa855a8bae0220104e16b3aecdaacbada6fc88674ee29e4761df783e9b0707a9d6f34f9329744e012075cb8d115f1a756c5dc943b0f46b3c8140f6a3d0fb35aef8457a6587f35d27810101766382012088a8209789e5f74a1d15f9fe2d278ea03c1c55ec70e7d31cd509a8cde206a407152a8688210247917e6aeacd2edc58e228b95badcf56c970fcd61f2d30942b4f2fa8717f2012ac6703542105b1752103e7589b4266e80e65033a12525012bac5af69038abade447510775e7a491adcceac6800000000"
+  },
+  {
+   "step": "that whole coin moved to Alice's BasicSwap wallet, fee taken from it",
+   "txid": "3b1e672321dd13240fad9b8dd0d259ff06ba60fb961ab0205f47f5f98ba46eda",
+   "height": 336209,
+   "inputs": [
+    "40245abe5674c29534857fad154b46024fd5e0bb217488a4fde87245c9db9755:0"
+   ],
+   "outputs": [
+    99480
+   ],
+   "hex": "020000000001015597dbc94572e8fda4887421bbe0d54f02464b15ad7f853495c27456be5a24400000000000fdffffff019884010000000000160014ea2b8c584b340da28db6eb89344e82f622af751c02473044022016d56430d9bb259e03bae05ae05b36913b692117cb1b9d799f8d6ee447ec586402200c1c21f306519e416dc7ec7cd402b6b8ac3c9e129cd6ec293c2dead126e10725012102d6e40576c0c7fc2d4e6d0750e34e7aaa3dcb8b542e3774e4737f1aaf404c39d14f210500"
+  },
+  {
+   "step": "BTC -> XMR: Alice's BTC lock, paid by it",
+   "txid": "c0cc9f6df89fb846d87ce6364e1bd4183ec76321a8388c4cac974b8460229ad2",
+   "height": 336214,
+   "inputs": [
+    "3b1e672321dd13240fad9b8dd0d259ff06ba60fb961ab0205f47f5f98ba46eda:0"
+   ],
+   "outputs": [
+    90000,
+    9326
+   ],
+   "hex": "02000000000101da6ea48bf9f5475f20b01a96fb60ba06ff59d2d08d9bad0f2413dd2123671e3b0000000000fdffffff02905f01000000000022002091b603227d6718cc9088c700a98e04f7db31af23dbc8be76699cbe9cde2bbea46e240000000000001600140ac02219ca621c7dcbae83b53e3e66aa124c5c910247304402200a6fe601b75df90439a87930d10433e07276674b016dc8d0a380b15509613dcd0220627424f1a8a3be8aa2478282f1ab6e0851ac0436012f219fed387a2774d0321e012103084b709fef088a8a3f682a6a9a1d0838b4e957b906edc3aed0ef718f3c7c0fcb00000000"
+  },
+  {
+   "step": "Bob claims the BTC lock",
+   "txid": "35bdd64600e5b58b94cbe257189f204a77f77f7dfd6341b2002fdc4010dd18c5",
+   "height": 336216,
+   "inputs": [
+    "c0cc9f6df89fb846d87ce6364e1bd4183ec76321a8388c4cac974b8460229ad2:0"
+   ],
+   "outputs": [
+    89837
+   ],
+   "hex": "02000000000101d29a2260844b97ac4c8c38a82163c73e18d41b4e36e67cd846b89ff86d9fccc000000000000000000001ed5e010000000000160014e40c5a4f05c9f4320ffb42d61b8b788e8124e51b040047304402203fdeaed5f15f0e3d061b00b7a201abcfde337e5d1af843dc251cb39017c47d860220109c476701fa0be6ba8404330e5263147dc105721d2320f1c900270bb3bc6c300147304402202f945fb8313df0126c26d4cad391813d384b0afa597b3284a5b1d4322cee860b02201d2cabd4680835ceb6299acefaf081ec1de00e0acc25216c06b218c420cb02d20147522103c12936ddae6b97c181608ab08845ed7a8b7f8669fe7d646b218c9f7dffd0e1ba2103a3ec19549aa6f790f231cd4446279d3c0c2baef021b0b4c1382677cc821389b452ae00000000"
+  }
+ ],
+ "xmr": {
+  "bobLock": "0ddf0281a55f58001aa93427d56e315d0fda385e524073e16cd03a5407786839",
+  "aliceClaim": "e898da804d2e19b4b486fd23f479e70fb527972c94fd9a544c6f9c49de3ac87a"
+ },
+ "secondLeg": {
+  "settle": {
+   "alice": "SWAP_COMPLETED",
+   "bob": "SWAP_COMPLETED",
+   "seenByAlice": {
+    "a_lock_tx_id": "c0cc9f6df89fb846d87ce6364e1bd4183ec76321a8388c4cac974b8460229ad2",
+    "a_lock_spend_tx_id": "35bdd64600e5b58b94cbe257189f204a77f77f7dfd6341b2002fdc4010dd18c5",
+    "a_lock_refund_tx_id": "c7ea87b1d26f39d8b9de2581477feca92c4c3b8d9fb4222fab739446a6faf2da",
+    "a_lock_refund_spend_tx_id": "1cd428b36a83917539a9dd302a2f6e5eb5d73b6c7d5af063335eba8d1972140f",
+    "b_lock_tx_id": "0ddf0281a55f58001aa93427d56e315d0fda385e524073e16cd03a5407786839",
+    "xmr_a_lock_tx": {
+     "txid": "c0cc9f6df89fb846d87ce6364e1bd4183ec76321a8388c4cac974b8460229ad2",
+     "height": 336214,
+     "spend": "35bdd64600e5b58b94cbe257189f204a77f77f7dfd6341b2002fdc4010dd18c5"
+    },
+    "xmr_b_lock_tx": {
+     "txid": "0ddf0281a55f58001aa93427d56e315d0fda385e524073e16cd03a5407786839",
+     "height": 2277125,
+     "spend": "e898da804d2e19b4b486fd23f479e70fb527972c94fd9a544c6f9c49de3ac87a"
+    }
+   },
+   "seenByBob": {
+    "a_lock_tx_id": "c0cc9f6df89fb846d87ce6364e1bd4183ec76321a8388c4cac974b8460229ad2",
+    "a_lock_spend_tx_id": "35bdd64600e5b58b94cbe257189f204a77f77f7dfd6341b2002fdc4010dd18c5",
+    "a_lock_refund_tx_id": "c7ea87b1d26f39d8b9de2581477feca92c4c3b8d9fb4222fab739446a6faf2da",
+    "a_lock_refund_spend_tx_id": "1cd428b36a83917539a9dd302a2f6e5eb5d73b6c7d5af063335eba8d1972140f",
+    "b_lock_tx_id": "0ddf0281a55f58001aa93427d56e315d0fda385e524073e16cd03a5407786839",
+    "xmr_a_lock_tx": {
+     "txid": "c0cc9f6df89fb846d87ce6364e1bd4183ec76321a8388c4cac974b8460229ad2",
+     "height": 336214,
+     "spend": "35bdd64600e5b58b94cbe257189f204a77f77f7dfd6341b2002fdc4010dd18c5"
+    },
+    "xmr_a_lock_spend_tx": {
+     "txid": "35bdd64600e5b58b94cbe257189f204a77f77f7dfd6341b2002fdc4010dd18c5",
+     "height": null,
+     "spend": null
+    },
+    "xmr_b_lock_tx": {
+     "txid": "0ddf0281a55f58001aa93427d56e315d0fda385e524073e16cd03a5407786839",
+     "height": 2277125,
+     "spend": null
+    }
+   }
+  }
+ },
+ "log": [
+  {
+   "at": "2026-12-21T20:55:24Z",
+   "event": "alice funded by the route",
+   "source": "40245abe5674c29534857fad154b46024fd5e0bb217488a4fde87245c9db9755:0",
+   "txid": "3b1e672321dd13240fad9b8dd0d259ff06ba60fb961ab0205f47f5f98ba46eda"
+  },
+  {
+   "at": "2026-12-21T22:54:31Z",
+   "event": "accepted",
+   "swap": "settle",
+   "bid": "000000006b29ae1f5b3484270d7b841fb4402ca3f351c1de3d92a3b1"
+  },
+  {
+   "at": "2026-12-21T22:54:31Z",
+   "swap": "settle",
+   "alice": "BID_ACCEPTED",
+   "bob": "BID_SENT",
+   "btc": 336213,
+   "xmr": 2277115
+  },
+  {
+   "at": "2026-12-21T22:54:41Z",
+   "swap": "settle",
+   "alice": "BID_ACCEPTED",
+   "bob": "XMR_SWAP_MSG_SCRIPT_LOCK_TX_SIGS",
+   "btc": 336213,
+   "xmr": 2277115
+  },
+  {
+   "at": "2026-12-21T22:54:52Z",
+   "swap": "settle",
+   "alice": "XMR_SWAP_HAVE_SCRIPT_COIN_SPEND_TX",
+   "bob": "XMR_SWAP_MSG_SCRIPT_LOCK_TX_SIGS",
+   "btc": 336213,
+   "xmr": 2277115
+  },
+  {
+   "at": "2026-12-21T22:55:02Z",
+   "swap": "settle",
+   "alice": "XMR_SWAP_MSG_SCRIPT_LOCK_SPEND_TX",
+   "bob": "XMR_SWAP_MSG_SCRIPT_LOCK_TX_SIGS",
+   "btc": 336213,
+   "xmr": 2277116
+  },
+  {
+   "at": "2026-12-21T22:55:12Z",
+   "swap": "settle",
+   "alice": "XMR_SWAP_MSG_SCRIPT_LOCK_SPEND_TX",
+   "bob": "XMR_SWAP_MSG_SCRIPT_LOCK_SPEND_TX",
+   "btc": 336213,
+   "xmr": 2277116
+  },
+  {
+   "at": "2026-12-21T23:16:50Z",
+   "swap": "settle",
+   "alice": "XMR_SWAP_SCRIPT_COIN_LOCKED",
+   "bob": "XMR_SWAP_SCRIPT_COIN_LOCKED",
+   "btc": 336215,
+   "xmr": 2277121
+  },
+  {
+   "at": "2026-12-21T23:27:54Z",
+   "swap": "settle",
+   "alice": "XMR_SWAP_NOSCRIPT_COIN_LOCKED",
+   "bob": "XMR_SWAP_SCRIPT_COIN_LOCKED",
+   "btc": 336215,
+   "xmr": 2277128
+  },
+  {
+   "at": "2026-12-21T23:28:06Z",
+   "swap": "settle",
+   "alice": "XMR_SWAP_LOCK_RELEASED",
+   "bob": "XMR_SWAP_NOSCRIPT_COIN_LOCKED",
+   "btc": 336215,
+   "xmr": 2277128
+  },
+  {
+   "at": "2026-12-21T23:28:16Z",
+   "swap": "settle",
+   "alice": "XMR_SWAP_LOCK_RELEASED",
+   "bob": "XMR_SWAP_LOCK_RELEASED",
+   "btc": 336215,
+   "xmr": 2277128
+  },
+  {
+   "at": "2026-12-21T23:28:26Z",
+   "swap": "settle",
+   "alice": "XMR_SWAP_SCRIPT_TX_REDEEMED",
+   "bob": "XMR_SWAP_LOCK_RELEASED",
+   "btc": 336215,
+   "xmr": 2277128
+  },
+  {
+   "at": "2026-12-21T23:28:37Z",
+   "swap": "settle",
+   "alice": "SWAP_DELAYING",
+   "bob": "XMR_SWAP_LOCK_RELEASED",
+   "btc": 336215,
+   "xmr": 2277128
+  },
+  {
+   "at": "2026-12-22T01:36:57Z",
+   "swap": "settle",
+   "alice": "SWAP_DELAYING",
+   "bob": "XMR_SWAP_SCRIPT_TX_REDEEMED",
+   "btc": 336223,
+   "xmr": 2277177
+  },
+  {
+   "at": "2026-12-22T01:39:24Z",
+   "swap": "settle",
+   "alice": "SWAP_DELAYING",
+   "bob": "SWAP_COMPLETED",
+   "btc": 336223,
+   "xmr": 2277177
+  },
+  {
+   "at": "2026-12-22T01:40:57Z",
+   "swap": "settle",
+   "alice": "XMR_SWAP_NOSCRIPT_TX_REDEEMED",
+   "bob": "SWAP_COMPLETED",
+   "btc": 336223,
+   "xmr": 2277177
+  },
+  {
+   "at": "2026-12-22T01:42:37Z",
+   "swap": "settle",
+   "alice": "SWAP_COMPLETED",
+   "bob": "SWAP_COMPLETED",
+   "btc": 336223,
+   "xmr": 2277180
+  },
+  {
+   "at": "2026-12-22T01:42:37Z",
+   "event": "finished",
+   "swap": "settle",
+   "alice": "SWAP_COMPLETED",
+   "bob": "SWAP_COMPLETED",
+   "seenByAlice": {
+    "a_lock_tx_id": "c0cc9f6df89fb846d87ce6364e1bd4183ec76321a8388c4cac974b8460229ad2",
+    "a_lock_spend_tx_id": "35bdd64600e5b58b94cbe257189f204a77f77f7dfd6341b2002fdc4010dd18c5",
+    "a_lock_refund_tx_id": "c7ea87b1d26f39d8b9de2581477feca92c4c3b8d9fb4222fab739446a6faf2da",
+    "a_lock_refund_spend_tx_id": "1cd428b36a83917539a9dd302a2f6e5eb5d73b6c7d5af063335eba8d1972140f",
+    "b_lock_tx_id": "0ddf0281a55f58001aa93427d56e315d0fda385e524073e16cd03a5407786839",
+    "xmr_a_lock_tx": {
+     "txid": "c0cc9f6df89fb846d87ce6364e1bd4183ec76321a8388c4cac974b8460229ad2",
+     "height": 336214,
+     "spend": "35bdd64600e5b58b94cbe257189f204a77f77f7dfd6341b2002fdc4010dd18c5"
+    },
+    "xmr_b_lock_tx": {
+     "txid": "0ddf0281a55f58001aa93427d56e315d0fda385e524073e16cd03a5407786839",
+     "height": 2277125,
+     "spend": "e898da804d2e19b4b486fd23f479e70fb527972c94fd9a544c6f9c49de3ac87a"
+    }
+   },
+   "seenByBob": {
+    "a_lock_tx_id": "c0cc9f6df89fb846d87ce6364e1bd4183ec76321a8388c4cac974b8460229ad2",
+    "a_lock_spend_tx_id": "35bdd64600e5b58b94cbe257189f204a77f77f7dfd6341b2002fdc4010dd18c5",
+    "a_lock_refund_tx_id": "c7ea87b1d26f39d8b9de2581477feca92c4c3b8d9fb4222fab739446a6faf2da",
+    "a_lock_refund_spend_tx_id": "1cd428b36a83917539a9dd302a2f6e5eb5d73b6c7d5af063335eba8d1972140f",
+    "b_lock_tx_id": "0ddf0281a55f58001aa93427d56e315d0fda385e524073e16cd03a5407786839",
+    "xmr_a_lock_tx": {
+     "txid": "c0cc9f6df89fb846d87ce6364e1bd4183ec76321a8388c4cac974b8460229ad2",
+     "height": 336214,
+     "spend": "35bdd64600e5b58b94cbe257189f204a77f77f7dfd6341b2002fdc4010dd18c5"
+    },
+    "xmr_a_lock_spend_tx": {
+     "txid": "35bdd64600e5b58b94cbe257189f204a77f77f7dfd6341b2002fdc4010dd18c5",
+     "height": null,
+     "spend": null
+    },
+    "xmr_b_lock_tx": {
+     "txid": "0ddf0281a55f58001aa93427d56e315d0fda385e524073e16cd03a5407786839",
+     "height": 2277125,
+     "spend": null
+    }
+   }
+  }
+ ]
+}

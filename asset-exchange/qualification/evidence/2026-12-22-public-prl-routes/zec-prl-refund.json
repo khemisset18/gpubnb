@@ -1,0 +1,142 @@
+{
+ "terms": {
+  "version": 1,
+  "network": "public-test",
+  "long": "zcash",
+  "short": "pearl",
+  "feeBps": 0,
+  "alice": "02b5c5681c077d08ddc000f0724a3d34847fe793a162bc19a69714e921c2f3169a",
+  "bob": "02bf3315fd12d99866ffa9925413ee6bb3c61c4b63c1cfa603fca083ef0a80c641",
+  "longAmount": 1000000,
+  "shortAmount": 50000000,
+  "longStart": 4770221,
+  "shortStart": 174541,
+  "longLock": 4770701,
+  "shortLock": 174561,
+  "hashlock": "2f6dffdecc14fcf964078b8a8c997954b715d2b1da494f71fd9c2d26c977c4f8"
+ },
+ "result": {
+  "mode": "refund",
+  "result": {
+   "alice": "refunded"
+  },
+  "long": {
+   "chain": "zcash",
+   "locks": [
+    "d02b25ed7b8d257ef20465ffdb81da6983835948d2b44dc720e2e1693befddda:0"
+   ],
+   "spends": [
+    "1da5aafef73a0b8bf278f7e51bf903e444351c3143869ed2c530d1a07730312d"
+   ]
+  },
+  "short": {
+   "chain": "pearl",
+   "locks": [],
+   "spends": []
+  }
+ },
+ "nodes": {
+  "pearl": "/pearlwire:0.5.0/pearld:1.6.3/",
+  "zcash": "lightwalletd v0.7.0 (testnet.zec.rocks:443)"
+ },
+ "transactions": [
+  {
+   "chain": "zcash",
+   "height": 4770223,
+   "block": "00004983d03744f6203ca449169c6f3691e29a9e4b2da7b1e3b0d59103d8be5e",
+   "txid": "d02b25ed7b8d257ef20465ffdb81da6983835948d2b44dc720e2e1693befddda",
+   "outputs": [
+    "0.01000000",
+    "0.08340000"
+   ],
+   "hex": "050000800a27a7269230e142000000000000000001d0098dbe712e7be3e0c1d4ad2d1420a026bf937822276b59d34d039e6ad03898010000006a473044022006f8a6bb833be64ca5caeb4fa092d28b84fe2fd8039a609fa67ea35ad3306aad0220754648c332c64e97bd36b254a1d0c20b0306a1367778659879b529d6cdbe7a6701210336e94c62b0468dc2a8f86cc346bec2c466b51215ca271494ab816f5166ffda71feffffff0240420f000000000017a9146429c76e2dc9afd3d6cb5688d4aef5b20bc3c0b18720427f00000000001976a914afd193a5152d18238f1272be5520255bcb15441c88ac000000"
+  },
+  {
+   "chain": "zcash",
+   "height": 4770705,
+   "block": "000019bb83ddcbbf53f1c86894b69efec3e818e4dfbb7fe9de8ce39dbc8a011d",
+   "txid": "1da5aafef73a0b8bf278f7e51bf903e444351c3143869ed2c530d1a07730312d",
+   "outputs": [
+    "0.00960000"
+   ],
+   "hex": "050000800a27a7269230e1428dcb48000000000001daddef3b69e1e220c74db4d24859838369da81dbff6504f27e258d7bed252bd000000000c2483045022100daa45a3af44cc03ce3234b59716f2debf19db80efeaf7b2e3a1930186b1e33bc022027c936f8c201548e4d97a01648428a583aa01e4a385d3c04aaadfff41ca79ff901004c766382012088a8202f6dffdecc14fcf964078b8a8c997954b715d2b1da494f71fd9c2d26c977c4f8882102bf3315fd12d99866ffa9925413ee6bb3c61c4b63c1cfa603fca083ef0a80c641ac67038dcb48b1752102b5c5681c077d08ddc000f0724a3d34847fe793a162bc19a69714e921c2f3169aac68feffffff0100a60e00000000001976a914afd193a5152d18238f1272be5520255bcb15441c88ac000000"
+  }
+ ],
+ "log": [
+  {
+   "at": "2026-12-21T18:56:36Z",
+   "party": "alice",
+   "tips": {
+    "long": 4770221,
+    "short": 174541
+   },
+   "state": "running",
+   "ownLock": [
+    "d02b25ed7b8d257ef20465ffdb81da6983835948d2b44dc720e2e1693befddda",
+    0
+   ],
+   "notes": [
+    "funding sent: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T21:19:13Z",
+   "party": "alice",
+   "tips": {
+    "long": null,
+    "short": 174623
+   },
+   "state": "running",
+   "ownLock": null,
+   "notes": [
+    "zcash: no node answers"
+   ]
+  },
+  {
+   "at": "2026-12-21T22:18:44Z",
+   "party": "alice",
+   "tips": {
+    "long": 4770703,
+    "short": 174665
+   },
+   "state": "running",
+   "ownLock": [
+    "d02b25ed7b8d257ef20465ffdb81da6983835948d2b44dc720e2e1693befddda",
+    0
+   ],
+   "notes": [
+    "REFUND_LONG level 0: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T22:21:05Z",
+   "party": "alice",
+   "tips": {
+    "long": 4770704,
+    "short": 174666
+   },
+   "state": "running",
+   "ownLock": [
+    "d02b25ed7b8d257ef20465ffdb81da6983835948d2b44dc720e2e1693befddda",
+    0
+   ],
+   "notes": [
+    "REFUND_LONG level 0: {'ok': False, 'errors': ['sendtransaction: any transaction with the same effects will be rejected from the mempool until a chain reset: transaction was committed to the best chain']}"
+   ]
+  },
+  {
+   "at": "2026-12-21T22:21:51Z",
+   "party": "alice",
+   "tips": {
+    "long": 4770708,
+    "short": 174667
+   },
+   "state": "refunded",
+   "ownLock": [
+    "d02b25ed7b8d257ef20465ffdb81da6983835948d2b44dc720e2e1693befddda",
+    0
+   ],
+   "notes": []
+  }
+ ]
+}

@@ -1,0 +1,198 @@
+{
+ "terms": {
+  "version": 1,
+  "network": "public-test",
+  "long": "pearl",
+  "short": "zcash",
+  "feeBps": 0,
+  "alice": "0205a7835eed7b50f28dac5cf86fa98da7f133348d6dd5a658a0975d2a0ca7721a",
+  "bob": "039f215d80beb3c5cebc9f78726339b9ac1354e119d014ece10a1df71551af3437",
+  "longAmount": 50000000,
+  "shortAmount": 1000000,
+  "longStart": 174382,
+  "shortStart": 4769738,
+  "longLock": 174532,
+  "shortLock": 4770038,
+  "hashlock": "c87d85e520cd9c1d18953f2140fa2c4d16fa61370286b4924f451444c1d0e1e6"
+ },
+ "result": {
+  "mode": "settle",
+  "result": {
+   "alice": "settled",
+   "bob": "settled"
+  },
+  "long": {
+   "chain": "pearl",
+   "locks": [
+    "fe48b3f62412b86b913d45370ebf49d8eece7e78b781ed3b6f66dd83cf64d91c:0"
+   ],
+   "spends": [
+    "87ff50af74ccda2c565bf44d803ef6a3e640508ffbbbd88918a0bde82cd8fe6c"
+   ]
+  },
+  "short": {
+   "chain": "zcash",
+   "locks": [
+    "200f1aa122bc521e087696b397723c08e187022783ebc31a3d36125695fc5113:0"
+   ],
+   "spends": [
+    "c4534946cd50409246e557d4b0e604b615451ff449d1509a6325bf231dea3ab5"
+   ]
+  }
+ },
+ "nodes": {
+  "pearl": "/pearlwire:0.5.0/pearld:1.6.3/",
+  "zcash": "lightwalletd v0.7.0 (testnet.zec.rocks:443)"
+ },
+ "transactions": [
+  {
+   "chain": "pearl",
+   "height": 174384,
+   "block": "dce9a8eb1be8052b17bfc9c0dbb11db72684f0c4978f82cd92ff3aef53b863c0",
+   "txid": "fe48b3f62412b86b913d45370ebf49d8eece7e78b781ed3b6f66dd83cf64d91c",
+   "outputs": [
+    "0.50000000",
+    "7.99992000"
+   ],
+   "hex": "0200000000010116119e8d46c6d0e8a48df07dde923e5e4637f19a1534c8cf63adecced184b5cb0100000000feffffff0280f0fa0200000000225120f50b45c98741a8c7c2b4f8514d6b8e7c91851c9b5227640a376f32b80d390f83c0e8ae2f000000002251207edff3f5ec62e6d9099c82b033419e3dcea00e1ee4894ad7c3a696cdd3b47961014161a195fa2c3b196c7fc0442829942777b6f49f7c2fe3223eb11a2d8a45eeb5abf98672ae5bb4a3feffcfbb1c5c339ea2ca310c660003ec9e16c85157f12a4b390100000000"
+  },
+  {
+   "chain": "pearl",
+   "height": 174387,
+   "block": "5523e386323fe6abc9bd513420c971a6db0ea880d34e2680d9062ed4c74eb08f",
+   "txid": "87ff50af74ccda2c565bf44d803ef6a3e640508ffbbbd88918a0bde82cd8fe6c",
+   "outputs": [
+    "0.49998000"
+   ],
+   "hex": "020000000001011cd964cf83dd666f3bed81b7787eceeed849bf0e37453d916bb81224f6b348fe0000000000fdffffff01b0e8fa02000000002251207edff3f5ec62e6d9099c82b033419e3dcea00e1ee4894ad7c3a696cdd3b47961044165b12d544a83d6b40800b4d11b75fd9a988b31be4a1bc168670884aebd4a36788b97a774361504212c124a503ef80a6fc827808c78ce47e69fbaa10ee3c50b6201206f597c1dae756c3b6c58e5d269311e66da4db9d8cc079dce096ee126cbbe29af4982012088a820c87d85e520cd9c1d18953f2140fa2c4d16fa61370286b4924f451444c1d0e1e688209f215d80beb3c5cebc9f78726339b9ac1354e119d014ece10a1df71551af3437ac41c150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0558d02f1532912d23432fa2d9740acef0063b4b1de18b914b146f3ff1ad591d000000000"
+  },
+  {
+   "chain": "zcash",
+   "height": 4769744,
+   "block": "00001e419d490b0ee9e68ca653fb40c1f4bf6e7c849f8d25cc987b9f2e757fd5",
+   "txid": "200f1aa122bc521e087696b397723c08e187022783ebc31a3d36125695fc5113",
+   "outputs": [
+    "0.01000000",
+    "0.10420000"
+   ],
+   "hex": "050000800a27a7269230e1420000000000000000018eb6cd74e316984ff276b2ddadc18e2faa44c30963fbbabd48a3ad7b16d53ac4010000006b483045022100ba570cbbec548edce5140a927217fd7ef1233960660232fe54afa1fff59ab49702207115a85e173aefcd8f9778f8f46077bd839224900a6838788938259debddd64c01210336e94c62b0468dc2a8f86cc346bec2c466b51215ca271494ab816f5166ffda71feffffff0240420f000000000017a914a3eef35df29a79fdc9e2cdbb66ce2d87b96765b38720ff9e00000000001976a914afd193a5152d18238f1272be5520255bcb15441c88ac000000"
+  },
+  {
+   "chain": "zcash",
+   "height": 4769746,
+   "block": "0000324ecfca92a31a8ea7d5a1ea6a2dd178eb089e3aaa0097018f351c85ea12",
+   "txid": "c4534946cd50409246e557d4b0e604b615451ff449d1509a6325bf231dea3ab5",
+   "outputs": [
+    "0.00960000"
+   ],
+   "hex": "050000800a27a7269230e1420000000000000000011351fc955612363d1ac3eb83270287e1083c7297b39676081e52bc22a11a0f2000000000e34830450221009ba99cc1d94494dc5e57e93273ef7d423ed6fc5d30fe490f437a92fcf216a9b1022002b7a89d8574380d1a3a1d04fd9fb6d6aea5e669579e6067eef2ba88893bb79901206f597c1dae756c3b6c58e5d269311e66da4db9d8cc079dce096ee126cbbe29af514c766382012088a820c87d85e520cd9c1d18953f2140fa2c4d16fa61370286b4924f451444c1d0e1e688210205a7835eed7b50f28dac5cf86fa98da7f133348d6dd5a658a0975d2a0ca7721aac6703f6c848b17521039f215d80beb3c5cebc9f78726339b9ac1354e119d014ece10a1df71551af3437ac68feffffff0100a60e00000000001976a914afd193a5152d18238f1272be5520255bcb15441c88ac000000"
+  }
+ ],
+ "log": [
+  {
+   "at": "2026-12-21T15:34:11Z",
+   "party": "alice",
+   "tips": {
+    "long": 174382,
+    "short": 4769738
+   },
+   "state": "running",
+   "ownLock": [
+    "fe48b3f62412b86b913d45370ebf49d8eece7e78b781ed3b6f66dd83cf64d91c",
+    0
+   ],
+   "notes": [
+    "funding sent: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T15:34:12Z",
+   "party": "bob",
+   "tips": {
+    "short": 4769738,
+    "long": 174382
+   },
+   "state": "running",
+   "ownLock": null,
+   "notes": [
+    "Alice's lock is not confirmed on every observer"
+   ]
+  },
+  {
+   "at": "2026-12-21T15:37:18Z",
+   "party": "bob",
+   "tips": {
+    "short": 4769742,
+    "long": 174385
+   },
+   "state": "running",
+   "ownLock": [
+    "200f1aa122bc521e087696b397723c08e187022783ebc31a3d36125695fc5113",
+    0
+   ],
+   "notes": [
+    "funding sent: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T15:38:05Z",
+   "party": "alice",
+   "tips": {
+    "long": 174385,
+    "short": 4769745
+   },
+   "state": "running",
+   "ownLock": [
+    "fe48b3f62412b86b913d45370ebf49d8eece7e78b781ed3b6f66dd83cf64d91c",
+    0
+   ],
+   "notes": [
+    "CLAIM_SHORT level 0: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T15:38:06Z",
+   "party": "bob",
+   "tips": {
+    "short": 4769745,
+    "long": 174385
+   },
+   "state": "running",
+   "ownLock": [
+    "200f1aa122bc521e087696b397723c08e187022783ebc31a3d36125695fc5113",
+    0
+   ],
+   "notes": [
+    "CLAIM_LONG level 0: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T15:44:18Z",
+   "party": "alice",
+   "tips": {
+    "long": 174389,
+    "short": 4769765
+   },
+   "state": "settled",
+   "ownLock": [
+    "fe48b3f62412b86b913d45370ebf49d8eece7e78b781ed3b6f66dd83cf64d91c",
+    0
+   ],
+   "notes": []
+  },
+  {
+   "at": "2026-12-21T15:44:18Z",
+   "party": "bob",
+   "tips": {
+    "short": 4769765,
+    "long": 174389
+   },
+   "state": "settled",
+   "ownLock": [
+    "200f1aa122bc521e087696b397723c08e187022783ebc31a3d36125695fc5113",
+    0
+   ],
+   "notes": []
+  }
+ ]
+}

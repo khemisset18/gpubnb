@@ -12,6 +12,10 @@ first, and a main network is always refused.
 
 config.json: {"btcDatadir", "btcCookie", "btcRpcPort", "btcGenesis", "xmrHost", "xmrPort", "xmrWallet"}; xmrWallet is a funded Stagenet wallet
 without password, copied for Bob.
+
+Route: with "route": {"from": "txid:vout", "amount": sats} in config.json, only the settle swap runs, and Alice's BTC is
+exactly that coin of the Signet wallet: the BTC she received in an earlier swap (PRL -> BTC -> XMR). Its wallets are
+named route_* instead of bsx_*, and are unloaded at the end so that the other runners find one wallet again.
 """
 import json
 import os
@@ -43,12 +47,18 @@ NODES = WORK / "nodes"
 WALLET_PORT = bench.XMR_BASE_WALLET_RPC_PORT
 AMOUNT, RATE = 120_000, 2 * 10**12  # 0.0012 BTC for 0.0024 XMR: each swap needs its own unlocked Stagenet coin
 REFUND_BLOCKS = 8
+ROUTE = CONFIG.get("route")
+PREFIX = "route_" if ROUTE else "bsx_"
+if ROUTE:
+    AMOUNT = int(ROUTE["amount"])
 MNEMONICS = (["abandon baby cabbage dad eager fabric gadget habit ice kangaroo lab absorb"], None)
 DONE = {
     "settle": ({BidStates.SWAP_COMPLETED}, {BidStates.SWAP_COMPLETED}),
     "refund": ({BidStates.XMR_SWAP_FAILED_REFUNDED},
                {BidStates.BID_STALLED_FOR_TEST, BidStates.XMR_SWAP_FAILED, BidStates.XMR_SWAP_FAILED_NOTHING_TO_RECOVER}),
 }
+if ROUTE:
+    DONE = {"settle": DONE["settle"]}
 stop = threading.Event()
 
 
@@ -72,6 +82,14 @@ def btc(method, *params, wallet=None):
 
 def xmr_info():
     return make_xmr_rpc2_func(CONFIG["xmrPort"], None, host=CONFIG["xmrHost"])("get_info")
+
+
+def xmr_height():
+    """Only for the log: somebody else's Stagenet server sometimes drops the connection (22/12), the swap goes on."""
+    try:
+        return xmr_info()["height"]
+    except (OSError, ValueError) as e:
+        return f"unknown: {e}"
 
 
 def check_networks():
@@ -151,12 +169,14 @@ def start_clients(fresh, particl):
         user, password = btc_cookie().split(":", 1)
         s["chainclients"]["bitcoin"] |= {
             "rpcport": CONFIG["btcRpcPort"], "rpcuser": user, "rpcpassword": password, "datadir": CONFIG["btcDatadir"],
-            "blocks_confirmed": 2, "wallet_name": f"bsx_{i}", "watch_wallet_name": f"bsx_watch_{i}"}
+            "blocks_confirmed": 2, "wallet_name": f"{PREFIX}{i}", "watch_wallet_name": f"{PREFIX}watch_{i}"}
+        if ROUTE:  # its private-network minimum is 0.001 BTC, twice the main network one: the route brings less
+            s["chainclients"]["bitcoin"]["min_amount"] = 0.0005
         s["chainclients"]["monero"] |= {"rpchost": CONFIG["xmrHost"], "rpcport": CONFIG["xmrPort"], "blocks_confirmed": 3}
         s |= {"check_progress_seconds": 10, "check_watched_seconds": 20, "check_xmr_swaps_seconds": 10}
         path.write_text(json.dumps(s, indent=4))
         loaded = btc("listwallets")
-        for name, watch in ((f"bsx_{i}", False), (f"bsx_watch_{i}", True)):
+        for name, watch in ((f"{PREFIX}{i}", False), (f"{PREFIX}watch_{i}", True)):
             if fresh:
                 btc("createwallet", name, watch, True, "", False, True)
             elif name not in loaded:
@@ -172,16 +192,39 @@ def start_clients(fresh, particl):
     return clients
 
 
+def purse_wallet():
+    found = [w for w in btc("listwallets") if not w.startswith(("bsx_", "route_"))]
+    require(len(found) == 1, f"one Signet wallet expected, found {found}")
+    return found[0]
+
+
+def fund_route():
+    """The whole coin of the earlier swap goes to Alice, the fee taken from it: nothing else of the wallet is used."""
+    wallet, (txid, vout) = purse_wallet(), ROUTE["from"].split(":")
+    if btc("getbalances", wallet="route_0")["mine"]["trusted"] > 0:
+        return
+    coin = btc("gettxout", txid, int(vout))
+    require(coin is not None and coin["confirmations"] >= 1, f"route coin {ROUTE['from']} is not an unspent output")
+    require(round(coin["value"] * 10**8) > AMOUNT + 5_000, "route coin too small for the amount and the fees")
+    sent = btc("send", {btc("getnewaddress", wallet="route_0"): coin["value"]}, None, "unset", 2,
+               {"inputs": [{"txid": txid, "vout": int(vout)}], "add_inputs": False, "subtract_fee_from_outputs": [0]},
+               wallet=wallet)
+    log(event="alice funded by the route", source=ROUTE["from"], txid=sent["txid"])
+    while btc("gettransaction", sent["txid"], wallet=wallet)["confirmations"] < 1:
+        time.sleep(10)
+
+
 def fund_alice():
     """Two coins, so that both swaps can start together."""
+    if ROUTE:
+        return fund_route()
     if btc("getbalances", wallet="bsx_0")["mine"]["trusted"] >= 2 * 0.0017:
         return
-    purse = [w for w in btc("listwallets") if not w.startswith("bsx_")]
-    require(len(purse) == 1, f"one Signet wallet expected, found {purse}")
+    wallet = purse_wallet()
     outputs = {btc("getnewaddress", wallet="bsx_0"): 0.0018 for _ in range(2)}
-    txid = btc("sendmany", "", outputs, wallet=purse[0])
+    txid = btc("sendmany", "", outputs, wallet=wallet)
     log(event="alice funded", txid=txid)
-    while btc("gettransaction", txid, wallet=purse[0])["confirmations"] < 1:
+    while btc("gettransaction", txid, wallet=wallet)["confirmations"] < 1:
         time.sleep(10)
 
 
@@ -243,7 +286,7 @@ def swaps(clients):
             states = [BidStates(c.getBid(bytes.fromhex(bid)).state) for c in clients]
             if seen.get(mode) != states:
                 seen[mode] = states
-                log(swap=mode, alice=states[0].name, bob=states[1].name, btc=btc("getblockcount"), xmr=xmr_info()["height"])
+                log(swap=mode, alice=states[0].name, bob=states[1].name, btc=btc("getblockcount"), xmr=xmr_height())
             if all(s in good for s, good in zip(states, DONE[mode])):
                 result[mode] = {"alice": states[0].name, "bob": states[1].name,
                                 "seenByAlice": transactions(clients[0], bytes.fromhex(bid)),
@@ -290,6 +333,9 @@ def main():
         for client in clients:
             client.finalise()
         stopDaemons(daemons)
+        if ROUTE:  # the PRL/BTC runner wants the Signet wallet alone
+            for name in [w for w in btc("listwallets") if w.startswith("route_")]:
+                btc("unloadwallet", name)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,129 @@
+{
+ "terms": {
+  "version": 1,
+  "network": "public-test",
+  "long": "pearl",
+  "short": "zcash",
+  "feeBps": 0,
+  "alice": "033b69bf8f65e3f06e8479feaddc101a3d61a5003f2b32d5a13e063a240288a99c",
+  "bob": "036fffb621fe04ff5aaf08f44b23911634ce05e9eb021a7e8eff894282dcf77706",
+  "longAmount": 50000000,
+  "shortAmount": 1000000,
+  "longStart": 174385,
+  "shortStart": 4769745,
+  "longLock": 174465,
+  "shortLock": 4769865,
+  "hashlock": "af9dcafbc88a082881d49475ebdf55767167ac2af5d3cf186b16ba7c15823623"
+ },
+ "result": {
+  "mode": "refund",
+  "result": {
+   "alice": "refunded"
+  },
+  "long": {
+   "chain": "pearl",
+   "locks": [
+    "5729bf0d2f9cea77a5d9e1c3889c9e6a6ed77e51d96444aca521d54fd9b54755:0"
+   ],
+   "spends": [
+    "b0cd48aba139f3e1d3330111c550f95de3922577c1a61e1917e85e12fe85d630"
+   ]
+  },
+  "short": {
+   "chain": "zcash",
+   "locks": [],
+   "spends": []
+  }
+ },
+ "nodes": {
+  "pearl": "/pearlwire:0.5.0/pearld:1.6.3/",
+  "zcash": "lightwalletd v0.7.0 (testnet.zec.rocks:443)"
+ },
+ "transactions": [
+  {
+   "chain": "pearl",
+   "height": 174387,
+   "block": "5523e386323fe6abc9bd513420c971a6db0ea880d34e2680d9062ed4c74eb08f",
+   "txid": "5729bf0d2f9cea77a5d9e1c3889c9e6a6ed77e51d96444aca521d54fd9b54755",
+   "outputs": [
+    "0.50000000",
+    "7.49990000"
+   ],
+   "hex": "020000000001011cd964cf83dd666f3bed81b7787eceeed849bf0e37453d916bb81224f6b348fe0100000000feffffff0280f0fa02000000002251203f9198c9b732538797e35425f13aaaa59b396ba060af4a4e921e65013fea4bed70f0b32c000000002251207edff3f5ec62e6d9099c82b033419e3dcea00e1ee4894ad7c3a696cdd3b47961014190b990b687fab772cda94a313d4e5a70ec66748f7948eda44a325d483dc104f0ea139048b830e1fa5e02970442a356971d826db4cd0283eeb9a7066457e97af60100000000"
+  },
+  {
+   "chain": "pearl",
+   "height": 174469,
+   "block": "2d5c30c1255cedef4d7517a0e60f500f53bf24d053935edf0e2f5ee2b744ad93",
+   "txid": "b0cd48aba139f3e1d3330111c550f95de3922577c1a61e1917e85e12fe85d630",
+   "outputs": [
+    "0.49998000"
+   ],
+   "hex": "020000000001015547b5d94fd521a5ac4464d9517ed76e6a9e9c88c3e1d9a577ea9c2f0dbf29570000000000fdffffff01b0e8fa02000000002251207edff3f5ec62e6d9099c82b033419e3dcea00e1ee4894ad7c3a696cdd3b479610341ef2a9dc8bb58c8abc3f2eaa87247fd10f6d81b9b2b303be92de22aeb62b41a751f400c2c106e506c363b49fdfe1a884047fdd6b141414db473a546f39b0caebd01280381a902b175203b69bf8f65e3f06e8479feaddc101a3d61a5003f2b32d5a13e063a240288a99cac41c050929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac02a7d28542a5860659caa8aea88703e3062e5952c066ac40a65bbd4a84c1ff0c881a90200"
+  }
+ ],
+ "log": [
+  {
+   "at": "2026-12-21T15:38:00Z",
+   "party": "alice",
+   "tips": {
+    "long": 174385,
+    "short": 4769745
+   },
+   "state": "running",
+   "ownLock": [
+    "5729bf0d2f9cea77a5d9e1c3889c9e6a6ed77e51d96444aca521d54fd9b54755",
+    0
+   ],
+   "notes": [
+    "funding sent: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T17:25:15Z",
+   "party": "alice",
+   "tips": {
+    "long": 174466,
+    "short": 4770020
+   },
+   "state": "running",
+   "ownLock": [
+    "5729bf0d2f9cea77a5d9e1c3889c9e6a6ed77e51d96444aca521d54fd9b54755",
+    0
+   ],
+   "notes": [
+    "REFUND_LONG level 0: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T17:26:46Z",
+   "party": "alice",
+   "tips": {
+    "long": 174468,
+    "short": 4770024
+   },
+   "state": "running",
+   "ownLock": [
+    "5729bf0d2f9cea77a5d9e1c3889c9e6a6ed77e51d96444aca521d54fd9b54755",
+    0
+   ],
+   "notes": [
+    "REFUND_LONG level 1: {'ok': True, 'errors': []}"
+   ]
+  },
+  {
+   "at": "2026-12-21T17:32:49Z",
+   "party": "alice",
+   "tips": {
+    "long": 174471,
+    "short": 4770041
+   },
+   "state": "refunded",
+   "ownLock": [
+    "5729bf0d2f9cea77a5d9e1c3889c9e6a6ed77e51d96444aca521d54fd9b54755",
+    0
+   ],
+   "notes": []
+  }
+ ]
+}
