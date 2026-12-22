@@ -48,7 +48,7 @@ WALLET_PORT = bench.XMR_BASE_WALLET_RPC_PORT
 AMOUNT, RATE = 120_000, 2 * 10**12  # 0.0012 BTC for 0.0024 XMR: each swap needs its own unlocked Stagenet coin
 REFUND_BLOCKS = 8
 ROUTE = CONFIG.get("route")
-PREFIX = "route_" if ROUTE else "bsx_"
+PREFIX = "bsx_"
 if ROUTE:
     AMOUNT = int(ROUTE["amount"])
 MNEMONICS = (["abandon baby cabbage dad eager fabric gadget habit ice kangaroo lab absorb"], None)
@@ -201,12 +201,12 @@ def purse_wallet():
 def fund_route():
     """The whole coin of the earlier swap goes to Alice, the fee taken from it: nothing else of the wallet is used."""
     wallet, (txid, vout) = purse_wallet(), ROUTE["from"].split(":")
-    if btc("getbalances", wallet="route_0")["mine"]["trusted"] > 0:
+    if btc("getbalances", wallet=f"{PREFIX}0")["mine"]["trusted"] > 0:
         return
     coin = btc("gettxout", txid, int(vout))
     require(coin is not None and coin["confirmations"] >= 1, f"route coin {ROUTE['from']} is not an unspent output")
     require(round(coin["value"] * 10**8) > AMOUNT + 5_000, "route coin too small for the amount and the fees")
-    sent = btc("send", {btc("getnewaddress", wallet="route_0"): coin["value"]}, None, "unset", 2,
+    sent = btc("send", {btc("getnewaddress", wallet=f"{PREFIX}0"): coin["value"]}, None, "unset", 2,
                {"inputs": [{"txid": txid, "vout": int(vout)}], "add_inputs": False, "subtract_fee_from_outputs": [0]},
                wallet=wallet)
     log(event="alice funded by the route", source=ROUTE["from"], txid=sent["txid"])
@@ -218,10 +218,10 @@ def fund_alice():
     """Two coins, so that both swaps can start together."""
     if ROUTE:
         return fund_route()
-    if btc("getbalances", wallet="bsx_0")["mine"]["trusted"] >= 2 * 0.0017:
+    if btc("getbalances", wallet=f"{PREFIX}0")["mine"]["trusted"] >= 2 * 0.0017:
         return
     wallet = purse_wallet()
-    outputs = {btc("getnewaddress", wallet="bsx_0"): 0.0018 for _ in range(2)}
+    outputs = {btc("getnewaddress", wallet=f"{PREFIX}0"): 0.0018 for _ in range(2)}
     txid = btc("sendmany", "", outputs, wallet=wallet)
     log(event="alice funded", txid=txid)
     while btc("gettransaction", txid, wallet=wallet)["confirmations"] < 1:
@@ -297,7 +297,13 @@ def swaps(clients):
 
 
 def main():
+    global PREFIX
     WORK.mkdir(mode=0o700, exist_ok=True)
+    if ROUTE:  # each run directory gets its own Signet wallets: those of an earlier route or attempt stay apart
+        tag = WORK / "wallet-tag"
+        if not tag.exists():
+            tag.write_text(os.urandom(4).hex())
+        PREFIX = f"route_{tag.read_text().strip()}_"
     NODES.mkdir(mode=0o700, exist_ok=True)
     check_networks()
     gentle_refresh()

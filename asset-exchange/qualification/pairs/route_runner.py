@@ -3,6 +3,7 @@
 
     route_runner.py start <directory> <config.json> <plan.json>    check the plan against what this runner offers
     route_runner.py run   <directory> <config.json>                run the legs in turn; run again to resume
+    route_runner.py retry <directory> <config.json>                a stopped leg again, if the coin it brings is unspent
 
 plan.json comes from `node asset-exchange/tools/plan-route.mjs <from> <to> <chains at hand>`: the runner never
 chooses a route itself. config.json: {"nodes": {chain: node spec as in nodes.json}, "xmr": {"python", "script",
@@ -149,13 +150,36 @@ def run(root: Path, config: dict) -> int:
     return 0
 
 
+def retry(root: Path, config: dict) -> None:
+    """A leg that stopped without spending the coin it brings (a crash before funding) may start again."""
+    route = json.loads((root / "route.json").read_text())
+    stopped = [i for i, leg in enumerate(route["legs"]) if leg["state"] == "stopped"]
+    require(stopped, "no stopped leg")
+    i = stopped[0]
+    require(i > 0, "the first leg spends Alice's own coins: start a new route")
+    leg, coin = route["legs"][i], route["legs"][i - 1]["received"]
+    txid, vout = coin.split(":")
+    out = Node(config["nodes"][leg["from"]]).rpc("gettxout", txid, int(vout), True)
+    require(out is not None, f"{leg['from']}: {coin} is spent: the leg went on, look at it before anything else")
+    n = 1 + sum(1 for p in root.iterdir() if p.name.startswith(f"{leg['dir']}-attempt") and p.is_dir())
+    for name in (leg["dir"], f"{leg['dir']}.out"):
+        if (root / name).exists():
+            os.replace(root / name, root / name.replace(leg["dir"], f"{leg['dir']}-attempt{n}", 1))
+    leg["state"] = "pending"
+    save(root, route)
+    print(json.dumps({"leg": i + 1, "state": "pending", "brings": coin, "attempt": n + 1}), flush=True)
+
+
 def main() -> int:
     os.umask(0o077)
     command, root, config = sys.argv[1], Path(sys.argv[2]).resolve(), json.loads(Path(sys.argv[3]).read_text())
     if command == "start":
         start(root, config, sys.argv[4])
         return 0
-    require(command == "run", "start or run")
+    if command == "retry":
+        retry(root, config)
+        return 0
+    require(command == "run", "start, run or retry")
     return run(root, config)
 
 

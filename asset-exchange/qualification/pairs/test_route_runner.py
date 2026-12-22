@@ -105,6 +105,29 @@ class RouteRunnerTest(unittest.TestCase):
         self.assertEqual([l["state"] for l in route["legs"]], ["stopped", "pending"])
         with self.assertRaisesRegex(Fail, "route is over"):
             route_runner.run(self.root, {"nodes": NODES})
+        with self.assertRaisesRegex(Fail, "Alice's own coins"):
+            route_runner.retry(self.root, {"nodes": NODES})
+
+    def test_a_stopped_leg_is_retried_only_while_its_coin_is_unspent(self):
+        self.start(plan("pearl", "bitcoin", "monero", protocols={("bitcoin", "monero"): ADAPTOR}))
+        route = json.loads((self.root / "route.json").read_text())
+        route["legs"][0] |= {"state": "settled", "received": "cc" * 32 + ":0"}
+        route["legs"][1]["state"] = "stopped"
+        route_runner.save(self.root, route)
+        (self.root / "leg2-bitcoin-monero").mkdir()
+        (self.root / "leg2-bitcoin-monero.out").write_text("crash")
+        with mock.patch("route_runner.Node") as node:
+            node.return_value.rpc.return_value = None
+            with self.assertRaisesRegex(Fail, "is spent"):
+                route_runner.retry(self.root, {"nodes": NODES})
+            node.return_value.rpc.return_value = {"value": 0.001}
+            route_runner.retry(self.root, {"nodes": NODES})
+            node.return_value.rpc.assert_called_with("gettxout", "cc" * 32, 0, True)
+        route = json.loads((self.root / "route.json").read_text())
+        self.assertEqual([l["state"] for l in route["legs"]], ["settled", "pending"])
+        self.assertTrue((self.root / "leg2-bitcoin-monero-attempt1").is_dir())
+        self.assertEqual((self.root / "leg2-bitcoin-monero-attempt1.out").read_text(), "crash")
+        self.assertFalse((self.root / "leg2-bitcoin-monero").exists())
 
 
 if __name__ == "__main__":
