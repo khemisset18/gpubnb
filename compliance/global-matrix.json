@@ -1821,7 +1821,7 @@
    "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
    "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
    "changes": "pas de protocole direct ; route en deux échanges testés via LTC (XMR/LTC puis LTC/DOGE), core/src/swap-routes.mjs (17/12)",
-   "tests": "swap-routes (4 scénarios) ; chaque jambe testée en laboratoire",
+   "tests": "swap-routes (10 scénarios) : recherche sur toutes les paires testées, jusqu'à 3 échanges ; les 42 sens entre les 7 monnaies ont une route (22/12) ; chaque jambe testée en laboratoire ; route PRL → BTC → XMR faite sur réseaux publics (22/12)",
    "results": "vert ; route non atomique de bout en bout (l'utilisateur détient des LTC entre les deux échanges)",
    "evidence": [
     {
@@ -1860,7 +1860,7 @@
    "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
    "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
    "changes": "pas de protocole direct ; route en deux échanges testés via LTC (ZEC/LTC puis LTC/XMR), core/src/swap-routes.mjs (17/12)",
-   "tests": "swap-routes (4 scénarios) ; chaque jambe testée en laboratoire",
+   "tests": "swap-routes (10 scénarios) : recherche sur toutes les paires testées, jusqu'à 3 échanges ; les 42 sens entre les 7 monnaies ont une route (22/12) ; chaque jambe testée en laboratoire ; route PRL → BTC → XMR faite sur réseaux publics (22/12)",
    "results": "vert ; route non atomique de bout en bout (l'utilisateur détient des LTC entre les deux échanges)",
    "evidence": [
     {

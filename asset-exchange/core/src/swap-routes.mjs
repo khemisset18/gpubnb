@@ -1,57 +1,123 @@
 import { invariant } from "./errors.mjs";
-import { PAIR_STATUSES, getPairProtocol } from "./pair-protocols.mjs";
+import { PAIR_STATUSES, getPairProtocol, listPairProtocols } from "./pair-protocols.mjs";
 
-// Route planning for pairs that have no direct non-custodial protocol (XMR/DOGE) or no
-// implementation of one yet (ZEC/XMR). Such a trade is split into two independent swaps through
-// an intermediate chain that has a tested protocol with both ends, for example
+// Route planning between any two chains. A pair with a tested non-custodial protocol is traded
+// directly. Otherwise the trade is split into several independent swaps through intermediate
+// chains, each leg a pair with its own tested protocol, for example
 //   XMR -> LTC (adaptor signatures)  then  LTC -> DOGE (HTLC).
+// The chains and legs come from the pair records only: a chain added there with tested pairs is
+// reachable from every other chain without touching this file.
 // Each leg is atomic and non-custodial on its own. The route as a whole is NOT atomic: between
-// the two legs the user holds the intermediate coin in their own wallet, so they carry its price
-// risk, and if no counterparty takes the second leg they simply keep it. Nobody else ever holds
-// the funds. The planner says so explicitly; a UI must show it before the first leg starts.
+// two legs the user holds the intermediate coin in their own wallet, so they carry its price risk,
+// and if no counterparty takes the next leg they simply keep it. Nobody else ever holds the funds.
+// The planner says so explicitly; a UI must show it before the first leg starts.
 
+// Preferred intermediates, most liquid and fastest first; any other chain may still be used.
 export const INTERMEDIATE_CHAINS = Object.freeze(["litecoin", "bitcoin"]);
+export const MAX_LEGS = 3;
 const rank = (status) => PAIR_STATUSES.indexOf(status);
+const preference = (chain) => {
+  const i = INTERMEDIATE_CHAINS.indexOf(chain);
+  return i === -1 ? INTERMEDIATE_CHAINS.length : i;
+};
 
-export function planRoute(fromChain, toChain, { minStatus = "LAB_TESTED" } = {}) {
-  invariant(typeof fromChain === "string" && typeof toChain === "string" && fromChain !== toChain,
-    "ROUTE_CHAINS", "two distinct chain ids required");
+// `pairs` replaces the pair records, for tests only: same fields as listPairProtocols().
+const lookup = (pairs) => (a, b) => pairs.find((p) => (p.a === a && p.b === b) || (p.a === b && p.b === a))
+  ?? getPairProtocol(a, b);
+
+export function listRouteChains(pairs = listPairProtocols()) {
+  const chains = new Set();
+  for (const p of pairs) {
+    if (p.protocol !== "NONE") chains.add(p.a).add(p.b);
+  }
+  return [...chains].sort();
+}
+
+function usable(minStatus) {
   invariant(PAIR_STATUSES.includes(minStatus), "ROUTE_STATUS", "unknown status");
   const floor = rank(minStatus);
-  const ok = (p) => p.protocol !== "NONE" && rank(p.status) >= floor;
+  return (p) => p.protocol !== "NONE" && rank(p.status) >= floor;
+}
 
-  const direct = getPairProtocol(fromChain, toChain);
-  if (ok(direct)) {
-    return Object.freeze({ kind: "DIRECT", atomicEndToEnd: true, custody: "NONE",
-      legs: [Object.freeze({ from: fromChain, to: toChain, protocol: direct.protocol, status: direct.status })] });
-  }
+function leg(from, to, pair) {
+  return Object.freeze({ from, to, protocol: pair.protocol, status: pair.status });
+}
 
-  const candidates = [];
-  for (const via of INTERMEDIATE_CHAINS) {
-    if (via === fromChain || via === toChain) continue;
-    const first = getPairProtocol(fromChain, via);
-    const second = getPairProtocol(via, toChain);
-    if (ok(first) && ok(second)) {
-      candidates.push({ via, first, second, weakest: Math.min(rank(first.status), rank(second.status)) });
+// Every simple path of at most maxLegs usable pairs, best first: the most qualified weakest leg,
+// then the fewest legs, then the preferred intermediates, then by name so that the answer never
+// depends on the order of the records.
+function paths(fromChain, toChain, ok, maxLegs, pairs) {
+  const edges = new Map();
+  for (const p of pairs) {
+    if (!ok(p)) continue;
+    for (const [x, y] of [[p.a, p.b], [p.b, p.a]]) {
+      if (!edges.has(x)) edges.set(x, []);
+      edges.get(x).push(y);
     }
   }
-  if (candidates.length === 0) {
-    return Object.freeze({ kind: "NONE", atomicEndToEnd: false, custody: "NONE", legs: [],
-      reason: `no direct protocol for ${fromChain}/${toChain} (${direct.status}) and no route through ${INTERMEDIATE_CHAINS.join(" or ")} at ${minStatus} or above` });
+  const found = [];
+  const walk = (path) => {
+    const here = path[path.length - 1];
+    if (here === toChain) {
+      found.push(path);
+      return;
+    }
+    if (path.length > maxLegs) return;
+    for (const next of edges.get(here) ?? []) {
+      if (!path.includes(next)) walk([...path, next]);
+    }
+  };
+  walk([fromChain]);
+  const scored = found.map((path) => {
+    const legs = path.slice(1).map((to, i) => lookup(pairs)(path[i], to));
+    return { path, pairs: legs, weakest: Math.min(...legs.map((p) => rank(p.status))),
+      cost: path.slice(1, -1).map(preference), name: path.join(">") };
+  });
+  const compare = (a, b) => b.weakest - a.weakest || a.path.length - b.path.length
+    || a.cost.reduce((s, c) => s + c, 0) - b.cost.reduce((s, c) => s + c, 0)
+    || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+  return scored.sort(compare);
+}
+
+export function planRoute(fromChain, toChain, { minStatus = "LAB_TESTED", maxLegs = MAX_LEGS, pairs = listPairProtocols() } = {}) {
+  invariant(typeof fromChain === "string" && typeof toChain === "string" && fromChain !== toChain,
+    "ROUTE_CHAINS", "two distinct chain ids required");
+  invariant(Number.isInteger(maxLegs) && maxLegs >= 1 && maxLegs <= 6, "ROUTE_LEGS", "maxLegs must be 1 to 6");
+  const ok = usable(minStatus);
+
+  const direct = lookup(pairs)(fromChain, toChain);
+  if (ok(direct)) {
+    return Object.freeze({ kind: "DIRECT", atomicEndToEnd: true, custody: "NONE", through: Object.freeze([]),
+      legs: Object.freeze([leg(fromChain, toChain, direct)]) });
   }
-  // Prefer the route whose weakest leg is the most qualified, then the faster intermediate (LTC first).
-  candidates.sort((a, b) => b.weakest - a.weakest || INTERMEDIATE_CHAINS.indexOf(a.via) - INTERMEDIATE_CHAINS.indexOf(b.via));
-  const best = candidates[0];
+
+  const best = paths(fromChain, toChain, ok, maxLegs, pairs)[0];
+  if (!best) {
+    return Object.freeze({ kind: "NONE", atomicEndToEnd: false, custody: "NONE", through: Object.freeze([]),
+      legs: Object.freeze([]),
+      reason: `no direct protocol for ${fromChain}/${toChain} (${direct.status}) and no route of at most ${maxLegs} swaps at ${minStatus} or above` });
+  }
+  const through = Object.freeze(best.path.slice(1, -1));
   return Object.freeze({
-    kind: "TWO_LEGS",
+    kind: through.length === 1 ? "TWO_LEGS" : "MULTI_LEGS",
     atomicEndToEnd: false,
     custody: "NONE",
-    via: best.via,
+    via: through[0],
+    through,
     directPair: Object.freeze({ status: direct.status, blocker: direct.blocker }),
-    legs: [
-      Object.freeze({ from: fromChain, to: best.via, protocol: best.first.protocol, status: best.first.status }),
-      Object.freeze({ from: best.via, to: toChain, protocol: best.second.protocol, status: best.second.status })
-    ],
-    userExposure: `between the two swaps the user holds ${best.via} in their own wallet: price risk on it, and if the second swap finds no counterparty the user keeps it. Each swap is atomic on its own; no third party holds funds.`
+    legs: Object.freeze(best.pairs.map((p, i) => leg(best.path[i], best.path[i + 1], p))),
+    userExposure: `between the swaps the user holds ${through.join(", then ")} in their own wallet: price risk on it, and if a later swap finds no counterparty the user keeps it. Each swap is atomic on its own; no third party holds funds.`
   });
+}
+
+// One plan for every ordered pair of known chains: what "everything exchangeable" means today.
+export function routeTable(options = {}) {
+  const chains = listRouteChains(options.pairs);
+  const table = [];
+  for (const from of chains) {
+    for (const to of chains) {
+      if (from !== to) table.push(Object.freeze({ from, to, plan: planRoute(from, to, options) }));
+    }
+  }
+  return Object.freeze(table);
 }
