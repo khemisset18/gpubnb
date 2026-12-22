@@ -1932,6 +1932,39 @@
   },
   {
    "domain": "exchange",
+   "id": "pair-bch-xmr",
+   "name": "Paire BCH/XMR",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Route en deux échanges seulement",
+   "recovered": "—",
+   "changes": "paire directe enregistrée dans core/src/pair-protocols.mjs (22/12)",
+   "tests": "signatures adaptatrices (BasicSwap, contrat BCH) sur vrais nœuds Regtest : 2 sens, remboursements, récupérations, reprise après redémarrage (22/12)",
+   "results": "tous les cas réussis ; 3 cas ont d'abord échoué avec un bloc par seconde, dont une perte des BCH d'Alice, puis réussi avec des blocs plus lents",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-22-direct-bch-xmr/REPORT.md"
+    },
+    {
+     "kind": "test",
+     "ref": "asset-exchange/core/test/swap-routes.test.mjs"
+    }
+   ],
+   "licences": "Bitcoin Cash Node MIT ; Monero BSD-3-Clause ; BasicSwap MIT",
+   "blockers": [
+    "Alice doit rester en ligne : absente au-delà des deux délais, elle peut perdre ses BCH",
+    "délais du réseau principal à vérifier",
+    "réseau public non essayé",
+    "réorganisations et nœuds tués non essayés",
+    "signataire matériel non pris en charge par BasicSwap",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR",
+    "AMLR art. 79 (XMR)",
+    "désactivé"
+   ]
+  },
+  {
+   "domain": "exchange",
    "id": "pair-prl",
    "name": "Paires PRL avec LTC, BTC, DOGE, ZEC, BCH",
    "status": "TESTÉ EN LABORATOIRE",

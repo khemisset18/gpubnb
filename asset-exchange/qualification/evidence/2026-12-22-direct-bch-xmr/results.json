@@ -1,0 +1,111 @@
+{
+ "basicswap": "ba9db2e55f6a409ef571fa3f7b10481e51039fd7",
+ "bitcoinCashNode": "29.2.0",
+ "monero": "0.18.5.4",
+ "network": "regtest",
+ "runs": [
+  {
+   "run": "run-fast/a",
+   "started": "2026-12-22T19:00:20.712368+01:00",
+   "pauseBetweenBlocks": "1 s",
+   "tests": [
+    {
+     "name": "test_01_a_full_swap",
+     "seconds": 452.494,
+     "result": "passed"
+    },
+    {
+     "name": "test_01_b_full_swap_reverse",
+     "seconds": 221.326,
+     "result": "passed"
+    },
+    {
+     "name": "test_02_a_leader_recover_a_lock_tx",
+     "seconds": 293.118,
+     "result": "FAILED: ValueError: wait_for_bid_states timed out 000000006b2abd5ec22ca32a840e9a734f75c9e58a1d25549763a48e."
+    },
+    {
+     "name": "test_03_a_follower_recover_a_lock_tx",
+     "seconds": 408.657,
+     "result": "passed"
+    },
+    {
+     "name": "test_03_b_follower_recover_a_lock_tx_reverse",
+     "seconds": 328.045,
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "run": "run-fast/b",
+   "started": "2026-12-22T19:00:20.709607+01:00",
+   "pauseBetweenBlocks": "1 s",
+   "tests": [
+    {
+     "name": "test_extractScriptLockScriptValues",
+     "seconds": 0.008,
+     "result": "passed"
+    },
+    {
+     "name": "test_04_a_follower_recover_b_lock_tx",
+     "seconds": 444.073,
+     "result": "passed"
+    },
+    {
+     "name": "test_04_b_follower_recover_b_lock_tx_reverse",
+     "seconds": 211.898,
+     "result": "passed"
+    },
+    {
+     "name": "test_14_ads_bch_xmr_both_refund",
+     "seconds": 204.143,
+     "result": "FAILED: AssertionError: assert False is True"
+    },
+    {
+     "name": "test_15_mercy_watch_rearmed_after_restart",
+     "seconds": 430.22,
+     "result": "FAILED: AssertionError: Mercy watch not armed"
+    },
+    {
+     "name": "test_16_follower_recovers_unrecorded_b_lock_tx",
+     "seconds": 97.429,
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "run": "d",
+   "started": "2026-12-22T19:29:28.832869+01:00",
+   "pauseBetweenBlocks": "4 s",
+   "tests": [
+    {
+     "name": "test_02_a_leader_recover_a_lock_tx",
+     "seconds": 342.507,
+     "result": "passed"
+    },
+    {
+     "name": "test_14_ads_bch_xmr_both_refund",
+     "seconds": 195.474,
+     "result": "passed"
+    },
+    {
+     "name": "test_15_mercy_watch_rearmed_after_restart",
+     "seconds": 293.477,
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "run": "e",
+   "started": "2026-12-22T19:43:43.382847+01:00",
+   "pauseBetweenBlocks": "4 s",
+   "tests": [
+    {
+     "name": "test_02_a_leader_recover_a_lock_tx",
+     "seconds": 331.321,
+     "result": "passed"
+    }
+   ]
+  }
+ ]
+}

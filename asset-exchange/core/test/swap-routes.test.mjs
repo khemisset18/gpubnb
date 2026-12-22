@@ -44,10 +44,17 @@ test("BCH and PRL: tested pairs only, and nothing is open to settlement", () => 
       assert.equal(r.legs[0].protocol, HTLC);
       assert.equal(pairSettlementAllowed(chain, other), false);
     }
-    const xmr = planRoute(chain, "monero");
-    assert.equal(xmr.kind, "TWO_LEGS");
-    assert.equal(xmr.atomicEndToEnd, false);
+    assert.equal(pairSettlementAllowed(chain, "monero"), false);
     assert.equal(planRoute(chain, "solana").kind, "NONE");
+  }
+});
+
+test("BCH and XMR are traded directly, both ways, by adaptor signatures", () => {
+  for (const [from, to] of [["bitcoin-cash", "monero"], ["monero", "bitcoin-cash"]]) {
+    const r = planRoute(from, to);
+    assert.equal(r.kind, "DIRECT");
+    assert.equal(r.atomicEndToEnd, true);
+    assert.equal(r.legs[0].protocol, ADAPTOR);
   }
 });
 
