@@ -131,10 +131,15 @@ class Monero:
 class Party:
     """Holds its own secrets only. Everything it learns arrives through public() or through a chain."""
 
-    def __init__(self, session: bytes):
+    def __init__(self, session: bytes, secrets: dict | None = None):
+        secrets = secrets or self.draw()
         self.session = session
-        self.signing = int.from_bytes(PrivateKey().secret, "big")
-        self.share, self.view = get_valid_secret(), get_valid_secret()
+        self.signing = int(secrets["signing"], 16)
+        self.share, self.view = bytes.fromhex(secrets["share"]), bytes.fromhex(secrets["view"])
+
+    @staticmethod
+    def draw() -> dict:
+        return {"signing": PrivateKey().secret.hex(), "share": get_valid_secret().hex(), "view": get_valid_secret().hex()}
 
     def public(self) -> dict:
         return {"key": sa.xonly(self.signing), "view": self.view,
@@ -166,14 +171,15 @@ class Party:
 class Deal:
     """The four PRL transactions, computed from public data only: both parties get the same bytes."""
 
-    def __init__(self, alice: bytes, bob: bytes, funding: tuple[str, int], pay_alice: bytes, pay_bob: bytes):
-        self.lock, self.refund = sa.lock_contract(alice, bob, T1), sa.refund_contract(alice, bob, T2)
+    def __init__(self, alice: bytes, bob: bytes, funding: tuple[str, int], pay_alice: bytes, pay_bob: bytes,
+                 t1: int = T1, t2: int = T2, prl: int = PRL):
+        self.lock, self.refund = sa.lock_contract(alice, bob, t1), sa.refund_contract(alice, bob, t2)
         self.txs = {}
-        self._add("claim", funding, PRL, self.lock, "claim", NO_LOCK, PRL - FEE, pay_bob)
-        self._add("refund", funding, PRL, self.lock, "refund", T1, PRL - FEE, self.refund.spk)
+        self._add("claim", funding, prl, self.lock, "claim", NO_LOCK, prl - FEE, pay_bob)
+        self._add("refund", funding, prl, self.lock, "refund", t1, prl - FEE, self.refund.spk)
         second = (self.txid("refund"), 0)
-        self._add("recover", second, PRL - FEE, self.refund, "recover", NO_LOCK, PRL - 2 * FEE, pay_alice)
-        self._add("punish", second, PRL - FEE, self.refund, "punish", T2, PRL - 2 * FEE, pay_bob)
+        self._add("recover", second, prl - FEE, self.refund, "recover", NO_LOCK, prl - 2 * FEE, pay_alice)
+        self._add("punish", second, prl - FEE, self.refund, "punish", t2, prl - 2 * FEE, pay_bob)
 
     def _add(self, name, point, value, contract, leaf, sequence, paid, spk):
         self.txs[name] = ([{"txid": point[0], "vout": point[1], "sequence": sequence}], value, contract, leaf,
