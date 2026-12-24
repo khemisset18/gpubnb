@@ -4,6 +4,7 @@ import { parseAtomicAmount } from "./amount.mjs";
 import { calculateFee, isFreeFeePolicy } from "./fee-policy.mjs";
 import { invariant } from "./errors.mjs";
 import { getPairProtocol, pairSettlementAllowed } from "./pair-protocols.mjs";
+import { directPairAdmission } from "./exchange-policy.mjs";
 
 // Non-custodial automatic matching of whole offers.
 //
@@ -16,6 +17,7 @@ import { getPairProtocol, pairSettlementAllowed } from "./pair-protocols.mjs";
 //   same deployment, distinct makers, neither expired;
 //   both offers carry the free fee policy: the protocol never matches an offer
 //   that pays anyone a platform fee (the exchange is free, 16 December 2026).
+//   the pair is exchanged directly: DIRECT_ONLY, an unavailable pair is never matched.
 // Candidates are ranked by the surplus they give the offer being matched,
 // then by offer digest, so the result is deterministic and replayable.
 
@@ -42,7 +44,8 @@ export function matchOffers(rawOffers, { nowUnixMs, usedOfferIds = new Set() } =
   invariant(Array.isArray(rawOffers), "MATCH_OFFERS", "offers must be an array");
   const offers = rawOffers.map((o) => parseSignedOffer(o))
     .filter((o) => o.expiryUnixMs > nowUnixMs && !usedOfferIds.has(o.offerId))
-    .filter((o) => isFreeFeePolicy(o.feePolicy));
+    .filter((o) => isFreeFeePolicy(o.feePolicy))
+    .filter((o) => directPairAdmission(o.giveAsset.chainId, o.wantAsset.chainId).admissible);
   const ids = new Set();
   for (const o of offers) {
     invariant(!ids.has(o.offerId), "MATCH_DUPLICATE_OFFER", `duplicate offer ${o.offerId}`);

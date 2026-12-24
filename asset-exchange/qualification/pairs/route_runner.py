@@ -27,7 +27,8 @@ sys.path.insert(0, str(HERE))
 import public_swap  # noqa: E402
 from lab_nodes import Fail, Node, atomic, require  # noqa: E402
 
-HTLC, ADAPTOR = "HTLC_SECRET_HASH_V1", "ADAPTOR_SIG_XMR_V1"
+HTLC = "HTLC_SECRET_HASH_V1"
+ADAPTOR = "ADAPTOR_SIG_XMR_V1"
 XMR_MARGIN = 10_000  # sats kept for the fees of the BTC -> XMR leg (moving the coin, then the lock)
 
 
@@ -50,6 +51,8 @@ def start(root: Path, config: dict, plan_path: str) -> None:
     require(plan["kind"] != "NONE", f"no route: {plan.get('reason')}")
     require(not (root / "route.json").exists(), "this directory already holds a route")
     legs = plan["legs"]
+    require(len(legs) == 1 or plan.get("policy") == "INDIRECT_HISTORICAL",
+            "DIRECT_ONLY: a route through another coin is refused")
     for i, leg in enumerate(legs):
         if i > 0:
             require(leg["from"] == legs[i - 1]["to"], "legs are not chained")

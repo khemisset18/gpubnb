@@ -4,6 +4,7 @@ import { createCancellation, cancellationDigestHex } from "../../core/src/cancel
 import { invariant } from "../../core/src/errors.mjs";
 import { validateDeploymentId } from "../../core/src/deployment.mjs";
 import { resolveAssetCatalogByIdentity } from "../../core/src/asset-registry.mjs";
+import { DEFAULT_ROUTING_POLICY, assertDirectOffer, assertDirectPair, listDirectPairs } from "../../core/src/exchange-policy.mjs";
 import { assertSameSubject, createActor, validateIdempotencyKey } from "./authz.mjs";
 
 // Pearl is not yet backed by a verified canonical asset identity. The
@@ -71,6 +72,7 @@ export function createOfferService({
   verifyCancellationSignature,
   deploymentId,
   maxClockSkewMs = 120_000,
+  testEnvironment = "LABORATORY",
   now = () => Date.now()
 }) {
   invariant(repository && typeof repository === "object", "OFFER_REPOSITORY", "repository required");
@@ -84,13 +86,19 @@ export function createOfferService({
   const serviceDeploymentId = validateDeploymentId(deploymentId);
   invariant(Number.isSafeInteger(maxClockSkewMs) && maxClockSkewMs >= 0 && maxClockSkewMs <= 300_000, "CLOCK_SKEW", "invalid max clock skew");
 
+  // Fails at start on an unknown environment, not on the first offer.
+  const directPairs = listDirectPairs({ environment: testEnvironment });
+
   return Object.freeze({
+    routing: Object.freeze({ policy: DEFAULT_ROUTING_POLICY, environment: testEnvironment, pairs: directPairs }),
     async publishOffer({ actor, offer, signature, idempotencyKey }) {
       const parsedActor = createActor(actor);
       const parsedOffer = parseSignedOffer(offer);
       assertPearlOfferExposureGate(parsedOffer);
       assertSameSubject(parsedActor, parsedOffer.maker);
       invariant(parsedOffer.deploymentId === serviceDeploymentId, "DEPLOYMENT_MISMATCH", "offer belongs to another deployment");
+      // DIRECT_ONLY: refused before any signature check or write, and never rerouted.
+      assertDirectOffer(parsedOffer, { environment: testEnvironment });
       validateIdempotencyKey(idempotencyKey);
       opaqueSignature(signature);
 
@@ -174,6 +182,10 @@ export function createOfferService({
       invariant(storedOffer !== null && storedOffer !== undefined,
         "OFFER_NOT_FOUND", "offer not found");
       assertStoredOfferAssetPolicy(storedOffer);
+      if (storedOffer.state === "OPEN") {
+        assertDirectPair(storedOffer.giveAssetKey.split("|")[0], storedOffer.wantAssetKey.split("|")[0],
+          { environment: testEnvironment });
+      }
       // A persisted CONSUMED row may be retried after a process restart. The
       // atomic repository function must prove that this exact idempotency
       // scope, offer, trade, hashes, epoch and signature match its stored

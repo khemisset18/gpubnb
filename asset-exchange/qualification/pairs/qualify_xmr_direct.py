@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Try to break prl_xmr_engine.py on real nodes: every tick is a new process, one per party.
+"""Try to break xmr_direct_engine.py on real nodes: every tick is a new process, one per party.
 
-    qualify_prl_xmr.py <pearld> <monero directory> <evidence.jsonl> [scenario ...]
+    qualify_xmr_direct.py <PRL/XMR | ZEC/XMR> <pearld | zebrad> <monero directory> <evidence.jsonl> [scenario ...]
 
 A crash scenario kills the engine (SIGKILL) at every durable step of one party, in order, within one swap: before
 the journal line, in the middle of it, after it, and after each broadcast. It fails if one step is not reached.
-Each verdict is read from the chains: who holds the PRL, who holds the XMR, and that Bob paid exactly once.
+Each verdict is read from the chains: who holds the coin, who holds the XMR, and that Bob paid exactly once.
 """
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
@@ -24,14 +25,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "litecoin")]
 
-import schnorr_adaptor as sa  # noqa: E402
 from coincurve.keys import PrivateKey  # noqa: E402
-from lab_nodes import Daemon, EphemeralKey, Fail, Pair, free_port, require, require_isolation, sha256_file  # noqa: E402
-from prl_xmr_engine import Wallet  # noqa: E402
-from prl_xmr_lab import FEE, Monero, Party  # noqa: E402
+from lab_nodes import Daemon, EphemeralKey, Fail, Pair, RpcError, free_port, require, require_isolation, sha256_file  # noqa: E402
+from xmr_direct_engine import Wallet  # noqa: E402
+from prl_xmr_lab import Monero, Party  # noqa: E402
 from qualify_swaps import lose_mempool, reorg  # noqa: E402
+from xmr_suites import SUITES  # noqa: E402
 
-PRL, XMR, T1, T2 = 10_000_000, 10**12, 22, 17
+PAIR = sys.argv[1] if len(sys.argv) > 1 else "PRL/XMR"
+SUITE = SUITES[PAIR]
+FEE = SUITE.fee
+# An absolute delay also runs during the set-up: the same scenarios need a longer first delay.
+AMOUNT, XMR, T1, T2 = 10_000_000, 10**12, 32 if SUITE.absolute else 22, 17
 
 
 def steps(*kinds) -> list[str]:
@@ -41,19 +46,24 @@ def steps(*kinds) -> list[str]:
     return out
 
 
-ALICE = steps("OUT_public", "GOT_public", "FUND", "OUT_funding", "GOT_refund", "OUT_refund", "sent:lock", "OUT_claim",
+ALICE = steps("OUT_public", "GOT_public", "FUND", "OUT_funding", "GOT_refund", "OUT_refund", "LOCK", "sent:lock", "OUT_claim",
               "SHARE", "SWEEP", "sent:SWEEP")
 BOB = steps("OUT_public", "GOT_public", "GOT_funding", "OUT_refund", "GOT_refund", "XMR", "sent:XMR", "GOT_claim",
             "CLAIM", "sent:claim")
 
 
-class World:
-    """Two PRL nodes, one Monero daemon, and one Monero wallet program per party."""
+def new_pay() -> str:
+    return SUITE.new_pay(int.from_bytes(PrivateKey().secret, "big")).hex()
 
-    def __init__(self, pearld: str, monero: Path, root: Path):
+
+class World:
+    """Two nodes of the coin, one Monero daemon, and one Monero wallet program per party."""
+
+    def __init__(self, binary: str, monero: Path, root: Path, activations: dict | None = None):
         self.root, self.monero, self.wallets = root, monero, {}
         self.key = EphemeralKey(root, "miner")
-        self.prl = Pair(*(Daemon("pearld", pearld, root / f"prl{i}", miner_key=self.key) for i in range(2)))
+        self.prl = Pair(*(Daemon({"pearl": "pearld", "zcash": "zebrad"}[SUITE.chain], binary, root / f"coin{i}",
+                                miner_key=self.key, activations=activations) for i in range(2)))
         self.port, self.p2p, self.processes = free_port(), free_port(), {}
 
     def spawn(self, label, name, *args):
@@ -63,6 +73,7 @@ class World:
 
     def monerod(self):
         self.spawn("monerod", "monerod", "--regtest", "--offline", "--fixed-difficulty", "1", "--non-interactive",
+                   "--keep-fakechain",  # else a restarted Regtest daemon deletes its chain
                    "--data-dir", str(self.root / "chain"), "--rpc-bind-port", str(self.port), "--no-zmq",
                    "--p2p-bind-ip", "127.0.0.1", "--p2p-bind-port", str(self.p2p))
         self.wait(self.port, "get_info")
@@ -124,11 +135,13 @@ class Swap:
         self.world, self.root, self.mail = world, root, root / "mail"
         root.mkdir(mode=0o700)
         self.mail.mkdir()
-        self.pay = {p: "5120" + sa.xonly(int.from_bytes(PrivateKey().secret, "big")).hex() for p in ("alice", "bob")}
+        self.pay = {p: new_pay() for p in ("alice", "bob")}
         self.index, self.states, self.notes, self.crashes = {}, {}, {"alice": [], "bob": []}, []
-        terms = {"version": 1, "network": "regtest", "pair": "PRL/XMR", "feeBps": 0, "prl": PRL, "xmr": XMR, "t1": T1,
+        terms = {"version": 1, "network": "regtest", "pair": PAIR, "feeBps": 0, "amount": AMOUNT, "xmr": XMR, "t1": T1,
                  "t2": T2, "start": world.prl.first.height(), "nonce": os.urandom(16).hex()}
-        self.start = terms["start"]
+        if SUITE.chain == "zcash":
+            terms["branch"] = world.prl.first.next_branch()
+        self.start, self.terms = terms["start"], terms
         height = Monero.call(world.port, "get_block_count")["count"] - 1
         for party in ("alice", "bob"):
             wallet, folder = world.wallets[party], root / party
@@ -136,8 +149,8 @@ class Swap:
             wallet.open("home")
             made = wallet.rpc("create_address", account_index=0)
             self.index[party] = made["address_index"]
-            runtime = {"role": party, "fresh": True, "mailbox": str(self.mail), "payPrl": self.pay[party],
-                       "payXmr": made["address"], "xmr": wallet.cfg | {"restore": height}, "prl": [n.spec for n in world.prl.nodes]}
+            runtime = {"role": party, "fresh": True, "mailbox": str(self.mail), "payCoin": self.pay[party],
+                       "payXmr": made["address"], "xmr": wallet.cfg | {"restore": height}, "coin": [n.spec for n in world.prl.nodes]}
             for name, data in (("terms", terms), ("runtime", runtime), ("secrets", Party.draw())):
                 (folder / f"{name}.json").write_text(json.dumps(data))
 
@@ -152,7 +165,7 @@ class Swap:
         """One tick; with a crash plan, die at the next planned step, start again, and so on."""
         while True:
             env = dict(os.environ, SWAP_CRASH_AT=plan[0] if plan else "")
-            done = subprocess.run([sys.executable, str(HERE / "prl_xmr_engine.py"), "tick", str(self.root / party)],
+            done = subprocess.run([sys.executable, str(HERE / "xmr_direct_engine.py"), "tick", str(self.root / party)],
                                   capture_output=True, text=True, env=env, timeout=180)
             if done.returncode == -signal.SIGKILL and plan:
                 self.crashes.append(f"{party}:{plan.pop(0)}")
@@ -197,6 +210,10 @@ class Swap:
         except Fail:
             return 0
 
+    def age(self) -> int:
+        """Blocks counted towards the first delay, as the engine counts them."""
+        return self.world.prl.first.height() - self.start if SUITE.absolute else self.depth()
+
     def got_xmr(self, party) -> int:
         wallet, index = self.world.wallets[party], self.index[party]
         wallet.open("home")
@@ -224,12 +241,12 @@ class Swap:
             require(address == [XMR], f"Bob paid {address} instead of once")
         near = 0.99 * XMR
         table = {
-            "SETTLED": prl == {"alice": 0, "bob": PRL - FEE} and near < xmr["alice"] < XMR and not xmr["bob"],
-            "REFUNDED": prl == {"alice": PRL - 2 * FEE, "bob": 0} and near < xmr["bob"] < XMR and not xmr["alice"],
-            "ALICE REFUNDED, BOB NEVER PAID": prl == {"alice": PRL - 2 * FEE, "bob": 0} and not paid,
-            "PUNISHED": prl == {"alice": 0, "bob": PRL - 2 * FEE} and paid == 1 and not any(xmr.values()),
+            "SETTLED": prl == {"alice": 0, "bob": AMOUNT - FEE} and near < xmr["alice"] < XMR and not xmr["bob"],
+            "REFUNDED": prl == {"alice": AMOUNT - 2 * FEE, "bob": 0} and near < xmr["bob"] < XMR and not xmr["alice"],
+            "ALICE REFUNDED, BOB NEVER PAID": prl == {"alice": AMOUNT - 2 * FEE, "bob": 0} and not paid,
+            "PUNISHED": prl == {"alice": 0, "bob": AMOUNT - 2 * FEE} and paid == 1 and not any(xmr.values()),
             "NOTHING MOVED": not any(prl.values()) and not paid and not self.depth()}
-        outcome = next((k for k, ok in table.items() if ok), f"UNEXPECTED prl={prl} xmr={xmr} paid={paid}")
+        outcome = next((k for k, ok in table.items() if ok), f"UNEXPECTED coin={prl} xmr={xmr} paid={paid}")
         return {"outcome": outcome, "rounds": getattr(self, "rounds", None), "crashes": len(self.crashes)}
 
 
@@ -239,7 +256,7 @@ def shared_view(swap: Swap):
     folder = swap.root / "alice"
     terms = json.loads((folder / "terms.json").read_text())
     me = Party(hashlib.sha256(json.dumps(terms, sort_keys=True).encode()).digest(),
-               json.loads((folder / "secrets.json").read_text()))
+               json.loads((folder / "secrets.json").read_text()), SUITE)
     peer = swap.records("alice", "GOT_public")[0]
     me.accept({k: bytes.fromhex(peer[k]) for k in ("key", "view", "proof")})
     return me.xmr_address, me.view_key
@@ -268,7 +285,7 @@ def late(swap, party, kind, until):
     gone = []
 
     def absent(p, n):
-        if p == party and swap.records(other, kind) and swap.depth() < until:
+        if p == party and swap.records(other, kind) and swap.age() < until:
             gone.append(n)
             return True
         return False
@@ -289,9 +306,13 @@ def altered(swap):
                 del changed[path]
         return False
 
-    original = swap.tick
+    original, turn = swap.tick, threading.Lock()
 
     def tick(party, plan):
+        with turn:  # one party at a time, else a message could be read before it is altered
+            return alter(party, plan)
+
+    def alter(party, plan):
         # The receiver reads a changed copy; the sender's journal is untouched.
         other = "bob" if party == "alice" else "alice"
         for item in [t for t in todo if t[0].startswith(other)]:
@@ -321,7 +342,7 @@ def redirected(swap):
     def tick(party, plan):
         path = swap.mail / "bob-public.json"
         if party == "alice" and path.exists() and not done:
-            thief = "5120" + sa.xonly(int.from_bytes(PrivateKey().secret, "big")).hex()
+            thief = new_pay()
             path.write_text(json.dumps(json.loads(path.read_text()) | {"pay": thief}))
             done.append(thief)
         return original(party, plan)
@@ -333,8 +354,53 @@ def redirected(swap):
     require(done, "never redirected")
 
 
+def early(swap):
+    """The nodes themselves refuse a refund before the first delay and a punishment before the second one."""
+    world, refused = swap.world, {}
+
+    def attempt(name, *signers):
+        folders = {p: swap.root / p for p in ("alice", "bob")}
+        secrets = {p: int(json.loads((f / "secrets.json").read_text())["signing"], 16) for p, f in folders.items()}
+        funded = swap.records("alice", "FUND")[0]["txid"]
+        deal = SUITE.deal(*(SUITE.key(secrets[p]) for p in ("alice", "bob")), (funded, 0),
+                          *(bytes.fromhex(swap.pay[p]) for p in ("alice", "bob")), swap.terms)
+        raw = deal.raw(name, *(SUITE.sign(secrets[p], deal.digest(name)) for p in signers))
+        for node in world.prl.nodes:
+            try:
+                node.send(raw)
+                raise Fail(f"{name} accepted before its delay")
+            except RpcError as error:
+                refused.setdefault(name, str(error)[:200])
+
+    def hook(n):
+        if "refund" not in refused and swap.records("bob", "XMR") and swap.depth() >= 1:
+            attempt("refund", "alice", "bob")
+        if "punish" not in refused and swap.age() >= T1:
+            spk = bytes.fromhex(swap.pay["alice"])
+            require(not world.prl.first.scan(spk, swap.start)["outputs"], "Alice already recovered")
+            funded = swap.records("alice", "FUND")[0]["txid"]
+            block = next((t for h in range(swap.start, world.prl.first.height() + 1)
+                          for t in world.prl.first.block_txs(world.prl.first.block_hash(h))
+                          if any(v.get("txid") == funded for v in t["vin"])), None)
+            if block:  # the refund is mined: its output exists, only the delay protects it
+                attempt("punish", "bob")
+    # Alice never releases, comes back at T1, and is refunded.
+    swap.run(hook=hook, absent=lambda p, n: p == "alice" and bool(swap.records("bob", "XMR")) and swap.age() < T1 + 2)
+    require(set(refused) == {"refund", "punish"}, f"not attempted: {refused}")
+    swap.refused = refused
+
+
+def upgrade(swap):
+    """Zcash only: a network upgrade is scheduled before the end. The refund would die with it: nothing may move."""
+    try:
+        swap.run(rounds=8)
+    except Fail as error:
+        require("no end after" in str(error), str(error))
+    require(any("network upgrade is scheduled" in x for x in swap.notes["alice"]), "the upgrade was not the reason")
+
+
 def scenarios(world: World) -> dict:
-    prl = world.prl
+    prl = world and world.prl  # None: only the names are wanted
 
     def confirmed(swap, party, kind, at=1):
         """True when the lock spend recorded in the chain by name has `at` confirmations."""
@@ -342,7 +408,7 @@ def scenarios(world: World) -> dict:
         if not funded or not swap.records(party, kind):
             return None
         contract = json.loads((swap.mail / "alice-public.json").read_text()), json.loads((swap.mail / "bob-public.json").read_text())
-        spk = sa.lock_contract(*(bytes.fromhex(m["key"]) for m in contract), T1).spk
+        spk = SUITE.lock_spk(*(bytes.fromhex(m["key"]) for m in contract), swap.terms)
         spend = prl.first.scan(spk, swap.start)["spends"].get((funded[0]["txid"], 0))
         if spend and spend["height"] and prl.first.height() - spend["height"] + 1 >= at:
             return spend["txid"]
@@ -377,7 +443,7 @@ def scenarios(world: World) -> dict:
             if not down and swap.records("bob", "XMR"):
                 world.kill("monerod")
                 down.append(n)
-            elif len(down) == 1 and swap.depth() >= T1 + 6:
+            elif len(down) == 1 and swap.age() >= T1 + 6:
                 require(prl.first.scan(bytes.fromhex(swap.pay["alice"]), swap.start)["outputs"], "Alice was held back")
                 world.monerod()
                 down.append(n)
@@ -417,7 +483,7 @@ def scenarios(world: World) -> dict:
         acted(swap, once(lambda n: swap.records("bob", "XMR"), lose))
 
     gone = lambda swap, party, kind: lambda p, n: p == party and bool(swap.records(party, kind))  # noqa: E731
-    pause = lambda swap, kind: lambda p, n: p == "alice" and bool(swap.records("bob", kind)) and swap.depth() < T1  # noqa: E731
+    pause = lambda swap, kind: lambda p, n: p == "alice" and bool(swap.records("bob", kind)) and swap.age() < T1  # noqa: E731
     return {
         "settlement": ("SETTLED", lambda s: s.run()),
         "alice killed at every step": ("SETTLED", lambda s: s.run(crash={"alice": ["torn:OPEN"] + ALICE})),
@@ -430,7 +496,7 @@ def scenarios(world: World) -> dict:
         "alice vanishes for good": ("PUNISHED", lambda s: s.run(
             absent=gone(s, "alice", "OUT_refund"), idle=("alice",), crash={"bob": ["sent:refund", "sent:punish"]})),
         "bob vanishes after paying": ("REFUNDED", lambda s: s.run(
-            absent=lambda p, n: p == "bob" and bool(s.records("bob", "XMR")) and s.depth() < T1 + 8)),
+            absent=lambda p, n: p == "bob" and bool(s.records("bob", "XMR")) and s.age() < T1 + 8)),
         "alice back too late to release": ("REFUNDED", lambda s: late(s, "alice", "XMR", T1 - 6)),
         "bob back too late to claim": ("REFUNDED", lambda s: late(s, "bob", "OUT_claim", T1 - 3)),
         "lock reorganised after bob paid": ("SETTLED", reorg_lock),
@@ -442,28 +508,36 @@ def scenarios(world: World) -> dict:
         "messages altered": ("SETTLED", altered),
         "payment address replaced": ("NOTHING MOVED", redirected),
         "journal lost": ("SETTLED", journal_lost),
-    }
+        "delays enforced by the nodes": ("REFUNDED", early),
+    } | ({"network upgrade ahead": ("NOTHING MOVED", upgrade)} if SUITE.chain == "zcash" else {})
 
 
 def main() -> int:
     require_isolation()
     failed = 0
-    with open(sys.argv[3], "a") as log, tempfile.TemporaryDirectory(prefix="qprlxmr-") as tmp:
-        root = Path(tmp)
-        world = World(sys.argv[1], Path(sys.argv[2]), root)
+    with open(sys.argv[4], "a") as log, tempfile.TemporaryDirectory(prefix="qprlxmr-") as tmp:
+        world = None
         try:
-            world.start()
-            table = scenarios(world)
-            for i, name in enumerate(sys.argv[4:] or table):
-                expected, body = table[name]
-                row = {"scenario": name, "expected": expected, "pearld": world.prl.first.spec["version"],
-                       "pearldSha256": world.prl.first.spec["sha256"], "monerod": world.version,
-                       "monerodSha256": sha256_file(Path(sys.argv[2]) / "monerod"), "T1": T1, "T2": T2}
+            for i, name in enumerate(sys.argv[5:] or scenarios(None)):
+                ahead = name == "network upgrade ahead"
+                if world and ahead:  # it needs its own chain
+                    world.stop()
+                    world = None
+                if world is None:  # first scenario, or the previous one failed: its chains cannot be trusted
+                    root = Path(tmp) / f"world{i}"
+                    root.mkdir()
+                    world = World(sys.argv[2], Path(sys.argv[3]), root,
+                                  {"NU5": 1, "NU7": 2, "NU8": 170} if ahead else None)
+                    world.start()
+                expected, body = scenarios(world)[name]
+                row = {"scenario": name, "expected": expected, "pair": PAIR, "node": world.prl.first.spec["version"],
+                       "nodeSha256": world.prl.first.spec["sha256"], "monerod": world.version,
+                       "monerodSha256": sha256_file(Path(sys.argv[3]) / "monerod"), "T1": T1, "T2": T2}
                 began, swap = time.monotonic(), None
                 try:
                     swap = Swap(world, root / f"swap{i}")
                     body(swap)
-                    row |= swap.verdict()
+                    row |= swap.verdict() | ({"refused": swap.refused} if hasattr(swap, "refused") else {})
                     row["status"] = "PASS" if row["outcome"] == expected else "FAIL"
                 except Exception as error:  # record it, go on with the other scenarios
                     row |= {"status": "FAIL", "error": f"{type(error).__name__}: {error}"[:900],
@@ -475,10 +549,14 @@ def main() -> int:
                 log.write(json.dumps(row) + "\n")
                 log.flush()
                 os.fsync(log.fileno())  # a power cut must not erase a verdict
-                short = {k: v for k, v in row.items() if k not in ("pearldSha256", "monerodSha256", "pearld", "monerod")}
+                short = {k: v for k, v in row.items() if k not in ("nodeSha256", "monerodSha256", "node", "monerod")}
                 print(json.dumps(short), flush=True)
+                if row["status"] == "FAIL" or ahead:
+                    world.stop()
+                    world = None
         finally:
-            world.stop()
+            if world:
+                world.stop()
     return 1 if failed else 0
 
 

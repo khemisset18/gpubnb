@@ -1,5 +1,6 @@
 import { DomainError, invariant } from "../../core/src/errors.mjs";
 import { listAssetCatalog, getAssetCatalogRecord } from "../../core/src/asset-registry.mjs";
+import { DEFAULT_ROUTING_POLICY, listDirectPairs } from "../../core/src/exchange-policy.mjs";
 import { validateIdempotencyKey } from "./authz.mjs";
 import { readStrictJson } from "./strict-json.mjs";
 
@@ -48,11 +49,12 @@ export function createBusinessRouter({
     const adminFeeActivate = req.method === "POST" && pathname === "/v1/admin/fee-policy/activate";
     const assetList = req.method === "GET" && pathname === "/v1/assets";
     const assetDetailMatch = req.method === "GET" && pathname.match(/^\/v1\/assets\/([a-z0-9][a-z0-9._:-]{2,127})$/);
+    const pairList = req.method === "GET" && pathname === "/v1/pairs";
     const publish = req.method === "POST" && pathname === "/v1/offers";
     const cancelMatch = req.method === "POST" && pathname.match(/^\/v1\/offers\/([^/]+)\/cancel$/);
     const acceptMatch = req.method === "POST" && pathname.match(/^\/v1\/offers\/([^/]+)\/accept$/);
 
-    if (!exchangeSession && !logout && !adminFeeChallenge && !adminFeeActivate && !assetList && !assetDetailMatch && !publish && !cancelMatch && !acceptMatch) return false;
+    if (!exchangeSession && !logout && !adminFeeChallenge && !adminFeeActivate && !assetList && !assetDetailMatch && !pairList && !publish && !cancelMatch && !acceptMatch) return false;
 
     try {
       const origin = req.headers.origin;
@@ -79,7 +81,7 @@ export function createBusinessRouter({
       const actor = await sessionManager.authenticateRequest(req);
       if (req.method !== "GET") await sessionManager.assertCsrf(req, actor);
 
-      const routeClass = assetList ? "assets-list" : assetDetailMatch ? "assets-detail" : logout ? "logout" : adminFeeChallenge ? "admin-fee-challenge" : adminFeeActivate ? "admin-fee-activate" : publish ? "publish" : cancelMatch ? "cancel" : "accept";
+      const routeClass = pairList ? "pairs-list" : assetList ? "assets-list" : assetDetailMatch ? "assets-detail" : logout ? "logout" : adminFeeChallenge ? "admin-fee-challenge" : adminFeeActivate ? "admin-fee-activate" : publish ? "publish" : cancelMatch ? "cancel" : "accept";
       const rate = await rateLimiter.consume(`${actor.subject}:${routeClass}`);
       if (!rate.allowed) {
         sendJson(429, { error: "rate_limited" }, { "retry-after": "60" });
@@ -88,6 +90,14 @@ export function createBusinessRouter({
 
       if (assetList) {
         sendJson(200, { assets: listAssetCatalog() });
+        return true;
+      }
+
+      if (pairList) {
+        // The environment is the deployment's own: a request cannot choose it, nor the policy.
+        const environment = offerService.routing?.environment ?? "LABORATORY";
+        const pairs = listDirectPairs({ environment }).filter((p) => p.admissible);
+        sendJson(200, { policy: DEFAULT_ROUTING_POLICY, environment, realFunds: false, pairs });
         return true;
       }
 

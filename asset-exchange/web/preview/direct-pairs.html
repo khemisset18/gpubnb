@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Échanges directs — Aperçu GPUbnb</title>
+  <link rel="stylesheet" href="doge-wallet.css">
+  <script type="module" src="direct-pairs.mjs"></script>
+</head>
+<body>
+  <header class="portal-header"><span class="portal-brand">Asset Exchange · aperçu de test</span></header>
+  <main class="tw-main">
+    <section class="panel" aria-labelledby="pairs-heading">
+      <span class="tw-badge">Test uniquement · aucun fonds réel</span>
+      <h1 id="pairs-heading">Échange direct entre deux cryptomonnaies</h1>
+      <p>Seules les paires échangées <strong>directement</strong> sont proposées. Si une paire manque, elle n’est pas disponible.</p>
+      <form class="tw-form">
+        <label for="give">Je donne</label>
+        <select id="give" disabled></select>
+        <label for="receive">Je reçois</label>
+        <select id="receive" disabled></select>
+      </form>
+      <p id="pairs-status" class="tw-status" role="status" aria-live="polite">Chargement des paires…</p>
+      <p class="muted">Cette page montre les paires. Elle ne crée ni offre, ni signature, ni transaction.</p>
+    </section>
+  </main>
+  <footer class="footer">GPUbnb · Commission 0 % · Échange désactivé hors test</footer>
+</body>
+</html>

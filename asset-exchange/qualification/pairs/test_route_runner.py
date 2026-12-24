@@ -25,6 +25,7 @@ def plan(*chains, protocols=None):
             for a, b in zip(chains, chains[1:])]
     return {"from": chains[0], "to": chains[-1],
             "plan": {"kind": "DIRECT" if len(legs) == 1 else "TWO_LEGS", "atomicEndToEnd": len(legs) == 1,
+                     "policy": "INDIRECT_HISTORICAL",
                      "through": list(chains[1:-1]), "legs": legs}}
 
 
@@ -44,6 +45,14 @@ class RouteRunnerTest(unittest.TestCase):
         route = self.start(plan("pearl", "bitcoin", "monero", protocols={("bitcoin", "monero"): ADAPTOR}))
         self.assertEqual([l["dir"] for l in route["legs"]], ["leg1-pearl-bitcoin", "leg2-bitcoin-monero"])
         self.assertTrue(all(l["state"] == "pending" for l in route["legs"]))
+
+    def test_a_route_through_another_coin_is_refused_by_default(self):
+        for policy in ("DIRECT_ONLY", None):
+            saved = plan("pearl", "bitcoin", "monero", protocols={("bitcoin", "monero"): ADAPTOR})
+            saved["plan"]["policy"] = policy
+            with self.assertRaisesRegex(Fail, "DIRECT_ONLY"):
+                self.start(saved)
+            self.assertFalse((self.root / "route.json").exists())
 
     def test_unoffered_legs_are_refused(self):
         cases = [(plan("monero", "bitcoin", "pearl", protocols={("monero", "bitcoin"): ADAPTOR}), "BTC -> XMR only"),

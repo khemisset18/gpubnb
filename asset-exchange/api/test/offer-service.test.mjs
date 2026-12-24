@@ -413,3 +413,37 @@ test("acceptance timestamp cannot be far in the future", async () => {
     idempotencyKey: fixtureRequestId("accept-future")
   }));
 });
+
+test("DIRECT_ONLY: an unavailable pair or a real-money network is refused before any signature check or write", async () => {
+  const native = (chainId, networkId = "regtest") => ({ chainId, networkId, assetType: "NATIVE", assetId: `${chainId}_NATIVE`, decimals: 8 });
+  const cases = [
+    [native("dogecoin"), native("monero"), "PAIR_NOT_DIRECT"],
+    [native("monero"), native("bitcoin-cash"), "PAIR_NOT_DIRECT"],
+    [native("bitcoin"), native("solana"), "PAIR_NOT_DIRECT"],
+    [native("bitcoin", "mainnet"), native("litecoin", "mainnet"), "OFFER_NETWORK"]
+  ];
+  for (const [giveAsset, wantAsset, code] of cases) {
+    const repo = fakeRepository();
+    let verified = 0;
+    const svc = service(repo, { verifyOfferSignature: async () => { verified += 1; return true; } });
+    await assert.rejects(() => svc.publishOffer({ actor: actorMaker, offer: createUnsignedOffer({ ...rawOffer, giveAsset, wantAsset }),
+      signature: "sig", idempotencyKey: fixtureRequestId("direct") }), (error) => error.code === code);
+    assert.equal(verified, 0);
+    assert.equal(repo.calls.length, 0);
+  }
+  assert.throws(() => service(fakeRepository(), { testEnvironment: "MAINNET" }), /unknown test environment/);
+  assert.equal(service(fakeRepository()).routing.policy, "DIRECT_ONLY");
+});
+
+test("DIRECT_ONLY: an offer stored before the policy cannot be accepted", async () => {
+  const repo = fakeRepository();
+  const stored = repo.getOfferById;
+  repo.getOfferById = async (id) => ({ ...await stored(id), wantAssetKey: "monero|regtest|NATIVE|XMR_NATIVE|12",
+    giveAssetKey: "dogecoin|regtest|NATIVE|DOGE_NATIVE|8" });
+  const offer = createUnsignedOffer(rawOffer);
+  await assert.rejects(() => service(repo).acceptOffer({ actor: actorTaker, signature: "sig", idempotencyKey: fixtureRequestId("stored"),
+    acceptance: { tradeId: "trade-00000001", offerId: offer.offerId, deploymentId: "ae-test-01", taker: actorTaker.subject,
+      offerHash: offerDigestHex(offer), acceptedAtUnixMs: 1000, expiryUnixMs: 5000, nonce: "ABCDEFGHIJKLMNOP", policyEpoch: 7 } }),
+  (error) => error.code === "PAIR_NOT_DIRECT");
+  assert.ok(repo.calls.every(([name]) => name === "get"));
+});

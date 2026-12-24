@@ -19,9 +19,9 @@ function offer(maker, give, giveAmt, want, wantAmt, extra = {}) {
 }
 const NOW = 1_900_000_000_000;
 
-test("50 ZEC against XMR matches a compatible counter-offer, free of any fee and without custody", () => {
-  const a = offer("maker:alice", ZEC, "5000000000", XMR, "20000000000000");
-  const b = offer("maker:bob", XMR, "20000000000000", ZEC, "5000000000");
+test("50 LTC against XMR matches a compatible counter-offer, free of any fee and without custody", () => {
+  const a = offer("maker:alice", LTC, "5000000000", XMR, "20000000000000");
+  const b = offer("maker:bob", XMR, "20000000000000", LTC, "5000000000");
   const [m, ...rest] = matchOffers([a, b], { nowUnixMs: NOW });
   assert.equal(rest.length, 0);
   assert.equal(m.custody, "NONE");

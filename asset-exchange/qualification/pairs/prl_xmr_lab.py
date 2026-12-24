@@ -131,7 +131,9 @@ class Monero:
 class Party:
     """Holds its own secrets only. Everything it learns arrives through public() or through a chain."""
 
-    def __init__(self, session: bytes, secrets: dict | None = None):
+    def __init__(self, session: bytes, secrets: dict | None = None, suite=None):
+        self.own_key = suite.key if suite else sa.xonly
+        self.check_key = suite.check_key if suite else taproot.lift_x
         secrets = secrets or self.draw()
         self.session = session
         self.signing = int(secrets["signing"], 16)
@@ -142,13 +144,13 @@ class Party:
         return {"signing": PrivateKey().secret.hex(), "share": get_valid_secret().hex(), "view": get_valid_secret().hex()}
 
     def public(self) -> dict:
-        return {"key": sa.xonly(self.signing), "view": self.view,
+        return {"key": self.own_key(self.signing), "view": self.view,
                 "proof": dleag_prove(PrivateKey(self.share), msg32=self.session)}
 
     def accept(self, peer: dict) -> None:
         """The proof binds the same number on both curves, for this session only."""
-        require(peer["key"] != sa.xonly(self.signing), "peer copied our key")
-        taproot.lift_x(peer["key"])
+        require(peer["key"] != self.own_key(self.signing), "peer copied our key")
+        self.check_key(peer["key"])
         require(dleag_verify(peer["proof"], msg32=self.session), "invalid cross-curve proof")
         self.peer = peer
         self.peer_point, self.peer_ed = peer["proof"][:33], peer["proof"][33:65]

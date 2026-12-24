@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { listRouteChains, planRoute, routeTable } from "../src/swap-routes.mjs";
+import { listRouteChains, planRoute as plan, routeTable as table } from "../src/swap-routes.mjs";
 import { PAIR_PROTOCOLS, getPairProtocol, pairSettlementAllowed } from "../src/pair-protocols.mjs";
+
+// This file keeps the historical indirect planner honest; DIRECT_ONLY, the default, is in exchange-policy.test.mjs.
+const policy = "INDIRECT_HISTORICAL";
+const planRoute = (from, to, options = {}) => plan(from, to, { policy, ...options });
+const routeTable = (options = {}) => table({ policy, ...options });
 
 const { HTLC_SECRET_HASH_V1: HTLC, ADAPTOR_SIG_XMR_V1: ADAPTOR } = PAIR_PROTOCOLS;
 
@@ -49,8 +54,8 @@ test("BCH and PRL: tested pairs only, and nothing is open to settlement", () => 
   }
 });
 
-test("BCH and PRL are traded directly with XMR, both ways, by adaptor signatures", () => {
-  for (const [from, to] of [["bitcoin-cash", "monero"], ["monero", "bitcoin-cash"], ["pearl", "monero"], ["monero", "pearl"]]) {
+test("PRL is traded directly with XMR, both ways; BCH/XMR is held and never planned directly", () => {
+  for (const [from, to] of [["pearl", "monero"], ["monero", "pearl"]]) {
     const r = planRoute(from, to);
     assert.equal(r.kind, "DIRECT");
     assert.equal(r.atomicEndToEnd, true);
@@ -58,12 +63,12 @@ test("BCH and PRL are traded directly with XMR, both ways, by adaptor signatures
   }
 });
 
-test("every known coin can be exchanged against every other one, each leg a tested pair", () => {
+test("historical policy: every known coin can be reached from every other one, each leg a tested pair", () => {
   const chains = listRouteChains();
   assert.deepEqual(chains, ["bitcoin", "bitcoin-cash", "dogecoin", "litecoin", "monero", "pearl", "zcash"]);
-  const table = routeTable();
-  assert.equal(table.length, chains.length * (chains.length - 1));
-  for (const { from, to, plan } of table) {
+  const rows = routeTable();
+  assert.equal(rows.length, chains.length * (chains.length - 1));
+  for (const { from, to, plan } of rows) {
     assert.notEqual(plan.kind, "NONE", `${from} -> ${to}`);
     assert.equal(plan.legs[0].from, from);
     assert.equal(plan.legs.at(-1).to, to);

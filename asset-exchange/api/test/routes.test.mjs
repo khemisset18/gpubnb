@@ -426,6 +426,17 @@ test("asset catalog GET routes are authenticated, rate-limited reads without CSR
     assert.equal(usdt.status, 200);
     assert.equal(JSON.parse(usdt.body).asset.identity.assetId, "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB");
 
+    // DIRECT_ONLY: only admissible direct pairs, and the query string cannot change the policy.
+    assert.equal((await request(port, { method: "GET", path: "/v1/pairs" })).status, 401);
+    for (const query of ["", "?policy=INDIRECT_HISTORICAL&environment=MAINNET"]) {
+      const pairs = JSON.parse((await request(port, { method: "GET", path: `/v1/pairs${query}`, cookie })).body);
+      assert.equal(pairs.policy, "DIRECT_ONLY");
+      assert.equal(pairs.environment, "LABORATORY");
+      assert.equal(pairs.realFunds, false);
+      assert.ok(pairs.pairs.length >= 18 && pairs.pairs.every((p) => p.admissible && p.direct && p.platformFeeBps === 0));
+      assert.ok(!pairs.pairs.some((p) => p.a === "dogecoin" && p.b === "monero"));
+    }
+
     const missing = await request(port, { method: "GET", path: "/v1/assets/not-a-real-asset", cookie });
     assert.equal(missing.status, 404);
   } finally {

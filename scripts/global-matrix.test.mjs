@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validate } from './global-matrix.mjs';
+import { comparePairs, validate } from './global-matrix.mjs';
 
 const matrix = JSON.parse(readFileSync(new URL('../compliance/global-matrix.json', import.meta.url), 'utf8'));
 const clone = () => structuredClone(matrix);
@@ -9,6 +9,15 @@ const clone = () => structuredClone(matrix);
 test('the committed matrix is valid and NO-GO', () => {
   assert.deepEqual(validate(matrix), []);
   assert.equal(matrix.decision, 'NO-GO');
+});
+
+test('the matrix and the exchange registry agree on the 21 pairs', () => {
+  assert.deepEqual(comparePairs(matrix), []);
+  const wrong = clone();
+  wrong.items.find((i) => i.id === 'pair-xmr-doge').status = 'TESTÉ EN LABORATOIRE';
+  wrong.items.find((i) => i.id === 'pair-bch-xmr').blockers = [];
+  wrong.items = wrong.items.filter((i) => i.id !== 'pair-ltc-btc');
+  assert.equal(comparePairs(wrong).length, 3);
 });
 
 test('covers the 29 Workspaces individually (13 rental + 16 AgentOS)', () => {

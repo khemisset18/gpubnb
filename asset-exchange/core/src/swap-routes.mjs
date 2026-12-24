@@ -1,8 +1,11 @@
 import { invariant } from "./errors.mjs";
 import { PAIR_STATUSES, getPairProtocol, listPairProtocols } from "./pair-protocols.mjs";
+import { DEFAULT_ROUTING_POLICY, ROUTING_POLICIES, requireRoutingPolicy } from "./exchange-policy.mjs";
 
 // Route planning between any two chains. A pair with a tested non-custodial protocol is traded
-// directly. Otherwise the trade is split into several independent swaps through intermediate
+// directly. Since 2026-12-24 the default policy is DIRECT_ONLY: any other pair is refused, and the
+// rest of this file is history, reachable only with `policy: "INDIRECT_HISTORICAL"`.
+// Under that policy the trade is split into several independent swaps through intermediate
 // chains, each leg a pair with its own tested protocol, for example
 //   XMR -> LTC (adaptor signatures)  then  LTC -> DOGE (HTLC).
 // The chains and legs come from the pair records only: a chain added there with tested pairs is
@@ -49,7 +52,7 @@ function leg(from, to, pair) {
 function paths(fromChain, toChain, ok, maxLegs, pairs) {
   const edges = new Map();
   for (const p of pairs) {
-    if (!ok(p)) continue;
+    if (!ok(p) || p.hold) continue;
     for (const [x, y] of [[p.a, p.b], [p.b, p.a]]) {
       if (!edges.has(x)) edges.set(x, []);
       edges.get(x).push(y);
@@ -81,7 +84,9 @@ function paths(fromChain, toChain, ok, maxLegs, pairs) {
 
 // `only`: the chains the user can hold (wallets or nodes at hand); no leg touches another chain.
 export function planRoute(fromChain, toChain,
-  { minStatus = "LAB_TESTED", maxLegs = MAX_LEGS, pairs = listPairProtocols(), only = null } = {}) {
+  { minStatus = "LAB_TESTED", maxLegs = MAX_LEGS, pairs = listPairProtocols(), only = null,
+    policy = DEFAULT_ROUTING_POLICY } = {}) {
+  requireRoutingPolicy(policy);
   invariant(typeof fromChain === "string" && typeof toChain === "string" && fromChain !== toChain,
     "ROUTE_CHAINS", "two distinct chain ids required");
   if (only !== null) {
@@ -93,9 +98,16 @@ export function planRoute(fromChain, toChain,
   const ok = usable(minStatus);
 
   const direct = lookup(pairs)(fromChain, toChain);
-  if (ok(direct)) {
-    return Object.freeze({ kind: "DIRECT", atomicEndToEnd: true, custody: "NONE", through: Object.freeze([]),
+  if (ok(direct) && !direct.hold) {
+    return Object.freeze({ kind: "DIRECT", policy, atomicEndToEnd: true, custody: "NONE", through: Object.freeze([]),
       legs: Object.freeze([leg(fromChain, toChain, direct)]) });
+  }
+
+  if (policy === ROUTING_POLICIES.DIRECT_ONLY) {
+    return Object.freeze({ kind: "NONE", atomicEndToEnd: false, custody: "NONE", through: Object.freeze([]),
+      legs: Object.freeze([]), policy,
+      reason: direct.hold ? `${fromChain}/${toChain} is held: ${direct.hold}`
+        : `no direct protocol for ${fromChain}/${toChain} (${direct.status}); indirect routes are disabled` });
   }
 
   const best = paths(fromChain, toChain, ok, maxLegs, pairs)[0];
@@ -107,6 +119,7 @@ export function planRoute(fromChain, toChain,
   const through = Object.freeze(best.path.slice(1, -1));
   return Object.freeze({
     kind: through.length === 1 ? "TWO_LEGS" : "MULTI_LEGS",
+    policy,
     atomicEndToEnd: false,
     custody: "NONE",
     via: through[0],

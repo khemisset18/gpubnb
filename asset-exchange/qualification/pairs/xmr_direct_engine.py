@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""Crash-safe engine of one direct PRL/XMR swap, for ONE party (Simnet and Monero Regtest laboratory).
+"""Crash-safe engine of one direct PRL/XMR or ZEC/XMR swap, for ONE party (laboratory networks only).
 
-    prl_xmr_engine.py tick <directory>     one tick; prints the state as JSON
+    xmr_direct_engine.py tick <directory>     one tick; prints the state as JSON
 
-The protocol is described in prl_xmr_lab.py. Here each party is its own program, with its own secrets, journal,
+The protocol is described in prl_xmr_lab.py, what differs between coins in xmr_suites.py. "The coin" is PRL or ZEC;
+Alice holds it and always locks first, whoever opened the offer. Here each party is its own program, with its own secrets, journal,
 Monero wallet and mailbox. Like swap_engine.py, a tick looks at the chains and does what is needed now, so that
 killing it anywhere and starting it again is always safe:
 
-  * a PRL lock, an XMR payment and every message are journalled (fsync) before they leave: a restart sends the
+  * a coin lock, an XMR payment and every message are journalled (fsync) before they leave: a restart sends the
     same bytes again. An XMR payment is never built twice, so Bob can never pay twice;
-  * the four PRL transactions have identifiers known in advance: the engine recognises them on chain by name;
+  * the four coin transactions have identifiers known in advance: the engine recognises them on chain by name;
   * a message is verified before it is used, and the verified copy is journalled: later changes are ignored;
-  * NEW exposure (either lock, Alice's release, Bob's first claim) needs every PRL observer to agree on the tip and
+  * NEW exposure (either lock, Alice's release, Bob's first claim) needs every coin observer to agree on the tip and
     enough blocks before the refund opens. Getting one's own money back needs one working node only, and an
-    outage of Monero never holds back an action on PRL.
+    outage of Monero never holds back an action on the coin.
 
 Alice waits for a buried refund before she recovers, because recovering reveals her XMR share.
 Directory: terms.json, secrets.json, runtime.json, journal.jsonl. NOT AUDITED, laboratory keys only.
@@ -31,14 +32,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "litecoin")]
 
-import schnorr_adaptor as sa  # noqa: E402
-import taproot  # noqa: E402
+from coincurve.keys import PrivateKey  # noqa: E402
 from lab_nodes import Fail, Node, RpcError, Unreachable, require  # noqa: E402
-from prl_xmr_lab import Deal, FEE, Monero, Party  # noqa: E402
+from prl_xmr_lab import Monero, Party  # noqa: E402
 from swap_engine import Journal, crash_point  # noqa: E402
+from xmr_suites import SUITES  # noqa: E402
 
 LOCK_CONF = 2      # confirmations of Alice's lock before Bob pays XMR
-BURIED = 3         # confirmations before a PRL transaction is treated as final
+BURIED = 3         # confirmations before a coin transaction is treated as final
 XMR_CONF = 10      # Monero's own spending lock
 LOCK_MARGIN = 12    # blocks left before the refund when Bob pays: XMR maturity, then release and claim
 RELEASE_MARGIN = 6  # ... when Alice hands over her claim signature
@@ -46,10 +47,13 @@ CLAIM_MARGIN = 3    # ... when Bob first publishes the claim, which reveals his 
 
 
 def check_terms(t: dict) -> None:
-    require(t["version"] == 1 and t["network"] == "regtest" and t["pair"] == "PRL/XMR", "PRL/XMR Regtest terms only")
+    require(t["version"] == 1 and t["network"] == "regtest" and t["pair"] in SUITES, "laboratory terms only")
     require(t["feeBps"] == 0, "GPUbnb takes no commission: terms with a fee are refused")
-    require(t["t1"] >= max(17, LOCK_CONF + LOCK_MARGIN + 2) and t["t2"] >= 17, "delays too short")
-    require(t["prl"] > 10 * FEE and t["xmr"] > 0, "amounts")
+    suite = SUITES[t["pair"]]
+    # An absolute delay also runs while the messages are exchanged and the lock is being mined.
+    setup = 8 if suite.absolute else 0
+    require(t["t1"] >= max(17, LOCK_CONF + LOCK_MARGIN + 2) + setup and t["t2"] >= 17, "delays too short")
+    require(t["amount"] > 10 * suite.fee and t["xmr"] > 0, "amounts")
 
 
 class MoneroDown(Fail):
@@ -125,9 +129,10 @@ class Engine:
         check_terms(self.terms)
         runtime = json.loads((self.dir / "runtime.json").read_text())
         self.role, self.peer = runtime["role"], {"alice": "bob", "bob": "alice"}[runtime["role"]]
-        self.mail, self.pay, self.home = Path(runtime["mailbox"]), runtime["payPrl"], runtime["payXmr"]
+        self.suite = SUITES[self.terms["pair"]]
+        self.mail, self.pay, self.home = Path(runtime["mailbox"]), runtime["payCoin"], runtime["payXmr"]
         session = hashlib.sha256(json.dumps(self.terms, sort_keys=True).encode()).digest()
-        self.me = Party(session, json.loads((self.dir / "secrets.json").read_text()))
+        self.me = Party(session, json.loads((self.dir / "secrets.json").read_text()), self.suite)
         self.journal = Journal(self.dir / "journal.jsonl")
         opened = self.journal.last("OPEN")
         if opened is None:
@@ -138,8 +143,8 @@ class Engine:
             os.replace(self.dir / "runtime.json.new", self.dir / "runtime.json")
             opened = self.journal.last("OPEN")
         require(opened == {"session": session.hex(), "role": self.role}, "journal belongs to other terms")
-        self.nodes, self.xmr = [Node(s) for s in runtime["prl"]], Wallet(runtime["xmr"])
-        self.key, self.notes, self.deal = sa.xonly(self.me.signing), [], None
+        self.nodes, self.xmr = [Node(s) for s in runtime["coin"]], Wallet(runtime["xmr"])
+        self.key, self.notes, self.deal = self.suite.key(self.me.signing), [], None
 
     # --- journal and messages ------------------------------------------------------------------
     def log(self, kind: str, **data) -> dict:
@@ -191,14 +196,14 @@ class Engine:
                 self.live.append(node)
             except (Unreachable, RpcError):
                 continue
-        require(self.views, "no PRL node answers")
+        require(self.views, "no node of the coin answers")
         self.best = max(self.views, key=lambda v: v["tip"])
         self.agreed = len(self.views) == len(self.nodes) and len({v["hash"] for v in self.views}) == 1
 
     def output(self, name: str, view=None) -> int | None:
         """Confirmations of the lock or refund output: None if unknown, 0 in a mempool."""
         point = (self.lock_txid, 0) if name == "lock" else (self.deal.txid("refund"), 0)
-        value = self.terms["prl"] - (FEE if name == "refund" else 0)
+        value = self.terms["amount"] - (self.suite.fee if name == "refund" else 0)
         found = [(v["tip"] - o["height"] + 1 if o["height"] is not None else 0)
                  for v in ([view] if view else [self.best]) for p, o in v[name]["outputs"].items()
                  if p == point and o["value"] == value]
@@ -219,18 +224,28 @@ class Engine:
         require(which is not None, "unknown spend of a swap output")
         return which, 0 if spend["height"] is None else self.best["tip"] - spend["height"] + 1, spend["pushes"]
 
+    def age(self, depth: int) -> int:
+        """Blocks counted towards t1: since the lock was mined, or since the start for absolute locks."""
+        return self.best["tip"] - self.terms["start"] if self.suite.absolute else depth
+
+    def may_expose(self) -> bool:
+        """Nothing in the coin's own rules forbids putting more money at stake now."""
+        problems = {self.suite.exposure_problem(n, self.terms) for n in self.live} - {None}
+        self.notes += sorted(problems)
+        return not problems
+
     def safe_lock(self, margin: int) -> bool:
         """Every observer agrees, shows the lock unspent and buried, and enough blocks remain."""
         if not self.agreed:
-            self.notes.append("PRL observers disagree or are missing: no new exposure")
+            self.notes.append("observers disagree or are missing: no new exposure")
             return False
         depths = [self.output("lock", v) for v in self.views]
         if any(d is None or d < LOCK_CONF for d in depths) or self.spent("lock"):
             return False
-        if max(depths) + margin >= self.terms["t1"]:
+        if self.age(max(depths)) + margin >= self.terms["t1"]:
             self.notes.append("too late: no new exposure")
             return False
-        return True
+        return self.may_expose()
 
     def send(self, raw: bytes, label: str) -> None:
         errors = []
@@ -251,9 +266,8 @@ class Engine:
 
         def read(m):
             pay = bytes.fromhex(m["pay"])
-            require(len(pay) == 34 and pay[:2] == b"\x51\x20", "payment script")
-            taproot.lift_x(pay[2:])
-            require(len(bytes.fromhex(m["key"])) == 32 and len(bytes.fromhex(m["view"])) == 32, "sizes")
+            self.suite.check_pay(pay)
+            require(len(bytes.fromhex(m["view"])) == 32, "sizes")
             self.me.accept({k: bytes.fromhex(m[k]) for k in ("key", "view", "proof")})
         self.post("public", build)
         peer = self.got("public", read)
@@ -268,7 +282,10 @@ class Engine:
         a, b = (self.key, self.me.peer["key"]) if self.role == "alice" else (self.me.peer["key"], self.key)
         pay = (bytes.fromhex(self.pay), self.peer_pay) if self.role == "alice" else (self.peer_pay, bytes.fromhex(self.pay))
         self.lock_txid = txid
-        self.deal = Deal(a, b, (txid, 0), *pay, self.terms["t1"], self.terms["t2"], self.terms["prl"])
+        self.deal = self.suite.deal(a, b, (txid, 0), *pay, self.terms)
+
+    def sign(self, message: bytes) -> bytes:
+        return self.suite.sign(self.me.signing, message)
 
     def start_refund(self) -> None:
         other = bytes.fromhex(self.did("GOT_refund")["refund"])
@@ -279,8 +296,8 @@ class Engine:
         """Learn the peer's share from the chain and move the XMR to our own wallet. True once confirmed."""
         share = self.did("SHARE")
         if share is None:
-            t = sa.reveal(encrypted, signature[:64], self.me.peer_point)
-            share = self.log("SHARE", key=self.me.full_key(t).hex())
+            revealed = self.suite.reveal(encrypted, signature, self.me.peer_point)
+            share = self.log("SHARE", key=self.me.full_key(int.from_bytes(revealed, "big")).hex())
         done = self.did("SWEEP")
         if done:
             depths = [self.xmr.confirmations(t) for t in done["txids"]]
@@ -312,7 +329,7 @@ class Engine:
         return {"role": self.role, "state": state, "notes": self.notes, "tip": self.best["tip"]}
 
     def on_monero(self, step, *args):
-        """Monero trouble is noted; it must never stop what is due on PRL."""
+        """Monero trouble is noted; it must never stop what is due on the coin."""
         try:
             return step(*args)
         except (MoneroDown, RpcError) as error:
@@ -323,48 +340,57 @@ class Engine:
         funded = self.did("FUND")
         if funded is None:
             if not self.agreed:
-                self.notes.append("PRL observers disagree or are missing: no new exposure")
+                self.notes.append("observers disagree or are missing: no new exposure")
                 return "running"
-            spk = sa.lock_contract(self.key, self.me.peer["key"], self.terms["t1"]).spk
-            txid, raw = self.live[0].coinbase_spend([(self.terms["prl"], spk)])
+            if not self.may_expose():
+                return "unexposed"
+            spk = self.suite.lock_spk(self.key, self.me.peer["key"], self.terms)
+            txid, raw = self.live[0].coinbase_spend([(self.terms["amount"], spk)])
             funded = self.log("FUND", txid=txid, raw=raw.hex())
         self.agree(funded["txid"])
         self.look()
         self.post("funding", lambda: {"txid": funded["txid"]})
-        own = sa.compress(taproot._mul(taproot.G, int.from_bytes(self.me.share, "big")))
+        own = PrivateKey(self.me.share).public_key.format()
 
         def read(m):
-            require(taproot.schnorr_verify(self.me.peer["key"], self.deal.digest("refund"), bytes.fromhex(m["refund"])),
+            require(self.suite.verify(self.me.peer["key"], self.deal.digest("refund"), bytes.fromhex(m["refund"])),
                     "refund signature")
-            require(sa.encrypt_verify(self.me.peer["key"], self.deal.digest("recover"), own, bytes.fromhex(m["recover"])),
+            require(self.suite.encrypt_verify(self.me.peer["key"], self.deal.digest("recover"), own, bytes.fromhex(m["recover"])),
                     "encrypted recover signature")
         presigned = self.got("refund", read)
         if presigned is None:
             return "unexposed"  # nothing of ours is on chain, and nothing will be before this message
-        self.post("refund", lambda: {"refund": self.me.sign(self.deal.digest("refund")).hex(), "raw": funded["raw"]})
+        self.post("refund", lambda: {"refund": self.sign(self.deal.digest("refund")).hex(), "raw": funded["raw"]})
         depth, spend = self.output("lock"), self.spent("lock")
         if depth is None:
+            # Never lock with too little time left for Bob to pay: only the refund could follow.
+            if self.did("LOCK") is None:
+                if not self.agreed or self.age(0) + LOCK_CONF + LOCK_MARGIN >= self.terms["t1"] or not self.may_expose():
+                    self.notes.append("lock not sent")
+                    return "unexposed"
+                self.log("LOCK", tip=self.best["tip"])
             self.send(bytes.fromhex(funded["raw"]), "lock")
             return "running"
         if spend is None:
-            if depth >= self.terms["t1"]:
+            if depth and self.age(depth) >= self.terms["t1"]:
                 self.start_refund()
             elif self.did("OUT_claim"):
                 self.post("claim", dict)
             elif self.safe_lock(RELEASE_MARGIN) and self.on_monero(self.xmr_locked):
-                self.post("claim", lambda: {"claim": sa.encrypt_sign(
+                self.post("claim", lambda: {"claim": self.suite.encrypt_sign(
                     self.me.signing, self.deal.digest("claim"), self.me.peer_point).hex()})
             return "running"
         which, depth, witness = spend
-        if which == "claim":  # witness: Bob's signature, then Alice's completed one
-            swept = self.on_monero(self.sweep, bytes.fromhex(self.did("OUT_claim")["claim"]), witness[1])
+        if which == "claim":  # Bob published our signature, completed with his share
+            swept = self.on_monero(self.sweep, bytes.fromhex(self.did("OUT_claim")["claim"]),
+                                   self.suite.signature(witness, "alice"))
             return "settled" if swept and depth >= BURIED else "running"
         # our refund (or the one Bob started)
         end = self.spent("refund")
         if end is None:
             if depth >= BURIED:  # revealing our share while the refund could still be undone would be unsafe
-                sig = sa.complete(bytes.fromhex(presigned["recover"]), int.from_bytes(self.me.share, "big"))
-                self.send(self.deal.raw("recover", self.me.sign(self.deal.digest("recover")), sig), "recover")
+                sig = self.suite.complete(bytes.fromhex(presigned["recover"]), self.me.share)
+                self.send(self.deal.raw("recover", self.sign(self.deal.digest("recover")), sig), "recover")
             return "running"
         if end[1] < BURIED:
             return "running"
@@ -383,11 +409,11 @@ class Engine:
         self.agree(funding["txid"])
         self.look()
         self.post("refund", lambda: {
-            "refund": self.me.sign(self.deal.digest("refund")).hex(),
-            "recover": sa.encrypt_sign(self.me.signing, self.deal.digest("recover"), self.me.peer_point).hex()})
+            "refund": self.sign(self.deal.digest("refund")).hex(),
+            "recover": self.suite.encrypt_sign(self.me.signing, self.deal.digest("recover"), self.me.peer_point).hex()})
 
         def read(m):
-            require(taproot.schnorr_verify(self.me.peer["key"], self.deal.digest("refund"), bytes.fromhex(m["refund"])),
+            require(self.suite.verify(self.me.peer["key"], self.deal.digest("refund"), bytes.fromhex(m["refund"])),
                     "refund signature")
             bytes.fromhex(m["raw"])
         refund = self.got("refund", read)
@@ -407,17 +433,17 @@ class Engine:
         if depth is None:
             self.send(bytes.fromhex(refund["raw"]), "lock")  # reorganised out: we hold Alice's signed lock too
             return "running"
-        own = sa.compress(taproot._mul(taproot.G, int.from_bytes(self.me.share, "big")))
+        own = PrivateKey(self.me.share).public_key.format()
         if spend is None:
-            offer = self.got("claim", lambda m: require(sa.encrypt_verify(
+            offer = self.got("claim", lambda m: require(self.suite.encrypt_verify(
                 self.me.peer["key"], self.deal.digest("claim"), own, bytes.fromhex(m["claim"])), "encrypted claim signature"))
             # Once published, our share is public: insist whatever the height. Before that, only with time left.
             if offer and (self.did("CLAIM") or self.safe_lock(CLAIM_MARGIN)):
                 if not self.did("CLAIM"):
                     self.log("CLAIM", tip=self.best["tip"])
-                sig = sa.complete(bytes.fromhex(offer["claim"]), int.from_bytes(self.me.share, "big"))
-                self.send(self.deal.raw("claim", sig, self.me.sign(self.deal.digest("claim"))), "claim")
-            elif depth >= self.terms["t1"]:
+                sig = self.suite.complete(bytes.fromhex(offer["claim"]), self.me.share)
+                self.send(self.deal.raw("claim", sig, self.sign(self.deal.digest("claim"))), "claim")
+            elif depth and self.age(depth) >= self.terms["t1"]:
                 self.start_refund()
             return "running"
         which, depth, _ = spend
@@ -425,14 +451,15 @@ class Engine:
             return "settled" if depth >= BURIED else "running"
         end = self.spent("refund")
         if end is None:
-            if depth >= self.terms["t2"]:
-                self.send(self.deal.raw("punish", self.me.sign(self.deal.digest("punish"))), "punish")
+            # Relative delay: since the refund was mined. Absolute delay: t2 blocks after t1.
+            if depth and (self.age(0) - self.terms["t1"] if self.suite.absolute else depth) >= self.terms["t2"]:
+                self.send(self.deal.raw("punish", self.sign(self.deal.digest("punish"))), "punish")
             return "running"
         if end[0] == "punish":
             return "punished" if end[1] >= BURIED else "running"
         # Alice recovered: her completed use of our signature reveals her share
         mine = bytes.fromhex(self.did("OUT_refund")["recover"])
-        swept = self.on_monero(self.sweep, mine, end[2][0])
+        swept = self.on_monero(self.sweep, mine, self.suite.signature(end[2], "bob"))
         return "refunded" if swept and end[1] >= BURIED else "running"
 
     def pay_xmr(self) -> None:

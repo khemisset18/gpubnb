@@ -24,8 +24,8 @@ const bob = generateMakerKey();
 const carol = generateMakerKey();
 
 test("two peers receiving the same messages in any order converge to the same book and matches", () => {
-  const a = signOffer(offer(alice.maker, ZEC, "5000000000", XMR, "20000000000000"), alice.signingKeyPem);
-  const b = signOffer(offer(bob.maker, XMR, "20000000000000", ZEC, "5000000000"), bob.signingKeyPem);
+  const a = signOffer(offer(alice.maker, LTC, "5000000000", XMR, "20000000000000"), alice.signingKeyPem);
+  const b = signOffer(offer(bob.maker, XMR, "20000000000000", LTC, "5000000000"), bob.signingKeyPem);
   const c = signOffer(offer(carol.maker, LTC, "1000", ZEC, "100"), carol.signingKeyPem);
   const cancelC = signCancellation(c.offer, carol.signingKeyPem);
 

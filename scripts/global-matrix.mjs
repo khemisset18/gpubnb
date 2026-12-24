@@ -8,6 +8,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { listPairProtocols } from '../asset-exchange/core/src/pair-protocols.mjs';
 
 const repo = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const matrixPath = resolve(repo, 'compliance/global-matrix.json');
@@ -16,6 +17,32 @@ const STATUSES = ['NON COMMENCÉ', 'EN DÉVELOPPEMENT', 'IMPLÉMENTÉ', 'TESTÉ 
   'VALIDÉ EN CONDITIONS RÉELLES', 'AUDITÉ', 'PRÊT POUR LA PRODUCTION'];
 const REQUIRED_KIND = { 'VALIDÉ EN CONDITIONS RÉELLES': 'physical', 'AUDITÉ': 'audit', 'PRÊT POUR LA PRODUCTION': 'legal' };
 const FIELDS = ['domain', 'id', 'name', 'status', 'initialState', 'recovered', 'changes', 'tests', 'results', 'evidence', 'licences', 'blockers'];
+
+// The matrix entry that covers each of the 21 pairs of the exchange registry.
+const TICKERS = { bitcoin: 'btc', litecoin: 'ltc', dogecoin: 'doge', zcash: 'zec', monero: 'xmr', 'bitcoin-cash': 'bch', pearl: 'prl' };
+const REGISTRY_RANKS = { BLOCKED: [0, 1], RESEARCH: [0, 1], IMPLEMENTED: [2, 2], LAB_TESTED: [3, 3], INTERNAL_QUALIFIED: [3, 3], AUDITED: [5, 5], COMMERCIAL: [6, 6] };
+
+function pairItem(items, pair) {
+  const [a, b] = [TICKERS[pair.a], TICKERS[pair.b]];
+  const exact = items.find((i) => i.id === `pair-${a}-${b}` || i.id === `pair-${b}-${a}`);
+  if (exact || [a, b].includes('xmr')) return exact;
+  return items.find((i) => i.id === ([a, b].includes('prl') ? 'pair-prl' : [a, b].includes('bch') ? 'pair-bch' : null));
+}
+
+// The code decides what is offered from the registry, people read the matrix: they must agree.
+export function comparePairs(matrix, pairs = listPairProtocols()) {
+  const errors = [];
+  for (const pair of pairs) {
+    const name = `${pair.a}/${pair.b}`;
+    const item = pairItem(matrix.items.filter((i) => i.domain === 'exchange'), pair);
+    if (!item) { errors.push(`${name}: no matrix entry`); continue; }
+    const [low, high] = REGISTRY_RANKS[pair.status];
+    const rank = STATUSES.indexOf(item.status);
+    if (rank < low || rank > high) errors.push(`${name}: registry ${pair.status}, matrix ${item.status}`);
+    if (pair.hold && !item.blockers.some((b) => b.startsWith('SUSPENDUE'))) errors.push(`${name}: held in the registry, not in the matrix`);
+  }
+  return errors;
+}
 
 export function validate(matrix, exists = (p) => existsSync(resolve(repo, p))) {
   const errors = [];
@@ -68,7 +95,7 @@ export function render(matrix) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const matrix = JSON.parse(readFileSync(matrixPath, 'utf8'));
-  const errors = validate(matrix);
+  const errors = [...validate(matrix), ...comparePairs(matrix)];
   for (const e of errors) console.error(`::error::global matrix: ${e}`);
   if (errors.length) process.exit(1);
   const text = render(matrix);
