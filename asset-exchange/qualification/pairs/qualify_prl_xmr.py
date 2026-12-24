@@ -474,6 +474,7 @@ def main() -> int:
                 row["seconds"] = round(time.monotonic() - began, 1)
                 log.write(json.dumps(row) + "\n")
                 log.flush()
+                os.fsync(log.fileno())  # a power cut must not erase a verdict
                 short = {k: v for k, v in row.items() if k not in ("pearldSha256", "monerodSha256", "pearld", "monerod")}
                 print(json.dumps(short), flush=True)
         finally:
