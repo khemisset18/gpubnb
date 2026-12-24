@@ -1,5 +1,7 @@
 # Échange direct XMR/DOGE et ZEC/XMR : étude du 19 décembre 2026
 
+> **Remplacée le 24 décembre 2026** par `DIRECT_PAIRS_2026-12-24.md` : ZEC/XMR est réalisée en laboratoire sans cryptographie nouvelle, et les routes par LTC sont désactivées par défaut.
+
 **Conclusion.** XMR/DOGE reste bloqué. ZEC/XMR est possible en théorie, mais aucun logiciel libre lu ne le fait et l'écrire demanderait une cryptographie nouvelle suivie d'un audit. Les deux paires gardent la route en deux échanges par LTC (`core/src/swap-routes.mjs`).
 
 ## Ce que demande un échange avec Monero

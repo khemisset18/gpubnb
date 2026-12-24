@@ -55,7 +55,7 @@ test("each environment offers only the pairs run there, free of any commission",
   };
   assert.deepEqual(TEST_ENVIRONMENTS, ["LABORATORY", "PUBLIC_TEST"]);
   assert.equal(count("PUBLIC_TEST"), 6);
-  assert.ok(count("LABORATORY") >= 18);
+  assert.equal(count("LABORATORY"), 19, "21 pairs less DOGE/XMR (no protocol) and BCH/XMR (held)");
   assert.throws(() => listDirectPairs({ environment: "MAINNET" }), /unknown test environment/);
 });
 

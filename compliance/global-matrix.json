@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-19",
+ "updated": "2026-12-24",
  "statuses": [
   "NON COMMENCÉ",
   "EN DÉVELOPPEMENT",
@@ -1821,12 +1821,12 @@
    "domain": "exchange",
    "id": "pair-xmr-doge",
    "name": "Paire XMR/DOGE",
-   "status": "IMPLÉMENTÉ",
+   "status": "NON COMMENCÉ",
    "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
    "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
-   "changes": "pas de protocole direct ; route en deux échanges testés via LTC (XMR/LTC puis LTC/DOGE), core/src/swap-routes.mjs (17/12)",
-   "tests": "swap-routes (10 scénarios) : recherche sur toutes les paires testées, jusqu'à 3 échanges ; les 42 sens entre les 7 monnaies ont une route (22/12) ; chaque jambe testée en laboratoire ; route PRL → BTC → XMR faite sur réseaux publics (22/12)",
-   "results": "vert ; route non atomique de bout en bout (l'utilisateur détient des LTC entre les deux échanges)",
+   "changes": "paire laissée désactivée ; la route par LTC reste dans le code, désactivée par défaut (DIRECT_ONLY, 24/12)",
+   "tests": "BasicSwap refuse DOGE/XMR dans les deux sens en Regtest ; toujours refusé dans la version 0.19.7 (lecture du code, 24/12)",
+   "results": "aucun échange direct ; la paire n'est pas proposée et rien ne la remplace",
    "evidence": [
     {
      "kind": "ci-run",
@@ -1843,12 +1843,15 @@
     {
      "kind": "doc",
      "ref": "docs/asset-exchange/XMR_DIRECT_PAIRS_STUDY_2026-12-19.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "docs/asset-exchange/DIRECT_PAIRS_2026-12-24.md"
     }
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
     "échange direct impossible : l'identifiant d'une transaction DOGE peut changer, le remboursement signé d'avance ne tiendrait pas",
-    "route en deux échanges non atomique de bout en bout",
     "réseau public non essayé",
     "signataire matériel non pris en charge par BasicSwap",
     "audit indépendant",
@@ -1860,35 +1863,37 @@
    "domain": "exchange",
    "id": "pair-zec-xmr",
    "name": "Paire ZEC/XMR",
-   "status": "IMPLÉMENTÉ",
+   "status": "TESTÉ EN LABORATOIRE",
    "initialState": "Voir AUDIT_CONSOLIDATION_2026-12-15.md",
    "recovered": "#376, #388, #389, #390, #399, #429, #441, #442, #448",
-   "changes": "pas de protocole direct ; route en deux échanges testés via LTC (ZEC/LTC puis LTC/XMR), core/src/swap-routes.mjs (17/12)",
-   "tests": "swap-routes (10 scénarios) : recherche sur toutes les paires testées, jusqu'à 3 échanges ; les 42 sens entre les 7 monnaies ont une route (22/12) ; chaque jambe testée en laboratoire ; route PRL → BTC → XMR faite sur réseaux publics (22/12)",
-   "results": "vert ; route non atomique de bout en bout (l'utilisateur détient des LTC entre les deux échanges)",
+   "changes": "échange direct écrit : contrats Zcash et moteur résistant aux coupures ; signatures de la bibliothèque de BasicSwap (24/12)",
+   "tests": "vrais nœuds Zebra 8.0.1 et Monero 0.18.5.5 Regtest : règlement, remboursements, coupure à chaque étape, réorganisations, pannes, messages perdus ou modifiés (24/12)",
+   "results": "22/22 ; deux défauts du moteur trouvés et corrigés",
    "evidence": [
     {
      "kind": "doc",
-     "ref": "docs/asset-exchange/AUDIT_CONSOLIDATION_2026-12-15.md"
-    },
-    {
-     "kind": "test",
-     "ref": "asset-exchange/core/test/swap-routes.test.mjs"
+     "ref": "asset-exchange/qualification/evidence/2026-12-24-direct-xmr-engine/REPORT.md"
     },
     {
      "kind": "doc",
-     "ref": "docs/asset-exchange/XMR_DIRECT_PAIRS_STUDY_2026-12-19.md"
+     "ref": "docs/asset-exchange/DIRECT_PAIRS_2026-12-24.md"
+    },
+    {
+     "kind": "test",
+     "ref": "asset-exchange/qualification/pairs/test_xmr_suites.py"
     }
    ],
-   "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
+   "licences": "Zebra MIT/Apache ; Monero BSD-3-Clause ; coincurve MIT/Apache",
    "blockers": [
-    "échange direct non implémenté : aucun logiciel libre, pas de verrou relatif sur Zcash, signature perdue à chaque mise à niveau ; conception et audit à financer",
-    "route en deux échanges non atomique de bout en bout",
+    "Alice doit rester en ligne : absente au-delà des deux délais, elle perd ses pièces",
+    "frais du remboursement figés à la signature, congestion non essayée",
+    "délais du réseau principal à définir",
+    "une mise à niveau de Zcash non annoncée annulerait le remboursement signé d'avance",
     "réseau public non essayé",
-    "signataire matériel non pris en charge par BasicSwap",
+    "signataire matériel non pris en charge",
     "audit indépendant",
     "avis juridique MiCA/AMLR",
-    "AMLR art. 79 (XMR)"
+    "AMLR art. 79 (ZEC, XMR)"
    ]
   },
   {
@@ -1952,6 +1957,7 @@
    ],
    "licences": "Bitcoin Cash Node MIT ; Monero BSD-3-Clause ; BasicSwap MIT",
    "blockers": [
+    "SUSPENDUE : un remboursement tardif a fait perdre les BCH d'Alice en laboratoire (22/12)",
     "Alice doit rester en ligne : absente au-delà des deux délais, elle peut perdre ses BCH",
     "délais du réseau principal à vérifier",
     "réseau public non essayé",
@@ -1970,10 +1976,14 @@
    "status": "TESTÉ EN LABORATOIRE",
    "initialState": "Route en deux échanges seulement",
    "recovered": "—",
-   "changes": "signature adaptatrice Taproot et banc d'essai écrits, paire directe enregistrée (24/12)",
-   "tests": "vrais nœuds Simnet et Regtest : règlement, remboursements, partie absente, délais relatifs au niveau du consensus, 8 triches (24/12)",
-   "results": "6 scénarios réussis, 2 passages ; 6 tests de la signature",
+   "changes": "signature adaptatrice Taproot, puis moteur résistant aux coupures avec un programme par partie (24/12)",
+   "tests": "vrais nœuds Simnet et Regtest : règlement, remboursements, coupure à chaque étape, réorganisations, pannes, messages perdus ou modifiés (24/12)",
+   "results": "21/21 avec le moteur ; 6 scénarios réussis 2 fois sur le premier banc d'essai",
    "evidence": [
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-24-direct-xmr-engine/REPORT.md"
+    },
     {
      "kind": "doc",
      "ref": "asset-exchange/qualification/evidence/2026-12-24-direct-prl-xmr/REPORT.md"
@@ -1985,17 +1995,19 @@
     {
      "kind": "test",
      "ref": "asset-exchange/core/test/swap-routes.test.mjs"
+    },
+    {
+     "kind": "test",
+     "ref": "asset-exchange/qualification/pairs/test_xmr_suites.py"
     }
    ],
    "licences": "pearld ISC ; Monero BSD-3-Clause ; BasicSwap MIT",
    "blockers": [
     "cryptographie nouvelle non auditée, pas à temps constant",
-    "pas de moteur : ni journal, ni reprise après coupure",
     "Alice doit rester en ligne : absente au-delà des deux délais, elle perd ses PRL",
     "frais du remboursement figés à la signature",
     "délais du réseau principal à définir",
     "réseau public non essayé",
-    "réorganisations et nœuds tués non essayés",
     "audit indépendant",
     "avis juridique MiCA/AMLR",
     "AMLR art. 79 (XMR)",

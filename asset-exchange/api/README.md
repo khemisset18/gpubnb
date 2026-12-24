@@ -19,6 +19,11 @@ Il est conservé ici comme indication historique, non comme état courant.
   de signatures et accès au dépôt, avec garde de qualification PRL
   avant ces vérifications/écritures.
 - src/postgres-*-repository.mjs : adaptateurs PostgreSQL.
+- GET /v1/pairs (session requise) : paires directes admissibles dans
+  l'environnement de test fixé par le serveur. La requête ne peut pas
+  choisir l'environnement. Une paire absente n'est jamais remplacée ;
+  publier ou accepter une offre sur elle est refusé avant signature
+  et écriture (politique DIRECT_ONLY, core/src/exchange-policy.mjs).
 - src/rate-limit.mjs et src/strict-json.mjs : contrôles de débit
   et d'entrée.
 

@@ -33,14 +33,6 @@ test("XMR/DOGE has no direct protocol: two tested swaps through LTC, flagged as 
   assert.deepEqual(legs, [ADAPTOR, HTLC]);
 });
 
-test("ZEC/XMR goes ZEC -> LTC by HTLC, then LTC -> XMR by adaptor signatures", () => {
-  const r = planRoute("zcash", "monero");
-  assert.equal(r.kind, "TWO_LEGS");
-  assert.equal(r.via, "litecoin");
-  assert.deepEqual(r.legs.map((l) => l.protocol), [HTLC, ADAPTOR]);
-  assert.equal(r.directPair.status, "RESEARCH");
-});
-
 test("BCH and PRL: tested pairs only, and nothing is open to settlement", () => {
   for (const chain of ["bitcoin-cash", "pearl"]) {
     for (const other of ["bitcoin", "dogecoin", "litecoin", "zcash"]) {
@@ -54,8 +46,8 @@ test("BCH and PRL: tested pairs only, and nothing is open to settlement", () => 
   }
 });
 
-test("PRL is traded directly with XMR, both ways; BCH/XMR is held and never planned directly", () => {
-  for (const [from, to] of [["pearl", "monero"], ["monero", "pearl"]]) {
+test("PRL and ZEC are traded directly with XMR, both ways; BCH/XMR is held and never planned directly", () => {
+  for (const [from, to] of [["pearl", "monero"], ["monero", "pearl"], ["zcash", "monero"], ["monero", "zcash"]]) {
     const r = planRoute(from, to);
     assert.equal(r.kind, "DIRECT");
     assert.equal(r.atomicEndToEnd, true);
@@ -121,11 +113,11 @@ test("a new coin tested against one chain only is reached in three swaps when ne
   assert.equal(planRoute("newcoin", "bitcoin", { pairs, minStatus: "IMPLEMENTED", maxLegs: 4 }).legs.length, 4);
 });
 
-test("only the chains at hand: ZEC to XMR goes through BTC when LTC is not available", () => {
-  const r = planRoute("zcash", "monero", { only: ["bitcoin", "zcash", "monero"] });
+test("only the chains at hand: DOGE to XMR goes through BTC when LTC is not available", () => {
+  const r = planRoute("dogecoin", "monero", { only: ["bitcoin", "dogecoin", "monero"] });
   assert.equal(r.kind, "TWO_LEGS");
   assert.equal(r.via, "bitcoin");
-  assert.equal(planRoute("zcash", "monero", { only: ["dogecoin", "zcash", "monero"] }).kind, "NONE");
+  assert.equal(planRoute("dogecoin", "monero", { only: ["dogecoin", "bitcoin-cash", "monero"] }).kind, "NONE");
   assert.equal(planRoute("pearl", "zcash", { only: ["pearl", "zcash"] }).kind, "DIRECT");
   assert.throws(() => planRoute("zcash", "monero", { only: ["zcash"] }), /only/);
 });
