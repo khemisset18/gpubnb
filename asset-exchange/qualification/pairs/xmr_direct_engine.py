@@ -12,6 +12,8 @@ killing it anywhere and starting it again is always safe:
     same bytes again. An XMR payment is never built twice, so Bob can never pay twice;
   * the four coin transactions have identifiers known in advance: the engine recognises them on chain by name;
   * a message is verified before it is used, and the verified copy is journalled: later changes are ignored;
+  * both parties sign the four transactions together before any money moves: the claim pays Bob and is signed last,
+    so an address changed on the way would otherwise only show once both sides have paid;
   * NEW exposure (either lock, Alice's release, Bob's first claim) needs every coin observer to agree on the tip and
     enough blocks before the refund opens. Getting one's own money back needs one working node only, and an
     outage of Monero never holds back an action on the coin.
@@ -287,6 +289,16 @@ class Engine:
     def sign(self, message: bytes) -> bytes:
         return self.suite.sign(self.me.signing, message)
 
+    def agreement(self) -> bytes:
+        """One digest for the terms and the four transactions, addresses included. It is no transaction digest."""
+        names = ("claim", "refund", "recover", "punish")
+        body = b"".join(bytes.fromhex(self.deal.txid(n)) for n in names)
+        return hashlib.sha256(b"GPUbnb/xmr-direct/agreement/v1" + self.me.session + body).digest()
+
+    def check_agreement(self, message: dict) -> None:
+        require(self.suite.verify(self.me.peer["key"], self.agreement(), bytes.fromhex(message["agreed"])),
+                "the peer signed other terms or addresses")
+
     def start_refund(self) -> None:
         other = bytes.fromhex(self.did("GOT_refund")["refund"])
         mine = bytes.fromhex(self.did("OUT_refund")["refund"])
@@ -353,6 +365,7 @@ class Engine:
         own = PrivateKey(self.me.share).public_key.format()
 
         def read(m):
+            self.check_agreement(m)
             require(self.suite.verify(self.me.peer["key"], self.deal.digest("refund"), bytes.fromhex(m["refund"])),
                     "refund signature")
             require(self.suite.encrypt_verify(self.me.peer["key"], self.deal.digest("recover"), own, bytes.fromhex(m["recover"])),
@@ -360,7 +373,8 @@ class Engine:
         presigned = self.got("refund", read)
         if presigned is None:
             return "unexposed"  # nothing of ours is on chain, and nothing will be before this message
-        self.post("refund", lambda: {"refund": self.sign(self.deal.digest("refund")).hex(), "raw": funded["raw"]})
+        self.post("refund", lambda: {"refund": self.sign(self.deal.digest("refund")).hex(), "raw": funded["raw"],
+                                       "agreed": self.sign(self.agreement()).hex()})
         depth, spend = self.output("lock"), self.spent("lock")
         if depth is None:
             # Never lock with too little time left for Bob to pay: only the refund could follow.
@@ -409,10 +423,12 @@ class Engine:
         self.agree(funding["txid"])
         self.look()
         self.post("refund", lambda: {
+            "agreed": self.sign(self.agreement()).hex(),
             "refund": self.sign(self.deal.digest("refund")).hex(),
             "recover": self.suite.encrypt_sign(self.me.signing, self.deal.digest("recover"), self.me.peer_point).hex()})
 
         def read(m):
+            self.check_agreement(m)
             require(self.suite.verify(self.me.peer["key"], self.deal.digest("refund"), bytes.fromhex(m["refund"])),
                     "refund signature")
             bytes.fromhex(m["raw"])

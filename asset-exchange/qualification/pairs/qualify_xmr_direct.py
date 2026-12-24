@@ -279,13 +279,12 @@ def acted(swap, hook, **options):
     require(hook.done, "the planned event never happened")
 
 
-def late(swap, party, kind, until):
-    """`party` stops as soon as the other one has journalled `kind`, and is back when the lock is `until` deep."""
-    other = "bob" if party == "alice" else "alice"
+def late(swap, party, until):
+    """`party` stops as soon as Bob has journalled his payment, and is back `until` blocks into the first delay."""
     gone = []
 
     def absent(p, n):
-        if p == party and swap.records(other, kind) and swap.age() < until:
+        if p == party and swap.records("bob", "XMR") and swap.age() < until:
             gone.append(n)
             return True
         return False
@@ -295,8 +294,8 @@ def late(swap, party, kind, until):
 
 def altered(swap):
     """Each cryptographic field of each message is changed once in transit, then the true message comes back."""
-    changed, fields = {}, {"alice-public": ["proof"], "bob-public": ["proof"], "bob-refund": ["refund", "recover"],
-                           "alice-refund": ["refund"], "alice-claim": ["claim"]}
+    changed, fields = {}, {"alice-public": ["proof"], "bob-public": ["proof"], "bob-refund": ["agreed", "refund", "recover"],
+                           "alice-refund": ["agreed", "refund"], "alice-claim": ["claim"]}
     todo = [(m, f) for m, fs in fields.items() for f in fs]
 
     def deliver(party, n):  # just before the ticks of a round
@@ -335,13 +334,17 @@ def altered(swap):
     require(not todo, f"never altered: {todo}")
 
 
-def redirected(swap):
-    """Bob's payment address is replaced in transit by a valid one: the signatures no longer match, nothing moves."""
-    original, done = swap.tick, []
+def redirected(swap, victim):
+    """The payment address of one party is replaced in transit by a valid one: the signatures no longer match, nothing moves."""
+    original, done, turn = swap.tick, [], threading.Lock()
 
     def tick(party, plan):
-        path = swap.mail / "bob-public.json"
-        if party == "alice" and path.exists() and not done:
+        with turn:  # as in altered()
+            return redirect(party, plan)
+
+    def redirect(party, plan):
+        path = swap.mail / f"{victim}-public.json"
+        if party != victim and path.exists() and not done:
             thief = new_pay()
             path.write_text(json.dumps(json.loads(path.read_text()) | {"pay": thief}))
             done.append(thief)
@@ -352,6 +355,7 @@ def redirected(swap):
     except Fail as error:
         require("no end after" in str(error), str(error))
     require(done, "never redirected")
+    require(any("signed other terms" in x for x in swap.notes["alice"]), "the address was not the reason")
 
 
 def early(swap):
@@ -497,8 +501,8 @@ def scenarios(world: World) -> dict:
             absent=gone(s, "alice", "OUT_refund"), idle=("alice",), crash={"bob": ["sent:refund", "sent:punish"]})),
         "bob vanishes after paying": ("REFUNDED", lambda s: s.run(
             absent=lambda p, n: p == "bob" and bool(s.records("bob", "XMR")) and s.age() < T1 + 8)),
-        "alice back too late to release": ("REFUNDED", lambda s: late(s, "alice", "XMR", T1 - 6)),
-        "bob back too late to claim": ("REFUNDED", lambda s: late(s, "bob", "OUT_claim", T1 - 3)),
+        "alice back too late to release": ("REFUNDED", lambda s: late(s, "alice", T1 - 6)),
+        "bob back too late to claim": ("REFUNDED", lambda s: late(s, "bob", T1 - 3)),
         "lock reorganised after bob paid": ("SETTLED", reorg_lock),
         "claim reorganised": ("SETTLED", reorg_claim),
         "monero reorganised": ("SETTLED", monero_reorg),
@@ -506,7 +510,8 @@ def scenarios(world: World) -> dict:
         "one prl node down": ("SETTLED", node_down),
         "messages lost": ("SETTLED", mail_lost),
         "messages altered": ("SETTLED", altered),
-        "payment address replaced": ("NOTHING MOVED", redirected),
+        "bob's payment address replaced": ("NOTHING MOVED", lambda s: redirected(s, "bob")),
+        "alice's payment address replaced": ("NOTHING MOVED", lambda s: redirected(s, "alice")),
         "journal lost": ("SETTLED", journal_lost),
         "delays enforced by the nodes": ("REFUNDED", early),
     } | ({"network upgrade ahead": ("NOTHING MOVED", upgrade)} if SUITE.chain == "zcash" else {})
