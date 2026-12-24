@@ -464,6 +464,8 @@ class Engine:
             return "running"
         which, depth, _ = spend
         if which == "claim":
+            if known is None:  # we took the coin: Alice must find her XMR even if Monero forgot our payment
+                self.on_monero(self.xmr.relay, paid["blob"])
             return "settled" if depth >= BURIED else "running"
         end = self.spent("refund")
         if end is None:
@@ -473,7 +475,10 @@ class Engine:
             return "running"
         if end[0] == "punish":
             return "punished" if end[1] >= BURIED else "running"
-        # Alice recovered: her completed use of our signature reveals her share
+        # Alice recovered: her completed use of our signature reveals her share. If Monero went down before mining our
+        # payment, it never left: send the same bytes again, now that both shares are ours, and sweep them back.
+        if known is None:
+            self.on_monero(self.xmr.relay, paid["blob"])
         mine = bytes.fromhex(self.did("OUT_refund")["recover"])
         swept = self.on_monero(self.sweep, mine, self.suite.signature(end[2], "bob"))
         return "refunded" if swept and end[1] >= BURIED else "running"

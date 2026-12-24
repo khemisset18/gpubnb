@@ -439,8 +439,9 @@ def scenarios(world: World) -> dict:
             return world.wallets["bob"].daemon("pop_blocks", nblocks=5)["status"] == "OK"
         acted(swap, once(lambda n: swap.records("bob", "XMR"), pop))
 
-    def monero_dark(swap):
-        """Monero is down from Bob's payment until the PRL refund is confirmed: PRL must not wait for it."""
+    def monero_dark(swap, forget=False):
+        """Monero is down from Bob's payment until the refund is confirmed: the coin must not wait for it.
+        forget: Monero also comes back without Bob's payment, which was never mined."""
         down = []
 
         def hook(n):
@@ -450,13 +451,17 @@ def scenarios(world: World) -> dict:
             elif len(down) == 1 and swap.age() >= T1 + 6:
                 require(prl.first.scan(bytes.fromhex(swap.pay["alice"]), swap.start)["outputs"], "Alice was held back")
                 world.monerod()
+                if forget:
+                    Monero.call(world.port, "flush_txpool")
+                    paid = swap.records("bob", "XMR")[0]["txid"]
+                    require(world.wallets["bob"].confirmations(paid) is None, "Monero still knows the payment")
                 down.append(n)
         hook.done = down
         acted(swap, hook)
         require(len(down) == 2, "Monero never came back")
 
     def node_down(swap):
-        """One PRL node of two is dead when Bob should pay: he must wait, then go on when it is back."""
+        """One node of the coin, of two, is dead when Bob should pay: he must wait, then go on when it is back."""
         down = []
 
         def hook(n):
@@ -507,7 +512,8 @@ def scenarios(world: World) -> dict:
         "claim reorganised": ("SETTLED", reorg_claim),
         "monero reorganised": ("SETTLED", monero_reorg),
         "monero down until the refund": ("REFUNDED", monero_dark),
-        "one prl node down": ("SETTLED", node_down),
+        "monero forgets bob's payment": ("REFUNDED", lambda s: monero_dark(s, forget=True)),
+        "one coin node down": ("SETTLED", node_down),
         "messages lost": ("SETTLED", mail_lost),
         "messages altered": ("SETTLED", altered),
         "bob's payment address replaced": ("NOTHING MOVED", lambda s: redirected(s, "bob")),
