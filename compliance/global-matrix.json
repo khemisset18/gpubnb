@@ -1965,6 +1965,46 @@
   },
   {
    "domain": "exchange",
+   "id": "pair-prl-xmr",
+   "name": "Paire PRL/XMR",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Route en deux échanges seulement",
+   "recovered": "—",
+   "changes": "signature adaptatrice Taproot et banc d'essai écrits, paire directe enregistrée (24/12)",
+   "tests": "vrais nœuds Simnet et Regtest : règlement, remboursements, partie absente, délais relatifs au niveau du consensus, 8 triches (24/12)",
+   "results": "6 scénarios réussis, 2 passages ; 6 tests de la signature",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-24-direct-prl-xmr/REPORT.md"
+    },
+    {
+     "kind": "test",
+     "ref": "asset-exchange/qualification/pairs/test_schnorr_adaptor.py"
+    },
+    {
+     "kind": "test",
+     "ref": "asset-exchange/core/test/swap-routes.test.mjs"
+    }
+   ],
+   "licences": "pearld ISC ; Monero BSD-3-Clause ; BasicSwap MIT",
+   "blockers": [
+    "cryptographie nouvelle non auditée, pas à temps constant",
+    "pas de moteur : ni journal, ni reprise après coupure",
+    "Alice doit rester en ligne : absente au-delà des deux délais, elle perd ses PRL",
+    "frais du remboursement figés à la signature",
+    "délais du réseau principal à définir",
+    "réseau public non essayé",
+    "réorganisations et nœuds tués non essayés",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR",
+    "AMLR art. 79 (XMR)",
+    "ni le sigle PRL ni l'adresse ne prouvent le réseau Pearl",
+    "désactivé"
+   ]
+  },
+  {
+   "domain": "exchange",
    "id": "pair-prl",
    "name": "Paires PRL avec LTC, BTC, DOGE, ZEC, BCH",
    "status": "TESTÉ EN LABORATOIRE",
