@@ -24,7 +24,7 @@ import time
 from pathlib import Path
 
 import swap_engine
-from lab_nodes import CHAINS, EphemeralKey, Fail, FileKey, open_node, require
+from lab_nodes import CHAINS, EphemeralKey, Fail, FileKey, Unreachable, open_node, require
 import eth_leg
 import sol_leg
 from signer_service import SignerProcess
@@ -33,9 +33,9 @@ SERVERS = {"ethereum": ["https://ethereum-sepolia-rpc.publicnode.com", "https://
            "solana": ["https://api.devnet.solana.com", "https://solana-devnet.api.onfinality.io/public"]}
 NETWORKS = {"ethereum": "11155111", "solana": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"}
 NETWORK = "public-test"
-AMOUNT = {"ethereum": 10**15, "solana": 50_000_000}      # 0.001 ETH, 0.05 SOL
-GAS_MONEY = {"ethereum": 2 * 10**16, "solana": 10_000_000}
-NEEDED = {"ethereum": 2 * 10**17, "solana": 15 * 10**8}  # deployment and a few swaps
+AMOUNT = {"ethereum": 10**15, "solana": 20_000_000}      # 0.001 ETH, 0.02 SOL
+GAS_MONEY = {"ethereum": 2 * 10**16, "solana": 5_000_000}
+NEEDED = {"ethereum": 2 * 10**17, "solana": 4 * 10**8}  # deployment and a few swaps
 # One second of Solana is one second here. Two servers may be some seconds apart.
 CHAINS["solana"].update(seconds=1, margin=600, slack=30, bumpAfter=30)
 CHAINS["ethereum"].update(fees=[2 * 10**9, 20 * 10**9])
@@ -53,12 +53,32 @@ def check_terms(t: dict) -> None:
 laboratory_check, swap_engine.check_terms = swap_engine.check_terms, check_terms
 
 
+class Patient:
+    """Free servers allow few calls: wait and ask again a few times before calling an observer missing."""
+
+    def __init__(self, rpc):
+        self.rpc = rpc
+
+    def __call__(self, method, *params, **options):
+        for pause in (2, 5, 10):
+            try:
+                return self.rpc(method, *params, **options)
+            except Unreachable as error:
+                if "(429)" not in str(error):
+                    raise
+                time.sleep(pause)
+        return self.rpc(method, *params, **options)
+
+
 def attach() -> dict[str, list]:
     nodes = {c: [open_node({"chain": c, "kind": "public", "url": u}) for u in urls] for c, urls in SERVERS.items()}
     for n in nodes["ethereum"]:
         require(str(int(n.rpc("eth_chainId"), 16)) == NETWORKS["ethereum"], "not Sepolia: refused")
     for n in nodes["solana"]:
-        require(n.genesis() == NETWORKS["solana"], "not Devnet: refused")
+        n.rpc = Patient(n.rpc)
+        found = n.genesis()
+        require(found == NETWORKS["solana"], "not Devnet: refused")
+        n.genesis = lambda found=found: found  # same server for the whole run: free servers refuse to repeat it
     return nodes
 
 
@@ -122,8 +142,9 @@ def deploy(root: Path, nodes) -> None:
         path.write_text(json.dumps(done))
     if "solana" not in done:
         program = solana_key(root / "program.json")
+        solana_key(root / "buffer.json")  # kept: a deployment cut in the middle goes on from there
         solana(root, "program", "deploy", str(sol_leg.PROGRAM_FILE), "--program-id", str(root / "program.json"),
-               "--final", "--use-rpc")
+               "--buffer", str(root / "buffer.json"), "--final", "--use-rpc", "--with-compute-unit-price", "1000")
         done["solana"] = {"network": NETWORKS["solana"], "address": sol_leg.unb58(program).hex()}
         path.write_text(json.dumps(done))
     print(json.dumps(done | {"solanaProgram": sol_leg.b58(bytes.fromhex(done["solana"]["address"]))}))

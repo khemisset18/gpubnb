@@ -566,7 +566,24 @@ def suite_faults(lab, long, short):
         return body
     lab.case("alice loses her journal after locking", long, short, lost_journal("alice", "alice"), expect="SETTLED")
     lab.case("bob loses his journal after locking", long, short, lost_journal("bob", "bob"), expect="SETTLED")
-    lab.case("bob loses his journal before locking", long, short, lost_journal("bob", "alice"), expect="REFUNDED")
+
+    def lost_before(s):
+        """Bob is away while Alice locks, and comes back without his journal. Solana is final so fast that he would
+        otherwise lock in the same round, before losing anything."""
+        lost = []
+        require(s.tick("bob")["ownLock"] is None and (s.root / "bob" / "journal.jsonl").exists(), "Bob has no journal")
+
+        def hook(_, n, states):
+            if not lost and own_lock(states, "alice"):
+                require(not journal(s, "bob", "FUND"), "Bob locked while away")
+                (s.root / "bob" / "journal.jsonl").unlink()
+                s.runtime("bob", fresh=False)
+                lost.append(n)
+        result = s.run(hook=hook, absent=lambda party, _: party == "bob" and not lost)
+        require(lost, "journal never lost")
+        require(result["short"] == "never funded", "Bob locked without his journal")
+        return result
+    lab.case("bob loses his journal before locking", long, short, lost_before, expect="REFUNDED")
 
     def dead_signer(s):
         """Bob's signer is unplugged when he needs it, then plugged back with the same key."""
