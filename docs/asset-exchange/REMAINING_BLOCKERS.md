@@ -6,7 +6,7 @@
 |---|---|---|
 | Audit indépendant | l'auteur du code ne peut pas se relire lui-même | la connaissance choisie par le propriétaire |
 | Programme Solana | code maison jamais audité | un spécialiste Solana |
-| Portefeuille réel | le coffre actuel est prévu pour des pièces sans valeur | développement, puis audit |
+| Portefeuille réel | le mot de passe existe ; restent les adresses normales, l'envoi vers l'extérieur et l'écran de confirmation indépendant | développement, puis audit |
 | Accès aux vraies blockchains | l'application ne connaît que les réseaux privés du laboratoire | développement, puis essais |
 | Page sur le site public | la page a besoin d'un programme sur l'ordinateur de l'utilisateur, car les clés n'en sortent pas | développement d'une version installable |
 | Portefeuille matériel | essais faits sur émulateur seulement | le propriétaire, s'il possède un appareil |

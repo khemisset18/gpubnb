@@ -12,6 +12,14 @@
 - `global-matrix check` : 88 entrées valides, NO-GO. `zero-royalty check` : cohérent. Syntaxe : 145 fichiers.
 - Pas lancés sur ce PC : Gitleaks et Trivy, qui n'y sont pas installés. La CI recherche les secrets à chaque envoi.
 
+## 25 décembre 2026, fin de soirée
+
+- Gardien : la première campagne a échoué dans 14 directions sur 56, quand ETH ou SOL est déposé en premier. Défaut réel de l'application, corrigé. Les 14 sont rejouées en entier après correction.
+- Remboursement public sur Bitcoin Signet réussi (délai 336745, remboursé dès le bloc 336746), avec Dogecoin injoignable.
+- Tests de mutation du moteur remis à jour : 8 pannes volontaires sur 8 détectées, sur LTC/BTC et sur LTC/ZEC.
+- Portefeuille protégé par un mot de passe, verrouillé à chaque démarrage. Essayé par un échange complet, par une coupure brutale des deux utilisateurs et par la vraie page.
+- Les trois essais publics Dogecoin ne sont pas faits : le DNS de la connexion est en panne.
+
 ## Comment reprendre
 
 `asset-exchange/app/README.md` décrit l'application. Les campagnes longues écrivent leurs résultats dans `~/gpubnb-exchange-finish/ethsol/campaign/` (Ubuntu).

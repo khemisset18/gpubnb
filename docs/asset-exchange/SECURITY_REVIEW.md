@@ -50,6 +50,7 @@ Ce que cela ne couvre pas :
 | Contrat Ethereum EtherSwap | Boltz, non modifié | non vérifié pour cette version | laboratoire |
 | Programme Solana | **notre code** Rust | **aucun** | expérimental jusqu'à un audit spécialisé |
 | Contrat BTC, LTC, DOGE, BCH, ZEC, PRL | notre script, schéma HTLC classique | aucun | laboratoire |
+| Fichier du portefeuille (scrypt, AES-256-GCM) | `hashlib` de Python et bibliothèque `cryptography` ; assemblage maison | aucun pour l'assemblage | laboratoire |
 | Dérivation des clés (HKDF, RFC 5869) | notre code, `hmac` de Python | aucun | laboratoire |
 | Signatures adaptatrices (XMR) | BasicSwap et notre code pour Pearl | aucun | désactivées |
 
@@ -58,7 +59,7 @@ Versions, empreintes et licences : `compliance/`, `docs/compliance/LICENSE_AUDIT
 ## Avant tout argent réel
 
 1. Audit indépendant du moteur, du gardien, du coffre, du programme Solana et de l'application.
-2. Coffre remplacé : aujourd'hui la graine est un fichier sans mot de passe.
+2. Coffre audité. La graine est chiffrée par un mot de passe (scrypt, AES-256-GCM, `app/agent/lockbox.py`). Coffre ouvert, les clés sont des fichiers en mémoire : un programme malveillant lancé sous le même utilisateur peut encore les lire. La mémoire peut aussi être écrite sur le disque si l'ordinateur manque de place.
 3. Signature et affichage testés sur un vrai portefeuille matériel.
 4. Au moins deux sources indépendantes par blockchain réelle, et des frais suivis en direct.
 5. Confirmations adaptées à chaque chaîne et à chaque montant (2 et 3 aujourd'hui, pour toutes).

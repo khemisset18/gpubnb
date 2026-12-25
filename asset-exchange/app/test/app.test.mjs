@@ -153,3 +153,21 @@ test("everything survives a restart of the program", async (t) => {
   assert.equal(again.book.liveOffers().length, 1);
   assert.equal(again.account.maker, a.account.maker);
 });
+
+test("a locked wallet shows nothing, and cannot be locked during a swap", async () => {
+  const link = { host: "127.0.0.1", port: 1, token: "x".repeat(20) };
+  let [vault, phase, killed] = ["locked", "run", 0];
+  const u = new Exchange(temporary(), { hub: async () => { throw new Error("off"); }, vault: async () => ({ state: vault }),
+    wallet: async (r) => ({ value: r.op === "swaps" ? [{ phase }] : {} }) });
+  u.createAccount("Testeur");
+  u.link = link;
+  u.children = [{ kill: () => { killed += 1; } }];
+  const s = await u.state();
+  assert.equal(s.vault, "locked");
+  assert.equal(s.balances, undefined);
+  vault = "ready";
+  await assert.rejects(u.act("/api/vault/lock", {}), /échange est en cours/);
+  phase = "done";
+  await u.act("/api/vault/lock", {});
+  assert.equal(killed, 1);
+});

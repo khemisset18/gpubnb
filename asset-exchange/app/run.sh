@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Everything behind the Windows buttons. TEST MODE, coins without value.
-#   run.sh pc1 [address of this PC on the home network] | pc2 | stop | check | restore
+#   run.sh pc1 [address of this PC on the home network] | pc2 | stop | check
 # Data in ~/gpubnb-echange: code (a copy), hub (networks, PC 1 only), user (account and wallet), logs.
 set -u
 umask 077
@@ -35,6 +35,7 @@ find_node() {
 }
 need_tools() {
   for t in python3 openssl tar pkill; do command -v $t > /dev/null || { echo "Il manque $t dans Ubuntu : sudo apt install python3 openssl procps"; exit 1; }; done
+  python3 -c 'import cryptography' 2> /dev/null || { echo "Il manque python3-cryptography dans Ubuntu : sudo apt install python3-cryptography"; exit 1; }
 }
 pids() { # exact programs of this installation only
   pgrep -f "$APP/(hub/gateway|agent/server).mjs" ; pgrep -f "$APP/agent/(vault|wallet).py"; }
@@ -100,12 +101,7 @@ check() {
   fi
   for f in "$LOGS"/*.log; do [ -s "$f" ] && { echo "--- $(basename "$f")"; tail -n 6 "$f" | cut -c1-300; }; done
 }
-restore() {
-  need_tools; install_code; mkdir -p "$ME/vault"
-  [ -e "$ME/vault/seed" ] && { echo "Un portefeuille existe déjà sur cet ordinateur."; exit 1; }
-  echo "Tapez le code de sauvegarde, puis Entrée :"; python3 "$APP/agent/vault.py" "$ME/vault" restore && echo "Portefeuille restauré. Vous pouvez démarrer."
-}
 case ${1:-} in
-  pc1) pc1 "${2:-}";; pc2) pc2;; stop) stop_all;; check) check;; restore) restore;;
+  pc1) pc1 "${2:-}";; pc2) pc2;; stop) stop_all;; check) check;;
   *) sed -n 2,4p "${BASH_SOURCE[0]}"; exit 2;;
 esac

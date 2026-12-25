@@ -31,12 +31,21 @@ const until = async (what, seconds, test) => {
   }
 };
 const [a, b] = [user(portA, "A"), user(portB, "B")];
+// Each user types the password when the page asks for it, also after a power cut. Test value, coins without value.
+const password = "essai-sans-valeur-7";
+const opened = async (u) => {
+  const s = await u.state();
+  if (["new", "unprotected"].includes(s.vault)) await u.post("/api/vault/create", { password });
+  if (s.vault === "locked") await u.post("/api/vault/unlock", { password });
+  return u.state();
+};
 const free = (s, chain) => BigInt(s.balances[chain]?.free ?? 0);
 
 for (const u of [a, b]) {
   const s = await u.state();
   if (!s.account) await u.post("/api/account", { name: `Testeur ${u.name}` });
   if (!s.linked) await u.post("/api/link", { code });
+  await until(`vault ${u.name}`, 30, async () => (await opened(u)).vault === "ready");
 }
 await Promise.all([[a, give], [b, want], ...["ethereum", "solana"].filter((c) => [give, want].includes(c)).flatMap((c) => [[a, c], [b, c]])]
   .map(async ([u, chain]) => {
@@ -63,7 +72,7 @@ if (scenario === "cancel") {
 }
 const say = {};
 const done = await until("both done", Number(process.env.E2E_SECONDS ?? (scenario === "refund" ? 3300 : 1500)), async () => {
-  const swaps = await Promise.all([a, b].map(async (u) => (await u.state().catch(() => ({}))).swaps?.find((x) => x.id === id))); // one of the computers may be off
+  const swaps = await Promise.all([a, b].map(async (u) => (await opened(u).catch(() => ({}))).swaps?.find((x) => x.id === id))); // one of the computers may be off
   swaps.forEach((s, i) => {
     if (!s) return;
     const leg = (l) => l && `${l.chain}:${l.deposit ? `d${l.deposit.confirmations}` : "-"}${l.spend ? `/${l.spend.refund ? "r" : "c"}${l.spend.confirmations}` : ""}`;

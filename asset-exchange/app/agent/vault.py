@@ -11,8 +11,10 @@ It signs four things and nothing else, so that even a hijacked wallet or web pag
   child     from one of the user's coins to the user, to speed up a payment
 
 All keys come from one 32-byte seed (HKDF, RFC 5869): the backup is that seed. The seed never leaves this process,
-except through `backup`, asked by the user in front of the screen. Files are private to this Unix user; there is no
-password in this test version, which is one of the reasons why it must never hold real money.
+except through `backup`, which asks for the password again. On disk it is closed by that password (lockbox.py). While
+the vault is open, the keys OpenSSL needs are files in memory (/dev/shm), private to this Unix user and removed when it
+closes. After every start the vault is locked: until the password is typed it signs nothing, only the guardian works.
+A program already running as this Unix user while the vault is open is out of reach of this protection.
 """
 from __future__ import annotations
 
@@ -21,6 +23,8 @@ import hmac
 import json
 import os
 import re
+import shutil
+import signal
 import struct
 import sys
 import threading
@@ -29,6 +33,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import CHAINS, GAS, Fail, require, serve, write_json  # noqa: E402
 
+import lockbox  # noqa: E402
 import eth_leg  # noqa: E402
 import legs  # noqa: E402
 import signer_service  # noqa: E402
@@ -94,15 +99,77 @@ def legacy_output(raw: bytes, vout: int) -> int:
     raise Fail("no such output")
 
 
-class Vault:
+def memory_directory(root: Path) -> Path:
+    """Keys of an open vault: in memory, never on the disk. The name is fixed, so what a power cut or a kill -9 left
+    behind is found and removed."""
+    return Path("/dev/shm") / f"gpubnb-{os.getuid()}-{hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:16]}"
+
+
+def forget_keys(root: Path) -> None:
+    path = memory_directory(root)
+    if path.is_symlink() or path.exists():
+        require(not path.is_symlink() and path.is_dir() and path.stat().st_uid == os.getuid(), f"{path} is not ours")
+        shutil.rmtree(path)
+
+
+class Locked:
+    """What answers on vault.sock: nothing but the password until the vault is open."""
+
     def __init__(self, root: Path):
-        self.root, self.keys, self.lock = root, {}, threading.Lock()
-        for name in ("keys", "swaps"):
-            (root / name).mkdir(mode=0o700, exist_ok=True)
-        path = root / "seed"
-        if not path.exists():
-            write_json(path, os.urandom(32).hex())
-        self.seed = bytes.fromhex(json.loads(path.read_text()))
+        self.root, self.path, self.vault, self.busy = root, root / "seed", None, threading.Lock()
+        forget_keys(root)
+
+    def _stored(self):
+        return json.loads(self.path.read_text()) if self.path.exists() else None
+
+    def state(self) -> str:
+        if self.vault:
+            return "ready"
+        stored = self._stored()
+        # A seed in clear is a wallet of the first test version: it must get a password before it is used again.
+        return "new" if stored is None else "unprotected" if isinstance(stored, str) else "locked"
+
+    def _open(self, seed: bytes) -> dict:
+        vault = Vault(self.root, seed)
+        self.vault = vault
+        return {"state": "ready"}
+
+    def create(self, password: str, code: str | None = None) -> dict:
+        state = self.state()
+        require(state in ("new", "unprotected"), "this wallet already exists")
+        require(state == "new" or not code, "this wallet already exists")
+        seed = read_code(code) if code else os.urandom(32) if state == "new" else bytes.fromhex(self._stored())
+        write_json(self.path, lockbox.close(seed, password))
+        shutil.rmtree(self.root / "keys", ignore_errors=True)  # keys in clear of the first test version
+        return self._open(seed)
+
+    def answer(self, r: dict):
+        op = r["op"]
+        if op == "status":
+            return {"state": self.state()}
+        if op in ("create", "unlock", "backup", "password"):
+            with self.busy:  # one password at a time: 128 MiB each
+                if op == "create":
+                    return self.create(r["password"], r.get("code"))
+                require(self.state() in ("locked", "ready"), "this wallet has no password yet")
+                seed = lockbox.open_box(self._stored(), r["password"])
+                if op == "backup":
+                    return write_code(seed)
+                if op == "password":
+                    write_json(self.path, lockbox.close(seed, r["new"]))
+                    return {"state": self.state()}
+                return self._open(seed) if self.vault is None else {"state": "ready"}
+        require(self.vault is not None, "the vault is locked")
+        return self.vault.answer(r)
+
+
+class Vault:
+    def __init__(self, root: Path, seed: bytes):
+        self.root, self.seed, self.keys, self.lock = root, seed, {}, threading.Lock()
+        (root / "swaps").mkdir(mode=0o700, exist_ok=True)
+        forget_keys(root)
+        self.memory = memory_directory(root)
+        self.memory.mkdir(mode=0o700)
         for opened in sorted((root / "swaps").glob("*.json")):
             self._listen(opened.stem)
 
@@ -120,7 +187,7 @@ class Vault:
         """secp256k1 key of this label: wallet-<chain>, or swap-<id>."""
         with self.lock:
             if label not in self.keys:
-                path = self.root / "keys" / f"{label}.pem"
+                path = self.memory / f"{label}.pem"
                 if not path.exists():
                     secret = int.from_bytes(hkdf(self.seed, "secp256k1:" + label, 48), "big") % (taproot.N - 1) + 1
                     self._write(path, bytes.fromhex("302e0201010420") + secret.to_bytes(32, "big")
@@ -131,7 +198,7 @@ class Vault:
     def solana(self, label: str) -> SolanaKey:
         with self.lock:
             if "s:" + label not in self.keys:
-                path = self.root / "keys" / f"{label}.ed25519.pem"
+                path = self.memory / f"{label}.ed25519.pem"
                 if not path.exists():
                     self._write(path, bytes.fromhex("302e020100300506032b657004220420")
                                 + hkdf(self.seed, "ed25519:" + label, 32))
@@ -293,20 +360,20 @@ class Vault:
         if op == "secret":  # the preimage of a swap started here: also recoverable from the seed
             require(ID.fullmatch(r["id"]) is not None, "bad swap id")
             return hkdf(self.seed, "preimage:" + r["id"], 32).hex()
-        if op == "backup":
-            check = hashlib.sha256(self.seed).hexdigest()[:8]
-            text = self.seed.hex() + check
-            return " ".join(text[i:i + 6] for i in range(0, len(text), 6))
         raise Fail("operation not allowed")
 
 
-def restore(root: Path, words: str) -> None:
+def write_code(seed: bytes) -> str:
+    text = seed.hex() + hashlib.sha256(seed).hexdigest()[:8]
+    return " ".join(text[i:i + 6] for i in range(0, len(text), 6))
+
+
+def read_code(words: str) -> bytes:
     text = "".join(words.split()).lower()
     require(re.fullmatch(r"[0-9a-f]{72}", text) is not None, "backup code: 72 characters 0-9 a-f expected")
     seed = bytes.fromhex(text[:64])
     require(hashlib.sha256(seed).hexdigest()[:8] == text[64:], "backup code: typing error")
-    require(not (root / "seed").exists(), "this wallet already exists")
-    write_json(root / "seed", seed.hex())
+    return seed
 
 
 def _signer_socket(path: Path, reply) -> None:
@@ -336,13 +403,16 @@ def main():
     os.umask(0o077)
     root = Path(sys.argv[1])
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
-    if len(sys.argv) == 3 and sys.argv[2] == "restore":
-        restore(root, sys.stdin.readline())
-        return
     require(root.stat().st_mode & 0o077 == 0, "the vault directory must be private")
-    vault = Vault(root)
+    locked = Locked(root)
+
+    def leave(*_):
+        forget_keys(root)
+        os._exit(0)  # pylint: disable=protected-access
+    for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(number, leave)
     print("ready", flush=True)
-    serve(root / "vault.sock", vault.answer)
+    serve(root / "vault.sock", locked.answer)
 
 
 if __name__ == "__main__":

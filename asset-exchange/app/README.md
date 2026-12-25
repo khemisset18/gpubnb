@@ -7,9 +7,10 @@ Pièces sans valeur, réseaux privés seulement. Voir `docs/asset-exchange/SECUR
 | `hub/nodes.py` | les huit réseaux d'essai, isolés de tout réseau réel, le robinet et le gardien |
 | `hub/gateway.mjs` | accès aux réseaux, carnet d'offres et messages signés |
 | `agent/vault.py` | les clés de l'utilisateur, et elles seules |
+| `agent/lockbox.py` | le fichier du portefeuille, chiffré par le mot de passe |
 | `agent/wallet.py` | soldes et moteur des échanges |
 | `agent/server.mjs` | page locale `http://127.0.0.1:7411` et négociation |
-| `windows/` | boutons DEMARRER, ARRETER, DIAGNOSTIC, RESTAURER |
+| `windows/` | boutons DEMARRER, ARRETER, DIAGNOSTIC |
 
 Essais, sous Linux ou WSL :
 

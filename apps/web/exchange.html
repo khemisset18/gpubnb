@@ -41,7 +41,7 @@
 
     <section id="view-setup" hidden>
       <h1>Bienvenue sur l'échange</h1>
-      <p class="ex-lead">Deux étapes, une seule fois sur cet ordinateur.</p>
+      <p class="ex-lead">Trois étapes, une seule fois sur cet ordinateur.</p>
       <form id="form-account" class="ex-card">
         <h2>1. Votre compte</h2>
         <label for="name">Pseudo, visible par la personne avec qui vous échangez</label>
@@ -53,6 +53,30 @@
         <label for="code">Code de liaison affiché par le PC 1</label>
         <input id="code" name="code" autocomplete="off" spellcheck="false" required>
         <button class="button button-primary">Relier</button>
+      </form>
+      <form id="form-create" class="ex-card">
+        <h2>3. Protéger votre portefeuille</h2>
+        <p id="old-wallet" class="ex-note" hidden>Votre portefeuille existe déjà mais n'avait pas de mot de passe. Vos pièces sont conservées.</p>
+        <label for="new-password">Mot de passe, 10 caractères au moins</label>
+        <input id="new-password" type="password" minlength="10" maxlength="200" autocomplete="new-password" required>
+        <label for="new-password2">Le même, une seconde fois</label>
+        <input id="new-password2" type="password" maxlength="200" autocomplete="new-password" required>
+        <div id="restore-part">
+          <label for="restore-code">Code de sauvegarde, seulement pour retrouver un ancien portefeuille</label>
+          <input id="restore-code" autocomplete="off" spellcheck="false">
+        </div>
+        <p class="ex-note">Personne ne peut retrouver ce mot de passe, pas même GPUbnb. S'il est perdu, seul le code de sauvegarde rouvre le portefeuille.</p>
+        <button class="button button-primary">Protéger mon portefeuille</button>
+      </form>
+    </section>
+
+    <section id="view-locked" hidden>
+      <h1>Portefeuille verrouillé</h1>
+      <form id="form-unlock" class="ex-card">
+        <label for="password">Mot de passe</label>
+        <input id="password" type="password" maxlength="200" autocomplete="current-password" required>
+        <p class="ex-note">Si un échange est en cours, ouvrez-le sans tarder : votre ordinateur ne peut rien signer tant qu'il est verrouillé.</p>
+        <button class="button button-primary">Ouvrir</button>
       </form>
     </section>
 
@@ -107,10 +131,27 @@
         <thead><tr><th>Monnaie</th><th>Disponible</th><th>En attente</th><th>Dans un échange</th><th><span class="ex-sr">Action</span></th></tr></thead>
         <tbody id="balances"></tbody>
       </table></div>
-      <div class="ex-card">
+      <form id="form-backup" class="ex-card">
         <h2>Sauvegarde</h2>
         <p>Ce code permet de retrouver le portefeuille sur un autre ordinateur. Quiconque le voit peut prendre les pièces.</p>
-        <button id="backup" class="button button-secondary">Afficher le code de sauvegarde</button>
+        <label for="backup-password">Votre mot de passe. Vérifiez que personne ne regarde votre écran.</label>
+        <input id="backup-password" type="password" maxlength="200" autocomplete="current-password" required>
+        <button class="button button-secondary">Afficher le code de sauvegarde</button>
+      </form>
+      <form id="form-password" class="ex-card">
+        <h2>Changer le mot de passe</h2>
+        <label for="old-password">Mot de passe actuel</label>
+        <input id="old-password" type="password" maxlength="200" autocomplete="current-password" required>
+        <label for="next-password">Nouveau mot de passe, 10 caractères au moins</label>
+        <input id="next-password" type="password" minlength="10" maxlength="200" autocomplete="new-password" required>
+        <label for="next-password2">Le nouveau, une seconde fois</label>
+        <input id="next-password2" type="password" maxlength="200" autocomplete="new-password" required>
+        <button class="button button-secondary">Changer</button>
+      </form>
+      <div class="ex-card">
+        <h2>Verrouiller</h2>
+        <p>Le mot de passe sera demandé pour continuer. Impossible pendant un échange.</p>
+        <button id="lock" class="button button-secondary">Verrouiller le portefeuille</button>
       </div>
     </section>
 

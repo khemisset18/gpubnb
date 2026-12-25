@@ -500,8 +500,6 @@ class Wallet:
             return self.hub.node({"op": "faucet", "chain": r["chain"], "to": to})
         if op == "guard-state":
             return self.hub.node({"op": "guard-state", "id": f"{r['id']}-{self.swaps[r['id']].role}"})
-        if op == "backup":
-            return self.vault({"op": "backup"})
         raise Fail("unknown operation")
 
 
@@ -512,7 +510,7 @@ def main():
         try:
             ask(root / "vault" / "vault.sock", {"op": "wallet"})
             break
-        except Unreachable:
+        except Fail:  # not started, or still locked
             time.sleep(0.3)
     wallet = Wallet(root, hublink.Hub(Path(sys.argv[2])))
     threading.Thread(target=wallet.run, daemon=True).start()

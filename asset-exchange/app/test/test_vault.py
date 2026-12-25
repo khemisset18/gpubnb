@@ -11,15 +11,17 @@ from pathlib import Path
 
 APP = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(APP), str(APP / "agent")]
-from common import GAS, Fail, network_id  # noqa: E402,F401
+from common import GAS, Fail, ask as module_ask, network_id  # noqa: E402,F401
 import legs  # noqa: E402
+import lockbox  # noqa: E402
 import vault as module  # noqa: E402
-from vault import Vault, legacy_output, own_spk, restore  # noqa: E402
+from vault import Locked, Vault, forget_keys, legacy_output, memory_directory, own_spk  # noqa: E402
 from doge_leg import serialize_legacy_tx  # noqa: E402
 from segwit_v0 import dsha  # noqa: E402
 from swap_engine import scripts  # noqa: E402
 
 SWAP = "ab" * 16
+PASSWORD = "essai-sans-valeur-7"
 
 
 def terms_for(alice, bob, long="litecoin", short="dogecoin", **changes):
@@ -34,11 +36,12 @@ class VaultTest(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary.name) / "a"
         self.root.mkdir(mode=0o700)
-        self.vault = Vault(self.root)
+        self.vault = Vault(self.root, os.urandom(32))
         self.me = self.vault.key("swap-" + SWAP).public.hex()
         self.peer = self.vault.key("swap-" + "cd" * 16).public.hex()
 
     def tearDown(self):
+        forget_keys(self.root)
         self.temporary.cleanup()
 
     def coin(self, value, n=1):
@@ -105,20 +108,94 @@ class VaultTest(unittest.TestCase):
             with self.assertRaises(Fail):
                 self.vault.answer({"op": "secret", "id": bad})
 
+    def locked(self, name, password=PASSWORD, code=None):
+        root = Path(self.temporary.name) / name
+        root.mkdir(mode=0o700)
+        box = Locked(root)
+        self.addCleanup(forget_keys, root)
+        box.answer({"op": "create", "password": password, "code": code})
+        return box
+
     def test_backup_gives_back_the_same_wallet(self):
-        words = self.vault.answer({"op": "backup"})
-        other = Path(self.temporary.name) / "b"
-        other.mkdir(mode=0o700)
+        first = self.locked("b")
+        words = first.answer({"op": "backup", "password": PASSWORD})
         with self.assertRaises(Fail):
-            restore(other, words[:-1] + ("0" if words[-1] != "0" else "1"))
-        restore(other, words)
-        again = Vault(other)
-        for chain in module.UTXO:
-            self.assertEqual(again.spk(chain), self.vault.spk(chain))
-        self.assertEqual(again.accounts("wallet-main"), self.vault.accounts("wallet-main"))
-        self.assertEqual(again.answer({"op": "secret", "id": SWAP}), self.vault.answer({"op": "secret", "id": SWAP}))
+            self.locked("c", code=words[:-1] + ("0" if words[-1] != "0" else "1"))
+        again = self.locked("d", password="another password", code=words)
+        for op in ({"op": "wallet"}, {"op": "secret", "id": SWAP}, {"op": "swap-key", "id": SWAP}):
+            self.assertEqual(again.answer(op), first.answer(op))
         with self.assertRaises(Fail):
-            restore(other, words)
+            again.answer({"op": "create", "password": PASSWORD, "code": words})
+
+    def test_a_locked_vault_answers_nothing_and_leaves_no_key_on_the_disk(self):
+        box = self.locked("b")
+        seed, wallet = box.vault.seed, box.answer({"op": "wallet"})
+        for path in box.root.rglob("*"):
+            if path.is_file():
+                self.assertNotIn(seed.hex().encode(), path.read_bytes())
+                self.assertNotIn(b"PRIVATE", path.read_bytes())
+        self.assertTrue(list(memory_directory(box.root).iterdir()))
+        again = Locked(box.root)  # after a power cut, with the keys still in memory
+        self.assertFalse(memory_directory(box.root).exists())
+        self.assertEqual(again.answer({"op": "status"}), {"state": "locked"})
+        for op in ("wallet", "swap-key", "open", "deposit", "gas", "sweep", "secret", "child"):
+            with self.assertRaisesRegex(Fail, "vault is locked"):
+                again.answer({"op": op, "id": SWAP})
+        for op in ("unlock", "backup"):
+            for wrong in ("", PASSWORD + " ", None, PASSWORD.upper()):
+                with self.assertRaisesRegex(Fail, "wrong password"):
+                    again.answer({"op": op, "password": wrong})
+        with self.assertRaises(Fail):
+            again.answer({"op": "create", "password": PASSWORD})
+        again.answer({"op": "unlock", "password": PASSWORD})
+        self.assertEqual(again.answer({"op": "wallet"}), wallet)
+
+    def test_a_changed_file_or_a_weak_password_is_refused(self):
+        for weak in ("", "short", "aaaaaaaaaaaaaaa", None, 1234567890):
+            with self.assertRaises(Fail):
+                lockbox.close(b"s" * 32, weak)
+        box = lockbox.close(b"s" * 32, PASSWORD)
+        self.assertEqual(lockbox.open_box(box, PASSWORD), b"s" * 32)
+        for change in ({"salt": "00" * 16}, {"nonce": "00" * 12}, {"box": "00" * 48}, {"version": 2},
+                       {"scrypt": {"n": 2, "r": 8, "p": 1}}):
+            with self.assertRaises(Fail):
+                lockbox.open_box(box | change, PASSWORD)
+
+    def test_the_password_can_change_and_the_old_one_stops_working(self):
+        box = self.locked("b")
+        with self.assertRaises(Fail):
+            box.answer({"op": "password", "password": "not this one", "new": "a brand new one"})
+        box.answer({"op": "password", "password": PASSWORD, "new": "a brand new one"})
+        with self.assertRaises(Fail):
+            Locked(box.root).answer({"op": "unlock", "password": PASSWORD})
+        Locked(box.root).answer({"op": "unlock", "password": "a brand new one"})
+
+    def test_a_wallet_of_the_first_version_keeps_its_coins_and_loses_its_clear_files(self):
+        root = Path(self.temporary.name) / "old"
+        (root / "keys").mkdir(mode=0o700, parents=True)
+        (root / "keys" / "wallet-litecoin.pem").write_text("clear")
+        module.write_json(root / "seed", "17" * 32)
+        box = Locked(root)
+        self.addCleanup(forget_keys, root)
+        self.assertEqual(box.state(), "unprotected")
+        with self.assertRaises(Fail):
+            box.answer({"op": "wallet"})
+        box.answer({"op": "create", "password": PASSWORD})
+        self.assertEqual(box.vault.seed, b"\x17" * 32)
+        self.assertFalse((root / "keys").exists())
+        self.assertNotIn("17" * 32, (root / "seed").read_text())
+
+    def test_stopping_the_program_forgets_the_keys(self):
+        root = self.locked("b").root
+        program = subprocess.Popen([sys.executable, str(APP / "agent" / "vault.py"), str(root)], stdout=subprocess.PIPE)
+        program.stdout.readline()
+        module_ask(root / "vault.sock", {"op": "unlock", "password": PASSWORD})
+        module_ask(root / "vault.sock", {"op": "wallet"})
+        self.assertTrue(memory_directory(root).exists())
+        program.terminate()
+        program.wait(10)
+        program.stdout.close()
+        self.assertFalse(memory_directory(root).exists())
 
     def test_files_are_private(self):
         self.vault.open(SWAP, "alice", terms_for(self.me, self.peer))

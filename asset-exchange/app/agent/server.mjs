@@ -34,6 +34,8 @@ const NETWORKS = { pearl: "simnet", ethereum: "private", solana: "localnet" };
 export const PLANS = Object.freeze(["rapide", "normal"]);
 const ANSWER_MS = 5 * 60_000;
 
+const LATER = /portefeuille (démarre|est verrouillé)/; // nothing wrong with the message itself
+
 export class Refused extends Error {}
 const need = (ok, text) => { if (!ok) throw new Refused(text); };
 
@@ -65,7 +67,7 @@ export function readLink(code) {
 const splice = (request, name, rawJson) => `${JSON.stringify(request).slice(0, -1)},"${name}":${rawJson}}`;
 
 export class Exchange {
-  constructor(directory, { wallet = null, hub = null } = {}) {
+  constructor(directory, { wallet = null, hub = null, vault = null } = {}) {
     this.dir = directory;
     this.path = (name) => join(directory, name);
     const read = (name, otherwise) => (existsSync(this.path(name)) ? JSON.parse(readFileSync(this.path(name), "utf8")) : otherwise);
@@ -77,16 +79,17 @@ export class Exchange {
     this.book.merge(read("book.json", {}));
     this.link = read("hub.json", null);
     this.hubState = { ok: false, problem: this.link ? "connexion en cours" : "PC 1 non relié" };
-    this.askWallet = wallet ?? ((r) => this.#walletSocket(r));
+    this.askWallet = wallet ?? ((r) => this.#socket("wallet.sock", r));
+    this.askVault = vault ?? (wallet ? async () => ({ state: "ready" }) : async (r) => (await this.#socket("vault/vault.sock", r)).value);
     this.askHub = hub ?? ((url, body, timeout) => this.#hubHttp(url, body, timeout));
     this.cache = {};
     this.children = [];
     this.busy = false;
   }
 
-  async #walletSocket(request) {
+  async #socket(name, request) {
     let reply;
-    try { reply = await askSocketText(this.path("wallet.sock"), typeof request === "string" ? request : JSON.stringify(request)); } catch {
+    try { reply = await askSocketText(this.path(name), typeof request === "string" ? request : JSON.stringify(request)); } catch {
       throw new Refused("Le portefeuille démarre. Réessayez dans quelques secondes.");
     }
     const parsed = JSON.parse(reply);
@@ -250,6 +253,7 @@ export class Exchange {
         need(Date.now() - m.at < ANSWER_MS, "réponse trop ancienne");
         await this.askWallet(splice({ op: "check-terms", ...swap }, "terms", m.body));
       } catch (error) {
+        if (LATER.test(error.message)) throw error;
         deal.reason = `Conditions refusées par votre portefeuille : ${error.message}`;
         this.#close(deal, "REFUSED", true);
         return;
@@ -280,7 +284,7 @@ export class Exchange {
       if (answer.book) { this.book.merge(answer.book); this.save("book.json", this.book.export()); }
       for (const { seq, env } of answer.mail) {
         try { await this.receive(env); } catch (error) {
-          if (/portefeuille démarre/.test(error.message)) throw error; // try the same message again later
+          if (LATER.test(error.message)) throw error; // try the same message again later
           console.error(`message ignored: ${error.message}`);
         }
         this.cursor = seq;
@@ -314,6 +318,8 @@ export class Exchange {
     const base = { mode: "TEST", realFunds: false, platformFeeBps: 0, tickers: TICKERS, now: Date.now(), linked: Boolean(this.link), hub: this.hubState,
       account: this.account && { name: this.account.name, id: this.account.maker.slice(8, 20) } };
     if (!this.account || !this.link) return base;
+    base.vault = await this.askVault({ op: "status" }).then((v) => v.state, () => "starting");
+    if (base.vault !== "ready") return base;
     const [info, balances, limits, swaps] = await Promise.all([
       this.#cached("info", 4000, async () => (await this.askHub("/node", { op: "info" }, 15_000)).result),
       this.#cached("balances", 4000, async () => (await this.askWallet({ op: "balances" })).value),
@@ -347,7 +353,11 @@ export class Exchange {
       case "/api/swap/cancel": return (await this.askWallet({ op: "cancel", id: body.id })).value;
       case "/api/guard": return (await this.askWallet({ op: "guard-state", id: body.id })).value;
       case "/api/faucet": { const v = (await this.askWallet({ op: "faucet", chain: body.chain })).value; this.cache.balances && (this.cache.balances.at = 0); return v; }
-      case "/api/backup": return { code: (await this.askWallet({ op: "backup" })).value };
+      case "/api/vault/create": return this.askVault({ op: "create", password: String(body.password ?? ""), code: String(body.code ?? "").trim() || null });
+      case "/api/vault/unlock": return this.askVault({ op: "unlock", password: String(body.password ?? "") });
+      case "/api/vault/password": return this.askVault({ op: "password", password: String(body.password ?? ""), new: String(body.next ?? "") });
+      case "/api/vault/lock": await this.lockVault(); return {};
+      case "/api/backup": return { code: await this.askVault({ op: "backup", password: String(body.password ?? "") }) };
       default: return null;
     }
   }
@@ -367,6 +377,13 @@ export class Exchange {
     run(1, [join(HERE, "wallet.py"), this.dir, this.path("hub.json")]);
   }
 
+  // Closing the program is what forgets the keys; it starts again, locked. Refused while a swap still needs signatures.
+  async lockVault() {
+    const swaps = (await this.askWallet({ op: "swaps" })).value;
+    need(swaps.every((s) => s.phase === "done"), "Un échange est en cours : le portefeuille doit rester ouvert jusqu'à la fin.");
+    this.children[0]?.kill();
+  }
+
   stop() {
     this.stopping = true;
     for (const c of this.children) c?.kill();
@@ -381,6 +398,11 @@ export function explain(text) {
   if (/too short for this coin/.test(text)) return "Délai « rapide » trop court pour cette monnaie : choisissez « normal ».";
   if (/too late to cancel/.test(text)) return "Trop tard pour annuler : votre dépôt est déjà signé. Si l'autre disparaît, il vous revient automatiquement.";
   if (/one payment per minute/.test(text)) return "Robinet : une demande par minute et par monnaie.";
+  if (/wrong password/.test(text)) return "Mot de passe incorrect.";
+  if (/password too weak/.test(text)) return "Mot de passe trop simple : 10 caractères au moins, et variés.";
+  if (/vault is locked/.test(text)) return "Le portefeuille est verrouillé.";
+  if (/wallet already exists/.test(text)) return "Un portefeuille existe déjà sur cet ordinateur.";
+  if (/backup code/.test(text)) return "Code de sauvegarde incorrect : 72 caractères, chiffres et lettres de a à f.";
   if (/PC 1 does not answer/.test(text)) return "Le PC 1 ne répond pas. Vos échanges reprendront dès son retour.";
   return text;
 }

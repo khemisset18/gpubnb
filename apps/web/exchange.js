@@ -270,16 +270,22 @@ function drawNetworks() {
 
 // --- page ------------------------------------------------------------------------------------
 function draw() {
-  const ready = Boolean(state?.account && state.linked);
+  const linked = Boolean(state?.account && state.linked);
+  const ready = linked && state.vault === "ready";
+  const create = linked && ["new", "unprotected"].includes(state.vault);
   const here = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "carnet";
   $("view-absent").hidden = state !== null || failures === 0;
-  $("view-setup").hidden = !state || ready;
+  $("view-setup").hidden = !state || (linked && !create);
+  $("view-locked").hidden = !linked || state.vault !== "locked";
+  $("form-create").hidden = !create;
+  $("old-wallet").hidden = state?.vault !== "unprotected";
+  $("restore-part").hidden = state?.vault === "unprotected";
   $("tabs").hidden = !ready;
   for (const v of VIEWS) $(`view-${v}`).hidden = !ready || v !== here;
   for (const a of $("tabs").querySelectorAll("a")) { if (a.hash === `#${here}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
   $("who").textContent = state?.account ? `${state.account.name} · ${state.account.id}` : "";
   alerts();
-  if (state && !ready) { $("form-account").hidden = Boolean(state.account); $("form-link").hidden = !state.account || state.linked; }
+  if (state) { $("form-account").hidden = Boolean(state.account); $("form-link").hidden = !state.account || state.linked; }
   if (ready && state.pairs) { drawBook(); drawCreate(); drawSwaps(); drawWallet(); drawNetworks(); }
 }
 async function refresh() {
@@ -308,11 +314,32 @@ $("flip").addEventListener("click", () => {
   $("give").value = w; $("want").value = g; $("give-amount").value = b; $("want-amount").value = a;
   draw();
 });
-$("backup").addEventListener("click", async (e) => {
-  if (!await ask("Afficher le code de sauvegarde ?", [el("p", {}, "Vérifiez que personne ne regarde votre écran.")], "Afficher")) return;
-  const value = await run(e.target, () => post("/api/backup"));
-  if (value) { await ask("Code de sauvegarde", [el("code", {}, value.code), el("p", {}, "Recopiez-le sur papier. Il ne protège que des pièces de test.")]); $("dialog-body").replaceChildren(); }
+// Passwords leave the page only for the program of this computer, and the fields are emptied at once.
+const take = (...ids) => ids.map((id) => { const v = $(id).value; $(id).value = ""; return v; });
+const same = (a, b) => { if (a !== b) throw new Error("Les deux mots de passe sont différents."); };
+async function showCode(code) {
+  await ask("Code de sauvegarde", [el("code", {}, code), el("p", {}, "Recopiez-le sur papier, jamais en photo. Il ouvre le portefeuille sans le mot de passe. Il ne protège que des pièces de test.")]);
+  $("dialog-body").replaceChildren();
+}
+$("form-create").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const [password, again, code] = take("new-password", "new-password2", "restore-code");
+  const value = await run(e.submitter, async () => { same(password, again); await post("/api/vault/create", { password, code }); return post("/api/backup", { password }); }, "Portefeuille protégé.");
+  if (value) await showCode(value.code);
 });
+$("form-unlock").addEventListener("submit", (e) => { e.preventDefault(); const [password] = take("password"); run(e.submitter, () => post("/api/vault/unlock", { password })); });
+$("form-backup").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const [password] = take("backup-password");
+  const value = await run(e.submitter, () => post("/api/backup", { password }));
+  if (value) await showCode(value.code);
+});
+$("form-password").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const [password, next, again] = take("old-password", "next-password", "next-password2");
+  run(e.submitter, async () => { same(next, again); return post("/api/vault/password", { password, next }); }, "Mot de passe changé. Le code de sauvegarde reste le même.");
+});
+$("lock").addEventListener("click", (e) => run(e.target, () => post("/api/vault/lock"), "Portefeuille verrouillé."));
 for (const id of ["filter-get", "filter-give", "give", "want", "give-amount", "want-amount"]) $(id).addEventListener("input", () => state && draw());
 addEventListener("hashchange", () => { draw(); scrollTo({ top: 0 }); });
 (async function loop() { await refresh(); setTimeout(loop, document.hidden ? 5000 : 1500); })();

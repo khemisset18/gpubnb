@@ -28,7 +28,7 @@ async function page(url, width = 1280, height = 900) {
     const m = JSON.parse(data);
     if (m.id) { waiting.get(m.id)?.(m); waiting.delete(m.id); }
     if (m.method === "Runtime.exceptionThrown") problems.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
-    if (m.method === "Log.entryAdded" && m.params.entry.level === "error") problems.push(`${m.params.entry.text} ${m.params.entry.url ?? ""}`);
+    if (m.method === "Log.entryAdded" && m.params.entry.level === "error" && !/status of 409/.test(m.params.entry.text)) problems.push(`${m.params.entry.text} ${m.params.entry.url ?? ""}`);
   };
   const cdp = (method, params = {}) => new Promise((r) => { n += 1; waiting.set(n, r); socket.send(JSON.stringify({ id: n, method, params })); });
   await cdp("Runtime.enable"); await cdp("Log.enable"); await cdp("Page.enable");
@@ -53,11 +53,11 @@ async function page(url, width = 1280, height = 900) {
   const click = async (text, scope = "body") => {
     await cdp("Page.bringToFront"); // a hidden tab delivers its dialog events only when it is painted
     await sleep(400);
-    const at = await until(`button "${text}"`, `const b=[...document.querySelectorAll(${JSON.stringify(scope)}+" button,"+${JSON.stringify(scope)}+" a")].find(x=>x.textContent.trim()===${JSON.stringify(text)}&&x.offsetParent&&!x.disabled);if(!b)return null;b.scrollIntoView({block:"center"});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}`);
+    const at = await until(`button "${text}"`, `const b=[...document.querySelectorAll(${JSON.stringify(scope)}+" button,"+${JSON.stringify(scope)}+" a")].find(x=>x.textContent.trim()===${JSON.stringify(text)}&&x.offsetParent&&!x.disabled);if(!b)return null;b.scrollIntoView({block:"center",behavior:"instant"});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}`);
     for (const type of ["mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, ...at, button: "left", clickCount: 1 });
     await sleep(300);
   };
-  const type = async (id, text) => { await js(`document.getElementById("${id}").focus()`); await cdp("Input.insertText", { text }); };
+  const type = async (id, text) => { await until(`field ${id}`, `return document.getElementById("${id}").offsetParent!==null`); await js(`document.getElementById("${id}").focus()`); await cdp("Input.insertText", { text }); };
   const choose = (id, value) => js(`const s=document.getElementById("${id}");s.value="${value}";s.dispatchEvent(new Event("input",{bubbles:true}))`);
   const shot = async (name) => writeFileSync(join(shots, `${name}.png`), Buffer.from((await cdp("Page.captureScreenshot", { format: "png" })).result.data, "base64"));
   const has = (text, seconds, scope = "main") => until(`"${text}"`, `return document.querySelector("${scope}").innerText.includes(${JSON.stringify(text)})`, seconds);
@@ -67,8 +67,24 @@ async function page(url, width = 1280, height = 900) {
 let code = 1;
 try {
   const [a, b] = [await page(`${urlA}/exchange.html`), await page(`${urlB}/exchange.html`)];
+  const password = "essai-sans-valeur-7"; // the one of e2e.mjs
+  for (const u of [a, b]) {
+    if (await u.until("wallet screen", 'const shown=(id)=>!document.getElementById(id).hidden;return shown("tabs")?"open":shown("view-locked")&&"locked"') === "locked") {
+      await u.type("password", password); await u.click("Ouvrir"); await u.has("Carnet d'offres", 30);
+    }
+  }
   await a.has("Carnet d'offres");
   if (!await a.js('return document.querySelector(".ex-mode").innerText.includes("MODE TEST — FONDS SANS VALEUR")')) throw new Error("test banner missing");
+  // The password screens, on the wallet of A.
+  await a.click("Portefeuille"); await a.has("Verrouiller");
+  await a.type("backup-password", "pas le bon mot"); await a.click("Afficher le code de sauvegarde"); await a.has("Mot de passe incorrect");
+  await a.type("backup-password", password); await a.click("Afficher le code de sauvegarde");
+  await a.until("backup code", 'return /^([0-9a-f]{6} ){11}[0-9a-f]{6}$/.test(document.querySelector("#dialog-body code")?.textContent??"")', 15);
+  await a.click("Fermer", "dialog");
+  if (await a.js('return document.querySelector("#dialog-body").innerHTML+document.querySelector("#backup-password").value')) problems.push("the code or the password stays in the page");
+  await a.click("Verrouiller le portefeuille"); await a.has("Portefeuille verrouillé", 20); await a.shot("verrouille");
+  await a.type("password", "pas le bon mot"); await a.click("Ouvrir"); await a.has("Mot de passe incorrect");
+  await a.type("password", password); await a.click("Ouvrir"); await a.has("Portefeuille de test", 30);
   // A new user has nothing: the button of the wallet must really bring coins.
   for (const [u, name] of [[a, "Litecoin"], [b, "Dogecoin"]]) {
     await u.click("Portefeuille"); await u.has(name, 40);
