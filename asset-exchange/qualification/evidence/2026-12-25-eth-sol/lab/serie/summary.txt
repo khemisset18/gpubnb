@@ -1,0 +1,9 @@
+pairs litecoin:ethereum exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+pairs ethereum:litecoin exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+crash litecoin:ethereum exit=0 {"suite": "crash", "PASS": 22, "FAIL": 0}
+faults litecoin:ethereum exit=0 {"suite": "faults", "PASS": 16, "FAIL": 0}
+blackout litecoin:ethereum exit=0 {"suite": "blackout", "PASS": 2, "FAIL": 0}
+accounts litecoin:ethereum exit=0 {"suite": "accounts", "PASS": 2, "FAIL": 0}
+pairs litecoin:solana exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+pairs solana:litecoin exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+crash litecoin:solana exit=0 {"suite": "crash", "PASS": 22, "FAIL": 0}

@@ -1,0 +1,1 @@
+{"mode": "refund", "result": {"alice": "refunded"}, "long": {"chain": "ethereum", "locks": ["0xbcf862c085131b98aa297d2bf6c7712a210349571cbb49046544acbbf9223832"], "spends": ["0x9a26ff5d8d884830c4086dfdc41e92d23abcd02aa1cebede1a08646a69e0aead"]}, "short": {"chain": "solana", "locks": [], "spends": [], "account": "BL12J8RsaHuhV3T6dZAjEDakvuqvXKHTktMteRKfnVJN", "transactions": []}}

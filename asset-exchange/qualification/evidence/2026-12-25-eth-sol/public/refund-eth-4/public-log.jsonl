@@ -1,0 +1,24 @@
+{"at": "2026-12-25T12:47:54Z", "party": "alice", "tips": {"long": 12409767, "short": 1798202855}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T12:50:02Z", "party": "alice", "tips": {"long": 12409777, "short": 1798202983}, "state": "running", "ownLock": null, "notes": ["contract refused: getMultipleAccounts: server busy (429)"]}
+{"at": "2026-12-25T12:50:51Z", "party": "alice", "tips": {"long": 12409781, "short": 1798203050}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T12:58:19Z", "party": "alice", "tips": {"long": 12409816, "short": 1798203480}, "state": "running", "ownLock": null, "notes": ["too late to lock safely"]}
+{"at": "2026-12-25T12:59:08Z", "party": "alice", "tips": {"long": 12409820, "short": 1798203529}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T12:59:45Z", "party": "alice", "tips": {"long": 12409824, "short": 1798203566}, "state": "running", "ownLock": null, "notes": ["too late to lock safely"]}
+{"at": "2026-12-25T13:00:33Z", "party": "alice", "tips": {"long": 12409828, "short": 1798203614}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T13:01:21Z", "party": "alice", "tips": {"long": 12409832, "short": 1798203662}, "state": "running", "ownLock": null, "notes": ["too late to lock safely"]}
+{"at": "2026-12-25T13:02:09Z", "party": "alice", "tips": {"long": 12409836, "short": 1798203710}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T13:02:39Z", "party": "alice", "tips": {"long": 12409838, "short": 1798203741}, "state": "running", "ownLock": null, "notes": ["too late to lock safely"]}
+{"at": "2026-12-25T13:03:27Z", "party": "alice", "tips": {"long": 12409842, "short": 1798203788}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T13:07:07Z", "party": "alice", "tips": {"long": 12409858, "short": 1798204007}, "state": "running", "ownLock": null, "notes": ["too late to lock safely"]}
+{"at": "2026-12-25T13:07:55Z", "party": "alice", "tips": {"long": 12409862, "short": 1798204055}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T13:08:25Z", "party": "alice", "tips": {"long": 12409865, "short": 1798204086}, "state": "running", "ownLock": null, "notes": ["too late to lock safely"]}
+{"at": "2026-12-25T13:09:13Z", "party": "alice", "tips": {"long": 12409869, "short": 1798204134}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T13:09:50Z", "party": "alice", "tips": {"long": 12409872, "short": 1798204171}, "state": "running", "ownLock": null, "notes": ["too late to lock safely"]}
+{"at": "2026-12-25T13:10:38Z", "party": "alice", "tips": {"long": 12409876, "short": 1798204220}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T13:11:26Z", "party": "alice", "tips": {"long": 12409880, "short": 1798204267}, "state": "running", "ownLock": null, "notes": ["too late to lock safely"]}
+{"at": "2026-12-25T13:12:14Z", "party": "alice", "tips": {"long": 12409883, "short": 1798204315}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T13:15:36Z", "party": "alice", "tips": {"long": 12409899, "short": 1798204517}, "state": "running", "ownLock": null, "notes": ["too late to lock safely"]}
+{"at": "2026-12-25T13:16:25Z", "party": "alice", "tips": {"long": 12409903, "short": 1798204566}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T13:17:02Z", "party": "alice", "tips": {"long": 12409906, "short": 1798204604}, "state": "running", "ownLock": null, "notes": ["too late to lock safely"]}
+{"at": "2026-12-25T13:17:50Z", "party": "alice", "tips": {"long": 12409910, "short": 1798204651}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T13:18:38Z", "party": "alice", "tips": {"long": 12409912, "short": 1798204699}, "state": "running", "ownLock": null, "notes": ["too late to lock safely"]}

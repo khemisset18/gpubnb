@@ -1,0 +1,1 @@
+crash ethereum:solana exit=0 {"suite": "crash", "PASS": 22, "FAIL": 0}

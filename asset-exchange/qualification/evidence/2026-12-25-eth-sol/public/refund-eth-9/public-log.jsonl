@@ -1,0 +1,3 @@
+{"at": "2026-12-25T13:29:10Z", "party": "alice", "tips": {"long": 12409956, "short": 1798205349}, "state": "running", "ownLock": null, "notes": ["funding sent: {'ok': True, 'errors': []}"]}
+{"at": "2026-12-25T15:14:41Z", "party": "alice", "tips": {"long": 12410448, "short": 1798211680}, "state": "running", "ownLock": ["0xbcf862c085131b98aa297d2bf6c7712a210349571cbb49046544acbbf9223832", 135], "notes": ["REFUND_LONG level 0: {'ok': True, 'errors': []}"]}
+{"at": "2026-12-25T15:30:00Z", "party": "alice", "tips": {"long": 12410517, "short": 1798212599}, "state": "refunded", "ownLock": ["0xbcf862c085131b98aa297d2bf6c7712a210349571cbb49046544acbbf9223832", 135], "notes": []}

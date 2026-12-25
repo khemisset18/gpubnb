@@ -1,0 +1,43 @@
+{"at": "2026-12-25T10:47:28Z", "party": "alice", "tips": {"long": 12409200, "short": 1798195648}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T10:47:31Z", "party": "bob", "tips": {"short": 1798195650, "long": 12409200}, "state": "running", "ownLock": null, "notes": ["contract refused: getGenesisHash: server busy (429)"]}
+{"at": "2026-12-25T10:47:45Z", "party": "alice", "tips": {"long": 12409201, "short": 1798195664}, "state": "running", "ownLock": null, "notes": ["contract refused: getGenesisHash: server busy (429)"]}
+{"at": "2026-12-25T10:48:02Z", "party": "bob", "tips": {"short": 1798195681, "long": 12409203}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T10:48:18Z", "party": "bob", "tips": {"short": 1798195697, "long": 12409203}, "state": "running", "ownLock": null, "notes": ["contract refused: getGenesisHash: server busy (429)"]}
+{"at": "2026-12-25T10:49:16Z", "party": "alice", "tips": {"long": 12409208, "short": 1798195754}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T10:49:18Z", "party": "bob", "tips": {"short": 1798195757, "long": 12409208}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T10:49:30Z", "party": "alice", "tips": {"long": 12409209, "short": 1798195770}, "state": "running", "ownLock": null, "notes": ["contract refused: getGenesisHash: server busy (429)"]}
+{"at": "2026-12-25T10:49:33Z", "party": "bob", "tips": {"short": 1798195772, "long": 12409209}, "state": "running", "ownLock": null, "notes": ["contract refused: getGenesisHash: server busy (429)"]}
+{"at": "2026-12-25T10:51:04Z", "party": "alice", "tips": {"long": 12409217, "short": 1798195864}, "state": "running", "ownLock": null, "notes": ["funding sent: {'ok': True, 'errors': []}"]}
+{"at": "2026-12-25T10:51:09Z", "party": "bob", "tips": {"short": 1798195868, "long": 12409217}, "state": "running", "ownLock": null, "notes": ["Alice's lock is not confirmed on every observer"]}
+{"at": "2026-12-25T10:51:39Z", "party": "bob", "tips": {"short": 1798195898, "long": 12409220}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T10:51:54Z", "party": "bob", "tips": {"short": 1798195913, "long": 12409221}, "state": "running", "ownLock": null, "notes": ["Alice's lock is not confirmed on every observer"]}
+{"at": "2026-12-25T10:52:40Z", "party": "bob", "tips": {"short": 1798195960, "long": 12409225}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T10:52:55Z", "party": "bob", "tips": {"short": 1798195975, "long": 12409226}, "state": "running", "ownLock": null, "notes": ["Alice's lock is not confirmed on every observer"]}
+{"at": "2026-12-25T10:53:41Z", "party": "bob", "tips": {"short": 1798196020, "long": 12409230}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T10:53:56Z", "party": "bob", "tips": {"short": 1798196035, "long": 12409231}, "state": "running", "ownLock": null, "notes": ["Alice's lock is not confirmed on every observer"]}
+{"at": "2026-12-25T10:55:13Z", "party": "bob", "tips": {"short": 1798196112, "long": 12409236}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T10:55:28Z", "party": "bob", "tips": {"short": 1798196127, "long": 12409238}, "state": "running", "ownLock": null, "notes": ["Alice's lock is not confirmed on every observer"]}
+{"at": "2026-12-25T10:56:30Z", "party": "bob", "tips": {"short": 1798196189, "long": 12409243}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T10:56:45Z", "party": "bob", "tips": {"short": 1798196204, "long": 12409244}, "state": "running", "ownLock": null, "notes": ["Alice's lock is not confirmed on every observer"]}
+{"at": "2026-12-25T10:57:15Z", "party": "bob", "tips": {"short": 1798196234, "long": 12409247}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T10:57:30Z", "party": "bob", "tips": {"short": 1798196249, "long": 12409248}, "state": "running", "ownLock": null, "notes": ["Alice's lock is not confirmed on every observer"]}
+{"at": "2026-12-25T11:00:03Z", "party": "bob", "tips": {"short": 1798196403, "long": 12409261}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T11:00:18Z", "party": "bob", "tips": {"short": 1798196418, "long": 12409262}, "state": "running", "ownLock": null, "notes": ["Alice's lock is not confirmed on every observer"]}
+{"at": "2026-12-25T11:01:04Z", "party": "bob", "tips": {"short": 1798196463, "long": 12409266}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T11:01:19Z", "party": "bob", "tips": {"short": 1798196478, "long": 12409267}, "state": "running", "ownLock": null, "notes": ["Alice's lock is not confirmed on every observer"]}
+{"at": "2026-12-25T11:02:05Z", "party": "bob", "tips": {"short": 1798196524, "long": 12409271}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T11:02:20Z", "party": "bob", "tips": {"short": 1798196540, "long": 12409272}, "state": "running", "ownLock": null, "notes": ["Alice's lock is not confirmed on every observer"]}
+{"at": "2026-12-25T11:02:51Z", "party": "bob", "tips": {"short": 1798196570, "long": 12409274}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T11:03:06Z", "party": "bob", "tips": {"short": 1798196585, "long": 12409274}, "state": "running", "ownLock": null, "notes": ["Alice's lock is not confirmed on every observer"]}
+{"at": "2026-12-25T11:03:39Z", "party": "bob", "tips": {"short": 1798196619, "long": 12409277}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T11:03:55Z", "party": "bob", "tips": {"short": 1798196634, "long": 12409278}, "state": "running", "ownLock": null, "notes": ["Alice's lock is not confirmed on every observer"]}
+{"at": "2026-12-25T11:05:18Z", "party": "bob", "tips": {"short": 1798196717, "long": 12409282}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T11:05:33Z", "party": "bob", "tips": {"short": 1798196732, "long": 12409282}, "state": "running", "ownLock": null, "notes": ["Alice's lock is not confirmed on every observer"]}
+{"at": "2026-12-25T11:06:18Z", "party": "bob", "tips": {"short": 1798196777, "long": 12409285}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T11:06:33Z", "party": "bob", "tips": {"short": 1798196792, "long": 12409286}, "state": "running", "ownLock": null, "notes": ["Alice's lock is not confirmed on every observer"]}
+{"at": "2026-12-25T11:07:18Z", "party": "bob", "tips": {"short": 1798196837, "long": 12409290}, "state": "running", "ownLock": null, "notes": ["observers disagree or are missing: no new exposure"]}
+{"at": "2026-12-25T11:07:36Z", "party": "bob", "tips": {"short": 1798196854, "long": 12409291}, "state": "running", "ownLock": ["e0455a357742964958803c4fefa3c38da0c906a6c4a51c6208413ab4dcaed199", 0], "notes": ["funding sent: {'ok': True, 'errors': []}"]}
+{"at": "2026-12-25T11:07:51Z", "party": "alice", "tips": {"long": 12409293, "short": 1798196870}, "state": "running", "ownLock": ["0x06b10edcb9b68fdb237e5f52dacaa8fc8f5e96b2e4e8e3445d177485e003fd13", 256], "notes": ["CLAIM_SHORT level 0: {'ok': True, 'errors': []}"]}
+{"at": "2026-12-25T11:07:53Z", "party": "bob", "tips": {"short": 1798196873, "long": 12409293}, "state": "running", "ownLock": ["e0455a357742964958803c4fefa3c38da0c906a6c4a51c6208413ab4dcaed199", 0], "notes": ["CLAIM_LONG level 0: {'ok': True, 'errors': []}"]}
+{"at": "2026-12-25T11:26:26Z", "party": "bob", "tips": {"short": 1798197986, "long": 12409380}, "state": "settled", "ownLock": ["e0455a357742964958803c4fefa3c38da0c906a6c4a51c6208413ab4dcaed199", 0], "notes": []}
+{"at": "2026-12-25T11:26:39Z", "party": "alice", "tips": {"long": 12409381, "short": 1798197998}, "state": "settled", "ownLock": ["0x06b10edcb9b68fdb237e5f52dacaa8fc8f5e96b2e4e8e3445d177485e003fd13", 256], "notes": []}
