@@ -14,7 +14,7 @@ export PYTHONDONTWRITEBYTECODE=1
 
 list() { # files of the application: no evidence, no test data, nothing personal
   (cd "$1" && find asset-exchange/app asset-exchange/core/src asset-exchange/wallet-agent asset-exchange/qualification/pairs \
-    asset-exchange/qualification/litecoin asset-exchange/qualification/account-chains asset-exchange/package.json apps/web/exchange.html apps/web/exchange.js apps/web/exchange.css apps/web/styles.css \
+    asset-exchange/qualification/litecoin asset-exchange/qualification/account-chains asset-exchange/package.json apps/web/exchange.html apps/web/exchange.js apps/web/exchange.css apps/web/styles.css apps/web/i18n.js apps/web/i18n.css apps/web/locales \
     -type f \( -name '*.py' -o -name '*.mjs' -o -name '*.json' -o -name '*.sh' -o -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.cmd' -o -name '*.so' \) \
     ! -path '*/evidence/*' ! -path '*/node_modules/*' ! -path '*/__pycache__/*')
 }

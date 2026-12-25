@@ -253,14 +253,15 @@ function card(s) {
 }
 
 // --- wallet and networks ---------------------------------------------------------------------
+const inOrder = (byChain) => Object.keys(state.tickers).filter((c) => byChain[c]).map((c) => [c, byChain[c]]);
 function drawWallet() {
-  const list = Object.entries(state.balances);
+  const list = inOrder(state.balances);
   put("balances", list, () => (list.length ? list.map(([c, b]) => el("tr", {}, el("td", {}, el("b", {}, ticker(c)), ` ${NAMES[c]}`), ...(b.ok ? [el("td", {}, units(b.free, c)), el("td", {}, units(b.pending, c))]
     : [el("td", { colspan: 2, class: "wait-text" }, "solde indisponible")]), el("td", {}, units(b.inSwaps, c)),
   el("td", {}, el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/faucet", { chain: c }), `Pièces ${ticker(c)} de test envoyées. Elles arrivent dans quelques secondes.`) }, "Recevoir des pièces de test")))) : [el("tr", {}, el("td", { colspan: 5 }, "Lecture des soldes…"))]));
 }
 function drawNetworks() {
-  const list = Object.entries(state.networks ?? {});
+  const list = inOrder(state.networks ?? {});
   $("network-lead").textContent = state.speed ? `Réseaux privés du PC 1. Le temps y passe ${state.speed} fois plus vite que sur les vrais, pour que vos essais durent quelques minutes.` : "Lecture de l'état des réseaux…";
   const node = (n) => (n ? el("td", { class: n.ok ? null : "bad-text" }, n.ok ? `bloc ${n.height.toLocaleString("fr-FR")}` : "ne répond pas", el("br"), el("small", {}, n.software)) : el("td", {}, "—"));
   put("networks", list, () => list.map(([c, n]) => { const good = n.nodes.every((x) => x.ok) && !n.problem;

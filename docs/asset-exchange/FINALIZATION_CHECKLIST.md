@@ -1,0 +1,20 @@
+# Liste de travail
+
+État au 25 décembre 2026. « Fait » veut dire essayé avec un résultat enregistré, jamais seulement écrit.
+
+| N° | Tâche | Priorité | Critère de réussite | État |
+|---|---|---|---|---|
+| 1 | Suspendre toutes les paires Monero | haute | refusées par moteur, carnet, API et page | fait |
+| 2 | Gardien contre l'absence de B | haute | 4 scénarios par direction, le témoin sans gardien doit perdre | en cours, 56 directions prévues |
+| 3 | Rejouer les anciennes paires après ETH et SOL | haute | aucun échec | première campagne 45/45 ; seconde en cours |
+| 4 | Application : coffre, portefeuille, page, carnet | haute | échange réglé dans les deux sens par la page | fait |
+| 5 | Coupure brutale des deux utilisateurs | haute | échange réglé, un seul dépôt chacun | fait (LTC/DOGE) |
+| 6 | B absent au pire moment | haute | le gardien paie B | fait (LTC/DOGE) |
+| 7 | B absent avant son dépôt | haute | A remboursé | en cours |
+| 8 | Redémarrage complet, réseaux compris | haute | l'échange reprend et se règle | fait (BTC/ZEC et SOL/ETH) |
+| 9 | Échanges simultanés | moyenne | tous réglés, aucune pièce dépensée deux fois | trois à la fois, avec un échange ralenti par un défaut corrigé |
+| 10 | Remboursements publics BTC Signet et DOGE Testnet | moyenne | remboursement confirmé en public | en cours |
+| 11 | Audit indépendant | bloquante | rapport signé par une autre personne | à faire, hors de notre portée |
+| 12 | Portefeuille et blockchains réels | bloquante | audit et essais dédiés | non commencé |
+| 13 | Portefeuille matériel physique | bloquante | affichage et signature vérifiés sur l'appareil | non commencé, émulateur seulement |
+| 14 | Essai sur deux ordinateurs | — | — | abandonné par le propriétaire |

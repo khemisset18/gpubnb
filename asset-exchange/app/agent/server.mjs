@@ -24,7 +24,9 @@ import { askSocketText, readBody, saveJson } from "../hub/gateway.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB = join(HERE, "../../../apps/web");
 const FILES = { "/exchange.html": "text/html; charset=utf-8", "/exchange.js": "text/javascript; charset=utf-8",
-  "/exchange.css": "text/css; charset=utf-8", "/styles.css": "text/css; charset=utf-8" };
+  "/exchange.css": "text/css; charset=utf-8", "/styles.css": "text/css; charset=utf-8",
+  "/i18n.js": "text/javascript; charset=utf-8", "/i18n.css": "text/css; charset=utf-8" };
+const LOCALE = /^\/locales\/[a-z]{2}\.json$/;
 export const TICKERS = Object.freeze({ bitcoin: "BTC", litecoin: "LTC", dogecoin: "DOGE", zcash: "ZEC", "bitcoin-cash": "BCH",
   pearl: "PRL", ethereum: "ETH", solana: "SOL", monero: "XMR" });
 const DECIMALS = { ethereum: 18, solana: 9 };
@@ -399,6 +401,7 @@ export function createExchangeServer(exchange, port) {
         if (path === "/" || path === "/exchange") return send(302, "text/plain", "", { Location: "/exchange.html" });
         if (path === "/api/state") return json(200, await exchange.state());
         if (Object.hasOwn(FILES, path)) return send(200, FILES[path], readFileSync(join(WEB, path.slice(1))));
+        if (LOCALE.test(path) && existsSync(join(WEB, path.slice(1)))) return send(200, "application/json", readFileSync(join(WEB, path.slice(1))));
         if (/^\/[a-z-]+\.html$/.test(path)) return send(302, "text/plain", "", { Location: `https://gpubnb.netlify.app${path}` });
         if (path === "/favicon.ico") return send(204, "image/x-icon", "");
         return json(404, { error: "Page inconnue." });

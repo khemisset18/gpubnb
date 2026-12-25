@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Clicks through the real page in a headless browser, as two users, until a swap is settled and written in the history.
 //   node ui.mjs <browser executable> <screenshots directory> [url A] [url B]
-// Needs both agents linked and funded with LTC (A) and DOGE (B): run e2e.mjs once before.
+// Needs both agents with an account and linked: run e2e.mjs once before.
 import { spawn } from "node:child_process";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,7 +11,7 @@ const [browser, shots, urlA = "http://127.0.0.1:7411", urlB = "http://127.0.0.1:
 const profile = mkdtempSync(join(tmpdir(), "gpubnb-ui-"));
 mkdirSync(shots, { recursive: true });
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
-const child = spawn(browser, ["--headless=new", "--remote-debugging-port=9333", `--user-data-dir=${profile}`, "--no-first-run", "--disable-gpu", "about:blank"], { stdio: "ignore" });
+const child = spawn(browser, ["--headless=new", "--remote-debugging-port=9333", `--user-data-dir=${profile}`, "--no-first-run", "--lang=fr-FR", "--disable-gpu", "about:blank"], { stdio: "ignore" });
 const started = Date.now();
 const problems = [];
 
@@ -52,6 +52,7 @@ async function page(url, width = 1280, height = 900) {
   // A real mouse click in the middle of the visible button carrying this text.
   const click = async (text, scope = "body") => {
     await cdp("Page.bringToFront"); // a hidden tab delivers its dialog events only when it is painted
+    await sleep(400);
     const at = await until(`button "${text}"`, `const b=[...document.querySelectorAll(${JSON.stringify(scope)}+" button,"+${JSON.stringify(scope)}+" a")].find(x=>x.textContent.trim()===${JSON.stringify(text)}&&x.offsetParent&&!x.disabled);if(!b)return null;b.scrollIntoView({block:"center"});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}`);
     for (const type of ["mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, ...at, button: "left", clickCount: 1 });
     await sleep(300);
@@ -68,14 +69,24 @@ try {
   const [a, b] = [await page(`${urlA}/exchange.html`), await page(`${urlB}/exchange.html`)];
   await a.has("Carnet d'offres");
   if (!await a.js('return document.querySelector(".ex-mode").innerText.includes("MODE TEST — FONDS SANS VALEUR")')) throw new Error("test banner missing");
-  await a.click("Portefeuille"); await a.has("Litecoin"); await a.shot("portefeuille");
+  // A new user has nothing: the button of the wallet must really bring coins.
+  for (const [u, name] of [[a, "Litecoin"], [b, "Dogecoin"]]) {
+    await u.click("Portefeuille"); await u.has(name, 40);
+    const row = `[...document.querySelectorAll("#balances tr")].find(r=>r.innerText.includes("${name}"))`;
+    const free = () => u.js(`return parseFloat(${row}.cells[1].innerText.replace(/\\s/g,"").replace(",","."))`);
+    if (await free() < 1) {
+      await u.js(`${row}.id="mine"`); await u.click("Recevoir des pièces de test", "#mine");
+      await u.until("coins received", `return parseFloat(${row}.cells[1].innerText.replace(/\\s/g,"").replace(",","."))>=1`, 60);
+    }
+  }
+  await a.shot("portefeuille");
   await a.click("Réseaux"); await a.has("bloc"); await a.shot("reseaux");
   await a.click("Créer une offre");
   await a.choose("give", "litecoin"); await a.choose("want", "dogecoin");
   await a.type("give-amount", "0,5"); await a.type("want-amount", "250"); await a.shot("creer");
   await a.click("Vérifier et publier"); await a.has("Rien n'est déposé maintenant", 5, "dialog"); await a.shot("confirmer-offre");
   await a.click("Publier l'offre", "dialog"); await a.has("Offre publiée");
-  await b.click("Accepter", "#offers"); await b.has("Commission GPUbnb", 5, "dialog"); await b.shot("accepter");
+  await b.click("Carnet d'offres"); await b.click("Accepter", "#offers"); await b.has("Commission GPUbnb", 5, "dialog"); await b.shot("accepter");
   await b.click("Accepter l'offre", "dialog"); await b.has("Rien n'est encore déposé");
   await a.click("Mes échanges1").catch(() => a.js('location.hash="echanges"')); await a.has("accepte votre offre"); await a.shot("demande");
   await a.click("Confirmer l'échange"); await a.has("Votre dépôt de 0,5 LTC");
