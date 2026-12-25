@@ -1,0 +1,1 @@
+{"mutation": "funding is not sent again", "scenario": "funding lost with both mempools", "pair": "litecoin:bitcoin", "status": "CAUGHT", "how": "Fail: Alice signed another funding transaction: [] instead of 7461ed49a2b8e04940bd4eb2c3ad49e7928baa95837f0c565ad010c69cf9ce06"}

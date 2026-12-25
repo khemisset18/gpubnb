@@ -1,0 +1,2 @@
+mutations- litecoin:zcash exit=0 {"mutation": "claim does not survive a reorganisation", "scenario": "reorg of alice's claim", "pair": "litecoin:zcash", 
+mutations- litecoin:bitcoin exit=0 {"mutation": "claim does not survive a reorganisation", "scenario": "reorg of alice's claim", "pair": "litecoin:bitcoin"

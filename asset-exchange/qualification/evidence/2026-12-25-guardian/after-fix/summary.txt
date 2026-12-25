@@ -1,0 +1,14 @@
+ ethereum:litecoin exit=0 {"suite": "guardian", "PASS": 4, "FAIL": 0}
+ ethereum:bitcoin exit=0 {"suite": "guardian", "PASS": 4, "FAIL": 0}
+ solana:litecoin exit=0 {"suite": "guardian", "PASS": 4, "FAIL": 0}
+ ethereum:dogecoin exit=0 {"suite": "guardian", "PASS": 4, "FAIL": 0}
+ solana:dogecoin exit=0 {"suite": "guardian", "PASS": 4, "FAIL": 0}
+ ethereum:zcash exit=0 {"suite": "guardian", "PASS": 4, "FAIL": 0}
+ solana:zcash exit=0 {"suite": "guardian", "PASS": 4, "FAIL": 0}
+ solana:bitcoin exit=0 {"suite": "guardian", "PASS": 4, "FAIL": 0}
+ ethereum:bitcoin-cash exit=0 {"suite": "guardian", "PASS": 4, "FAIL": 0}
+ ethereum:pearl exit=0 {"suite": "guardian", "PASS": 4, "FAIL": 0}
+ solana:pearl exit=0 {"suite": "guardian", "PASS": 4, "FAIL": 0}
+ ethereum:solana exit=0 {"suite": "guardian", "PASS": 4, "FAIL": 0}
+ solana:bitcoin-cash exit=0 {"suite": "guardian", "PASS": 4, "FAIL": 0}
+ solana:ethereum exit=0 {"suite": "guardian", "PASS": 4, "FAIL": 0}

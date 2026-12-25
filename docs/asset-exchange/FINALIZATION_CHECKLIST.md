@@ -5,7 +5,7 @@
 | N° | Tâche | Priorité | Critère de réussite | État |
 |---|---|---|---|---|
 | 1 | Suspendre toutes les paires Monero | haute | refusées par moteur, carnet, API et page | fait |
-| 2 | Gardien contre l'absence de B | haute | 4 scénarios par direction, le témoin sans gardien doit perdre | 56 directions jouées : 42 réussies, 14 en échec (ETH ou SOL déposé en premier). Défaut corrigé, les 14 sont rejouées en entier |
+| 2 | Gardien contre l'absence de B | haute | 4 scénarios par direction, le témoin sans gardien doit perdre | 56 directions jouées : 42 réussies, 14 en échec (ETH ou SOL déposé en premier). Défaut corrigé, les 14 rejouées en entier et réussies : `qualification/evidence/2026-12-25-guardian` |
 | 3 | Rejouer les anciennes paires après ETH et SOL | haute | aucun échec | première campagne 45/45 ; seconde en cours |
 | 4 | Application : coffre, portefeuille, page, carnet | haute | échange réglé dans les deux sens par la page | fait |
 | 5 | Coupure brutale des deux utilisateurs | haute | échange réglé, un seul dépôt chacun | fait (LTC/DOGE) |
