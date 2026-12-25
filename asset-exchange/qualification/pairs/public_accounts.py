@@ -60,7 +60,8 @@ class Patient:
         self.rpc = rpc
 
     def __call__(self, method, *params, **options):
-        for pause in (2, 5, 10):
+        # The identity is asked once, before anything is at stake: time does not matter there.
+        for pause in (2, 5, 10, 30, 60, 60) if method == "getGenesisHash" else (2, 5, 10):
             try:
                 return self.rpc(method, *params, **options)
             except Unreachable as error:
