@@ -1,0 +1,443 @@
+#!/usr/bin/env node
+// The exchange on the user's computer: serves the GPUbnb exchange page, keeps the order book, negotiates with the other
+// trader and starts the wallet. TEST MODE, coins without value.
+//
+//   node server.mjs <directory> [port]
+//
+// Holds the account key (it signs offers and messages), never a blockchain key: those are in vault.py. The page is only
+// reachable from this computer; requests from other web sites are refused (Host, Origin and a custom header).
+import { createServer, request as httpRequest } from "node:http";
+import { spawn } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createUnsignedOffer, offerDigestHex } from "../../core/src/offer.mjs";
+import { assetKey, createAssetIdentity } from "../../core/src/asset.mjs";
+import { freeFeePolicy } from "../../core/src/fee-policy.mjs";
+import { createOfferBook } from "../../core/src/p2p-offer-book.mjs";
+import { assertDirectOffer, listDirectPairs } from "../../core/src/exchange-policy.mjs";
+import { generateMakerKey, signCancellation, signOffer } from "../../wallet-agent/p2p-book-signer.mjs";
+import { openMessage, writeMessage } from "../messages.mjs";
+import { askSocket, readBody, saveJson } from "../hub/gateway.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const WEB = join(HERE, "../../../apps/web");
+const FILES = { "/exchange.html": "text/html; charset=utf-8", "/exchange.js": "text/javascript; charset=utf-8",
+  "/exchange.css": "text/css; charset=utf-8", "/styles.css": "text/css; charset=utf-8" };
+export const TICKERS = Object.freeze({ bitcoin: "BTC", litecoin: "LTC", dogecoin: "DOGE", zcash: "ZEC", "bitcoin-cash": "BCH",
+  pearl: "PRL", ethereum: "ETH", solana: "SOL", monero: "XMR" });
+const DECIMALS = { ethereum: 18, solana: 9 };
+const NETWORKS = { pearl: "simnet", ethereum: "private", solana: "localnet" };
+export const PLANS = Object.freeze(["rapide", "normal"]);
+const ANSWER_MS = 5 * 60_000;
+
+export class Refused extends Error {}
+const need = (ok, text) => { if (!ok) throw new Refused(text); };
+
+export function toAtomic(text, chain) {
+  const decimals = DECIMALS[chain] ?? 8;
+  const m = /^(\d{1,12})(?:[.,](\d+))?$/.exec(String(text ?? "").trim());
+  need(m, "Montant invalide.");
+  need((m[2] ?? "").length <= decimals, `Trop de décimales pour ${TICKERS[chain]} (${decimals} au plus).`);
+  const value = BigInt(m[1] + (m[2] ?? "").padEnd(decimals, "0"));
+  need(value > 0n, "Le montant doit être supérieur à zéro.");
+  return value.toString();
+}
+
+export const asset = (chain) => createAssetIdentity({ chainId: chain, networkId: NETWORKS[chain] ?? "regtest", assetType: "NATIVE",
+  assetId: `${TICKERS[chain]}_NATIVE`, decimals: DECIMALS[chain] ?? 8 });
+
+export function readLink(code) {
+  try {
+    const { h, p, t } = JSON.parse(Buffer.from(String(code).trim(), "base64url").toString("utf8"));
+    need(/^[A-Za-z0-9.-]{1,253}$/.test(h) && Number.isInteger(p) && p > 0 && p < 65536 && /^[A-Za-z0-9_-]{16,64}$/.test(t), "x");
+    return { host: h, port: p, token: t };
+  } catch {
+    throw new Refused("Code de liaison illisible. Copiez-le en entier depuis le PC 1.");
+  }
+}
+
+// The terms travel as JSON text written by Python: amounts of ETH are larger than what JavaScript numbers hold. They are
+// passed on untouched, as text, and only ever interpreted by the wallet.
+const splice = (request, name, rawJson) => `${JSON.stringify(request).slice(0, -1)},"${name}":${rawJson}}`;
+
+export class Exchange {
+  constructor(directory, { wallet = null, hub = null } = {}) {
+    this.dir = directory;
+    this.path = (name) => join(directory, name);
+    const read = (name, otherwise) => (existsSync(this.path(name)) ? JSON.parse(readFileSync(this.path(name), "utf8")) : otherwise);
+    this.account = read("account.json", null);
+    this.deals = read("deals.json", {});
+    this.outbox = read("outbox.json", []);
+    this.cursor = read("cursor.json", 0);
+    this.book = createOfferBook();
+    this.book.merge(read("book.json", {}));
+    this.link = read("hub.json", null);
+    this.hubState = { ok: false, problem: this.link ? "connexion en cours" : "PC 1 non relié" };
+    this.askWallet = wallet ?? ((r) => this.#walletSocket(r));
+    this.askHub = hub ?? ((url, body, timeout) => this.#hubHttp(url, body, timeout));
+    this.cache = {};
+    this.children = [];
+    this.busy = false;
+  }
+
+  async #walletSocket(request) {
+    let reply;
+    try { reply = await askSocketText(this.path("wallet.sock"), typeof request === "string" ? request : JSON.stringify(request)); } catch {
+      throw new Refused("Le portefeuille démarre. Réessayez dans quelques secondes.");
+    }
+    const parsed = JSON.parse(reply);
+    if (parsed.error) throw new Refused(explain(parsed.error));
+    return { value: parsed.result, raw: reply.trim().slice('{"result": '.length, -1) };
+  }
+
+  #hubHttp(url, body, timeout = 20_000) {
+    return new Promise((resolve, reject) => {
+      const text = JSON.stringify(body);
+      const r = httpRequest({ host: this.link.host, port: this.link.port, path: url, method: "POST", timeout, headers: {
+        Authorization: `Bearer ${this.link.token}`, "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) } }, (answer) => {
+        const parts = [];
+        answer.on("data", (c) => parts.push(c));
+        answer.on("end", () => {
+          if (answer.statusCode === 401) return reject(new Refused("Code de liaison refusé par le PC 1."));
+          try { const v = JSON.parse(Buffer.concat(parts).toString("utf8")); return v.error ? reject(new Error(v.error)) : resolve(v); } catch (e) { return reject(e); }
+        });
+      });
+      r.on("timeout", () => r.destroy(new Error("PC 1 ne répond pas")));
+      r.on("error", reject);
+      r.end(text);
+    });
+  }
+
+  save(name, value) { saveJson(this.path(name), value); }
+
+  saveDeals() { this.save("deals.json", this.deals); }
+
+  // --- account and link ----------------------------------------------------------------------
+  createAccount(name) {
+    need(!this.account, "Un compte existe déjà sur cet ordinateur.");
+    const clean = String(name ?? "").trim();
+    need(/^[\p{L}\p{N} ._-]{2,24}$/u.test(clean), "Choisissez un pseudo de 2 à 24 lettres ou chiffres.");
+    const key = generateMakerKey();
+    this.account = { name: clean, maker: key.maker, signingKeyPem: key.signingKeyPem, createdAt: Date.now() };
+    this.save("account.json", this.account);
+  }
+
+  async setLink(code) {
+    const link = readLink(code);
+    const previous = this.link;
+    this.link = link;
+    try { await this.askHub("/node", { op: "info" }, 8000); } catch (error) {
+      this.link = previous;
+      throw error instanceof Refused ? error : new Refused(`PC 1 injoignable à l'adresse ${link.host}. Est-il démarré, et sur le même réseau ?`);
+    }
+    this.save("hub.json", link);
+  }
+
+  // --- offers --------------------------------------------------------------------------------
+  async publish({ give, giveAmount, want, wantAmount, hours }) {
+    need(this.account, "Créez d'abord votre compte.");
+    need(Object.hasOwn(TICKERS, give) && Object.hasOwn(TICKERS, want) && give !== want, "Choisissez deux monnaies différentes.");
+    const [giveAsset, wantAsset] = [asset(give), asset(want)];
+    try { assertDirectOffer({ giveAsset, wantAsset }); } catch { throw new Refused(`${TICKERS[give]}/${TICKERS[want]} n'est pas proposée : aucun échange direct assez sûr.`); }
+    const life = Number(hours);
+    need(Number.isInteger(life) && life >= 1 && life <= 72, "Durée de l'offre : 1 à 72 heures.");
+    const [giveAmountAtomic, wantAmountAtomic] = [toAtomic(giveAmount, give), toAtomic(wantAmount, want)];
+    await this.askWallet({ op: "affordable", give, amount: giveAmountAtomic, get: want, getAmount: wantAmountAtomic });
+    const offer = createUnsignedOffer({ offerId: `offer-${randomBytes(12).toString("hex")}`, deploymentId: "ae-test-01", maker: this.account.maker,
+      giveAsset, giveAmountAtomic, wantAsset, wantAmountAtomic, expiryUnixMs: Date.now() + life * 3_600_000,
+      nonce: randomBytes(16).toString("hex"), policyEpoch: 0, feePolicy: freeFeePolicy(assetKey(giveAsset)) });
+    const digest = this.book.addOffer(signOffer(offer, this.account.signingKeyPem));
+    this.save("book.json", this.book.export());
+    return { digest };
+  }
+
+  offer(digest) {
+    return this.book.liveOffers().find((o) => offerDigestHex(o) === digest && o.expiryUnixMs > Date.now());
+  }
+
+  withdraw(digest) {
+    const offer = this.offer(digest);
+    need(offer && offer.maker === this.account?.maker, "Cette offre n'est plus dans le carnet.");
+    this.book.addCancellation(signCancellation(offer, this.account.signingKeyPem));
+    this.save("book.json", this.book.export());
+  }
+
+  // --- negotiation ---------------------------------------------------------------------------
+  send(to, kind, id, body) {
+    this.outbox.push(writeMessage({ from: this.account.maker, to, kind, id, body: typeof body === "string" ? body : JSON.stringify(body) }, this.account.signingKeyPem));
+    this.save("outbox.json", this.outbox);
+  }
+
+  // What the wallet needs to know of an offer: the maker locks first, on the `long` side.
+  swapOf(offer, id, plan) {
+    return { id, plan, long: offer.giveAsset.chainId, short: offer.wantAsset.chainId, longAmount: offer.giveAmountAtomic, shortAmount: offer.wantAmountAtomic };
+  }
+
+  async accept({ digest, plan }) {
+    need(this.account, "Créez d'abord votre compte.");
+    const offer = this.offer(digest);
+    need(offer, "Cette offre n'est plus disponible.");
+    need(offer.maker !== this.account.maker, "C'est votre propre offre.");
+    need(PLANS.includes(plan), "Choisissez un délai de remboursement.");
+    need(!Object.values(this.deals).some((d) => d.digest === digest && ["REQUESTED"].includes(d.status)), "Vous avez déjà demandé cette offre.");
+    assertDirectOffer(offer);
+    await this.askWallet({ op: "affordable", give: offer.wantAsset.chainId, amount: offer.wantAmountAtomic, get: offer.giveAsset.chainId, getAmount: offer.giveAmountAtomic });
+    const id = randomBytes(16).toString("hex");
+    const { value: identity } = await this.askWallet({ op: "identity", id });
+    this.deals[id] = { id, digest, offer, plan, side: "taker", peer: offer.maker, peerName: null, status: "REQUESTED", at: Date.now() };
+    this.saveDeals();
+    this.send(offer.maker, "TAKE", id, { digest, plan, taker: identity, name: this.account.name });
+    return { id };
+  }
+
+  async confirm(id) {
+    const deal = this.deals[id];
+    need(deal?.side === "maker" && deal.status === "TO_CONFIRM", "Cette demande n'attend plus de réponse.");
+    need(this.offer(deal.digest), "Votre offre n'est plus dans le carnet.");
+    const o = deal.offer;
+    await this.askWallet({ op: "affordable", give: o.giveAsset.chainId, amount: o.giveAmountAtomic, get: o.wantAsset.chainId, getAmount: o.wantAmountAtomic });
+    const { raw } = await this.askWallet({ op: "make-terms", ...this.swapOf(o, id, deal.plan), taker: deal.taker });
+    this.withdraw(deal.digest); // one offer, one swap
+    Object.assign(deal, { status: "TERMS_SENT", terms: raw, at: Date.now() });
+    this.send(deal.peer, "TERMS", id, raw);
+    for (const other of Object.values(this.deals)) {
+      if (other !== deal && other.digest === deal.digest && other.status === "TO_CONFIRM") this.#close(other, "DECLINED", true);
+    }
+    this.saveDeals();
+  }
+
+  #close(deal, status, tell = false) {
+    deal.status = status;
+    deal.at = Date.now();
+    if (tell) this.send(deal.peer, "DECLINE", deal.id, "{}");
+    this.saveDeals();
+  }
+
+  decline(id) {
+    const deal = this.deals[id];
+    need(deal && ["TO_CONFIRM", "REQUESTED"].includes(deal.status), "Trop tard pour refuser.");
+    this.#close(deal, "DECLINED", true);
+  }
+
+  async receive(envelope) {
+    const m = openMessage(envelope);
+    if (m.to !== this.account.maker) return;
+    const deal = this.deals[m.id];
+    if (m.kind === "TAKE") {
+      const body = JSON.parse(m.body);
+      const offer = this.offer(body.digest);
+      if (deal || !offer || offer.maker !== this.account.maker || !PLANS.includes(body.plan) || Date.now() - m.at > 3_600_000) {
+        if (!deal) this.send(m.from, "DECLINE", m.id, "{}");
+        return;
+      }
+      need(/^0[23][0-9a-f]{64}$/.test(body.taker?.public ?? ""), "clé invalide");
+      this.deals[m.id] = { id: m.id, digest: body.digest, offer, plan: body.plan, side: "maker", peer: m.from, peerName: String(body.name ?? "").slice(0, 24),
+        taker: { public: body.taker.public, accounts: { ethereum: String(body.taker.accounts?.ethereum), solana: String(body.taker.accounts?.solana) } }, status: "TO_CONFIRM", at: Date.now() };
+      this.saveDeals();
+      return;
+    }
+    if (!deal || deal.peer !== m.from) return;
+    if (m.kind === "TERMS" && deal.side === "taker" && deal.status === "REQUESTED") {
+      const swap = this.swapOf(deal.offer, deal.id, deal.plan);
+      JSON.parse(m.body);
+      try {
+        need(Date.now() - m.at < ANSWER_MS, "réponse trop ancienne");
+        await this.askWallet(splice({ op: "check-terms", ...swap }, "terms", m.body));
+      } catch (error) {
+        deal.reason = `Conditions refusées par votre portefeuille : ${error.message}`;
+        this.#close(deal, "REFUSED", true);
+        return;
+      }
+      await this.askWallet(splice({ op: "start", id: deal.id, role: "bob", plan: deal.plan, peer: deal.offer.maker }, "terms", m.body));
+      this.send(m.from, "AGREE", deal.id, { sha256: createHash("sha256").update(m.body).digest("hex") });
+      this.#close(deal, "STARTED");
+    } else if (m.kind === "AGREE" && deal.side === "maker" && deal.status === "TERMS_SENT") {
+      if (JSON.parse(m.body).sha256 !== createHash("sha256").update(deal.terms).digest("hex")) return;
+      if (Date.now() - deal.at > ANSWER_MS) { this.#close(deal, "EXPIRED", true); return; }
+      await this.askWallet(splice({ op: "start", id: deal.id, role: "alice", plan: deal.plan, peer: deal.peerName }, "terms", deal.terms));
+      this.#close(deal, "STARTED");
+    } else if (m.kind === "DECLINE") {
+      if (["REQUESTED", "TO_CONFIRM", "TERMS_SENT"].includes(deal.status)) this.#close(deal, "DECLINED");
+      else if (deal.status === "STARTED") await this.askWallet({ op: "cancel", id: deal.id }).catch(() => {}); // refused by the wallet once a deposit exists
+    }
+  }
+
+  async sync() {
+    if (!this.account || !this.link || this.busy) return;
+    this.busy = true;
+    try {
+      const mine = this.book.export();
+      const sending = [...this.outbox];
+      const answer = await this.askHub("/sync", { digest: this.book.stateDigest(), offers: mine.offers.filter((e) => e.offer.maker === this.account.maker),
+        cancellations: mine.cancellations.filter((e) => e.cancel.maker === this.account.maker), mail: sending, after: this.cursor, me: this.account.maker });
+      if (sending.length) { this.outbox = this.outbox.filter((e) => !sending.includes(e)); this.save("outbox.json", this.outbox); }
+      if (answer.book) { this.book.merge(answer.book); this.save("book.json", this.book.export()); }
+      for (const { seq, env } of answer.mail) {
+        try { await this.receive(env); } catch (error) {
+          if (/portefeuille démarre/.test(error.message)) throw error; // try the same message again later
+          console.error(`message ignored: ${error.message}`);
+        }
+        this.cursor = seq;
+        this.save("cursor.json", seq);
+      }
+      if (answer.next <= this.cursor) { this.cursor = 0; this.save("cursor.json", 0); } // the hub was reset
+      for (const d of Object.values(this.deals)) {
+        const old = Date.now() - d.at;
+        if (d.status === "TERMS_SENT" && old > ANSWER_MS) this.#close(d, "EXPIRED", true);
+        if (["REQUESTED", "TO_CONFIRM"].includes(d.status) && old > 3_600_000) this.#close(d, "EXPIRED", true);
+      }
+      this.hubState = { ok: true, problem: null };
+    } catch (error) {
+      this.hubState = { ok: false, problem: String(error.message).slice(0, 200) };
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  // --- page ----------------------------------------------------------------------------------
+  async #cached(name, ms, load) {
+    const c = this.cache[name] ??= { at: 0, value: null, error: null, running: null };
+    if (Date.now() - c.at > ms && !c.running) {
+      c.running = load().then((v) => { c.value = v; c.error = null; }, (e) => { c.error = e.message; }).finally(() => { c.at = Date.now(); c.running = null; });
+    }
+    if (c.running && c.value === null) await Promise.race([c.running, new Promise((r) => { setTimeout(r, 1500); })]);
+    return c;
+  }
+
+  async state() {
+    const base = { mode: "TEST", realFunds: false, platformFeeBps: 0, tickers: TICKERS, now: Date.now(), linked: Boolean(this.link), hub: this.hubState,
+      account: this.account && { name: this.account.name, id: this.account.maker.slice(8, 20) } };
+    if (!this.account || !this.link) return base;
+    const [info, balances, limits, swaps] = await Promise.all([
+      this.#cached("info", 4000, async () => (await this.askHub("/node", { op: "info" }, 15_000)).result),
+      this.#cached("balances", 4000, async () => (await this.askWallet({ op: "balances" })).value),
+      this.#cached("limits", 3_600_000, async () => (await this.askWallet({ op: "limits" })).value),
+      this.#cached("swaps", 1200, async () => (await this.askWallet({ op: "swaps" })).value)]);
+    if (limits.error) limits.at = 0;
+    const chains = info.value?.chains ?? {};
+    const pairs = listDirectPairs({ environment: "LABORATORY" }).map(({ a, b, admissible, reason, detail }) => ({ a, b, reason, detail,
+      admissible: admissible && Object.hasOwn(chains, a) && Object.hasOwn(chains, b) }));
+    const offers = this.book.liveOffers().filter((o) => o.expiryUnixMs > Date.now() && pairs.some((p) => p.admissible
+      && [p.a, p.b].includes(o.giveAsset.chainId) && [p.a, p.b].includes(o.wantAsset.chainId)))
+      .map((o) => ({ digest: offerDigestHex(o), mine: o.maker === this.account.maker, maker: o.maker.slice(8, 20), give: o.giveAsset.chainId,
+        giveAmount: o.giveAmountAtomic, want: o.wantAsset.chainId, wantAmount: o.wantAmountAtomic, expires: o.expiryUnixMs }));
+    const deals = Object.values(this.deals).sort((a, b) => b.at - a.at).slice(0, 50).map((d) => ({ id: d.id, side: d.side, status: d.status, plan: d.plan, at: d.at,
+      peerName: d.peerName, peer: d.peer.slice(8, 20), reason: d.reason ?? null, give: d.offer.giveAsset.chainId, giveAmount: d.offer.giveAmountAtomic,
+      want: d.offer.wantAsset.chainId, wantAmount: d.offer.wantAmountAtomic }));
+    return { ...base, networks: chains, speed: info.value?.speed ?? null, networksProblem: info.error, balances: balances.value ?? {}, walletProblem: balances.error ?? swaps.error,
+      limits: limits.value ?? {}, pairs, offers, deals, swaps: swaps.value ?? [] };
+  }
+
+  async act(path, body) {
+    this.cache.swaps && (this.cache.swaps.at = 0);
+    switch (path) {
+      case "/api/account": this.createAccount(body.name); return {};
+      case "/api/link": await this.setLink(body.code); this.startWallet(); return {};
+      case "/api/offer": { const out = await this.publish(body); await this.sync(); return out; }
+      case "/api/offer/cancel": this.withdraw(body.digest); await this.sync(); return {};
+      case "/api/accept": { const out = await this.accept(body); await this.sync(); return out; }
+      case "/api/confirm": await this.confirm(body.id); await this.sync(); return {};
+      case "/api/decline": this.decline(body.id); await this.sync(); return {};
+      case "/api/swap/cancel": return (await this.askWallet({ op: "cancel", id: body.id })).value;
+      case "/api/guard": return (await this.askWallet({ op: "guard-state", id: body.id })).value;
+      case "/api/faucet": { const v = (await this.askWallet({ op: "faucet", chain: body.chain })).value; this.cache.balances && (this.cache.balances.at = 0); return v; }
+      case "/api/backup": return { code: (await this.askWallet({ op: "backup" })).value };
+      default: return null;
+    }
+  }
+
+  // --- programs ------------------------------------------------------------------------------
+  startWallet() {
+    if (this.children.length || !this.link) return;
+    mkdirSync(this.path("vault"), { recursive: true, mode: 0o700 });
+    if (!existsSync(this.path("hub.json"))) this.save("hub.json", this.link);
+    const run = (index, args) => {
+      if (this.stopping) return;
+      const child = spawn("python3", ["-B", ...args], { cwd: HERE, stdio: ["ignore", "inherit", "inherit"] });
+      this.children[index] = child;
+      child.once("exit", () => { if (!this.stopping) setTimeout(() => run(index, args), 1500); }); // same files: it goes on where it was
+    };
+    run(0, [join(HERE, "vault.py"), this.path("vault")]);
+    run(1, [join(HERE, "wallet.py"), this.dir, this.path("hub.json")]);
+  }
+
+  stop() {
+    this.stopping = true;
+    for (const c of this.children) c?.kill();
+  }
+}
+
+function askSocketText(path, text) {
+  return new Promise((resolve, reject) => {
+    import("node:net").then(({ connect }) => {
+      const socket = connect(path);
+      let out = "";
+      socket.setEncoding("utf8");
+      socket.setTimeout(90_000, () => socket.destroy(new Error("no answer")));
+      socket.once("connect", () => socket.write(`${text}\n`));
+      socket.on("data", (c) => { out += c; });
+      socket.once("error", reject);
+      socket.once("end", () => (out ? resolve(out) : reject(new Error("no answer"))));
+    }, reject);
+  });
+}
+
+export function explain(text) {
+  const short = (c) => TICKERS[c] ?? c;
+  let m;
+  if ((m = /^([a-z-]+): not enough coins/.exec(text))) return `Solde ${short(m[1])} insuffisant, frais de réseau compris.`;
+  if ((m = /^([a-z-]+): amount outside/.exec(text))) return `Montant ${short(m[1])} hors des limites de test.`;
+  if (/too short for this coin/.test(text)) return "Délai « rapide » trop court pour cette monnaie : choisissez « normal ».";
+  if (/too late to cancel/.test(text)) return "Trop tard pour annuler : votre dépôt est déjà signé. Si l'autre disparaît, il vous revient automatiquement.";
+  if (/one payment per minute/.test(text)) return "Robinet : une demande par minute et par monnaie.";
+  if (/PC 1 does not answer/.test(text)) return "Le PC 1 ne répond pas. Vos échanges reprendront dès son retour.";
+  return text;
+}
+
+export function createExchangeServer(exchange, port) {
+  const hosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
+  return createServer(async (request, response) => {
+    const send = (status, type, body, more = {}) => {
+      response.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer", "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", ...more });
+      response.end(body);
+    };
+    const json = (status, value) => send(status, "application/json", JSON.stringify(value));
+    try {
+      if (!hosts.has(request.headers.host)) return json(403, { error: "Adresse refusée." });
+      const path = new URL(request.url, "http://localhost").pathname;
+      if (request.method === "GET") {
+        if (path === "/" || path === "/exchange") return send(302, "text/plain", "", { Location: "/exchange.html" });
+        if (path === "/api/state") return json(200, await exchange.state());
+        if (Object.hasOwn(FILES, path)) return send(200, FILES[path], readFileSync(join(WEB, path.slice(1))));
+        if (/^\/[a-z-]+\.html$/.test(path)) return send(302, "text/plain", "", { Location: `https://gpubnb.netlify.app${path}` });
+        return json(404, { error: "Page inconnue." });
+      }
+      const origin = request.headers.origin;
+      if (request.method !== "POST" || request.headers["x-gpubnb-exchange"] !== "1" || !origin || !hosts.has(origin.replace(/^http:\/\//, ""))) {
+        return json(403, { error: "Requête refusée." });
+      }
+      const result = await exchange.act(path, await readBody(request, 64 * 1024));
+      return result === null ? json(404, { error: "Action inconnue." }) : json(200, result);
+    } catch (error) {
+      if (!(error instanceof Refused)) console.error(error);
+      return json(error instanceof Refused ? 409 : 500, { error: error instanceof Refused ? error.message : "Erreur interne. Voir le journal." });
+    }
+  });
+}
+
+export { askSocket };
+
+if (process.argv[1]?.endsWith("server.mjs")) {
+  const [directory, port = "7411"] = process.argv.slice(2);
+  process.umask(0o077);
+  mkdirSync(directory, { recursive: true, mode: 0o700 });
+  const exchange = new Exchange(directory);
+  exchange.startWallet();
+  createExchangeServer(exchange, Number(port)).listen(Number(port), "127.0.0.1", () => console.log(`ready http://127.0.0.1:${port}/`));
+  const loop = async () => { await exchange.sync(); setTimeout(loop, 1500); };
+  loop();
+  for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => { exchange.stop(); process.exit(0); });
+}

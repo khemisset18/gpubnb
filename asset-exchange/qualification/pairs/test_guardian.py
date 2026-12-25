@@ -1,0 +1,82 @@
+import copy
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from lab_nodes import CHAINS, EphemeralKey, Fail, DirectSigner, Node  # first: it sets the path of the others
+import guardian
+from swap_engine import make_terms
+
+
+class FakeNode(Node):
+    def __init__(self, chain, upgrades=None):  # pylint: disable=super-init-not-called
+        self.chain, self.cfg, self.upgrades = chain, CHAINS[chain], upgrades or {}
+
+    def rpc(self, method, *_):
+        assert method == "getblockchaininfo"
+        return {"consensus": {"nextblock": "4dec4df0"}, "upgrades": self.upgrades}
+
+
+class GuardianTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.alice, self.bob = (EphemeralKey(self.root, n) for n in ("alice", "bob"))
+        self.terms = make_terms(long="bitcoin", short="zcash", secret_hash=b"\1" * 32, alice=self.alice.public,
+                                bob=self.bob.public, long_height=100, short_height=100, long_blocks=40, short_blocks=100)
+        self.nodes = {"long": FakeNode("bitcoin"), "short": FakeNode("zcash")}
+        self.points = {"long": ("aa" * 32, 0), "short": ("bb" * 32, 1)}
+        self.dest = {"long": b"\0\x14" + b"\2" * 20, "short": b"\0\x14" + b"\3" * 20}
+
+    def package(self, **changes):
+        return guardian.prepare(**{"terms": self.terms, "party": "bob", "signer": DirectSigner(self.bob),
+                                   "nodes": self.nodes, "points": self.points, "destinations": self.dest} | changes)
+
+    def test_only_the_signed_spend_can_be_built(self):
+        package = self.package()
+        signer, node = guardian.Presigned(package["signed"]), self.nodes["long"]
+        code = guardian.scripts(self.terms)["long"]
+        good = {"branch": "claim", "preimage": b"\7" * 32, "fee": CHAINS["bitcoin"]["fees"][0]}
+        value, point = self.terms["longAmount"], self.points["long"]
+        self.assertIn((b"\7" * 32).hex(), node.spend(code, point, value, self.dest["long"], signer, **good).hex())
+        for bad in ({"fee": 299}, {"branch": "refund", "locktime": self.terms["longLock"]}, {"locktime": 5}):
+            with self.assertRaisesRegex(Fail, "never signed"):
+                node.spend(code, point, value, self.dest["long"], signer, **good | bad)
+        with self.assertRaisesRegex(Fail, "never signed"):  # to the guardian's own address
+            node.spend(code, point, value, b"\0\x14" + b"\x66" * 20, signer, **good)
+        with self.assertRaisesRegex(Fail, "never signed"):  # another deposit
+            node.spend(code, ("cc" * 32, 0), value, self.dest["long"], signer, **good)
+
+    def test_the_package_holds_no_secret(self):
+        text = json.dumps(self.package(party="alice", signer=DirectSigner(self.alice)))
+        self.assertNotIn("PRIVATE", text)
+        self.assertEqual(set(json.loads(text)), {"version", "party", "terms", "points", "destinations", "branches", "signed"})
+
+    def test_an_announced_zcash_upgrade_stops_everything(self):
+        self.nodes["short"].upgrades = {"77190ad8": {"status": "pending", "activationheight": 220}}
+        with self.assertRaisesRegex(Fail, "upgrade"):
+            self.package()
+        self.nodes["short"].upgrades["77190ad8"]["activationheight"] = 10_000
+        self.package()
+
+    def test_a_package_can_be_completed_but_not_swapped(self):
+        folder, first = self.root / "guard", self.package(points={"long": self.points["long"]})
+        guardian.Guardian.install(folder, first)
+        guardian.Guardian.install(folder, self.package())
+        other = copy.deepcopy(first)
+        other["party"] = "alice"
+        with self.assertRaisesRegex(Fail, "another swap"):
+            guardian.Guardian.install(folder, other)
+        for change in ({"terms": self.terms | {"feeBps": 1}}, {"extra": 1}, {"version": 2}):
+            with self.assertRaises(Fail):
+                guardian.check_package(first | change)
+
+    def test_a_courier_never_deposits(self):
+        with self.assertRaisesRegex(Fail, "never deposits"):
+            guardian.Courier(self.root / "courier").build(None, b"", "lock", 1, b"")
+
+
+if __name__ == "__main__":
+    unittest.main()

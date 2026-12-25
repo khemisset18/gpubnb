@@ -19,6 +19,7 @@ one() {
   case $suite in
     congestion) cmd=(congestion.py "$nodes" "$out/$name.jsonl" "$pair") ;;
     mutations) cmd=(mutations.py "$nodes" "$out/$name.jsonl" "$pair") ;;
+    guardian) cmd=(qualify_guardian.py "$nodes" "$out/$name.jsonl" "$pair") ;;
     contracts) cmd=(qualify_contracts.py "$nodes" "$out/$name.jsonl" "$suite" "$pair") ;;
     *) cmd=(qualify_swaps.py "$nodes" "$out/$name.jsonl" "$suite" "$pair") ;;
   esac
@@ -55,6 +56,9 @@ chains=(litecoin bitcoin dogecoin zcash bitcoin-cash pearl)
       for suite in crash faults blackout accounts; do echo "$suite $way"; done
     done
   done
+  # Watchtower (2026-12-25): every pair in both directions.
+  all=("${chains[@]}" ethereum solana)
+  for a in "${all[@]}"; do for b in "${all[@]}"; do [[ $a == "$b" ]] || echo "guardian $a:$b"; done; done
   echo "contracts ethereum"
   echo "contracts solana"
   for b in litecoin bitcoin dogecoin; do echo "upgrade $b:zcash"; echo "upgrade zcash:$b"; done

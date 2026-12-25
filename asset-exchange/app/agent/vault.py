@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+"""The vault: the only program that holds the user's keys. TEST MODE, coins without value.
+
+    vault.py <directory>          answers on <directory>/vault.sock and, for each swap, on <directory>/swaps/<id>.sock
+
+It signs four things and nothing else, so that even a hijacked wallet or web page cannot send coins to a stranger:
+
+  deposit   the lock of a swap opened here, for the exact script and amount of its terms; change comes back
+  claim and refund of that swap, towards the user's own address (policy of signer_service.py)
+  gas       from the user's Ethereum or Solana account to the user's own account of one swap, and `sweep` back
+  child     from one of the user's coins to the user, to speed up a payment
+
+All keys come from one 32-byte seed (HKDF, RFC 5869): the backup is that seed. The seed never leaves this process,
+except through `backup`, asked by the user in front of the screen. Files are private to this Unix user; there is no
+password in this test version, which is one of the reasons why it must never hold real money.
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+import re
+import struct
+import sys
+import threading
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from common import CHAINS, GAS, Fail, require, serve, write_json  # noqa: E402
+
+import eth_leg  # noqa: E402
+import legs  # noqa: E402
+import signer_service  # noqa: E402
+import sol_leg  # noqa: E402
+import taproot  # noqa: E402
+from account_lab import CHAIN_ID  # noqa: E402
+from account_terms import ACCOUNT_CHAINS  # noqa: E402
+from doge_leg import legacy_sighash, serialize_legacy_tx  # noqa: E402
+from lab_nodes import FileKey  # noqa: E402
+from segwit_v0 import bip143_digest, dsha, serialize_witness_tx  # noqa: E402
+from signer_service import SolanaKey  # noqa: E402
+from swap_engine import check_terms, scripts  # noqa: E402
+
+UTXO = ("bitcoin", "litecoin", "dogecoin", "zcash", "bitcoin-cash", "pearl")
+RATE = {"bitcoin": 2, "litecoin": 10, "dogecoin": 1_000, "bitcoin-cash": 2, "pearl": 2}  # atomic units per byte
+MAX_INPUTS = 60
+GWEI = 10**9
+ID = re.compile(r"[0-9a-f]{32}")
+
+
+def hkdf(seed: bytes, label: str, size: int) -> bytes:
+    key, out, block = hmac.new(b"gpubnb-exchange-test-v1", seed, hashlib.sha256).digest(), b"", b""
+    while len(out) < size:
+        block = hmac.new(key, block + label.encode() + bytes([len(out) // 32 + 1]), hashlib.sha256).digest()
+        out += block
+    return out[:size]
+
+
+def own_spk(chain: str, public: bytes) -> bytes:
+    if chain in ("bitcoin", "litecoin"):
+        return b"\0\x14" + legs.hash160(public)
+    return b"\x51\x20" + public[1:] if chain == "pearl" else legs.p2pkh_spk(public)
+
+
+def network_fee(chain: str, inputs: int, outputs: int) -> int:
+    if chain == "zcash":  # ZIP 317, four times the minimum: the most a block template takes into account
+        return 4 * 5_000 * max(2, inputs, outputs + 1)
+    return RATE[chain] * (150 * inputs + 45 * outputs + 20)
+
+
+def legacy_output(raw: bytes, vout: int) -> int:
+    """Value of one output of a legacy transaction. Dogecoin signatures do not cover the amounts spent: a lying node
+    could make the user burn a coin as a fee. So the previous transaction itself is asked for, and checked."""
+    at = 4
+
+    def number():
+        nonlocal at
+        n = raw[at]
+        size = {0xFD: 2, 0xFE: 4, 0xFF: 8}.get(n, 0)
+        at += 1 + size
+        return int.from_bytes(raw[at - size:at], "little") if size else n
+    for _ in range(number()):
+        at += 36
+        size = number()  # not `at += number()`: number() moves `at` itself
+        at += size + 4
+    for n in range(number()):
+        value = struct.unpack("<q", raw[at:at + 8])[0]
+        at += 8
+        size = number()
+        at += size
+        if n == vout:
+            return value
+    raise Fail("no such output")
+
+
+class Vault:
+    def __init__(self, root: Path):
+        self.root, self.keys, self.lock = root, {}, threading.Lock()
+        for name in ("keys", "swaps"):
+            (root / name).mkdir(mode=0o700, exist_ok=True)
+        path = root / "seed"
+        if not path.exists():
+            write_json(path, os.urandom(32).hex())
+        self.seed = bytes.fromhex(json.loads(path.read_text()))
+        for opened in sorted((root / "swaps").glob("*.json")):
+            self._listen(opened.stem)
+
+    # --- keys --------------------------------------------------------------------------------
+    def _write(self, path: Path, der: bytes) -> None:
+        raw = path.with_suffix(".der")
+        fd = os.open(raw, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "wb") as f:
+            f.write(der)
+        SolanaKey._ssl("pkey", "-inform", "DER", "-in", str(raw), "-out", str(path))  # pylint: disable=protected-access
+        path.chmod(0o600)
+        raw.unlink()
+
+    def key(self, label: str) -> FileKey:
+        """secp256k1 key of this label: wallet-<chain>, or swap-<id>."""
+        with self.lock:
+            if label not in self.keys:
+                path = self.root / "keys" / f"{label}.pem"
+                if not path.exists():
+                    secret = int.from_bytes(hkdf(self.seed, "secp256k1:" + label, 48), "big") % (taproot.N - 1) + 1
+                    self._write(path, bytes.fromhex("302e0201010420") + secret.to_bytes(32, "big")
+                                + bytes.fromhex("a00706052b8104000a"))
+                self.keys[label] = FileKey(path)
+            return self.keys[label]
+
+    def solana(self, label: str) -> SolanaKey:
+        with self.lock:
+            if "s:" + label not in self.keys:
+                path = self.root / "keys" / f"{label}.ed25519.pem"
+                if not path.exists():
+                    self._write(path, bytes.fromhex("302e020100300506032b657004220420")
+                                + hkdf(self.seed, "ed25519:" + label, 32))
+                self.keys["s:" + label] = SolanaKey(path)
+            return self.keys["s:" + label]
+
+    def accounts(self, label: str) -> dict:
+        return {"ethereum": eth_leg.address(self.key(label).public), "solana": self.solana(label).public.hex()}
+
+    # --- swaps -------------------------------------------------------------------------------
+    def opened(self, swap: str) -> dict:
+        require(ID.fullmatch(swap) is not None, "bad swap id")
+        path = self.root / "swaps" / f"{swap}.json"
+        require(path.exists(), "this swap is not open in the vault")
+        return json.loads(path.read_text())
+
+    def open(self, swap: str, role: str, terms: dict) -> dict:
+        """The user agreed to these terms: from now on, and for this swap only, its deposit may be signed."""
+        require(ID.fullmatch(swap) is not None and role in ("alice", "bob"), "bad swap id or role")
+        check_terms(terms)
+        key = self.key("swap-" + swap)
+        require(terms[role] == key.public.hex(), "these terms are not for this vault")
+        used = {terms["long"], terms["short"]} & set(ACCOUNT_CHAINS)
+        own = self.accounts("swap-" + swap)
+        require(all(terms["accounts"][role][c] == own[c] for c in used), "these terms pay another account")
+        path = self.root / "swaps" / f"{swap}.json"
+        record = {"role": role, "terms": terms}
+        if path.exists():
+            require(json.loads(path.read_text()) == record, "this swap is already open with other terms")
+            return self.socket(swap)
+        write_json(path, record)
+        self._listen(swap)
+        return self.socket(swap)
+
+    def socket(self, swap: str) -> dict:
+        terms = self.opened(swap)["terms"]
+        return {"socket": str(self.root / "swaps" / f"{swap}.sock"),
+                "destinations": {leg: "" if terms[leg] in ACCOUNT_CHAINS else self.spk(terms[leg]).hex()
+                                 for leg in ("long", "short")}}
+
+    def spk(self, chain: str) -> bytes:
+        return own_spk(chain, self.key("wallet-" + chain).public)
+
+    def _listen(self, swap: str) -> None:
+        record = self.opened(swap)
+        terms, policy = record["terms"], {}
+        for leg in ("long", "short"):
+            chain = terms[leg]
+            policy[chain] = {"maxFee": CHAINS[chain]["fees"][-1]} | (
+                {"network": terms["contracts"][chain]["network"], "contract": terms["contracts"][chain]["address"],
+                 "maxLock": terms[leg + "Amount"]} if chain in ACCOUNT_CHAINS else {"allowed": [self.spk(chain).hex()]})
+        signer_service.check_policy(policy)
+        key, solana = self.key("swap-" + swap), self.solana("swap-" + swap)
+        own = scripts(terms)["long" if record["role"] == "alice" else "short"]
+
+        def reply(request):
+            if request.get("op") == "sign_account" and request.get("action") == "lock" and request["lock"] != own.hex():
+                return {"refused": "not the deposit of this swap"}
+            return signer_service.answer(request, key, policy, solana)
+        # The engine's own client expects the bare answer of signer_service, not the envelope of common.serve().
+        threading.Thread(target=_signer_socket, args=(self.root / "swaps" / f"{swap}.sock", reply), daemon=True).start()
+
+    # --- payments ----------------------------------------------------------------------------
+    def _sign(self, chain: str, coins: list[dict], outputs: list, branch: int | None) -> tuple[str, bytes]:
+        """Spend coins of the wallet address. The caller of this method decided where they go."""
+        key, spk = self.key("wallet-" + chain), self.spk(chain)
+        inputs = [{"txid": c["txid"], "vout": c["vout"], "sequence": 0xFFFFFFFE} for c in coins]
+        code, numbers = legs.p2pkh_spk(key.public), range(len(coins))
+        if chain in ("bitcoin", "litecoin"):
+            stacks = [[key.sign(bip143_digest(2, inputs, i, code, coins[i]["value"], outputs, 0)), key.public]
+                      for i in numbers]
+            return taproot.txid(inputs, outputs, 0), serialize_witness_tx(2, inputs, outputs, stacks, 0)
+        spent = [(c["value"], spk) for c in coins]
+        if chain == "pearl":
+            stacks = [[taproot.sign_with_key(key, taproot.digest(inputs, i, spent, outputs, 0))] for i in numbers]
+            return taproot.txid(inputs, outputs, 0), serialize_witness_tx(2, inputs, outputs, stacks, 0)
+        if chain == "zcash":
+            sigs = [key.sign(legs.zip244_sighash(branch, inputs, i, spent, outputs, 0)) for i in numbers]
+            return (legs.v5_txid(branch, inputs, outputs, 0), legs.serialize_v5(
+                branch, inputs, [legs.push(s) + legs.push(key.public) for s in sigs], outputs, 0))
+        if chain == "dogecoin":
+            for c in coins:
+                raw = bytes.fromhex(c["raw"])
+                require(dsha(raw)[::-1].hex() == c["txid"] and legacy_output(raw, c["vout"]) == c["value"],
+                        "dogecoin: the node lies about the value of a coin")
+            sigs, version = [key.sign(legacy_sighash(1, inputs, i, code, outputs, 0)) for i in numbers], 1
+        else:
+            sigs, version = [key.sign(legs.forkid_digest(2, inputs, i, code, coins[i]["value"], outputs, 0))[:-1] + b"\x41"
+                             for i in numbers], 2
+        raw = serialize_legacy_tx(version, inputs, [legs.push(s) + legs.push(key.public) for s in sigs], outputs, 0)
+        return dsha(raw)[::-1].hex(), raw
+
+    def deposit(self, swap: str, coins: list[dict], branch: int | None = None) -> dict:
+        from lab_nodes import Node  # pylint: disable=import-outside-toplevel
+        record = self.opened(swap)
+        terms, leg = record["terms"], "long" if record["role"] == "alice" else "short"
+        chain, amount = terms[leg], terms[leg + "Amount"]
+        require(chain in UTXO and 0 < len(coins) <= MAX_INPUTS, "not a coin chain, or too many coins")
+        blank = object.__new__(Node)
+        blank.chain, blank.cfg = chain, CHAINS[chain]
+        outputs = [(amount, Node.lock_spk(blank, scripts(terms)[leg]))]
+        fee = network_fee(chain, len(coins), 2)
+        change = sum(c["value"] for c in coins) - amount - fee
+        require(change >= 0, f"{chain}: not enough coins")
+        dust = 10_000_000 if chain == "dogecoin" else 2_000
+        if change >= dust:
+            outputs.append((change, self.spk(chain)))
+        txid, raw = self._sign(chain, coins, outputs, branch)
+        return {"txid": txid, "raw": raw.hex()}
+
+    def child(self, chain: str, coin: dict, fee: int) -> dict:
+        require(chain in UTXO and 0 < fee <= CHAINS[chain]["fees"][-1] and coin["value"] > 2 * fee, "fee refused")
+        txid, raw = self._sign(chain, [coin], [(coin["value"] - fee, self.spk(chain))], None)
+        return {"txid": txid, "raw": raw.hex()}
+
+    def transfer(self, chain: str, source: str, target: str, value: int, *, nonce=None, blockhash=None) -> dict:
+        """Between two accounts of this vault."""
+        require(value > 0, "nothing to send")
+        to = bytes.fromhex(self.accounts(target)[chain])
+        if chain == "ethereum":
+            key = self.key(source)
+            tx = [CHAIN_ID, nonce, GWEI, 300 * GWEI, 21_000, to, value, b"", []]
+            txid, raw = eth_leg.signed(tx, key.sign(eth_leg.digest(tx))[:-1], key.public)
+            return {"txid": txid, "raw": raw.hex()}
+        key = self.solana(source)
+        text = sol_leg.message(key.public, [(sol_leg.SYSTEM, [(key.public, True), (to, True)],
+                                             struct.pack("<IQ", 2, value))], bytes.fromhex(blockhash))
+        sig = key.sign(text)
+        return {"txid": sol_leg.b58(sig), "raw": (b"\1" + sig + text).hex()}
+
+    def gas(self, swap: str, chain: str, **options) -> dict:
+        """What one swap needs on its own account: the fees, and the deposit if this party sells that coin."""
+        record = self.opened(swap)
+        terms = record["terms"]
+        require(chain in ACCOUNT_CHAINS and chain in (terms["long"], terms["short"]), "chain not used by this swap")
+        leg = "long" if record["role"] == "alice" else "short"
+        value = GAS[chain] + (terms[leg + "Amount"] if terms[leg] == chain else 0)
+        return self.transfer(chain, "wallet-main", "swap-" + swap, value, **options) | {"value": str(value)}
+
+    def answer(self, r: dict):
+        op = r["op"]
+        if op == "wallet":
+            return {"spk": {c: self.spk(c).hex() for c in UTXO}, "accounts": self.accounts("wallet-main")}
+        if op == "swap-key":
+            require(ID.fullmatch(r["id"]) is not None, "bad swap id")
+            return {"public": self.key("swap-" + r["id"]).public.hex(), "accounts": self.accounts("swap-" + r["id"])}
+        if op == "open":
+            return self.open(r["id"], r["role"], r["terms"])
+        if op == "deposit":
+            return self.deposit(r["id"], r["coins"], r.get("branch"))
+        if op == "child":
+            return self.child(r["chain"], r["coin"], r["fee"])
+        if op == "gas":
+            return self.gas(r["id"], r["chain"], nonce=r.get("nonce"), blockhash=r.get("blockhash"))
+        if op == "sweep":
+            require(ID.fullmatch(r["id"]) is not None, "bad swap id")
+            return self.transfer(r["chain"], "swap-" + r["id"], "wallet-main", int(r["value"]), nonce=r.get("nonce"),
+                                 blockhash=r.get("blockhash"))
+        if op == "secret":  # the preimage of a swap started here: also recoverable from the seed
+            require(ID.fullmatch(r["id"]) is not None, "bad swap id")
+            return hkdf(self.seed, "preimage:" + r["id"], 32).hex()
+        if op == "backup":
+            check = hashlib.sha256(self.seed).hexdigest()[:8]
+            text = self.seed.hex() + check
+            return " ".join(text[i:i + 6] for i in range(0, len(text), 6))
+        raise Fail("operation not allowed")
+
+
+def restore(root: Path, words: str) -> None:
+    text = "".join(words.split()).lower()
+    require(re.fullmatch(r"[0-9a-f]{72}", text) is not None, "backup code: 72 characters 0-9 a-f expected")
+    seed = bytes.fromhex(text[:64])
+    require(hashlib.sha256(seed).hexdigest()[:8] == text[64:], "backup code: typing error")
+    require(not (root / "seed").exists(), "this wallet already exists")
+    write_json(root / "seed", seed.hex())
+
+
+def _signer_socket(path: Path, reply) -> None:
+    import socket  # pylint: disable=import-outside-toplevel
+    path.unlink(missing_ok=True)
+    with socket.socket(socket.AF_UNIX) as server:
+        server.bind(str(path))
+        path.chmod(0o600)
+        server.listen(8)
+        while True:
+            conn, _ = server.accept()
+            with conn:
+                conn.settimeout(5)
+                try:
+                    if struct.unpack("3i", conn.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))[1] != os.getuid():
+                        continue
+                    try:
+                        out = reply(json.loads(conn.makefile("rb").readline(signer_service.MAX_REQUEST)))
+                    except (ValueError, KeyError, AttributeError, TypeError):
+                        out = {"refused": "unreadable request"}
+                    conn.sendall(json.dumps(out).encode() + b"\n")
+                except OSError:
+                    continue
+
+
+def main():
+    os.umask(0o077)
+    root = Path(sys.argv[1])
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if len(sys.argv) == 3 and sys.argv[2] == "restore":
+        restore(root, sys.stdin.readline())
+        return
+    require(root.stat().st_mode & 0o077 == 0, "the vault directory must be private")
+    vault = Vault(root)
+    print("ready", flush=True)
+    serve(root / "vault.sock", vault.answer)
+
+
+if __name__ == "__main__":
+    main()
