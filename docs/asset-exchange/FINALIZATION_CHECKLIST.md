@@ -11,7 +11,7 @@
 | 5 | Coupure brutale des deux utilisateurs | haute | échange réglé, un seul dépôt chacun | fait (LTC/DOGE) |
 | 6 | B absent au pire moment | haute | le gardien paie B | fait (LTC/DOGE) |
 | 7 | B absent avant son dépôt | haute | A remboursé | en cours |
-| 8 | Redémarrage complet, réseaux compris | haute | l'échange reprend et se règle | fait (BTC/ZEC et SOL/ETH) |
+| 8 | Redémarrage complet, réseaux compris | haute | l'échange reprend et se règle | fait pour SOL/ETH. BTC/ZEC a repris jusqu'aux deux encaissements, mais l'essai a été effacé avant la confirmation finale : à rejouer |
 | 9 | Échanges simultanés | moyenne | tous réglés, aucune pièce dépensée deux fois | trois à la fois, avec un échange ralenti par un défaut corrigé |
 | 10 | Remboursements publics BTC Signet et DOGE Testnet | moyenne | remboursement confirmé en public | en cours |
 | 11 | Audit indépendant | bloquante | rapport signé par une autre personne | à faire, hors de notre portée |
