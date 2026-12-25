@@ -14,6 +14,7 @@ import json
 import os
 import re
 import signal
+import shutil
 import subprocess
 import threading
 import time
@@ -84,10 +85,20 @@ class EthDaemon(Process, EthNode):
         super().__init__({"chain": "ethereum", "kind": kind, "rpcPort": free_port(),
                           "version": " ".join(version.split())[:60], "sha256": sha256_file(binary)})
         self.engine_rpc = JsonRpc({"rpcPort": self.auth})
-        if kind == "geth":
-            done = subprocess.run([binary, "init", f"--datadir={root / 'data'}", str(genesis)], capture_output=True,
-                                  text=True, timeout=60)
+        self.prepare()
+
+    def prepare(self) -> None:
+        if self.kind == "geth":
+            done = subprocess.run([self.binary, "init", f"--datadir={self.dir / 'data'}", str(self.genesis_file)],
+                                  capture_output=True, text=True, timeout=60)
             require(done.returncode == 0, f"geth init: {done.stderr[-500:]}")
+
+    def rebuild(self) -> None:
+        """kill -9 may leave a block without the state it produced: start from an empty disk again."""
+        self.kill9()
+        shutil.rmtree(self.dir / "data")
+        self.prepare()
+        self.start()
 
     def engine(self, method: str, *params):
         head = b64url(b'{"alg":"HS256","typ":"JWT"}') + "." + b64url(json.dumps({"iat": int(time.time())}).encode())
@@ -168,10 +179,13 @@ class EthPair:
                 "safeBlockHash": self.chain[max(0, height - FINAL_DEPTH // 2)]["hash"],
                 "finalizedBlockHash": self.chain[max(0, height - FINAL_DEPTH)]["hash"]}
 
-    def _give(self, node: EthDaemon, height: int) -> None:
+    def _offer(self, node: EthDaemon, height: int) -> dict:
         payload = self.chain[height]["payload"]
-        reply = node.engine("engine_newPayloadV4", payload["executionPayload"], [], "0x" + "00" * 32,
-                            payload["executionRequests"])
+        return node.engine("engine_newPayloadV4", payload["executionPayload"], [], "0x" + "00" * 32,
+                           payload["executionRequests"])
+
+    def _give(self, node: EthDaemon, height: int) -> None:
+        reply = self._offer(node, height)
         require(reply["status"] == "VALID", f"{node.kind} refused block {height}: {reply}")
 
     def _head(self, node: EthDaemon, height: int | None = None) -> None:
@@ -185,6 +199,9 @@ class EthPair:
             height = min(node.height(), tip)
             while height and node.block_hash(height) != self.chain[height]["hash"]:
                 height -= 1
+            if height < tip and self._offer(node, height + 1)["status"] == "SYNCING":
+                node.rebuild()
+                height = 0
             for h in range(height + 1, tip + 1):  # after kill -9 a node forgets its last blocks, or all of them
                 self._give(node, h)
                 if h % 64 == 0:  # geth takes at most 128 blocks above its head
