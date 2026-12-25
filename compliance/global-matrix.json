@@ -1773,6 +1773,7 @@
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
+    "SUSPENDUE le 25/12 : absent au-delà du second délai, le détenteur de l'autre monnaie la perd, et aucune protection qualifiée n'existe",
     "réseau public : trois règlements (dont deux routes depuis PRL) et un remboursement BTC seulement, nœud Monero public tiers, punition de Bob non essayée",
     "signataire matériel non pris en charge par BasicSwap",
     "audit indépendant",
@@ -1810,6 +1811,7 @@
    ],
    "licences": "nœuds MIT / BSD-3-Clause / MIT-Apache ; BasicSwap MIT",
    "blockers": [
+    "SUSPENDUE le 25/12 : absent au-delà du second délai, le détenteur de l'autre monnaie la perd, et aucune protection qualifiée n'existe",
     "réseau public non essayé",
     "signataire matériel non pris en charge par BasicSwap",
     "audit indépendant",
@@ -1885,6 +1887,7 @@
    ],
    "licences": "Zebra MIT/Apache ; Monero BSD-3-Clause ; coincurve MIT/Apache",
    "blockers": [
+    "SUSPENDUE le 25/12 : absent au-delà du second délai, le détenteur de l'autre monnaie la perd, et aucune protection qualifiée n'existe",
     "Alice doit rester en ligne : absente au-delà des deux délais, elle perd ses pièces",
     "frais du remboursement figés à la signature, congestion non essayée",
     "délais du réseau principal à définir",
@@ -2003,6 +2006,7 @@
    ],
    "licences": "pearld ISC ; Monero BSD-3-Clause ; BasicSwap MIT",
    "blockers": [
+    "SUSPENDUE le 25/12 : absent au-delà du second délai, le détenteur de l'autre monnaie la perd, et aucune protection qualifiée n'existe",
     "cryptographie nouvelle non auditée, pas à temps constant",
     "Alice doit rester en ligne : absente au-delà des deux délais, elle perd ses PRL",
     "frais du remboursement figés à la signature",

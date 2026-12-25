@@ -25,23 +25,26 @@ export const PAIR_PROTOCOLS = Object.freeze({
 
 // publicTest: settled at least once on public test networks (evidence folders 2026-12-19 to 2026-12-22).
 // hold: tested, but kept closed because of an observed risk of loss; no policy may offer it.
+// Every pair against Monero is held (2026-12-25): the holder of the other coin who stays offline past the second delay
+// loses it, by design of the protocol. A warning is not a protection; no watcher that cannot steal is qualified yet.
+const XMR_HOLD = "the holder of the other coin loses it when offline past the second delay; no qualified protection";
 const RECORDS = [
-  { a: "bitcoin", b: "monero", publicTest: true, protocol: "ADAPTOR_SIG_XMR_V1", status: "LAB_TESTED",
+  { a: "bitcoin", b: "monero", hold: XMR_HOLD, publicTest: true, protocol: "ADAPTOR_SIG_XMR_V1", status: "LAB_TESTED",
     evidence: "run 49444350719 job btc-xmr: BasicSwap TestBTC 7/7 on Regtest (full swap both ways, leader and follower refunds, recovery when the XMR lock never comes, bad prevouts, fee validation); chain-A lock reorg mid-swap: safe stall, no XMR lock sent, leader coins unspent (run 49685741897); with the GPUbnb lock watcher the same reorg completes the swap, and a Monero-side reorg of the XMR lock (pop_blocks on every monerod) completes too (run 49688790683); sidecar attached via BasicSwap's JSON API rebroadcasts the lock end to end, and a Monero reorg after the A-lock release still completes (run 49696806692)",
     blocker: "independent recovery tool, external signer, Mainnet fee policy, external audit; sidecar not yet run against a public testnet or Mainnet node" },
-  { a: "litecoin", b: "monero", protocol: "ADAPTOR_SIG_XMR_V1", status: "LAB_TESTED",
+  { a: "litecoin", b: "monero", hold: XMR_HOLD, protocol: "ADAPTOR_SIG_XMR_V1", status: "LAB_TESTED",
     evidence: "run 49444350719 job ltc-xmr: BasicSwap TestLTC 6/6 swap scenarios on Regtest; fee-validation test is Bitcoin-specific (relay fee 100 vs LTC 1000) and still to qualify for LTC; chain-A lock reorg mid-swap: safe stall, no XMR lock sent, leader coins unspent (run 49685741897); with the GPUbnb lock watcher the same reorg completes the swap, and a Monero-side reorg of the XMR lock (pop_blocks on every monerod) completes too (run 49688790683); sidecar attached via BasicSwap's JSON API rebroadcasts the lock end to end, and a Monero reorg after the A-lock release still completes (run 49696806692)",
     blocker: "same as BTC/XMR; MWEB lock outputs not qualified; sidecar not yet run against a public testnet or Mainnet node" },
   { a: "bitcoin-cash", b: "monero", hold: "a late refund let the other party take the BCH in the laboratory (2026-12-22)", protocol: "ADAPTOR_SIG_XMR_V1", status: "LAB_TESTED",
     evidence: "2026-12-22-direct-bch-xmr: BasicSwap TestBCH on Regtest with BCH Node 29.2.0: full swap both ways, leader and follower refunds, mercy recovery after a restart; the BCH side is a covenant script, not SegWit",
     blocker: "with one block per second the leader refunded too late and the follower took the BCH: the leader must stay online and the Mainnet time-locks must be checked; public test network not tried, chain reorganisations not tried, external signer, independent audit" },
-  { a: "pearl", b: "monero", protocol: "ADAPTOR_SIG_XMR_V1", status: "LAB_TESTED",
+  { a: "pearl", b: "monero", hold: XMR_HOLD, protocol: "ADAPTOR_SIG_XMR_V1", status: "LAB_TESTED",
     evidence: "2026-12-24-direct-xmr-engine: crash-safe engine, one program per party, on pearld 1.6.3 Simnet (two nodes) and Monero 0.18.5.5 Regtest: 21/21 (settlement, refunds, SIGKILL at every durable step, reorganisations, outages, lost or altered messages, lost journal, delays enforced by the nodes); first bench in 2026-12-24-direct-prl-xmr",
     blocker: "the Taproot adaptor signature is our own code, not audited and not constant-time: laboratory only; the PRL holder must be online before the second delay or loses the PRL; pre-signed refund has a fixed fee, congestion not tried; no public test network run; external signer; PRL: asset identity pending" },
   { a: "dogecoin", b: "monero", protocol: "ADAPTOR_SIG_XMR_V1", status: "BLOCKED",
     evidence: "BasicSwap ba9db2e refuses DOGE->XMR and XMR->DOGE on Regtest (run 49454189123): 'not currently supported'; still refused in its release 0.19.7 (source read 2026-12-24)",
     blocker: "DOGE has no SegWit: the pre-signed refund chain spends a malleable lock txid; needs a malleability-safe design and audit" },
-  { a: "zcash", b: "monero", protocol: "ADAPTOR_SIG_XMR_V1", status: "LAB_TESTED",
+  { a: "zcash", b: "monero", hold: XMR_HOLD, protocol: "ADAPTOR_SIG_XMR_V1", status: "LAB_TESTED",
     evidence: "2026-12-24-direct-xmr-engine: same engine, ECDSA adaptor signatures and cross-curve proof of the BasicSwap libsecp256k1 fork, on Zebra 8.0.1 Regtest (two nodes) and Monero 0.18.5.5 Regtest: 22/22 with absolute time-locks, and no money moves when a network upgrade is ahead",
     blocker: "no independent audit of the engine and contracts; a network upgrade not announced by the node would void the pre-signed refund; the ZEC holder must be online before the second delay or loses the ZEC; pre-signed refund has a fixed fee, congestion not tried; no public test network run; external signer; AMLR Art. 79 (ZEC, XMR)" },
   { a: "bitcoin", b: "dogecoin", protocol: "HTLC_SECRET_HASH_V1", status: "LAB_TESTED",

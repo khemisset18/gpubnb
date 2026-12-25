@@ -4,7 +4,6 @@ import { createUnsignedOffer, matchOffers, getPairProtocol, listPairProtocols, p
 import { freeFeePolicy } from "../src/fee-policy.mjs";
 
 const ZEC = { chainId: "zcash", networkId: "regtest", assetType: "NATIVE", assetId: "ZEC_TRANSPARENT", decimals: 8 };
-const XMR = { chainId: "monero", networkId: "regtest", assetType: "NATIVE", assetId: "XMR_NATIVE", decimals: 12 };
 const LTC = { chainId: "litecoin", networkId: "regtest", assetType: "NATIVE", assetId: "LTC_NATIVE", decimals: 8 };
 const paid = (key) => ({ policyId: "taker-35bps-v1", version: 1, rateBps: 35, payerRole: "TAKER", feeAssetKey: key, recipient: "treasury:test" });
 const fee = (key) => freeFeePolicy(key);
@@ -19,15 +18,15 @@ function offer(maker, give, giveAmt, want, wantAmt, extra = {}) {
 }
 const NOW = 1_900_000_000_000;
 
-test("50 LTC against XMR matches a compatible counter-offer, free of any fee and without custody", () => {
-  const a = offer("maker:alice", LTC, "5000000000", XMR, "20000000000000");
-  const b = offer("maker:bob", XMR, "20000000000000", LTC, "5000000000");
+test("50 LTC against ZEC matches a compatible counter-offer, free of any fee and without custody", () => {
+  const a = offer("maker:alice", LTC, "5000000000", ZEC, "2000000000");
+  const b = offer("maker:bob", ZEC, "2000000000", LTC, "5000000000");
   const [m, ...rest] = matchOffers([a, b], { nowUnixMs: NOW });
   assert.equal(rest.length, 0);
   assert.equal(m.custody, "NONE");
-  assert.equal(m.protocol, "ADAPTOR_SIG_XMR_V1");
+  assert.equal(m.protocol, "HTLC_SECRET_HASH_V1");
   assert.equal(m.settlementAllowed, false);
-  assert.deepEqual(m.legs.map((l) => l.amountAtomic).sort(), ["20000000000000", "5000000000"]);
+  assert.deepEqual(m.legs.map((l) => l.amountAtomic).sort(), ["2000000000", "5000000000"]);
   assert.ok(m.fees.every((f) => f.feeAtomic === "0" && f.rateBps === 0));
   assert.match(m.matchId, /^[0-9a-f]{64}$/);
 });

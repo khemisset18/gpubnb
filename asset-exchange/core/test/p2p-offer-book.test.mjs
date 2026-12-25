@@ -7,7 +7,7 @@ import { generateMakerKey, signCancellation, signOffer } from "../../wallet-agen
 
 const ZEC = { chainId: "zcash", networkId: "regtest", assetType: "NATIVE", assetId: "ZEC_TRANSPARENT", decimals: 8 };
 const LTC = { chainId: "litecoin", networkId: "regtest", assetType: "NATIVE", assetId: "LTC_NATIVE", decimals: 8 };
-const XMR = { chainId: "monero", networkId: "regtest", assetType: "NATIVE", assetId: "XMR_NATIVE", decimals: 12 };
+const DOGE = { chainId: "dogecoin", networkId: "regtest", assetType: "NATIVE", assetId: "DOGE_NATIVE", decimals: 8 };
 const key = (a) => `${a.chainId}|${a.networkId}|${a.assetType}|${a.assetId}|${a.decimals}`;
 const NOW = 1_900_000_000_000;
 let n = 0;
@@ -24,8 +24,8 @@ const bob = generateMakerKey();
 const carol = generateMakerKey();
 
 test("two peers receiving the same messages in any order converge to the same book and matches", () => {
-  const a = signOffer(offer(alice.maker, LTC, "5000000000", XMR, "20000000000000"), alice.signingKeyPem);
-  const b = signOffer(offer(bob.maker, XMR, "20000000000000", LTC, "5000000000"), bob.signingKeyPem);
+  const a = signOffer(offer(alice.maker, LTC, "5000000000", DOGE, "20000000000000"), alice.signingKeyPem);
+  const b = signOffer(offer(bob.maker, DOGE, "20000000000000", LTC, "5000000000"), bob.signingKeyPem);
   const c = signOffer(offer(carol.maker, LTC, "1000", ZEC, "100"), carol.signingKeyPem);
   const cancelC = signCancellation(c.offer, carol.signingKeyPem);
 
@@ -49,7 +49,7 @@ test("two peers receiving the same messages in any order converge to the same bo
   assert.deepEqual(m1, p2.matches({ nowUnixMs: NOW }));
   assert.equal(m1.length, 1);
   assert.equal(m1[0].custody, "NONE");
-  assert.equal(m1[0].protocol, "ADAPTOR_SIG_XMR_V1");
+  assert.equal(m1[0].protocol, "HTLC_SECRET_HASH_V1");
   assert.ok(m1[0].fees.every((f) => f.feeAtomic === "0"));
 });
 

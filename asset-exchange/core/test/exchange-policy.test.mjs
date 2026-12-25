@@ -40,6 +40,14 @@ test("an unavailable pair is refused with its reason, not replaced", () => {
   assert.throws(() => planRoute("dogecoin", "monero", { policy: "ANYTHING" }), /routing policy/);
 });
 
+test("no pair against XMR is offered while an absent participant can lose coins", () => {
+  for (const other of COINS.filter((c) => c !== "monero")) {
+    for (const environment of TEST_ENVIRONMENTS) {
+      assert.equal(directPairAdmission("monero", other, { environment }).admissible, false, other);
+    }
+  }
+});
+
 test("ETH and SOL: direct with every coin but XMR, in the laboratory only", () => {
   for (const chain of ["ethereum", "solana"]) {
     for (const other of COINS.filter((c) => c !== chain)) {
@@ -63,8 +71,8 @@ test("each environment offers only the pairs run there, free of any commission",
     return pairs.length;
   };
   assert.deepEqual(TEST_ENVIRONMENTS, ["LABORATORY", "PUBLIC_TEST"]);
-  assert.equal(count("PUBLIC_TEST"), 6);
-  assert.equal(count("LABORATORY"), 32, "36 pairs less DOGE/XMR, ETH/XMR, SOL/XMR (no protocol) and BCH/XMR (held)");
+  assert.equal(count("PUBLIC_TEST"), 5, "BTC/XMR was run there but is held");
+  assert.equal(count("LABORATORY"), 28, "36 pairs less the 8 against XMR");
   assert.throws(() => listDirectPairs({ environment: "MAINNET" }), /unknown test environment/);
 });
 

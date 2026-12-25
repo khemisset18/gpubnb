@@ -1,12 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { listRouteChains, planRoute as plan, routeTable as table } from "../src/swap-routes.mjs";
-import { PAIR_PROTOCOLS, getPairProtocol, pairSettlementAllowed } from "../src/pair-protocols.mjs";
+import { PAIR_PROTOCOLS, getPairProtocol, listPairProtocols, pairSettlementAllowed } from "../src/pair-protocols.mjs";
 
 // This file keeps the historical indirect planner honest; DIRECT_ONLY, the default, is in exchange-policy.test.mjs.
 const policy = "INDIRECT_HISTORICAL";
-const planRoute = (from, to, options = {}) => plan(from, to, { policy, ...options });
-const routeTable = (options = {}) => table({ policy, ...options });
+// The records as they were before every pair against XMR was held (2026-12-25): only BCH/XMR was.
+const pairs = listPairProtocols().map((p) => (p.a === "bitcoin-cash" && p.b === "monero" ? p : { ...p, hold: undefined }));
+const planRoute = (from, to, options = {}) => plan(from, to, { policy, pairs, ...options });
+const routeTable = (options = {}) => table({ policy, pairs, ...options });
+
+test("with today's records no policy plans anything to or from XMR", () => {
+  for (const { from, to, plan: p } of table({ policy })) {
+    if (from === "monero" || to === "monero") assert.equal(p.kind, "NONE", `${from} -> ${to}`);
+    assert.ok(!p.through.includes("monero"));
+  }
+});
 
 const { HTLC_SECRET_HASH_V1: HTLC, ADAPTOR_SIG_XMR_V1: ADAPTOR } = PAIR_PROTOCOLS;
 
