@@ -453,6 +453,9 @@ def suite_faults(lab, long, short):
                 if any(spend["txid"] in node.mempool() for node in pair.nodes):
                     lose_mempool(pair)  # Core-like nodes put it back by themselves: the engine must not rely on it
                 require(not any(spend["txid"] in node.mempool() for node in pair.nodes), "claim still known")
+                # The claim may already have been final for both (FINAL_CONF): asked again, they must see it is not.
+                for party in ("alice", "bob"):
+                    states[party] = s.tick(party)
         result = s.run(hook=hook)
         require(done, "the reorganisation never happened")
         return result | {"reorgedBlock": done[0]}
