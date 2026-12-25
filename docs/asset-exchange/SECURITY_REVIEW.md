@@ -50,7 +50,7 @@ Ce que cela ne couvre pas :
 | Contrat Ethereum EtherSwap | Boltz, non modifié | non vérifié pour cette version | laboratoire |
 | Programme Solana | **notre code** Rust | **aucun** | expérimental jusqu'à un audit spécialisé |
 | Contrat BTC, LTC, DOGE, BCH, ZEC, PRL | notre script, schéma HTLC classique | aucun | laboratoire |
-| Fichier du portefeuille (scrypt, AES-256-GCM) | `hashlib` de Python et bibliothèque `cryptography` ; assemblage maison | aucun pour l'assemblage | laboratoire |
+| Fichier du portefeuille (scrypt, AES-256-GCM) | `hashlib` de Python et bibliothèque `cryptography` 46.0.5 du système (Apache-2.0 ou BSD-3-Clause) ; assemblage maison | aucun pour l'assemblage | laboratoire |
 | Dérivation des clés (HKDF, RFC 5869) | notre code, `hmac` de Python | aucun | laboratoire |
 | Signatures adaptatrices (XMR) | BasicSwap et notre code pour Pearl | aucun | désactivées |
 

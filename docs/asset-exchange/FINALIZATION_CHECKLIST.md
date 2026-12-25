@@ -15,6 +15,7 @@
 | 9 | Échanges simultanés | moyenne | tous réglés, aucune pièce dépensée deux fois | trois à la fois, avec un échange ralenti par un défaut corrigé |
 | 10 | Remboursements publics BTC Signet et DOGE Testnet | moyenne | remboursement confirmé en public | BTC Signet fait (bloc 336747, Dogecoin injoignable à ce moment) ; DOGE en cours, retardé par une panne DNS |
 | 11 | Audit indépendant | bloquante | rapport signé par une autre personne | à faire, hors de notre portée |
-| 12 | Portefeuille et blockchains réels | bloquante | audit et essais dédiés | commencé : mot de passe fait ; blockchains réelles non commencées |
+| 12 | Portefeuille et blockchains réels | bloquante | audit et essais dédiés | commencé : mot de passe, envoi et réseaux publics de test pour BTC, ETH, SOL ; blockchains réelles non commencées |
 | 13 | Portefeuille matériel physique | bloquante | affichage et signature vérifiés sur l'appareil | non commencé, émulateur seulement |
+| 13b | Échange public BTC/ETH dans les deux sens par l'application | haute | réglé sur Signet et Sepolia | en cours |
 | 14 | Essai sur deux ordinateurs | — | — | abandonné par le propriétaire |

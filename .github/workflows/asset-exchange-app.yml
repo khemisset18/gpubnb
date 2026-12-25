@@ -1,0 +1,49 @@
+name: Asset exchange application
+
+on:
+  push:
+    paths: ['asset-exchange/**', 'apps/web/exchange.*', '.github/workflows/asset-exchange-app.yml']
+  pull_request:
+    paths: ['asset-exchange/**', 'apps/web/exchange.*', '.github/workflows/asset-exchange-app.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: asset-exchange-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Page, order book and messages
+        working-directory: asset-exchange
+        run: |
+          npm ci --ignore-scripts
+          npm run check
+          node --test app/test/app.test.mjs
+          node --check ../apps/web/exchange.js
+      # The system Python and its cryptography package: the same kind of installation as the application.
+      - name: Vault, wallet, addresses and guardian
+        working-directory: asset-exchange/app
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy python3-cryptography
+          LAB_SOLANA_SECONDS=20 /usr/bin/python3 test/test_vault.py
+          LAB_SOLANA_SECONDS=20 /usr/bin/python3 test/test_wallet.py
+          /usr/bin/python3 test/test_public.py
+      - name: Swap engine and readers of public networks
+        working-directory: asset-exchange/qualification/pairs
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          for f in test_steady_dns test_esplora_node test_guardian test_swap_engine; do /usr/bin/python3 "$f.py"; done

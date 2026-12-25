@@ -21,6 +21,14 @@
 - PC d'Alice coupé juste après son dépôt ETH, dans l'application : le gardien rembourse au terme du délai, Alice encore éteinte. Les deux personnes sont remboursées, moins les frais de réseau.
 - Les trois essais publics Dogecoin ne sont pas faits : le DNS de la connexion est en panne.
 
+## 25 décembre 2026, nuit
+
+- L'application sait maintenant lire les réseaux publics de test : Bitcoin Signet, Ethereum Sepolia, Solana Devnet. Chaque ordinateur interroge lui-même deux services indépendants par monnaie. Aucun réseau réel ne peut être choisi : le programme refuse de démarrer.
+- Une paire reste fermée tant que son échange public n'a pas réussi. BTC/ETH et BTC/SOL sont ouvertes sur la machine de test seulement, par un réglage nommé.
+- Défaut trouvé dès le premier essai public, invisible en laboratoire : sur Sepolia, payer un compte ETH neuf coûte 207 391 unités de gaz, pas 21 000. Le paiement échouait avant tout dépôt ; seuls les frais étaient perdus. Corrigé, un test le couvre.
+- Bouton « Envoyer » : le mot de passe est redemandé à chaque envoi, le coffre relit l'adresse lui-même, une adresse mal copiée ou d'un autre réseau est refusée. Essayé d'un utilisateur à l'autre avec les huit monnaies du laboratoire, et dans la vraie page pour LTC. Pas encore essayé sur un réseau public.
+- Adresses normales affichées pour BTC, ETH et SOL sur les réseaux publics.
+
 ## Comment reprendre
 
 `asset-exchange/app/README.md` décrit l'application. Les campagnes longues écrivent leurs résultats dans `~/gpubnb-exchange-finish/ethsol/campaign/` (Ubuntu).
