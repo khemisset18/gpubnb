@@ -30,7 +30,9 @@ import sol_leg
 from signer_service import SignerProcess
 
 SERVERS = {"ethereum": ["https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.gateway.tenderly.co"],
-           "solana": ["https://api.devnet.solana.com", "https://devnet.rpcpool.com"]}
+           "solana": ["https://api.devnet.solana.com", "https://solana-devnet.gateway.tatum.io"]}
+# Asked when the second server is busy. Never devnet.rpcpool.com: getIdentity shows it is the first server again.
+SPARE = "https://solana-devnet.api.onfinality.io/public"
 NETWORKS = {"ethereum": "11155111", "solana": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"}
 NETWORK = "public-test"
 AMOUNT = {"ethereum": 10**15, "solana": 20_000_000}      # 0.001 ETH, 0.02 SOL
@@ -40,7 +42,7 @@ NEEDED = {"ethereum": 2 * 10**17, "solana": 4 * 10**8}  # deployment and a few s
 CHAINS["solana"].update(seconds=1, margin=600, slack=30, bumpAfter=30)
 CHAINS["ethereum"].update(fees=[2 * 10**9, 20 * 10**9])
 # (long blocks or seconds, short blocks or seconds). A deposit on Ethereum counts once finalized: 13 to 20 minutes.
-LOCKS = {("ethereum", "settle"): (1200, 5400), ("ethereum", "refund"): (430, 900),
+LOCKS = {("ethereum", "settle"): (1200, 5400), ("ethereum", "refund"): (505, 1800),
          ("solana", "settle"): (10_800, 300), ("solana", "refund"): (5_700, 90)}
 
 
@@ -56,17 +58,22 @@ laboratory_check, swap_engine.check_terms = swap_engine.check_terms, check_terms
 class Patient:
     """Free servers allow few calls: wait and ask again a few times before calling an observer missing."""
 
-    def __init__(self, rpc):
-        self.rpc = rpc
+    def __init__(self, rpc, spare=None):
+        self.rpc, self.spare = rpc, spare
 
     def __call__(self, method, *params, **options):
         # The identity is asked once, before anything is at stake: time does not matter there.
-        for pause in (2, 5, 10, 30, 60, 60) if method == "getGenesisHash" else (2, 5, 10):
+        for pause in (2, 5, 10, 30, 60, 60) if method == "getGenesisHash" else (5, 15, 25, 30):
             try:
                 return self.rpc(method, *params, **options)
             except Unreachable as error:
                 if "(429)" not in str(error):
                     raise
+                if self.spare:
+                    try:
+                        return self.spare(method, *params, **options)
+                    except Unreachable:
+                        pass
                 time.sleep(pause)
         return self.rpc(method, *params, **options)
 
@@ -79,6 +86,13 @@ def attach() -> dict[str, list]:
         n.rpc = Patient(n.rpc)
         found = n.genesis()
         require(found == NETWORKS["solana"], "not Devnet: refused")
+        if n is nodes["solana"][1]:
+            spare = open_node({"chain": "solana", "kind": "public", "url": SPARE})
+            try:
+                if spare.genesis() == NETWORKS["solana"]:
+                    n.rpc.spare = spare.rpc
+            except Unreachable:  # busy now: do without it
+                pass
         n.genesis = lambda found=found: found  # same server for the whole run: free servers refuse to repeat it
     return nodes
 
@@ -208,7 +222,7 @@ def start(base: Path, nodes, name: str, mode: str, long: str) -> None:
     print(json.dumps(terms))
 
 
-def run(base: Path, nodes, name: str, pause=10) -> None:
+def run(base: Path, nodes, name: str, pause=25) -> None:
     root = base / name
     terms, mode = json.loads((root / "alice" / "terms.json").read_text()), (root / "mode").read_text()
     guard = open(root / "run.lock", "w")  # held until this process ends, however it ends
