@@ -2069,7 +2069,7 @@
    "recovered": "—",
    "changes": "jambe ETH ajoutée : contrat EtherSwap de Boltz, non modifié (25/12)",
    "tests": "moteur swap_engine, vrais nœuds, réseaux privés : 2 sens, règlement, remboursements, 22 coupures brutales, pannes, coupure totale, cas propres aux comptes ; ETH/SOL sur Sepolia et Devnet : règlement et remboursement dans les deux sens (25/12)",
-   "results": "48 réussis par paire, séries rejouées comprises ; ETH/SOL : 44, contrôles de comptes en cours (25/12)",
+   "results": "48 réussis par paire, séries rejouées comprises ; ETH/SOL : 49 ; 9 attaques du contrat repoussées (25/12)",
    "evidence": [
     {
      "kind": "doc",
@@ -2105,7 +2105,7 @@
    "recovered": "—",
    "changes": "jambe SOL ajoutée : petit programme écrit pour le projet, sans autorité de mise à jour (25/12)",
    "tests": "moteur swap_engine, vrais nœuds, réseaux privés : 2 sens, règlement, remboursements, 22 coupures brutales, pannes, coupure totale, cas propres aux comptes",
-   "results": "47 ou 48 réussis par paire, séries rejouées comprises (25/12)",
+   "results": "47 ou 48 réussis par paire, séries rejouées comprises ; 9 attaques du programme repoussées (25/12)",
    "evidence": [
     {
      "kind": "doc",

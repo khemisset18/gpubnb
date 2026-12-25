@@ -1,6 +1,10 @@
-3c2fbf04f2932704d0ee24901289205a26e05a40fc91a24f681fbb0378fc3627  ./REPORT.md
+c0c152d3fc60262f0336f28182287c631791e308e876b67eb5f52d17b2d98f4e  ./REPORT.md
 c1a85849bc4efbe3334342ef9b31b01c5e205082b5c37b4cbd9b690f689cae1e  ./lab/fin/crash-ethereum-solana.jsonl
 d7009e729e5203346daa66215beaabeca2275fcfee490b3b269195f7dab4747a  ./lab/fin/summary.txt
+c876f42961e14780f0ee0c82e32131425e51cf9ac8c83406af8f6d301e498806  ./lab/fin2/accounts-ethereum-solana.jsonl
+a84ab5463bfc65fc8c7bc4ec68929ed2507897a8b01d85f98162a6d2798f8cd0  ./lab/fin2/contracts-ethereum.jsonl
+171a71a53dcc5ea3027c646883ed961a59f9f9cadfbc5f89ee6e41bb048dda97  ./lab/fin2/contracts-solana.jsonl
+0064eea0b029940b8fc4387ceb12ba4fa82a9f8c7886a53bfa6892deb1686ff2  ./lab/fin2/summary.txt
 e0419171f66388d6d0858d9df63830ade54c9b5a0e60c86d8621a03a1ff045c9  ./lab/serie/accounts-litecoin-ethereum.jsonl
 c0771e5c88c9b513a9129a261dc5f12a75fcedded06a303e57f07d9edf1644ca  ./lab/serie/blackout-litecoin-ethereum.jsonl
 7db1b7bcdf602775ba0f583fe1843e8f221d749ab56395be30f355e326854196  ./lab/serie/crash-litecoin-ethereum.jsonl

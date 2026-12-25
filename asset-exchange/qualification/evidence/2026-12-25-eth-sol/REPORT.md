@@ -1,8 +1,8 @@
 # ETH et SOL en échange direct : rapport d'étape du 25 décembre 2026
 
 **Provisoire.** Pièces d'essai seulement, commission 0 %, échange non activé. Décision commerciale : toujours NON.
-Il manque ici les contrôles de comptes ETH/SOL, la campagne d'attaques des contrats et la nouvelle vérification des
-15 anciennes paires HTLC (le moteur a changé). Ils seront ajoutés dès qu'ils seront terminés.
+Il manque ici la nouvelle vérification des 15 anciennes paires HTLC (le moteur a changé), ajoutée dès qu'elle sera
+terminée.
 
 ## Laboratoire (`lab/`)
 
@@ -16,10 +16,11 @@ Vrais nœuds, réseaux privés. Dernière exécution complète de chaque série 
 | ZEC | 48, 0 | 48, 0 |
 | BCH | 48, 0 | 47, 0 |
 | PRL | 48, 0 | 48, 0 |
-| ETH | | 44, 0 (contrôles de comptes en cours) |
+| ETH | | 49, 0 |
 
 Séries : `pairs` (échange et remboursements, deux sens), `crash` (22 arrêts brutaux), `faults` (pannes, blocs annulés,
 serveur bloqué, journal perdu), `blackout` (coupure totale), `accounts` (cas propres à ETH et SOL).
+Attaques directes des contrats (`contracts`, dossier `lab/fin2`) : Ethereum 9 sur 9 repoussées, Solana 9 sur 9.
 Les cas `NOT APPLICABLE` ne sont pas comptés. Les séries n'ont pas toutes tourné sur le même commit : il est noté sur
 la première ligne de chaque fichier.
 
@@ -32,6 +33,7 @@ Tous venaient du banc d'essai ; le moteur n'a pas été modifié pour les faire 
 | `faults` ZEC/SOL, retrait annulé | le banc s'arrêtait dès 3 confirmations, sans redemander au moteur | `serie3` |
 | `faults` ETH/ZEC, 16 échecs | base de données de geth abîmée par l'arrêt brutal | `serie3` |
 | `crash` ETH/SOL, non démarrée | port réseau déjà pris | `fin` |
+| `accounts` ETH/SOL, arrêtée à la main (absente des résumés) | embouteillage Ethereum simulé sans fin | `fin2` |
 
 Une première campagne a aussi eu un échec LTC/SOL (serveur bloqué, course du banc), rejoué dans `serie2`. Des séries
 ont été coupées par manque de mémoire du PC et reprises depuis le début ; elles ne figurent pas dans les résumés.
