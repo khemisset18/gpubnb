@@ -26,11 +26,23 @@ def _call(config: dict, request: dict, timeout: float) -> dict:
         c.close()
 
 
+GUARD = ("guard", "guard-state")
+
+
 class Hub:
     def __init__(self, path: Path):
         self.config, self.lock, self.last = json.loads(Path(path).read_text()), threading.Lock(), (0, None)
+        self.sources = None
+        if os.environ.get("GPUBNB_NETWORKS") == "public-test":  # the chains are read from here, not through the hub
+            from sources import Sources  # pylint: disable=import-outside-toplevel
+            self.sources = Sources()
 
     def node(self, request: dict, timeout=60):
+        if self.sources and request["op"] not in GUARD:
+            return self.sources.answer(request)
+        return self._hub(request, timeout)
+
+    def _hub(self, request: dict, timeout):
         from common import ERRORS, Fail, Unreachable  # pylint: disable=import-outside-toplevel
         try:
             reply = _call(self.config, request, timeout)
@@ -58,5 +70,6 @@ def learn_speed() -> None:
             time.sleep(3)
 
 
-if len(sys.argv) == 3 and Path(sys.argv[0]).name == "wallet.py" and "LAB_SOLANA_SECONDS" not in os.environ:
+if len(sys.argv) == 3 and Path(sys.argv[0]).name == "wallet.py" and "LAB_SOLANA_SECONDS" not in os.environ \
+        and os.environ.get("GPUBNB_NETWORKS", "lab") == "lab":
     learn_speed()

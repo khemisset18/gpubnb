@@ -52,3 +52,5 @@ dialog code{display:block;font-size:1.05rem;line-height:1.9;overflow-wrap:anywhe
 @media(max-width:900px){.site-header{height:auto;padding:14px 0;flex-wrap:wrap}.site-header nav.ex-nav{display:flex;order:3;width:100%;overflow-x:auto;gap:20px!important;white-space:nowrap;padding-bottom:4px}}
 @media(max-width:640px){.ex-pair{grid-template-columns:1fr}.ex-pair .button{justify-self:start}.ex-pairs ul{columns:1}.ex-main{width:calc(100% - 28px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.ex-address { overflow-wrap: anywhere; font-size: .85em; user-select: all; }

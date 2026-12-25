@@ -22,7 +22,7 @@ from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import CHAINS, COIN, FAUCET, SPEED, Fail, network_id, require, serve, write_json  # noqa: E402
+from common import CHAINS, COIN, FAUCET, PROFILE, READ_ONLY, SPEED, Fail, network_id, require, serve, write_json  # noqa: E402
 
 import account_lab  # noqa: E402
 import eth_leg  # noqa: E402
@@ -33,11 +33,6 @@ from guardian import FINAL, Courier, Guardian  # noqa: E402
 from lab_nodes import Daemon, EphemeralKey, FileKey, Node, Pair, atomic, require_isolation  # noqa: E402
 from signer_service import SolanaKey  # noqa: E402
 
-READ_ONLY = {"gettxout", "getrawtransaction", "getblockchaininfo", "getbestblockhash",
-             "eth_getBlockByNumber", "eth_blockNumber", "eth_getTransactionByHash", "eth_chainId", "eth_getCode",
-             "eth_getLogs", "eth_call", "eth_getTransactionCount", "eth_getBalance", "eth_getTransactionReceipt",
-             "getMultipleAccounts", "getGenesisHash", "getLatestBlockhash", "isBlockhashValid", "getBalance",
-             "getSignatureStatuses", "eth_sendRawTransaction", "sendTransaction"}
 CATCH_UP = 3 * 3600  # real seconds: more than the longest swap
 
 
@@ -421,7 +416,7 @@ class Hub:
                             "seconds": CHAINS[name]["seconds"] / SPEED if name != "solana" else 0.4,
                             "contract": getattr(chain.pair, "contract", None), "network": getattr(chain.pair, "network", None),
                             "problem": self.problems.get(name)}
-        return {"speed": SPEED, "chains": chains, "watching": len(self.guards), "mode": "TEST", "realFunds": False}
+        return {"speed": SPEED, "profile": PROFILE, "chains": chains, "watching": len(self.guards), "mode": "TEST", "realFunds": False}
 
     def close(self):
         self.stop.set()
@@ -434,6 +429,7 @@ class Hub:
 
 def main():
     os.umask(0o077)
+    require(PROFILE == "lab", "these are the laboratory networks")
     require_isolation()
     config, root = json.loads(Path(sys.argv[1]).read_text()), Path(sys.argv[2])
     root.mkdir(mode=0o700, parents=True, exist_ok=True)

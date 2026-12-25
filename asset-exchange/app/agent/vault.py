@@ -31,7 +31,7 @@ import threading
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import CHAINS, GAS, Fail, require, serve, write_json  # noqa: E402
+from common import CHAIN_ID, CHAINS, GAS, GAS_PRICE, Fail, require, serve, write_json  # noqa: E402
 
 import lockbox  # noqa: E402
 import eth_leg  # noqa: E402
@@ -39,7 +39,6 @@ import legs  # noqa: E402
 import signer_service  # noqa: E402
 import sol_leg  # noqa: E402
 import taproot  # noqa: E402
-from account_lab import CHAIN_ID  # noqa: E402
 from account_terms import ACCOUNT_CHAINS  # noqa: E402
 from doge_leg import legacy_sighash, serialize_legacy_tx  # noqa: E402
 from lab_nodes import FileKey  # noqa: E402
@@ -314,13 +313,13 @@ class Vault:
         txid, raw = self._sign(chain, [coin], [(coin["value"] - fee, self.spk(chain))], None)
         return {"txid": txid, "raw": raw.hex()}
 
-    def transfer(self, chain: str, source: str, target: str, value: int, *, nonce=None, blockhash=None) -> dict:
+    def transfer(self, chain: str, source: str, target: str, value: int, *, nonce=None, blockhash=None, units=21_000) -> dict:
         """Between two accounts of this vault."""
         require(value > 0, "nothing to send")
         to = bytes.fromhex(self.accounts(target)[chain])
         if chain == "ethereum":
             key = self.key(source)
-            tx = [CHAIN_ID, nonce, GWEI, 300 * GWEI, 21_000, to, value, b"", []]
+            tx = [CHAIN_ID, nonce, GWEI, GAS_PRICE, units, to, value, b"", []]
             txid, raw = eth_leg.signed(tx, key.sign(eth_leg.digest(tx))[:-1], key.public)
             return {"txid": txid, "raw": raw.hex()}
         key = self.solana(source)
@@ -336,6 +335,9 @@ class Vault:
         require(chain in ACCOUNT_CHAINS and chain in (terms["long"], terms["short"]), "chain not used by this swap")
         leg = "long" if record["role"] == "alice" else "short"
         value = GAS[chain] + (terms[leg + "Amount"] if terms[leg] == chain else 0)
+        # The account of the swap is new. Under the Amsterdam rules, active on Sepolia before Mainnet, creating it costs
+        # 207,391 units: with the usual 21,000 the payment fails. A limit, not a price: unused gas is not paid.
+        options |= {"units": 300_000} if chain == "ethereum" else {}
         return self.transfer(chain, "wallet-main", "swap-" + swap, value, **options) | {"value": str(value)}
 
     def answer(self, r: dict):
@@ -402,15 +404,21 @@ def _signer_socket(path: Path, reply) -> None:
 def main():
     os.umask(0o077)
     root = Path(sys.argv[1])
+    # A thread waits for the order to stop. An ordinary handler can miss it: a signal that lands just before the main
+    # thread goes to sleep in accept() is only looked at after the next request, and the keys stay open until then.
+    ends = {signal.SIGTERM, signal.SIGINT, signal.SIGHUP}
+    signal.pthread_sigmask(signal.SIG_BLOCK, ends)
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     require(root.stat().st_mode & 0o077 == 0, "the vault directory must be private")
     locked = Locked(root)
 
-    def leave(*_):
-        forget_keys(root)
-        os._exit(0)  # pylint: disable=protected-access
-    for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
-        signal.signal(number, leave)
+    def leave():
+        signal.sigwait(ends)
+        try:
+            forget_keys(root)
+        finally:
+            os._exit(0)  # pylint: disable=protected-access
+    threading.Thread(target=leave, daemon=True).start()
     print("ready", flush=True)
     serve(root / "vault.sock", locked.answer)
 

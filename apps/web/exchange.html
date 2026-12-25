@@ -13,7 +13,7 @@
   <script defer src="exchange.js"></script>
 </head>
 <body>
-  <p class="ex-mode" role="note"><strong>MODE TEST — FONDS SANS VALEUR</strong><span>Réseaux privés d'essai. N'envoyez jamais de vraies pièces ici.</span></p>
+  <p class="ex-mode" role="note"><strong>MODE TEST — FONDS SANS VALEUR</strong><span id="mode-text">Réseaux privés d'essai. N'envoyez jamais de vraies pièces ici.</span></p>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="GPUbnb accueil"><span class="brand-mark">G</span><span>GPUbnb</span></a>
     <nav aria-label="Navigation principale" class="ex-nav" id="tabs" hidden>
@@ -126,7 +126,7 @@
 
     <section id="view-portefeuille" hidden>
       <h1>Portefeuille de test</h1>
-      <p class="ex-lead">Ces pièces n'ont aucune valeur. Le bouton « Recevoir » en crée pour vos essais.</p>
+      <p class="ex-lead" id="wallet-lead">Ces pièces n'ont aucune valeur. Le bouton « Recevoir » en crée pour vos essais.</p>
       <div class="ex-table"><table>
         <thead><tr><th>Monnaie</th><th>Disponible</th><th>En attente</th><th>Dans un échange</th><th><span class="ex-sr">Action</span></th></tr></thead>
         <tbody id="balances"></tbody>

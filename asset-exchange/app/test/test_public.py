@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""The public test profile, without any network. python3 test/test_public.py"""
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+os.environ["GPUBNB_NETWORKS"] = "public-test"
+APP = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(APP), str(APP / "agent"), str(APP / "hub")]
+import common  # noqa: E402
+from common import CHAINS, CONTRACTS, Fail, Unreachable, address  # noqa: E402
+import sources  # noqa: E402
+import swap_engine  # noqa: E402
+import vault  # noqa: E402
+import wallet as wallets  # noqa: E402
+from watch import Watch  # noqa: E402
+
+
+class Node:
+    def __init__(self, chain, fail=False):
+        self.chain, self.fail, self.calls, self.spec = chain, fail, 0, {"url": "https://x.example/api"}
+
+    def _ask(self, value):
+        self.calls += 1
+        if self.fail:
+            raise Unreachable("off")
+        return value
+
+    def scan(self, _spk, _since):
+        return self._ask({"tip": 9, "tipHash": "a", "outputs": {("t", 0): {"value": 5, "height": 9}},
+                          "spends": {("t", 0): {"txid": "u", "height": None, "pushes": [b"\1"]}}})
+
+    def coins(self, _spk):
+        return self._ask({"coins": [{"txid": "t", "vout": 0, "value": 5}], "pending": 0, "height": 9})
+
+    def send(self, _raw):
+        return self._ask("t")
+
+    def height(self):
+        return self._ask(9)
+
+
+class PublicTest(unittest.TestCase):
+    def terms(self, long="bitcoin", short="ethereum", plan="rapide", **changes):
+        with tempfile.TemporaryDirectory() as directory:
+            keys = {}
+            for p in ("alice", "bob"):
+                root = Path(directory) / p
+                root.mkdir(mode=0o700)
+                v = vault.Vault(root, os.urandom(32))
+                keys[p] = v.answer({"op": "swap-key", "id": "ab" * 16})
+                vault.forget_keys(root)
+        w = wallets.Wallet.__new__(wallets.Wallet)
+        r = {"long": long, "short": short, "longAmount": common.MINIMUM[long], "shortAmount": common.MINIMUM[short]}
+        t = w._expected(r, keys["alice"], keys["bob"]) | w.locks(plan, long, short, {long: 1000, short: 2000})
+        return t | {"secretHash": "17" * 32} | changes
+
+    def test_every_direction_and_plan_gives_safe_terms(self):
+        for long in CONTRACTS | {"bitcoin": 0}:
+            for short in CONTRACTS | {"bitcoin": 0}:
+                for plan in common.PLANS if long != short else ():
+                    t = self.terms(long, short, plan)
+                    swap_engine.check_terms(t)
+                    left = (t["shortLock"] - 2000) * CHAINS[short]["seconds"]
+                    self.assertGreater((t["longLock"] - 1000) * CHAINS[long]["seconds"], left * 1.9)
+
+    def test_another_network_or_contract_is_refused(self):
+        good = self.terms()
+        other = {"ethereum": {"network": "1", "address": CONTRACTS["ethereum"]["address"]}}
+        fake = {"ethereum": {"network": CONTRACTS["ethereum"]["network"], "address": "11" * 20}}
+        for change in ({"network": "regtest"}, {"network": "mainnet"}, {"contracts": other}, {"contracts": fake},
+                       {"feeBps": 1}, {"long": "litecoin"}):
+            with self.assertRaises((Fail, KeyError), msg=str(change)):
+                swap_engine.check_terms(good | change)
+
+    def test_no_main_network_profile_exists(self):
+        for value in ("mainnet", "main", "", "public"):
+            done = subprocess.run([sys.executable, "-B", "-c", "import common"], cwd=APP, capture_output=True, timeout=20,
+                                  env=os.environ | {"GPUBNB_NETWORKS": value})
+            self.assertNotEqual(done.returncode, 0, value)
+
+    def test_a_server_of_another_network_is_never_used(self):
+        class Main:
+            chain, sent = "ethereum", []
+
+            def rpc(self, method, *_params):
+                self.sent.append(method)
+                return "0x1"
+        node = Main()
+        checked = sources.Checked(node, CONTRACTS["ethereum"]["network"])
+        for method in ("eth_getBalance", "eth_sendRawTransaction", "eth_chainId"):
+            with self.assertRaisesRegex(Fail, "not the test network"):
+                checked(method, "x")
+        self.assertEqual(set(node.sent), {"eth_chainId"})
+
+    def test_views_are_shared_for_a_moment_and_forgotten_after_a_payment(self):
+        nodes = {"bitcoin": [Node("bitcoin"), Node("bitcoin")]}
+        s = sources.Sources(nodes)
+        scan = {"op": "scan", "chain": "bitcoin", "node": 0, "spk": "00", "since": 1}
+        threads = [threading.Thread(target=s.answer, args=(scan,)) for _ in range(5)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(nodes["bitcoin"][0].calls, 1)
+        self.assertEqual(s.answer(scan)["spends"], [["t", 0, {"txid": "u", "height": None, "pushes": ["01"]}]])
+        s.answer({"op": "send", "chain": "bitcoin", "raw": "00"})
+        s.answer(scan)
+        self.assertEqual(nodes["bitcoin"][0].calls, 3)
+
+    def test_balances_use_the_other_server_but_views_do_not_pretend(self):
+        s = sources.Sources({"bitcoin": [Node("bitcoin", fail=True), Node("bitcoin")]})
+        self.assertEqual(s.answer({"op": "coins", "chain": "bitcoin", "spk": "00"})["coins"][0]["value"], 5)
+        with self.assertRaises(Unreachable):
+            s.answer({"op": "scan", "chain": "bitcoin", "node": 0, "spk": "00", "since": 1})
+        for op in ("faucet", "guard", "mine"):
+            with self.assertRaises(Fail):
+                s.answer({"op": op, "chain": "bitcoin"})
+        with self.assertRaises(Fail):
+            s.answer({"op": "rpc", "chain": "bitcoin", "method": "dumpprivkey", "params": []})
+
+    def test_addresses(self):
+        self.assertEqual(address("bitcoin", "0014751e76e8199196d454941c45d1b3a323f1433bd6"),  # BIP 173
+                         "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx")
+        self.assertEqual(address("ethereum", "ab" * 20), "0x" + "ab" * 20)
+        with self.assertRaises(Fail):
+            address("bitcoin", "0020" + "11" * 32)
+
+    def test_the_guardian_server_only_keeps_packages(self):
+        with tempfile.TemporaryDirectory() as directory:
+            w = Watch(Path(directory))  # opening the servers sends nothing yet
+            self.assertEqual(w.answer({"op": "info"})["profile"], "public-test")
+            for bad in ({"op": "guard", "id": "../x-alice"}, {"op": "send", "id": "ab" * 16 + "-bob", "raw": "00"}, {"op": "rpc"}):
+                with self.assertRaises((Fail, KeyError)):
+                    w.answer(bad)
+            package = {"version": 1, "party": "alice", "terms": self.terms("ethereum", "bitcoin"), "points": {},
+                       "destinations": {"short": "00"}, "branches": {}, "signed": {}}
+            with self.assertRaises(Fail):
+                w.answer({"op": "guard", "id": "ab" * 16 + "-bob", "package": package})
+            self.assertEqual(w.answer({"op": "guard", "id": "ab" * 16 + "-alice", "package": package}), {"points": {}})
+            self.assertEqual(len(w.guards), 1)
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    unittest.main()

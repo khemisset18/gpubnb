@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -59,6 +60,16 @@ class VaultTest(unittest.TestCase):
                       terms_for(self.me, self.peer, network="mainnet"), terms_for(self.me, self.peer, longLock=210)):
             with self.subTest(terms), self.assertRaises(Fail):
                 self.vault.open(SWAP, "alice", terms)
+
+    def test_the_first_payment_to_a_new_ethereum_account_has_enough_gas(self):
+        account = self.vault.accounts("swap-" + SWAP)["ethereum"]
+        contract = {"ethereum": {"network": "1337", "address": "11" * 20}}
+        self.vault.opened = lambda _swap: {"role": "alice", "terms": terms_for(self.me, self.peer, long="ethereum",
+                                                                               contracts=contract)}
+        paid = self.vault.answer({"op": "gas", "id": SWAP, "chain": "ethereum", "nonce": 0})
+        self.assertIn("830493e094" + account, paid["raw"])  # 300,000: Sepolia asks for 207,391
+        back = self.vault.answer({"op": "sweep", "id": SWAP, "chain": "ethereum", "nonce": 0, "value": "5"})
+        self.assertIn("82520894" + self.vault.accounts("wallet-main")["ethereum"], back["raw"])  # exactly 21,000
 
     def test_an_open_swap_cannot_change(self):
         self.vault.open(SWAP, "alice", terms_for(self.me, self.peer))
@@ -186,9 +197,20 @@ class VaultTest(unittest.TestCase):
         self.assertNotIn("17" * 32, (root / "seed").read_text())
 
     def test_stopping_the_program_forgets_the_keys(self):
-        root = self.locked("b").root
+        for n in range(12):  # an order to stop that arrives at a bad moment must not be lost
+            self.stop_once(f"b{n}")
+
+    def stop_once(self, name):
+        root = self.locked(name).root
         program = subprocess.Popen([sys.executable, str(APP / "agent" / "vault.py"), str(root)], stdout=subprocess.PIPE)
+        self.addCleanup(program.kill)
         program.stdout.readline()
+        for _ in range(100):  # "ready" is written just before the socket opens
+            try:
+                module_ask(root / "vault.sock", {"op": "status"})
+                break
+            except Fail:
+                time.sleep(0.02)
         module_ask(root / "vault.sock", {"op": "unlock", "password": PASSWORD})
         module_ask(root / "vault.sock", {"op": "wallet"})
         self.assertTrue(memory_directory(root).exists())

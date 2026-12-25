@@ -24,8 +24,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import hublink  # noqa: E402  (asks the hub for the speed of the clock before anything else is imported)
-from common import (CHAINS, DECIMALS, GAS, MAXIMUM, MINIMUM, SPEED, Fail, Unreachable, ask, require,  # noqa: E402
-                    serve, write_json)
+from common import (CHAINS, CONTRACTS, DECIMALS, GAS, GAS_PRICE, MAXIMUM, MINIMUM, PAY_AGAIN, PLANS, SLOW_SHORT,  # noqa: E402
+                    SPEED, TERMS_NETWORK, TICK, Fail, Unreachable, address, ask, require, serve, write_json)
 
 from account_nodes import EthNode, SolNode  # noqa: E402
 from account_terms import ACCOUNT_CHAINS  # noqa: E402
@@ -35,7 +35,6 @@ from swap_engine import FAST, FINAL_CONF, MIN_CONF, SLOW, Engine, check_terms, c
 from vault import UTXO, network_fee  # noqa: E402
 
 FINAL = ("settled", "refunded", "unexposed", "LOST")
-PLANS = {"rapide": 12, "normal": 45}  # real minutes before Bob may take his coins back
 
 
 class CoinNode(Node):
@@ -155,7 +154,7 @@ class Swap:
                 continue
             ready = False
             sent = self.data.setdefault("gas", {})
-            if time.time() - sent.get(chain, 0) > 90:  # never two payments for one need, unless the first was lost
+            if time.time() - sent.get(chain, 0) > PAY_AGAIN * 1.5:  # never two payments for one need, unless the first was lost
                 sent[chain] = time.time()
                 self.save()
                 self.wallet.pay_gas(self.id, chain)
@@ -246,12 +245,12 @@ class Swap:
         for chain in sorted({self.terms["long"], self.terms["short"]} & set(ACCOUNT_CHAINS)):
             account = self.terms["accounts"][self.role][chain]
             left = self.wallet.balance_of(chain, account)
-            keep = 21_000 * 300 * 10**9 if chain == "ethereum" else 5_000
+            keep = 21_000 * GAS_PRICE if chain == "ethereum" else 5_000
             if left <= 2 * keep:
                 continue
             done = False
             sent = self.data.setdefault("swept", {})
-            if time.time() - sent.get(chain, 0) > 60:
+            if time.time() - sent.get(chain, 0) > PAY_AGAIN:
                 sent[chain] = time.time()
                 self.save()
                 self.wallet.sweep(self.id, chain, account, left - keep)
@@ -358,12 +357,12 @@ class Wallet:
                 if chain in UTXO:
                     found = self.coins(chain)
                     free, pending = sum(c["value"] for c in found["coins"]), found["pending"]
-                    address = self.own["spk"][chain]
+                    raw = self.own["spk"][chain]
                 else:
-                    address = self.own["accounts"][chain]
-                    free, pending = self.balance_of(chain, address), 0
+                    raw = self.own["accounts"][chain]
+                    free, pending = self.balance_of(chain, raw), 0
                 out[chain] = {"free": str(free), "pending": str(pending), "inSwaps": str(locked.get(chain, 0)),
-                              "receive": address, "ok": True}
+                              "receive": address(chain, raw), "ok": True}
             except Fail as error:
                 out[chain] = {"ok": False, "problem": str(error)[:200], "inSwaps": str(locked.get(chain, 0))}
         return out
@@ -385,7 +384,7 @@ class Wallet:
         """Time-locks of a plan, wide enough for the order of the two refunds even with unlucky block times."""
         short_seconds = PLANS[plan] * 60 * SPEED
         short_blocks = math.ceil(short_seconds / CHAINS[short]["seconds"])
-        long_seconds = (short_blocks * CHAINS[short]["seconds"] * SLOW + 1800) / FAST * 1.1
+        long_seconds = (short_blocks * CHAINS[short]["seconds"] * SLOW_SHORT.get(short, SLOW) + 1800) / FAST * 1.1
         long_blocks = math.ceil(long_seconds / CHAINS[long]["seconds"]) + 3
         require(safe_order(long, long_blocks, short, short_blocks), "unsafe plan")
         require(short_blocks > claim_margin(short) + MIN_CONF + 4, "this plan is too short for this coin")
@@ -394,13 +393,14 @@ class Wallet:
 
     def _expected(self, r, alice, bob):
         used = {r["long"], r["short"]} & set(ACCOUNT_CHAINS)
-        terms = {"version": 1, "network": "regtest", "long": r["long"], "short": r["short"], "feeBps": 0,
+        terms = {"version": 1, "network": TERMS_NETWORK, "long": r["long"], "short": r["short"], "feeBps": 0,
                  "alice": alice["public"], "bob": bob["public"], "longAmount": int(r["longAmount"]),
                  "shortAmount": int(r["shortAmount"])}
         if used:
-            info = self.hub.info()["chains"]
+            info = CONTRACTS or {c: {"network": i["network"], "address": i["contract"]}
+                                 for c, i in self.hub.info()["chains"].items()}
             terms["accounts"] = {p: {c: k["accounts"][c] for c in sorted(used)} for p, k in (("alice", alice), ("bob", bob))}
-            terms["contracts"] = {c: {"network": info[c]["network"], "address": info[c]["contract"]} for c in sorted(used)}
+            terms["contracts"] = {c: info[c] for c in sorted(used)}
         for leg in ("long", "short"):
             require(MINIMUM[r[leg]] <= terms[leg + "Amount"] <= MAXIMUM[r[leg]], f"{r[leg]}: amount outside the test limits")
         return terms
@@ -452,7 +452,7 @@ class Wallet:
             except Exception as error:  # pylint: disable=broad-except
                 swap.live["error"] = f"{type(error).__name__}: {error}"[:300]
                 print(swap.id, swap.live["error"], flush=True)
-            time.sleep(1.5)
+            time.sleep(TICK)
 
     def run(self):
         running = {}
@@ -476,6 +476,8 @@ class Wallet:
         op = r["op"]
         if op == "balances":
             return self.balances()
+        if op == "info":
+            return self.hub.info()
         if op == "limits":
             return {c: {"min": str(MINIMUM[c]), "max": str(MAXIMUM[c]), "decimals": DECIMALS.get(c, 8), "fees": self.fees(c)}
                     for c in MINIMUM}
@@ -496,6 +498,7 @@ class Wallet:
         if op == "cancel":
             return self.swaps[r["id"]].cancel()
         if op == "faucet":
+            require(TERMS_NETWORK == "regtest", "no faucet on public networks")
             to = self.own["spk"].get(r["chain"]) or self.own["accounts"][r["chain"]]
             return self.hub.node({"op": "faucet", "chain": r["chain"], "to": to})
         if op == "guard-state":

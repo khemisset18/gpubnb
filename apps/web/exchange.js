@@ -27,6 +27,7 @@ function put(id, key, build) {
   $(id).replaceChildren(...build());
 }
 
+const isPublic = () => state?.profile === "public-test";
 const ticker = (c) => state?.tickers?.[c] ?? c;
 const decimals = (c) => state?.limits?.[c]?.decimals ?? { ethereum: 18, solana: 9 }[c] ?? 8;
 function units(atomic, chain, most = 8) {
@@ -139,7 +140,7 @@ function drawBook() {
 }
 
 async function accept(o, button) {
-  const plan = el("select", {}, el("option", { value: "rapide" }, "rapide — environ 12 minutes"), el("option", { value: "normal" }, "normal — environ 45 minutes"));
+  const plan = el("select", {}, el("option", { value: "rapide" }, `rapide — environ ${isPublic() ? "2 h 30" : "12 minutes"}`), el("option", { value: "normal" }, `normal — environ ${isPublic() ? "5 heures" : "45 minutes"}`));
   const ok = await ask("Accepter cette offre ?", [
     el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", money(o.wantAmount, o.want)], ["Vous recevez", money(o.giveAmount, o.give)], ["Taux", rate(o.giveAmount, o.give, o.wantAmount, o.want)],
       ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(o.want, o.give)]])),
@@ -191,7 +192,7 @@ function drawSwaps() {
   put("requests", [asks, waiting], () => [...asks.map((d) => el("article", { class: "ex-card ex-swap" },
     el("header", {}, el("h2", {}, `${d.peerName || d.peer} accepte votre offre`), el("span", { class: "when" }, clock(d.at))),
     el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", money(d.giveAmount, d.give)], ["Vous recevez", money(d.wantAmount, d.want)], ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(d.give, d.want)],
-      ["Remboursement", d.plan === "rapide" ? "après environ 30 minutes si l'autre disparaît" : "après environ 1 h 50 si l'autre disparaît"]])),
+      ["Remboursement", isPublic() ? "automatique, plusieurs heures après, si l'autre disparaît" : d.plan === "rapide" ? "après environ 30 minutes si l'autre disparaît" : "après environ 1 h 50 si l'autre disparaît"]])),
     el("p", { class: "ex-note" }, `Vous déposez en premier. Laissez cet ordinateur allumé pendant l'échange. ${FEE_NOTE}`),
     el("div", { class: "ex-actions" }, el("button", { class: "button button-primary", onclick: (e) => run(e.target, () => post("/api/confirm", { id: d.id }), "Échange confirmé.") }, "Confirmer l'échange"),
       el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/decline", { id: d.id }), "Demande refusée.") }, "Refuser")))),
@@ -258,11 +259,11 @@ function drawWallet() {
   const list = inOrder(state.balances);
   put("balances", list, () => (list.length ? list.map(([c, b]) => el("tr", {}, el("td", {}, el("b", {}, ticker(c)), ` ${NAMES[c]}`), ...(b.ok ? [el("td", {}, units(b.free, c)), el("td", {}, units(b.pending, c))]
     : [el("td", { colspan: 2, class: "wait-text" }, "solde indisponible")]), el("td", {}, units(b.inSwaps, c)),
-  el("td", {}, el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/faucet", { chain: c }), `Pièces ${ticker(c)} de test envoyées. Elles arrivent dans quelques secondes.`) }, "Recevoir des pièces de test")))) : [el("tr", {}, el("td", { colspan: 5 }, "Lecture des soldes…"))]));
+  el("td", {}, isPublic() ? el("code", { class: "ex-address" }, b.receive ?? "") : el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/faucet", { chain: c }), `Pièces ${ticker(c)} de test envoyées. Elles arrivent dans quelques secondes.`) }, "Recevoir des pièces de test")))) : [el("tr", {}, el("td", { colspan: 5 }, "Lecture des soldes…"))]));
 }
 function drawNetworks() {
   const list = inOrder(state.networks ?? {});
-  $("network-lead").textContent = state.speed ? `Réseaux privés du PC 1. Le temps y passe ${state.speed} fois plus vite que sur les vrais, pour que vos essais durent quelques minutes.` : "Lecture de l'état des réseaux…";
+  $("network-lead").textContent = isPublic() ? "Réseaux publics de test. Votre ordinateur interroge lui-même deux services indépendants par monnaie." : state.speed ? `Réseaux privés du PC 1. Le temps y passe ${state.speed} fois plus vite que sur les vrais, pour que vos essais durent quelques minutes.` : "Lecture de l'état des réseaux…";
   const node = (n) => (n ? el("td", { class: n.ok ? null : "bad-text" }, n.ok ? `bloc ${n.height.toLocaleString("fr-FR")}` : "ne répond pas", el("br"), el("small", {}, n.software)) : el("td", {}, "—"));
   put("networks", list, () => list.map(([c, n]) => { const good = n.nodes.every((x) => x.ok) && !n.problem;
     return el("tr", {}, el("td", {}, el("b", {}, ticker(c)), ` ${NAMES[c]}`), el("td", { class: good ? "ok-text" : "bad-text" }, good ? (n.active ? "en marche" : "prêt, au repos") : (n.problem ?? "un nœud est arrêté")), node(n.nodes[0]), node(n.nodes[1])); }));
@@ -284,6 +285,10 @@ function draw() {
   for (const v of VIEWS) $(`view-${v}`).hidden = !ready || v !== here;
   for (const a of $("tabs").querySelectorAll("a")) { if (a.hash === `#${here}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
   $("who").textContent = state?.account ? `${state.account.name} · ${state.account.id}` : "";
+  if (isPublic()) {
+    $("mode-text").textContent = "Réseaux publics de test. N'envoyez jamais de vraies pièces ici.";
+    $("wallet-lead").textContent = "Ces pièces n'ont aucune valeur. Pour en recevoir, envoyez des pièces de test à l'adresse affichée.";
+  }
   alerts();
   if (state) { $("form-account").hidden = Boolean(state.account); $("form-link").hidden = !state.account || state.linked; }
   if (ready && state.pairs) { drawBook(); drawCreate(); drawSwaps(); drawWallet(); drawNetworks(); }

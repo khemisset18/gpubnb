@@ -30,7 +30,21 @@ const LOCALE = /^\/locales\/[a-z]{2}\.json$/;
 export const TICKERS = Object.freeze({ bitcoin: "BTC", litecoin: "LTC", dogecoin: "DOGE", zcash: "ZEC", "bitcoin-cash": "BCH",
   pearl: "PRL", ethereum: "ETH", solana: "SOL", monero: "XMR" });
 const DECIMALS = { ethereum: 18, solana: 9 };
-const NETWORKS = { pearl: "simnet", ethereum: "private", solana: "localnet" };
+// Same two profiles as common.py; anything else stops the program there.
+export const PUBLIC = process.env.GPUBNB_NETWORKS === "public-test";
+const NETWORKS = PUBLIC ? { bitcoin: "signet", ethereum: "sepolia", solana: "devnet" } : { pearl: "simnet", ethereum: "private", solana: "localnet" };
+const ENVIRONMENT = { environment: PUBLIC ? "PUBLIC_TEST" : "LABORATORY" };
+// Qualification only: a pair tested in the laboratory may be tried once on public test networks, before the policy opens
+// it. "bitcoin:ethereum bitcoin:solana". Never a held pair, never one without a protocol.
+const TRIALS = new Set(PUBLIC ? (process.env.GPUBNB_TRIAL ?? "").split(" ").filter(Boolean).map((x) => x.split(":").sort().join(":")) : []);
+const onTrial = (p) => p.reason === "NOT_TESTED_ON_PUBLIC_NETWORK" && TRIALS.has([p.a, p.b].sort().join(":"));
+const directPairs = () => listDirectPairs(ENVIRONMENT).map((p) => (onTrial(p) ? { ...p, admissible: true, reason: null, detail: null } : p));
+function assertOpen(offer) {
+  const pair = directPairs().find((p) => [p.a, p.b].includes(offer.giveAsset.chainId) && [p.a, p.b].includes(offer.wantAsset.chainId));
+  if (!pair || !onTrialNames(pair)) { assertDirectOffer(offer, ENVIRONMENT); return; }
+  for (const a of [offer.giveAsset, offer.wantAsset]) if (a.networkId !== asset(a.chainId).networkId) throw new Error("another network");
+}
+const onTrialNames = (p) => p.admissible && TRIALS.has([p.a, p.b].sort().join(":"));
 export const PLANS = Object.freeze(["rapide", "normal"]);
 const ANSWER_MS = 5 * 60_000;
 
@@ -133,7 +147,10 @@ export class Exchange {
     const link = readLink(code);
     const previous = this.link;
     this.link = link;
-    try { await this.askHub("/node", { op: "info" }, 8000); } catch (error) {
+    try {
+      const { result } = await this.askHub("/node", { op: "info" }, 8000);
+      need((result?.profile ?? "lab") === (PUBLIC ? "public-test" : "lab"), "Ce code de liaison est celui d'autres réseaux.");
+    } catch (error) {
       this.link = previous;
       throw error instanceof Refused ? error : new Refused(`PC 1 injoignable à l'adresse ${link.host}. Est-il démarré, et sur le même réseau ?`);
     }
@@ -147,7 +164,7 @@ export class Exchange {
     need(this.account, "Créez d'abord votre compte.");
     need(Object.hasOwn(TICKERS, give) && Object.hasOwn(TICKERS, want) && give !== want, "Choisissez deux monnaies différentes.");
     const [giveAsset, wantAsset] = [asset(give), asset(want)];
-    try { assertDirectOffer({ giveAsset, wantAsset }); } catch { throw new Refused(`${TICKERS[give]}/${TICKERS[want]} n'est pas proposée : aucun échange direct assez sûr.`); }
+    try { assertOpen({ giveAsset, wantAsset }); } catch { throw new Refused(`${TICKERS[give]}/${TICKERS[want]} n'est pas proposée : aucun échange direct assez sûr.`); }
     const life = Number(hours);
     need(Number.isInteger(life) && life >= 1 && life <= 72, "Durée de l'offre : 1 à 72 heures.");
     const [giveAmountAtomic, wantAmountAtomic] = [toAtomic(giveAmount, give), toAtomic(wantAmount, want)];
@@ -189,7 +206,7 @@ export class Exchange {
     need(offer.maker !== this.account.maker, "C'est votre propre offre.");
     need(PLANS.includes(plan), "Choisissez un délai de remboursement.");
     need(!Object.values(this.deals).some((d) => d.digest === digest && ["REQUESTED"].includes(d.status)), "Vous avez déjà demandé cette offre.");
-    assertDirectOffer(offer);
+    assertOpen(offer);
     await this.askWallet({ op: "affordable", give: offer.wantAsset.chainId, amount: offer.wantAmountAtomic, get: offer.giveAsset.chainId, getAmount: offer.giveAmountAtomic });
     const id = randomBytes(16).toString("hex");
     const { value: identity } = await this.askWallet({ op: "identity", id });
@@ -315,19 +332,19 @@ export class Exchange {
   }
 
   async state() {
-    const base = { mode: "TEST", realFunds: false, platformFeeBps: 0, tickers: TICKERS, now: Date.now(), linked: Boolean(this.link), hub: this.hubState,
+    const base = { mode: "TEST", realFunds: false, platformFeeBps: 0, tickers: TICKERS, now: Date.now(), profile: PUBLIC ? "public-test" : "lab", linked: Boolean(this.link), hub: this.hubState,
       account: this.account && { name: this.account.name, id: this.account.maker.slice(8, 20) } };
     if (!this.account || !this.link) return base;
     base.vault = await this.askVault({ op: "status" }).then((v) => v.state, () => "starting");
     if (base.vault !== "ready") return base;
     const [info, balances, limits, swaps] = await Promise.all([
-      this.#cached("info", 4000, async () => (await this.askHub("/node", { op: "info" }, 15_000)).result),
+      this.#cached("info", 4000, async () => (await this.askWallet({ op: "info" })).value),
       this.#cached("balances", 4000, async () => (await this.askWallet({ op: "balances" })).value),
       this.#cached("limits", 3_600_000, async () => (await this.askWallet({ op: "limits" })).value),
       this.#cached("swaps", 1200, async () => (await this.askWallet({ op: "swaps" })).value)]);
     if (limits.error) limits.at = 0;
     const chains = info.value?.chains ?? {};
-    const pairs = listDirectPairs({ environment: "LABORATORY" }).map(({ a, b, admissible, reason, detail }) => ({ a, b, reason, detail,
+    const pairs = directPairs().map(({ a, b, admissible, reason, detail }) => ({ a, b, reason, detail,
       admissible: admissible && Object.hasOwn(chains, a) && Object.hasOwn(chains, b) }));
     const offers = this.book.liveOffers().filter((o) => o.expiryUnixMs > Date.now() && pairs.some((p) => p.admissible
       && [p.a, p.b].includes(o.giveAsset.chainId) && [p.a, p.b].includes(o.wantAsset.chainId)))
@@ -382,6 +399,13 @@ export class Exchange {
     const swaps = (await this.askWallet({ op: "swaps" })).value;
     need(swaps.every((s) => s.phase === "done"), "Un échange est en cours : le portefeuille doit rester ouvert jusqu'à la fin.");
     this.children[0]?.kill();
+    for (let i = 0; i < 40; i += 1) { // say "locked" only once it is
+      if (i === 20) this.children[0]?.kill("SIGKILL"); // the next start removes the keys left in memory
+      const state = await this.askVault({ op: "status" }).then((v) => v.state, () => null);
+      if (state && state !== "ready") return;
+      await new Promise((r) => { setTimeout(r, 250); });
+    }
+    throw new Refused("Le portefeuille ne s'est pas verrouillé. Arrêtez l'échange avec ARRETER.");
   }
 
   stop() {
@@ -397,6 +421,7 @@ export function explain(text) {
   if ((m = /^([a-z-]+): amount outside/.exec(text))) return `Montant ${short(m[1])} hors des limites de test.`;
   if (/too short for this coin/.test(text)) return "Délai « rapide » trop court pour cette monnaie : choisissez « normal ».";
   if (/too late to cancel/.test(text)) return "Trop tard pour annuler : votre dépôt est déjà signé. Si l'autre disparaît, il vous revient automatiquement.";
+  if (/no faucet/.test(text)) return "Pas de robinet sur les réseaux publics : envoyez des pièces de test à votre adresse.";
   if (/one payment per minute/.test(text)) return "Robinet : une demande par minute et par monnaie.";
   if (/wrong password/.test(text)) return "Mot de passe incorrect.";
   if (/password too weak/.test(text)) return "Mot de passe trop simple : 10 caractères au moins, et variés.";

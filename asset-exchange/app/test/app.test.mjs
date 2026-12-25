@@ -161,7 +161,7 @@ test("a locked wallet shows nothing, and cannot be locked during a swap", async 
     wallet: async (r) => ({ value: r.op === "swaps" ? [{ phase }] : {} }) });
   u.createAccount("Testeur");
   u.link = link;
-  u.children = [{ kill: () => { killed += 1; } }];
+  u.children = [{ kill: () => { killed += 1; vault = "locked"; } }];
   const s = await u.state();
   assert.equal(s.vault, "locked");
   assert.equal(s.balances, undefined);
