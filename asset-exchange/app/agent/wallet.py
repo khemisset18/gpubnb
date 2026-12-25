@@ -25,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import hublink  # noqa: E402  (asks the hub for the speed of the clock before anything else is imported)
 from common import (CHAINS, CONTRACTS, DECIMALS, GAS, GAS_PRICE, MAXIMUM, MINIMUM, PAY_AGAIN, PLANS, SLOW_SHORT,  # noqa: E402
-                    SPEED, TERMS_NETWORK, TICK, Fail, Unreachable, address, ask, require, serve, write_json)
+                    SPEED, TERMS_NETWORK, TICK, Fail, Unreachable, ask, require, serve, write_json)
 
 from account_nodes import EthNode, SolNode  # noqa: E402
 from account_terms import ACCOUNT_CHAINS  # noqa: E402
@@ -358,21 +358,24 @@ class Wallet:
             require(to.hex() != account, "this is the address of this wallet")
             free, extra = self.balance_of(chain, account), {}
             node, options = self._account_options(chain, account)
+            unused = self.balance_of(chain, to.hex()) == 0
             if chain == "ethereum":  # a new account, or one with a program, costs more to pay
                 known = "0x" + to.hex()
-                extra["new"] = (node.rpc("eth_getCode", known, "latest") != "0x" or not (
-                    self.balance_of(chain, to.hex()) or int(node.rpc("eth_getTransactionCount", known, "latest"), 16)))
+                unused = unused and int(node.rpc("eth_getTransactionCount", known, "latest"), 16) == 0
+                extra["new"] = unused or node.rpc("eth_getCode", known, "latest") != "0x"
                 fee = GAS_PRICE * (300_000 if extra["new"] else 21_000)
             else:
                 fee = 5_000
                 least = 890_880  # rent: Solana refuses a new account, or a remainder, below this
                 left = free - fee - amount
                 require(everything or left == 0 or left >= least, "solana: the remainder would be too small")
-                require((free - fee if everything else amount) >= least or self.balance_of(chain, to.hex()) > 0,
+                require((free - fee if everything else amount) >= least or not unused,
                         "solana: amount too small for the network")
             amount = free - fee if everything else amount
             require(0 < amount <= free - fee, f"{chain}: not enough coins")
-            return {"amount": str(amount), "fee": str(fee)}, {**options, **extra}
+            # Nothing in these addresses, or in one written without capitals, reveals a typing error: say it is unused.
+            doubt = unused and (chain == "solana" or r["to"].strip() != destination.show(chain, to.hex()))
+            return {"amount": str(amount), "fee": str(fee), "doubt": doubt}, {**options, **extra}
         require(to.hex() != self.own["spk"][chain], "this is the address of this wallet")
         coins, picked, total = sorted(self.coins(chain)["coins"], key=lambda c: -c["value"])[:MAX_INPUTS], [], 0
         for c in coins:
@@ -451,7 +454,7 @@ class Wallet:
                     raw = self.own["accounts"][chain]
                     free, pending = self.balance_of(chain, raw), 0
                 out[chain] = {"free": str(free), "pending": str(pending), "inSwaps": str(locked.get(chain, 0)),
-                              "receive": address(chain, raw), "ok": True}
+                              "receive": destination.show(chain, raw), "ok": True}
             except Fail as error:
                 out[chain] = {"ok": False, "problem": str(error)[:200], "inSwaps": str(locked.get(chain, 0))}
         return out

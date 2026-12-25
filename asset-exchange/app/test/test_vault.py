@@ -13,6 +13,7 @@ from pathlib import Path
 APP = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(APP), str(APP / "agent")]
 from common import GAS, Fail, ask as module_ask, network_id  # noqa: E402,F401
+import destination  # noqa: E402
 import legs  # noqa: E402
 import lockbox  # noqa: E402
 import vault as module  # noqa: E402
@@ -63,8 +64,8 @@ class VaultTest(unittest.TestCase):
 
     def test_sending_needs_the_password_and_pays_the_typed_address_only(self):
         lock = self.locked("s")
-        to, own = "0014" + "77" * 20, lock.vault.spk("litecoin").hex()
-        order = {"op": "send", "chain": "litecoin", "to": to, "amount": str(10**8), "coins": [self.coin(5 * 10**8)]}
+        to, own, show = "0014" + "77" * 20, lock.vault.spk("litecoin").hex(), destination.show
+        order = {"op": "send", "chain": "litecoin", "to": show("litecoin", to), "amount": str(10**8), "coins": [self.coin(5 * 10**8)]}
         for bad in ({}, {"password": "wrong-password-9"}):
             with self.assertRaises((Fail, KeyError)):
                 lock.answer(order | bad)
@@ -73,10 +74,50 @@ class VaultTest(unittest.TestCase):
         raw = lock.answer(order | {"password": PASSWORD})["raw"]
         fee = module.network_fee("litecoin", 1, 2)
         self.assertIn("02" + (10**8).to_bytes(8, "little").hex() + "16" + to + (4 * 10**8 - fee).to_bytes(8, "little").hex() + "16" + own, raw)
-        for bad in ({"to": own}, {"to": "0014" + "77" * 19}, {"to": "a914" + "77" * 20 + "87"}, {"amount": "0"}, {"amount": "-5"},
+        for bad in ({"to": show("litecoin", own)}, {"to": to}, {"to": show("bitcoin", to)}, {"to": order["to"][:-1]}, {"amount": "0"}, {"amount": "-5"},
                     {"amount": "1"}, {"amount": str(5 * 10**8)}, {"coins": []}):
             with self.assertRaises(Fail, msg=str(bad)):
                 lock.answer(order | {"password": PASSWORD} | bad)
+
+    def test_every_coin_shows_an_address_that_it_reads_back(self):
+        key, script = "76a914" + "77" * 20 + "88ac", "a914" + "78" * 20 + "87"
+        point = "58" + "66" * 31
+        for chain, raw, start in (("bitcoin", "0014" + "77" * 20, "bcrt1q"), ("bitcoin", "0020" + "77" * 32, "bcrt1q"),
+                                  ("litecoin", "0014" + "77" * 20, "rltc1q"), ("litecoin", "5120" + "77" * 32, "rltc1p"),
+                                  ("pearl", "5120" + "77" * 32, "rprl1p"), ("dogecoin", key, "m"), ("dogecoin", script, "2"),
+                                  ("zcash", key, "tm"), ("zcash", script, "t2"), ("bitcoin-cash", key, "bchreg:q"),
+                                  ("bitcoin-cash", script, "bchreg:p"), ("ethereum", "77" * 20, "0x"), ("solana", point, "6")):
+            with self.subTest(chain=chain, raw=raw):
+                text = destination.show(chain, raw)
+                self.assertTrue(text.startswith(start), text)
+                self.assertEqual(destination.parse(chain, text).hex(), raw)
+                for i in range(len(text)):  # any single wrong letter; Solana has no checksum
+                    wrong = text[:i] + ("2" if text[i] != "2" else "3") + text[i + 1:]
+                    if chain not in ("ethereum", "solana"):
+                        with self.assertRaises(Fail, msg=wrong):
+                            destination.parse(chain, wrong)
+                for bad in (raw, "", "é" + text) + (() if chain == "solana" else (text[:-1], text + "q")):
+                    with self.assertRaises(Fail, msg=bad):
+                        destination.parse(chain, bad)
+                for other in ("bitcoin", "litecoin", "pearl", "dogecoin", "zcash", "bitcoin-cash", "ethereum", "solana"):
+                    if other != chain:
+                        with self.assertRaises(Fail, msg=other):
+                            destination.parse(other, text)
+
+    def test_published_addresses(self):
+        # CashAddr specification: the same key and script on the real network, and its test network
+        key = "76a91476a04053bda0a88bda5177b86a15c3b29f55987388ac"
+        self.assertEqual(destination.cash_address(bytes.fromhex(key), "bitcoincash"), "bitcoincash:qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6a")
+        self.assertEqual(destination.cash("BITCOINCASH:QPM2QSZNHKS23Z7629MMS6S4CWEF74VCWVY22GDX6A", "bitcoincash").hex(), key)
+        self.assertEqual(destination.cash("qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6a", "bitcoincash").hex(), key)
+        # Base58Check of the first Bitcoin block, and BIP 173 / BIP 350
+        self.assertEqual(destination.base58("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", (b"\0", b"\5")).hex(), "76a91462e907b15cbf27d5425399ebf6f0fb50ebb88f1888ac")
+        self.assertEqual(destination.segwit("bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0", "bc").hex(),
+                         "512079be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798")
+        for chain, real in (("bitcoin", "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"), ("bitcoin", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"),
+                            ("bitcoin-cash", "bitcoincash:qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6a"), ("bitcoin-cash", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")):
+            with self.assertRaises(Fail, msg=real):  # an address of a real network
+                destination.parse(chain, real)
 
     def test_the_first_payment_to_a_new_ethereum_account_has_enough_gas(self):
         account = self.vault.accounts("swap-" + SWAP)["ethereum"]

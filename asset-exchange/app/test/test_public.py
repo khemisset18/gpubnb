@@ -12,8 +12,9 @@ os.environ["GPUBNB_NETWORKS"] = "public-test"
 APP = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(APP), str(APP / "agent"), str(APP / "hub")]
 import common  # noqa: E402
-from common import CHAINS, CONTRACTS, Fail, Unreachable, address  # noqa: E402
+from common import CHAINS, CONTRACTS, Fail, Unreachable  # noqa: E402
 import destination  # noqa: E402
+from destination import show as address  # noqa: E402
 import sources  # noqa: E402
 import swap_engine  # noqa: E402
 import vault  # noqa: E402
@@ -127,9 +128,9 @@ class PublicTest(unittest.TestCase):
     def test_addresses(self):
         self.assertEqual(address("bitcoin", "0014751e76e8199196d454941c45d1b3a323f1433bd6"),  # BIP 173
                          "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx")
-        self.assertEqual(address("ethereum", "ab" * 20), "0x" + "ab" * 20)
-        with self.assertRaises(Fail):
-            address("bitcoin", "0020" + "11" * 32)
+        self.assertEqual(address("ethereum", "5aaeb6053f3e94c9b9a09f33669435e7ef1beaed"), "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed")
+        with self.assertRaises(Fail):  # neither a key nor a script known here
+            address("bitcoin", "5220" + "11" * 32)
 
     def test_only_a_sure_address_of_this_network_is_accepted(self):
         parse = destination.parse

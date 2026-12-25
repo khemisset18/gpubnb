@@ -33,8 +33,11 @@
 
 - BTC/ETH réglé dans les deux sens sur Signet et Sepolia, par l'application complète. BTC/DOGE réglé dans les deux sens sur Signet et Dogecoin Testnet, par le moteur. Preuves : `qualification/evidence/2026-12-26-public-app`.
 - Huit paires sont maintenant réussies en public : les cinq précédentes, BTC/DOGE, BTC/ETH et ETH/SOL (réglée le 25 décembre).
-- Bouton « Envoyer » essayé en public : un envoi BTC et deux envois ETH sont partis, un mauvais mot de passe est refusé. Réception pas encore vérifiée au moment d'écrire.
+- Bouton « Envoyer » essayé en public : un envoi BTC et deux envois ETH sont partis, un mauvais mot de passe est refusé. Les deux envois ETH sont arrivés ; l'envoi BTC est vu par le réseau et attend un bloc.
 - En cours : BTC/SOL dans les deux sens par l'application ; remboursement BTC avec les deux personnes absentes ; remboursement DOGE.
+
+- Adresses normales pour les huit monnaies, affichées et relues par le même code (`agent/destination.py`). Les nœuds Bitcoin, Litecoin, Dogecoin, Bitcoin Cash et Pearl les relisent vers la même sortie ; Zebra (ZEC) les déclare valides. Un envoi de chaque monnaie est arrivé au laboratoire.
+- Adresse SOL, ou ETH écrite sans majuscules, qui n'a jamais servi : la page prévient avant l'envoi, car une faute de frappe ne peut pas y être détectée. C'est une limite de ces adresses, pas une protection complète.
 
 ## Comment reprendre
 

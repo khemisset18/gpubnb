@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Every coin sent from user A to user B on the laboratory networks, through the interface of the page.
 //   node send.mjs <port A> <port B> [chains]      both users linked, open, password "essai-sans-valeur-7"
+import { generateKeyPairSync, randomBytes } from "node:crypto";
+
 const [portA, portB, only] = process.argv.slice(2);
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const state = async (port) => (await fetch(`http://127.0.0.1:${port}/api/state`)).json();
@@ -19,6 +21,12 @@ const until = async (what, test) => {
   }
 };
 const need = (ok, text) => { if (!ok) throw new Error(text); };
+const newSolana = () => {
+  let n = BigInt(`0x${generateKeyPairSync("ed25519").publicKey.export({ type: "spki", format: "der" }).subarray(-32).toString("hex")}`);
+  let text = "";
+  for (; n; n /= 58n) text = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"[Number(n % 58n)] + text;
+  return text;
+};
 const AMOUNT = { ethereum: "0,5", solana: "0,5", dogecoin: "50", zcash: "0,02" };
 
 async function one(chain) {
@@ -29,6 +37,8 @@ async function one(chain) {
   const order = { chain, to: b0.receive, amount: AMOUNT[chain] ?? "0,1" };
   const quote = await post(portA, "/api/quote", order);
   need(quote.ok, `${chain} quote: ${quote.error}`);
+  const unused = { ethereum: `0x${randomBytes(20).toString("hex")}`, solana: newSolana() }[chain];
+  if (unused) need((await post(portA, "/api/quote", { ...order, to: unused })).doubt === true, `${chain}: unused address not announced`);
   const send = { chain, to: order.to, amount: quote.amount, fee: quote.fee, password: "essai-sans-valeur-7" };
   need(!(await post(portA, "/api/send", { ...send, password: "wrong-password-9" })).ok, `${chain}: sent without the password`);
   need(!(await post(portA, "/api/send", { ...send, to: order.to.slice(0, -2) })).ok, `${chain}: cut address accepted`);

@@ -83,7 +83,7 @@ function say(text, kind) {
 }
 function ask(title, body, yes) {
   $("dialog-title").textContent = title;
-  $("dialog-body").replaceChildren(...body);
+  $("dialog-body").replaceChildren(...body.filter(Boolean));
   $("dialog-yes").hidden = !yes;
   $("dialog-yes").textContent = yes ?? "";
   $("dialog-no").textContent = yes ? "Retour" : "Fermer";
@@ -349,6 +349,7 @@ $("form-send").addEventListener("submit", async (e) => {
   const ok = await ask("Envoyer ces pièces ?", [
     el("dl", { class: "ex-summary" }, ...summary([["Montant", money(quote.amount, chain)], ["À l'adresse", el("code", { class: "ex-address" }, to)], ["Frais de réseau, au plus", money(quote.fee, chain)], ["Commission GPUbnb", "0 %"]])),
     el("p", {}, "Comparez l'adresse avec l'original, du début à la fin. Un envoi ne peut pas être annulé."),
+    quote.doubt && el("p", { class: "ex-alert" }, `Cette adresse ${ticker(chain)} n'a jamais servi, et une faute de frappe ne peut pas y être détectée. Si une seule lettre est fausse, les pièces sont perdues. Collez l'adresse, ne la recopiez pas à la main.`),
     el("label", { for: "send-password" }, "Votre mot de passe"), password], "Envoyer");
   const typed = password.value;
   password.value = "";

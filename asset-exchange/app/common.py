@@ -85,33 +85,6 @@ def network_id(chain: str) -> str:
     return NETWORK_IDS.get(chain, "regtest")
 
 
-def address(chain: str, raw: str) -> str:
-    """What a person types in another wallet to pay here. Public test networks only: elsewhere the script is shown."""
-    if PROFILE != "public-test":
-        return raw
-    if chain == "ethereum":
-        return "0x" + raw
-    if chain == "solana":
-        import sol_leg  # pylint: disable=import-outside-toplevel
-        return sol_leg.b58(bytes.fromhex(raw))
-    return segwit_address(bytes.fromhex(raw), "tb")
-
-
-def segwit_address(spk: bytes, prefix: str) -> str:
-    """Bech32 address of a witness v0 key hash (BIP 173)."""
-    require(len(spk) == 22 and spk[:2] == b"\0\x14", "not a key hash output")
-    bits = "".join(f"{b:08b}" for b in spk[2:])
-    data, check = [0] + [int(bits[i:i + 5], 2) for i in range(0, 160, 5)], 1
-    for v in [ord(c) >> 5 for c in prefix] + [0] + [ord(c) & 31 for c in prefix] + data + [0] * 6:
-        top = check >> 25
-        check = (check & 0x1FFFFFF) << 5 ^ v
-        for i, g in enumerate((0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3)):
-            check ^= g if top >> i & 1 else 0
-    check ^= 1
-    data += [check >> 5 * (5 - i) & 31 for i in range(6)]
-    return prefix + "1" + "".join("qpzry9x8gf2tvdw0s3jn54khce6mua7l"[d] for d in data)
-
-
 def write_json(path: Path, value) -> None:
     """Whole or not at all, whatever happens to the computer."""
     temporary = path.with_name(path.name + ".tmp")
