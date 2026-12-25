@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""The vault against hostile requests, without any node. python3 test/test_vault.py"""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+APP = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(APP), str(APP / "agent")]
+from common import GAS, Fail, network_id  # noqa: E402,F401
+import legs  # noqa: E402
+import vault as module  # noqa: E402
+from vault import Vault, legacy_output, own_spk, restore  # noqa: E402
+from doge_leg import serialize_legacy_tx  # noqa: E402
+from segwit_v0 import dsha  # noqa: E402
+from swap_engine import scripts  # noqa: E402
+
+SWAP = "ab" * 16
+
+
+def terms_for(alice, bob, long="litecoin", short="dogecoin", **changes):
+    terms = {"version": 1, "network": "regtest", "long": long, "short": short, "feeBps": 0, "alice": alice, "bob": bob,
+             "longAmount": 10**8, "shortAmount": 500 * 10**8, "longStart": 100, "shortStart": 100, "longLock": 700,
+             "shortLock": 400, "secretHash": hashlib.sha256(b"x" * 32).hexdigest()}
+    return terms | changes
+
+
+class VaultTest(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name) / "a"
+        self.root.mkdir(mode=0o700)
+        self.vault = Vault(self.root)
+        self.me = self.vault.key("swap-" + SWAP).public.hex()
+        self.peer = self.vault.key("swap-" + "cd" * 16).public.hex()
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def coin(self, value, n=1):
+        return {"txid": f"{n:064x}", "vout": 0, "value": value}
+
+    def test_nothing_is_signed_for_a_swap_that_was_not_opened(self):
+        for request in ({"op": "deposit", "id": SWAP, "coins": [self.coin(10**9)]},
+                        {"op": "gas", "id": SWAP, "chain": "ethereum", "nonce": 0}):
+            with self.assertRaises(Fail):
+                self.vault.answer(request)
+
+    def test_terms_for_someone_else_or_with_a_commission_are_refused(self):
+        # longLock=210: Alice could take her coins back before Bob's refund opens
+        for terms in (terms_for(self.peer, self.me), terms_for(self.me, self.peer, feeBps=1),
+                      terms_for(self.me, self.peer, network="mainnet"), terms_for(self.me, self.peer, longLock=210)):
+            with self.subTest(terms), self.assertRaises(Fail):
+                self.vault.open(SWAP, "alice", terms)
+
+    def test_an_open_swap_cannot_change(self):
+        self.vault.open(SWAP, "alice", terms_for(self.me, self.peer))
+        with self.assertRaises(Fail):
+            self.vault.open(SWAP, "alice", terms_for(self.me, self.peer, longAmount=2 * 10**8))
+
+    def test_deposit_pays_the_lock_and_the_user_only(self):
+        terms = terms_for(self.me, self.peer)
+        self.vault.open(SWAP, "alice", terms)
+        done = self.vault.answer({"op": "deposit", "id": SWAP, "coins": [self.coin(5 * 10**8)]})
+        raw, lock = bytes.fromhex(done["raw"]), b"\0\x20" + hashlib.sha256(scripts(terms)["long"]).digest()
+        self.assertIn((10**8).to_bytes(8, "little") + bytes([len(lock)]) + lock, raw)
+        own = self.vault.spk("litecoin")
+        self.assertEqual(raw.count(own), 1, "change comes back to the user")
+        fee = module.network_fee("litecoin", 1, 2)
+        self.assertIn((4 * 10**8 - fee).to_bytes(8, "little") + bytes([len(own)]) + own, raw)
+
+    def test_not_enough_or_too_many_coins(self):
+        self.vault.open(SWAP, "alice", terms_for(self.me, self.peer))
+        for coins in ([], [self.coin(10**8)], [self.coin(10**8, n) for n in range(1, 63)]):
+            with self.assertRaises(Fail):
+                self.vault.deposit(SWAP, coins)
+
+    def test_a_node_cannot_lie_about_a_dogecoin_amount(self):
+        self.vault.open(SWAP, "bob", terms_for(self.peer, self.me))
+        outputs = [(7, b"\x51"), (900 * 10**8, self.vault.spk("dogecoin"))]
+        raw = serialize_legacy_tx(1, [{"txid": "11" * 32, "vout": 0, "sequence": 0}], [b"\x01\x02"], outputs, 0)
+        self.assertEqual([legacy_output(raw, n) for n in (0, 1)], [7, 900 * 10**8])
+        coin = {"txid": dsha(raw)[::-1].hex(), "vout": 1, "value": 900 * 10**8, "raw": raw.hex()}
+        self.vault.deposit(SWAP, [coin])
+        for lie in ({"value": 600 * 10**8}, {"txid": "22" * 32}, {"vout": 0}, {"raw": raw.hex()[:-2] + "01"}):
+            with self.assertRaises(Fail):
+                self.vault.deposit(SWAP, [coin | lie])
+
+    def test_child_pays_the_user_with_a_bounded_fee(self):
+        good = self.vault.child("litecoin", self.coin(10**8), 5_000)
+        self.assertIn(self.vault.spk("litecoin"), bytes.fromhex(good["raw"]))
+        for fee, value in ((10**7, 10**8), (0, 10**8), (-5, 10**8), (5_000, 6_000)):
+            with self.assertRaises(Fail):
+                self.vault.child("litecoin", self.coin(value), fee)
+
+    def test_unknown_operations_are_refused(self):
+        for op in ("send", "key", "sign", "seed", "export"):
+            with self.assertRaises(Fail):
+                self.vault.answer({"op": op})
+        for bad in ("../x", "", "AB" * 16, "ab"):
+            with self.assertRaises(Fail):
+                self.vault.answer({"op": "secret", "id": bad})
+
+    def test_backup_gives_back_the_same_wallet(self):
+        words = self.vault.answer({"op": "backup"})
+        other = Path(self.temporary.name) / "b"
+        other.mkdir(mode=0o700)
+        with self.assertRaises(Fail):
+            restore(other, words[:-1] + ("0" if words[-1] != "0" else "1"))
+        restore(other, words)
+        again = Vault(other)
+        for chain in module.UTXO:
+            self.assertEqual(again.spk(chain), self.vault.spk(chain))
+        self.assertEqual(again.accounts("wallet-main"), self.vault.accounts("wallet-main"))
+        self.assertEqual(again.answer({"op": "secret", "id": SWAP}), self.vault.answer({"op": "secret", "id": SWAP}))
+        with self.assertRaises(Fail):
+            restore(other, words)
+
+    def test_files_are_private(self):
+        self.vault.open(SWAP, "alice", terms_for(self.me, self.peer))
+        for path in self.root.rglob("*"):
+            self.assertEqual(path.stat().st_mode & 0o077, 0, path)
+
+    def test_refuses_a_directory_open_to_others(self):
+        os.chmod(self.root, 0o755)
+        done = subprocess.run([sys.executable, str(APP / "agent" / "vault.py"), str(self.root)], capture_output=True, timeout=20)
+        self.assertNotEqual(done.returncode, 0)
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    unittest.main()

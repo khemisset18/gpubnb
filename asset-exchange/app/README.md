@@ -15,6 +15,7 @@ Essais, sous Linux ou WSL :
 
 ```sh
 node --test app/test/app.test.mjs                          # règles, sans blockchain
+python3 app/test/test_vault.py                               # demandes malveillantes au coffre
 node app/test/e2e.mjs <hub> 7411 7412 litecoin 1 dogecoin 500   # un échange entre deux utilisateurs
 app/test/failures.sh late-b <hub> <dossier A> 7411 <dossier B> 7412 litecoin 1 dogecoin 500
 node app/test/ui.mjs <navigateur> <dossier des captures>   # par la vraie page
