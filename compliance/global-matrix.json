@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "statuses": [
   "NON COMMENCÉ",
   "EN DÉVELOPPEMENT",
@@ -2058,6 +2058,117 @@
     "ni le sigle PRL ni l'adresse ne prouvent le réseau Pearl",
     "pearld 1.5.8 et 1.6.3 incompatibles sur une même chaîne Simnet",
     "désactivé"
+   ]
+  },
+  {
+   "domain": "exchange",
+   "id": "pair-eth",
+   "name": "Paires ETH avec LTC, BTC, DOGE, ZEC, BCH, PRL et SOL",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Absente du projet d'échange",
+   "recovered": "—",
+   "changes": "jambe ETH ajoutée : contrat EtherSwap de Boltz, non modifié (25/12)",
+   "tests": "moteur swap_engine, vrais nœuds, réseaux privés : 2 sens, règlement, remboursements, 22 coupures brutales, pannes, coupure totale, cas propres aux comptes ; ETH/SOL sur Sepolia et Devnet : règlement et remboursement dans les deux sens (25/12)",
+   "results": "48 réussis par paire, séries rejouées comprises ; ETH/SOL : 44, contrôles de comptes en cours (25/12)",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-25-eth-sol/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/account-chains/README.md"
+    },
+    {
+     "kind": "test",
+     "ref": "asset-exchange/qualification/pairs/test_accounts.py"
+    }
+   ],
+   "licences": "EtherSwap MIT",
+   "blockers": [
+    "réseau public : seule ETH/SOL essayée (Sepolia et Devnet)",
+    "frais Mainnet non mesurés",
+    "signataire matériel non essayé",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR",
+    "serveurs publics gratuits vite saturés",
+    "règles Amsterdam d'Ethereum vues seulement sur Sepolia",
+    "désactivé"
+   ]
+  },
+  {
+   "domain": "exchange",
+   "id": "pair-sol",
+   "name": "Paires SOL avec LTC, BTC, DOGE, ZEC, BCH et PRL",
+   "status": "TESTÉ EN LABORATOIRE",
+   "initialState": "Absente du projet d'échange",
+   "recovered": "—",
+   "changes": "jambe SOL ajoutée : petit programme écrit pour le projet, sans autorité de mise à jour (25/12)",
+   "tests": "moteur swap_engine, vrais nœuds, réseaux privés : 2 sens, règlement, remboursements, 22 coupures brutales, pannes, coupure totale, cas propres aux comptes",
+   "results": "47 ou 48 réussis par paire, séries rejouées comprises (25/12)",
+   "evidence": [
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/evidence/2026-12-25-eth-sol/REPORT.md"
+    },
+    {
+     "kind": "doc",
+     "ref": "asset-exchange/qualification/account-chains/README.md"
+    },
+    {
+     "kind": "test",
+     "ref": "asset-exchange/qualification/pairs/test_accounts.py"
+    }
+   ],
+   "licences": "programme du projet",
+   "blockers": [
+    "réseau public : seule ETH/SOL essayée (Sepolia et Devnet)",
+    "frais Mainnet non mesurés",
+    "signataire matériel non essayé",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR",
+    "serveurs publics gratuits vite saturés",
+    "programme Solana écrit ici et non audité",
+    "un seul validateur en laboratoire",
+    "désactivé"
+   ]
+  },
+  {
+   "domain": "exchange",
+   "id": "pair-eth-xmr",
+   "name": "Paire ETH/XMR",
+   "status": "NON COMMENCÉ",
+   "initialState": "Absente du projet d'échange",
+   "recovered": "—",
+   "changes": "paire laissée désactivée (25/12)",
+   "tests": "aucun",
+   "results": "aucun échange direct ; la paire n'est pas proposée",
+   "evidence": [],
+   "licences": "—",
+   "blockers": [
+    "une implémentation publiée existe, sans nouvelle version depuis décembre 2023 : contrat maintenu et audité nécessaire",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR",
+    "AMLR art. 79 (XMR)"
+   ]
+  },
+  {
+   "domain": "exchange",
+   "id": "pair-xmr-sol",
+   "name": "Paire XMR/SOL",
+   "status": "NON COMMENCÉ",
+   "initialState": "Absente du projet d'échange",
+   "recovered": "—",
+   "changes": "paire laissée désactivée (25/12)",
+   "tests": "aucun",
+   "results": "aucun échange direct ; la paire n'est pas proposée",
+   "evidence": [],
+   "licences": "—",
+   "blockers": [
+    "aucun protocole publié et audité trouvé ; en écrire un serait de la cryptographie nouvelle",
+    "audit indépendant",
+    "avis juridique MiCA/AMLR",
+    "AMLR art. 79 (XMR)"
    ]
   },
   {
