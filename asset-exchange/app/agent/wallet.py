@@ -32,7 +32,8 @@ from account_terms import ACCOUNT_CHAINS  # noqa: E402
 from guardian import prepare  # noqa: E402
 from lab_nodes import Node  # noqa: E402
 from swap_engine import FAST, FINAL_CONF, MIN_CONF, SLOW, Engine, check_terms, claim_margin, safe_order  # noqa: E402
-from vault import UTXO, network_fee  # noqa: E402
+import destination  # noqa: E402
+from vault import DUST, MAX_INPUTS, UTXO, network_fee  # noqa: E402
 
 FINAL = ("settled", "refunded", "unexposed", "LOST")
 
@@ -283,6 +284,10 @@ class Wallet:
         self.cache, self.reserved_path = {}, root / "reserved.json"
         self.reserved = json.loads(self.reserved_path.read_text()) if self.reserved_path.exists() else {}
         self.own = self.vault({"op": "wallet"})
+        self.sent_path, self.spent = root / "sent.json", set()
+        self.sent = json.loads(self.sent_path.read_text()) if self.sent_path.exists() else []
+        for one in self.sent:  # a payment nobody could confirm: its coins stay aside
+            self.spent |= set(one.get("points") or [])
         (root / "swaps").mkdir(mode=0o700, exist_ok=True)
         for folder in (root / "swaps").iterdir():
             if (folder / "swap.json").exists():
@@ -297,7 +302,7 @@ class Wallet:
 
     def coins(self, chain):
         found = self.hub.node({"op": "coins", "chain": chain, "spk": self.own["spk"][chain]})
-        taken = {p for points in self.reserved.values() for p in points}
+        taken = {p for points in self.reserved.values() for p in points} | self.spent
         found["coins"] = [c for c in found["coins"] if f"{c['txid']}:{c['vout']}" not in taken]
         return found
 
@@ -342,6 +347,90 @@ class Wallet:
         node, options = self._account_options(chain, account)
         node.send(bytes.fromhex(self.vault({"op": "sweep", "id": swap, "chain": chain, "value": str(value),
                                             **options})["raw"]))
+
+    def prepare(self, r: dict) -> tuple[dict, dict]:
+        """What one payment to another person will be. Nothing is signed. amount: atomic units, or "all"."""
+        chain, everything = r["chain"], r["amount"] == "all"
+        to, amount = destination.parse(chain, r["to"]), 0 if everything else int(r["amount"])
+        require(everything or amount > 0, "nothing to send")
+        if chain in ACCOUNT_CHAINS:
+            account = self.own["accounts"][chain]
+            require(to.hex() != account, "this is the address of this wallet")
+            free, extra = self.balance_of(chain, account), {}
+            node, options = self._account_options(chain, account)
+            if chain == "ethereum":  # a new account, or one with a program, costs more to pay
+                known = "0x" + to.hex()
+                extra["new"] = (node.rpc("eth_getCode", known, "latest") != "0x" or not (
+                    self.balance_of(chain, to.hex()) or int(node.rpc("eth_getTransactionCount", known, "latest"), 16)))
+                fee = GAS_PRICE * (300_000 if extra["new"] else 21_000)
+            else:
+                fee = 5_000
+                least = 890_880  # rent: Solana refuses a new account, or a remainder, below this
+                left = free - fee - amount
+                require(everything or left == 0 or left >= least, "solana: the remainder would be too small")
+                require((free - fee if everything else amount) >= least or self.balance_of(chain, to.hex()) > 0,
+                        "solana: amount too small for the network")
+            amount = free - fee if everything else amount
+            require(0 < amount <= free - fee, f"{chain}: not enough coins")
+            return {"amount": str(amount), "fee": str(fee)}, {**options, **extra}
+        require(to.hex() != self.own["spk"][chain], "this is the address of this wallet")
+        coins, picked, total = sorted(self.coins(chain)["coins"], key=lambda c: -c["value"])[:MAX_INPUTS], [], 0
+        for c in coins:
+            picked.append(c)
+            total += c["value"]
+            if not everything and total >= amount + network_fee(chain, len(picked), 2):
+                break
+        fee = network_fee(chain, len(picked), 2)
+        amount = total - fee if everything else amount
+        require(picked and amount > 0 and total >= amount + fee, f"{chain}: not enough coins")
+        require(amount >= DUST[chain], f"{chain}: amount too small for the network")
+        return {"amount": str(amount), "fee": str(fee)}, {"coins": picked}
+
+    def send(self, r: dict) -> dict:
+        """The amount and the fee are the ones the user has seen. The payment is written down before it leaves."""
+        chain = r["chain"]
+        with self.money:
+            seen, options = self.prepare(r)
+            require(int(seen["fee"]) <= int(r["fee"]), "the network fee has changed: check again")
+            if chain == "dogecoin":
+                for c in options["coins"]:
+                    c["raw"] = self.hub.node({"op": "rpc", "chain": chain, "node": 0, "method": "getrawtransaction",
+                                              "params": [c["txid"], 0]})
+            if chain == "zcash":
+                options["branch"] = self.hub.node({"op": "next-branch", "chain": chain, "node": 0})
+            done = self.vault({"op": "send", "password": r["password"], "chain": chain, "to": r["to"],
+                               "amount": seen["amount"], **options})
+            points = [f"{c['txid']}:{c['vout']}" for c in options.get("coins", [])]
+            one = {"at": int(time.time()), "chain": chain, "to": r["to"].strip(), "amount": seen["amount"], "fee": seen["fee"],
+                   "txid": done["txid"], "state": "unknown", "points": points}
+            self.sent.insert(0, one)
+            self.spent |= set(points)
+            write_json(self.sent_path, self.sent)
+            one["state"] = self._broadcast(chain, done["raw"])
+            if one["state"] == "refused":
+                self.spent -= set(points)
+                one["points"] = []
+            write_json(self.sent_path, self.sent)
+        require(one["state"] != "refused", "the network refused this payment: nothing left the wallet")
+        return {k: v for k, v in one.items() if k != "points"}
+
+    def _broadcast(self, chain: str, raw: str) -> str:
+        """The same signed payment to both nodes: sending it twice cannot pay twice."""
+        refused = 0
+        for n in (0, 1):
+            try:
+                if chain in ACCOUNT_CHAINS:
+                    account_node(chain, n, self).send(bytes.fromhex(raw))
+                else:
+                    self.hub.node({"op": "send", "chain": chain, "node": n, "raw": raw})
+                return "sent"
+            except Unreachable:
+                continue
+            except Fail as error:
+                if "already" in str(error).lower():
+                    return "sent"
+                refused += 1
+        return "refused" if refused == 2 else "unknown"
 
     def balances(self) -> dict:
         out = {}
@@ -478,6 +567,12 @@ class Wallet:
             return self.balances()
         if op == "info":
             return self.hub.info()
+        if op == "quote":
+            return self.prepare(r)[0]
+        if op == "send":
+            return self.send(r)
+        if op == "sent":
+            return [{k: v for k, v in one.items() if k != "points"} for one in self.sent[:50]]
         if op == "limits":
             return {c: {"min": str(MINIMUM[c]), "max": str(MAXIMUM[c]), "decimals": DECIMALS.get(c, 8), "fees": self.fees(c)}
                     for c in MINIMUM}

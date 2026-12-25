@@ -33,6 +33,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import CHAIN_ID, CHAINS, GAS, GAS_PRICE, Fail, require, serve, write_json  # noqa: E402
 
+import destination  # noqa: E402
 import lockbox  # noqa: E402
 import eth_leg  # noqa: E402
 import legs  # noqa: E402
@@ -59,6 +60,9 @@ def hkdf(seed: bytes, label: str, size: int) -> bytes:
         block = hmac.new(key, block + label.encode() + bytes([len(out) // 32 + 1]), hashlib.sha256).digest()
         out += block
     return out[:size]
+
+
+DUST = {c: 10_000_000 if c == "dogecoin" else 2_000 for c in UTXO}  # smallest output worth making
 
 
 def own_spk(chain: str, public: bytes) -> bytes:
@@ -146,12 +150,15 @@ class Locked:
         op = r["op"]
         if op == "status":
             return {"state": self.state()}
-        if op in ("create", "unlock", "backup", "password"):
+        if op in ("create", "unlock", "backup", "password", "send"):
             with self.busy:  # one password at a time: 128 MiB each
                 if op == "create":
                     return self.create(r["password"], r.get("code"))
                 require(self.state() in ("locked", "ready"), "this wallet has no password yet")
                 seed = lockbox.open_box(self._stored(), r["password"])
+                if op == "send":  # the only payment to somebody else: never without the password
+                    require(self.vault is not None, "the vault is locked")
+                    return self.vault.send(r)
                 if op == "backup":
                     return write_code(seed)
                 if op == "password":
@@ -302,10 +309,28 @@ class Vault:
         fee = network_fee(chain, len(coins), 2)
         change = sum(c["value"] for c in coins) - amount - fee
         require(change >= 0, f"{chain}: not enough coins")
-        dust = 10_000_000 if chain == "dogecoin" else 2_000
-        if change >= dust:
+        if change >= DUST[chain]:
             outputs.append((change, self.spk(chain)))
         txid, raw = self._sign(chain, coins, outputs, branch)
+        return {"txid": txid, "raw": raw.hex()}
+
+    def send(self, r: dict) -> dict:
+        """The user sends their coins to an address they typed. This program reads the address by itself."""
+        chain, value = r["chain"], int(r["amount"])
+        to = destination.parse(chain, r["to"])
+        require(value > 0, "nothing to send")
+        if chain in ACCOUNT_CHAINS:
+            require(to.hex() != self.accounts("wallet-main")[chain], "this is the address of this wallet")
+            return self._pay(chain, "wallet-main", to, value, nonce=r.get("nonce"), blockhash=r.get("blockhash"),
+                             units=300_000 if r.get("new") else 21_000)
+        coins = r["coins"]
+        require(chain in UTXO and 0 < len(coins) <= MAX_INPUTS, "not a coin chain, or too many coins")
+        require(to != self.spk(chain), "this is the address of this wallet")
+        change = sum(c["value"] for c in coins) - value - network_fee(chain, len(coins), 2)
+        require(change >= 0, f"{chain}: not enough coins")
+        require(value >= DUST[chain], f"{chain}: amount too small for the network")
+        outputs = [(value, to)] + ([(change, self.spk(chain))] if change >= DUST[chain] else [])
+        txid, raw = self._sign(chain, coins, outputs, r.get("branch"))
         return {"txid": txid, "raw": raw.hex()}
 
     def child(self, chain: str, coin: dict, fee: int) -> dict:
@@ -315,8 +340,11 @@ class Vault:
 
     def transfer(self, chain: str, source: str, target: str, value: int, *, nonce=None, blockhash=None, units=21_000) -> dict:
         """Between two accounts of this vault."""
+        return self._pay(chain, source, bytes.fromhex(self.accounts(target)[chain]), value, nonce=nonce,
+                         blockhash=blockhash, units=units)
+
+    def _pay(self, chain, source, to, value, *, nonce, blockhash, units) -> dict:
         require(value > 0, "nothing to send")
-        to = bytes.fromhex(self.accounts(target)[chain])
         if chain == "ethereum":
             key = self.key(source)
             tx = [CHAIN_ID, nonce, GWEI, GAS_PRICE, units, to, value, b"", []]

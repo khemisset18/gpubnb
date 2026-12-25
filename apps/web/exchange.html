@@ -131,6 +131,18 @@
         <thead><tr><th>Monnaie</th><th>Disponible</th><th>En attente</th><th>Dans un échange</th><th><span class="ex-sr">Action</span></th></tr></thead>
         <tbody id="balances"></tbody>
       </table></div>
+      <form id="form-send" class="ex-card">
+        <h2>Envoyer</h2>
+        <label for="send-chain">Monnaie</label>
+        <select id="send-chain"></select>
+        <label for="send-to">Adresse qui reçoit</label>
+        <input id="send-to" autocomplete="off" spellcheck="false" maxlength="120" required>
+        <label for="send-amount">Montant</label>
+        <input id="send-amount" inputmode="decimal" autocomplete="off">
+        <label class="ex-check"><input id="send-all" type="checkbox"> Tout envoyer</label>
+        <button class="button button-primary">Vérifier</button>
+      </form>
+      <div id="sent"></div>
       <form id="form-backup" class="ex-card">
         <h2>Sauvegarde</h2>
         <p>Ce code permet de retrouver le portefeuille sur un autre ordinateur. Quiconque le voit peut prendre les pièces.</p>

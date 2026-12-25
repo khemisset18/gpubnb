@@ -257,9 +257,13 @@ function card(s) {
 const inOrder = (byChain) => Object.keys(state.tickers).filter((c) => byChain[c]).map((c) => [c, byChain[c]]);
 function drawWallet() {
   const list = inOrder(state.balances);
+  options($("send-chain"), list.map(([c]) => c));
+  put("sent", state.sent, () => (state.sent?.length ? [el("div", { class: "ex-table" }, el("table", {}, el("thead", {}, el("tr", {}, ...["Envoyé", "Montant", "Adresse", "État"].map((t) => el("th", {}, t)))),
+    el("tbody", {}, ...state.sent.map((s) => el("tr", {}, el("td", {}, clock(s.at * 1000)), el("td", {}, money(s.amount, s.chain)), el("td", {}, el("code", { class: "ex-address" }, s.to)),
+      el("td", { class: s.state === "sent" ? "ok-text" : "wait-text" }, { sent: "Transmis au réseau", refused: "Refusé, rien n'est parti" }[s.state] ?? "Sans réponse, à vérifier"))))))] : []));
   put("balances", list, () => (list.length ? list.map(([c, b]) => el("tr", {}, el("td", {}, el("b", {}, ticker(c)), ` ${NAMES[c]}`), ...(b.ok ? [el("td", {}, units(b.free, c)), el("td", {}, units(b.pending, c))]
     : [el("td", { colspan: 2, class: "wait-text" }, "solde indisponible")]), el("td", {}, units(b.inSwaps, c)),
-  el("td", {}, isPublic() ? el("code", { class: "ex-address" }, b.receive ?? "") : el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/faucet", { chain: c }), `Pièces ${ticker(c)} de test envoyées. Elles arrivent dans quelques secondes.`) }, "Recevoir des pièces de test")))) : [el("tr", {}, el("td", { colspan: 5 }, "Lecture des soldes…"))]));
+  el("td", {}, isPublic() ? el("code", { class: "ex-address" }, b.receive ?? "") : el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/faucet", { chain: c }), `Pièces ${ticker(c)} de test envoyées. Elles arrivent dans quelques secondes.`) }, "Recevoir des pièces de test"), !isPublic() && el("details", {}, el("summary", {}, "Adresse"), el("code", { class: "ex-address" }, b.receive ?? ""))))) : [el("tr", {}, el("td", { colspan: 5 }, "Lecture des soldes…"))]));
 }
 function drawNetworks() {
   const list = inOrder(state.networks ?? {});
@@ -333,6 +337,28 @@ $("form-create").addEventListener("submit", async (e) => {
   if (value) await showCode(value.code);
 });
 $("form-unlock").addEventListener("submit", (e) => { e.preventDefault(); const [password] = take("password"); run(e.submitter, () => post("/api/vault/unlock", { password })); });
+$("send-all").addEventListener("change", () => { $("send-amount").disabled = $("send-all").checked; });
+$("form-send").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const chain = $("send-chain").value;
+  const to = $("send-to").value.trim();
+  const button = e.submitter;
+  const quote = await run(button, () => post("/api/quote", { chain, to, amount: $("send-all").checked ? "all" : $("send-amount").value }));
+  if (!quote) return;
+  const password = el("input", { type: "password", id: "send-password", maxlength: "200", autocomplete: "current-password" });
+  const ok = await ask("Envoyer ces pièces ?", [
+    el("dl", { class: "ex-summary" }, ...summary([["Montant", money(quote.amount, chain)], ["À l'adresse", el("code", { class: "ex-address" }, to)], ["Frais de réseau, au plus", money(quote.fee, chain)], ["Commission GPUbnb", "0 %"]])),
+    el("p", {}, "Comparez l'adresse avec l'original, du début à la fin. Un envoi ne peut pas être annulé."),
+    el("label", { for: "send-password" }, "Votre mot de passe"), password], "Envoyer");
+  const typed = password.value;
+  password.value = "";
+  if (!ok) return;
+  const done = await run(button, () => post("/api/send", { chain, to, amount: quote.amount, fee: quote.fee, password: typed }));
+  if (!done) return;
+  $("form-send").reset();
+  $("send-amount").disabled = false;
+  say(done.state === "sent" ? "Envoyé. Le réseau confirme dans quelques minutes." : "Envoi signé, mais aucun service n'a répondu. Ne recommencez pas : regardez d'abord l'historique.", done.state === "sent" ? "good" : "bad");
+});
 $("form-backup").addEventListener("submit", async (e) => {
   e.preventDefault();
   const [password] = take("backup-password");

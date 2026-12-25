@@ -10,8 +10,8 @@
 .ex-steps{line-height:2}
 .ex-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:0 0 18px;display:block}
 .ex-card>label{display:block;margin-bottom:12px;color:#c5cec8}.ex-card .button{margin-top:14px}
-.ex-main input,.ex-main select{font:inherit;color:var(--white);background:#0a0e0c;border:1px solid #3a473f;border-radius:10px;padding:11px 13px;min-width:0}
-.ex-card>input{display:block;width:100%}
+.ex-main input,.ex-main select,#dialog-body input{font:inherit;color:var(--white);background:#0a0e0c;border:1px solid #3a473f;border-radius:10px;padding:11px 13px;min-width:0}
+.ex-card>input,#dialog-body input{display:block;width:100%}
 :where(.ex-main,dialog,.ex-nav) :focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .ex-filters{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:18px;color:#c5cec8}.ex-filters select{margin-left:8px}
 .ex-table{overflow-x:auto;margin-bottom:22px}
@@ -54,3 +54,5 @@ dialog code{display:block;font-size:1.05rem;line-height:1.9;overflow-wrap:anywhe
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .ex-address { overflow-wrap: anywhere; font-size: .85em; user-select: all; }
+.ex-check { display: flex; gap: .5rem; align-items: center; }
+.ex-check input { width: auto; }

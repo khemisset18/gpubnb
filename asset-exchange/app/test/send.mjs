@@ -1,0 +1,45 @@
+#!/usr/bin/env node
+// Every coin sent from user A to user B on the laboratory networks, through the interface of the page.
+//   node send.mjs <port A> <port B> [chains]      both users linked, open, password "essai-sans-valeur-7"
+const [portA, portB, only] = process.argv.slice(2);
+const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
+const state = async (port) => (await fetch(`http://127.0.0.1:${port}/api/state`)).json();
+const post = async (port, path, body) => {
+  const base = `http://127.0.0.1:${port}`;
+  const r = await fetch(base + path, { method: "POST", body: JSON.stringify(body), headers: { Origin: base, "X-GPUbnb-Exchange": "1" } });
+  return { ok: r.ok, ...(await r.json()) };
+};
+const total = (b) => BigInt(b.free) + BigInt(b.pending);
+const until = async (what, test) => {
+  for (const end = Date.now() + 75_000; ;) {
+    const v = await test().catch(() => null);
+    if (v) return v;
+    if (Date.now() > end) throw new Error(`timeout: ${what}`);
+    await sleep(700);
+  }
+};
+const need = (ok, text) => { if (!ok) throw new Error(text); };
+const AMOUNT = { ethereum: "0,5", solana: "0,5", dogecoin: "50", zcash: "0,02" };
+
+async function one(chain) {
+  await post(portA, "/api/faucet", { chain });
+  const read = async (port) => { const b = (await state(port)).balances[chain]; return b?.ok && b; };
+  await until(`${chain} coins`, async () => { const b = await read(portA); return b && BigInt(b.free) > 0n && b.pending === "0"; });
+  const b0 = await until(chain, () => read(portB));
+  const order = { chain, to: b0.receive, amount: AMOUNT[chain] ?? "0,1" };
+  const quote = await post(portA, "/api/quote", order);
+  need(quote.ok, `${chain} quote: ${quote.error}`);
+  const send = { chain, to: order.to, amount: quote.amount, fee: quote.fee, password: "essai-sans-valeur-7" };
+  need(!(await post(portA, "/api/send", { ...send, password: "wrong-password-9" })).ok, `${chain}: sent without the password`);
+  need(!(await post(portA, "/api/send", { ...send, to: order.to.slice(0, -2) })).ok, `${chain}: cut address accepted`);
+  need(!(await post(portA, "/api/send", { ...send, amount: "9".repeat(29) })).ok, `${chain}: more than owned`);
+  const done = await post(portA, "/api/send", send);
+  need(done.ok && done.state === "sent", `${chain} send: ${JSON.stringify(done)}`);
+  await until(`${chain} received`, async () => { const b = await read(portB); return b && total(b) - total(b0) === BigInt(quote.amount); });
+  await until(`${chain} in the history`, async () => (await state(portA)).sent.some((s) => s.txid === done.txid));
+  return `${chain} ${quote.amount} fee<=${quote.fee}`;
+}
+const chains = only ? only.split(",") : Object.keys((await state(portA)).balances);
+const results = await Promise.allSettled(chains.map(one));
+for (const r of results) console.log(r.status === "fulfilled" ? `ok   ${r.value}` : `FAIL ${r.reason.message}`);
+process.exit(results.every((r) => r.status === "fulfilled") ? 0 : 1);

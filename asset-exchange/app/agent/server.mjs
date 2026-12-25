@@ -337,11 +337,12 @@ export class Exchange {
     if (!this.account || !this.link) return base;
     base.vault = await this.askVault({ op: "status" }).then((v) => v.state, () => "starting");
     if (base.vault !== "ready") return base;
-    const [info, balances, limits, swaps] = await Promise.all([
+    const [info, balances, limits, swaps, sent] = await Promise.all([
       this.#cached("info", 4000, async () => (await this.askWallet({ op: "info" })).value),
       this.#cached("balances", 4000, async () => (await this.askWallet({ op: "balances" })).value),
       this.#cached("limits", 3_600_000, async () => (await this.askWallet({ op: "limits" })).value),
-      this.#cached("swaps", 1200, async () => (await this.askWallet({ op: "swaps" })).value)]);
+      this.#cached("swaps", 1200, async () => (await this.askWallet({ op: "swaps" })).value),
+      this.#cached("sent", 10_000, async () => (await this.askWallet({ op: "sent" })).value)]);
     if (limits.error) limits.at = 0;
     const chains = info.value?.chains ?? {};
     const pairs = directPairs().map(({ a, b, admissible, reason, detail }) => ({ a, b, reason, detail,
@@ -354,7 +355,7 @@ export class Exchange {
       peerName: d.peerName, peer: d.peer.slice(8, 20), reason: d.reason ?? null, give: d.offer.giveAsset.chainId, giveAmount: d.offer.giveAmountAtomic,
       want: d.offer.wantAsset.chainId, wantAmount: d.offer.wantAmountAtomic }));
     return { ...base, networks: chains, speed: info.value?.speed ?? null, networksProblem: info.error, balances: balances.value ?? {}, walletProblem: balances.error ?? swaps.error,
-      limits: limits.value ?? {}, pairs, offers, deals, swaps: swaps.value ?? [] };
+      limits: limits.value ?? {}, pairs, offers, deals, swaps: swaps.value ?? [], sent: sent.value ?? [] };
   }
 
   async act(path, body) {
@@ -370,6 +371,12 @@ export class Exchange {
       case "/api/swap/cancel": return (await this.askWallet({ op: "cancel", id: body.id })).value;
       case "/api/guard": return (await this.askWallet({ op: "guard-state", id: body.id })).value;
       case "/api/faucet": { const v = (await this.askWallet({ op: "faucet", chain: body.chain })).value; this.cache.balances && (this.cache.balances.at = 0); return v; }
+      case "/api/quote": return (await this.askWallet({ op: "quote", chain: body.chain, to: String(body.to ?? ""), amount: amountOf(body) })).value;
+      case "/api/send": {
+        const value = (await this.askWallet({ op: "send", chain: body.chain, to: String(body.to ?? ""), amount: atomic(body.amount), fee: atomic(body.fee), password: String(body.password ?? "") })).value;
+        for (const k of ["balances", "sent"]) if (this.cache[k]) this.cache[k].at = 0;
+        return value;
+      }
       case "/api/vault/create": return this.askVault({ op: "create", password: String(body.password ?? ""), code: String(body.code ?? "").trim() || null });
       case "/api/vault/unlock": return this.askVault({ op: "unlock", password: String(body.password ?? "") });
       case "/api/vault/password": return this.askVault({ op: "password", password: String(body.password ?? ""), new: String(body.next ?? "") });
@@ -425,12 +432,27 @@ export function explain(text) {
   if (/one payment per minute/.test(text)) return "Robinet : une demande par minute et par monnaie.";
   if (/wrong password/.test(text)) return "Mot de passe incorrect.";
   if (/password too weak/.test(text)) return "Mot de passe trop simple : 10 caractères au moins, et variés.";
+  if (/this is the address of this wallet/.test(text)) return "C'est l'adresse de votre propre portefeuille.";
+  if (/bad address: typing error/.test(text)) return "Adresse incorrecte : il y a une faute de frappe. Copiez-la de nouveau.";
+  if (/bad address: not of this network/.test(text)) return "Cette adresse n'est pas sur ce réseau de test. Rien n'a été envoyé.";
+  if (/bad address: nobody/.test(text)) return "Personne ne possède cette adresse : les pièces seraient perdues.";
+  if (/bad address/.test(text)) return "Adresse incorrecte pour cette monnaie.";
+  if (/amount too small|remainder would be too small/.test(text)) return "Montant refusé par ce réseau : trop petit, ou il laisserait trop peu. Changez-le ou envoyez tout.";
+  if (/nothing to send/.test(text)) return "Indiquez un montant.";
+  if (/network fee has changed/.test(text)) return "Les frais de réseau ont changé. Vérifiez de nouveau. Rien n'a été envoyé.";
+  if (/network refused this payment/.test(text)) return "Le réseau a refusé ce paiement. Rien n'est sorti du portefeuille.";
   if (/vault is locked/.test(text)) return "Le portefeuille est verrouillé.";
   if (/wallet already exists/.test(text)) return "Un portefeuille existe déjà sur cet ordinateur.";
   if (/backup code/.test(text)) return "Code de sauvegarde incorrect : 72 caractères, chiffres et lettres de a à f.";
   if (/PC 1 does not answer/.test(text)) return "Le PC 1 ne répond pas. Vos échanges reprendront dès son retour.";
   return text;
 }
+
+function atomic(value) {
+  need(/^[1-9][0-9]{0,29}$/.test(String(value ?? "")), "Montant incorrect.");
+  return String(value);
+}
+const amountOf = (body) => (body.amount === "all" ? "all" : toAtomic(body.amount, body.chain));
 
 export function createExchangeServer(exchange, port) {
   const hosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);

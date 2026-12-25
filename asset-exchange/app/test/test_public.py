@@ -13,6 +13,7 @@ APP = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(APP), str(APP / "agent"), str(APP / "hub")]
 import common  # noqa: E402
 from common import CHAINS, CONTRACTS, Fail, Unreachable, address  # noqa: E402
+import destination  # noqa: E402
 import sources  # noqa: E402
 import swap_engine  # noqa: E402
 import vault  # noqa: E402
@@ -129,6 +130,23 @@ class PublicTest(unittest.TestCase):
         self.assertEqual(address("ethereum", "ab" * 20), "0x" + "ab" * 20)
         with self.assertRaises(Fail):
             address("bitcoin", "0020" + "11" * 32)
+
+    def test_only_a_sure_address_of_this_network_is_accepted(self):
+        parse = destination.parse
+        self.assertEqual(parse("bitcoin", " tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx ").hex(), "0014751e76e8199196d454941c45d1b3a323f1433bd6")
+        self.assertEqual(parse("bitcoin", "tb1pqqqqp399et2xygdj5xreqhjjvcmzhxw4aywxecjdzew6hylgvsesf3hn0c").hex(),  # BIP 350
+                         "5120000000c4a5cad46221b2a187905e5266362b99d5e91c6ce24d165dab93e86433")
+        self.assertEqual(parse("ethereum", "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed").hex(), "5aaeb6053f3e94c9b9a09f33669435e7ef1beaed")  # EIP-55
+        point = "58" + "66" * 31  # base point of Ed25519
+        self.assertEqual(parse("solana", address("solana", point)).hex(), point)
+        for chain, bad in (("bitcoin", "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"), ("bitcoin", "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsy"),
+                           ("bitcoin", "tb1Qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx"), ("bitcoin", ""), ("bitcoin", "0014" + "11" * 20),
+                           ("bitcoin", "mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn"),
+                           ("ethereum", "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAeD"), ("ethereum", "0x" + "0" * 40), ("ethereum", "ab" * 20),
+                           ("solana", "1" * 32), ("solana", address("solana", CONTRACTS["solana"]["address"])[:-1] + "0"),
+                           ("solana", "z" * 44), ("litecoin", "0014" + "11" * 20)):
+            with self.assertRaises(Fail, msg=bad):
+                parse(chain, bad)
 
     def test_the_guardian_server_only_keeps_packages(self):
         with tempfile.TemporaryDirectory() as directory:

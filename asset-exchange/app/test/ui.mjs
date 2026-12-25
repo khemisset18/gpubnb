@@ -86,16 +86,29 @@ try {
   await a.type("password", "pas le bon mot"); await a.click("Ouvrir"); await a.has("Mot de passe incorrect");
   await a.type("password", password); await a.click("Ouvrir"); await a.has("Portefeuille de test", 30);
   // A new user has nothing: the button of the wallet must really bring coins.
-  for (const [u, name] of [[a, "Litecoin"], [b, "Dogecoin"]]) {
+  for (const [u, name, enough] of [[a, "Litecoin", 1], [b, "Dogecoin", 300]]) {
     await u.click("Portefeuille"); await u.has(name, 40);
     const row = `[...document.querySelectorAll("#balances tr")].find(r=>r.innerText.includes("${name}"))`;
     const free = () => u.js(`return parseFloat(${row}.cells[1].innerText.replace(/\\s/g,"").replace(",","."))`);
-    if (await free() < 1) {
+    if (await free() < enough) {
       await u.js(`${row}.id="mine"`); await u.click("Recevoir des pièces de test", "#mine");
-      await u.until("coins received", `return parseFloat(${row}.cells[1].innerText.replace(/\\s/g,"").replace(",","."))>=1`, 60);
+      await u.until("coins received", `return parseFloat(${row}.cells[1].innerText.replace(/\\s/g,"").replace(",","."))>=${enough}`, 60);
     }
   }
   await a.shot("portefeuille");
+  // Coins sent to the address shown on the page of B.
+  const target = (await (await fetch(`${urlB}/api/state`)).json()).balances.litecoin.receive;
+  const before = await a.js('return document.querySelectorAll("#sent tbody tr").length');
+  await a.choose("send-chain", "litecoin");
+  await a.type("send-to", target.slice(0, -2)); await a.type("send-amount", "0,25"); await a.click("Vérifier", "#form-send"); await a.has("Adresse incorrecte");
+  await a.type("send-to", target.slice(-2)); await a.click("Vérifier", "#form-send"); await a.has("ne peut pas être annulé", 10, "dialog");
+  if (!await a.js(`const t=document.querySelector("dialog").innerText;return t.includes("0,25 LTC")&&t.includes("${target}")`)) problems.push("the confirmation does not show the payment");
+  await a.type("send-password", "pas le bon mot"); await a.click("Envoyer", "dialog"); await a.has("Mot de passe incorrect");
+  await a.click("Vérifier", "#form-send"); await a.has("ne peut pas être annulé", 10, "dialog"); await a.shot("envoyer");
+  await a.type("send-password", password); await a.click("Envoyer", "dialog"); await a.has("Transmis au réseau", 20);
+  await a.until("one more payment", `return document.querySelectorAll("#sent tbody tr").length===${before + 1}`, 15); await a.shot("envoye");
+  // The change of that payment can be used again after its first block.
+  await a.until("change confirmed", 'const r=[...document.querySelectorAll("#balances tr")].find(x=>x.innerText.includes("Litecoin"));return parseFloat(r.cells[1].innerText.replace(/\\s/g,"").replace(",","."))>=1', 60);
   await a.click("Réseaux"); await a.has("bloc"); await a.shot("reseaux");
   await a.click("Créer une offre");
   await a.choose("give", "litecoin"); await a.choose("want", "dogecoin");

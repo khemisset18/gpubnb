@@ -61,6 +61,23 @@ class VaultTest(unittest.TestCase):
             with self.subTest(terms), self.assertRaises(Fail):
                 self.vault.open(SWAP, "alice", terms)
 
+    def test_sending_needs_the_password_and_pays_the_typed_address_only(self):
+        lock = self.locked("s")
+        to, own = "0014" + "77" * 20, lock.vault.spk("litecoin").hex()
+        order = {"op": "send", "chain": "litecoin", "to": to, "amount": str(10**8), "coins": [self.coin(5 * 10**8)]}
+        for bad in ({}, {"password": "wrong-password-9"}):
+            with self.assertRaises((Fail, KeyError)):
+                lock.answer(order | bad)
+        with self.assertRaises(Fail):
+            lock.vault.answer(order | {"password": PASSWORD})
+        raw = lock.answer(order | {"password": PASSWORD})["raw"]
+        fee = module.network_fee("litecoin", 1, 2)
+        self.assertIn("02" + (10**8).to_bytes(8, "little").hex() + "16" + to + (4 * 10**8 - fee).to_bytes(8, "little").hex() + "16" + own, raw)
+        for bad in ({"to": own}, {"to": "0014" + "77" * 19}, {"to": "a914" + "77" * 20 + "87"}, {"amount": "0"}, {"amount": "-5"},
+                    {"amount": "1"}, {"amount": str(5 * 10**8)}, {"coins": []}):
+            with self.assertRaises(Fail, msg=str(bad)):
+                lock.answer(order | {"password": PASSWORD} | bad)
+
     def test_the_first_payment_to_a_new_ethereum_account_has_enough_gas(self):
         account = self.vault.accounts("swap-" + SWAP)["ethereum"]
         contract = {"ethereum": {"network": "1337", "address": "11" * 20}}
