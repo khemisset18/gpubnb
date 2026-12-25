@@ -5,7 +5,7 @@
 | N° | Tâche | Priorité | Critère de réussite | État |
 |---|---|---|---|---|
 | 1 | Suspendre toutes les paires Monero | haute | refusées par moteur, carnet, API et page | fait |
-| 2 | Gardien contre l'absence de B | haute | 4 scénarios par direction, le témoin sans gardien doit perdre | en cours, 56 directions prévues |
+| 2 | Gardien contre l'absence de B | haute | 4 scénarios par direction, le témoin sans gardien doit perdre | 56 directions jouées : 42 réussies, 14 en échec (ETH ou SOL déposé en premier). Défaut corrigé, les 14 sont rejouées en entier |
 | 3 | Rejouer les anciennes paires après ETH et SOL | haute | aucun échec | première campagne 45/45 ; seconde en cours |
 | 4 | Application : coffre, portefeuille, page, carnet | haute | échange réglé dans les deux sens par la page | fait |
 | 5 | Coupure brutale des deux utilisateurs | haute | échange réglé, un seul dépôt chacun | fait (LTC/DOGE) |
@@ -13,7 +13,7 @@
 | 7 | B absent avant son dépôt | haute | A remboursé | fait (LTC/DOGE), après un arrêt et une reprise. Le premier essai avait été compté en échec : le test attendait 25 minutes, le remboursement en demande environ 30 |
 | 8 | Redémarrage complet, réseaux compris | haute | l'échange reprend et se règle | fait (SOL/ETH et BTC/ZEC) |
 | 9 | Échanges simultanés | moyenne | tous réglés, aucune pièce dépensée deux fois | trois à la fois, avec un échange ralenti par un défaut corrigé |
-| 10 | Remboursements publics BTC Signet et DOGE Testnet | moyenne | remboursement confirmé en public | en cours |
+| 10 | Remboursements publics BTC Signet et DOGE Testnet | moyenne | remboursement confirmé en public | BTC Signet fait (bloc 336746, Dogecoin injoignable à ce moment) ; DOGE en cours, retardé par une panne DNS |
 | 11 | Audit indépendant | bloquante | rapport signé par une autre personne | à faire, hors de notre portée |
 | 12 | Portefeuille et blockchains réels | bloquante | audit et essais dédiés | non commencé |
 | 13 | Portefeuille matériel physique | bloquante | affichage et signature vérifiés sur l'appareil | non commencé, émulateur seulement |

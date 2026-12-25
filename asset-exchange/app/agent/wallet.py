@@ -85,12 +85,16 @@ def account_node(chain, number, wallet):
 
 class GuardedEngine(Engine):
     guarded, stopped = None, False  # the lock of Alice covered by the guardian; the user changed their mind
+    handed = False  # the guardian holds a package for this swap
 
     def _may_expose(self, own, other):
         if self.stopped:
             self.notes.append("cancelled by the user before any deposit")
             return False
         if self.role == "bob" and list(other.safe_lock() or ()) != self.guarded:
+            self.notes.append("waiting for the guardian before any deposit")
+            return False
+        if self.role == "alice" and own.is_account and not self.handed:
             self.notes.append("waiting for the guardian before any deposit")
             return False
         return super()._may_expose(own, other)
@@ -170,6 +174,7 @@ class Swap:
         if self.engine is None:
             self.engine = GuardedEngine(self.dir, nodes=self.nodes())
             self.engine.guarded = self.data.get("guarded", {}).get("long")
+            self.engine.handed = "guarded" in self.data
         engine = self.engine
         engine.stopped = bool(self.data.get("cancelled"))
         try:
@@ -199,10 +204,10 @@ class Swap:
                 point = side.safe_lock() if self.role == "bob" and engine.journal.last("FUND") is None else point
             if point:
                 points[leg] = list(point)
-        funded = engine.journal.last("FUND")
-        if points == self.data.get("guarded") or not (points or funded):
-            return
-        if not points:
+        # Ethereum and Solana refunds need no signature: Alice's package leaves before her deposit does. Waiting to see
+        # the deposit would leave it unguarded if her computer stopped between the two.
+        early = self.role == "alice" and self.terms["long"] in ACCOUNT_CHAINS and "guarded" not in self.data
+        if points == self.data.get("guarded") or not (points or early):
             return
         package = prepare(self.terms, self.role, engine.signer, {k: v.nodes[0] for k, v in engine.side.items()},
                           {k: tuple(v) for k, v in points.items()}, engine.dest)
@@ -212,7 +217,7 @@ class Swap:
             engine.notes.append(f"guardian unreachable: {error}")
             return
         self.save(guarded=kept)
-        engine.guarded = kept.get("long")
+        engine.guarded, engine.handed = kept.get("long"), True
 
     def _progress(self, engine) -> dict:
         out = {}

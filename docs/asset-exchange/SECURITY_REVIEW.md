@@ -37,6 +37,8 @@ Ce que cela ne couvre pas :
 | Réponse Zcash avec nombre décimal | échange en attente, erreur 502 | corrigé dans `app/common.py` |
 | Réseau Ethereum d'essai impossible à redémarrer | échanges en attente après un redémarrage | corrigé dans `app/hub/nodes.py` |
 | La page disait à A que le gardien terminerait à sa place | fausse assurance | texte corrigé |
+| Alice donne ETH ou SOL et son PC s'éteint juste après le dépôt : le gardien n'avait encore rien reçu (14 directions sur 56 en échec) | pièces bloquées jusqu'à son retour, pas de perte | dossier remis au gardien **avant** le dépôt, sinon dépôt refusé ; `app/test/test_wallet.py` |
+| Tests de mutation du moteur : deux modifications ne s'appliquaient plus depuis l'ajout d'ETH et SOL | contrôle incomplet, aucun effet sur les pièces | modifications réécrites, campagne relancée |
 | Contrôle des montants DOGE mal lu par le coffre | dépôt toujours refusé, sans perte | corrigé dans `app/agent/vault.py` |
 
 ## Composants cryptographiques

@@ -22,10 +22,9 @@ MUTATIONS = {
         "                self._resend_funding()  # reorganised out or evicted: same bytes again",
         "                pass", "faults", "^funding lost with both mempools$"),
     "funding is signed again instead of replayed": (
-        "            elif funded is None and self._may_expose(own, other):",
-        "            elif self._may_expose(own, other):", "faults", "^funding lost with both mempools$"),
+        "            if funded and not dead:", "            if False:", "faults", "^funding lost with both mempools$"),
     "secret revealed without time margin": (
-        'other.safe_lock() and other.tip + CLAIM_MARGIN < self.terms[self.other + "Lock"]',
+        'other.safe_lock() and other.tip + other.margin < self.terms[self.other + "Lock"]',
         "other.safe_lock()", "faults", "^alice too late to reveal$"),
     "observers may disagree": (
         "        if point is None or not self.agreed:", "        if point is None:",
@@ -41,9 +40,6 @@ MUTATIONS = {
         "        if seen and not stuck:\n            return\n", "        if last:\n            return\n",
         "faults", "^reorg of alice's claim$"),
 }
-# With the first branch disabled the second one must be reachable, as in an engine that forgot its journal.
-EXTRA = {"funding is signed again instead of replayed": (
-    '            if funded and own.tip + CLAIM_MARGIN < self.terms[self.own + "Lock"]:', "            if False:")}
 
 
 def main() -> int:
@@ -57,10 +53,9 @@ def main() -> int:
                     shutil.copytree(HERE.parent / part, root / part, ignore=shutil.ignore_patterns("__pycache__"))
                 engine = root / "pairs" / "swap_engine.py"
                 text = engine.read_text()
-                for a, b in [(old, new)] + ([EXTRA[name]] if name in EXTRA else []):
-                    if text.count(a) != 1:
-                        raise SystemExit(f"mutation '{name}' no longer applies")
-                    text = text.replace(a, b)
+                if text.count(old) != 1:
+                    raise SystemExit(f"mutation '{name}' no longer applies")
+                text = text.replace(old, new)
                 engine.write_text(text)
                 out = Path(tmp) / "out.jsonl"
                 subprocess.run([sys.executable, "-B", str(root / "pairs" / "qualify_swaps.py"), nodes, str(out), suite,

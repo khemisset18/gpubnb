@@ -26,6 +26,8 @@ class Watch:
 
     def __init__(self, swap, lab, parties=("alice", "bob")):
         self.swap, self.dirs, self.acted, self.points = swap, {}, [], {p: {} for p in parties}
+        if swap.terms["long"] in ACCOUNT_CHAINS and "alice" in parties:
+            self.points["alice"] = None  # no signature needed there: handed over before the deposit, like the wallet does
         self.courier = Courier(lab.root / "courier")
         for chain in {swap.terms["long"], swap.terms["short"]} & set(ACCOUNT_CHAINS):
             if (chain, "paid") not in lab.__dict__.setdefault("paid", set()):
@@ -62,6 +64,8 @@ class Watch:
 def run(swap, watch, gone, rounds=None):
     """gone(party, states) -> True once that party has disappeared for good."""
     states, lost = {"alice": None, "bob": None}, set()
+    if watch:
+        watch.step()
     for _ in range(rounds or swap.max_rounds + 6):
         for p in ("alice", "bob"):
             if p in lost:
