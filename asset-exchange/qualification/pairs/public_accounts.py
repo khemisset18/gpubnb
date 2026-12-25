@@ -42,7 +42,7 @@ NEEDED = {"ethereum": 2 * 10**17, "solana": 4 * 10**8}  # deployment and a few s
 CHAINS["solana"].update(seconds=1, margin=600, slack=30, bumpAfter=30)
 CHAINS["ethereum"].update(fees=[2 * 10**9, 20 * 10**9])
 # (long blocks or seconds, short blocks or seconds). A deposit on Ethereum counts once finalized: 13 to 20 minutes.
-LOCKS = {("ethereum", "settle"): (1200, 5400), ("ethereum", "refund"): (505, 1800),
+LOCKS = {("ethereum", "settle"): (1200, 5400), ("ethereum", "refund"): (490, 1500),
          ("solana", "settle"): (10_800, 300), ("solana", "refund"): (5_700, 90)}
 
 
@@ -184,6 +184,7 @@ def now(nodes, chain: str) -> int:
 def start(base: Path, nodes, name: str, mode: str, long: str) -> None:
     require((long, mode) in LOCKS, "settle or refund, ethereum or solana")
     short = next(c for c in NETWORKS if c != long)
+    require(swap_engine.safe_order(long, LOCKS[long, mode][0], short, LOCKS[long, mode][1]), "unsafe time-locks")
     contracts, root = json.loads((base / "contracts.json").read_text()), base / name
     root.mkdir(mode=0o700)
     secret, own, public = os.urandom(32), {}, {}
@@ -195,7 +196,7 @@ def start(base: Path, nodes, name: str, mode: str, long: str) -> None:
         (root / f"signer-{p}.pub").write_text(public[p])
         process.kill9()
     for p, sells in (("alice", long), ("bob", short)):
-        for c in NETWORKS:
+        for c in NETWORKS if mode == "settle" else (long,) if p == "alice" else ():  # refund: only her deposit
             value = GAS_MONEY[c] + (AMOUNT[c] if c == sells else 0)
             if c == "ethereum":
                 pay(base, nodes[c][0], bytes.fromhex(own[p][c]), value)
