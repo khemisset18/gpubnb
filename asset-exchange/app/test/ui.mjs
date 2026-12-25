@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+// Clicks through the real page in a headless browser, as two users, until a swap is settled and written in the history.
+//   node ui.mjs <browser executable> <screenshots directory> [url A] [url B]
+// Needs both agents linked and funded with LTC (A) and DOGE (B): run e2e.mjs once before.
+import { spawn } from "node:child_process";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const [browser, shots, urlA = "http://127.0.0.1:7411", urlB = "http://127.0.0.1:7412"] = process.argv.slice(2);
+const profile = mkdtempSync(join(tmpdir(), "gpubnb-ui-"));
+mkdirSync(shots, { recursive: true });
+const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
+const child = spawn(browser, ["--headless=new", "--remote-debugging-port=9333", `--user-data-dir=${profile}`, "--no-first-run", "--disable-gpu", "about:blank"], { stdio: "ignore" });
+const started = Date.now();
+const problems = [];
+
+async function page(url, width = 1280, height = 900) {
+  let info;
+  for (let i = 0; !info; i += 1) {
+    try { info = await (await fetch("http://127.0.0.1:9333/json/new?about:blank", { method: "PUT" })).json(); } catch (e) { if (i > 40) throw e; await sleep(250); }
+  }
+  const socket = new WebSocket(info.webSocketDebuggerUrl);
+  await new Promise((r) => { socket.onopen = r; });
+  let n = 0;
+  const waiting = new Map();
+  socket.onmessage = ({ data }) => {
+    const m = JSON.parse(data);
+    if (m.id) { waiting.get(m.id)?.(m); waiting.delete(m.id); }
+    if (m.method === "Runtime.exceptionThrown") problems.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+    if (m.method === "Log.entryAdded" && m.params.entry.level === "error") problems.push(`${m.params.entry.text} ${m.params.entry.url ?? ""}`);
+  };
+  const cdp = (method, params = {}) => new Promise((r) => { n += 1; waiting.set(n, r); socket.send(JSON.stringify({ id: n, method, params })); });
+  await cdp("Runtime.enable"); await cdp("Log.enable"); await cdp("Page.enable");
+  const size = (w, h) => cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 });
+  await size(width, height);
+  await cdp("Page.navigate", { url });
+  const js = async (code) => {
+    const r = await cdp("Runtime.evaluate", { expression: `(()=>{${code}})()`, returnByValue: true, awaitPromise: true });
+    if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description);
+    return r.result.result.value;
+  };
+  const until = async (what, code, seconds = 30) => {
+    const end = Date.now() + seconds * 1000;
+    for (;;) {
+      const v = await js(code);
+      if (v) return v;
+      if (Date.now() > end) { await shot("echec"); throw new Error(`not on the page: ${what}`); }
+      await sleep(400);
+    }
+  };
+  // A real mouse click in the middle of the visible button carrying this text.
+  const click = async (text, scope = "body") => {
+    await cdp("Page.bringToFront"); // a hidden tab delivers its dialog events only when it is painted
+    const at = await until(`button "${text}"`, `const b=[...document.querySelectorAll(${JSON.stringify(scope)}+" button,"+${JSON.stringify(scope)}+" a")].find(x=>x.textContent.trim()===${JSON.stringify(text)}&&x.offsetParent&&!x.disabled);if(!b)return null;b.scrollIntoView({block:"center"});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}`);
+    for (const type of ["mousePressed", "mouseReleased"]) await cdp("Input.dispatchMouseEvent", { type, ...at, button: "left", clickCount: 1 });
+    await sleep(300);
+  };
+  const type = async (id, text) => { await js(`document.getElementById("${id}").focus()`); await cdp("Input.insertText", { text }); };
+  const choose = (id, value) => js(`const s=document.getElementById("${id}");s.value="${value}";s.dispatchEvent(new Event("input",{bubbles:true}))`);
+  const shot = async (name) => writeFileSync(join(shots, `${name}.png`), Buffer.from((await cdp("Page.captureScreenshot", { format: "png" })).result.data, "base64"));
+  const has = (text, seconds, scope = "main") => until(`"${text}"`, `return document.querySelector("${scope}").innerText.includes(${JSON.stringify(text)})`, seconds);
+  return { js, until, click, type, choose, shot, has, size };
+}
+
+let code = 1;
+try {
+  const [a, b] = [await page(`${urlA}/exchange.html`), await page(`${urlB}/exchange.html`)];
+  await a.has("Carnet d'offres");
+  if (!await a.js('return document.querySelector(".ex-mode").innerText.includes("MODE TEST — FONDS SANS VALEUR")')) throw new Error("test banner missing");
+  await a.click("Portefeuille"); await a.has("Litecoin"); await a.shot("portefeuille");
+  await a.click("Réseaux"); await a.has("bloc"); await a.shot("reseaux");
+  await a.click("Créer une offre");
+  await a.choose("give", "litecoin"); await a.choose("want", "dogecoin");
+  await a.type("give-amount", "0,5"); await a.type("want-amount", "250"); await a.shot("creer");
+  await a.click("Vérifier et publier"); await a.has("Rien n'est déposé maintenant", 5, "dialog"); await a.shot("confirmer-offre");
+  await a.click("Publier l'offre", "dialog"); await a.has("Offre publiée");
+  await b.click("Accepter", "#offers"); await b.has("Commission GPUbnb", 5, "dialog"); await b.shot("accepter");
+  await b.click("Accepter l'offre", "dialog"); await b.has("Rien n'est encore déposé");
+  await a.click("Mes échanges1").catch(() => a.js('location.hash="echanges"')); await a.has("accepte votre offre"); await a.shot("demande");
+  await a.click("Confirmer l'échange"); await a.has("Votre dépôt de 0,5 LTC");
+  console.log(`${Math.round((Date.now() - started) / 1000)}s swap confirmed`);
+  await b.has("Si l'autre personne disparaît", 60); await b.shot("en-cours");
+  await b.size(390, 800); await sleep(500); await b.shot("telephone");
+  if (await b.js("return document.documentElement.scrollWidth>innerWidth")) problems.push("the page is wider than a phone");
+  await b.until("settled", 'return !document.querySelector("#running").children.length&&document.querySelector("#history").innerText.includes("Échange réussi")', 90);
+  await a.until("settled", 'return !document.querySelector("#running").children.length', 30); await a.shot("historique");
+  code = problems.length ? 1 : 0;
+} catch (error) { problems.push(error.message); }
+console.log(`${Math.round((Date.now() - started) / 1000)}s`, code ? "FAIL" : "PASS", problems);
+child.kill();
+await sleep(800);
+try { rmSync(profile, { recursive: true, force: true, maxRetries: 5 }); } catch { /* the browser is still closing */ }
+process.exit(code);

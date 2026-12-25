@@ -19,6 +19,7 @@ import os
 import sys
 import threading
 import time
+from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -70,7 +71,7 @@ class CoinNode(Node):
 
     def cpfp(self, parent, fee):
         value = next(o["value"] for o in self.rpc("getrawtransaction", parent, 1)["vout"] if o["n"] == 0)
-        coin = {"txid": parent, "vout": 0, "value": round(float(value) * 10**8)}
+        coin = {"txid": parent, "vout": 0, "value": int(Decimal(value) * 10**8)}
         return self.send(bytes.fromhex(self.wallet.vault({"op": "child", "chain": self.chain, "coin": coin,
                                                           "fee": fee})["raw"]))
 

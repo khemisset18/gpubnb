@@ -8,6 +8,7 @@ import os
 import sys
 import threading
 import time
+from decimal import Decimal
 from pathlib import Path
 
 
@@ -17,7 +18,7 @@ def _call(config: dict, request: dict, timeout: float) -> dict:
         c.request("POST", "/node", json.dumps(request), {"Authorization": "Bearer " + config["token"],
                                                          "Content-Type": "application/json"})
         answer = c.getresponse()
-        body = json.loads(answer.read())
+        body = json.loads(answer.read(), parse_float=Decimal)
         if answer.status not in (200, 422):
             raise OSError(f"hub answered {answer.status}")
         return body

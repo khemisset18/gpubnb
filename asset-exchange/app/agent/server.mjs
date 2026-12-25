@@ -19,7 +19,7 @@ import { createOfferBook } from "../../core/src/p2p-offer-book.mjs";
 import { assertDirectOffer, listDirectPairs } from "../../core/src/exchange-policy.mjs";
 import { generateMakerKey, signCancellation, signOffer } from "../../wallet-agent/p2p-book-signer.mjs";
 import { openMessage, writeMessage } from "../messages.mjs";
-import { askSocket, readBody, saveJson } from "../hub/gateway.mjs";
+import { askSocketText, readBody, saveJson } from "../hub/gateway.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB = join(HERE, "../../../apps/web");
@@ -133,6 +133,8 @@ export class Exchange {
       throw error instanceof Refused ? error : new Refused(`PC 1 injoignable à l'adresse ${link.host}. Est-il démarré, et sur le même réseau ?`);
     }
     this.save("hub.json", link);
+    this.hubState = { ok: true, problem: null };
+    this.children[1]?.kill(); // the wallet restarts by itself and reads the new address
   }
 
   // --- offers --------------------------------------------------------------------------------
@@ -369,21 +371,6 @@ export class Exchange {
   }
 }
 
-function askSocketText(path, text) {
-  return new Promise((resolve, reject) => {
-    import("node:net").then(({ connect }) => {
-      const socket = connect(path);
-      let out = "";
-      socket.setEncoding("utf8");
-      socket.setTimeout(90_000, () => socket.destroy(new Error("no answer")));
-      socket.once("connect", () => socket.write(`${text}\n`));
-      socket.on("data", (c) => { out += c; });
-      socket.once("error", reject);
-      socket.once("end", () => (out ? resolve(out) : reject(new Error("no answer"))));
-    }, reject);
-  });
-}
-
 export function explain(text) {
   const short = (c) => TICKERS[c] ?? c;
   let m;
@@ -413,6 +400,7 @@ export function createExchangeServer(exchange, port) {
         if (path === "/api/state") return json(200, await exchange.state());
         if (Object.hasOwn(FILES, path)) return send(200, FILES[path], readFileSync(join(WEB, path.slice(1))));
         if (/^\/[a-z-]+\.html$/.test(path)) return send(302, "text/plain", "", { Location: `https://gpubnb.netlify.app${path}` });
+        if (path === "/favicon.ico") return send(204, "image/x-icon", "");
         return json(404, { error: "Page inconnue." });
       }
       const origin = request.headers.origin;
@@ -427,8 +415,6 @@ export function createExchangeServer(exchange, port) {
     }
   });
 }
-
-export { askSocket };
 
 if (process.argv[1]?.endsWith("server.mjs")) {
   const [directory, port = "7411"] = process.argv.slice(2);

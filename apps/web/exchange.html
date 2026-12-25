@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Échange direct de cryptomonnaies entre deux personnes. Mode test, fonds sans valeur.">
+  <meta name="theme-color" content="#070a09">
+  <title>GPUbnb — Échange direct (test)</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="exchange.css">
+  <script defer src="exchange.js"></script>
+</head>
+<body>
+  <p class="ex-mode" role="note"><strong>MODE TEST — FONDS SANS VALEUR</strong><span>Réseaux privés d'essai. N'envoyez jamais de vraies pièces ici.</span></p>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="GPUbnb accueil"><span class="brand-mark">G</span><span>GPUbnb</span></a>
+    <nav aria-label="Navigation principale" class="ex-nav" id="tabs" hidden>
+      <a href="#carnet">Carnet d'offres</a>
+      <a href="#creer">Créer une offre</a>
+      <a href="#echanges">Mes échanges <b id="todo" hidden></b></a>
+      <a href="#portefeuille">Portefeuille</a>
+      <a href="#reseaux">Réseaux</a>
+    </nav>
+    <div class="ex-who" id="who"></div>
+  </header>
+
+  <main class="shell ex-main">
+    <div id="alerts" aria-live="polite"></div>
+
+    <section id="view-absent" hidden>
+      <h1>Échange direct entre deux personnes</h1>
+      <p class="ex-lead">L'échange fonctionne depuis votre ordinateur, car vos clés n'en sortent jamais. Il n'est pas démarré sur celui-ci.</p>
+      <ol class="ex-steps">
+        <li>Ouvrez le dossier <b>GPUbnb-Echange</b> sur votre ordinateur.</li>
+        <li>Double-cliquez sur <b>DEMARRER-PC1</b> ou <b>DEMARRER-PC2</b>.</li>
+        <li>La page s'ouvre toute seule à l'adresse <a href="http://127.0.0.1:7411/">http://127.0.0.1:7411</a>.</li>
+      </ol>
+    </section>
+
+    <section id="view-setup" hidden>
+      <h1>Bienvenue sur l'échange</h1>
+      <p class="ex-lead">Deux étapes, une seule fois sur cet ordinateur.</p>
+      <form id="form-account" class="ex-card">
+        <h2>1. Votre compte</h2>
+        <label for="name">Pseudo, visible par la personne avec qui vous échangez</label>
+        <input id="name" name="name" maxlength="24" autocomplete="off" required>
+        <button class="button button-primary">Créer mon compte</button>
+      </form>
+      <form id="form-link" class="ex-card">
+        <h2>2. Relier au PC 1</h2>
+        <label for="code">Code de liaison affiché par le PC 1</label>
+        <input id="code" name="code" autocomplete="off" spellcheck="false" required>
+        <button class="button button-primary">Relier</button>
+      </form>
+    </section>
+
+    <section id="view-carnet" hidden>
+      <h1>Carnet d'offres</h1>
+      <p class="ex-lead">Une monnaie contre une autre, directement, sans intermédiaire. Commission GPUbnb : <b>0 %</b>.</p>
+      <div class="ex-filters">
+        <label>Je veux recevoir <select id="filter-get"></select></label>
+        <label>Je donne <select id="filter-give"></select></label>
+      </div>
+      <div class="ex-table"><table>
+        <thead><tr><th>Vous recevez</th><th>Vous donnez</th><th>Taux</th><th>Proposée par</th><th>Expire</th><th><span class="ex-sr">Action</span></th></tr></thead>
+        <tbody id="offers"></tbody>
+      </table></div>
+      <p id="no-offers" class="ex-empty" hidden></p>
+    </section>
+
+    <section id="view-creer" hidden>
+      <h1>Créer une offre</h1>
+      <form id="form-offer" class="ex-card ex-offer">
+        <div class="ex-pair">
+          <fieldset><legend>Vous donnez</legend>
+            <select id="give" aria-label="Monnaie donnée"></select>
+            <input id="give-amount" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Montant donné" required>
+            <small id="give-info"></small></fieldset>
+          <button type="button" id="flip" class="button button-secondary" aria-label="Inverser les deux monnaies">⇄</button>
+          <fieldset><legend>Vous recevez</legend>
+            <select id="want" aria-label="Monnaie reçue"></select>
+            <input id="want-amount" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Montant reçu" required>
+            <small id="want-info"></small></fieldset>
+        </div>
+        <label>L'offre reste visible <select id="hours"><option value="1">1 heure</option><option value="6">6 heures</option><option value="24" selected>24 heures</option><option value="72">3 jours</option></select></label>
+        <dl id="offer-summary" class="ex-summary"></dl>
+        <button class="button button-primary">Vérifier et publier</button>
+      </form>
+      <details class="ex-pairs"><summary>Paires disponibles et suspendues</summary><ul id="pairs"></ul></details>
+    </section>
+
+    <section id="view-echanges" class="ex-swaps" hidden>
+      <h1>Mes échanges</h1>
+      <div id="requests"></div>
+      <div id="running"></div>
+      <h2 id="history-title" hidden>Historique</h2>
+      <div id="history"></div>
+      <p id="no-swaps" class="ex-empty" hidden>Aucun échange pour l'instant. Choisissez une offre dans le <a href="#carnet">carnet</a>.</p>
+    </section>
+
+    <section id="view-portefeuille" hidden>
+      <h1>Portefeuille de test</h1>
+      <p class="ex-lead">Ces pièces n'ont aucune valeur. Le bouton « Recevoir » en crée pour vos essais.</p>
+      <div class="ex-table"><table>
+        <thead><tr><th>Monnaie</th><th>Disponible</th><th>En attente</th><th>Dans un échange</th><th><span class="ex-sr">Action</span></th></tr></thead>
+        <tbody id="balances"></tbody>
+      </table></div>
+      <div class="ex-card">
+        <h2>Sauvegarde</h2>
+        <p>Ce code permet de retrouver le portefeuille sur un autre ordinateur. Quiconque le voit peut prendre les pièces.</p>
+        <button id="backup" class="button button-secondary">Afficher le code de sauvegarde</button>
+      </div>
+    </section>
+
+    <section id="view-reseaux" hidden>
+      <h1>État des réseaux</h1>
+      <p class="ex-lead" id="network-lead"></p>
+      <div class="ex-table"><table>
+        <thead><tr><th>Réseau</th><th>État</th><th>Nœud 1</th><th>Nœud 2</th></tr></thead>
+        <tbody id="networks"></tbody>
+      </table></div>
+      <form id="form-relink" class="ex-card">
+        <h2>Changer le code de liaison</h2>
+        <label for="code2">Seulement si le PC 1 a changé d'adresse et n'est plus trouvé</label>
+        <input id="code2" name="code2" autocomplete="off" spellcheck="false" required>
+        <button class="button button-secondary">Relier de nouveau</button>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="dialog"><form method="dialog"><h2 id="dialog-title"></h2><div id="dialog-body"></div>
+    <div class="ex-actions"><button value="no" class="button button-secondary" id="dialog-no">Retour</button><button value="yes" class="button button-primary" id="dialog-yes"></button></div></form></dialog>
+</body>
+</html>

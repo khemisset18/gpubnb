@@ -109,6 +109,10 @@ class SavedEth(account_lab.EthPair):
                 f.write(json.dumps(self.chain[-1]) + "\n")
         return out
 
+    def stop(self):
+        for node in self.nodes:  # and keep the faucet key: the network starts again
+            node.stop()
+
 
 class SavedSol(account_lab.SolPair):
     def __init__(self, config, root: Path):  # pylint: disable=super-init-not-called

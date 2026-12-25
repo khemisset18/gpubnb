@@ -5,6 +5,7 @@ import json
 import os
 import socket
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 # One real second stands for SPEED seconds of every blockchain. Must be set before lab_nodes is imported, and be the
@@ -53,7 +54,7 @@ def ask(path, request: dict, timeout=60):
             s.settimeout(timeout)
             s.connect(str(path))
             s.sendall(json.dumps(request).encode() + b"\n")
-            reply = json.loads(s.makefile("rb").readline(MAX_LINE))
+            reply = json.loads(s.makefile("rb").readline(MAX_LINE), parse_float=Decimal)
     except (OSError, ValueError) as error:
         raise Unreachable(f"{Path(path).name}: {error}") from error
     if "error" in reply:
@@ -85,7 +86,8 @@ def serve(path: Path, answer, stop=None) -> None:
                     reply = {"error": str(error)[:600], "type": type(error).__name__}
                 except (KeyError, TypeError, ValueError, OSError) as error:
                     reply = {"error": f"invalid request: {type(error).__name__}: {error}"[:600], "type": "Fail"}
-                conn.sendall(json.dumps(reply).encode() + b"\n")
+                # Node amounts are Decimal with 8 places: a double holds them exactly (below 2**53 units).
+                conn.sendall(json.dumps(reply, default=float).encode() + b"\n")
             except (OSError, ValueError):
                 return
     while stop is None or not stop.is_set():

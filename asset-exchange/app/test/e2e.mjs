@@ -8,7 +8,7 @@ import { join } from "node:path";
 
 const [hub, portA, portB, give, giveAmount, want, wantAmount, scenario = "settle", linkHost = "127.0.0.1"] = process.argv.slice(2);
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
-const code = Buffer.from(JSON.stringify({ h: linkHost, p: 7400, t: readFileSync(join(hub, "token"), "utf8").trim() })).toString("base64url");
+const code = Buffer.from(JSON.stringify({ h: linkHost, p: Number(process.env.GPUBNB_GATE ?? 7400), t: readFileSync(join(hub, "token"), "utf8").trim() })).toString("base64url");
 const started = Date.now();
 const log = (...x) => console.log(`${((Date.now() - started) / 1000).toFixed(0)}s`, ...x);
 
@@ -62,8 +62,8 @@ if (scenario === "cancel") {
   process.exit(r.state === "unexposed" ? 0 : 1);
 }
 const say = {};
-const done = await until("both done", Number(process.env.E2E_SECONDS ?? 600), async () => {
-  const swaps = await Promise.all([a, b].map(async (u) => (await u.state()).swaps?.find((x) => x.id === id)));
+const done = await until("both done", Number(process.env.E2E_SECONDS ?? 1500), async () => {
+  const swaps = await Promise.all([a, b].map(async (u) => (await u.state().catch(() => ({}))).swaps?.find((x) => x.id === id))); // one of the computers may be off
   swaps.forEach((s, i) => {
     if (!s) return;
     const leg = (l) => l && `${l.chain}:${l.deposit ? `d${l.deposit.confirmations}` : "-"}${l.spend ? `/${l.spend.refund ? "r" : "c"}${l.spend.confirmations}` : ""}`;

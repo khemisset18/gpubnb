@@ -1,0 +1,317 @@
+// GPUbnb direct exchange page. TEST MODE, coins without value.
+// Shows only what the program of this computer reports (/api/state); it never holds a key and never invents a balance.
+"use strict";
+const $ = (id) => document.getElementById(id);
+const VIEWS = ["carnet", "creer", "echanges", "portefeuille", "reseaux"];
+const NAMES = { bitcoin: "Bitcoin", litecoin: "Litecoin", dogecoin: "Dogecoin", zcash: "Zcash", "bitcoin-cash": "Bitcoin Cash", pearl: "Pearl", ethereum: "Ethereum", solana: "Solana", monero: "Monero" };
+let state = null;
+let failures = 0;
+let flash = null;
+
+// Text always goes through textContent: names and amounts come from other people.
+function el(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attributes)) {
+    if (k === "onclick") node.addEventListener("click", v);
+    else if (v !== false && v !== null && v !== undefined) node.setAttribute(k, v === true ? "" : v);
+  }
+  node.append(...children.filter((c) => c !== null && c !== undefined && c !== false));
+  return node;
+}
+// Replaces the content only when it changed, so that a click or a selection is not lost at each refresh.
+const shown = new Map();
+function put(id, key, build) {
+  const text = JSON.stringify(key);
+  if (shown.get(id) === text) return;
+  shown.set(id, text);
+  $(id).replaceChildren(...build());
+}
+
+const ticker = (c) => state?.tickers?.[c] ?? c;
+const decimals = (c) => state?.limits?.[c]?.decimals ?? { ethereum: 18, solana: 9 }[c] ?? 8;
+function units(atomic, chain, most = 8) {
+  const d = decimals(chain);
+  const negative = String(atomic).startsWith("-");
+  const text = String(atomic).replace("-", "").padStart(d + 1, "0");
+  let rest = text.slice(-d).replace(/0+$/, "");
+  if (rest.length > most) rest = rest.slice(0, most).replace(/0+$/, "");
+  return `${negative ? "−" : ""}${text.slice(0, -d).replace(/\B(?=(\d{3})+$)/g, "\u202f")}${rest ? `,${rest}` : ""}`;
+}
+const money = (atomic, chain, most) => `${units(atomic, chain, most)} ${ticker(chain)}`;
+const number = (text) => Number(String(text).replace(/\s/g, "").replace(",", "."));
+const rate = (a, ca, b, cb) => {
+  const r = (Number(b) / 10 ** decimals(cb)) / (Number(a) / 10 ** decimals(ca));
+  return Number.isFinite(r) && r > 0 ? `1 ${ticker(ca)} = ${r.toLocaleString("fr-FR", { maximumSignificantDigits: 6 })} ${ticker(cb)}` : "—";
+};
+function duration(seconds) {
+  const s = Math.max(0, Math.round(seconds));
+  if (s < 90) return `${s} s`;
+  if (s < 5400) return `${Math.round(s / 60)} min`;
+  return s < 172800 ? `${Math.round(s / 3600)} h` : `${Math.round(s / 86400)} jours`;
+}
+const clock = (ms) => new Date(ms).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+async function post(path, body = {}) {
+  let response;
+  try {
+    response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-GPUbnb-Exchange": "1" }, body: JSON.stringify(body) });
+  } catch { throw new Error("L'échange ne répond plus sur cet ordinateur. Relancez DEMARRER."); }
+  const value = await response.json().catch(() => ({ error: "Réponse illisible." }));
+  if (!response.ok) throw new Error(value.error);
+  return value;
+}
+// Runs an action of a button: disabled meanwhile, and the real error is shown.
+async function run(button, work, success) {
+  if (button) button.disabled = true;
+  try {
+    const value = await work();
+    if (success) say(success, "good");
+    await refresh();
+    return value;
+  } catch (error) {
+    say(error.message, "bad");
+    return undefined;
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+function say(text, kind) {
+  flash = { text, kind, until: Date.now() + (kind === "bad" ? 15000 : 7000) };
+  alerts();
+  if (kind === "bad") scrollTo({ top: 0 });
+}
+function ask(title, body, yes) {
+  $("dialog-title").textContent = title;
+  $("dialog-body").replaceChildren(...body);
+  $("dialog-yes").hidden = !yes;
+  $("dialog-yes").textContent = yes ?? "";
+  $("dialog-no").textContent = yes ? "Retour" : "Fermer";
+  const dialog = $("dialog");
+  dialog.returnValue = "no";
+  dialog.showModal();
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => { const ok = dialog.returnValue === "yes"; resolve(ok); }, { once: true });
+  });
+}
+const summary = (rows) => rows.filter(Boolean).flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]);
+
+function alerts() {
+  const list = [];
+  if (flash && flash.until > Date.now()) list.push([flash.text, flash.kind]);
+  if (failures > 2) list.push(["L'échange ne répond plus sur cet ordinateur. Vos échanges en cours sont enregistrés : relancez DEMARRER.", "bad"]);
+  else if (state?.linked && state.hub && !state.hub.ok) list.push([`Le PC 1 ne répond pas. Rien n'est perdu : tout reprend dès son retour. (${state.hub.problem})`, ""]);
+  else if (state?.walletProblem) list.push([state.walletProblem, ""]);
+  put("alerts", list, () => list.map(([t, k]) => el("div", { class: `ex-alert ${k}`, role: k === "bad" ? "alert" : null }, t)));
+}
+
+// What a swap costs in network fees, first try, for one side.
+function feesOf(give, get) {
+  const [g, r] = [state.limits[give]?.fees, state.limits[get]?.fees];
+  return g && r ? `${money(g.deposit, give)} au dépôt, ${money(r.spend, get)} à la réception` : "indisponibles";
+}
+const FEE_NOTE = "Si un réseau est encombré, votre portefeuille peut augmenter ces frais pour protéger vos pièces.";
+
+// --- order book ------------------------------------------------------------------------------
+function options(select, chains, first) {
+  const key = chains.join();
+  if (select.dataset.key === key) return;
+  const value = select.value;
+  select.dataset.key = key;
+  select.replaceChildren(...(first ? [el("option", { value: "" }, first)] : []), ...chains.map((c) => el("option", { value: c }, `${ticker(c)} — ${NAMES[c]}`)));
+  if ([...select.options].some((o) => o.value === value)) select.value = value;
+}
+const tradable = () => Object.keys(state.tickers).filter((c) => state.pairs.some((p) => p.admissible && (p.a === c || p.b === c)));
+const open = (a, b) => state.pairs.some((p) => p.admissible && ((p.a === a && p.b === b) || (p.a === b && p.b === a)));
+
+function drawBook() {
+  options($("filter-get"), tradable(), "Toutes");
+  options($("filter-give"), tradable(), "Toutes");
+  const [get, give] = [$("filter-get").value, $("filter-give").value];
+  // The person who accepts receives what the maker gives.
+  const list = state.offers.filter((o) => (!get || o.give === get) && (!give || o.want === give));
+  put("offers", [list, Math.floor(Date.now() / 60000)], () => list.map((o) => el("tr", {},
+    el("td", {}, el("b", {}, money(o.giveAmount, o.give))), el("td", {}, money(o.wantAmount, o.want)), el("td", {}, rate(o.giveAmount, o.give, o.wantAmount, o.want)),
+    el("td", {}, o.mine ? "Vous" : o.maker), el("td", {}, `dans ${duration((o.expires - Date.now()) / 1000)}`),
+    el("td", {}, o.mine ? el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/offer/cancel", { digest: o.digest }), "Offre retirée du carnet.") }, "Retirer")
+      : el("button", { class: "button button-primary", onclick: (e) => accept(o, e.target) }, "Accepter")))));
+  $("no-offers").hidden = list.length > 0;
+  $("no-offers").textContent = state.offers.length ? "Aucune offre pour ces monnaies." : "Le carnet est vide. Créez la première offre, elle apparaîtra sur l'autre ordinateur.";
+}
+
+async function accept(o, button) {
+  const plan = el("select", {}, el("option", { value: "rapide" }, "rapide — environ 12 minutes"), el("option", { value: "normal" }, "normal — environ 45 minutes"));
+  const ok = await ask("Accepter cette offre ?", [
+    el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", money(o.wantAmount, o.want)], ["Vous recevez", money(o.giveAmount, o.give)], ["Taux", rate(o.giveAmount, o.give, o.wantAmount, o.want)],
+      ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(o.want, o.give)]])),
+    el("label", {}, "Si l'autre personne disparaît, vos pièces reviennent après un délai ", plan),
+    el("p", {}, `L'autre personne doit confirmer. Elle dépose en premier, vous ensuite, automatiquement : laissez cet ordinateur allumé. ${FEE_NOTE}`)], "Accepter l'offre");
+  if (!ok) return;
+  if (await run(button, () => post("/api/accept", { digest: o.digest, plan: plan.value }), "Demande envoyée. L'autre personne doit confirmer.")) location.hash = "echanges";
+}
+
+// --- create an offer -------------------------------------------------------------------------
+function drawCreate() {
+  options($("give"), tradable());
+  options($("want"), tradable());
+  if ($("give").value === $("want").value && $("want").options.length > 1) $("want").selectedIndex = $("give").selectedIndex === 0 ? 1 : 0;
+  const [g, w] = [$("give").value, $("want").value];
+  if (!g || !w) return;
+  const [lg, lw] = [state.limits[g], state.limits[w]];
+  const b = state.balances[g];
+  $("give-info").textContent = lg ? `Disponible : ${b?.ok ? money(b.free, g) : "—"} · de ${units(lg.min, g)} à ${units(lg.max, g)}` : "";
+  $("want-info").textContent = lw ? `De ${units(lw.min, w)} à ${units(lw.max, w)}` : "";
+  const [a, c] = [number($("give-amount").value), number($("want-amount").value)];
+  const allowed = open(g, w);
+  const key = [g, w, a, c, allowed, Boolean(lg)];
+  put("offer-summary", key, () => (allowed ? summary([["Taux", a > 0 && c > 0 ? `1 ${ticker(g)} = ${(c / a).toLocaleString("fr-FR", { maximumSignificantDigits: 6 })} ${ticker(w)}` : "—"],
+    ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(g, w)]]) : summary([["Indisponible", why(g, w)]])));
+  $("form-offer").querySelector("button.button-primary").disabled = !allowed;
+  put("pairs", state.pairs, () => state.pairs.map((p) => el("li", {}, `${ticker(p.a)} / ${ticker(p.b)} — `, el("span", { class: p.admissible ? "ok-text" : "wait-text" }, p.admissible ? "disponible" : p.reason ? "suspendue" : "réseau arrêté"),
+    !p.admissible && el("small", {}, why(p.a, p.b)))));
+}
+function why(a, b) {
+  const p = state.pairs.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+  if (!p) return "Choisissez deux monnaies différentes.";
+  if (p.reason === "HELD_RISK_OF_LOSS") return "Suspendue : une personne absente trop longtemps pourrait perdre ses pièces.";
+  if (p.reason === "NO_DIRECT_PROTOCOL") return "Aucun échange direct assez sûr n'existe entre ces deux monnaies.";
+  return p.admissible ? "" : "Un des deux réseaux est arrêté sur le PC 1.";
+}
+
+// --- swaps -----------------------------------------------------------------------------------
+const DEALS = { REQUESTED: "En attente de la confirmation de l'autre personne", TERMS_SENT: "Confirmé. L'autre portefeuille vérifie les conditions",
+  DECLINED: "Refusé ou annulé avant tout dépôt", EXPIRED: "Sans réponse, expiré. Rien n'a été déposé", REFUSED: "Refusé par sécurité. Rien n'a été déposé" };
+const RESULTS = { settled: ["Échange réussi", "ok-text"], refunded: ["Remboursé", "wait-text"], unexposed: ["Terminé sans dépôt", "wait-text"], LOST: ["Pièces perdues — conservez les journaux", "bad-text"] };
+
+function drawSwaps() {
+  const { swaps, deals } = state;
+  const asks = deals.filter((d) => d.status === "TO_CONFIRM");
+  $("todo").hidden = !asks.length;
+  $("todo").textContent = asks.length;
+  const waiting = deals.filter((d) => ["REQUESTED", "TERMS_SENT"].includes(d.status));
+  put("requests", [asks, waiting], () => [...asks.map((d) => el("article", { class: "ex-card ex-swap" },
+    el("header", {}, el("h2", {}, `${d.peerName || d.peer} accepte votre offre`), el("span", { class: "when" }, clock(d.at))),
+    el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", money(d.giveAmount, d.give)], ["Vous recevez", money(d.wantAmount, d.want)], ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(d.give, d.want)],
+      ["Remboursement", d.plan === "rapide" ? "après environ 30 minutes si l'autre disparaît" : "après environ 1 h 50 si l'autre disparaît"]])),
+    el("p", { class: "ex-note" }, `Vous déposez en premier. Laissez cet ordinateur allumé pendant l'échange. ${FEE_NOTE}`),
+    el("div", { class: "ex-actions" }, el("button", { class: "button button-primary", onclick: (e) => run(e.target, () => post("/api/confirm", { id: d.id }), "Échange confirmé.") }, "Confirmer l'échange"),
+      el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/decline", { id: d.id }), "Demande refusée.") }, "Refuser")))),
+  ...waiting.map((d) => { const maker = d.side === "maker"; return el("article", { class: "ex-card ex-swap" },
+    el("header", {}, el("h2", {}, `${maker ? money(d.giveAmount, d.give) : money(d.wantAmount, d.want)} contre ${maker ? money(d.wantAmount, d.want) : money(d.giveAmount, d.give)}`), el("span", { class: "when" }, clock(d.at))),
+    el("p", { class: "ex-note" }, `${DEALS[d.status]}. Rien n'est encore déposé.`),
+    d.status === "REQUESTED" && el("div", { class: "ex-actions" }, el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/decline", { id: d.id }), "Demande annulée.") }, "Annuler ma demande"))); })]);
+  const live = swaps.filter((s) => s.phase !== "done");
+  put("running", live, () => live.map(card));
+  const closed = [...swaps.filter((s) => s.phase === "done").map((s) => ({ at: (s.endedAt ?? s.createdAt) * 1000, node: () => past(s) })),
+    ...deals.filter((d) => ["DECLINED", "EXPIRED", "REFUSED"].includes(d.status)).map((d) => ({ at: d.at, node: () => el("tr", {}, el("td", {}, clock(d.at)),
+      el("td", {}, d.side === "maker" ? money(d.giveAmount, d.give) : money(d.wantAmount, d.want)), el("td", {}, d.side === "maker" ? money(d.wantAmount, d.want) : money(d.giveAmount, d.give)), el("td", { class: "wait-text" }, d.reason ?? DEALS[d.status])) }))]
+    .sort((a, b) => b.at - a.at);
+  $("history-title").hidden = !closed.length;
+  put("history", [swaps.filter((s) => s.phase === "done").map((s) => s.id), deals], () => (closed.length ? [el("div", { class: "ex-table" }, el("table", {},
+    el("thead", {}, el("tr", {}, ...["Fin", "Vous donniez", "Vous receviez", "Résultat"].map((t) => el("th", {}, t)))), el("tbody", {}, ...closed.map((c) => c.node()))))] : []));
+  $("no-swaps").hidden = Boolean(swaps.length || closed.length || asks.length || waiting.length);
+}
+function past(s) {
+  const [text, kind] = RESULTS[s.state] ?? [s.state, ""];
+  return el("tr", {}, el("td", {}, clock((s.endedAt ?? s.createdAt) * 1000)), el("td", {}, money(s.give.amount, s.give.chain)), el("td", {}, money(s.get.amount, s.get.chain)),
+    el("td", {}, el("button", { class: `button button-secondary ${kind}`, onclick: () => ask(text, [steps(s), el("p", {}, `Échange n° ${s.id}`)]) }, text)));
+}
+const other = (leg) => (leg === "long" ? "short" : "long");
+
+function steps(s) {
+  const mine = s.legs[s.own];
+  const theirs = s.legs[other(s.own)];
+  const first = s.role === "alice";
+  const count = (x, needed) => (x.confirmations >= needed ? "confirmé" : `${x.confirmations} confirmation${x.confirmations > 1 ? "s" : ""} sur ${needed}`);
+  const line = (done, now, text, detail) => el("li", { class: done ? "ok" : now ? "now" : "" }, text, detail && el("small", {}, detail));
+  const deposit = (leg, own, now) => {
+    const d = leg?.deposit;
+    return line(Boolean(d && d.confirmations >= leg.need), now, own ? `Votre dépôt de ${money(s.give.amount, s.give.chain)}` : `Dépôt de l'autre personne, ${money(s.get.amount, s.get.chain)}`, d ? `${count(d, leg.need)} · ${d.txid}` : null);
+  };
+  const a = deposit(mine, true, first ? true : Boolean(theirs?.deposit));
+  const b = deposit(theirs, false, first ? Boolean(mine?.deposit) : true);
+  const list = first ? [a, b] : [b, a];
+  if (mine?.spend?.refund) list.push(line(mine.spend.confirmations >= mine.final, true, `Remboursement de ${money(s.give.amount, s.give.chain)}`, `${count(mine.spend, mine.final)} · ${mine.spend.txid}`));
+  else {
+    const r = theirs?.spend && !theirs.spend.refund ? theirs.spend : null;
+    list.push(line(Boolean(r && r.confirmations >= theirs.final), Boolean(r || (mine?.deposit && theirs?.deposit)), `Réception de ${money(s.get.amount, s.get.chain)}`, r && `${count(r, theirs.final)} · ${r.txid}`));
+  }
+  return el("ol", {}, ...list);
+}
+function card(s) {
+  const mine = s.legs[s.own];
+  const left = mine ? (mine.lock - mine.tip) * s.secondsPerBlock[s.own] : null;
+  const guard = s.guarded.length === 2 && s.role === "bob" ? "Le gardien peut terminer l'échange à votre place, même si cet ordinateur s'éteint."
+    : s.guarded.includes(s.own) ? "Si cet ordinateur s'éteint trop longtemps, le gardien vous rembourse après le délai." : mine?.deposit ? "Laissez cet ordinateur allumé : le gardien n'a pas encore pris le relais." : null;
+  const text = s.cancelled && !mine?.deposit ? "Annulation en cours." : s.phase === "prepare" ? "Préparation des frais de réseau."
+    : s.phase === "sweep" ? "Échange terminé, dernières pièces en route vers votre portefeuille." : null;
+  return el("article", { class: "ex-card ex-swap" },
+    el("header", {}, el("h2", {}, `${money(s.give.amount, s.give.chain)} contre ${money(s.get.amount, s.get.chain)}`), el("span", { class: "when" }, `Commencé ${clock(s.createdAt * 1000)}`)),
+    steps(s), text && el("p", { class: "ex-note" }, text), guard && s.phase === "run" && el("p", { class: "ex-note" }, guard),
+    mine?.deposit && !mine.spend && left !== null && el("p", { class: "ex-note" }, left > 0 ? `Si l'autre personne disparaît, vos pièces reviennent dans ${duration(Math.ceil(left / 60) * 60)} environ.` : "Le délai est passé : remboursement automatique en cours."),
+    s.error && el("p", { class: "ex-note wait-text" }, `Attente : ${s.error}`),
+    !mine?.deposit && !s.cancelled && s.phase !== "sweep" && el("div", { class: "ex-actions" }, el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/swap/cancel", { id: s.id }), "Annulation demandée. Vous ne déposerez rien.") }, "Annuler avant mon dépôt")));
+}
+
+// --- wallet and networks ---------------------------------------------------------------------
+function drawWallet() {
+  const list = Object.entries(state.balances);
+  put("balances", list, () => (list.length ? list.map(([c, b]) => el("tr", {}, el("td", {}, el("b", {}, ticker(c)), ` ${NAMES[c]}`), ...(b.ok ? [el("td", {}, units(b.free, c)), el("td", {}, units(b.pending, c))]
+    : [el("td", { colspan: 2, class: "wait-text" }, "solde indisponible")]), el("td", {}, units(b.inSwaps, c)),
+  el("td", {}, el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/faucet", { chain: c }), `Pièces ${ticker(c)} de test envoyées. Elles arrivent dans quelques secondes.`) }, "Recevoir des pièces de test")))) : [el("tr", {}, el("td", { colspan: 5 }, "Lecture des soldes…"))]));
+}
+function drawNetworks() {
+  const list = Object.entries(state.networks ?? {});
+  $("network-lead").textContent = state.speed ? `Réseaux privés du PC 1. Le temps y passe ${state.speed} fois plus vite que sur les vrais, pour que vos essais durent quelques minutes.` : "Lecture de l'état des réseaux…";
+  const node = (n) => (n ? el("td", { class: n.ok ? null : "bad-text" }, n.ok ? `bloc ${n.height.toLocaleString("fr-FR")}` : "ne répond pas", el("br"), el("small", {}, n.software)) : el("td", {}, "—"));
+  put("networks", list, () => list.map(([c, n]) => { const good = n.nodes.every((x) => x.ok) && !n.problem;
+    return el("tr", {}, el("td", {}, el("b", {}, ticker(c)), ` ${NAMES[c]}`), el("td", { class: good ? "ok-text" : "bad-text" }, good ? (n.active ? "en marche" : "prêt, au repos") : (n.problem ?? "un nœud est arrêté")), node(n.nodes[0]), node(n.nodes[1])); }));
+}
+
+// --- page ------------------------------------------------------------------------------------
+function draw() {
+  const ready = Boolean(state?.account && state.linked);
+  const here = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "carnet";
+  $("view-absent").hidden = state !== null || failures === 0;
+  $("view-setup").hidden = !state || ready;
+  $("tabs").hidden = !ready;
+  for (const v of VIEWS) $(`view-${v}`).hidden = !ready || v !== here;
+  for (const a of $("tabs").querySelectorAll("a")) { if (a.hash === `#${here}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
+  $("who").textContent = state?.account ? `${state.account.name} · ${state.account.id}` : "";
+  alerts();
+  if (state && !ready) { $("form-account").hidden = Boolean(state.account); $("form-link").hidden = !state.account || state.linked; }
+  if (ready && state.pairs) { drawBook(); drawCreate(); drawSwaps(); drawWallet(); drawNetworks(); }
+}
+async function refresh() {
+  try {
+    const response = await fetch("/api/state", { cache: "no-store" });
+    const value = await response.json();
+    if (!response.ok || value.mode !== "TEST" || value.realFunds !== false) throw new Error("no local program");
+    state = value;
+    failures = 0;
+  } catch { failures += 1; }
+  draw();
+}
+
+$("form-account").addEventListener("submit", (e) => { e.preventDefault(); run(e.submitter, () => post("/api/account", { name: $("name").value })); });
+$("form-link").addEventListener("submit", (e) => { e.preventDefault(); run(e.submitter, () => post("/api/link", { code: $("code").value }), "Relié au PC 1."); });
+$("form-relink").addEventListener("submit", (e) => { e.preventDefault(); run(e.submitter, () => post("/api/link", { code: $("code2").value }).then((v) => { $("code2").value = ""; return v; }), "Relié au PC 1."); });
+$("form-offer").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = { give: $("give").value, giveAmount: $("give-amount").value, want: $("want").value, wantAmount: $("want-amount").value, hours: Number($("hours").value) };
+  const ok = await ask("Publier cette offre ?", [el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", `${body.giveAmount} ${ticker(body.give)}`], ["Vous recevez", `${body.wantAmount} ${ticker(body.want)}`],
+    ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(body.give, body.want)]])), el("p", {}, "Rien n'est déposé maintenant. Quand quelqu'un acceptera, vous devrez encore confirmer.")], "Publier l'offre");
+  if (ok && await run(e.submitter, () => post("/api/offer", body), "Offre publiée.")) { $("give-amount").value = ""; $("want-amount").value = ""; location.hash = "carnet"; }
+});
+$("flip").addEventListener("click", () => {
+  const [g, w, a, b] = [$("give").value, $("want").value, $("give-amount").value, $("want-amount").value];
+  $("give").value = w; $("want").value = g; $("give-amount").value = b; $("want-amount").value = a;
+  draw();
+});
+$("backup").addEventListener("click", async (e) => {
+  if (!await ask("Afficher le code de sauvegarde ?", [el("p", {}, "Vérifiez que personne ne regarde votre écran.")], "Afficher")) return;
+  const value = await run(e.target, () => post("/api/backup"));
+  if (value) { await ask("Code de sauvegarde", [el("code", {}, value.code), el("p", {}, "Recopiez-le sur papier. Il ne protège que des pièces de test.")]); $("dialog-body").replaceChildren(); }
+});
+for (const id of ["filter-get", "filter-give", "give", "want", "give-amount", "want-amount"]) $(id).addEventListener("input", () => state && draw());
+addEventListener("hashchange", () => { draw(); scrollTo({ top: 0 }); });
+(async function loop() { await refresh(); setTimeout(loop, document.hidden ? 5000 : 1500); })();

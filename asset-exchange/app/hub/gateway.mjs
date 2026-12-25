@@ -17,20 +17,21 @@ import { openMessage } from "../messages.mjs";
 const MAX_BODY = 8 * 1024 * 1024;
 const MAX_MAIL = 5000;
 
-export function askSocket(path, request, timeout = 90_000) {
+// Text in, text out: an amount in wei is larger than what a JavaScript number holds, so it is never parsed here.
+export function askSocketText(path, request, timeout = 90_000) {
   return new Promise((resolve, reject) => {
     const socket = connect(path);
     let text = "";
     socket.setEncoding("utf8");
     socket.setTimeout(timeout, () => socket.destroy(new Error("no answer")));
-    socket.once("connect", () => socket.write(`${JSON.stringify(request)}\n`));
+    socket.once("connect", () => socket.write(`${request.replaceAll("\n", " ")}\n`));
     socket.on("data", (chunk) => { text += chunk; });
     socket.once("error", reject);
-    socket.once("end", () => { try { resolve(JSON.parse(text)); } catch { reject(new Error("unreadable answer")); } });
+    socket.once("end", () => (text ? resolve(text) : reject(new Error("no answer"))));
   });
 }
 
-export function readBody(request, limit = MAX_BODY) {
+export function readText(request, limit = MAX_BODY) {
   return new Promise((resolve, reject) => {
     const parts = [];
     let size = 0;
@@ -38,17 +39,18 @@ export function readBody(request, limit = MAX_BODY) {
       size += chunk.length;
       if (size > limit) { reject(new Error("request too large")); request.destroy(); } else parts.push(chunk);
     });
-    request.once("end", () => { try { resolve(JSON.parse(Buffer.concat(parts).toString("utf8") || "{}")); } catch (e) { reject(e); } });
+    request.once("end", () => resolve(Buffer.concat(parts).toString("utf8") || "{}"));
     request.once("error", reject);
   });
 }
+export const readBody = async (request, limit) => JSON.parse(await readText(request, limit));
 
 export function saveJson(path, value) {
   writeFileSync(`${path}.tmp`, JSON.stringify(value), { mode: 0o600 });
   renameSync(`${path}.tmp`, path);
 }
 
-export function createGateway({ directory, ask = (r) => askSocket(join(directory, "hub.sock"), r) }) {
+export function createGateway({ directory, ask = (text) => askSocketText(join(directory, "hub.sock"), text) }) {
   const tokenPath = join(directory, "token");
   if (!existsSync(tokenPath)) writeFileSync(tokenPath, randomBytes(24).toString("base64url"), { mode: 0o600 });
   const digest = (x) => createHash("sha256").update(x).digest();
@@ -82,18 +84,17 @@ export function createGateway({ directory, ask = (r) => askSocket(join(directory
 
   const server = createServer(async (request, response) => {
     const send = (status, value) => {
-      const text = JSON.stringify(value);
+      const text = typeof value === "string" ? value : JSON.stringify(value);
       response.writeHead(status, { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) });
       response.end(text);
     };
     try {
       if (!timingSafeEqual(digest(request.headers.authorization ?? ""), token)) return send(401, { error: "bad link code" });
       if (request.method !== "POST") return send(405, { error: "POST only" });
-      const body = await readBody(request);
-      if (request.url === "/sync") return send(200, sync(body));
+      if (request.url === "/sync") return send(200, sync(await readBody(request)));
       if (request.url === "/node") {
-        const reply = await ask(body);
-        return send(reply.error ? 422 : 200, reply);
+        const reply = await ask(await readText(request));
+        return send(reply.startsWith('{"error"') ? 422 : 200, reply);
       }
       return send(404, { error: "unknown address" });
     } catch (error) {
