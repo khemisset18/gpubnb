@@ -500,13 +500,19 @@ def suite_faults(lab, long, short):
     def stale(s):
         """The second observer answers but is stuck on an old tip after Bob locked: Alice must not reveal."""
         pair, frozen = s.pairs["short"], []
-        late = pair.of("alice")[1]
+        late, past = pair.of("alice")[1], {}
+        solana = s.terms["short"] == "solana"
 
         def hook(_, n, states):
+            if solana and not bob_deposited(s, states):
+                past.update(late.capture(scripts(s.terms)["short"]))
             if bob_deposited(s, states) and not frozen:
                 if pair.p2p:
                     late.rpc("setnetworkactive", False)
                 pair.frozen.add(late)
+                if solana:  # final at once: freezing now could already show the deposit, and nobody would disagree
+                    require(past, "no view from before the deposit")
+                    late.frozen.update(past)
                 frozen.append(n)
             if frozen:
                 require(not any("CLAIM_SHORT" in x for x in states["alice"]["notes"]),

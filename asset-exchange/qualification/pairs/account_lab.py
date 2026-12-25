@@ -370,6 +370,15 @@ class Relay(SolNode):
             self.frozen[key] = body
         return body
 
+    def capture(self, script: bytes) -> dict:
+        """What this observer answers now about a swap, to be served again later as a view of the past."""
+        self.frozen = {}
+        try:
+            self.scan(script, 0)
+            return self.frozen
+        finally:
+            self.frozen = None
+
     def stop(self) -> None:
         if self.server:
             self.server.shutdown()
