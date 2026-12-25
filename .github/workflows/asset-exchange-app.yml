@@ -31,19 +31,27 @@ jobs:
           npm run check
           node --test app/test/app.test.mjs
           node --check ../apps/web/exchange.js
-      # The system Python and its cryptography package: the same kind of installation as the application.
+
+  # Same system as the application: its OpenSSL (3.2 or later) has the Keccak hash of Ethereum, the one of the runner not.
+  engine:
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      LAB_SOLANA_SECONDS: '20'
+    steps:
+      - run: apt-get update -q && apt-get install -qy --no-install-recommends ca-certificates git openssl python3 python3-cryptography
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - name: Vault, wallet, addresses and guardian
         working-directory: asset-exchange/app
-        env:
-          PYTHONDONTWRITEBYTECODE: '1'
         run: |
-          sudo apt-get update -q && sudo apt-get install -qy python3-cryptography
-          LAB_SOLANA_SECONDS=20 /usr/bin/python3 test/test_vault.py
-          LAB_SOLANA_SECONDS=20 /usr/bin/python3 test/test_wallet.py
-          /usr/bin/python3 test/test_public.py
+          python3 test/test_vault.py
+          python3 test/test_wallet.py
+          env -u LAB_SOLANA_SECONDS python3 test/test_public.py
       - name: Swap engine and readers of public networks
         working-directory: asset-exchange/qualification/pairs
-        env:
-          PYTHONDONTWRITEBYTECODE: '1'
         run: |
-          for f in test_steady_dns test_esplora_node test_guardian test_swap_engine; do /usr/bin/python3 "$f.py"; done
+          for f in test_steady_dns test_esplora_node test_guardian test_swap_engine; do env -u LAB_SOLANA_SECONDS python3 "$f.py" || exit 1; done

@@ -36,6 +36,7 @@ find_node() {
 need_tools() {
   for t in python3 openssl tar pkill; do command -v $t > /dev/null || { echo "Il manque $t dans Ubuntu : sudo apt install python3 openssl procps"; exit 1; }; done
   python3 -c 'import cryptography' 2> /dev/null || { echo "Il manque python3-cryptography dans Ubuntu : sudo apt install python3-cryptography"; exit 1; }
+  python3 -c 'import hashlib; hashlib.new("KECCAK-256")' 2> /dev/null || { echo "Cette version d'Ubuntu est trop ancienne pour l'echange : il faut OpenSSL 3.2 ou plus (Ubuntu 26.04)."; exit 1; }
 }
 pids() { # exact programs of this installation only
   pgrep -f "$APP/(hub/gateway|agent/server).mjs" ; pgrep -f "$APP/agent/(vault|wallet).py"; }
