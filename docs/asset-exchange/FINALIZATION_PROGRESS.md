@@ -18,6 +18,7 @@
 - Remboursement public sur Bitcoin Signet réussi (délai 336745, remboursé dès le bloc 336746), avec Dogecoin injoignable.
 - Tests de mutation du moteur remis à jour : 8 pannes volontaires sur 8 détectées, sur LTC/BTC et sur LTC/ZEC.
 - Portefeuille protégé par un mot de passe, verrouillé à chaque démarrage. Essayé par un échange complet, par une coupure brutale des deux utilisateurs et par la vraie page.
+- PC d'Alice coupé juste après son dépôt ETH, dans l'application : le gardien rembourse au terme du délai, Alice encore éteinte. Les deux personnes sont remboursées, moins les frais de réseau.
 - Les trois essais publics Dogecoin ne sont pas faits : le DNS de la connexion est en panne.
 
 ## Comment reprendre

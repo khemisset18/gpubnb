@@ -4,7 +4,7 @@
 
 | Décision | Verdict | Raison |
 |---|---|---|
-| 1. Prêt pour des tests privés sans valeur | **PAS ENCORE** | l'application marche, les pannes principales sont surmontées, mais la campagne du gardien n'est pas terminée |
+| 1. Prêt pour des tests privés sans valeur | **OUI, sur une seule machine** | 28 paires ouvertes en laboratoire, gardien validé dans les 56 directions, pannes principales surmontées. Pas essayé entre deux ordinateurs ; essais publics Dogecoin non faits |
 | 2. Prêt pour un audit indépendant | **PAS ENCORE** | le dossier d'audit doit être complété pour ETH, SOL, le gardien et l'application |
 | 3. Prêt pour des fonds réels | **NO-GO** | aucun audit, portefeuille prévu pour des pièces sans valeur, aucun accès aux vraies blockchains, matériel et cadre légal non validés |
 
