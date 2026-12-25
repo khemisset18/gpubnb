@@ -17,6 +17,9 @@ from pathlib import Path
 import legs
 from doge_leg import legacy_sighash, serialize_legacy_tx
 from lab_nodes import FileKey, Node, RpcError, Unreachable, atomic, require
+import steady_dns
+
+steady_dns.install()
 
 GENESIS = "bb0a78264637406b6360aad926284d544d7049f45189db5664f3c4d07350559e"
 SERVERS = ("https://dogecoin-testnet.drpc.org", "https://dogecoin-testnet.gateway.tatum.io")

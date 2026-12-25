@@ -15,7 +15,7 @@
 ## 25 décembre 2026, fin de soirée
 
 - Gardien : la première campagne a échoué dans 14 directions sur 56, quand ETH ou SOL est déposé en premier. Défaut réel de l'application, corrigé. Les 14, rejouées en entier après correction, réussissent.
-- Remboursement public sur Bitcoin Signet réussi (délai 336745, remboursé dès le bloc 336746), avec Dogecoin injoignable.
+- Remboursement public sur Bitcoin Signet réussi (délai 336745, remboursement envoyé au bloc 336746 et inscrit au bloc 336747), avec Dogecoin injoignable.
 - Tests de mutation du moteur remis à jour : 8 pannes volontaires sur 8 détectées, sur LTC/BTC et sur LTC/ZEC.
 - Portefeuille protégé par un mot de passe, verrouillé à chaque démarrage. Essayé par un échange complet, par une coupure brutale des deux utilisateurs et par la vraie page.
 - PC d'Alice coupé juste après son dépôt ETH, dans l'application : le gardien rembourse au terme du délai, Alice encore éteinte. Les deux personnes sont remboursées, moins les frais de réseau.

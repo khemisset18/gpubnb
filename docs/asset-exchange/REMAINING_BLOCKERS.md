@@ -10,7 +10,7 @@
 | Accès aux vraies blockchains | l'application ne connaît que les réseaux privés du laboratoire | développement, puis essais |
 | Page sur le site public | la page a besoin d'un programme sur l'ordinateur de l'utilisateur, car les clés n'en sortent pas | développement d'une version installable |
 | Portefeuille matériel | essais faits sur émulateur seulement | le propriétaire, s'il possède un appareil |
-| Cadre légal (MiCA, AMLR) | décision commerciale NO-GO, voir `docs/compliance/EXCHANGE_GO_NO_GO.md` | un juriste |
+| Cadre légal (MiCA, AMLR) | vérifié par le propriétaire selon sa déclaration du 25 décembre 2026 ; aucun document vu par l'auteur du code. Voir `docs/compliance/EXCHANGE_GO_NO_GO.md` | le propriétaire |
 | Traductions de la page | la page est en français ; les 11 autres langues du site n'ont pas encore ses textes | développement |
 | Monero (8 paires) | aucune protection qualifiée contre l'absence, ou aucun protocole prouvé | recherche ; peut rester impossible |
 | Fusion, mise en ligne, activation | jamais automatiques | accord explicite du propriétaire |

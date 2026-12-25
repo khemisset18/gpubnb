@@ -12,4 +12,4 @@ Private networks, coins without value, except `refund-bitcoin-signet.jsonl` (pub
 The 42 directions of `first-run` were not played again after the fix: it only changes what happens when `long` is
 Ethereum or Solana, and those 14 are exactly the ones of `after-fix`.
 
-`refund-bitcoin-signet.jsonl`: time-lock 336745, refund sent at 336746 while Dogecoin did not answer, final at 336749.
+`refund-bitcoin-signet.jsonl`: time-lock 336745, refund sent at 336746 while Dogecoin did not answer, mined in 336747, final at 336749.
