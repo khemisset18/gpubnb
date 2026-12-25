@@ -9,15 +9,81 @@ from unittest import mock
 import swap_engine
 from lab_nodes import CHAINS, Fail
 
-LAB_CHECK, LAB_FEES = swap_engine.check_terms, {c: v["fees"] for c, v in CHAINS.items()}
+LAB_CHECK, LAB_CHAINS = swap_engine.check_terms, {c: dict(v) for c, v in CHAINS.items()}
 import public_swap  # noqa: E402
 
 swap_engine.check_terms = LAB_CHECK
-for _chain, _fees in LAB_FEES.items():
-    CHAINS[_chain]["fees"] = _fees
+for _chain, _lab in LAB_CHAINS.items():  # other test files expect the laboratory values
+    CHAINS[_chain].clear()
+    CHAINS[_chain].update(_lab)
 
 
 class PublicSwapTest(unittest.TestCase):
+    def setUp(self):
+        for chain, timing in public_swap.TIMING.items():
+            patch = mock.patch.dict(CHAINS[chain], timing)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def doge(self, folder="/nowhere"):
+        return public_swap.DogeWithKey({"chain": "dogecoin", "kind": "dogecoind", "minerPublic": "02" + "11" * 32,
+                                        "minerKey": str(Path(folder) / "key.pem")})
+
+    def test_dogecoin_servers_must_show_the_test_genesis_and_agree(self):
+        node, genesis = self.doge(), public_swap.DogeTestNode.genuine.__globals__["GENESIS"]
+        main = "1a91e3dace36e2be3bf030a65679fe821aa1d6ef92e7c9902eb318182c355691"
+        for first, second in ((main, main), (genesis, main), (main, genesis)):
+            node.rpc, node.second = (lambda *_, x=first: x), (lambda *_, x=second: x)
+            with self.assertRaisesRegex(Fail, "not the test network"):
+                node.genuine()
+        node.rpc = node.second = lambda *_: genesis
+        node.genuine()
+        node.rpc = lambda method, *_: 100 if method == "getblockcount" else "aa"
+        self.assertFalse(node.confirmed_elsewhere())
+        node.second = lambda *_: "aa"
+        self.assertTrue(node.confirmed_elsewhere())
+
+    def test_dogecoin_reading_follows_a_reorganisation(self):
+        node, spk = self.doge(), b"\xa9\x14" + b"\x22" * 20 + b"\x87"
+        parents = {"a11": "a10", "a12": "a11", "b12": "a11", "b13": "b12"}
+        paid = {"b12": "bb", "a12": "aa"}
+        chain = {10: "a10", 11: "a11", 12: "a12"}
+        parents["a10"] = "a9"
+
+        def rpc(method, *params):
+            if method == "getblockcount":
+                return max(chain)
+            if method == "getblockhash":
+                return chain[params[0]]
+            if method == "getblockheader":
+                return {"previousblockhash": parents[params[0]]}
+            if method == "getblock":
+                return {"tx": [paid.get(params[0], "00")]}
+            if method == "getrawmempool":
+                return []
+            return {"txid": params[0], "vin": [], "vout": [] if params[0] == "00" else
+                    [{"value": "5", "scriptPubKey": {"hex": spk.hex()}}]}
+        node.rpc = rpc
+        self.assertEqual(list(node.scan(spk, 10)["outputs"]), [("aa", 0)])
+        chain.update({12: "b12", 13: "b13"})
+        view = node.scan(spk, 10)
+        self.assertEqual((view["tip"], view["tipHash"], view["outputs"]), (13, "b13", {("bb", 0): {"value": 5 * 10**8, "height": 12}}))
+
+    def test_dogecoin_coins_wait_for_maturity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            node = self.doge(tmp)
+            (Path(tmp) / "mined.jsonl").write_text(json.dumps({"txid": "aa" * 32, "vout": 0}) + "\n")
+            own, depth = node.new_spk(), [239]
+            node.rpc = lambda method, *_: 1000 if method == "getblockcount" else {
+                "scriptPubKey": {"hex": own.hex()}, "value": "10000", "confirmations": depth[0], "coinbase": True}
+            with mock.patch("public_swap.FileKey") as key:
+                key.return_value.public, key.return_value.sign = b"\2" + b"\x11" * 32, lambda _: b"\x30" * 71
+                with self.assertRaisesRegex(Fail, "no spendable test coin"):
+                    node.funding(b"\x51", 5 * 10**8)
+                depth[0] = 240
+                txid, _ = node.funding(b"\x51", 5 * 10**8)
+            self.assertEqual((Path(tmp) / "coins.txt").read_text(), f"{txid}:1\n")  # the change
+
     def test_main_networks_are_refused(self):
         for short, kind in (("bitcoin-cash", "bchn"), ("litecoin", "litecoind"), ("zcash", "zebrad"), ("pearl", "pearld")):
             self.refuses_main_networks(short, kind)
@@ -132,7 +198,7 @@ class PublicSwapTest(unittest.TestCase):
 
     def test_other_directions_hold_with_measured_block_times(self):
         # Signet up to 3 x 600 s, Pearl testnet2 down to 120 s: Bob's refund still opens first.
-        worst = {"bitcoin": (600, 1800), "pearl": (120, 260), "zcash": (20, 35)}
+        worst = {"bitcoin": (600, 1800), "pearl": (120, 260), "zcash": (20, 35), "dogecoin": (30, 60)}
         for (long, short), modes in public_swap.OTHER_PAIRS.items():
             for long_blocks, short_blocks in modes.values():
                 self.assertLess(short_blocks * worst[short][1] + swap_engine.SAFETY_SECONDS,
