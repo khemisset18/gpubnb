@@ -189,6 +189,12 @@ class Swap:
                                                     self.pairs[clock].now()))
             passed, self.clock = (seen - self.clock) * CHAINS["solana"]["seconds"], seen
             other = self.pairs["short" if clock == "long" else "long"]
+            if getattr(other, "load", 0):
+                # Congested blocks take longer to build than Solana's clock allows: catching up would never end, and
+                # would jump over time-locks between two ticks. The congested chain is simply slower for a while.
+                self.owed = 0
+                other.mine(self.per_round("short" if clock == "long" else "long") * rounds)
+                return
             self.owed += passed / other.first.cfg["seconds"]
             if int(self.owed):
                 other.mine(int(self.owed))
