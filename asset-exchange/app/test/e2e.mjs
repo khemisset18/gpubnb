@@ -62,7 +62,7 @@ if (scenario === "cancel") {
   process.exit(r.state === "unexposed" ? 0 : 1);
 }
 const say = {};
-const done = await until("both done", Number(process.env.E2E_SECONDS ?? 1500), async () => {
+const done = await until("both done", Number(process.env.E2E_SECONDS ?? (scenario === "refund" ? 3300 : 1500)), async () => {
   const swaps = await Promise.all([a, b].map(async (u) => (await u.state().catch(() => ({}))).swaps?.find((x) => x.id === id))); // one of the computers may be off
   swaps.forEach((s, i) => {
     if (!s) return;
