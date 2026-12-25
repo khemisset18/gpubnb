@@ -11,7 +11,10 @@ import { freeFeePolicy } from "../../core/src/fee-policy.mjs";
 import { generateMakerKey, signOffer } from "../../wallet-agent/p2p-book-signer.mjs";
 import { createGossipNode, waitForConvergence } from "../src/gossip-node.mjs";
 
-const TICKER = { litecoin: "LTC", bitcoin: "BTC", dogecoin: "DOGE", zcash: "ZEC_TRANSPARENT" };
+const TICKER = { litecoin: "LTC", bitcoin: "BTC", dogecoin: "DOGE", zcash: "ZEC_TRANSPARENT", "bitcoin-cash": "BCH", pearl: "PRL",
+  ethereum: "ETH", solana: "SOL" };
+const DECIMALS = { ethereum: 18, solana: 9 };
+const NETWORK = { ethereum: "private", solana: "localnet" };
 
 function arg(name) {
   const i = process.argv.indexOf(`--${name}`);
@@ -23,8 +26,8 @@ const longChain = arg("long");
 const shortChain = arg("short");
 const longAmount = arg("long-amount");
 const shortAmount = arg("short-amount");
-const asset = (chainId) => ({ chainId, networkId: "regtest", assetType: "NATIVE",
-  assetId: chainId === "zcash" ? "ZEC_TRANSPARENT" : `${TICKER[chainId]}_NATIVE`, decimals: 8 });
+const asset = (chainId) => ({ chainId, networkId: NETWORK[chainId] ?? "regtest", assetType: "NATIVE",
+  assetId: chainId === "zcash" ? "ZEC_TRANSPARENT" : `${TICKER[chainId]}_NATIVE`, decimals: DECIMALS[chainId] ?? 8 });
 const key = (a) => `${a.chainId}|${a.networkId}|${a.assetType}|${a.assetId}|${a.decimals}`;
 const nonce = () => `LAB${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
 

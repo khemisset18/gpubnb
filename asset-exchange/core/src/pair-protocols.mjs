@@ -91,6 +91,25 @@ const RECORDS = [
     blocker: "PRL: asset identity pending, young network, incompatible node releases on one chain; no independent audit; Mainnet fee and congestion behaviour not measured; hardware signer not qualified" }
 ];
 
+// Ether and SOL (2026-12-25): same HTLC, held by a contract. One campaign, one engine, so one record for all.
+const ACCOUNT_EVIDENCE = "asset-exchange/qualification/evidence/2026-12-25-eth-sol: swap_engine on real private nodes (geth + reth, Agave test validator): settlement, refunds, SIGKILL at every durable step, outages, reorganisations of Ethereum, congestion, lost deposits, attacks on both contracts";
+const ACCOUNT_BLOCKER = {
+  ethereum: "ETH: unmodified Boltz EtherSwap contract, our deployment and engine not audited; the buyer needs a little ETH for the claim",
+  solana: "SOL: our own program, not audited; laboratory with a single validator; the buyer needs a little SOL for the claim"
+};
+const COMMON_BLOCKER = "no public test network run; Mainnet fee and congestion behaviour not measured; hardware signer not qualified";
+const HTLC_CHAINS = ["bitcoin", "bitcoin-cash", "dogecoin", "litecoin", "pearl", "zcash"];
+for (const [a, b] of [...HTLC_CHAINS.flatMap((c) => [[c, "ethereum"], [c, "solana"]]), ["ethereum", "solana"]]) {
+  RECORDS.push({ a, b, protocol: "HTLC_SECRET_HASH_V1", status: "LAB_TESTED", evidence: ACCOUNT_EVIDENCE,
+    blocker: [ACCOUNT_BLOCKER[a], ACCOUNT_BLOCKER[b], a === "pearl" ? "PRL: asset identity pending" : null,
+      a === "zcash" ? "AMLR Art. 79 (ZEC)" : null, COMMON_BLOCKER].filter(Boolean).join("; ") });
+}
+RECORDS.push(
+  { a: "ethereum", b: "monero", protocol: "ADAPTOR_SIG_XMR_V1", status: "RESEARCH", evidence: null,
+    blocker: "a published implementation exists (AthanorLabs/atomic-swap) but its last release dates from December 2023; not run here; needs a maintained and audited contract" },
+  { a: "monero", b: "solana", protocol: "ADAPTOR_SIG_XMR_V1", status: "BLOCKED", evidence: null,
+    blocker: "no published and independently audited protocol found; writing one would be new cryptography" });
+
 function pairKey(chainA, chainB) {
   return [chainA, chainB].sort().join("<>");
 }

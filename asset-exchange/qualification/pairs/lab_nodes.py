@@ -31,6 +31,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "litecoin")]
 
 import legs  # noqa: E402
+from account_nodes import CLASSES  # noqa: E402
 import taproot  # noqa: E402
 from doge_leg import legacy_sighash, serialize_legacy_tx  # noqa: E402
 from native_regtest import EphemeralKey, Fail, require  # noqa: E402
@@ -54,6 +55,15 @@ CHAINS = {
     "bitcoin-cash": dict(seconds=600, sighash="forkid", bump="none", fees=[10_000], amount=COIN),
     # Relay floor: 1 grain per vbyte. Replacement by fee is accepted by pearld unless --rejectreplacement.
     "pearl": dict(seconds=194, sighash="bip341", bump="rbf", fees=[400, 20_000, 200_000], amount=COIN // 10),
+    # Account chains (account_nodes.py). fees: highest price of one unit of gas, in wei. A missed slot makes blocks
+    # rarer, never faster. margin: ten minutes to get the claim into a block.
+    "ethereum": dict(seconds=12, sighash="eip1559", bump="rbf", fees=[2 * 10**9, 20 * 10**9, 200 * 10**9],
+                     amount=10**18, margin=50),
+    # Time-locks in seconds of the cluster's clock. LABORATORY ONLY: that clock cannot be moved, so one of its seconds
+    # stands for 150 on the other chain (60 against Ethereum, whose many blocks take time to build). On a public network one second is one second (public_swap.py).
+    # fees: price of one compute unit, in millionths of a lamport.
+    "solana": dict(seconds=int(os.environ.get("LAB_SOLANA_SECONDS", "150")), sighash="ed25519", bump="rbf", fees=[1_000, 100_000, 2_000_000], amount=10**9,
+                   margin=3, slack=3, bumpAfter=4),
 }
 BINARIES = {"bitcoind": "bitcoin", "litecoind": "litecoin", "dogecoind": "dogecoin", "bchn": "bitcoin-cash",
             "zebrad": "zcash", "zcashd": "zcash", "pearld": "pearl"}
@@ -302,6 +312,11 @@ class Node:
         while len(out) < n:
             out += self.rpc("generate", min(n - len(out), 50))
         return out
+
+
+def open_node(spec: dict):
+    """The right observer for a chain, from its JSON description."""
+    return CLASSES.get(spec["chain"], Node)(spec)
 
 
 class FileKey(EphemeralKey):

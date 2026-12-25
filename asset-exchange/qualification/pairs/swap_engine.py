@@ -37,13 +37,16 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "litecoin")]
 
+import account_terms  # noqa: E402
+import eth_leg  # noqa: E402
+from account_terms import ACCOUNT_CHAINS  # noqa: E402
 from candidate_htlc import build_synthetic_htlc_script  # noqa: E402
-from lab_nodes import CHAINS, Fail, Node, RpcError, Unreachable, require  # noqa: E402
+from lab_nodes import CHAINS, Fail, Node, RpcError, Unreachable, open_node, require  # noqa: E402
 from signer_service import SignerClient  # noqa: E402
 
 MIN_CONF = 2           # confirmations of the other side's lock, on every observer, before acting on it
 FINAL_CONF = 3         # confirmations of a spend before the swap is declared over
-CLAIM_MARGIN = 3       # blocks that must remain before Bob's refund when Alice reveals the secret
+CLAIM_MARGIN = 3       # blocks that must remain before Bob's refund when Alice reveals the secret (default)
 BUMP_AFTER = 2         # blocks a spend may stay unconfirmed before its fee is raised
 SAFETY_SECONDS = 1800  # Bob's refund opens at least this long before Alice's
 # Blocks are random. The order of the two refunds must hold even if the long chain runs a third faster than
@@ -117,8 +120,11 @@ class Journal:
 
 
 def make_terms(*, long: str, short: str, secret_hash: bytes, alice: bytes, bob: bytes, long_height: int,
-               short_height: int, long_blocks: int, short_blocks: int) -> dict:
-    """Terms both parties sign before any money moves. Heights are absolute."""
+               short_height: int, long_blocks: int, short_blocks: int, accounts: dict | None = None,
+               contracts: dict | None = None) -> dict:
+    """Terms both parties sign before any money moves. Heights are absolute (on Solana: unix times).
+
+    Ethereum and Solana only: accounts[party][chain] is the address of each party, contracts[chain] the contract."""
     terms = {
         "version": 1, "network": "regtest", "long": long, "short": short, "feeBps": 0,
         "secretHash": secret_hash.hex(), "alice": alice.hex(), "bob": bob.hex(),
@@ -126,6 +132,8 @@ def make_terms(*, long: str, short: str, secret_hash: bytes, alice: bytes, bob: 
         "longLock": long_height + long_blocks, "shortLock": short_height + short_blocks,
         "longStart": long_height, "shortStart": short_height,
     }
+    if accounts or contracts:
+        terms |= {"accounts": accounts, "contracts": contracts}
     check_terms(terms)
     return terms
 
@@ -135,6 +143,13 @@ def check_terms(t: dict) -> None:
     require(t["feeBps"] == 0, "GPUbnb takes no commission: terms with a fee are refused")
     require(t["long"] in CHAINS and t["short"] in CHAINS and t["long"] != t["short"], "two known chains required")
     require(t["alice"] != t["bob"], "two distinct keys required")
+    used = {t["long"], t["short"]} & set(ACCOUNT_CHAINS)
+    require(set(t.get("contracts") or {}) == used, "one contract for each account chain, and no other")
+    for party in ("alice", "bob"):
+        own = (t.get("accounts") or {}).get(party) or {}
+        require(set(own) == used, f"{party}: one address for each account chain, and no other")
+        require("ethereum" not in own or own["ethereum"] == eth_leg.address(bytes.fromhex(t[party])),
+                f"{party}: the Ethereum address does not belong to the key of the terms")
     require(safe_order(t["long"], t["longLock"] - t["longStart"], t["short"], t["shortLock"] - t["shortStart"]),
             "unsafe time-lock ordering")
 
@@ -146,9 +161,20 @@ def safe_order(long: str, long_blocks: int, short: str, short_blocks: int) -> bo
 
 
 def scripts(t: dict) -> dict[str, bytes]:
-    h, a, b = (bytes.fromhex(t[k]) for k in ("secretHash", "alice", "bob"))
-    return {"long": build_synthetic_htlc_script(h, b, a, t["longLock"]),
-            "short": build_synthetic_htlc_script(h, a, b, t["shortLock"])}
+    def lock(leg: str, claimer: str, refunder: str) -> bytes:
+        chain = t[leg]
+        if chain in ACCOUNT_CHAINS:
+            return account_terms.describe(
+                chain=chain, network=t["contracts"][chain]["network"], contract=t["contracts"][chain]["address"],
+                hash=t["secretHash"], claimer=t["accounts"][claimer][chain], refunder=t["accounts"][refunder][chain],
+                amount=t[leg + "Amount"], lock=t[leg + "Lock"])
+        return build_synthetic_htlc_script(*(bytes.fromhex(t[k]) for k in ("secretHash", claimer, refunder)),
+                                           t[leg + "Lock"])
+    return {"long": lock("long", "bob", "alice"), "short": lock("short", "alice", "bob")}
+
+
+def claim_margin(chain: str) -> int:
+    return CHAINS[chain].get("margin", CLAIM_MARGIN)
 
 
 class Side:
@@ -158,6 +184,7 @@ class Side:
         self.nodes, self.script, self.amount = nodes, script, amount
         self.chain, self.cfg = nodes[0].chain, nodes[0].cfg
         self.spk, self.start = nodes[0].lock_spk(script), start
+        self.margin, self.is_account = claim_margin(self.chain), self.chain in ACCOUNT_CHAINS
 
     def look(self) -> None:
         self.views, self.live = [], []
@@ -173,10 +200,16 @@ class Side:
         self.best = max(self.views, key=lambda v: v["tip"])
         self.tip = self.best["tip"]
         # A lagging, partitioned or stopped observer shows as a different tip or a missing view.
-        self.agreed = len(self.views) == len(self.nodes) and len({v["tipHash"] for v in self.views}) == 1
+        tips = [v["tip"] for v in self.views]
+        self.agreed = len(self.views) == len(self.nodes) and len({v["tipHash"] for v in self.views}) == 1 \
+            and max(tips) - min(tips) <= self.cfg.get("slack", 0)
 
     def conf(self, view, height) -> int:
-        return 0 if height is None else view["tip"] - height + 1
+        if height is None:
+            return 0
+        depth = view["tip"] - height + 1
+        # A chain with its own finality mark: depth alone proves nothing.
+        return depth if height <= view.get("final", height) else min(depth, 1)
 
     def lock(self):
         """(outpoint, value) of the lock worth acting on: exact amount, most confirmed first."""
@@ -236,9 +269,10 @@ class Engine:
         require(opened["terms"] == digest and opened["role"] == self.role, "journal belongs to other terms")
         self.may_fund = opened["mayFund"]
         self.signer = SignerClient(runtime["signer"], bytes.fromhex(self.terms[self.role]))
+        # Ignored by the account chains: their contract only pays the addresses of the terms.
         self.dest = {k: bytes.fromhex(v) for k, v in runtime["destinations"].items()}
         code = scripts(self.terms)
-        nodes = nodes or {leg: [Node(s) for s in runtime["nodes"][leg]] for leg in ("long", "short")}
+        nodes = nodes or {leg: [open_node(s) for s in runtime["nodes"][leg]] for leg in ("long", "short")}
         self.side = {leg: Side(nodes[leg], code[leg], self.terms[leg + "Amount"], self.terms[leg + "Start"])
                      for leg in ("long", "short")}
         self.own, self.other = ("long", "short") if self.role == "alice" else ("short", "long")
@@ -255,7 +289,7 @@ class Engine:
     # --- actions -----------------------------------------------------------------------------
     def _fund(self) -> None:
         side = self.side[self.own]
-        txid, raw = side.nodes[0].funding(side.script, side.amount)
+        txid, raw = side.nodes[0].funding(side.script, side.amount, *([self.signer] if side.is_account else []))
         crash_point("before_fund_journal")
         self.journal.append("FUND", txid=txid, raw=raw.hex())
         crash_point("after_fund_journal")
@@ -278,7 +312,7 @@ class Engine:
             # Sent before the journal was lost: start the clock now, or a cheap spend would never be sped up.
             self.journal.append(kind, level=0, height=side.tip, adopted=seen["txid"])
             return
-        stuck = last is not None and side.tip - last["height"] >= BUMP_AFTER
+        stuck = last is not None and side.tip - last["height"] >= side.cfg.get("bumpAfter", BUMP_AFTER)
         if seen and not stuck:
             return
         if stuck and seen and side.cfg["bump"] == "cpfp":
@@ -318,9 +352,11 @@ class Engine:
             self._learn(own_spend)
 
         if own_point is None and own.views:
-            if funded and own.tip + CLAIM_MARGIN < self.terms[self.own + "Lock"]:
-                self._resend_funding()  # reorganised out or evicted: same bytes again
-            elif funded is None and self._may_expose(own, other):
+            dead = funded and own.is_account and own.live[0].expired(bytes.fromhex(funded["raw"]))
+            if funded and not dead:
+                if own.tip + own.margin < self.terms[self.own + "Lock"]:
+                    self._resend_funding()  # reorganised out or evicted: same bytes again
+            elif self._may_expose(own, other):  # never funded, or a Solana deposit that expired before landing
                 self._fund()
 
         failed = None
@@ -328,7 +364,7 @@ class Engine:
         if self.secret and other_point and (other_spend is None or other_spend["height"] is None):
             # Alice publishes the secret by claiming. Once it is out, or for Bob, claim without conditions.
             if claiming or self.role == "bob" or (
-                    other.safe_lock() and other.tip + CLAIM_MARGIN < self.terms[self.other + "Lock"]):
+                    other.safe_lock() and other.tip + other.margin < self.terms[self.other + "Lock"]):
                 if not (other_spend and self._is_refund(other_spend)):
                     try:
                         self._spend(self.other, other_point, "claim", self.secret)
@@ -373,9 +409,17 @@ class Engine:
             return False
         left = {leg: self.terms[leg + "Lock"] - self.side[leg].tip for leg in ("long", "short")}
         if not safe_order(self.terms["long"], left["long"], self.terms["short"],
-                          left["short"]) or left["short"] <= CLAIM_MARGIN + MIN_CONF:
+                          left["short"]) or left["short"] <= self.side["short"].margin + MIN_CONF:
             self.notes.append("too late to lock safely")
             return False
+        for side in (own, other):
+            if side.is_account:
+                try:
+                    for node in side.nodes:
+                        node.verify_contract(side.script)
+                except Fail as error:
+                    self.notes.append(f"contract refused: {error}")
+                    return False
         if self.role == "bob" and other.safe_lock() is None:
             self.notes.append("Alice's lock is not confirmed on every observer")
             return False

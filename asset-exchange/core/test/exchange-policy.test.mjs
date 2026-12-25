@@ -4,7 +4,7 @@ import { createUnsignedOffer, matchOffers, planRoute, routeTable, listPairProtoc
   assertDirectOffer, DEFAULT_ROUTING_POLICY, TEST_ENVIRONMENTS } from "../src/index.mjs";
 import { freeFeePolicy } from "../src/fee-policy.mjs";
 
-const COINS = ["bitcoin", "bitcoin-cash", "dogecoin", "litecoin", "monero", "pearl", "zcash"];
+const COINS = ["bitcoin", "bitcoin-cash", "dogecoin", "ethereum", "litecoin", "monero", "pearl", "solana", "zcash"];
 const asset = (chainId, networkId = "regtest") => ({ chainId, networkId, assetType: "NATIVE", assetId: `${chainId}_native`, decimals: 8 });
 let n = 0;
 const offer = (maker, give, want) => createUnsignedOffer({ offerId: `offer-${String(++n).padStart(8, "0")}`,
@@ -12,17 +12,17 @@ const offer = (maker, give, want) => createUnsignedOffer({ offerId: `offer-${Str
   expiryUnixMs: 2_000_000_000_000, nonce: `NONCE${String(n).padStart(12, "0")}`, policyEpoch: 1,
   feePolicy: freeFeePolicy(`${give.chainId}|${give.networkId}|NATIVE|${give.assetId}|8`) });
 
-test("the registry covers exactly the 21 pairs of the 7 coins", () => {
+test("the registry covers exactly the 36 pairs of the 9 coins", () => {
   const known = new Set(listPairProtocols().map((p) => p.key));
   const wanted = COINS.flatMap((a, i) => COINS.slice(i + 1).map((b) => [a, b].sort().join("<>")));
-  assert.equal(wanted.length, 21);
+  assert.equal(wanted.length, 36);
   assert.deepEqual([...known].sort(), wanted.sort());
 });
 
 test("DIRECT_ONLY is the default: every plan is one swap or a refusal, never another coin", () => {
   assert.equal(DEFAULT_ROUTING_POLICY, "DIRECT_ONLY");
   const rows = routeTable();
-  assert.equal(rows.length, 42);
+  assert.equal(rows.length, 72);
   for (const { from, to, plan } of rows) {
     const { admissible } = directPairAdmission(from, to);
     assert.equal(plan.kind, admissible ? "DIRECT" : "NONE", `${from} -> ${to}`);
@@ -40,6 +40,15 @@ test("an unavailable pair is refused with its reason, not replaced", () => {
   assert.throws(() => planRoute("dogecoin", "monero", { policy: "ANYTHING" }), /routing policy/);
 });
 
+test("ETH and SOL: direct with every coin but XMR, in the laboratory only", () => {
+  for (const chain of ["ethereum", "solana"]) {
+    for (const other of COINS.filter((c) => c !== chain)) {
+      assert.equal(directPairAdmission(chain, other).admissible, other !== "monero", `${chain}/${other}`);
+      assert.equal(directPairAdmission(chain, other, { environment: "PUBLIC_TEST" }).admissible, false);
+    }
+  }
+});
+
 test("the matcher ignores offers of an unavailable pair", () => {
   for (const [a, b, matches] of [["dogecoin", "monero", 0], ["bitcoin-cash", "monero", 0], ["bitcoin", "litecoin", 1]]) {
     const book = [offer("maker:alice", asset(a), asset(b)), offer("maker:bob", asset(b), asset(a))];
@@ -55,7 +64,7 @@ test("each environment offers only the pairs run there, free of any commission",
   };
   assert.deepEqual(TEST_ENVIRONMENTS, ["LABORATORY", "PUBLIC_TEST"]);
   assert.equal(count("PUBLIC_TEST"), 6);
-  assert.equal(count("LABORATORY"), 19, "21 pairs less DOGE/XMR (no protocol) and BCH/XMR (held)");
+  assert.equal(count("LABORATORY"), 32, "36 pairs less DOGE/XMR, ETH/XMR, SOL/XMR (no protocol) and BCH/XMR (held)");
   assert.throws(() => listDirectPairs({ environment: "MAINNET" }), /unknown test environment/);
 });
 

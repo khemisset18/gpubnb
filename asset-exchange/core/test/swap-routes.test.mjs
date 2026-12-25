@@ -42,7 +42,7 @@ test("BCH and PRL: tested pairs only, and nothing is open to settlement", () => 
       assert.equal(pairSettlementAllowed(chain, other), false);
     }
     assert.equal(pairSettlementAllowed(chain, "monero"), false);
-    assert.equal(planRoute(chain, "solana").kind, "NONE");
+    assert.equal(planRoute(chain, "tron").kind, "NONE");
   }
 });
 
@@ -57,7 +57,7 @@ test("PRL and ZEC are traded directly with XMR, both ways; BCH/XMR is held and n
 
 test("historical policy: every known coin can be reached from every other one, each leg a tested pair", () => {
   const chains = listRouteChains();
-  assert.deepEqual(chains, ["bitcoin", "bitcoin-cash", "dogecoin", "litecoin", "monero", "pearl", "zcash"]);
+  assert.deepEqual(chains, ["bitcoin", "bitcoin-cash", "dogecoin", "ethereum", "litecoin", "monero", "pearl", "solana", "zcash"]);
   const rows = routeTable();
   assert.equal(rows.length, chains.length * (chains.length - 1));
   for (const { from, to, plan } of rows) {

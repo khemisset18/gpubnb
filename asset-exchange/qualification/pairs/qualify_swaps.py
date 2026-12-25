@@ -8,6 +8,7 @@ Suites:
   pairs    settlement and refund of each direction, both parties through external signers
   crash    SIGKILL at every durable step of each party, and torn journal writes
   faults   outage, reorganisations, killed and lagging nodes, lost journal, lost order book, dead signer
+  accounts Ethereum and Solana only: buyer without network fee, congestion, lost deposit, killed validator
   upgrade  Zcash network upgrade between the lock and the refund (needs a Zebra that knows NU8)
 
 Invariant checked after every scenario, from the chain itself and not from the engine's opinion: both parties
@@ -30,9 +31,11 @@ import traceback
 from contextlib import contextmanager
 from pathlib import Path
 
-from lab_nodes import (CHAINS, Daemon, EphemeralKey, Fail, Node, Pair, RpcError, require, require_isolation)
+from account_lab import PAIRS
+from account_terms import ACCOUNT_CHAINS
+from lab_nodes import (CHAINS, Daemon, EphemeralKey, Fail, Pair, RpcError, open_node, require, require_isolation)
 from signer_service import SignerProcess
-from swap_engine import CLAIM_MARGIN, FAST, SLOW, Engine, make_terms, scripts
+from swap_engine import FAST, SLOW, Engine, claim_margin, make_terms, scripts
 
 HERE = Path(__file__).resolve().parent
 ENGINE = HERE / "swap_engine.py"
@@ -57,6 +60,8 @@ def stable(pair: Pair, fn, timeout=30):
 
 def reorg(pair: Pair, txid: str) -> str:
     """Remove the block holding txid from every observer."""
+    if hasattr(pair, "reorg"):
+        return pair.reorg(txid)
     block = pair.first.tx(txid).get("blockhash")
     if not block:  # Zebra: find it by height
         block = next(h for h in (pair.first.block_hash(x) for x in range(pair.first.height(), 0, -1))
@@ -69,6 +74,9 @@ def reorg(pair: Pair, txid: str) -> str:
 
 def lose_mempool(pair: Pair) -> None:
     """Both nodes are killed and come back with the same blocks and an empty mempool."""
+    if hasattr(pair, "restart_all"):
+        pair.restart_all()
+        return
     chain = [pair.first.rpc("getblock", pair.first.block_hash(h), 0) for h in range(1, pair.first.height() + 1)]
     for node in pair.nodes:
         node.kill9()
@@ -86,28 +94,47 @@ def lose_mempool(pair: Pair) -> None:
 
 
 class Swap:
-    def __init__(self, root: Path, chains: dict[str, Pair], long: str, short: str, *, amounts=None, short_lock=None):
+    def __init__(self, root: Path, chains: dict[str, Pair], long: str, short: str, *, amounts=None, short_lock=None,
+                 no_gas=(), rounds=None, restarts=False):
         root.mkdir(mode=0o700)
         self.root, self.pairs, self.chains = root, {"long": chains[long], "short": chains[short]}, chains
-        self.step = max(150, CHAINS[long]["seconds"], CHAINS[short]["seconds"])  # simulated seconds per round
-        rounds = 10
+        used = {long, short} & set(ACCOUNT_CHAINS)
+        # Finality takes 64 blocks on Ethereum, and two real seconds on Solana: longer rounds, and more of them.
+        self.step = max(300 if used else 150, CHAINS[long]["seconds"], CHAINS[short]["seconds"])  # simulated seconds
+        rounds, self.owed = rounds or (14 if used else 10), 0.0
+        if "solana" in used and restarts:  # that clock does not wait while a program starts again
+            rounds *= 2
         self.secret, self.signers, self.nodes, self.ticks = os.urandom(32), {}, {}, 0
-        dest = {p: {leg: self.pairs[leg].of(p)[0].new_spk().hex() for leg in ("long", "short")} for p in ("alice", "bob")}
+        dest = {p: {leg: "" if chain in ACCOUNT_CHAINS else self.pairs[leg].of(p)[0].new_spk().hex()
+                    for leg, chain in (("long", long), ("short", short))} for p in ("alice", "bob")}
         for p in ("alice", "bob"):
-            policy = {self.pairs[leg].first.chain: {"allowed": [dest[p][leg]],
-                                                    "maxFee": CHAINS[self.pairs[leg].first.chain]["fees"][-1]}
-                      for leg in ("long", "short")}
+            policy = {}
+            for leg, chain in (("long", long), ("short", short)):
+                policy[chain] = {"maxFee": CHAINS[chain]["fees"][-1]} | ({
+                    "network": self.pairs[leg].network, "contract": self.pairs[leg].contract,
+                    "maxLock": CHAINS[chain]["amount"]} if chain in ACCOUNT_CHAINS else {"allowed": [dest[p][leg]]})
             self.signers[p] = SignerProcess(root / f"signer-{p}", policy).start()
         # Room for the locks to be mined before Bob checks the order again.
         short_blocks = short_lock or rounds * self.per_round("short")
         worst = short_blocks * CHAINS[short]["seconds"] * SLOW + 1800
         long_rounds = math.ceil(worst / FAST / CHAINS[long]["seconds"] / self.per_round("long")) + 5
-        self.terms = make_terms(long=long, short=short, secret_hash=hashlib.sha256(self.secret).digest(),
+        extra = {}
+        if used:
+            own = {p: s.client().accounts() for p, s in self.signers.items()}
+            extra = {"accounts": {p: {c: own[p][c] for c in used} for p in own},
+                     "contracts": {c: {"network": chains[c].network, "address": chains[c].contract} for c in used}}
+            for chain in used:  # the coins to sell for one, a little for the network fees for both
+                for p, sells in (("alice", chain == long), ("bob", chain == short)):
+                    gas = CHAINS[chain]["amount"] // 10
+                    if (p, chain) not in no_gas:
+                        chains[chain].give(own[p][chain], gas + (CHAINS[chain]["amount"] if sells else 0))
+        self.terms = make_terms(**extra, long=long, short=short, secret_hash=hashlib.sha256(self.secret).digest(),
                                 alice=self.signers["alice"].public, bob=self.signers["bob"].public,
                                 long_height=self.pairs["long"].first.height(),
                                 short_height=self.pairs["short"].first.height(),
                                 long_blocks=long_rounds * self.per_round("long"),
                                 short_blocks=short_blocks)
+        self.clock = next((self.terms[leg + "Start"] for leg in ("long", "short") if self.terms[leg] == "solana"), None)
         if amounts:
             self.terms["longAmount"], self.terms["shortAmount"] = amounts
         self.max_rounds = long_rounds + 12
@@ -118,7 +145,7 @@ class Swap:
             if p == "alice":
                 (d / "secret").write_text(self.secret.hex())
             self.runtime(p, fresh=True, dest=dest[p])
-            self.nodes[p] = {leg: [Node(n.spec) for n in self.pairs[leg].of(p)] for leg in ("long", "short")}
+            self.nodes[p] = {leg: [open_node(n.spec) for n in self.pairs[leg].of(p)] for leg in ("long", "short")}
 
     def runtime(self, party: str, *, fresh: bool, dest=None):
         path = self.root / party / "runtime.json"
@@ -129,7 +156,7 @@ class Swap:
             "nodes": {leg: [n.spec for n in self.pairs[leg].of(party)] for leg in ("long", "short")}}))
 
     def per_round(self, leg: str) -> int:
-        return self.step // self.pairs[leg].first.cfg["seconds"]
+        return max(1, self.step // self.pairs[leg].first.cfg["seconds"])
 
     def tick(self, party: str, crash: str | None = None) -> dict | None:
         """One tick. With `crash`, in a child process that kills itself there; returns None if it died."""
@@ -156,6 +183,17 @@ class Swap:
         return json.loads(done.stdout)
 
     def mine(self, rounds=1):
+        clock = next((leg for leg in ("long", "short") if self.pairs[leg].first.chain == "solana"), None)
+        if clock:  # Solana's clock runs by itself: the other chain follows it, whatever this computer's speed
+            seen = self.pairs[clock].wait_until(max(self.clock + self.per_round(clock) * rounds,
+                                                    self.pairs[clock].now()))
+            passed, self.clock = (seen - self.clock) * CHAINS["solana"]["seconds"], seen
+            other = self.pairs["short" if clock == "long" else "long"]
+            self.owed += passed / other.first.cfg["seconds"]
+            if int(self.owed):
+                other.mine(int(self.owed))
+                self.owed -= int(self.owed)
+            return
         for leg in ("long", "short"):
             self.pairs[leg].mine(self.per_round(leg) * rounds)
 
@@ -172,6 +210,9 @@ class Swap:
                     fired.append(f"{party}:{crash.pop(party)}")
                     state = self.tick(party)  # restarted: same directory, new process state
                 states[party] = state
+            if os.environ.get("SWAP_TRACE"):
+                print(f"{time.monotonic():.1f} round {n}", {p: x and (x["state"], x["tips"], x["notes"])
+                                                            for p, x in states.items()}, flush=True)
             if hook:
                 hook(self, n, states)
             if all(s and s["state"] in final for s in states.values()):
@@ -214,6 +255,10 @@ class Lab:
         self.miners = {n: EphemeralKey(self.root, f"miner-{n}") for n in names if n in ("zcash", "pearl")}
         try:
             for name in names:
+                if name in PAIRS:
+                    self.chains[name] = PAIRS[name](config[name], self.root)
+                    self.chains[name].mine(2 if name == "solana" else 70)  # Ethereum: past its first finality
+                    continue
                 pair = []
                 for i, (kind, path, *heights) in enumerate(config[name] * (2 if OWN_NODES else 1)):
                     extra = {"miner_key": self.miners[name]} if name in self.miners else {}
@@ -264,6 +309,11 @@ class Lab:
         self.results[row["status"]] += 1
         self.write(row | {"seconds": round(time.monotonic() - start, 1)})
 
+    def skip(self, name: str, long: str, short: str, reason: str):
+        """Not a success: the scenario has no meaning on this chain, or cannot be produced here."""
+        if re.search(os.environ.get("SWAP_ONLY", ""), name):
+            self.write({"scenario": name, "pair": f"{long}:{short}", "status": "NOT APPLICABLE", "reason": reason})
+
     def heal(self):
         for pair in self.chains.values():
             for node in pair.nodes:
@@ -313,6 +363,17 @@ def own_lock(states, party):
     return states[party]["ownLock"] if states[party] else None
 
 
+def journal(s, party, kind):
+    path = s.root / party / "journal.jsonl"
+    lines = path.read_text().splitlines() if path.exists() else []
+    return [x["data"] for x in map(json.loads, lines) if x["type"] == kind]
+
+
+def bob_deposited(s, states):
+    """Solana is final before the next round: waiting to SEE the deposit would leave Alice the time to claim."""
+    return own_lock(states, "bob") or (s.terms["short"] == "solana" and journal(s, "bob", "FUND"))
+
+
 def suite_faults(lab, long, short):
     def mempool_lost(s):
         """Alice dies just after broadcasting her lock, and both nodes lose their mempool."""
@@ -322,12 +383,14 @@ def suite_faults(lab, long, short):
                                                      .splitlines()) if r["type"] == "FUND")
         lose_mempool(pair)
         result = s.run()
+        if long == "solana":  # no mempool, and one deposit account per swap: a second deposit cannot exist
+            return result
         # Someone may still hold the first transaction: a second one, signed anew, could lock her coins twice.
         mined = [p[0] for p in pair.first.scan(pair.first.lock_spk(scripts(s.terms)["long"]),
                                                s.terms["longStart"])["outputs"]]
         require(mined == [signed], f"Alice signed another funding transaction: {mined} instead of {signed}")
         return result
-    lab.case("funding lost with both mempools", long, short, mempool_lost, expect="SETTLED")
+    lab.case("funding lost with both mempools", long, short, mempool_lost, expect="SETTLED", restarts=True)
 
     def late(s):
         """Alice comes back when too few blocks remain before Bob's refund: she must keep her secret."""
@@ -336,7 +399,7 @@ def suite_faults(lab, long, short):
         def hook(_, n, states):
             if own_lock(states, "bob") and not locked:
                 locked.append(n)
-                pair.mine(s.terms["shortLock"] - pair.first.height() - CLAIM_MARGIN)
+                pair.mine(s.terms["shortLock"] - pair.first.height() - claim_margin(short))
             require(not any("CLAIM" in x for x in states["alice"]["notes"]), "Alice revealed her secret too late")
         result = s.run(hook=hook, absent=lambda p, n: p == "alice" and n > 0 and not locked)
         require(locked, "Bob never locked")
@@ -367,8 +430,13 @@ def suite_faults(lab, long, short):
             require(done, "the reorganisation never happened")
             return result | {"reorgedBlock": done[0]}
         return body
-    lab.case("reorg of alice's lock", long, short, reorg_of("long", "alice"), expect="SETTLED")
-    lab.case("reorg of bob's lock", long, short, reorg_of("short", "bob"), expect="SETTLED")
+    final = "the engine only reads the finalized state of Solana, which cannot be reorganised"
+    for name, chain, body in (("reorg of alice's lock", long, reorg_of("long", "alice")),
+                              ("reorg of bob's lock", short, reorg_of("short", "bob"))):
+        if chain == "solana":
+            lab.skip(name, long, short, final)
+        else:
+            lab.case(name, long, short, body, expect="SETTLED")
 
     def reorg_claim(s):
         """Alice's confirmed claim is reorganised out after Bob learnt the secret, and no node remembers it."""
@@ -388,7 +456,10 @@ def suite_faults(lab, long, short):
         result = s.run(hook=hook)
         require(done, "the reorganisation never happened")
         return result | {"reorgedBlock": done[0]}
-    lab.case("reorg of alice's claim", long, short, reorg_claim, expect="SETTLED")
+    if short == "solana":
+        lab.skip("reorg of alice's claim", long, short, final)
+    else:
+        lab.case("reorg of alice's claim", long, short, reorg_claim, expect="SETTLED")
 
     def kill_nodes(leg, index):
         def body(s):
@@ -406,7 +477,8 @@ def suite_faults(lab, long, short):
             return result | {"whileDown": killed}
         return body
     for leg in ("long", "short"):
-        lab.case(f"kill -9 of the main {leg} node", long, short, kill_nodes(leg, 0), expect="SETTLED")
+        lab.case(f"kill -9 of the main {leg} node", long, short, kill_nodes(leg, 0), expect="SETTLED",
+                 restarts=True)
 
     def lagging(s):
         """Bob's second observer of Alice's chain is stuck: he must not lock until it catches up."""
@@ -423,7 +495,7 @@ def suite_faults(lab, long, short):
                 pair.link()
                 pair.sync()
         return s.run(hook=hook) | {"bobRefusals": seen}
-    lab.case("observer missing then back", long, short, lagging)
+    lab.case("observer missing then back", long, short, lagging, restarts=True)
 
     def stale(s):
         """The second observer answers but is stuck on an old tip after Bob locked: Alice must not reveal."""
@@ -431,7 +503,7 @@ def suite_faults(lab, long, short):
         late = pair.of("alice")[1]
 
         def hook(_, n, states):
-            if own_lock(states, "bob") and not frozen:
+            if bob_deposited(s, states) and not frozen:
                 if pair.p2p:
                     late.rpc("setnetworkactive", False)
                 pair.frozen.add(late)
@@ -457,7 +529,7 @@ def suite_faults(lab, long, short):
         gone = pair.of("alice")[1]
 
         def hook(_, n, states):
-            if own_lock(states, "bob") and not down:
+            if bob_deposited(s, states) and not down:
                 gone.stop()
                 down.append(n)
             require(not any("CLAIM_SHORT" in x for x in states["alice"]["notes"]),
@@ -513,13 +585,13 @@ def suite_faults(lab, long, short):
         result = s.run(hook=hook)
         require(len(state) == 2, "signer was never restarted")
         return result
-    lab.case("bob's signer unplugged", long, short, dead_signer, expect="SETTLED")
+    lab.case("bob's signer unplugged", long, short, dead_signer, expect="SETTLED", restarts=True)
 
 
 def suite_blackout(lab, long, short):
     """Every node of one chain is unreachable for one party, while the other chain asks for action."""
     def dark(s, leg):
-        return [Node(n.spec | {"rpcPort": 1}) for n in s.nodes["alice"][leg]]
+        return [open_node(n.spec | {"rpcPort": 1}) for n in s.nodes["alice"][leg]]
 
     def refund(s):
         """Bob never locks and Alice loses sight of his chain for good: she must still take her coins back."""
@@ -543,6 +615,95 @@ def suite_blackout(lab, long, short):
         require(back, "Bob's claim waited for the dark chain")
         return result
     lab.case("bob claims while the other chain is dark", long, short, claim, expect="SETTLED")
+
+
+def suite_accounts(lab, long, short):
+    """Failures that only exist on an account chain."""
+    def penniless(leg, claimer):
+        """The buyer has no coin to pay the network fee of the claim, and receives some later."""
+        chain = long if leg == "long" else short
+
+        def body(s):
+            waited, given = [], []
+
+            def hook(_, n, states):
+                if journal(s, claimer, f"CLAIM_{leg.upper()}"):
+                    waited.append(n)
+                if len(waited) >= 2 and not given:
+                    require(states[claimer]["state"] == "running", "claimed without paying the network")
+                    s.chains[chain].give(s.terms["accounts"][claimer][chain], CHAINS[chain]["amount"] // 10)
+                    given.append(n)
+            result = s.run(hook=hook)
+            require(given, "the missing fee was never noticed")
+            return result | {"toppedUpAtRound": given[0]}
+        lab.case(f"{claimer} has no {chain} coin for the claim fee, then gets some", long, short, body, expect="SETTLED",
+                 no_gas=((claimer, chain),))
+    if long in ACCOUNT_CHAINS:
+        penniless("long", "bob")
+    if short in ACCOUNT_CHAINS:
+        penniless("short", "alice")
+
+    if "ethereum" in (long, short):
+        leg, claimer = ("long", "bob") if long == "ethereum" else ("short", "alice")
+
+        def congestion(s):
+            """Full blocks push the base fee above the first price offered for the claim."""
+            pair, base = s.chains["ethereum"], []
+
+            def hook(_, n, states):
+                if own_lock(states, "bob") and not base:
+                    pair.raise_base_fee(CHAINS["ethereum"]["fees"][0] * 3 // 2)
+                    base.append(pair.base_fee())
+            try:
+                result = s.run(hook=hook)
+            finally:
+                pair.load = 0
+            levels = [x["level"] for x in journal(s, claimer, f"CLAIM_{leg.upper()}")]
+            require(base and levels and max(levels) >= 1, f"the claim was not made dearer: {levels}")
+            return result | {"baseFeeWei": base[0], "claimLevels": levels}
+        lab.case("ethereum base fee above the first claim price", long, short, congestion, expect="SETTLED")
+
+    if "solana" in (long, short):
+        leg, payer = ("long", "alice") if long == "solana" else ("short", "bob")
+
+        def lost(s):
+            """The nodes accept the deposit and lose it, until its blockhash has expired."""
+            pair, first = s.chains["solana"], []
+            for node in pair.nodes:
+                node.swallow = True
+            try:
+                while not journal(s, payer, "FUND"):
+                    s.tick("alice")
+                    s.tick("bob")
+                    s.mine()
+                first += journal(s, payer, "FUND")
+                node = s.nodes[payer][leg][0]
+                deadline = time.monotonic() + 120
+                while not node.expired(bytes.fromhex(first[0]["raw"])):
+                    require(time.monotonic() < deadline, "the blockhash never expires")
+                    time.sleep(0.5)
+            finally:
+                for node in pair.nodes:
+                    node.swallow = False
+            result = s.run()
+            deposits = journal(s, payer, "FUND")
+            require(len(deposits) == 2 and deposits[0]["txid"] != deposits[1]["txid"], f"{len(deposits)} deposits signed")
+            return result | {"signedDeposits": 2, "landed": 1}
+        # The clock runs while the blockhash expires (150 blocks): longer time-locks for this case.
+        lab.case("solana deposit lost until it expires", long, short, lost, expect="SETTLED", rounds=70)
+
+        def killed(s):
+            done = []
+
+            def hook(_, n, states):
+                if own_lock(states, "bob") and not done:
+                    s.chains["solana"].restart_all()
+                    done.append(n)
+            result = s.run(hook=hook)
+            require(done, "the validator was never killed")
+            return result
+        lab.case("kill -9 of the solana validator", long, short, killed, expect="SETTLED",
+                 restarts=True)
 
 
 def book_match(lab, long, short):
@@ -616,6 +777,10 @@ def laboratory(config, names, log, **options):
 def main() -> int:
     require_isolation()
     config, suite = json.loads(Path(sys.argv[1]).read_text()), sys.argv[3]
+    if any(set(item.split(":")) == set(ACCOUNT_CHAINS) for item in sys.argv[4:]):
+        require(len(sys.argv) == 5, "Ethereum against Solana runs alone: it changes the pace of the laboratory")
+        os.environ["LAB_SOLANA_SECONDS"] = "60"  # read by the engines started as other processes
+        CHAINS["solana"]["seconds"] = 60
     total = {"PASS": 0, "FAIL": 0}
     with open(sys.argv[2], "a") as log:
         for item in sys.argv[4:]:
@@ -630,7 +795,7 @@ def main() -> int:
                     suite_upgrade(lab, long, short, upgrade)
                 else:
                     {"pairs": suite_pairs, "crash": suite_crash, "faults": suite_faults,
-                     "blackout": suite_blackout}[suite](lab, long, short)
+                     "blackout": suite_blackout, "accounts": suite_accounts}[suite](lab, long, short)
                     if suite == "faults":
                         book_match(lab, long, short)
                 for k, v in lab.results.items():

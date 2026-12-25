@@ -1,7 +1,8 @@
 // What the interface may propose, computed only from the answer of GET /v1/pairs.
 // Fail closed: an unexpected policy, environment or field proposes nothing. A missing pair is
 // reported as unavailable; there is no code here that looks for another route.
-const NAMES = Object.freeze({ bitcoin: 'BTC', litecoin: 'LTC', dogecoin: 'DOGE', zcash: 'ZEC', monero: 'XMR', 'bitcoin-cash': 'BCH', pearl: 'PRL' });
+const NAMES = Object.freeze({ bitcoin: 'BTC', litecoin: 'LTC', dogecoin: 'DOGE', zcash: 'ZEC', monero: 'XMR', 'bitcoin-cash': 'BCH', pearl: 'PRL',
+  ethereum: 'ETH', solana: 'SOL' });
 const ENVIRONMENTS = Object.freeze({ LABORATORY: 'Laboratoire (Regtest)', PUBLIC_TEST: 'Réseaux publics de test' });
 
 export function readDirectPairs(answer) {

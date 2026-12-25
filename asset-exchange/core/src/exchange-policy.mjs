@@ -18,8 +18,8 @@ export const TEST_ENVIRONMENTS = Object.freeze(["LABORATORY", "PUBLIC_TEST"]);
 
 // The networks an offer may name in each environment. Real-money networks are in none of them.
 const NETWORKS = Object.freeze({
-  LABORATORY: Object.freeze(["regtest", "simnet", "fakechain"]),
-  PUBLIC_TEST: Object.freeze(["signet", "testnet", "testnet2", "testnet4", "stagenet", "chipnet"])
+  LABORATORY: Object.freeze(["regtest", "simnet", "fakechain", "private", "localnet"]),
+  PUBLIC_TEST: Object.freeze(["signet", "testnet", "testnet2", "testnet4", "stagenet", "chipnet", "sepolia", "devnet"])
 });
 
 const LAB_RANK = PAIR_STATUSES.indexOf("LAB_TESTED");

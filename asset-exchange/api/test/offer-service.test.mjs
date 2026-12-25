@@ -419,7 +419,7 @@ test("DIRECT_ONLY: an unavailable pair or a real-money network is refused before
   const cases = [
     [native("dogecoin"), native("monero"), "PAIR_NOT_DIRECT"],
     [native("monero"), native("bitcoin-cash"), "PAIR_NOT_DIRECT"],
-    [native("bitcoin"), native("solana"), "PAIR_NOT_DIRECT"],
+    [native("monero"), native("solana"), "PAIR_NOT_DIRECT"],
     [native("bitcoin", "mainnet"), native("litecoin", "mainnet"), "OFFER_NETWORK"]
   ];
   for (const [giveAsset, wantAsset, code] of cases) {

@@ -19,11 +19,12 @@ one() {
   case $suite in
     congestion) cmd=(congestion.py "$nodes" "$out/$name.jsonl" "$pair") ;;
     mutations) cmd=(mutations.py "$nodes" "$out/$name.jsonl" "$pair") ;;
+    contracts) cmd=(qualify_contracts.py "$nodes" "$out/$name.jsonl" "$suite" "$pair") ;;
     *) cmd=(qualify_swaps.py "$nodes" "$out/$name.jsonl" "$suite" "$pair") ;;
   esac
   rm -f "$out/$name.jsonl"
   code=0
-  (cd "$here" && unshare -Urnm bash -c 'mount -t tmpfs tmpfs /root; ip link set lo up; exec python3 "$@"' lab "${cmd[@]}") >"$out/$name.log" 2>&1 || code=$?
+  (cd "$here" && unshare -Urnmpf --kill-child --mount-proc bash -c 'mount -t tmpfs tmpfs /root; ip link set lo up; exec python3 "$@"' lab "${cmd[@]}") >"$out/$name.log" 2>&1 || code=$?
   echo "$suite $pair exit=$code $(tail -n 1 "$out/$name.log" | cut -c1-160)"
 }
 export -f one
@@ -43,6 +44,19 @@ chains=(litecoin bitcoin dogecoin zcash bitcoin-cash pearl)
       echo "blackout ${chains[i]}:${chains[j]}"
     done
   done
+  # Ethereum and Solana (2026-12-25). Heavy: at most 3 jobs at once on 8 cores, ONLY='ethereum|solana'.
+  # Settlement and refunds both ways; the rest with the account chain leading in every other pair.
+  turn=0
+  for a in "${chains[@]}" ethereum; do
+    for b in ethereum solana; do
+      [[ $a == "$b" ]] && continue
+      echo "pairs $a:$b"; echo "pairs $b:$a"
+      ((turn++ % 4 < 2)) && way=$a:$b || way=$b:$a
+      for suite in crash faults blackout accounts; do echo "$suite $way"; done
+    done
+  done
+  echo "contracts ethereum"
+  echo "contracts solana"
   for b in litecoin bitcoin dogecoin; do echo "upgrade $b:zcash"; echo "upgrade zcash:$b"; done
   echo "mutations litecoin:bitcoin"
   echo "mutations litecoin:zcash"
