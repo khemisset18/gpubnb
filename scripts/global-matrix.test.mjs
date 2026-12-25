@@ -11,7 +11,7 @@ test('the committed matrix is valid and NO-GO', () => {
   assert.equal(matrix.decision, 'NO-GO');
 });
 
-test('the matrix and the exchange registry agree on the 21 pairs', () => {
+test('the matrix and the exchange registry agree on the 36 pairs', () => {
   assert.deepEqual(comparePairs(matrix), []);
   const wrong = clone();
   wrong.items.find((i) => i.id === 'pair-xmr-doge').status = 'TESTÉ EN LABORATOIRE';

@@ -14,7 +14,9 @@ from native_regtest import decode_der
 from taproot import G, N, P, _add, _mul
 
 ARTIFACT = Path(__file__).resolve().parent.parent / "account-chains" / "ethereum" / "EtherSwap.json"
-GAS = {"lock": 120_000, "claim": 120_000, "refund": 100_000}  # limits; measured use is about half
+# Limits, not prices: unused gas is not paid. Osaka uses at most 48,028. The Amsterdam rules, active on Sepolia before
+# Mainnet, charge far more for new storage and new accounts: the first limits (120,000) would have made a claim fail.
+GAS = {"lock": 400_000, "claim": 400_000, "refund": 400_000}
 LOCK, CLAIM, REFUND = "0899146b", "cd413efa", "36504721"  # lock(h,claimer,t); claim and refund name every party
 
 

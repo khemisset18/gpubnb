@@ -30,12 +30,12 @@ import sol_leg
 from signer_service import SignerProcess
 
 SERVERS = {"ethereum": ["https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.gateway.tenderly.co"],
-           "solana": ["https://api.devnet.solana.com", "https://solana-devnet.gateway.tatum.io"]}
+           "solana": ["https://api.devnet.solana.com", "https://solana-devnet.api.onfinality.io/public"]}
 NETWORKS = {"ethereum": "11155111", "solana": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"}
 NETWORK = "public-test"
 AMOUNT = {"ethereum": 10**15, "solana": 50_000_000}      # 0.001 ETH, 0.05 SOL
-GAS_MONEY = {"ethereum": 3 * 10**15, "solana": 10_000_000}
-NEEDED = {"ethereum": 5 * 10**16, "solana": 15 * 10**8}  # deployment and a few swaps
+GAS_MONEY = {"ethereum": 2 * 10**16, "solana": 10_000_000}
+NEEDED = {"ethereum": 2 * 10**17, "solana": 15 * 10**8}  # deployment and a few swaps
 # One second of Solana is one second here. Two servers may be some seconds apart.
 CHAINS["solana"].update(seconds=1, margin=600, slack=30, bumpAfter=30)
 CHAINS["ethereum"].update(fees=[2 * 10**9, 20 * 10**9])
@@ -84,11 +84,13 @@ def ethereum_key(root: Path) -> FileKey:
     return FileKey(root / "ethereum.pem")
 
 
-def pay(root: Path, node, to: bytes, value: int, data: bytes = b"", gas=21_000) -> dict:
+def pay(root: Path, node, to: bytes, value: int, data: bytes = b"") -> dict:
     """Transaction of the test key, waited for. Returns its receipt."""
     key = ethereum_key(root)
     nonce = int(node.rpc("eth_getTransactionCount", "0x" + eth_leg.address(key.public), "latest"), 16)
     price = 2 * int(node.block("latest")["baseFeePerGas"], 16) + 10**9
+    call = {"from": "0x" + eth_leg.address(key.public), "value": hex(value), "data": "0x" + data.hex()}
+    gas = int(node.rpc("eth_estimateGas", call | ({"to": "0x" + to.hex()} if to else {})), 16) * 5 // 4
     tx = [int(NETWORKS["ethereum"]), nonce, 10**9, price, gas, to, value, data, []]
     txid, raw = eth_leg.signed(tx, key.sign(eth_leg.digest(tx))[:-1], key.public)
     node.rpc("eth_sendRawTransaction", "0x" + raw.hex())
@@ -115,7 +117,7 @@ def deploy(root: Path, nodes) -> None:
     path = root / "contracts.json"
     done = json.loads(path.read_text()) if path.exists() else {}
     if "ethereum" not in done:
-        receipt = pay(root, nodes["ethereum"][0], b"", 0, bytes.fromhex(eth_leg.artifact()["bytecode"]), 3_000_000)
+        receipt = pay(root, nodes["ethereum"][0], b"", 0, bytes.fromhex(eth_leg.artifact()["bytecode"]))
         done["ethereum"] = {"network": NETWORKS["ethereum"], "address": receipt["contractAddress"][2:].lower()}
         path.write_text(json.dumps(done))
     if "solana" not in done:

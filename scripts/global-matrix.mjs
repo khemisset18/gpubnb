@@ -18,14 +18,16 @@ const STATUSES = ['NON COMMENCÉ', 'EN DÉVELOPPEMENT', 'IMPLÉMENTÉ', 'TESTÉ 
 const REQUIRED_KIND = { 'VALIDÉ EN CONDITIONS RÉELLES': 'physical', 'AUDITÉ': 'audit', 'PRÊT POUR LA PRODUCTION': 'legal' };
 const FIELDS = ['domain', 'id', 'name', 'status', 'initialState', 'recovered', 'changes', 'tests', 'results', 'evidence', 'licences', 'blockers'];
 
-// The matrix entry that covers each of the 21 pairs of the exchange registry.
-const TICKERS = { bitcoin: 'btc', litecoin: 'ltc', dogecoin: 'doge', zcash: 'zec', monero: 'xmr', 'bitcoin-cash': 'bch', pearl: 'prl' };
+// The matrix entry that covers each of the 36 pairs of the exchange registry.
+const TICKERS = { bitcoin: 'btc', litecoin: 'ltc', dogecoin: 'doge', zcash: 'zec', monero: 'xmr', 'bitcoin-cash': 'bch', pearl: 'prl', ethereum: 'eth', solana: 'sol' };
 const REGISTRY_RANKS = { BLOCKED: [0, 1], RESEARCH: [0, 1], IMPLEMENTED: [2, 2], LAB_TESTED: [3, 3], INTERNAL_QUALIFIED: [3, 3], AUDITED: [5, 5], COMMERCIAL: [6, 6] };
 
 function pairItem(items, pair) {
   const [a, b] = [TICKERS[pair.a], TICKERS[pair.b]];
   const exact = items.find((i) => i.id === `pair-${a}-${b}` || i.id === `pair-${b}-${a}`);
   if (exact || [a, b].includes('xmr')) return exact;
+  const account = ['eth', 'sol'].find((t) => [a, b].includes(t)); // ETH/SOL is in the ETH entry
+  if (account) return items.find((i) => i.id === `pair-${account}`);
   return items.find((i) => i.id === ([a, b].includes('prl') ? 'pair-prl' : [a, b].includes('bch') ? 'pair-bch' : null));
 }
 
