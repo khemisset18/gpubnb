@@ -85,10 +85,20 @@ def require_isolation() -> None:
     require([x["ifname"] for x in links] == ["lo"], "refusing to run outside a loopback-only network namespace")
 
 
+last_port = 20_000 + os.getpid() * 37 % 50
+
+
 def free_port() -> int:
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return probe.getsockname()[1]
+    """Below the range the system hands to outgoing connections, or one of them could take it before the node does."""
+    global last_port
+    while True:
+        last_port = last_port + 50 if last_port < 32_000 else 20_000  # a Solana validator takes the next 40
+        with socket.socket() as probe:
+            try:
+                probe.bind(("127.0.0.1", last_port))
+                return last_port
+            except OSError:
+                continue
 
 
 def sha256_file(path) -> str:
