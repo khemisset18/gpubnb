@@ -1,7 +1,7 @@
 [extend]
 useDefault = true
 
-# These two non-secret values existed in historical CI configuration. Keep the
+# The first two non-secret values existed in historical CI configuration. Keep every
 # exception exact and value-only so that every other finding and every other
 # location remains subject to the upstream Gitleaks rules.
 [allowlist]
@@ -10,4 +10,6 @@ regexTarget = "match"
 regexes = [
   '''^ci-only-session-secret-32-characters-minimum$''',
   '''^ci-only-internal-token-32-characters$''',
+  # Hash of a refused laboratory transaction, in evidence/2026-12-25-eth-sol, next to the words "wrong secret".
+  '''0x6db116fc2213a4928d8a0a670d7222784b0138e9b3fef8bc019c2ca3bf255d6e''',
 ]

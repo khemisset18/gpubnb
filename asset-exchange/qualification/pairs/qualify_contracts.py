@@ -88,7 +88,7 @@ def ethereum(pair: EthPair, root: Path, checks: Checks) -> None:
     def refusals():
         _, lock, secret = new()
         outcome(deposit(lock), True)
-        wrong = {"wrong secret": eth_leg.call_data(lock | {"hash": hashlib.sha256(b"x" * 32).hexdigest()}, "claim", b"x" * 32),
+        wrong = {"other preimage": eth_leg.call_data(lock | {"hash": hashlib.sha256(b"x" * 32).hexdigest()}, "claim", b"x" * 32),
                  "other claimer": eth_leg.call_data(lock | {"claimer": pair.faucet_address}, "claim", secret),
                  "larger amount": eth_leg.call_data(lock | {"amount": 2 * amount}, "claim", secret),
                  "other time-lock": eth_leg.call_data(lock | {"lock": lock["lock"] - 29}, "refund"),
@@ -248,7 +248,7 @@ def solana(pair: SolPair, root: Path, checks: Checks) -> None:
     def refusals():
         _, lock, secret = new()
         good(deposit(lock))
-        out = {"wrong secret": refused(close(lock, b"x" * 32), 5), "claim to a stranger": refused(close(lock, secret, me), 2),
+        out = {"other preimage": refused(close(lock, b"x" * 32), 5), "claim to a stranger": refused(close(lock, secret, me), 2),
                "refund too early": refused(close(lock), 6)}
         good(close(lock, secret))
         out |= {"second claim": refused(close(lock, secret), 4), "refund after the claim": refused(close(lock), 4),
