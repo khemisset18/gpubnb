@@ -30,7 +30,7 @@ import sol_leg
 from signer_service import SignerProcess
 
 SERVERS = {"ethereum": ["https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.gateway.tenderly.co"],
-           "solana": ["https://api.devnet.solana.com", "https://solana-devnet.api.onfinality.io/public"]}
+           "solana": ["https://api.devnet.solana.com", "https://devnet.rpcpool.com"]}
 NETWORKS = {"ethereum": "11155111", "solana": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"}
 NETWORK = "public-test"
 AMOUNT = {"ethereum": 10**15, "solana": 20_000_000}      # 0.001 ETH, 0.02 SOL
