@@ -1,0 +1,330 @@
+[
+ {
+  "user": "A",
+  "id": "5d950b871de80df19379ece6ca9f63c3",
+  "role": "alice",
+  "phase": "done",
+  "state": "settled",
+  "createdAt": 1798234699,
+  "endedAt": 1798240717,
+  "give": {
+   "chain": "ethereum",
+   "amount": "3000000000000000"
+  },
+  "get": {
+   "chain": "bitcoin",
+   "amount": "60000"
+  },
+  "guarded": [
+   "long",
+   "short"
+  ],
+  "legs": {
+   "long": {
+    "chain": "ethereum",
+    "tip": 12412698,
+    "lock": 12416194,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "0xa59f04484a4338074386f32306e300721c5bbacc830fd0af75cf6d54185ab848",
+     "confirmations": 99
+    },
+    "spend": {
+     "txid": "0xe8eac66f9892209185ce9eb76238d6acbdf94a3e2f6d850ce4dd9f740628081b",
+     "confirmations": 99,
+     "refund": false
+    }
+   },
+   "short": {
+    "chain": "bitcoin",
+    "tip": 336768,
+    "lock": 336774,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "4ae9a5a5370cbb252bccde09ce89dc30cfe25fefcefcc8129a6d6182ce671930",
+     "confirmations": 6
+    },
+    "spend": {
+     "txid": "8be21638b412d6322bb67618179777b42e2180dea2e0c4483909918705cf341f",
+     "confirmations": 4,
+     "refund": false
+    }
+   }
+  },
+  "checkedElsewhere": {
+   "long": {
+    "deposit": {
+     "publicnode": {
+      "ok": true,
+      "block": 12412353,
+      "gasUsed": 135605,
+      "gasPriceWei": 200000032
+     },
+     "tenderly": {
+      "ok": true,
+      "block": 12412353,
+      "gasUsed": 135605,
+      "gasPriceWei": 200000032
+     }
+    },
+    "spend": {
+     "publicnode": {
+      "ok": true,
+      "block": 12412598,
+      "gasUsed": 32928,
+      "gasPriceWei": 200000024
+     },
+     "tenderly": {
+      "ok": true,
+      "block": 12412598,
+      "gasUsed": 32928,
+      "gasPriceWei": 200000024
+     }
+    }
+   },
+   "short": {
+    "deposit": {
+     "mempool.space": {
+      "confirmed": true,
+      "block": 336763
+     },
+     "blockstream.info": {
+      "confirmed": true,
+      "block": 336763
+     }
+    },
+    "spend": {
+     "mempool.space": {
+      "confirmed": true,
+      "block": 336765
+     },
+     "blockstream.info": {
+      "confirmed": true,
+      "block": 336765
+     }
+    }
+   }
+  }
+ },
+ {
+  "user": "A",
+  "id": "04aca4f9bc6d5f9f8d0f8a1af6889d1b",
+  "role": "alice",
+  "phase": "done",
+  "state": "settled",
+  "createdAt": 1798234675,
+  "endedAt": 1798239639,
+  "give": {
+   "chain": "bitcoin",
+   "amount": "60000"
+  },
+  "get": {
+   "chain": "ethereum",
+   "amount": "2000000000000000"
+  },
+  "guarded": [
+   "long",
+   "short"
+  ],
+  "legs": {
+   "long": {
+    "chain": "bitcoin",
+    "tip": 336765,
+    "lock": 336800,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "b4b4b5b275f003fee274ca401a481037158c0e65fe8bd8c062a0a75b9dad81ca",
+     "confirmations": 6
+    },
+    "spend": {
+     "txid": "181aeaac567bd43814ac1cdc81505df43c5cfcca4005b8ae99d3493796ba5a98",
+     "confirmations": 3,
+     "refund": false
+    }
+   },
+   "short": {
+    "chain": "ethereum",
+    "tip": 12412610,
+    "lock": 12412978,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "0xf44ec0b24c6750c63016a3cc700df5332976e98d1c2497ff429a0d9ba5f2103e",
+     "confirmations": 99
+    },
+    "spend": {
+     "txid": "0xa3203aa6995230a8b45748a05ff01b758f695f97d97822ea8159b33c1636b972",
+     "confirmations": 99,
+     "refund": false
+    }
+   }
+  },
+  "checkedElsewhere": {
+   "long": {
+    "deposit": {
+     "mempool.space": {
+      "confirmed": true,
+      "block": 336760
+     },
+     "blockstream.info": {
+      "confirmed": true,
+      "block": 336760
+     }
+    },
+    "spend": {
+     "mempool.space": {
+      "confirmed": true,
+      "block": 336763
+     },
+     "blockstream.info": {
+      "confirmed": true,
+      "block": 336763
+     }
+    }
+   },
+   "short": {
+    "deposit": {
+     "publicnode": {
+      "ok": true,
+      "block": 12412384,
+      "gasUsed": 135629,
+      "gasPriceWei": 200000029
+     },
+     "tenderly": {
+      "ok": true,
+      "block": 12412384,
+      "gasUsed": 135629,
+      "gasPriceWei": 200000029
+     }
+    },
+    "spend": {
+     "publicnode": {
+      "ok": true,
+      "block": 12412448,
+      "gasUsed": 32928,
+      "gasPriceWei": 200000032
+     },
+     "tenderly": {
+      "ok": true,
+      "block": 12412448,
+      "gasUsed": 32928,
+      "gasPriceWei": 200000032
+     }
+    }
+   }
+  }
+ },
+ {
+  "user": "B",
+  "id": "5d950b871de80df19379ece6ca9f63c3",
+  "role": "bob",
+  "phase": "done",
+  "state": "settled",
+  "createdAt": 1798234697,
+  "endedAt": 1798240697,
+  "give": {
+   "chain": "bitcoin",
+   "amount": "60000"
+  },
+  "get": {
+   "chain": "ethereum",
+   "amount": "3000000000000000"
+  },
+  "guarded": [
+   "long",
+   "short"
+  ],
+  "legs": {
+   "long": {
+    "chain": "ethereum",
+    "tip": 12412697,
+    "lock": 12416194,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "0xa59f04484a4338074386f32306e300721c5bbacc830fd0af75cf6d54185ab848",
+     "confirmations": 99
+    },
+    "spend": {
+     "txid": "0xe8eac66f9892209185ce9eb76238d6acbdf94a3e2f6d850ce4dd9f740628081b",
+     "confirmations": 99,
+     "refund": false
+    }
+   },
+   "short": {
+    "chain": "bitcoin",
+    "tip": 336768,
+    "lock": 336774,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "4ae9a5a5370cbb252bccde09ce89dc30cfe25fefcefcc8129a6d6182ce671930",
+     "confirmations": 6
+    },
+    "spend": {
+     "txid": "8be21638b412d6322bb67618179777b42e2180dea2e0c4483909918705cf341f",
+     "confirmations": 4,
+     "refund": false
+    }
+   }
+  }
+ },
+ {
+  "user": "B",
+  "id": "04aca4f9bc6d5f9f8d0f8a1af6889d1b",
+  "role": "bob",
+  "phase": "done",
+  "state": "settled",
+  "createdAt": 1798234672,
+  "endedAt": 1798239556,
+  "give": {
+   "chain": "ethereum",
+   "amount": "2000000000000000"
+  },
+  "get": {
+   "chain": "bitcoin",
+   "amount": "60000"
+  },
+  "guarded": [
+   "long",
+   "short"
+  ],
+  "legs": {
+   "long": {
+    "chain": "bitcoin",
+    "tip": 336765,
+    "lock": 336800,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "b4b4b5b275f003fee274ca401a481037158c0e65fe8bd8c062a0a75b9dad81ca",
+     "confirmations": 6
+    },
+    "spend": {
+     "txid": "181aeaac567bd43814ac1cdc81505df43c5cfcca4005b8ae99d3493796ba5a98",
+     "confirmations": 3,
+     "refund": false
+    }
+   },
+   "short": {
+    "chain": "ethereum",
+    "tip": 12412603,
+    "lock": 12412978,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "0xf44ec0b24c6750c63016a3cc700df5332976e98d1c2497ff429a0d9ba5f2103e",
+     "confirmations": 99
+    },
+    "spend": {
+     "txid": "0xa3203aa6995230a8b45748a05ff01b758f695f97d97822ea8159b33c1636b972",
+     "confirmations": 99,
+     "refund": false
+    }
+   }
+  }
+ }
+]

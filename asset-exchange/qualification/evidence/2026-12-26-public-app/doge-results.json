@@ -1,0 +1,96 @@
+{
+ "settle-btc-doge": {
+  "mode": "settle",
+  "result": {
+   "alice": "settled",
+   "bob": "settled"
+  },
+  "long": {
+   "chain": "bitcoin",
+   "locks": [
+    "496af32eeaccac01f0998d2b4f080d327a3376797b1b216d6aba3a253a3c222e:0"
+   ],
+   "spends": [
+    "aa810663a4348590d8029dd8ab24f33add5b97813f965f3966bddb0c6d95737b"
+   ]
+  },
+  "short": {
+   "chain": "dogecoin",
+   "locks": [
+    "ea29a8c94e220a70c32142733b3bcd477e3178979f8c23e19184909777fd809f:0"
+   ],
+   "spends": [
+    "7b8a1ba4080506724b59533b0e3968a2f3dec7b195d278134d3e0f3d9181fb99"
+   ]
+  },
+  "bitcoinCheckedElsewhere": {
+   "496af32eeaccac01f0998d2b4f080d327a3376797b1b216d6aba3a253a3c222e": {
+    "mempool.space": {
+     "confirmed": true,
+     "block": 336758
+    },
+    "blockstream.info": {
+     "confirmed": true,
+     "block": 336758
+    }
+   },
+   "aa810663a4348590d8029dd8ab24f33add5b97813f965f3966bddb0c6d95737b": {
+    "mempool.space": {
+     "confirmed": true,
+     "block": 336760
+    },
+    "blockstream.info": {
+     "confirmed": true,
+     "block": 336760
+    }
+   }
+  }
+ },
+ "settle-doge-btc": {
+  "mode": "settle",
+  "result": {
+   "alice": "settled",
+   "bob": "settled"
+  },
+  "long": {
+   "chain": "dogecoin",
+   "locks": [
+    "8eedadef05c4881c2c537e768cb8d37a5ce7222335015a0a7d6b2c09a6f1ad11:0"
+   ],
+   "spends": [
+    "13b622d7680135179177579479c507458e0f742893da500795d670d3628969d1"
+   ]
+  },
+  "short": {
+   "chain": "bitcoin",
+   "locks": [
+    "910e9a0b5b17278d69f3f15f4a26de93133ffcb4edc69e61d4b7ff2a274bf8f3:0"
+   ],
+   "spends": [
+    "97e5a456399c928eb7c9bb67b812de524cbc6de73628555e86b040512854caaf"
+   ]
+  },
+  "bitcoinCheckedElsewhere": {
+   "910e9a0b5b17278d69f3f15f4a26de93133ffcb4edc69e61d4b7ff2a274bf8f3": {
+    "mempool.space": {
+     "confirmed": true,
+     "block": 336759
+    },
+    "blockstream.info": {
+     "confirmed": true,
+     "block": 336759
+    }
+   },
+   "97e5a456399c928eb7c9bb67b812de524cbc6de73628555e86b040512854caaf": {
+    "mempool.space": {
+     "confirmed": true,
+     "block": 336761
+    },
+    "blockstream.info": {
+     "confirmed": true,
+     "block": 336761
+    }
+   }
+  }
+ }
+}

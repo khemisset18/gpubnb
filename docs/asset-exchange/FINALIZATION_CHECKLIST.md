@@ -1,6 +1,6 @@
 # Liste de travail
 
-État au 25 décembre 2026. « Fait » veut dire essayé avec un résultat enregistré, jamais seulement écrit.
+État au 26 décembre 2026. « Fait » veut dire essayé avec un résultat enregistré, jamais seulement écrit.
 
 | N° | Tâche | Priorité | Critère de réussite | État |
 |---|---|---|---|---|
@@ -13,9 +13,11 @@
 | 7 | B absent avant son dépôt | haute | A remboursé | fait (LTC/DOGE), après un arrêt et une reprise. Le premier essai avait été compté en échec : le test attendait 25 minutes, le remboursement en demande environ 30 |
 | 8 | Redémarrage complet, réseaux compris | haute | l'échange reprend et se règle | fait (SOL/ETH et BTC/ZEC) |
 | 9 | Échanges simultanés | moyenne | tous réglés, aucune pièce dépensée deux fois | trois à la fois, avec un échange ralenti par un défaut corrigé |
-| 10 | Remboursements publics BTC Signet et DOGE Testnet | moyenne | remboursement confirmé en public | BTC Signet fait (bloc 336747, Dogecoin injoignable à ce moment) ; DOGE en cours, retardé par une panne DNS |
+| 10 | Remboursements publics BTC Signet et DOGE Testnet | moyenne | remboursement confirmé en public | BTC Signet fait (bloc 336747, Dogecoin injoignable à ce moment) ; DOGE en cours, délai vers 4 h le 26 décembre |
 | 11 | Audit indépendant | bloquante | rapport signé par une autre personne | à faire, hors de notre portée |
 | 12 | Portefeuille et blockchains réels | bloquante | audit et essais dédiés | commencé : mot de passe, envoi et réseaux publics de test pour BTC, ETH, SOL ; blockchains réelles non commencées |
 | 13 | Portefeuille matériel physique | bloquante | affichage et signature vérifiés sur l'appareil | non commencé, émulateur seulement |
-| 13b | Échange public BTC/ETH dans les deux sens par l'application | haute | réglé sur Signet et Sepolia | en cours |
+| 13b | Échange public BTC/ETH dans les deux sens par l'application | haute | réglé sur Signet et Sepolia | fait : `qualification/evidence/2026-12-26-public-app` |
+| 13c | Échange public BTC/SOL dans les deux sens par l'application | haute | réglé sur Signet et Devnet | en cours |
+| 13d | Remboursement public par le gardien, les deux personnes absentes | haute | BTC rendus sans leur ordinateur | en cours |
 | 14 | Essai sur deux ordinateurs | — | — | abandonné par le propriétaire |

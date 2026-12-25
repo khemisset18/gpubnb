@@ -29,6 +29,13 @@
 - Bouton « Envoyer » : le mot de passe est redemandé à chaque envoi, le coffre relit l'adresse lui-même, une adresse mal copiée ou d'un autre réseau est refusée. Essayé d'un utilisateur à l'autre avec les huit monnaies du laboratoire, et dans la vraie page pour LTC. Pas encore essayé sur un réseau public.
 - Adresses normales affichées pour BTC, ETH et SOL sur les réseaux publics.
 
+## 26 décembre 2026, 0 h 40
+
+- BTC/ETH réglé dans les deux sens sur Signet et Sepolia, par l'application complète. BTC/DOGE réglé dans les deux sens sur Signet et Dogecoin Testnet, par le moteur. Preuves : `qualification/evidence/2026-12-26-public-app`.
+- Huit paires sont maintenant réussies en public : les cinq précédentes, BTC/DOGE, BTC/ETH et ETH/SOL (réglée le 25 décembre).
+- Bouton « Envoyer » essayé en public : un envoi BTC et deux envois ETH sont partis, un mauvais mot de passe est refusé. Réception pas encore vérifiée au moment d'écrire.
+- En cours : BTC/SOL dans les deux sens par l'application ; remboursement BTC avec les deux personnes absentes ; remboursement DOGE.
+
 ## Comment reprendre
 
 `asset-exchange/app/README.md` décrit l'application. Les campagnes longues écrivent leurs résultats dans `~/gpubnb-exchange-finish/ethsol/campaign/` (Ubuntu).

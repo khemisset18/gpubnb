@@ -23,7 +23,7 @@ export const PAIR_PROTOCOLS = Object.freeze({
   NONE: "NONE"
 });
 
-// publicTest: settled at least once on public test networks (evidence folders 2026-12-19 to 2026-12-22).
+// publicTest: settled at least once on public test networks (evidence folders 2026-12-19 to 2026-12-26).
 // hold: tested, but kept closed because of an observed risk of loss; no policy may offer it.
 // Every pair against Monero is held (2026-12-25): the holder of the other coin who stays offline past the second delay
 // loses it, by design of the protocol. A warning is not a protection; no watcher that cannot steal is qualified yet.
@@ -47,7 +47,7 @@ const RECORDS = [
   { a: "zcash", b: "monero", hold: XMR_HOLD, protocol: "ADAPTOR_SIG_XMR_V1", status: "LAB_TESTED",
     evidence: "2026-12-24-direct-xmr-engine: same engine, ECDSA adaptor signatures and cross-curve proof of the BasicSwap libsecp256k1 fork, on Zebra 8.0.1 Regtest (two nodes) and Monero 0.18.5.5 Regtest: 22/22 with absolute time-locks, and no money moves when a network upgrade is ahead",
     blocker: "no independent audit of the engine and contracts; a network upgrade not announced by the node would void the pre-signed refund; the ZEC holder must be online before the second delay or loses the ZEC; pre-signed refund has a fixed fee, congestion not tried; no public test network run; external signer; AMLR Art. 79 (ZEC, XMR)" },
-  { a: "bitcoin", b: "dogecoin", protocol: "HTLC_SECRET_HASH_V1", status: "LAB_TESTED",
+  { a: "bitcoin", b: "dogecoin", publicTest: true, protocol: "HTLC_SECRET_HASH_V1", status: "LAB_TESTED",
     evidence: "BTC/DOGE end to end on Bitcoin Core 31.1 + Dogecoin Core 1.14.9 Regtest, 10/10 including reorgs, fee ladder and external signer, with amounts taken from a match computed by two P2P order-book nodes over TCP gossip (run 50141736275); BasicSwap adaptor signatures also passed 5/5 (run 49444350719 job btc-doge)",
     blocker: "no independent audit; Mainnet fee and congestion behaviour not measured; hardware signer not qualified" },
   { a: "bitcoin", b: "litecoin", publicTest: true, protocol: "HTLC_SECRET_HASH_V1", status: "LAB_TESTED",
@@ -100,12 +100,16 @@ const ACCOUNT_BLOCKER = {
   ethereum: "ETH: unmodified Boltz EtherSwap contract, our deployment and engine not audited; the buyer needs a little ETH for the claim",
   solana: "SOL: our own program, not audited; laboratory with a single validator; the buyer needs a little SOL for the claim"
 };
-const COMMON_BLOCKER = "no public test network run; Mainnet fee and congestion behaviour not measured; hardware signer not qualified";
+// Settled both ways on Signet, Sepolia and Devnet: 2026-12-25-eth-sol and 2026-12-26-public-app.
+const PUBLIC_ACCOUNT_PAIRS = new Set(["bitcoin/ethereum", "ethereum/solana"]);
+const COMMON_BLOCKER = "Mainnet fee and congestion behaviour not measured; hardware signer not qualified";
 const HTLC_CHAINS = ["bitcoin", "bitcoin-cash", "dogecoin", "litecoin", "pearl", "zcash"];
 for (const [a, b] of [...HTLC_CHAINS.flatMap((c) => [[c, "ethereum"], [c, "solana"]]), ["ethereum", "solana"]]) {
-  RECORDS.push({ a, b, protocol: "HTLC_SECRET_HASH_V1", status: "LAB_TESTED", evidence: ACCOUNT_EVIDENCE,
+  const publicTest = PUBLIC_ACCOUNT_PAIRS.has(`${a}/${b}`);
+  RECORDS.push({ a, b, publicTest, protocol: "HTLC_SECRET_HASH_V1", status: "LAB_TESTED", evidence: ACCOUNT_EVIDENCE,
     blocker: [ACCOUNT_BLOCKER[a], ACCOUNT_BLOCKER[b], a === "pearl" ? "PRL: asset identity pending" : null,
-      a === "zcash" ? "AMLR Art. 79 (ZEC)" : null, COMMON_BLOCKER].filter(Boolean).join("; ") });
+      a === "zcash" ? "AMLR Art. 79 (ZEC)" : null,
+      publicTest ? null : "no public test network run", COMMON_BLOCKER].filter(Boolean).join("; ") });
 }
 RECORDS.push(
   { a: "ethereum", b: "monero", protocol: "ADAPTOR_SIG_XMR_V1", status: "RESEARCH", evidence: null,

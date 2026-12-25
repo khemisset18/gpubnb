@@ -48,11 +48,13 @@ test("no pair against XMR is offered while an absent participant can lose coins"
   }
 });
 
-test("ETH and SOL: direct with every coin but XMR, in the laboratory only", () => {
+test("ETH and SOL: direct with every coin but XMR; in public only the pairs settled there", () => {
+  const settled = ["bitcoin/ethereum", "ethereum/solana"];
   for (const chain of ["ethereum", "solana"]) {
     for (const other of COINS.filter((c) => c !== chain)) {
       assert.equal(directPairAdmission(chain, other).admissible, other !== "monero", `${chain}/${other}`);
-      assert.equal(directPairAdmission(chain, other, { environment: "PUBLIC_TEST" }).admissible, false);
+      assert.equal(directPairAdmission(chain, other, { environment: "PUBLIC_TEST" }).admissible,
+        settled.includes([chain, other].sort().join("/")), `${chain}/${other}`);
     }
   }
 });
@@ -71,7 +73,7 @@ test("each environment offers only the pairs run there, free of any commission",
     return pairs.length;
   };
   assert.deepEqual(TEST_ENVIRONMENTS, ["LABORATORY", "PUBLIC_TEST"]);
-  assert.equal(count("PUBLIC_TEST"), 5, "BTC/XMR was run there but is held");
+  assert.equal(count("PUBLIC_TEST"), 8, "BTC/XMR was run there but is held");
   assert.equal(count("LABORATORY"), 28, "36 pairs less the 8 against XMR");
   assert.throws(() => listDirectPairs({ environment: "MAINNET" }), /unknown test environment/);
 });
