@@ -693,8 +693,7 @@ def suite_accounts(lab, long, short):
             levels = [x["level"] for x in journal(s, claimer, f"CLAIM_{leg.upper()}")]
             require(base and levels and max(levels) >= 1, f"the claim was not made dearer: {levels}")
             return result | {"baseFeeWei": base[0], "claimLevels": levels}
-        # The base fee has fallen to almost nothing: some 190 full blocks bring it up, more on a busy computer, where not
-        # all are full. The clock runs meanwhile: longer time-locks for this case.
+        # The base fee has fallen to almost nothing and some 190 full blocks bring it up: longer time-locks for this case.
         lab.case("ethereum base fee above the first claim price", long, short, congestion, expect="SETTLED",
                  rounds=28)
 

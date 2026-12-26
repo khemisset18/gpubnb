@@ -250,13 +250,18 @@ class EthPair:
 
     def _block(self, busy: bool) -> str:
         now = self.chain[-1]["time"] + 12
-        reply = self.first.engine("engine_forkchoiceUpdatedV3", self._state(len(self.chain) - 1), {
-            "timestamp": hex(now), "prevRandao": "0x" + os.urandom(32).hex(), "suggestedFeeRecipient": MINER,
-            "withdrawals": [], "parentBeaconBlockRoot": "0x" + "00" * 32})
-        require(reply.get("payloadId"), f"geth builds no block: {reply}")
-        if busy:
-            time.sleep(0.25)  # geth first prepares an empty block, then a better one
-        payload = self.first.engine("engine_getPayloadV5", reply["payloadId"])
+        wait = 0.25  # geth first prepares an empty block, then a better one
+        while True:
+            reply = self.first.engine("engine_forkchoiceUpdatedV3", self._state(len(self.chain) - 1), {
+                "timestamp": hex(now), "prevRandao": "0x" + os.urandom(32).hex(), "suggestedFeeRecipient": MINER,
+                "withdrawals": [], "parentBeaconBlockRoot": "0x" + "00" * 32})
+            require(reply.get("payloadId"), f"geth builds no block: {reply}")
+            if busy:
+                time.sleep(wait)
+            payload = self.first.engine("engine_getPayloadV5", reply["payloadId"])
+            if not self.load or int(payload["executionPayload"]["gasUsed"], 16) or wait > 8:
+                break
+            wait *= 2  # a busy computer: the block came out empty, and the base fee would fall instead of rising
         self.chain.append({"hash": payload["executionPayload"]["blockHash"], "time": now, "payload": payload})
         for node in self.up():
             self._give(node, len(self.chain) - 1)
