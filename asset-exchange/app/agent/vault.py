@@ -520,13 +520,14 @@ class Vault:
         sig = key.sign(text)
         return {"txid": sol_leg.b58(sig), "raw": (b"\1" + sig + text).hex()}
 
-    def gas(self, swap: str, chain: str, **options) -> dict:
-        """What one swap needs on its own account: the fees, and the deposit if this party sells that coin."""
+    def gas(self, swap: str, chain: str, outside: bool = False, **options) -> dict:
+        """What one swap needs on its own account: the fees, and the deposit if this party sells that coin and does not pay it from
+        another wallet."""
         record = self.opened(swap)
         terms = record["terms"]
         require(chain in ACCOUNT_CHAINS and chain in (terms["long"], terms["short"]), "chain not used by this swap")
         leg = "long" if record["role"] == "alice" else "short"
-        value = GAS[chain] + (terms[leg + "Amount"] if terms[leg] == chain else 0)
+        value = GAS[chain] + (terms[leg + "Amount"] if terms[leg] == chain and not outside else 0)
         # The account of the swap is new. Under the Amsterdam rules, active on Sepolia before Mainnet, creating it costs
         # 207,391 units: with the usual 21,000 the payment fails. A limit, not a price: unused gas is not paid.
         options |= {"units": 300_000} if chain == "ethereum" else {}
@@ -566,7 +567,7 @@ class Vault:
         if op == "child":
             return self.child(r["chain"], r["coin"], r["fee"])
         if op == "gas":
-            return self.gas(r["id"], r["chain"], nonce=r.get("nonce"), blockhash=r.get("blockhash"))
+            return self.gas(r["id"], r["chain"], r.get("outside") is True, nonce=r.get("nonce"), blockhash=r.get("blockhash"))
         if op == "sweep":
             require(ID.fullmatch(r["id"]) is not None, "bad swap id")
             return self.transfer(r["chain"], "swap-" + r["id"], "wallet-main", int(r["value"]), nonce=r.get("nonce"),

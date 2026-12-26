@@ -30,6 +30,7 @@ from common import (CHAINS, CONTRACTS, DECIMALS, GAS, GAS_PRICE, MAXIMUM, MINIMU
                     SLOW_SHORT, SPEED, TERMS_NETWORK, TICK, Fail, Unreachable, alone, ask, leave_with_parent,
                     network_id, require, serve, write_json)
 
+import eth_leg  # noqa: E402
 from account_nodes import EthNode, SolNode  # noqa: E402
 from account_terms import ACCOUNT_CHAINS  # noqa: E402
 from guardian import prepare  # noqa: E402
@@ -91,6 +92,7 @@ def account_node(chain, number, wallet):
 
 ASK_GUARDIANS = 20 if PROFILE == "lab" else 120  # seconds between two questions while a swap runs
 LANDS_WITHIN, KNOWN_FOR = 300, 86_400  # seconds: a Solana payment not in a block by then never will be; servers forget old ones
+FROM_OUTSIDE = set(UTXO) | {"ethereum"}  # coins whose contract any other wallet can pay
 LATE_DAYS = 14  # days during which a payment that came too late, twice or with a wrong amount is still given back
 PAYOUT_PATIENCE = 900  # seconds; then what a swap brought stays in this wallet
 
@@ -145,7 +147,7 @@ class GuardedEngine(Engine):
         left = self.terms["shortLock"] - short.tip - short.margin - min_conf(short.chain)
         return time.time() + left * (1 if short.chain == "solana" else CHAINS[short.chain]["seconds"] / SPEED)
 
-    def give_back(self) -> bool:
+    def give_back(self, send: bool = True) -> bool:
         """Once the swap is over: whatever is still on our contract, a payment too late, twice or of another amount, comes
         back after the time-lock. True when nothing is left there."""
         side, clear = self.side[self.own], True
@@ -158,7 +160,7 @@ class GuardedEngine(Engine):
             clear = False
             if any((view["outputs"].get(point) or {}).get("value") != seen["value"] for view in side.views):
                 continue
-            if spend is None and side.tip >= self.terms[self.own + "Lock"]:
+            if send and spend is None and side.tip >= self.terms[self.own + "Lock"]:
                 raw = side.live[0].spend(side.script, point, seen["value"], self.dest[self.own], self.signer, branch="refund",
                                          fee=fee, locktime=self.terms[self.own + "Lock"])
                 self.notes.append(f"given back: {side.send(raw)}")
@@ -266,11 +268,17 @@ class Swap:
         """Over for the user. A payment that comes now would be nobody's business: it is looked for, and given back."""
         self.data["lookedLate"] = time.time()
         engine = self._engine()
+        chain = self.terms[self.legs()[0]]
         try:
             engine._look()  # pylint: disable=protected-access
+            account = self.terms["accounts"][self.role][chain] if chain in ACCOUNT_CHAINS else None
+            if account and not engine.give_back(send=False) and self.wallet.balance_of(chain, account) < GAS[chain] // 4:
+                self.wallet.pay_gas(self.id, chain)  # what was left for the fees has gone back to the wallet already
             clear = engine.give_back()
         finally:
             engine.close()
+        if clear and self.data.get("onContract") and not self._swept():
+            clear = False
         old = time.time() - self.data["endedAt"] > LATE_DAYS * 86_400
         self.save(phase="done" if clear and old else "late", shown=not (clear and old), onContract=not clear)
 
@@ -281,7 +289,7 @@ class Swap:
             return False
         ready = True
         for chain in sorted({self.terms["long"], self.terms["short"]} & set(ACCOUNT_CHAINS)):
-            own = self.terms[self.legs()[0]] == chain
+            own = self.terms[self.legs()[0]] == chain and not self.data.get("outside")
             need = GAS[chain] // 2 + (self.terms[self.legs()[0] + "Amount"] if own else 0)
             if self.wallet.balance_of(chain, self.terms["accounts"][self.role][chain]) >= need:
                 continue
@@ -346,8 +354,11 @@ class Swap:
         self.live = {"state": state["state"], "notes": state["notes"], "legs": self._progress(engine), "at": time.time()}
         if engine.payable and state["state"] == "running":
             side = engine.side[engine.own]
-            self.live["pay"] = {"chain": side.chain, "amount": str(side.amount), "to": destination.show(side.chain, side.spk.hex()),
-                                "before": int(engine.pay_before())}
+            to, call = side.spk.hex(), {}
+            if side.chain == "ethereum":
+                to, call = self.terms["contracts"]["ethereum"]["address"], {"data": "0x" + eth_leg.deposit_data(side.script).hex()}
+            self.live["pay"] = {"chain": side.chain, "amount": str(side.amount), "to": destination.show(side.chain, to),
+                                "before": int(engine.pay_before()), **call}
         # Nothing was ever deposited, and nothing can be any more: no reason to keep the user waiting.
         idle = engine.stopped and engine.journal.last("FUND") is None and not shown and not self.data.get("recovered")
         if state["state"] in FINAL or idle:
@@ -573,7 +584,7 @@ class Wallet:
             self.safety.latch(safety.ALL, "swap-file", f"the file of swap {one['id'][:8]} was damaged")
         # An intact journal still knows what was deposited: it is used. Otherwise a new one says "never deposit".
         write_json(path, {"role": one["role"], "terms": one["terms"], "phase": "run", "peer": None, "plan": None, "recovered": True,
-                          "shown": one["terms"]["long" if one["role"] == "alice" else "short"] in UTXO,
+                          "shown": one["terms"]["long" if one["role"] == "alice" else "short"] in FROM_OUTSIDE,
                           "payout": self.vault({"op": "payout-of", "id": one["id"]}),
                           "back": self.vault({"op": "payout-of", "id": one["id"], "back": True}), "createdAt": one["at"]})
         opened = self.vault({"op": "open", "id": one["id"], "role": one["role"], "terms": one["terms"]})
@@ -658,7 +669,8 @@ class Wallet:
         with self.money:
             self.vault({"op": "open", "id": swap, "role": self.swaps[swap].role, "terms": self.swaps[swap].terms})
             node, options = self._account_options(chain, self.own["accounts"][chain])
-            node.send(bytes.fromhex(self.vault({"op": "gas", "id": swap, "chain": chain, **options})["raw"]))
+            node.send(bytes.fromhex(self.vault({"op": "gas", "id": swap, "chain": chain,
+                                                      "outside": bool(self.swaps[swap].data.get("outside")), **options})["raw"]))
 
     def sweep_price(self) -> int:
         """Twice the price of the moment, paid in full: nothing stays behind on the account of the swap. With the dearest
@@ -911,8 +923,8 @@ class Wallet:
         """Before an offer is published or accepted: nothing is wrong, and the coins are there, fees included. outside: they
         are in another wallet, which this program cannot look into."""
         self.safety.require_open(chain, other)
-        require(not outside or chain in UTXO, f"{chain}: cannot be paid from another wallet yet")
-        for c, need in ((chain, 0 if outside else amount + (GAS[chain] * 2 if chain in GAS else network_fee(chain, 3, 2))),
+        require(not outside or chain in FROM_OUTSIDE, f"{chain}: cannot be paid from another wallet yet")
+        for c, need in ((chain, (0 if outside else amount) + (GAS[chain] * 2 if chain in GAS else 0 if outside else network_fee(chain, 3, 2))),
                         (other, GAS[other] * 2 if other in GAS else 0)):
             if need:
                 free = self.balance_of(c, self.own["accounts"][c]) if c in GAS else sum(
@@ -987,7 +999,7 @@ class Wallet:
             require(self.swaps[r["id"]].terms == r["terms"], "another swap has this id")
             return self.swaps[r["id"]].view()
         self.vault({"op": "open", "id": r["id"], "role": r["role"], "terms": r["terms"]})
-        outside = r.get("outside") is True and r["terms"]["long" if r["role"] == "alice" else "short"] in UTXO
+        outside = r.get("outside") is True and r["terms"]["long" if r["role"] == "alice" else "short"] in FROM_OUTSIDE
         folder.mkdir(mode=0o700, exist_ok=True)
         write_json(folder / "swap.json", {"role": r["role"], "terms": r["terms"], "phase": "prepare", "peer": r.get("peer"),
                                           "plan": r.get("plan"), "outside": outside, "payout": self.vault({"op": "payout-of", "id": r["id"]}),

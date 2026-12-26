@@ -6,7 +6,9 @@
 // E2E_OUTSIDE=1: C also pays for both, straight to the contracts, as an ordinary wallet would. E2E_WRONG=A: C pays twice
 // the amount for A: B must not deposit, and everything must come back after the time-lock.
 // Scenarios: settle (default), refund (B's computer stops answering after A's deposit: see run-e2e.sh), cancel
+import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { promisify } from "node:util";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -91,6 +93,11 @@ const paid = {};
 async function payFor(name, { pay }) { // what a person does with the address on the screen, and only once
   if (!pay || paid[name]) return;
   paid[name] = pay;
+  if (pay.chain === "ethereum") {
+    const { stdout } = await promisify(execFile)("python3", [new URL("pay_contract.py", import.meta.url).pathname, hub, pay.to, pay.data, pay.amount]);
+    log(`a stranger pays for ${name}: ${stdout.trim()}`);
+    return;
+  }
   const amount = (BigInt(pay.amount) * (process.env.E2E_WRONG === name ? 2n : 1n)).toString();
   const quote = await c.post("/api/quote", { chain: pay.chain, to: pay.to, amount: amount.padStart(9, "0").replace(/(\d{8})$/, ".$1") });
   const r = await c.post("/api/send", { ...quote, chain: pay.chain, to: pay.to, order: randomBytes(16).toString("hex"), password });

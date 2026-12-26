@@ -74,6 +74,12 @@ def call_data(lock: dict, action: str, preimage: bytes = b"") -> bytes:
         _word(x) for x in (first, lock["amount"], lock["claimer"], lock["refunder"], lock["lock"]))
 
 
+def deposit_data(raw_lock: bytes) -> bytes:
+    """Call that lets any other account make the deposit: it is refunded to the refunder of the lock, never to the payer."""
+    lock = parse(raw_lock)
+    return keccak(b"lock(bytes32,address,address,uint256)")[:4] + b"".join(_word(lock[k]) for k in ("hash", "claimer", "refunder", "lock"))
+
+
 def swap_id(lock: dict) -> bytes:
     """Key of the swap in the public mapping `swaps` of the contract (hashValues)."""
     return keccak(b"".join(_word(lock[k]) for k in ("hash", "amount", "claimer", "refunder", "lock")))

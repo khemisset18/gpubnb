@@ -410,10 +410,19 @@ class PaidFromOutside(unittest.TestCase):
     def test_only_coins_with_an_ordinary_address_can_be_paid_from_outside(self):
         w = module.Wallet.__new__(module.Wallet)
         w.safety, w.coins = Fake(require_open=lambda *_: None), lambda _: {"coins": []}
+        w.own, w.balance_of = {"accounts": {"ethereum": "22" * 20, "solana": "33" * 32}}, lambda *_: 2 * module.GAS["ethereum"]
         w.check_affordable("litecoin", 10**8, "dogecoin", True)
-        for chain, outside in (("litecoin", False), ("ethereum", True), ("solana", True)):
+        w.check_affordable("ethereum", 10**18, "dogecoin", True)  # only the fees must be here
+        for chain, outside in (("litecoin", False), ("ethereum", False), ("solana", True)):
             with self.subTest(chain), self.assertRaises(module.Fail):
-                w.check_affordable(chain, 10**8, "dogecoin", outside)
+                w.check_affordable(chain, 10**18, "dogecoin", outside)
+
+    def test_the_ethereum_call_refunds_the_account_of_the_swap_and_not_the_payer(self):
+        import eth_leg
+        lock = {"hash": "01" * 32, "claimer": "02" * 20, "refunder": "03" * 20, "lock": 77, "amount": 5, "contract": "04" * 20}
+        with mock.patch.object(eth_leg, "parse", lambda _: lock):
+            data = eth_leg.deposit_data(b"")
+        self.assertEqual(data.hex(), "799f212b" + "01" * 32 + "00" * 12 + "02" * 20 + "00" * 12 + "03" * 20 + f"{77:064x}")
 
 
 class Return(unittest.TestCase):

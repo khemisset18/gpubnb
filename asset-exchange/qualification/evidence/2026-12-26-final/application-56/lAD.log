@@ -1,0 +1,12 @@
+seed 325711571
+71s funded [{"bitcoin":"100000000","ethereum":"10000000000000000000","solana":"100000000000","litecoin":"2000000000"},{"bitcoin":"100000000","ethereum":"10000000000000000000","solana":"100000000000","litecoin":"2000000000"}]
+71s not started bitcoin:ethereum A /api/offer: Solde BTC insuffisant, frais de réseau compris.
+528s A bitcoin:ethereum settled/settled 439s
+530s A ethereum:bitcoin settled/settled 450s
+918s A bitcoin:solana settled/settled 383s
+919s A solana:bitcoin settled/settled 380s
+1216s A ethereum:litecoin settled/settled 290s
+1217s A litecoin:ethereum settled/settled 292s
+1404s A litecoin:solana settled/settled 179s
+1423s A solana:litecoin settled/settled 199s
+1433s {"swaps":8,"settled":8,"refunded":0,"unexposed":0,"kills":0,"refusals":1,"failures":[],"first":[{"bitcoin":"100000000","ethereum":"10000000000000000000","solana":"100000000000","litecoin":"2000000000"},{"bitcoin":"100000000","ethereum":"10000000000000000000","solana":"100000000000","litecoin":"2000000000"}],"last":[{"bitcoin":"99998360","ethereum":"9999710592996964735","solana":"99995916880","litecoin":"1999988800"},{"bitcoin":"99998360","ethereum":"9999715819997529700","solana":"99995916880","litecoin":"1999988800"}]}

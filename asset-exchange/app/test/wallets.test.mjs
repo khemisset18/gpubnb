@@ -55,6 +55,15 @@ test("payment: exact receiver, amount and network; a refusal can be tried again"
   await w.sendPayment(KEY, { to: YOU, amount: 1n, turn: s.turn });
   for (const bad of [{ to: "x", amount: 1n }, { to: YOU, amount: 0n }, { to: YOU, amount: 1 }]) await assert.rejects(w.sendPayment(KEY, { ...bad, turn: s.turn }));
 });
+test("a contract is only called to make the deposit of a swap", async () => {
+  const { w, p, s } = await ready();
+  const data = `0x799f212b${"0a".repeat(128)}`; // lock(bytes32,address,address,uint256), four words
+  await w.sendPayment(KEY, { to: YOU, amount: 5n, turn: s.turn, data });
+  assert.equal(p.calls.at(-1).params[0].data, data);
+  const approve = `0x095ea7b3${"ff".repeat(64)}`;
+  for (const bad of [approve, `${data}00`, data.slice(0, -2), "0x", "", 7]) await assert.rejects(w.sendPayment(KEY, { to: YOU, amount: 5n, turn: s.turn, data: bad }), /dépôt/);
+  assert.equal(sent(p), 1);
+});
 test("Mainnet is refused, even when the wallet did not announce the change", async () => {
   const { w, p, s } = await ready();
   p.answers.eth_chainId = "0x1";

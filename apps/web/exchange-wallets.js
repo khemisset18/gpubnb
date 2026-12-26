@@ -6,11 +6,13 @@
   "use strict";
   const NETWORKS = { ethereum: { id: "0xaa36a7", name: "Sepolia" }, solana: { id: "solana:devnet", name: "Devnet" } };
   // What this file can do, not what was tried with a real wallet. 1 connection, 2 address, 3 ordinary payment, 4 swap signature, 5 settlement and refund, 6 recovery.
-  const LEVELS = { ethereum: 3, solana: 3 };
+  const LEVELS = { ethereum: 4, solana: 3 };
   const WORDS = { 4001: "Vous avez refusé dans le portefeuille.", 4100: "Le portefeuille n'a pas autorisé cette page.",
     4200: "Ce portefeuille ne sait pas le faire.", 4900: "Le portefeuille est déconnecté.", "-32002": "Une demande attend déjà dans le portefeuille : ouvrez-le." };
   const EVM = /^0x[0-9a-fA-F]{40}$/;
   const SOL = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+  // The only contract call ever asked for: lock(hash, claimer, refunder, time) of the swap contract. No approval, no token.
+  const DEPOSIT = /^0x799f212b[0-9a-f]{256}$/;
   const ICON = /^data:image\/(png|jpeg|gif|webp|svg\+xml)[;,]/;
 
   const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
@@ -147,7 +149,7 @@
 
     // An ordinary payment on the test network. `turn` is the number shown to the user with the summary they accepted.
     const paying = new Set();
-    async function sendPayment(key, { to, amount, turn, recent }) {
+    async function sendPayment(key, { to, amount, turn, recent, data }) {
       const session = open(key);
       need(session.turn === turn, "Le compte ou le réseau a changé. Vérifiez de nouveau avant d'envoyer.");
       need(typeof amount === "bigint" && amount > 0n, "Montant incorrect.");
@@ -171,6 +173,7 @@
         } finally { paying.delete(key); }
       }
       need(EVM.test(to), "Adresse Ethereum incorrecte.");
+      need(data === undefined || DEPOSIT.test(data), "Cette demande n'est pas un dépôt d'échange.");
       paying.add(key);
       try {
         const p = found.get(key).provider;
@@ -178,7 +181,7 @@
         const [network, accounts] = await told(() => Promise.all([p.request({ method: "eth_chainId" }), p.request({ method: "eth_accounts" })]));
         need(String(network).toLowerCase() === NETWORKS.ethereum.id, "Mauvais réseau : seul Sepolia est accepté.");
         need(String(accounts?.[0]).toLowerCase() === session.address?.toLowerCase() && session.turn === turn, "Le compte a changé. Vérifiez de nouveau avant d'envoyer.");
-        const id = await signed(() => p.request({ method: "eth_sendTransaction", params: [{ from: session.address, to, value: `0x${amount.toString(16)}`, chainId: NETWORKS.ethereum.id }] }));
+        const id = await signed(() => p.request({ method: "eth_sendTransaction", params: [{ from: session.address, to, value: `0x${amount.toString(16)}`, chainId: NETWORKS.ethereum.id, ...(data && { data }) }] }));
         if (!/^0x[0-9a-f]{64}$/i.test(id)) throw Object.assign(new WalletError("Réponse illisible. Regardez l'historique du portefeuille avant de recommencer."), { unsure: true });
         return id;
       } finally { paying.delete(key); }

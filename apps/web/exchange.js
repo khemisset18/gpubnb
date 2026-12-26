@@ -145,7 +145,7 @@ function drawBook() {
 }
 
 // --- outside wallets -------------------------------------------------------------------------
-const outside = GPUbnbWallets.create(window, () => { if (state) drawOutside(); if ($("wallet-list")) listWallets(); });
+const outside = GPUbnbWallets.create(window, () => { if (state) { drawOutside(); if (state.swaps) drawSwaps(); } if ($("wallet-list")) listWallets(); });
 // Official pages only. What each one can do here is what this program can do with it, not what the wallet can do elsewhere.
 const KNOWN = [["Trust Wallet", "https://trustwallet.com/browser-extension", "ETH et SOL"], ["Phantom", "https://phantom.com/download", "SOL et ETH"], ["MetaMask", "https://metamask.io/download", "ETH"],
   ["Rabby Wallet", "https://rabby.io", "ETH"], ["Coinbase Wallet", "https://www.coinbase.com/wallet/downloads", "ETH"], ["Solflare", "https://www.solflare.com/download", "SOL"], ["Backpack", "https://backpack.app/download", "SOL"]];
@@ -210,10 +210,32 @@ async function payoutOf(list, button) {
 // Pay from the wallet of this computer, or straight from another one to the contract of the swap.
 function payFrom(chain) {
   const list = el("select", { id: "pay-from" }, el("option", { value: "here" }, "Mon portefeuille ici"));
-  if (!["ethereum", "solana"].includes(chain)) list.append(el("option", { value: "outside" }, "Un autre portefeuille (Trust Wallet, Ledger…)"));
+  if (chain !== "solana") list.append(el("option", { value: "outside" }, `Un autre portefeuille (${chain === "ethereum" ? "Trust Wallet, MetaMask, Phantom" : "Trust Wallet, Ledger"}…)`));
   return { list, node: el("label", { for: "pay-from" }, `Payer les ${ticker(chain)} avec`, list), outside: () => list.value === "outside" };
 }
+const asked = new Set(); // swaps whose payment was given to a wallet: never offered twice by this page
+function payBoxEthereum(s) {
+  const amount = money(s.pay.amount, "ethereum", 18);
+  const ready = outside.getSessions().filter((x) => x.chain === "ethereum" && x.address);
+  const pay = async (x, button) => {
+    const ok = await ask("Payer cet échange ?", [el("dl", { class: "ex-summary" }, ...summary([["Portefeuille", `${x.name}, ${short(x.address)}`], ["Montant", amount], ["Réseau", x.expected], ["Contrat de l'échange", el("code", { class: "ex-address" }, s.pay.to)], ["Commission GPUbnb", "0 %"]])),
+      el("p", {}, "Votre portefeuille va vous montrer la même adresse et le même montant. S'ils sont différents, refusez.")], "Ouvrir mon portefeuille");
+    if (!ok || asked.has(s.id)) return;
+    asked.add(s.id);
+    await run(button, async () => {
+      try { return await outside.sendPayment(x.key, { to: s.pay.to, amount: BigInt(s.pay.amount), data: s.pay.data, turn: x.turn }); } catch (error) { if (!error.unsure) asked.delete(s.id); throw error; }
+    }, "Paiement envoyé. L'échange continue dès que le réseau le confirme.");
+    shown.delete("running");
+  };
+  return el("div", { class: "ex-pay" }, el("h2", {}, `À vous de payer : ${amount}`),
+    asked.has(s.id) ? el("p", { class: "wait-text" }, "Demande donnée à votre portefeuille. Attente du réseau : ne payez pas une deuxième fois.")
+      : el("div", { class: "ex-actions" }, ...(ready.length ? ready.map((x) => (x.ready ? el("button", { class: "button button-primary", onclick: (e) => pay(x, e.target) }, `Payer avec ${x.name}`)
+        : el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => outside.useTestNetwork(x.key)) }, `${x.name} : passer sur ${x.expected}`)))
+        : [el("button", { class: "button button-primary", onclick: () => $("connect").click() }, "Connecter mon portefeuille")])),
+    el("p", { class: "ex-alert" }, `À payer avant ${clock(s.pay.before * 1000)}, avec ce bouton seulement. Un envoi ordinaire vers le contrat ne marche pas.`));
+}
 function payBox(s) {
+  if (s.pay.chain === "ethereum") return payBoxEthereum(s);
   const amount = units(s.pay.amount, s.pay.chain, 18).replace(/\u202f/g, "");
   const copy = (text, label) => el("button", { type: "button", class: "button button-secondary", onclick: (e) => navigator.clipboard.writeText(text).then(() => { e.target.textContent = "Copié"; }, () => say("Copie impossible : sélectionnez le texte.", "bad")) }, label);
   return el("div", { class: "ex-pay" }, el("h2", {}, `À vous de payer : ${amount} ${ticker(s.pay.chain)}`), GPUbnbQr.svg(s.pay.to), el("code", { class: "ex-address" }, s.pay.to),
@@ -314,7 +336,7 @@ function drawSwaps() {
     el("p", { class: "ex-note" }, `${DEALS[d.status]}. Rien n'est encore déposé.`),
     d.status === "REQUESTED" && el("div", { class: "ex-actions" }, el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/decline", { id: d.id }), "Demande annulée.") }, "Annuler ma demande"))); })]);
   const live = swaps.filter((s) => s.phase !== "done");
-  put("running", live, () => live.map(card));
+  put("running", [live, outside.getSessions(), [...asked]], () => live.map(card));
   const closed = [...swaps.filter((s) => s.phase === "done").map((s) => ({ at: (s.endedAt ?? s.createdAt) * 1000, node: () => past(s) })),
     ...deals.filter((d) => ["DECLINED", "EXPIRED", "REFUSED"].includes(d.status)).map((d) => ({ at: d.at, node: () => el("tr", {}, el("td", {}, clock(d.at)),
       el("td", {}, d.side === "maker" ? money(d.giveAmount, d.give) : money(d.wantAmount, d.want)), el("td", {}, d.side === "maker" ? money(d.wantAmount, d.want) : money(d.giveAmount, d.give)), el("td", { class: "wait-text" }, d.reason ?? DEALS[d.status])) }))]
