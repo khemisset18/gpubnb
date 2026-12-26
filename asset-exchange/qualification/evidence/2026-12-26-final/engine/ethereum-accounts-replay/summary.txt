@@ -1,0 +1,7 @@
+accounts dogecoin:ethereum exit=0 {"suite": "accounts", "PASS": 2, "FAIL": 0}
+accounts ethereum:zcash exit=0 {"suite": "accounts", "PASS": 2, "FAIL": 0}
+accounts litecoin:ethereum exit=0 {"suite": "accounts", "PASS": 2, "FAIL": 0}
+accounts ethereum:bitcoin exit=0 {"suite": "accounts", "PASS": 2, "FAIL": 0}
+accounts ethereum:pearl exit=0 {"suite": "accounts", "PASS": 2, "FAIL": 0}
+accounts bitcoin-cash:ethereum exit=0 {"suite": "accounts", "PASS": 2, "FAIL": 0}
+accounts ethereum:solana exit=0 {"suite": "accounts", "PASS": 5, "FAIL": 0}
