@@ -64,18 +64,18 @@ const restless = async (chains) => { // balances once nothing moves any more
 
 const wanted = mode === "all" ? (rest.length ? rest.map((x) => x.split(":")) : CHAINS.flatMap((x) => CHAINS.filter((y) => y !== x).map((y) => [x, y]))) : [];
 const chains = mode === "all" ? [...new Set(wanted.flat())] : CHAINS;
-for (const u of [a, b]) {
+await Promise.all([a, b].map(async (u) => {
   const s = await until("page", 30, u.state);
   if (!s.account) await u.post("/api/account", { name: `Endurance ${u.name}` });
   if (!s.linked) await u.post("/api/link", { code: link });
-  for (const c of chains) {
+  await Promise.all(chains.map(async (c) => {
     for (let i = 0; i < 2; i += 1) { // two coins: the change of one swap does not hold up the next one
       const before = await until(`wallet ${c}`, 60, async () => whole(await u.state(), c) + 1n);
       await until(`faucet ${c}`, 60, () => u.post("/api/faucet", { chain: c }).then(() => true));
       await until(`${u.name} ${c}`, 120, async () => whole(await u.state(), c) + 1n > before);
     }
-  }
-}
+  }));
+}));
 const first = await restless(chains);
 log("funded", JSON.stringify(first));
 

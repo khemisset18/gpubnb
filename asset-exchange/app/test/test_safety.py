@@ -262,6 +262,13 @@ class Recovery(unittest.TestCase):
         self.assertEqual(len(list(self.folder.glob("journal.jsonl.damaged-*"))), 1, "kept for whoever looks into it")
         self.assertIn("journal", {r["code"] for r in w.safety.reasons("bitcoin", "zcash")}, "nothing new, on any pair")
 
+    def test_a_cancelled_swap_whose_journal_is_lost_is_not_forgotten(self):
+        w = self.wallet(self.root, self.box)
+        w.swaps[SWAP].save(cancelled=True)
+        (self.folder / "journal.jsonl").write_text("nonsense\n")
+        s = self.go_on(self.wallet(self.root, self.box))
+        self.assertEqual((s.data["phase"], s.live["state"]), ("run", "running"), "a deposit may exist all the same")
+
     def test_it_is_over_without_deposit_only_after_both_time_locks(self):
         (self.folder / "journal.jsonl").write_text("nonsense\n")
         w = self.wallet(self.root, self.box)
