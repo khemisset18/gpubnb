@@ -398,7 +398,8 @@ class Swap:
         for chain in sorted({self.terms["long"], self.terms["short"]} & set(ACCOUNT_CHAINS)):
             account = self.terms["accounts"][self.role][chain]
             left = self.wallet.balance_of(chain, account)
-            keep = 21_000 * GAS_PRICE if chain == "ethereum" else 5_000
+            price = self.wallet.sweep_price() if chain == "ethereum" else None
+            keep = 21_000 * price if price else 5_000
             if left <= 2 * keep:
                 continue
             done = False
@@ -406,7 +407,7 @@ class Swap:
             if time.time() - sent.get(chain, 0) > PAY_AGAIN:
                 sent[chain] = time.time()
                 self.save()
-                self.wallet.sweep(self.id, chain, account, left - keep)
+                self.wallet.sweep(self.id, chain, account, left - keep, price)
         return done
 
     def _paid_out(self) -> bool:
@@ -579,8 +580,14 @@ class Wallet:
             node, options = self._account_options(chain, self.own["accounts"][chain])
             node.send(bytes.fromhex(self.vault({"op": "gas", "id": swap, "chain": chain, **options})["raw"]))
 
-    def sweep(self, swap, chain, account, value):
+    def sweep_price(self) -> int:
+        """Twice the price of the moment, paid in full: nothing stays behind on the account of the swap. With the dearest
+        price allowed instead, the unused part (up to 0.0063 ETH for each swap) would never come back."""
+        return min(GAS_PRICE, max(2 * 10**9, 2 * self.hub.node({"op": "fee-now", "chain": "ethereum", "node": 0})))
+
+    def sweep(self, swap, chain, account, value, price=None):
         node, options = self._account_options(chain, account)
+        options |= {"price": price} if price else {}
         node.send(bytes.fromhex(self.vault({"op": "sweep", "id": swap, "chain": chain, "value": str(value),
                                             **options})["raw"]))
 

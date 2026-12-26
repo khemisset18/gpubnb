@@ -493,16 +493,18 @@ class Vault:
         txid, raw = self._sign(chain, [coin], [(coin["value"] - fee, self.spk(chain))], None)
         return {"txid": txid, "raw": raw.hex()}
 
-    def transfer(self, chain: str, source: str, target: str, value: int, *, nonce=None, blockhash=None, units=21_000) -> dict:
+    def transfer(self, chain: str, source: str, target: str, value: int, *, nonce=None, blockhash=None, units=21_000,
+                 price=None) -> dict:
         """Between two accounts of this vault."""
         return self._pay(chain, source, bytes.fromhex(self.accounts(target)[chain]), value, nonce=nonce,
-                         blockhash=blockhash, units=units)
+                         blockhash=blockhash, units=units, price=price)
 
-    def _pay(self, chain, source, to, value, *, nonce, blockhash, units) -> dict:
-        require(value > 0, "nothing to send")
+    def _pay(self, chain, source, to, value, *, nonce, blockhash, units, price=None) -> dict:
+        """price (Ethereum): paid in full for each unit, so that what is left can be known in advance."""
+        require(value > 0 and (price is None or GWEI <= price <= GAS_PRICE), "nothing to send, or price refused")
         if chain == "ethereum":
             key = self.key(source)
-            tx = [CHAIN_ID, nonce, GWEI, GAS_PRICE, units, to, value, b"", []]
+            tx = [CHAIN_ID, nonce, price or GWEI, price or GAS_PRICE, units, to, value, b"", []]
             txid, raw = eth_leg.signed(tx, key.sign(eth_leg.digest(tx))[:-1], key.public)
             return {"txid": txid, "raw": raw.hex()}
         key = self.solana(source)
@@ -561,7 +563,7 @@ class Vault:
         if op == "sweep":
             require(ID.fullmatch(r["id"]) is not None, "bad swap id")
             return self.transfer(r["chain"], "swap-" + r["id"], "wallet-main", int(r["value"]), nonce=r.get("nonce"),
-                                 blockhash=r.get("blockhash"))
+                                 blockhash=r.get("blockhash"), price=r.get("price"))
         if op == "secret":  # the preimage of a swap started here: also recoverable from the seed
             require(ID.fullmatch(r["id"]) is not None, "bad swap id")
             return hkdf(self.seed, "preimage:" + r["id"], 32).hex()

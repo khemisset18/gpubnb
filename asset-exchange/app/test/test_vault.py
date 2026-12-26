@@ -253,6 +253,9 @@ class VaultTest(unittest.TestCase):
                                                                                contracts=contract)}
         paid = self.vault.answer({"op": "gas", "id": SWAP, "chain": "ethereum", "nonce": 0})
         self.assertIn("830493e094" + account, paid["raw"])  # 300,000: Sepolia asks for 207,391
+        for price in (0, 10**8, 10**15):
+            with self.assertRaisesRegex(Fail, "price refused"):
+                self.vault.answer({"op": "sweep", "id": SWAP, "chain": "ethereum", "nonce": 0, "value": "5", "price": price})
         back = self.vault.answer({"op": "sweep", "id": SWAP, "chain": "ethereum", "nonce": 0, "value": "5"})
         self.assertIn("82520894" + self.vault.accounts("wallet-main")["ethereum"], back["raw"])  # exactly 21,000
 

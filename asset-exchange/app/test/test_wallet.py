@@ -419,6 +419,19 @@ class OneOrderOnePayment(unittest.TestCase):
         net.off = set()
         self.assertEqual((w.order(order["order"])["state"], self.payments()), ("sent", 1))
 
+    def test_what_is_left_after_a_swap_comes_back_to_the_last_unit(self):
+        for now, price in ((10**9, 2 * 10**9), (44, 2 * 10**9), (10**12, module.GAS_PRICE)):
+            net, left = Net("ethereum"), 10**17
+            net.node = lambda r, n=now: n if r["op"] == "fee-now" else left
+            w = self.wallet(net)
+            w.sweep = mock.Mock()
+            s = module.Swap.__new__(module.Swap)
+            s.id, s.wallet, s.data = "ab" * 16, w, {"role": "alice", "terms": {"long": "ethereum", "short": "litecoin", "accounts": {"alice": {"ethereum": "00" * 20}}}}
+            s.save = lambda **_: None
+            self.assertFalse(s._swept())
+            _, _, _, value, paid = w.sweep.call_args.args
+            self.assertEqual((paid, value + 21_000 * paid), (price, left))
+
     def test_an_expired_payment_is_said_to_be_so_and_never_replaced(self):
         for chain in ("ethereum", "solana"):
             with self.subTest(chain):
