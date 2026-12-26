@@ -13,6 +13,17 @@ Application complète : carnet d'offres, coffre avec mot de passe, gardien, deux
 
 Les huit transactions sont relues sur deux services par chaîne (`checkedElsewhere`). Ce sont les services que l'application utilise aussi : ce n'est pas une source totalement étrangère à l'essai.
 
+## BTC/SOL par l'application (`app-btc-sol.json`)
+
+Bitcoin Signet et Solana Devnet, programme `9a9860869549a1c802d9a2c408e072043e4db8d18bb4f73b44cdf688df242a1e` (code maison, non audité).
+
+| Échange | Sens | Résultat | Durée |
+|---|---|---|---|
+| `cd4218a3` | A donne 0,0006 BTC, B donne 0,02 SOL | réglé des deux côtés | 1 h 22 |
+| `85b59bca` | A donne 0,02 SOL, B donne 0,0006 BTC | réglé des deux côtés | 1 h 34 |
+
+Les huit transactions sont confirmées. Relecture : deux services pour chaque transaction BTC et pour un des deux comptes Solana ; un seul pour l'autre (`8AXDnB…`), le second service ayant refusé la demande (429). L'application et ses programmes ont été arrêtés et remplacés par une version corrigée pendant les deux échanges, dépôts déjà faits : ils ont repris seuls une fois les coffres rouverts.
+
 ## BTC/DOGE par le moteur (`doge-*.jsonl`, `doge-results.json`)
 
 Bitcoin Signet et Dogecoin Testnet, programme `pairs/public_swap.py`.

@@ -29,7 +29,7 @@ Une paire fermée est refusée par le moteur, le carnet, l'API et la page. Aucun
 | PRL/ZEC | contrat à secret | **oui** | oui | non |  |
 | BCH/PRL | contrat à secret | **oui** | non | non |  |
 | BTC/ETH | contrat à secret | **oui** | oui | non |  |
-| BTC/SOL | contrat à secret | **oui** | non | non |  |
+| BTC/SOL | contrat à secret | **oui** | oui | non |  |
 | BCH/ETH | contrat à secret | **oui** | non | non |  |
 | BCH/SOL | contrat à secret | **oui** | non | non |  |
 | DOGE/ETH | contrat à secret | **oui** | non | non |  |

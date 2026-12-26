@@ -1,0 +1,323 @@
+[
+ {
+  "user": "A",
+  "id": "85b59bca665edb0f1d8786d15245a4ce",
+  "role": "alice",
+  "phase": "done",
+  "state": "settled",
+  "createdAt": 1798242933,
+  "endedAt": 1798248543,
+  "give": {
+   "chain": "solana",
+   "amount": "20000000"
+  },
+  "get": {
+   "chain": "bitcoin",
+   "amount": "60000"
+  },
+  "guarded": [
+   "long",
+   "short"
+  ],
+  "legs": {
+   "long": {
+    "chain": "solana",
+    "tip": 1798248532,
+    "lock": 1798290446,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "b796f94f9623cc56d79fc9a9010e65f6fcdadd65ff1ede848b1ef939ade19078",
+     "confirmations": 3
+    },
+    "spend": {
+     "txid": "DMf8aqHCSxj9s1zUoruWKKKXfL5rhasHQUy9rsQ91iNK claimed",
+     "confirmations": 3,
+     "refund": false
+    }
+   },
+   "short": {
+    "chain": "bitcoin",
+    "tip": 336780,
+    "lock": 336789,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "544d40ec0883bf19824ff27ba9e16a164b8a7f71a11c1dc17be3edf1d2e7f4ef",
+     "confirmations": 5
+    },
+    "spend": {
+     "txid": "e59bcc4414378bdee251ac2331fdfb6ee52851aef17ed51fd53e805508518742",
+     "confirmations": 3,
+     "refund": false
+    }
+   }
+  },
+  "checkedElsewhere": {
+   "long": {
+    "swapAccount": "DMf8aqHCSxj9s1zUoruWKKKXfL5rhasHQUy9rsQ91iNK",
+    "transactions": {
+     "api.devnet.solana.com": [
+      {
+       "signature": "3tkM25VUwiGVVjRMoLSDeRxXAcENYwCQvS4tGqW5vcc3AWoxtcZSDqnrX3iGDEaD4vno6FuEnnnZsRLEVYvPGVVc",
+       "slot": 537127041,
+       "ok": true,
+       "status": "finalized"
+      },
+      {
+       "signature": "WnnbqZfSoeAUfBX76GtEWmBxyGdvmrhkXBh1nar8XS9JweBiNhC1XJppo6cMg8z7FS6oPXE1HXn6VGfPqU2rfEb",
+       "slot": 537122332,
+       "ok": true,
+       "status": "finalized"
+      }
+     ],
+     "onfinality": [
+      {
+       "signature": "3tkM25VUwiGVVjRMoLSDeRxXAcENYwCQvS4tGqW5vcc3AWoxtcZSDqnrX3iGDEaD4vno6FuEnnnZsRLEVYvPGVVc",
+       "slot": 537127041,
+       "ok": true,
+       "status": "finalized"
+      },
+      {
+       "signature": "WnnbqZfSoeAUfBX76GtEWmBxyGdvmrhkXBh1nar8XS9JweBiNhC1XJppo6cMg8z7FS6oPXE1HXn6VGfPqU2rfEb",
+       "slot": 537122332,
+       "ok": true,
+       "status": "finalized"
+      }
+     ]
+    }
+   },
+   "short": {
+    "deposit": {
+     "mempool.space": {
+      "confirmed": true,
+      "block": 336776
+     },
+     "blockstream.info": {
+      "confirmed": true,
+      "block": 336776
+     }
+    },
+    "spend": {
+     "mempool.space": {
+      "confirmed": true,
+      "block": 336778
+     },
+     "blockstream.info": {
+      "confirmed": true,
+      "block": 336778
+     }
+    }
+   }
+  }
+ },
+ {
+  "user": "A",
+  "id": "cd4218a30af4763d2f43f721bd304cab",
+  "role": "alice",
+  "phase": "done",
+  "state": "settled",
+  "createdAt": 1798242415,
+  "endedAt": 1798247305,
+  "give": {
+   "chain": "bitcoin",
+   "amount": "60000"
+  },
+  "get": {
+   "chain": "solana",
+   "amount": "20000000"
+  },
+  "guarded": [
+   "long",
+   "short"
+  ],
+  "legs": {
+   "long": {
+    "chain": "bitcoin",
+    "tip": 336779,
+    "lock": 336812,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "695a6ee532ce1f5880be40057cd880ead5a645c830ee2a3a98bfc57f8adeca14",
+     "confirmations": 5
+    },
+    "spend": {
+     "txid": "d1dd117bc356ff583efdd215cf07c649dbbcb2a5042306ac53449b1a51ff0e65",
+     "confirmations": 3,
+     "refund": false
+    }
+   },
+   "short": {
+    "chain": "solana",
+    "tip": 1798247290,
+    "lock": 1798251408,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "6a7234bc4bab1d3699a6427003044e344cb6102433d91c3c6d7cb0523ab02af6",
+     "confirmations": 3
+    },
+    "spend": {
+     "txid": "8AXDnBL4VVEo2R9PP6N3ifKwN8GsGdzCyn2W7SzgFTDP claimed",
+     "confirmations": 3,
+     "refund": false
+    }
+   }
+  },
+  "checkedElsewhere": {
+   "long": {
+    "deposit": {
+     "mempool.space": {
+      "confirmed": true,
+      "block": 336775
+     },
+     "blockstream.info": {
+      "confirmed": true,
+      "block": 336775
+     }
+    },
+    "spend": {
+     "mempool.space": {
+      "confirmed": true,
+      "block": 336777
+     },
+     "blockstream.info": {
+      "confirmed": true,
+      "block": 336777
+     }
+    }
+   },
+   "short": {
+    "swapAccount": "8AXDnBL4VVEo2R9PP6N3ifKwN8GsGdzCyn2W7SzgFTDP",
+    "transactions": {
+     "api.devnet.solana.com": [
+      {
+       "signature": "2dkVfnWMYZK24ubpEvfywM2biMocWtHVbYBXqtXEPNzmSFR2o6nE9ZwaTe9D8bWzE3rYDdFE4uKSdY6mLzydq1CB",
+       "slot": 537126623,
+       "ok": true,
+       "status": "finalized"
+      },
+      {
+       "signature": "7x8xhAE35k1gAGCKgQARieJuHVkfRuDPa17LLp8xa2AJY1msnS57shzCG8iTN6XRXNkSLpAatvmPZYf1jquzayJ",
+       "slot": 537126449,
+       "ok": true,
+       "status": "finalized"
+      }
+     ],
+     "onfinality": "HTTP Error 429: Too Many Requests"
+    }
+   }
+  }
+ },
+ {
+  "user": "B",
+  "id": "85b59bca665edb0f1d8786d15245a4ce",
+  "role": "bob",
+  "phase": "done",
+  "state": "settled",
+  "createdAt": 1798242930,
+  "endedAt": 1798248557,
+  "give": {
+   "chain": "bitcoin",
+   "amount": "60000"
+  },
+  "get": {
+   "chain": "solana",
+   "amount": "20000000"
+  },
+  "guarded": [
+   "long",
+   "short"
+  ],
+  "legs": {
+   "long": {
+    "chain": "solana",
+    "tip": 1798248548,
+    "lock": 1798290446,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "b796f94f9623cc56d79fc9a9010e65f6fcdadd65ff1ede848b1ef939ade19078",
+     "confirmations": 3
+    },
+    "spend": {
+     "txid": "DMf8aqHCSxj9s1zUoruWKKKXfL5rhasHQUy9rsQ91iNK claimed",
+     "confirmations": 3,
+     "refund": false
+    }
+   },
+   "short": {
+    "chain": "bitcoin",
+    "tip": 336780,
+    "lock": 336789,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "544d40ec0883bf19824ff27ba9e16a164b8a7f71a11c1dc17be3edf1d2e7f4ef",
+     "confirmations": 5
+    },
+    "spend": {
+     "txid": "e59bcc4414378bdee251ac2331fdfb6ee52851aef17ed51fd53e805508518742",
+     "confirmations": 3,
+     "refund": false
+    }
+   }
+  }
+ },
+ {
+  "user": "B",
+  "id": "cd4218a30af4763d2f43f721bd304cab",
+  "role": "bob",
+  "phase": "done",
+  "state": "settled",
+  "createdAt": 1798242413,
+  "endedAt": 1798247319,
+  "give": {
+   "chain": "solana",
+   "amount": "20000000"
+  },
+  "get": {
+   "chain": "bitcoin",
+   "amount": "60000"
+  },
+  "guarded": [
+   "long",
+   "short"
+  ],
+  "legs": {
+   "long": {
+    "chain": "bitcoin",
+    "tip": 336779,
+    "lock": 336812,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "695a6ee532ce1f5880be40057cd880ead5a645c830ee2a3a98bfc57f8adeca14",
+     "confirmations": 5
+    },
+    "spend": {
+     "txid": "d1dd117bc356ff583efdd215cf07c649dbbcb2a5042306ac53449b1a51ff0e65",
+     "confirmations": 3,
+     "refund": false
+    }
+   },
+   "short": {
+    "chain": "solana",
+    "tip": 1798247316,
+    "lock": 1798251408,
+    "need": 2,
+    "final": 3,
+    "deposit": {
+     "txid": "6a7234bc4bab1d3699a6427003044e344cb6102433d91c3c6d7cb0523ab02af6",
+     "confirmations": 3
+    },
+    "spend": {
+     "txid": "8AXDnBL4VVEo2R9PP6N3ifKwN8GsGdzCyn2W7SzgFTDP claimed",
+     "confirmations": 3,
+     "refund": false
+    }
+   }
+  }
+ }
+]

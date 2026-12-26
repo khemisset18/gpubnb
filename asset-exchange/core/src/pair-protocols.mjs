@@ -101,7 +101,7 @@ const ACCOUNT_BLOCKER = {
   solana: "SOL: our own program, not audited; laboratory with a single validator; the buyer needs a little SOL for the claim"
 };
 // Settled both ways on Signet, Sepolia and Devnet: 2026-12-25-eth-sol and 2026-12-26-public-app.
-const PUBLIC_ACCOUNT_PAIRS = new Set(["bitcoin/ethereum", "ethereum/solana"]);
+const PUBLIC_ACCOUNT_PAIRS = new Set(["bitcoin/ethereum", "bitcoin/solana", "ethereum/solana"]);
 const COMMON_BLOCKER = "Mainnet fee and congestion behaviour not measured; hardware signer not qualified";
 const HTLC_CHAINS = ["bitcoin", "bitcoin-cash", "dogecoin", "litecoin", "pearl", "zcash"];
 for (const [a, b] of [...HTLC_CHAINS.flatMap((c) => [[c, "ethereum"], [c, "solana"]]), ["ethereum", "solana"]]) {
