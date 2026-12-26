@@ -446,11 +446,6 @@ export class Exchange {
       case "/api/decline": this.decline(body.id); await this.sync(); return {};
       case "/api/swap/cancel": return (await this.askWallet({ op: "cancel", id: body.id })).value;
       case "/api/guard": return (await this.askWallet({ op: "guard-state", id: body.id })).value;
-      case "/api/shortfall": {
-        const [amount, getAmount] = body.atomic ? [atomic(body.giveAmount), atomic(body.wantAmount)] : [toAtomic(body.giveAmount, body.give), toAtomic(body.wantAmount, body.want)];
-        return { list: (await this.askWallet({ op: "shortfall", give: body.give, amount, get: body.want, getAmount })).value };
-      }
-      case "/api/recent-block": return { hash: (await this.askWallet({ op: "recent-block" })).value };
       case "/api/faucet": { const v = (await this.askWallet({ op: "faucet", chain: body.chain })).value; this.cache.balances && (this.cache.balances.at = 0); return v; }
       case "/api/quote": return (await this.askWallet({ op: "quote", chain: body.chain, to: String(body.to ?? ""), amount: amountOf(body) })).value;
       case "/api/address": return (await this.askWallet({ op: "check-address", chain: body.chain, to: String(body.to ?? "") })).value;

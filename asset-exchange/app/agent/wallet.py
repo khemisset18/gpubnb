@@ -832,29 +832,15 @@ class Wallet:
                 out[chain] = {"ok": False, "problem": str(error)[:200], "inSwaps": str(locked.get(chain, 0))}
         return out
 
-    def _needs(self, chain, amount, other):
-        """What must be in this wallet before a deposit: (chain, needed, free, on its way), fees included."""
-        for c, need in ((chain, amount + (GAS[chain] * 2 if chain in GAS else network_fee(chain, 3, 2))),
-                        (other, GAS[other] * 2 if other in GAS else 0)):
-            if need and c in GAS:
-                yield c, need, self.balance_of(c, self.own["accounts"][c]), 0
-            elif need:
-                seen = self.coins(c)
-                yield c, need, sum(x["value"] for x in seen["coins"]), seen["pending"]
-
     def check_affordable(self, chain, amount, other):
         """Before an offer is published or accepted: nothing is wrong, and the coins are there, fees included."""
         self.safety.require_open(chain, other)
-        for c, need, free, _ in self._needs(chain, amount, other):
-            require(free >= need, f"{c}: not enough coins ({free} free, {need} needed with the network fees)")
-
-    def shortfall(self, chain, amount, other) -> list:
-        """What the user still has to send here from another wallet. The address is the one of this wallet: only the vault
-        of this computer can spend from it, and a wrong or late amount is never stuck in a contract."""
-        self.safety.require_open(chain, other)
-        return [{"chain": c, "missing": str(need - free), "coming": str(pending), "to": destination.show(
-            c, self.own["accounts"][c] if c in ACCOUNT_CHAINS else self.own["spk"][c])}
-                for c, need, free, pending in self._needs(chain, amount, other) if free < need]
+        for c, need in ((chain, amount + (GAS[chain] * 2 if chain in GAS else network_fee(chain, 3, 2))),
+                        (other, GAS[other] * 2 if other in GAS else 0)):
+            if need:
+                free = self.balance_of(c, self.own["accounts"][c]) if c in GAS else sum(
+                    x["value"] for x in self.coins(c)["coins"])
+                require(free >= need, f"{c}: not enough coins ({free} free, {need} needed with the network fees)")
 
     # --- swaps -------------------------------------------------------------------------------
     def identity(self, swap):
@@ -985,10 +971,10 @@ class Wallet:
         if op == "limits":
             return {c: {"min": str(MINIMUM[c]), "max": str(MAXIMUM[c]), "decimals": DECIMALS.get(c, 8), "fees": self.fees(c)}
                     for c in MINIMUM}
-        if op in ("affordable", "shortfall"):
+        if op == "affordable":
             require(MINIMUM[r["give"]] <= int(r["amount"]) <= MAXIMUM[r["give"]], f"{r['give']}: amount outside the test limits")
             require(MINIMUM[r["get"]] <= int(r["getAmount"]) <= MAXIMUM[r["get"]], f"{r['get']}: amount outside the test limits")
-            return (self.check_affordable if op == "affordable" else self.shortfall)(r["give"], int(r["amount"]), r["get"])
+            return self.check_affordable(r["give"], int(r["amount"]), r["get"])
         if op == "identity":
             return self.identity(r["id"])
         if op == "make-terms":
@@ -1010,8 +996,6 @@ class Wallet:
                 self.vault({"op": "unlock", "password": r["password"]})
             getattr(self.safety, op)(key)
             return self.safety.view(self.hub.info()["chains"])
-        if op == "recent-block":  # a wallet outside needs it to sign a Solana payment
-            return account_node("solana", 0, self).rpc("getLatestBlockhash", {"commitment": "confirmed"})["value"]["blockhash"]
         if op == "faucet":
             require(TERMS_NETWORK == "regtest", "no faucet on public networks")
             to = self.own["spk"].get(r["chain"]) or self.own["accounts"][r["chain"]]

@@ -333,40 +333,7 @@ class Net:
         return self.txid
 
 
-class FromOutside(unittest.TestCase):
-    """Coins sent here by the user's own wallet before a swap, and sent back to it when the swap is refunded."""
-
-    def wallet(self, coins, pending=0, balance=0):
-        w = module.Wallet.__new__(module.Wallet)
-        w.safety = Fake(require_open=lambda *_: None)
-        w.own = {"spk": {"litecoin": "0014" + "11" * 20}, "accounts": {"ethereum": "22" * 20, "solana": "33" * 32}}
-        w.coins = lambda c: {"coins": [{"value": v} for v in coins], "pending": pending}
-        w.balance_of = lambda c, a: balance
-        return w
-
-    def test_the_missing_amount_is_exact_and_goes_to_this_wallet_only(self):
-        fee, gas = module.network_fee("litecoin", 3, 2), 2 * module.GAS["ethereum"]
-        w = self.wallet([10**7], pending=5)
-        ltc, eth = w.shortfall("litecoin", 10**8, "ethereum")
-        self.assertEqual((ltc["missing"], ltc["coming"]), (str(9 * 10**7 + fee), "5"))
-        self.assertEqual(destination.parse("litecoin", ltc["to"]).hex(), w.own["spk"]["litecoin"])
-        self.assertEqual((eth["missing"], destination.parse("ethereum", eth["to"]).hex()), (str(gas), "22" * 20))
-        for have in (10**8 + fee, 10**8 + fee - 1):  # to the last unit, the same answer as the check before the swap
-            w = self.wallet([have], balance=gas)
-            if have == 10**8 + fee:
-                self.assertEqual(w.shortfall("litecoin", 10**8, "ethereum"), [])
-                w.check_affordable("litecoin", 10**8, "ethereum")
-            else:
-                self.assertEqual(w.shortfall("litecoin", 10**8, "ethereum")[0]["missing"], "1")
-                with self.assertRaises(module.Fail):
-                    w.check_affordable("litecoin", 10**8, "ethereum")
-
-    def test_nothing_is_asked_for_a_pair_that_is_stopped(self):
-        w = self.wallet([])
-        w.safety = Fake(require_open=mock.Mock(side_effect=module.Fail("suspended")))
-        with self.assertRaises(module.Fail):
-            w.shortfall("litecoin", 10**8, "dogecoin")
-
+class Return(unittest.TestCase):
     def test_only_a_refund_uses_the_return_address(self):
         for state, back, payout, expected in (("refunded", 1, 1, ("payout", "home")), ("refunded", 0, 1, ("done", "away")), ("settled", 1, 1, ("payout", "away")),
                                               ("settled", 1, 0, ("done", None)), ("unexposed", 1, 1, ("done", "away"))):
