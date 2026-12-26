@@ -82,7 +82,7 @@ try {
   await a.until("backup code", 'return /^([0-9a-f]{6} ){11}[0-9a-f]{6}$/.test(document.querySelector("#dialog-body code")?.textContent??"")', 15);
   await a.click("Fermer", "dialog");
   if (await a.js('return document.querySelector("#dialog-body").innerHTML+document.querySelector("#backup-password").value')) problems.push("the code or the password stays in the page");
-  await a.js('window.saved=null;URL.createObjectURL=(b)=>{b.text().then((t)=>{window.saved=t});return "blob:none"}');
+  await a.js('window.saved=null;URL.createObjectURL=(b)=>{b.text().then((t)=>{window.saved=t});return "data:,"}');
   await a.click("Télécharger le fichier");
   await a.until("backup file", 'return window.saved&&JSON.parse(window.saved).version===1', 15);
   await a.click("Verrouiller le portefeuille"); await a.has("Portefeuille verrouillé", 20); await a.shot("verrouille");
@@ -124,7 +124,7 @@ try {
   await a.until("change confirmed", 'const r=[...document.querySelectorAll("#balances tr")].find(x=>x.innerText.includes("Litecoin"));return parseFloat(r.cells[1].innerText.replace(/\\s/g,"").replace(",","."))>=1', 60);
   await a.click("Réseaux"); await a.has("bloc"); await a.has("Gardien 1"); await a.shot("reseaux");
   // One pair stopped by hand, opened again with the password only.
-  await a.click("Carnet d'offres");
+  await a.click("Créer une offre"); await a.js('document.querySelector(".ex-pairs").open=true');
   const line = '[...document.querySelectorAll("#pairs li")].find(x=>/LTC \\/ DOGE|DOGE \\/ LTC/.test(x.innerText))';
   await a.until("the pair is open", `return ${line}?.innerText.includes("disponible")`, 60);
   await a.js(`${line}.id="pair"`); await a.click("Arrêter", "#pair"); await a.has("arrêtée par vous"); await a.shot("paire-arretee");
