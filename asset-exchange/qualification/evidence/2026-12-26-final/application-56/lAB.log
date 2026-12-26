@@ -1,0 +1,15 @@
+seed 318939559
+72s funded [{"bitcoin":"100000000","litecoin":"2000000000","dogecoin":"1000000000000","zcash":"20000000"},{"bitcoin":"100000000","litecoin":"2000000000","dogecoin":"1000000000000","zcash":"20000000"}]
+244s A bitcoin:litecoin settled/settled 165s
+247s A bitcoin:dogecoin settled/settled 165s
+277s A bitcoin:zcash settled/settled 196s
+348s A litecoin:dogecoin settled/settled 94s
+387s A litecoin:zcash settled/settled 100s
+422s A litecoin:bitcoin settled/settled 173s
+494s A dogecoin:litecoin settled/settled 101s
+504s A dogecoin:zcash settled/settled 73s
+514s A dogecoin:bitcoin settled/settled 159s
+600s A zcash:dogecoin settled/settled 79s
+604s A zcash:litecoin settled/settled 93s
+665s A zcash:bitcoin settled/settled 162s
+670s {"swaps":12,"settled":12,"refunded":0,"unexposed":0,"kills":0,"refusals":0,"failures":[],"first":[{"bitcoin":"100000000","litecoin":"2000000000","dogecoin":"1000000000000","zcash":"20000000"},{"bitcoin":"100000000","litecoin":"2000000000","dogecoin":"1000000000000","zcash":"20000000"}],"last":[{"bitcoin":"99997540","litecoin":"1999983200","dogecoin":"999996220000","zcash":"19700000"},{"bitcoin":"99997540","litecoin":"1999983200","dogecoin":"999996220000","zcash":"19700000"}]}
