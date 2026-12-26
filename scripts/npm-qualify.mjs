@@ -98,7 +98,12 @@ export function uniquePackages(locks) {
 }
 
 async function fetchUpstream(entry) {
-  const response = await fetch(entry.url, { redirect: 'error' });
+  let response = await fetch(entry.url, { redirect: 'error' });
+  // A busy server is asked again; any other refusal, and any changed text, still fails at once.
+  for (let wait = 5; (response.status === 429 || response.status >= 500) && wait <= 40; wait *= 2) {
+    await new Promise((resolve) => { setTimeout(resolve, wait * 1000); });
+    response = await fetch(entry.url, { redirect: 'error' });
+  }
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${entry.url}`);
   const bytes = Buffer.from(await response.arrayBuffer());
   if (sha256(bytes) !== entry.sha256) throw new Error(`upstream licence ${entry.url} changed: ${sha256(bytes)}`);
