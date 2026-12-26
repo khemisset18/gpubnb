@@ -1,0 +1,39 @@
+6s funded 914992200 litecoin 479999740000 dogecoin
+17s swap started a13adbdf5c435704f12582e03c681890
+17s A run running undefined undefined  
+17s B run running litecoin:- dogecoin:-  waiting for the guardian before any deposit
+18s A run running litecoin:d0 dogecoin:-  
+20s B run running litecoin:d0 dogecoin:-  waiting for the guardian before any deposit
+26s A run running litecoin:d1 dogecoin:-  
+26s B run running litecoin:d1 dogecoin:-  waiting for the guardian before any deposit
+34s A run running litecoin:d2 dogecoin:-  
+34s B run running litecoin:d2 dogecoin:d0  
+36s A run running litecoin:d2 dogecoin:d0  
+38s A run running litecoin:d2 dogecoin:d1  
+38s B run running litecoin:d2 dogecoin:d1  
+40s A run running litecoin:d3 dogecoin:d2/c0  CLAIM_SHORT level 0: {'ok': True, 'errors': []}
+40s B run running litecoin:d3 dogecoin:d2/c0  
+42s A run running litecoin:d3 dogecoin:d2/c0  
+42s B run running litecoin:d3/c0 dogecoin:d2/c0  CLAIM_LONG level 0: {'ok': True, 'errors': []}
+44s A run running litecoin:d3/c0 dogecoin:d3/c1  
+44s B run running litecoin:d3/c0 dogecoin:d3/c1  
+46s A run running litecoin:d3/c0 dogecoin:d4/c2  
+46s B run running litecoin:d3/c0 dogecoin:d4/c2  
+48s A run running litecoin:d4/c1 dogecoin:d5/c3  
+48s B run running litecoin:d4/c1 dogecoin:d5/c3  
+52s A run running litecoin:d4/c1 dogecoin:d6/c4  
+52s B run running litecoin:d4/c1 dogecoin:d6/c4  
+56s A run running litecoin:d5/c2 dogecoin:d7/c5  
+56s B run running litecoin:d4/c1 dogecoin:d7/c5  
+58s A run running litecoin:d5/c2 dogecoin:d8/c6  
+58s B run running litecoin:d5/c2 dogecoin:d8/c6  
+60s A run running litecoin:d5/c2 dogecoin:d9/c7  
+60s B run running litecoin:d5/c2 dogecoin:d9/c7  
+64s A sweep settled litecoin:d6/c3 dogecoin:d10/c8  
+64s B sweep settled litecoin:d6/c3 dogecoin:d10/c8  
+66s A payout settled litecoin:d6/c3 dogecoin:d10/c8  
+66s B payout settled litecoin:d6/c3 dogecoin:d10/c8  
+68s A done settled litecoin:d6/c3 dogecoin:d10/c8  
+68s B done settled litecoin:d6/c3 dogecoin:d10/c8  
+73s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"litecoin":"-50002600","dogecoin":"24999000000"},"B":{"litecoin":"49997000","dogecoin":"-25000260000"}}}
+74s {"C":{"dogecoin":{"promised":"25000000000","received":"24998740000","signed":"24998740000","state":"sent"},"litecoin":{"promised":"50000000","received":"49994400","signed":"49994400","state":"sent"}}}

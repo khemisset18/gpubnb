@@ -1,0 +1,5 @@
+{"scenario": "provenance", "status": "INFO", "commit": "3f9ffa31657d51b4014a18fe73134b5fdc41322d", "ownNodes": true, "nodes": {"litecoin": ["Litecoin Core version v0.21.5.8", "Litecoin Core version v0.21.4", "Litecoin Core version v0.21.5.8", "Litecoin Core version v0.21.4"], "zcash": ["zebrad 8.0.1+git.ffb7970", "zebrad 8.0.1+git.ffb7970", "zebrad 8.0.1+git.ffb7970", "zebrad 8.0.1+git.ffb7970"]}, "sha256": {"litecoi
+{"scenario": "settlement", "pair": "litecoin:zcash", "status": "PASS", "outcome": "SETTLED", "long": "claimed", "short": "claimed", "engine": {"alice": "settled", "bob": "settled"}, "rounds": 7, "crashes": [], "seconds": 5.4}
+{"scenario": "bob_never_locks", "pair": "litecoin:zcash", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "never funded", "engine": {"alice": "refunded", "bob": "unexposed"}, "rounds": 54, "crashes": [], "seconds": 54.6}
+{"scenario": "alice_vanishes", "pair": "litecoin:zcash", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "refunded", "engine": {"alice": "refunded", "bob": "refunded"}, "rounds": 47, "crashes": [], "seconds": 42.7}
+{"suite": "pairs", "PASS": 3, "FAIL": 0}

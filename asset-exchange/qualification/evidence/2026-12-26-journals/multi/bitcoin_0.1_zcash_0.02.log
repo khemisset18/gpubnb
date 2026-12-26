@@ -1,0 +1,8 @@
+30s funded 50000000 bitcoin 10000000 zcash
+38s swap started fad879ffc81c22e82e86af5154cbbcf5
+38s A run running undefined undefined  
+38s B run running bitcoin:- zcash:-  waiting for the guardian before any deposit
+40s A run running bitcoin:d0 zcash:-  
+42s B run running bitcoin:d0 zcash:- no node answers on either chain waiting for the guardian before any deposit
+74s A run running bitcoin:d1 zcash:-  
+74s B run running bitcoin:d1 zcash:-  waiting for the guardian before any deposit

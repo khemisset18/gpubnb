@@ -1,0 +1,43 @@
+6s funded 39999480 bitcoin 10000000 pearl
+17s swap started af8f16679c8c98e3f6352a780166ff8b
+17s A prepare running undefined undefined  
+17s B run running bitcoin:- pearl:-  waiting for the guardian before any deposit
+18s A run running bitcoin:d0 pearl:-  
+18s B run running bitcoin:d0 pearl:-  waiting for the guardian before any deposit
+50s A run running bitcoin:d1 pearl:-  
+50s B run running bitcoin:d1 pearl:-  waiting for the guardian before any deposit
+78s A run running bitcoin:d2 pearl:-  
+78s B run running bitcoin:d2 pearl:-  waiting for the guardian before any deposit
+80s B run running bitcoin:d2 pearl:d0  
+82s A run running bitcoin:d2 pearl:d0  
+86s A run running bitcoin:d2 pearl:d1  
+86s B run running bitcoin:d2 pearl:d1  
+96s A run running bitcoin:d2 pearl:d2/c0  CLAIM_SHORT level 0: {'ok': True, 'errors': []}
+96s B run running bitcoin:d2/c0 pearl:d2/c0  CLAIM_LONG level 0: {'ok': True, 'errors': []}
+98s A run running bitcoin:d2/c0 pearl:d2/c0  
+98s B run running bitcoin:d2/c0 pearl:d2/c0  
+106s A run running bitcoin:d2/c0 pearl:d3/c1  
+108s A run running bitcoin:d3/c1 pearl:d3/c1  
+108s B run running bitcoin:d3/c1 pearl:d3/c1  
+116s A run running bitcoin:d3/c1 pearl:d4/c2  
+116s B run running bitcoin:d3/c1 pearl:d4/c2  
+126s A run running bitcoin:d3/c1 pearl:d5/c3  
+126s B run running bitcoin:d3/c1 pearl:d5/c3  
+136s A run running bitcoin:d3/c1 pearl:d6/c4  
+136s B run running bitcoin:d3/c1 pearl:d6/c4  
+138s A run running bitcoin:d4/c2 pearl:d6/c4  
+138s B run running bitcoin:d4/c2 pearl:d6/c4  
+144s A run running bitcoin:d4/c2 pearl:d7/c5  
+144s B run running bitcoin:d4/c2 pearl:d7/c5  
+155s A run running bitcoin:d4/c2 pearl:d8/c6  
+155s B run running bitcoin:d4/c2 pearl:d8/c6  
+165s A run running bitcoin:d4/c2 pearl:d9/c7  
+165s B run running bitcoin:d4/c2 pearl:d9/c7  
+169s A sweep settled bitcoin:d5/c3 pearl:d9/c7  
+169s B sweep settled bitcoin:d5/c3 pearl:d9/c7  
+171s A payout settled bitcoin:d5/c3 pearl:d9/c7  
+171s B payout settled bitcoin:d5/c3 pearl:d9/c7  
+173s A done settled bitcoin:d5/c3 pearl:d9/c7  
+173s B done settled bitcoin:d5/c3 pearl:d9/c7  
+178s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"bitcoin":"-5000520","pearl":"0"},"B":{"bitcoin":"-5000300","pearl":"-5000520"}}}
+179s {"C":{"pearl":{"promised":"5000000","received":"4999080","signed":"4999080","state":"sent"},"bitcoin":{"promised":"5000000","received":"4999180","signed":"4999180","state":"sent"}}}

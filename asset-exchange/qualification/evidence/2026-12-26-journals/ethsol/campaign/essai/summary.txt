@@ -1,0 +1,2 @@
+ ethereum:litecoin exit=0 {"suite": "guardian", "PASS": 1, "FAIL": 0}
+ ethereum:dogecoin exit=0 {"suite": "guardian", "PASS": 1, "FAIL": 0}

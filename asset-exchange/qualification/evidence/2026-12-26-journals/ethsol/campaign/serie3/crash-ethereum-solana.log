@@ -1,0 +1,48 @@
+Traceback (most recent call last):
+  File "~/gpubnb-exchange-finish/ethsol/clone/asset-exchange/qualification/pairs/qualify_swaps.py", line 834, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "~/gpubnb-exchange-finish/ethsol/clone/asset-exchange/qualification/pairs/qualify_swaps.py", line 819, in main
+    with laboratory(config, [long, short], log, **options) as lab:
+         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "~/gpubnb-exchange-finish/ethsol/clone/asset-exchange/qualification/pairs/qualify_swaps.py", line 796, in laboratory
+    lab = Lab(config, names, log, **options)
+  File "~/gpubnb-exchange-finish/ethsol/clone/asset-exchange/qualification/pairs/qualify_swaps.py", line 259, in __init__
+    self.chains[name] = PAIRS[name](config[name], self.root)
+                        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/gpubnb-exchange-finish/ethsol/clone/asset-exchange/qualification/pairs/account_lab.py", line 157, in __init__
+    node.start()
+    ~~~~~~~~~~^^
+  File "~/gpubnb-exchange-finish/ethsol/clone/asset-exchange/qualification/pairs/account_lab.py", line 124, in start
+    self.wait_ready(self.height, self.kind, self.dir)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/gpubnb-exchange-finish/ethsol/clone/asset-exchange/qualification/pairs/account_lab.py", line 59, in wait_ready
+    raise Fail(f"{name} did not start: {error}\n"
+               + (directory / "console.log").read_text(errors="replace")[-1500:]) from None
+native_regtest.Fail: reth did not start: eth_blockNumber: node unreachable ([Errno 111] Connection refused)
+2026-12-25T15:00:56.837867Z ERROR reth::cli: shutting down due to error err=address 127.0.0.1:52449 (AUTH server) is already in use (os error 98). Choose a different port using --authrpc.port
+Error: address 127.0.0.1:52449 (AUTH server) is already in use (os error 98). Choose a different port using --authrpc.port
+
+Location:
+    /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5
+
+Stack backtrace:
+   0: <unknown>
+   1: <unknown>
+   2: <unknown>
+   3: <unknown>
+   4: <unknown>
+   5: <unknown>
+   6: <unknown>
+   7: <unknown>
+   8: <unknown>
+   9: <unknown>
+  10: <unknown>
+  11: <unknown>
+  12: <unknown>
+  13: __libc_start_main
+  14: <unknown>
+
+

@@ -1,0 +1,10 @@
+{"scenario": "a stranger who knows the secret can only pay the claimer", "chain": "solana", "status": "PASS", "detail": "paid exactly, secret readable in the account"}
+{"scenario": "wrong secret, party or time, and double payment are refused", "chain": "solana", "status": "PASS", "detail": {"wrong secret": 5, "claim to a stranger": 2, "refund too early": 6, "second claim": 4, "refund after the claim": 4, "deposit after the claim": 3}}
+{"scenario": "inconsistent deposits are refused", "chain": "solana", "status": "PASS", "detail": {"deadline in the past": 1, "amount too small to be paid out": 1, "claimer is the refunder": 1, "account of another swap": 2, "amount differs from the account": 2}}
+{"scenario": "a second deposit for the same swap is refused", "chain": "solana", "status": "PASS", "detail": 3}
+{"scenario": "coins sent in advance to the swap account do not block it", "chain": "solana", "status": "PASS", "detail": {"giftsInLamports": [890880, 500000000]}}
+{"scenario": "refund only once the deadline has passed", "chain": "solana", "status": "PASS", "detail": {"beforeDeadline": 6, "toAStrangerAfterDeadline": 2, "afterDeadline": "refunded", "secondRefund": 4}}
+{"scenario": "a claim stays possible after the deadline while nobody refunded", "chain": "solana", "status": "PASS", "detail": "accepted"}
+{"scenario": "foreign accounts and malformed calls are refused", "chain": "solana", "status": "PASS", "detail": {"foreign account": 2, "empty call": "erInstructions\": null, \"loadedAccountsDataSize\": 92186, \"loa", "unknown call": "erInstructions\": null, \"loadedAccountsDataSize\": 92186, \"loa", "long secret": "erInstructions\": null, \"loadedAccountsDataSize\": 92186, \"loa", "short secret": "erInstructions\": null, \"loadedAccountsDataSize\": 92186, \"loa"}}
+{"scenario": "any other program is refused before a deposit", "chain": "solana", "status": "PASS", "detail": "solana: no such program"}
+{"suite": "contracts", "chain": "solana", "PASS": 9, "FAIL": 0}

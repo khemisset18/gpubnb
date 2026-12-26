@@ -1,0 +1,38 @@
+5s B /api/faucet: Robinet : une demande par minute et par monnaie.
+6s A /api/faucet: Robinet : une demande par minute et par monnaie.
+7s funded 5000000000000000000 ethereum 50000000000 solana
+16s swap started 4169693cc6fe8c2d616c41a31afa851e
+16s A prepare running undefined undefined  
+16s B run running ethereum:- solana:-  waiting for the guardian before any deposit
+17s A run running undefined undefined  
+19s A run running ethereum:- solana:-  
+21s A run running ethereum:d1 solana:-  
+21s B run running ethereum:d1 solana:-  waiting for the guardian before any deposit
+60s A run running ethereum:d67 solana:-  
+60s B run running ethereum:d68 solana:-  waiting for the guardian before any deposit
+62s A run running ethereum:d70 solana:-  
+63s A run running ethereum:d74 solana:d3  CLAIM_SHORT level 0: {'ok': True, 'errors': []}
+63s B run running ethereum:d71 solana:d3  
+64s B run running ethereum:d74 solana:d3/c3  CLAIM_LONG level 0: {'ok': True, 'errors': []}
+66s A run running ethereum:d76/c1 solana:d3/c3  
+67s A run running ethereum:d79/c1 solana:d3/c3  
+67s B run running ethereum:d78/c1 solana:d3/c3  
+68s B run running ethereum:d80/c1 solana:d3/c3  
+69s A run running ethereum:d82/c1 solana:d3/c3  
+70s B run running ethereum:d83/c1 solana:d3/c3  
+71s A run running ethereum:d85/c1 solana:d3/c3  
+72s B run running ethereum:d87/c1 solana:d3/c3  
+73s A run running ethereum:d88/c1 solana:d3/c3  
+74s A run running ethereum:d91/c1 solana:d3/c3  
+74s B run running ethereum:d89/c1 solana:d3/c3  
+75s B run running ethereum:d93/c1 solana:d3/c3  
+77s A run running ethereum:d95/c1 solana:d3/c3  
+78s A run running ethereum:d97/c1 solana:d3/c3  
+78s B run running ethereum:d95/c1 solana:d3/c3  
+79s A run running ethereum:d99/c1 solana:d3/c3  
+79s B run running ethereum:d99/c1 solana:d3/c3  
+103s A sweep settled ethereum:d99/c67 solana:d3/c3  
+104s B sweep settled ethereum:d99/c68 solana:d3/c3  
+107s A done settled ethereum:d99/c67 solana:d3/c3  
+108s B done settled ethereum:d99/c68 solana:d3/c3  
+113s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"ethereum":"-1206330519404337000","solana":"19999984940"},"B":{"ethereum":"1193672425796241000","solana":"-20002026500"}}}

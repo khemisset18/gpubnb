@@ -1,0 +1,3 @@
+upgrade bitcoin:zcash exit=0 {"suite": "upgrade", "PASS": 1, "FAIL": 0}
+mutations litecoin:bitcoin exit=0 {"mutation": "claim does not survive a reorganisation", "scenario": "reorg of alice's claim", "pair": "litecoin:bitcoin", "status": "CAUGHT", "how": "Fail: unfa
+mutations litecoin:zcash exit=0 {"mutation": "claim does not survive a reorganisation", "scenario": "reorg of alice's claim", "pair": "litecoin:zcash", "status": "CAUGHT", "how": "Fail: unfair

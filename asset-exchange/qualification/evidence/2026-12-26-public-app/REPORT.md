@@ -24,6 +24,10 @@ Bitcoin Signet et Solana Devnet, programme `9a9860869549a1c802d9a2c408e072043e4d
 
 Les huit transactions sont confirmées. Relecture : deux services pour chaque transaction BTC et pour un des deux comptes Solana ; un seul pour l'autre (`8AXDnB…`), le second service ayant refusé la demande (429). L'application et ses programmes ont été arrêtés et remplacés par une version corrigée pendant les deux échanges, dépôts déjà faits : ils ont repris seuls une fois les coffres rouverts.
 
+## Remboursement BTC par le gardien (`guardian-refund-*`)
+
+Dépôt de 0,0005 BTC sur Signet, offre contre ETH, puis les deux personnes éteintes. Le délai finissait au bloc 336814 ; le gardien a envoyé le remboursement déjà signé, inscrit au bloc 336818 (`d238846d…`), frais 300 satoshis, vers l'adresse prévue. Relu sur mempool.space et blockstream.info. Le PC s'est coupé avant que le gardien note la fin de son travail.
+
 ## BTC/DOGE par le moteur (`doge-*.jsonl`, `doge-results.json`)
 
 Bitcoin Signet et Dogecoin Testnet, programme `pairs/public_swap.py`.
@@ -33,7 +37,7 @@ Bitcoin Signet et Dogecoin Testnet, programme `pairs/public_swap.py`.
 | BTC vers DOGE | réglé des deux côtés |
 | DOGE vers BTC | réglé des deux côtés |
 | Remboursement BTC, Bob absent | remboursé, alors que Dogecoin ne répondait pas |
-| Remboursement DOGE | **en cours** le 26 décembre à 0 h 35 ; absent de ce dossier |
+| Remboursement DOGE, Bob absent | remboursé le 26 décembre à 3 h 52 (`24623c73…`), vu seulement par le nœud ou service que l'essai utilise ; journal `doge-refund-doge.jsonl` |
 
 Les transactions BTC des deux règlements sont confirmées par mempool.space et blockstream.info. La partie DOGE n'est confirmée que par notre nœud.
 

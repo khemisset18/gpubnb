@@ -1,0 +1,5 @@
+pairs litecoin:ethereum exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+pairs ethereum:litecoin exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+crash litecoin:ethereum exit=137 {"scenario": "crash bob after_claim_journal", "pair": "litecoin:ethereum", "status": "PASS", "outcome": "SETTLED", "long": "claimed", "short": "claimed", "engin
+faults litecoin:ethereum exit=137 {"scenario": "funding lost with both mempools", "pair": "litecoin:ethereum", "status": "PASS", "outcome": "SETTLED", "long": "claimed", "short": "claimed", "eng
+blackout litecoin:ethereum exit=137 {"scenario": "alice refunds while the other chain is dark", "pair": "litecoin:ethereum", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "

@@ -1,0 +1,39 @@
+6s funded 4499978999977446000 ethereum 499979940 solana
+15s swap started e4362112588232ff6133ce8c173d2ab1
+15s A prepare running undefined undefined  
+15s B prepare running undefined undefined  
+16s A run running undefined undefined  
+16s B run running ethereum:- solana:-  waiting for the guardian before any deposit
+18s A run running ethereum:- solana:-  
+20s A run running ethereum:d1 solana:-  
+20s B run running ethereum:d1 solana:-  waiting for the guardian before any deposit
+56s A run running ethereum:d65 solana:-  
+56s B run running ethereum:d65 solana:-  waiting for the guardian before any deposit
+58s A run running ethereum:d67 solana:-  
+58s B run running ethereum:d67 solana:-  
+60s A run running ethereum:d70 solana:d3  CLAIM_SHORT level 0: {'ok': True, 'errors': []}
+60s B run running ethereum:d70 solana:d3  
+62s A run running ethereum:d74/c1 solana:d3/c3  
+62s B run running ethereum:d73 solana:d3/c3  CLAIM_LONG level 0: {'ok': True, 'errors': []}
+64s A run running ethereum:d78/c1 solana:d3/c3  
+64s B run running ethereum:d78/c1 solana:d3/c3  
+66s A run running ethereum:d81/c1 solana:d3/c3  
+66s B run running ethereum:d81/c1 solana:d3/c3  
+68s A run running ethereum:d83/c1 solana:d3/c3  
+68s B run running ethereum:d83/c1 solana:d3/c3  
+70s A run running ethereum:d88/c1 solana:d3/c3  
+70s B run running ethereum:d86/c1 solana:d3/c3  
+72s A run running ethereum:d91/c1 solana:d3/c3  
+72s B run running ethereum:d92/c1 solana:d3/c3  
+74s A run running ethereum:d93/c1 solana:d3/c3  
+74s B run running ethereum:d94/c1 solana:d3/c3  
+76s A run running ethereum:d97/c1 solana:d3/c3  
+76s B run running ethereum:d97/c1 solana:d3/c3  
+78s A run running ethereum:d99/c1 solana:d3/c3  
+78s B run running ethereum:d99/c1 solana:d3/c3  
+102s A sweep settled ethereum:d99/c66 solana:d3/c3  
+102s B sweep settled ethereum:d99/c66 solana:d3/c3  
+108s A done settled ethereum:d99/c66 solana:d3/c3  
+108s B done settled ethereum:d99/c66 solana:d3/c3  
+113s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"ethereum":"-506330514600480011","solana":"-20060"},"B":{"ethereum":"-6348571800524013","solana":"-202026500"}}}
+114s {"C":{"solana":{"promised":"200000000","received":"200000000","signed":"200000000","state":"sent"},"ethereum":{"promised":"500000000000000000","received":"500000000000000000","signed":"500000000000000000","state":"sent"}}}

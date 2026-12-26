@@ -1,0 +1,46 @@
+0s funded 2000000000 litecoin 9493669482999435905 ethereum
+8s swap started 4e52eb9f8031323dc5f3ade38b133c36
+8s A prepare running undefined undefined  
+8s B run running undefined undefined  
+9s A run running undefined undefined  
+9s B run running litecoin:- ethereum:-  waiting for the guardian before any deposit
+11s A run running litecoin:d0 ethereum:-  
+13s A run running litecoin:d1 ethereum:-  
+13s B run running litecoin:d1 ethereum:-  waiting for the guardian before any deposit
+21s A run running litecoin:d2 ethereum:-  
+21s B run running litecoin:d2 ethereum:-  
+23s A run running litecoin:d2 ethereum:d1  
+23s B run running litecoin:d2 ethereum:d1  
+30s B run running litecoin:d3 ethereum:d1  
+36s B run running litecoin:d4 ethereum:d1  
+44s B run running litecoin:d5 ethereum:d1  
+52s B run running litecoin:d6 ethereum:d1  
+60s B run running litecoin:d7 ethereum:d1  
+62s B run running litecoin:d7 ethereum:d66  
+64s B run running litecoin:d7 ethereum:d69  
+66s B run running litecoin:d7 ethereum:d72  
+68s B run running litecoin:d8 ethereum:d78  
+70s B run running litecoin:d8 ethereum:d80  
+72s B run running litecoin:d8 ethereum:d83  
+74s B run running litecoin:d9 ethereum:d85  
+76s B run running litecoin:d9 ethereum:d91  
+78s B run running litecoin:d9 ethereum:d93  
+80s B run running litecoin:d9 ethereum:d97  
+82s B run running litecoin:d10 ethereum:d99  
+87s A run running litecoin:d10/c0 ethereum:d99/c1  
+88s B run running litecoin:d10/c0 ethereum:d99/c1  
+89s A run running litecoin:d11/c1 ethereum:d99/c1  
+90s B run running litecoin:d11/c1 ethereum:d99/c1  
+96s B run running litecoin:d12/c2 ethereum:d99/c1  
+97s A run running litecoin:d12/c2 ethereum:d99/c1  
+104s B run running litecoin:d13/c3 ethereum:d99/c1  
+105s A run running litecoin:d13/c3 ethereum:d99/c1  
+112s B run running litecoin:d14/c4 ethereum:d99/c1  
+113s A run running litecoin:d14/c4 ethereum:d99/c1  
+119s A run running litecoin:d15/c5 ethereum:d99/c1  
+120s B run running litecoin:d15/c5 ethereum:d99/c1  
+125s A sweep settled litecoin:d15/c5 ethereum:d99/c66  
+126s B sweep settled litecoin:d15/c5 ethereum:d99/c67  
+129s A done settled litecoin:d15/c5 ethereum:d99/c66  
+130s B done settled litecoin:d15/c5 ethereum:d99/c67  
+135s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"litecoin":"-20002600","ethereum":"493672425799622903"},"B":{"litecoin":"19997000","ethereum":"-600021000000147000"}}}

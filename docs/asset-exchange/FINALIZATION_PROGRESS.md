@@ -49,6 +49,14 @@
 - Défaut trouvé et corrigé : deux serveurs bloqués sur le même vieux bloc étaient crus. L'âge du dernier bloc est maintenant contrôlé avant tout nouveau risque. Version corrigée essayée au laboratoire (LTC/DOGE, ETH/BTC) et installée pendant deux échanges publics, qui ont continué.
 - Dossier de relecture pour une personne extérieure : `AUDIT_PACKAGE_2026-12-26.md`.
 
+## 26 décembre 2026, matin
+
+- Remboursement public DOGE réussi, et remboursement public BTC par le gardien réussi, les deux personnes éteintes.
+- BTC/SOL réglé dans les deux sens par l'application : neuf paires réussies en public.
+- Pannes au laboratoire après la correction du double démarrage : coupure des deux (ETH/BTC), B absent au pire moment (BTC/ETH), A absent une minute (LTC/ETH) réussies. A absent juste après son dépôt : interrompu par manque de mémoire, sans résultat.
+- Le PC s'est coupé seul vers 9 h 57. Aucun travail enregistré n'est perdu.
+- Tous les journaux de campagne restés sur le PC sont maintenant dans `qualification/evidence/2026-12-26-journals`.
+
 ## Comment reprendre
 
 `asset-exchange/app/README.md` décrit l'application. Les campagnes longues écrivent leurs résultats dans `~/gpubnb-exchange-finish/ethsol/campaign/` (Ubuntu).

@@ -1,0 +1,1 @@
+{"mutation": "an outage of one chain blocks the other", "scenario": "alice refunds while the other chain is dark", "pair": "litecoin:bitcoin", "status": "CAUGHT", "how": "Fail: no node answers on either chain"}

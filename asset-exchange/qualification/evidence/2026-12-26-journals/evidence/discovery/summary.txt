@@ -1,0 +1,9 @@
+pairs litecoin:bitcoin exit=1 {"suite": "pairs", "PASS": 2, "FAIL": 1}
+pairs litecoin:dogecoin exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+pairs litecoin:bitcoin-cash exit=1 {"suite": "pairs", "PASS": 2, "FAIL": 1}
+pairs bitcoin:litecoin exit=1 {"suite": "pairs", "PASS": 2, "FAIL": 1}
+pairs litecoin:zcash exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+pairs bitcoin:dogecoin exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+pairs bitcoin:bitcoin-cash exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+pairs dogecoin:litecoin exit=1 {"suite": "pairs", "PASS": 0, "FAIL": 3}
+pairs bitcoin:zcash exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}

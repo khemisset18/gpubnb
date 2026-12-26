@@ -1,0 +1,26 @@
+ready
+ready on 127.0.0.1:7600
+ready http://127.0.0.1:7611/
+ready http://127.0.0.1:7612/
+Mem:            5815        1827        1963           6        2196        3988
+02:33:00 == kill ethereum 0.5 bitcoin 0.03
+kill exit=0
+213s B done settled ethereum:d99/c99 bitcoin:d5/c3  
+218s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"ethereum":"-506330514600585011","bitcoin":"2999700"},"B":{"ethereum":"493672430599371071","bitcoin":"-3000520"}}}
+02:36:38 == late-b bitcoin 0.03 ethereum 0.5
+late-b exit=1
+
+Node.js v24.22.3
+02:36:38 == pause-a litecoin 0.2 ethereum 0.5
+pause-a exit=1
+
+Node.js v24.22.3
+02:37:48 == absent-a ethereum 0.5 litecoin 0.2
+absent-a exit=1
+
+Node.js v24.22.3
+02:38:49 == absent-b bitcoin 0.03 litecoin 0.2
+absent-b exit=1
+
+Node.js v24.22.3
+02:38:56 FIN

@@ -1,0 +1,37 @@
+5s B /api/faucet: Robinet : une demande par minute et par monnaie.
+5s A /api/faucet: Robinet : une demande par minute et par monnaie.
+7s funded 50000000000 solana 5000000000000000000 ethereum
+14s swap started 517bf769460290e0aa959873795f6d9b
+14s A prepare running undefined undefined  
+14s B run running undefined undefined  
+15s B run running solana:- ethereum:-  waiting for the guardian before any deposit
+17s A run running undefined undefined  
+19s A run running solana:- ethereum:-  
+20s A run running solana:d3 ethereum:-  
+21s B run running solana:d3 ethereum:-  
+23s B run running solana:d3 ethereum:- no node answers on either chain 
+61s A run running solana:d3 ethereum:d65  
+61s B run running solana:d3 ethereum:d70  
+65s A run running solana:d3 ethereum:d72  CLAIM_SHORT level 0: {'ok': True, 'errors': []}
+67s A run running solana:d3/c3 ethereum:d78/c1  
+67s B run running solana:d3/c3 ethereum:d77/c1  
+69s A run running solana:d3/c3 ethereum:d81/c1  
+69s B run running solana:d3/c3 ethereum:d79/c1  
+71s A run running solana:d3/c3 ethereum:d84/c1  
+71s B run running solana:d3/c3 ethereum:d83/c1  
+73s A run running solana:d3/c3 ethereum:d86/c1  
+73s B run running solana:d3/c3 ethereum:d86/c1  
+75s A run running solana:d3/c3 ethereum:d89/c1  
+75s B run running solana:d3/c3 ethereum:d92/c1  
+77s A run running solana:d3/c3 ethereum:d93/c1  
+77s B run running solana:d3/c3 ethereum:d94/c1  
+79s A run running solana:d3/c3 ethereum:d95/c1  
+79s B run running solana:d3/c3 ethereum:d97/c1  
+81s A run running solana:d3/c3 ethereum:d99/c1  
+81s B run running solana:d3/c3 ethereum:d99/c1  
+103s A sweep settled solana:d3/c3 ethereum:d99/c65  
+105s B sweep settled solana:d3/c3 ethereum:d99/c67  
+107s A done settled solana:d3/c3 ethereum:d99/c65  
+107s B done settled solana:d3/c3 ethereum:d99/c67  
+112s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"solana":"-15002026500","ethereum":"893672425777215903"},"B":{"solana":"14999984940","ethereum":"-906330519467827487"}}}
+exit=0

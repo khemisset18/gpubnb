@@ -1,0 +1,11 @@
+0s funded 519998740000 dogecoin 2000000 zcash
+file://~/gpubnb-exchange-finish/mdp/code/asset-exchange/app/test/e2e.mjs:21
+    if (!r.ok) throw new Error(`${name} ${path}: ${v.error}`);
+                     ^
+
+Error: B /api/accept: Solde ZEC insuffisant, frais de réseau compris.
+    at Object.post (file://~/gpubnb-exchange-finish/mdp/code/asset-exchange/app/test/e2e.mjs:21:22)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file://~/gpubnb-exchange-finish/mdp/code/asset-exchange/app/test/e2e.mjs:72:16
+
+Node.js v24.22.3

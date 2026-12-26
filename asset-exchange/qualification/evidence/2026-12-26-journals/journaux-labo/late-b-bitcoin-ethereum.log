@@ -1,0 +1,50 @@
+0s funded 50000000 bitcoin 5000000000000000000 ethereum
+8s swap started 5e63cb7c54c080d6d5c3c993ec6978e0
+8s A prepare running undefined undefined  
+8s B run running undefined undefined  
+9s A run running undefined undefined  
+9s B run running bitcoin:- ethereum:-  waiting for the guardian before any deposit
+11s A run running bitcoin:d0 ethereum:-  
+13s B run running bitcoin:d0 ethereum:-  waiting for the guardian before any deposit
+27s A run running bitcoin:d1 ethereum:-  
+27s B run running bitcoin:d1 ethereum:-  waiting for the guardian before any deposit
+56s A run running bitcoin:d2 ethereum:-  
+56s B run running bitcoin:d2 ethereum:-  
+58s A run running bitcoin:d2 ethereum:d1  
+58s B run running bitcoin:d2 ethereum:d1  
+86s A run running bitcoin:d3 ethereum:d1  
+96s A run running bitcoin:d3 ethereum:d66  CLAIM_SHORT level 0: {'ok': True, 'errors': []}
+98s A run running bitcoin:d3 ethereum:d69/c1  
+100s A run running bitcoin:d3 ethereum:d75/c1  
+102s A run running bitcoin:d3 ethereum:d77/c1  
+104s A run running bitcoin:d3 ethereum:d80/c1  
+106s A run running bitcoin:d3 ethereum:d82/c1  
+108s A run running bitcoin:d3 ethereum:d88/c1  
+110s A run running bitcoin:d3 ethereum:d90/c1  
+112s A run running bitcoin:d3 ethereum:d94/c1  
+114s A run running bitcoin:d3 ethereum:d96/c1  
+116s A run running bitcoin:d4 ethereum:d99/c1  
+135s A run running bitcoin:d4 ethereum:d99/c65  
+137s A run running bitcoin:d4 ethereum:d99/c67  
+139s A run running bitcoin:d4 ethereum:d99/c70  
+141s A run running bitcoin:d4 ethereum:d99/c76  
+143s A run running bitcoin:d4 ethereum:d99/c78  
+145s A run running bitcoin:d4 ethereum:d99/c81  
+147s A run running bitcoin:d5/c0 ethereum:d99/c84  
+149s A run running bitcoin:d5/c0 ethereum:d99/c89  
+150s B run running bitcoin:d5/c0 ethereum:d99/c89  
+151s A run running bitcoin:d5/c0 ethereum:d99/c92  
+152s B run running bitcoin:d5/c0 ethereum:d99/c95  
+153s A run running bitcoin:d5/c0 ethereum:d99/c97  
+154s B run running bitcoin:d5/c0 ethereum:d99/c98  
+156s A run running bitcoin:d5/c0 ethereum:d99/c99  
+157s B run running bitcoin:d5/c0 ethereum:d99/c99  
+177s B run running bitcoin:d6/c1 ethereum:d99/c99  
+178s A run running bitcoin:d6/c1 ethereum:d99/c99  
+206s A run running bitcoin:d7/c2 ethereum:d99/c99  
+207s B run running bitcoin:d7/c2 ethereum:d99/c99  
+236s A sweep settled bitcoin:d8/c3 ethereum:d99/c99  
+237s B sweep settled bitcoin:d8/c3 ethereum:d99/c99  
+240s A done settled bitcoin:d8/c3 ethereum:d99/c99  
+241s B done settled bitcoin:d8/c3 ethereum:d99/c99  
+246s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"bitcoin":"-3000520","ethereum":"493672425799622903"},"B":{"bitcoin":"2999700","ethereum":"-506330517000564095"}}}

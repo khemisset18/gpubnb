@@ -1,0 +1,5 @@
+{"scenario": "provenance", "status": "INFO", "commit": "a6c54a8242e4ada1abf259dce545b0a61c89a4f5", "ownNodes": false, "nodes": {"litecoin": ["Litecoin Core version v0.21.5.8", "Litecoin Core version v0.21.4"], "solana": ["solana-test-validator 4.5.2 (src:cc3309b5; feat:d3239bd9, client:Agave)", "solana-test-validator 4.5.2 (src:cc3309b5; feat:d3239bd9, client:Agave)"]}, "sha256": {"litecoin": ["63fb440cdc5e2e7d46144b
+{"scenario": "settlement", "pair": "litecoin:solana", "status": "PASS", "outcome": "SETTLED", "long": "claimed", "short": "claimed", "engine": {"alice": "settled", "bob": "settled"}, "rounds": 6, "crashes": [], "seconds": 10.8}
+{"scenario": "bob_never_locks", "pair": "litecoin:solana", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "never funded", "engine": {"alice": "refunded", "bob": "unexposed"}, "rounds": 53, "crashes": [], "seconds": 104.9}
+{"scenario": "alice_vanishes", "pair": "litecoin:solana", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "refunded", "engine": {"alice": "refunded", "bob": "refunded"}, "rounds": 45, "crashes": [], "seconds": 88.5}
+{"suite": "pairs", "PASS": 3, "FAIL": 0}

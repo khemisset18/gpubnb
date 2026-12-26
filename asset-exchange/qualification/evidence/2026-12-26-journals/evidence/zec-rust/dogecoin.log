@@ -1,0 +1,14 @@
+{"case": "node-started", "genesis": "029f11d80ef9765602235e1bc9727e3eb6ba20839319f761fee920d63401e327", "observer": "zec", "peers": 0}
+PAIR PASS {"pair": "DOGE/ZEC", "scenario": "provenance", "status": "PASS", "segwitChain": "dogecoin", "segwitNode": "/Shibetoshi:1.14.9/", "zebraGenesis": "029f11d80ef9765602235e1bc9727e3eb6ba20839319f761fee920d63401e327", "zecBlocks": 110}
+PAIR PASS {"pair": "DOGE/ZEC", "scenario": "happy_path", "status": "PASS", "aliceLockSegwit": "c494ce87c0414145e8e3b62cb15f785db365c784f0004386717fbb763d5e634a", "bobFundZec": "b107f52f43a419a54753db878a416f0ea3e00978d9663f8392ebc3da4d7e415c", "aliceClaimZec": "30ac0e0400edf611b0d65b7ca6019d60a3d2266da72eba20b6d7f37848df7a46", "preimageReadFromZebraBlock": "53e7128d7cf18783f7e2805114e43a02334dffe90dd3fe9f54948a51db67fa5b", "bobClaimSegwit": "4ca1b0290d9633108178de774c76cd4b639ab02d65ff0ee5b163b54076597353", "zecFeeZat": 10000}
+PAIR PASS {"pair": "DOGE/ZEC", "scenario": "timeout_order", "status": "PASS", "refused": [[30, 36], [40, 36]], "accepted": [[45, 36], [120, 36]], "blockSeconds": {"litecoin": 150, "bitcoin": 600, "dogecoin": 60, "zcash": 25}, "safetySeconds": 1800}
+PAIR PASS {"pair": "DOGE/ZEC", "scenario": "alice_vanishes", "status": "PASS", "zecEarlyRefundRefused": "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction is locked until after block height 148", "bobRefundZec": "6861611266f283c5954a7a9c2dffc29f29790d1f2e2d01f848541a44a23e6b37", "aliceRefundSegwit": "1d40f7410c861695ce9a521b8fb87dd00c0473a267e9afb2a32ab2ab4c9fe6ce", "bobRefundBeforeAlice": true}
+PAIR PASS {"pair": "DOGE/ZEC", "scenario": "reorg_and_fees", "status": "PASS", "minConf": 2, "lockRefusedAt1Conf": true, "lockReorgedOut": "33c6af488656d4edb56e005e86d1521bd03228e6e6ee0e069717cf27f3dd1af7", "zip317UnderpaidRefused": "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: failed to verify ZIP-317 transaction rules, transaction was not inserted to mempool: Unpaid actions is hi", "aliceClaimZec": "b7df22c702b957154aba42f310bd39bb102a76798a71f9db9d678830c54e45c2", "bobClaimFees": {"probeFee": 1, "probeAcceptedTxid": "be24c85e697be449008882e81324fd71bf65178dc9ead7ae1114b9a4fd78bbf9", "low": "77c3383742ea561710083552d5c005b3d58b67b6448bd4b61856261250b3ef89", "high": "2f10cf978e6cd057a6a0f53e511ae45ab080972a6df826a0505547fec8310cc6", "fees": {"low": 1000000, "normal": 100000000}}, "bobClaimReorgedOut": "3a8b283a4abb4b2c53883983cad7ced5141b818d167bec7071edd496015222c0", "bobClaimReconfirmed": "d19653a9842e58e7abbdd97a0b5bddfd80659cbae85a5fb777aaa49ef0036cbb"}
+{"case": "node-stopped", "code": 0, "observer": "zec"}
+{
+ "provenance": "PASS",
+ "happy_path": "PASS",
+ "timeout_order": "PASS",
+ "alice_vanishes": "PASS",
+ "reorg_and_fees": "PASS"
+}

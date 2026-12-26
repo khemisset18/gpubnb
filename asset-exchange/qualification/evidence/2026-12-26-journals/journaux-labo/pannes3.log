@@ -1,0 +1,35 @@
+ready
+ready on 127.0.0.1:7600
+ready http://127.0.0.1:7611/
+ready http://127.0.0.1:7612/
+7611 ready { bitcoin: '0', litecoin: '0', ethereum: '0' }
+7612 ready { bitcoin: '0', litecoin: '0', ethereum: '0' }
+02:43:25 == late-b bitcoin 0.03 ethereum 0.5
+late-b exit=0
+241s B done settled bitcoin:d8/c3 ethereum:d99/c99  
+246s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"bitcoin":"-3000520","ethereum":"493672425799622903"},"B":{"bitcoin":"2999700","ethereum":"-506330517000564095"}}}
+7611 ready {
+  bitcoin: '46999480',
+  litecoin: '1000000000',
+  ethereum: '5493672425799622903'
+}
+7612 ready {
+  bitcoin: '52999700',
+  litecoin: '1000000000',
+  ethereum: '4493669482999435905'
+}
+02:47:57 == pause-a litecoin 0.2 ethereum 0.5
+pause-a exit=0
+130s B done settled litecoin:d15/c5 ethereum:d99/c67  
+135s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"litecoin":"-20002600","ethereum":"493672425799622903"},"B":{"litecoin":"19997000","ethereum":"-600021000000147000"}}}
+7611 ready {
+  bitcoin: '96999480',
+  litecoin: '1979997400',
+  ethereum: '10987344851599245806'
+}
+7612 ready {
+  bitcoin: '102999700',
+  litecoin: '2019997000',
+  ethereum: '8987338963598955726'
+}
+02:50:37 == absent-a ethereum 0.5 litecoin 0.2

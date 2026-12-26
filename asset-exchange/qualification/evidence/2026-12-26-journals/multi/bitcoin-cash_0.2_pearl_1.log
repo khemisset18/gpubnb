@@ -1,0 +1,39 @@
+6s funded 100000000 bitcoin-cash 500000000 pearl
+14s swap started 1a3c9938c7e29e1ef6e99b3ed5cf52ba
+14s A run running undefined undefined  
+14s B run running bitcoin-cash:- pearl:-  waiting for the guardian before any deposit
+17s A run running bitcoin-cash:d0 pearl:-  
+17s B run running bitcoin-cash:d0 pearl:-  waiting for the guardian before any deposit
+37s A run running bitcoin-cash:d1 pearl:-  
+37s B run running bitcoin-cash:d1 pearl:-  waiting for the guardian before any deposit
+67s A run running bitcoin-cash:d2 pearl:-  
+68s B run running bitcoin-cash:d2 pearl:d0  
+70s A run running bitcoin-cash:d2 pearl:d0  
+73s B run running bitcoin-cash:d2 pearl:d1  
+75s A run running bitcoin-cash:d2 pearl:d1  
+83s A run running bitcoin-cash:d2 pearl:d2/c0  CLAIM_SHORT level 0: {'ok': True, 'errors': []}
+84s A run running bitcoin-cash:d2/c0 pearl:d2/c0  
+84s B run running bitcoin-cash:d2/c0 pearl:d2/c0  CLAIM_LONG level 0: {'ok': True, 'errors': []}
+85s B run running bitcoin-cash:d2/c0 pearl:d2/c0  
+93s B run running bitcoin-cash:d2/c0 pearl:d3/c1  
+94s A run running bitcoin-cash:d2/c0 pearl:d3/c1  
+98s A run running bitcoin-cash:d3/c1 pearl:d3/c1  
+98s B run running bitcoin-cash:d3/c1 pearl:d3/c1  
+104s A run running bitcoin-cash:d3/c1 pearl:d4/c2  
+104s B run running bitcoin-cash:d3/c1 pearl:d4/c2  
+113s A run running bitcoin-cash:d3/c1 pearl:d5/c3  
+113s B run running bitcoin-cash:d3/c1 pearl:d5/c3  
+122s A run running bitcoin-cash:d3/c1 pearl:d6/c4  
+122s B run running bitcoin-cash:d3/c1 pearl:d6/c4  
+126s B run running bitcoin-cash:d4/c2 pearl:d6/c4  
+128s A run running bitcoin-cash:d4/c2 pearl:d6/c4  
+132s A run running bitcoin-cash:d4/c2 pearl:d7/c5  
+132s B run running bitcoin-cash:d4/c2 pearl:d7/c5  
+142s A run running bitcoin-cash:d4/c2 pearl:d8/c6  
+142s B run running bitcoin-cash:d4/c2 pearl:d8/c6  
+153s A run running bitcoin-cash:d4/c2 pearl:d9/c7  
+153s B run running bitcoin-cash:d4/c2 pearl:d9/c7  
+159s B sweep settled bitcoin-cash:d5/c3 pearl:d9/c7  
+160s B done settled bitcoin-cash:d5/c3 pearl:d9/c7  
+296s A done settled bitcoin-cash:d5/c3 pearl:d9/c7  
+304s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"bitcoin-cash":"-100000000","pearl":"0"},"B":{"bitcoin-cash":"0","pearl":"-500000000"}}}

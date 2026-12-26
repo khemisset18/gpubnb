@@ -1,0 +1,2 @@
+pairs litecoin:ethereum exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}
+pairs ethereum:litecoin exit=0 {"suite": "pairs", "PASS": 3, "FAIL": 0}

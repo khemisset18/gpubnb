@@ -1,0 +1,26 @@
+0s funded 49499995000 solana 84997000 litecoin
+11s swap started d9118d1481ca80e781fd0f78d7d12277
+11s A prepare running undefined undefined  
+11s B run running undefined undefined  
+12s A run running undefined undefined  
+12s B run running solana:- litecoin:-  waiting for the guardian before any deposit
+14s A run running solana:- litecoin:-  
+14s B run running solana:d3 litecoin:d0  
+16s A run running solana:d3 litecoin:d0  
+20s B run running solana:d3 litecoin:d1  
+22s A run running solana:d3 litecoin:d1  
+28s B run running solana:d3 litecoin:d2  
+30s A run running solana:d3/c3 litecoin:d2/c0  
+30s B run running solana:d3 litecoin:d2/c0  CLAIM_LONG level 0: {'ok': True, 'errors': []}
+32s B run running solana:d3/c3 litecoin:d2/c0  
+36s A run running solana:d3/c3 litecoin:d3/c1  
+36s B run running solana:d3/c3 litecoin:d3/c1  
+44s A run running solana:d3/c3 litecoin:d4/c2  
+44s B run running solana:d3/c3 litecoin:d4/c2  
+50s A sweep settled solana:d3/c3 litecoin:d5/c3  
+52s B sweep settled solana:d3/c3 litecoin:d5/c3  
+54s A payout settled solana:d3/c3 litecoin:d5/c3  
+56s A done settled solana:d3/c3 litecoin:d5/c3  
+56s B done settled solana:d3/c3 litecoin:d5/c3  
+61s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"solana":"-2002026500","litecoin":"49997000"},"B":{"solana":"-10005000","litecoin":"-50004100"}}}
+62s {"C":{"litecoin":{"promised":"50000000","received":"49994400","signed":"49994400","state":"sent"},"solana":{"promised":"2000000000","received":"2000000000","signed":"2000000000","state":"sent"}}}

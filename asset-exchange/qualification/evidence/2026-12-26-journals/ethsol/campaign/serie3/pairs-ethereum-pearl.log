@@ -1,0 +1,5 @@
+{"scenario": "provenance", "status": "INFO", "commit": "dc91c4bf2d1ca146967b9ecf6ad4e8bb77d45816", "ownNodes": false, "nodes": {"ethereum": ["geth version 1.17.12-stable-d3ba1c85", "Reth Version: 2.12.1 Commit SHA: 749867fecaafa39bdc1b176976d"], "pearl": ["pearld version 1.6.3+18ef9a0", "pearld version 1.6.3+18ef9a0"]}, "sha256": {"ethereum": ["06087cb7337b0a1d445c0399c9b01f5c600b67d172f98e5ca3cda6c6d567c2d1", "9a1e5
+{"scenario": "settlement", "pair": "ethereum:pearl", "status": "PASS", "outcome": "SETTLED", "long": "claimed", "short": "claimed", "engine": {"alice": "settled", "bob": "settled"}, "rounds": 9, "crashes": [], "seconds": 4.0}
+{"scenario": "bob_never_locks", "pair": "ethereum:pearl", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "never funded", "engine": {"alice": "refunded", "bob": "unexposed"}, "rounds": 44, "crashes": [], "seconds": 14.5}
+{"scenario": "alice_vanishes", "pair": "ethereum:pearl", "status": "PASS", "outcome": "REFUNDED", "long": "refunded", "short": "refunded", "engine": {"alice": "refunded", "bob": "refunded"}, "rounds": 37, "crashes": [], "seconds": 13.1}
+{"suite": "pairs", "PASS": 3, "FAIL": 0}

@@ -1,0 +1,2 @@
+{"mutation": "funding is not sent again", "scenario": "funding lost with both mempools", "pair": "litecoin:zcash", "status": "CAUGHT", "how": "Fail: Alice signed another funding transaction: [] instead of e1d70cefc5ca76b93da29647487655484e7f8ebf38500a609eafa85cf1319306"}
+mutation 'funding is signed again instead of replayed' no longer applies

@@ -1,0 +1,10 @@
+{"scenario": "a stranger who knows the secret can only pay the claimer", "chain": "ethereum", "status": "PASS", "detail": "0xe3491757868c5e53ad90b18256fb74561f65979cc421ae316b32218e85f3f7a8"}
+{"scenario": "wrong secret, party, amount or time, and double payment are refused", "chain": "ethereum", "status": "PASS", "detail": {"wrong secret": "0x6db116fc2213a4928d8a0a670d7222784b0138e9b3fef8bc019c2ca3bf255d6e", "other claimer": "0x9a7a923a40f94c147d7773195af8ce92c9f39994bf3549ba7baa329a92b49ae0", "larger amount": "0x3866d1e084ad45b5c01a7c7a2bf5d95a826fd3114f2e08165cc9e45f06f431c0", "other time-lock": "0x912a127e6dfcd76537f9bec880ab90614803f38f9a57b38198417f7e629b6b10", "refund to a stranger": "0x542c60cd0decc67aae7b0f16c6dd612c5beab9b9b039cda8d67a4d562991f05d", "refund too early": "0x
+{"scenario": "the time-lock opens at the exact block", "chain": "ethereum", "status": "PASS", "detail": {"refusedAt": -1, "acceptedAt": 0}}
+{"scenario": "a claim stays possible after the time-lock while nobody refunded", "chain": "ethereum", "status": "PASS", "detail": "0xc3950994820a6c1bf203d3adad606bf3853a92cd00fb17b6cdef0053f9e43daa"}
+{"scenario": "a second deposit for the same swap is refused", "chain": "ethereum", "status": "PASS", "detail": "0x1ec9e5fb6471b1b63c23dbcc07a69cbf06a316297874720abc70091d8a9fc45e"}
+{"scenario": "foreign logs with the same secret hash do not fool the observer", "chain": "ethereum", "status": "PASS", "detail": "foreign Refund and Claim logs ignored on geth and reth"}
+{"scenario": "a batch claim is recognised and reveals the secret", "chain": "ethereum", "status": "PASS", "detail": "0x0305805cf4c2e83379d1e7211c8eb8675ca6d99ebb7953822ce24a74ed4497b3"}
+{"scenario": "any other contract is refused before a deposit", "chain": "ethereum", "status": "PASS", "detail": "ethereum: the contract at this address is not the reviewed one"}
+{"scenario": "gas used stays well below the signed limits", "chain": "ethereum", "status": "PASS", "detail": {"lock": 48028, "claim": 35359, "refund": 34485}}
+{"suite": "contracts", "chain": "ethereum", "PASS": 9, "FAIL": 0}

@@ -1,0 +1,14 @@
+{"case": "node-started", "genesis": "029f11d80ef9765602235e1bc9727e3eb6ba20839319f761fee920d63401e327", "observer": "zec", "peers": 0}
+PAIR PASS {"pair": "BTC/ZEC", "scenario": "provenance", "status": "PASS", "segwitChain": "bitcoin", "segwitNode": "/Satoshi:31.1.0/", "zebraGenesis": "029f11d80ef9765602235e1bc9727e3eb6ba20839319f761fee920d63401e327", "zecBlocks": 110}
+PAIR PASS {"pair": "BTC/ZEC", "scenario": "happy_path", "status": "PASS", "aliceLockSegwit": "f784a90d153387651c61c0643930959116c25c8f8a95ef4a6af61a4aeac55b5d", "bobFundZec": "15a2718d992fbae02e9cbd651a610dcfefbff2de56fa77814f9cfb1dc01e5548", "aliceClaimZec": "dc13d081514e6ba685fea6e621639fe776b976756d218e74a0d1b83c8f4e6994", "preimageReadFromZebraBlock": "c625e0d2ecf225f68ff5e04abb922b8fcbcdcb75c76ae40409fd659da972063c", "bobClaimSegwit": "3b0fdfb404b333be7aebdd5de6410a1341f410ff7532cd5574add66813e2d458", "zecFeeZat": 10000}
+PAIR PASS {"pair": "BTC/ZEC", "scenario": "timeout_order", "status": "PASS", "refused": [[3, 36], [4, 36]], "accepted": [[5, 36], [6, 36]], "blockSeconds": {"litecoin": 150, "bitcoin": 600, "dogecoin": 60, "zcash": 25}, "safetySeconds": 1800}
+PAIR PASS {"pair": "BTC/ZEC", "scenario": "alice_vanishes", "status": "PASS", "zecEarlyRefundRefused": "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: transaction is locked until after block height 148", "bobRefundZec": "fc08b251a01324d25a78c9505d2a09c71d9394be1430e99254f4c8dcc21d5614", "aliceRefundSegwit": "cd463fe53949c06b90cf63a19e697c849eada054263d9778ad5730bdc61e0803", "bobRefundBeforeAlice": true}
+PAIR PASS {"pair": "BTC/ZEC", "scenario": "reorg_and_fees", "status": "PASS", "minConf": 2, "lockRefusedAt1Conf": true, "lockReorgedOut": "6c83158b680af68ea550cb52ab791ed5a67077bdd4abec05828fc91bfbce14e8", "zip317UnderpaidRefused": "failed to validate tx: WtxId(\"private\"), error: transaction did not pass consensus validation: failed to verify ZIP-317 transaction rules, transaction was not inserted to mempool: Unpaid actions is hi", "aliceClaimZec": "86848218b757b607031ae2006d4a20e8cb99bd2f8b2604322279c4b3c46755a7", "bobClaimFees": {"probeFee": 1, "probeRefused": "sendrawtransaction: error code: -26 error message: min relay fee not met, 1 < 14", "low": "e360c908458e1be4da3d98bbe2732379ecd3f432205cce5b5cd8b0dfa92cfd10", "high": "37430d5594c92c09d3b1a88cc6d4b1b7be290d093b836fbcb55238406a75db18", "fees": {"low": 300, "normal": 20000}}, "bobClaimReorgedOut": "3e5356186b08b74b31e7fcfe3afe30445f580037130b3ac97bc85ed6542f19aa", "bobClaimReconfirmed": "1b02e9f84e41d91e3dd6f79ebf6fc8284258434dc18b4b48ff9334d00e840603"}
+{"case": "node-stopped", "code": 0, "observer": "zec"}
+{
+ "provenance": "PASS",
+ "happy_path": "PASS",
+ "timeout_order": "PASS",
+ "alice_vanishes": "PASS",
+ "reorg_and_fees": "PASS"
+}
