@@ -3,7 +3,7 @@
 //   node soak.mjs <hub dir> <dir A> <port A> <dir B> <port B> all [a:b ...]     each direction once (56 without a list)
 //   node soak.mjs <hub dir> <dir A> <port A> <dir B> <port B> minutes <n>       random directions for n minutes, while the
 //        programs of one user or of both are killed (kill -9) and started again at random moments
-// SOAK_AT_ONCE (3), SOAK_SEED (printed: the same number makes the same choices).
+// SOAK_AT_ONCE (3), SOAK_CHAINS (all: a,b,c), SOAK_SEED (printed: the same number makes the same choices).
 // Passes when every swap ends the same way for both, none is lost, and the last balances are the first ones plus what was
 // received, minus what was given, minus network fees.
 import { spawn, spawnSync } from "node:child_process";
@@ -21,7 +21,7 @@ const started = Date.now();
 const log = (...x) => console.log(`${((Date.now() - started) / 1000).toFixed(0)}s`, ...x);
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const AMOUNT = { bitcoin: 0.05, litecoin: 0.1, dogecoin: 100, zcash: 0.02, "bitcoin-cash": 0.05, pearl: 0.1, ethereum: 0.05, solana: 0.1 };
-const CHAINS = Object.keys(AMOUNT);
+const CHAINS = process.env.SOAK_CHAINS?.split(",") ?? Object.keys(AMOUNT);
 const link = Buffer.from(JSON.stringify({ h: "127.0.0.1", p: Number(process.env.GPUBNB_GATE ?? 7400), t: readFileSync(join(hub, "token"), "utf8").trim(),
   g: readFileSync(join(hub, "guardian.pub"), "utf8").trim(), w: JSON.parse(process.env.GPUBNB_OTHER_GUARDIANS ?? "[]") })).toString("base64url");
 
@@ -125,7 +125,7 @@ if (mode === "all") {
   next = () => { const x = left.shift(); return x && [x, [a, b]]; };
 } else {
   const end = Date.now() + Number(rest[0]) * 60_000;
-  next = () => { if (Date.now() > end) return null; const x = CHAINS[random(8)]; const y = CHAINS.filter((c) => c !== x)[random(7)]; return [[x, y], random(2) ? [a, b] : [b, a]]; };
+  next = () => { if (Date.now() > end) return null; const x = CHAINS[random(CHAINS.length)]; const y = CHAINS.filter((c) => c !== x)[random(CHAINS.length - 1)]; return [[x, y], random(2) ? [a, b] : [b, a]]; };
 }
 const disturbed = mode === "all" ? null : trouble();
 await Promise.all(Array.from({ length: AT_ONCE }, async () => {
