@@ -50,6 +50,7 @@ class Watch:
         self.courier, self.lock = Courier(root / "courier"), threading.Lock()
         self.guards: dict[str, Guardian] = {}
         self.keeper, self.known, self.broken = Keeper(root), {}, {}
+        self.troubles = (float("-inf"), {})  # when the networks were last looked at, and what was wrong
         (root / "guards").mkdir(mode=0o700, exist_ok=True)
         for folder in (root / "guards").iterdir():
             if NAME.fullmatch(folder.name) and (folder / "package.json").exists() and not (folder / "over").exists():
@@ -68,7 +69,7 @@ class Watch:
         if r["op"] == "info":
             return {"speed": 1, "profile": PROFILE, "mode": "TEST", "realFunds": False, "watching": len(self.guards),
                     "chains": {}, "courier": self.courier.addresses, "guardian": self.keeper.public,
-                    "unreadable": len(self.broken), "trouble": self.trouble()}
+                    "unreadable": len(self.broken), "trouble": self.said()}
         require(NAME.fullmatch(r.get("id") or "") is not None, "bad name")
         folder = self.root / "guards" / r["id"]
         if r["op"] == "guard":
@@ -88,6 +89,12 @@ class Watch:
                     "receipt": self.keeper.receipt(r["id"], folder, r["nonce"]) if r.get("nonce") else None,
                     "actions": [json.loads(x) for x in log.read_text().splitlines()[-5:]] if log.exists() else []}
         raise Fail("the guardian only keeps packages")
+
+    def look_around(self) -> None:
+        try:
+            self.troubles = (time.monotonic(), self.trouble())
+        except Exception as error:  # pylint: disable=broad-except
+            self.troubles = (time.monotonic(), {c: f"{type(error).__name__}: {error}"[:120] for c in self.nodes})
 
     def _once(self, key, load):
         at, value = self.known.get(key, (float("-inf"), None))
@@ -122,8 +129,14 @@ class Watch:
     def balance(self, node, chain: str) -> int:
         return sources.Sources._balance(node, self.courier.addresses[chain])  # pylint: disable=protected-access
 
+    def said(self) -> dict:
+        """For the wallets that ask before they start something. Only the loop below reads the networks: a connection to a
+        public server is not made for several questions at once."""
+        at, found = self.troubles
+        return found if time.monotonic() - at < 300 else {c: "not looked at for a while" for c in self.nodes}
+
     def trouble(self) -> dict:
-        """The coins this guardian could not look after now, for the wallets that ask before they start something."""
+        """The coins this guardian could not look after now."""
         out = {}
         for chain in self.nodes:
             if self._once(("old", chain), lambda c=chain: self._old(c)):
@@ -144,6 +157,7 @@ class Watch:
         return None
 
     def round(self):
+        self.look_around()
         for key, guardian in list(self.guards.items()):
             try:
                 state = guardian.tick()
@@ -193,6 +207,7 @@ def main():
                 question({"op": "faucet", "chain": chain, "to": watch.courier.addresses[chain]})
     for number in (signal.SIGTERM, signal.SIGINT):
         signal.signal(number, lambda *_: watch.stop.set())
+    watch.look_around()
     threading.Thread(target=serve, args=(root / "hub.sock", watch.answer), daemon=True).start()
     for chain, address in watch.courier.addresses.items():
         print("fees", chain, destination.show(chain, address), flush=True)

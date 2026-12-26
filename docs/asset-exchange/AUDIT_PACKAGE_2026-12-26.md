@@ -1,6 +1,6 @@
 # Exchange : dossier de relecture
 
-État au 26 décembre 2026, branche `qualification/exchange-finish`. Pour une personne qui n'a pas écrit ce code. Durcissement du même jour (gardien, envoi, coffre, passerelle) : `HARDENING_2026-12-26.md`. Il complète `AUDIT_PACKAGE_2026-12-19.md` (moteur et scripts BTC, LTC, DOGE, ZEC, BCH, PRL) avec Ethereum, Solana, le gardien et l'application. L'auteur est une IA (Claude) : aucune relecture indépendante n'a encore eu lieu.
+État au 26 décembre 2026, branche `qualification/exchange-finish`. Pour une personne qui n'a pas écrit ce code. Durcissement du même jour : `HARDENING_2026-12-26.md`, puis `FINAL_REPORT_2026-12-26.md`. Garanties et limites de récupération : `RECOVERY_GUARANTEES_2026-12-26.md`. Il complète `AUDIT_PACKAGE_2026-12-19.md` (moteur et scripts BTC, LTC, DOGE, ZEC, BCH, PRL) avec Ethereum, Solana, le gardien et l'application. L'auteur est une IA (Claude) : aucune relecture indépendante n'a encore eu lieu.
 
 Le programme n'accepte que des réseaux de test. Aucun fonds réel n'a été utilisé.
 
@@ -24,6 +24,8 @@ Chemins sous `asset-exchange/`. Environ 4 000 lignes pour cette partie.
 | 4 | `qualification/pairs/guardian.py` | Un gardien malhonnête peut-il faire plus que ne rien faire ? |
 | 4b | `app/watching.py`, `app/hub/watch.py` | Un reçu peut-il être rejoué, falsifié, ou dire « suivi actif » à tort ? Un dossier peut-il être remplacé par un autre que son propriétaire ? |
 | 5 | `app/agent/wallet.py` | `GuardedEngine` : un dépôt peut-il partir sans gardien, ou sur une vue périmée ? Un paiement peut-il partir deux fois ? |
+| 5b | `app/agent/safety.py` | Un cas dangereux peut-il laisser un dépôt partir ? L'arrêt peut-il bloquer un remboursement ? |
+| 5c | `app/link.mjs`, `app/hublink.py` | Liaison entre ordinateurs : TLS 1.3, certificat fixé par le code de liaison. Le jeton peut-il partir vers un autre serveur ? |
 | 6 | `qualification/pairs/account_nodes.py`, `eth_leg.py`, `sol_leg.py` | Finalité, confirmations et lecture des contrats |
 | 7 | `app/agent/destination.py` | Une adresse fausse, ou d'un autre réseau, peut-elle être acceptée ? |
 | 8 | `app/sources.py` | Les deux serveurs de chaque monnaie restent-ils deux avis indépendants ? |
@@ -31,6 +33,20 @@ Chemins sous `asset-exchange/`. Environ 4 000 lignes pour cette partie.
 | 10 | `apps/web/exchange.js` | Ce qui est affiché est-il toujours ce qui sera signé ? |
 
 Le contrat Ethereum est `EtherSwap` de Boltz, non modifié (`qualification/account-chains/ethereum/`). Vérifier que le code déployé correspond : `eth_leg.runtime_matches`.
+
+## Expérimental ou à faire relire par un spécialiste
+
+| Composant | Origine | État |
+|---|---|---|
+| Programme Solana (`qualification/account-chains/solana/src`) | écrit pour ce projet | **expérimental**, spécialiste Solana obligatoire |
+| Contrat Ethereum `EtherSwap` | Boltz, non modifié | public et utilisé ailleurs ; notre façon de l'appeler (`eth_leg.py`) est à relire |
+| Scripts HTLC BTC, LTC, DOGE, ZEC, BCH | forme classique, code maison | à relire |
+| HTLC Taproot de Pearl et signature Schnorr en Python (`taproot.py`) | code maison, conforme aux vecteurs BIP 340 | **expérimental**, sans temps constant |
+| Signatures adaptatrices pour Monero (`schnorr_adaptor.py`, `xmr_direct_engine.py`) | étude | **expérimental, désactivé** : les 8 paires sont suspendues |
+| Moteur `swap_engine.py` | code maison | à relire |
+| Coffre, sauvegarde (scrypt, HKDF, AES-256-GCM) | bibliothèque `cryptography` ; l'assemblage est maison | à relire |
+| Gardiens et reçus Ed25519 | bibliothèque `cryptography` ; le protocole est maison | à relire |
+| Liaison TLS 1.3 à certificat fixé | bibliothèques de Node et Python | à relire |
 
 ## Règles qui doivent toujours tenir
 
@@ -41,15 +57,18 @@ Celles du dossier du 19 décembre, plus :
 3. Le coffre ne signe pour une adresse étrangère qu'avec le mot de passe, et jamais plus que ce que l'échange a rapporté.
 4. Demander deux fois le même paiement (même numéro d'ordre) donne la même transaction. Un ordre incertain n'est jamais remplacé par un nouveau sans l'utilisateur.
 5. Une commission autre que 0 rend les conditions invalides.
+6. L'arrêt automatique empêche un nouveau dépôt, jamais un encaissement ni un remboursement.
+7. Un échange dont le journal est perdu, ou repris d'une sauvegarde, ne dépose plus jamais.
+8. Aucun jeton de liaison ne part avant que le certificat de l'autre ordinateur soit vérifié.
 
 ## Points faibles connus
 
 - **Tous les gardiens et Bob absents ensemble** jusqu'à la date d'Alice : Bob peut perdre.
-- **Un seul gardien par défaut**, sur l'ordinateur qui tient le carnet. Dans l'essai à deux personnes sur un PC, l'éteindre arrête aussi le gardien.
+- **Un seul gardien** dans l'essai sur un PC : l'éteindre arrête aussi le gardien. À deux PC, chacun a le sien et les deux sont exigés.
 - **Coffre ouvert** : un programme malveillant lancé sous le même utilisateur ne lit plus les clés, mais peut guetter le mot de passe ou remplacer les programmes.
 - **Écran de confirmation** : la page et le programme local ne sont pas un écran indépendant. Un programme local piraté peut proposer un taux absurde.
 - **Serveurs publics gratuits** : deux par monnaie, un troisième pour Solana. Une panne arrête les nouveaux dépôts. Ces services voient les adresses de l'utilisateur.
-- **Frais et confirmations fixes** : non adaptés à de vraies sommes.
+- **Confirmations fixes par monnaie** : elles ne dépendent pas du montant. Les paliers de frais sont fixes.
 - **Option gratuite** : Alice peut renoncer si le cours change ; le dépôt de Bob lui revient après le délai.
 - **Adresses sans contrôle de saisie** : une adresse Solana, ou Ethereum en minuscules, peut contenir une faute indétectable. La page prévient si l'adresse n'a jamais servi.
 - **Horloge** : le contrôle de fraîcheur dépend de l'heure de l'ordinateur. Une horloge en avance bloque l'échange. En retard d'un peu moins de deux heures (dix minutes pour ETH et SOL), elle peut cacher un retard équivalent des serveurs.

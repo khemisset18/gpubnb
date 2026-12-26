@@ -250,6 +250,14 @@ class PublicTest(unittest.TestCase):
             self.assertIn("no recent block", why(side("bitcoin"), age=3700))
             self.assertIn("no coins", why(side("ethereum"), money=0))
             self.assertIn("no coins", why(side("solana"), money=0))
+            asked = []
+            w.trouble, read = (lambda: asked.append(1) or {"solana": "no coins"}), lambda: w.answer({"op": "info"})["trouble"]
+            self.assertEqual(set(read()), {"bitcoin", "ethereum", "solana"}, "never looked: nothing is promised")
+            w.look_around()
+            self.assertEqual([read() for _ in range(20)], [{"solana": "no coins"}] * 20)
+            self.assertEqual(len(asked), 1, "a question never starts a reading of its own")
+            w.troubles = (time.monotonic() - 301, {})
+            self.assertEqual(len(read()), 3, "the loop has stopped")
 
 
 if __name__ == "__main__":
