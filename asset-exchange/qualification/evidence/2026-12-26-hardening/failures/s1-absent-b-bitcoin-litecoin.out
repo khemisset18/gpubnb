@@ -1,0 +1,4 @@
+absent-b exit=0
+1886s A run running bitcoin:d63/r2 litecoin:-  
+1916s A done refunded bitcoin:d64/r3 litecoin:-  
+1922s {"result":["refunded","unexposed"],"guarded":[["long"],[]],"change":{"A":{"bitcoin":"-820","litecoin":"0"},"B":{"bitcoin":"0","litecoin":"0"}}}

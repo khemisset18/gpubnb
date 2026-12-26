@@ -1,0 +1,18 @@
+test_a_server_of_another_network_is_never_used (__main__.PublicTest.test_a_server_of_another_network_is_never_used) ... ok
+test_addresses (__main__.PublicTest.test_addresses) ... ok
+test_another_network_or_contract_is_refused (__main__.PublicTest.test_another_network_or_contract_is_refused) ... ok
+test_balances_use_the_other_server_but_views_do_not_pretend (__main__.PublicTest.test_balances_use_the_other_server_but_views_do_not_pretend) ... ok
+test_every_direction_and_plan_gives_safe_terms (__main__.PublicTest.test_every_direction_and_plan_gives_safe_terms) ... ok
+test_no_main_network_profile_exists (__main__.PublicTest.test_no_main_network_profile_exists) ... ok
+test_only_a_sure_address_of_this_network_is_accepted (__main__.PublicTest.test_only_a_sure_address_of_this_network_is_accepted) ... ok
+test_only_the_second_server_has_a_spare_and_it_is_checked_too (__main__.PublicTest.test_only_the_second_server_has_a_spare_and_it_is_checked_too) ... ok
+test_the_guardian_says_when_it_cannot_do_its_work (__main__.PublicTest.test_the_guardian_says_when_it_cannot_do_its_work) ... ok
+test_the_guardian_server_only_keeps_packages (__main__.PublicTest.test_the_guardian_server_only_keeps_packages) ... 12:48:27 cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd-bob unreadable package: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+ok
+test_two_ethereum_servers_one_block_apart_are_read_at_the_same_block (__main__.PublicTest.test_two_ethereum_servers_one_block_apart_are_read_at_the_same_block) ... ok
+test_views_are_shared_for_a_moment_and_forgotten_after_a_payment (__main__.PublicTest.test_views_are_shared_for_a_moment_and_forgotten_after_a_payment) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.481s
+
+OK

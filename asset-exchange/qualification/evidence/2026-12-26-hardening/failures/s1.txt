@@ -1,0 +1,6 @@
+11:37:42 guard bitcoin 0.03 litecoin 0.2 exit=0 B waits: no deposit while one guardian is dead|B deposited once both guardians had proved it|B still off, first guardian dead: paid by the second one|
+11:40:39 kill litecoin 0.2 bitcoin 0.03 exit=0 
+11:44:13 late-b bitcoin 0.03 litecoin 0.2 exit=0 
+11:47:09 pause-a litecoin 0.2 bitcoin 0.03 exit=0 
+12:19:11 absent-b bitcoin 0.03 litecoin 0.2 exit=0 
+12:19:11 FIN

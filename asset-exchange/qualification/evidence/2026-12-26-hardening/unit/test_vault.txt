@@ -1,0 +1,32 @@
+test_a_changed_file_or_a_weak_password_is_refused (__main__.VaultTest.test_a_changed_file_or_a_weak_password_is_refused) ... ok
+test_a_locked_vault_answers_nothing_and_leaves_no_key_on_the_disk (__main__.VaultTest.test_a_locked_vault_answers_nothing_and_leaves_no_key_on_the_disk) ... ok
+test_a_node_cannot_lie_about_a_dogecoin_amount (__main__.VaultTest.test_a_node_cannot_lie_about_a_dogecoin_amount) ... ok
+test_a_second_start_leaves_the_open_vault_alone (__main__.VaultTest.test_a_second_start_leaves_the_open_vault_alone) ... ok
+test_a_wallet_of_the_first_version_keeps_its_coins_and_loses_its_clear_files (__main__.VaultTest.test_a_wallet_of_the_first_version_keeps_its_coins_and_loses_its_clear_files) ... ok
+test_an_open_swap_cannot_change (__main__.VaultTest.test_an_open_swap_cannot_change) ... ok
+test_backup_gives_back_the_same_wallet (__main__.VaultTest.test_backup_gives_back_the_same_wallet) ... ok
+test_child_pays_the_user_with_a_bounded_fee (__main__.VaultTest.test_child_pays_the_user_with_a_bounded_fee) ... ok
+test_deposit_pays_the_lock_and_the_user_only (__main__.VaultTest.test_deposit_pays_the_lock_and_the_user_only) ... ok
+test_every_coin_shows_an_address_that_it_reads_back (__main__.VaultTest.test_every_coin_shows_an_address_that_it_reads_back) ... ok
+test_files_are_private (__main__.VaultTest.test_files_are_private) ... ok
+test_keys_in_memory_sign_like_the_key_files_did (__main__.VaultTest.test_keys_in_memory_sign_like_the_key_files_did) ... ok
+test_no_secret_is_written_anywhere (__main__.VaultTest.test_no_secret_is_written_anywhere)
+Files, name of the program and its output, after everything the vault can do. ... ok
+test_not_enough_or_too_many_coins (__main__.VaultTest.test_not_enough_or_too_many_coins) ... ok
+test_nothing_is_signed_for_a_swap_that_was_not_opened (__main__.VaultTest.test_nothing_is_signed_for_a_swap_that_was_not_opened) ... ok
+test_one_order_number_is_one_payment (__main__.VaultTest.test_one_order_number_is_one_payment) ... ok
+test_published_addresses (__main__.VaultTest.test_published_addresses) ... ok
+test_refuses_a_directory_open_to_others (__main__.VaultTest.test_refuses_a_directory_open_to_others) ... ok
+test_sending_needs_the_password_and_pays_the_typed_address_only (__main__.VaultTest.test_sending_needs_the_password_and_pays_the_typed_address_only) ... ok
+test_stopping_the_program_forgets_the_keys (__main__.VaultTest.test_stopping_the_program_forgets_the_keys) ... ok
+test_terms_for_someone_else_or_with_a_commission_are_refused (__main__.VaultTest.test_terms_for_someone_else_or_with_a_commission_are_refused) ... ok
+test_the_first_payment_to_a_new_ethereum_account_has_enough_gas (__main__.VaultTest.test_the_first_payment_to_a_new_ethereum_account_has_enough_gas) ... ok
+test_the_password_can_change_and_the_old_one_stops_working (__main__.VaultTest.test_the_password_can_change_and_the_old_one_stops_working) ... ok
+test_the_real_fee_is_the_one_that_was_approved (__main__.VaultTest.test_the_real_fee_is_the_one_that_was_approved) ... ok
+test_unknown_operations_are_refused (__main__.VaultTest.test_unknown_operations_are_refused) ... ok
+test_what_a_swap_brings_goes_once_to_the_address_given_before (__main__.VaultTest.test_what_a_swap_brings_goes_once_to_the_address_given_before) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 65.228s
+
+OK

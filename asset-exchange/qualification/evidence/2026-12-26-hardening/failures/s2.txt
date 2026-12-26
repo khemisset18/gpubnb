@@ -1,0 +1,5 @@
+11:35:16 envoi exit=0
+12:06:24 absent-a ethereum 0.5 litecoin 0.2 exit=0 A still off: refunded by the guardian|
+12:07:21 late-b litecoin 0.2 solana 2 exit=0 
+12:36:43 absent-a solana 2 litecoin 0.2 exit=0 A still off: refunded by the guardian|
+12:36:43 FIN

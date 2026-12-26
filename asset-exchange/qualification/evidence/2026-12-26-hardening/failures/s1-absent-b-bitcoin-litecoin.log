@@ -1,0 +1,78 @@
+1s funded 49998360 bitcoin 999988800 litecoin
+11s swap started 09deab1d4fff6a527723ea64dd02128a
+11s A prepare running undefined undefined  
+11s B run running undefined undefined  
+12s A run running undefined undefined  
+12s B run running bitcoin:- litecoin:-  waiting for the guardian before any deposit
+16s B run running bitcoin:d0 litecoin:-  waiting for the guardian before any deposit
+18s A run running bitcoin:d0 litecoin:-  
+23s A run running bitcoin:d1 litecoin:-  
+52s A run running bitcoin:d2 litecoin:-  
+83s A run running bitcoin:d3 litecoin:-  
+111s A run running bitcoin:d4 litecoin:-  
+142s A run running bitcoin:d5 litecoin:-  
+171s A run running bitcoin:d6 litecoin:-  
+201s A run running bitcoin:d7 litecoin:-  
+232s A run running bitcoin:d8 litecoin:-  
+262s A run running bitcoin:d9 litecoin:-  
+293s A run running bitcoin:d10 litecoin:-  
+321s A run running bitcoin:d11 litecoin:-  
+354s A run running bitcoin:d12 litecoin:-  
+381s A run running bitcoin:d13 litecoin:-  
+411s A run running bitcoin:d14 litecoin:-  
+444s A run running bitcoin:d15 litecoin:-  
+474s A run running bitcoin:d16 litecoin:-  
+503s A run running bitcoin:d17 litecoin:-  
+533s A run running bitcoin:d18 litecoin:-  
+562s A run running bitcoin:d19 litecoin:-  
+591s A run running bitcoin:d20 litecoin:-  
+623s A run running bitcoin:d21 litecoin:-  
+654s A run running bitcoin:d22 litecoin:-  
+682s A run running bitcoin:d23 litecoin:-  
+713s A run running bitcoin:d24 litecoin:-  
+742s A run running bitcoin:d25 litecoin:-  
+774s A run running bitcoin:d26 litecoin:-  
+802s A run running bitcoin:d27 litecoin:-  
+832s A run running bitcoin:d28 litecoin:-  
+864s A run running bitcoin:d29 litecoin:-  
+891s A run running bitcoin:d30 litecoin:-  
+926s A run running bitcoin:d31 litecoin:-  
+953s A run running bitcoin:d32 litecoin:-  
+982s A run running bitcoin:d33 litecoin:-  
+1013s A run running bitcoin:d34 litecoin:-  
+1044s A run running bitcoin:d35 litecoin:-  
+1074s A run running bitcoin:d36 litecoin:-  
+1101s A run running bitcoin:d37 litecoin:-  
+1136s A run running bitcoin:d38 litecoin:-  
+1164s A run running bitcoin:d39 litecoin:-  
+1191s A run running bitcoin:d40 litecoin:-  
+1223s A run running bitcoin:d41 litecoin:-  
+1255s A run running bitcoin:d42 litecoin:-  
+1282s A run running bitcoin:d43 litecoin:-  
+1314s A run running bitcoin:d44 litecoin:-  
+1342s A run running bitcoin:d45 litecoin:-  
+1371s A run running bitcoin:d46 litecoin:-  
+1401s A run running bitcoin:d47 litecoin:-  
+1431s A run running bitcoin:d48 litecoin:-  
+1464s A run running bitcoin:d49 litecoin:-  
+1492s A run running bitcoin:d50 litecoin:-  
+1522s A run running bitcoin:d51 litecoin:-  
+1554s A run running bitcoin:d52 litecoin:-  
+1585s A run running bitcoin:d53 litecoin:-  
+1617s A run running bitcoin:d54 litecoin:-  
+1642s A run running bitcoin:d55 litecoin:-  
+1674s A run running bitcoin:d56 litecoin:-  
+1706s A run running bitcoin:d57 litecoin:-  
+1736s A run running bitcoin:d58 litecoin:-  
+1763s A run running bitcoin:d59 litecoin:-  
+1795s A run running bitcoin:d60 litecoin:-  
+1822s A run running bitcoin:d61 litecoin:-  
+1828s A run running bitcoin:d61/r0 litecoin:-  REFUND_LONG level 0: {'ok': True, 'errors': []}
+1832s B run running undefined undefined  
+1835s A run running bitcoin:d61/r0 litecoin:-  
+1836s B sweep unexposed bitcoin:d61/r0 litecoin:-  waiting for the guardian before any deposit
+1838s B done unexposed bitcoin:d61/r0 litecoin:-  waiting for the guardian before any deposit
+1857s A run running bitcoin:d62/r1 litecoin:-  
+1886s A run running bitcoin:d63/r2 litecoin:-  
+1916s A done refunded bitcoin:d64/r3 litecoin:-  
+1922s {"result":["refunded","unexposed"],"guarded":[["long"],[]],"change":{"A":{"bitcoin":"-820","litecoin":"0"},"B":{"bitcoin":"0","litecoin":"0"}}}

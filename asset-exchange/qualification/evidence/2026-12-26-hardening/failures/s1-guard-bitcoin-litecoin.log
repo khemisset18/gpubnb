@@ -1,0 +1,68 @@
+5s funded 50000000 bitcoin 1000000000 litecoin
+12s swap started ffc0077de10ce296d1b2c1c714020613
+12s A prepare running undefined undefined  
+12s B run running bitcoin:- litecoin:-  waiting for the guardian before any deposit
+13s A run running undefined undefined  
+15s A run running bitcoin:d0 litecoin:-  guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+15s B run running bitcoin:d0 litecoin:-  waiting for the guardian before any deposit
+30s A run running bitcoin:d0 litecoin:-  guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502; guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+32s A run running bitcoin:d0 litecoin:-  guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+34s A run running bitcoin:d1 litecoin:-  guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+34s B run running bitcoin:d1 litecoin:-  waiting for the guardian before any deposit
+63s A run running bitcoin:d1 litecoin:-  guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502; guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+64s B run running bitcoin:d2 litecoin:-  waiting for the guardian before any deposit; guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+65s A run running bitcoin:d2 litecoin:-  guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502; guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+68s A run running bitcoin:d2 litecoin:-  guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+83s A run running bitcoin:d2 litecoin:-  guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502; guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+83s B run running bitcoin:d2 litecoin:-  waiting for the guardian before any deposit; guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502; guardian 127.0.0.1:7821: PC 1 does not answer: hub
+89s A run running bitcoin:d2 litecoin:-  guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+92s B run running bitcoin:d2 litecoin:-  waiting for the guardian before any deposit; guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+96s A run running bitcoin:d3 litecoin:-  guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+96s B run running bitcoin:d3 litecoin:-  waiting for the guardian before any deposit; guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+101s A run running bitcoin:d3 litecoin:-  guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502; guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+101s B run running bitcoin:d3 litecoin:-  waiting for the guardian before any deposit; guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502; guardian 127.0.0.1:7821: PC 1 does not answer: hub
+103s B run running bitcoin:d3 litecoin:-  waiting for the guardian before any deposit; guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+105s A run running bitcoin:d3 litecoin:-  guardian 127.0.0.1:7821: PC 1 does not answer: hub answered 502
+108s B run running bitcoin:d3 litecoin:-  waiting for the guardian before any deposit: 127.0.0.1:7821: received
+109s A run running bitcoin:d3 litecoin:-  
+112s B run running bitcoin:d3 litecoin:d0  
+113s A run running bitcoin:d3 litecoin:d0  
+118s A run running bitcoin:d3 litecoin:d1  
+124s A run running bitcoin:d4 litecoin:d2/c0  CLAIM_SHORT level 0: {'ok': True, 'errors': []}
+126s A run running bitcoin:d4 litecoin:d2/c0  
+130s A run running bitcoin:d4 litecoin:d3/c1  
+141s A run running bitcoin:d4 litecoin:d4/c2  
+147s A run running bitcoin:d4 litecoin:d5/c3  
+157s A run running bitcoin:d5 litecoin:d6/c4  
+162s A run running bitcoin:d5 litecoin:d7/c5  
+169s A run running bitcoin:d5 litecoin:d8/c6  
+179s A run running bitcoin:d5 litecoin:d9/c7  
+184s A run running bitcoin:d5 litecoin:d10/c8  
+188s A run running bitcoin:d6/c0 litecoin:d10/c8  
+197s A run running bitcoin:d6/c0 litecoin:d11/c9  
+198s B run running bitcoin:d6/c0 litecoin:d11/c9  
+200s B run running bitcoin:d6/c0 litecoin:d12/c10  
+201s A run running bitcoin:d6/c0 litecoin:d12/c10  
+207s A run running bitcoin:d6/c0 litecoin:d13/c11  
+208s B run running bitcoin:d6/c0 litecoin:d13/c11  
+213s A run running bitcoin:d7/c1 litecoin:d14/c12  
+217s B run running bitcoin:d7/c1 litecoin:d14/c12  
+220s B run running bitcoin:d7/c1 litecoin:d15/c13  
+223s A run running bitcoin:d7/c1 litecoin:d15/c13  
+232s A run running bitcoin:d7/c1 litecoin:d16/c14  
+232s B run running bitcoin:d7/c1 litecoin:d16/c14  
+239s B run running bitcoin:d7/c1 litecoin:d17/c15  
+240s A run running bitcoin:d7/c1 litecoin:d17/c15  
+245s B run running bitcoin:d8/c2 litecoin:d18/c16  
+247s A run running bitcoin:d8/c2 litecoin:d18/c16  
+251s B run running bitcoin:d8/c2 litecoin:d19/c17  
+252s A run running bitcoin:d8/c2 litecoin:d19/c17  
+261s A run running bitcoin:d8/c2 litecoin:d20/c18  
+262s B run running bitcoin:d8/c2 litecoin:d20/c18  
+267s A run running bitcoin:d8/c2 litecoin:d21/c19  
+269s B run running bitcoin:d8/c2 litecoin:d21/c19  
+276s B sweep settled bitcoin:d9/c3 litecoin:d22/c20  
+278s A sweep settled bitcoin:d9/c3 litecoin:d22/c20  
+278s B done settled bitcoin:d9/c3 litecoin:d22/c20  
+280s A done settled bitcoin:d9/c3 litecoin:d22/c20  
+285s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"bitcoin":"-3000520","litecoin":"19997000"},"B":{"bitcoin":"2999700","litecoin":"-20002600"}}}

@@ -1,0 +1,52 @@
+2s funded 49999180 bitcoin 999994400 litecoin
+12s swap started 3ba03f3a97d496648502a35f3dd377a8
+12s A run running undefined undefined  
+12s B run running bitcoin:- litecoin:-  waiting for the guardian before any deposit
+15s A run running bitcoin:d0 litecoin:-  
+15s B run running bitcoin:d0 litecoin:-  waiting for the guardian before any deposit
+22s A run running bitcoin:d1 litecoin:-  
+23s B run running bitcoin:d1 litecoin:-  waiting for the guardian before any deposit
+51s A run running bitcoin:d2 litecoin:-  
+52s B run running bitcoin:d2 litecoin:-  waiting for the guardian before any deposit: 127.0.0.1:7820: received; 127.0.0.1:7821: received
+54s B run running bitcoin:d2 litecoin:d0  
+58s A run running bitcoin:d2 litecoin:d0  
+61s A run running bitcoin:d2 litecoin:d1  
+68s A run running bitcoin:d2 litecoin:d2/c0  CLAIM_SHORT level 0: {'ok': True, 'errors': []}
+71s A run running bitcoin:d2 litecoin:d2/c0  
+76s A run running bitcoin:d2 litecoin:d3/c1  
+83s A run running bitcoin:d3 litecoin:d4/c2  
+91s A run running bitcoin:d3 litecoin:d5/c3  
+97s A run running bitcoin:d3 litecoin:d6/c4  
+105s A run running bitcoin:d3 litecoin:d7/c5  
+111s A run running bitcoin:d4/c0 litecoin:d7/c5  
+115s A run running bitcoin:d4/c0 litecoin:d8/c6  
+117s B run running bitcoin:d4/c0 litecoin:d8/c6  
+120s A run running bitcoin:d4/c0 litecoin:d9/c7  
+121s B run running bitcoin:d4/c0 litecoin:d9/c7  
+128s A run running bitcoin:d4/c0 litecoin:d10/c8  
+129s B run running bitcoin:d4/c0 litecoin:d10/c8  
+136s B run running bitcoin:d4/c0 litecoin:d11/c9  
+137s A run running bitcoin:d4/c0 litecoin:d11/c9  
+140s A run running bitcoin:d5/c1 litecoin:d11/c9  
+142s B run running bitcoin:d5/c1 litecoin:d11/c9  
+145s A run running bitcoin:d5/c1 litecoin:d12/c10  
+146s B run running bitcoin:d5/c1 litecoin:d12/c10  
+152s B run running bitcoin:d5/c1 litecoin:d13/c11  
+154s A run running bitcoin:d5/c1 litecoin:d13/c11  
+159s B run running bitcoin:d5/c1 litecoin:d14/c12  
+160s A run running bitcoin:d5/c1 litecoin:d14/c12  
+166s A run running bitcoin:d5/c1 litecoin:d15/c13  
+167s B run running bitcoin:d5/c1 litecoin:d15/c13  
+172s A run running bitcoin:d6/c2 litecoin:d16/c14  
+173s B run running bitcoin:d6/c2 litecoin:d16/c14  
+179s A run running bitcoin:d6/c2 litecoin:d17/c15  
+180s B run running bitcoin:d6/c2 litecoin:d17/c15  
+187s A run running bitcoin:d6/c2 litecoin:d18/c16  
+188s B run running bitcoin:d6/c2 litecoin:d18/c16  
+196s B run running bitcoin:d6/c2 litecoin:d19/c17  
+197s A run running bitcoin:d6/c2 litecoin:d19/c17  
+204s A sweep settled bitcoin:d7/c3 litecoin:d20/c18  
+204s B sweep settled bitcoin:d7/c3 litecoin:d20/c18  
+206s B done settled bitcoin:d7/c3 litecoin:d20/c18  
+207s A done settled bitcoin:d7/c3 litecoin:d20/c18  
+212s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"bitcoin":"-3000520","litecoin":"19997000"},"B":{"bitcoin":"2999700","litecoin":"-20002600"}}}

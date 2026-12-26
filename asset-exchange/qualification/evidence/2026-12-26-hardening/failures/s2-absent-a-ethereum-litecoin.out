@@ -1,0 +1,5 @@
+A still off: refunded by the guardian
+absent-a exit=0
+1793s A sweep refunded ethereum:d99/r75 litecoin:d99/r99  
+1797s A done refunded ethereum:d99/r75 litecoin:d99/r99  
+1803s {"result":["refunded","refunded"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"ethereum":"-6330519400480179","litecoin":"0"},"B":{"ethereum":"-6321000000147000","litecoin":"-5600"}}}

@@ -1,0 +1,4 @@
+late-b exit=0
+51s A done settled litecoin:d5/c3 solana:d3/c3  
+51s B done settled litecoin:d5/c3 solana:d3/c3  
+56s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"litecoin":"-20002600","solana":"-10005000"},"B":{"litecoin":"19997000","solana":"-2010005000"}}}

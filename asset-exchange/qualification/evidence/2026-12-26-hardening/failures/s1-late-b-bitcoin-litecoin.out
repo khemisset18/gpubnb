@@ -1,0 +1,4 @@
+late-b exit=0
+206s B done settled bitcoin:d7/c3 litecoin:d20/c18  
+207s A done settled bitcoin:d7/c3 litecoin:d20/c18  
+212s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"bitcoin":"-3000520","litecoin":"19997000"},"B":{"bitcoin":"2999700","litecoin":"-20002600"}}}

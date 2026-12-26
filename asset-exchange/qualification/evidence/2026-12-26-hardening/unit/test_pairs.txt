@@ -1,0 +1,40 @@
+test_a_courier_never_deposits (test_guardian.GuardianTest.test_a_courier_never_deposits) ... ok
+test_a_package_can_be_completed_but_not_swapped (test_guardian.GuardianTest.test_a_package_can_be_completed_but_not_swapped) ... ok
+test_an_announced_zcash_upgrade_stops_everything (test_guardian.GuardianTest.test_an_announced_zcash_upgrade_stops_everything) ... ok
+test_only_the_signed_spend_can_be_built (test_guardian.GuardianTest.test_only_the_signed_spend_can_be_built) ... ok
+test_the_package_holds_no_secret (test_guardian.GuardianTest.test_the_package_holds_no_secret) ... ok
+test_shielded_or_trailing_data_is_refused (test_swap_engine.DigestTest.test_shielded_or_trailing_data_is_refused) ... ok
+test_template_checks_the_size_of_the_secret (test_swap_engine.DigestTest.test_template_checks_the_size_of_the_secret) ... ok
+test_v5_txid_matches_the_node (test_swap_engine.DigestTest.test_v5_txid_matches_the_node) ... ok
+test_zcash_signature_is_bound_to_the_network_upgrade (test_swap_engine.DigestTest.test_zcash_signature_is_bound_to_the_network_upgrade) ... ok
+test_altered_or_removed_line_is_refused (test_swap_engine.JournalTest.test_altered_or_removed_line_is_refused) ... ok
+test_reopens_with_the_same_records (test_swap_engine.JournalTest.test_reopens_with_the_same_records) ... ok
+test_torn_last_line_is_dropped_but_kept_aside (test_swap_engine.JournalTest.test_torn_last_line_is_dropped_but_kept_aside) ... ok
+test_refuses_everything_else (test_swap_engine.SignerTest.test_refuses_everything_else) ... ok
+test_signs_what_the_policy_allows (test_swap_engine.SignerTest.test_signs_what_the_policy_allows) ... ok
+test_spend_sent_before_the_journal_was_lost_is_sped_up (test_swap_engine.StuckSpendTest.test_spend_sent_before_the_journal_was_lost_is_sped_up) ... ok
+test_bip340_vectors (test_swap_engine.TaprootTest.test_bip340_vectors) ... ok
+test_leaves_keep_the_rules_of_the_template (test_swap_engine.TaprootTest.test_leaves_keep_the_rules_of_the_template) ... ok
+test_only_private_addresses (test_swap_engine.TaprootTest.test_only_private_addresses) ... ok
+test_no_commission_and_no_public_network (test_swap_engine.TermsTest.test_no_commission_and_no_public_network) ... ok
+test_order_holds_with_unlucky_blocks (test_swap_engine.TermsTest.test_order_holds_with_unlucky_blocks) ... ok
+test_zcash_blocks_last_25_seconds (test_swap_engine.TermsTest.test_zcash_blocks_last_25_seconds) ... ok
+test_a_busy_server_is_missing_and_a_refusal_is_an_answer (test_esplora_node.EsploraTest.test_a_busy_server_is_missing_and_a_refusal_is_an_answer) ... ok
+test_a_lock_and_its_spend_are_read_with_the_secret (test_esplora_node.EsploraTest.test_a_lock_and_its_spend_are_read_with_the_secret) ... ok
+test_a_moving_chain_is_read_again_then_given_up (test_esplora_node.EsploraTest.test_a_moving_chain_is_read_again_then_given_up) ... ok
+test_another_network_is_refused (test_esplora_node.EsploraTest.test_another_network_is_refused) ... ok
+test_long_histories_are_read_to_the_end_or_refused (test_esplora_node.EsploraTest.test_long_histories_are_read_to_the_end_or_refused) ... ok
+test_old_and_future_blocks_are_ignored (test_esplora_node.EsploraTest.test_old_and_future_blocks_are_ignored) ... ok
+test_only_confirmed_coins_are_free (test_esplora_node.EsploraTest.test_only_confirmed_coins_are_free) ... ok
+test_only_https (test_esplora_node.EsploraTest.test_only_https) ... ok
+test_strange_answers_are_never_a_view (test_esplora_node.EsploraTest.test_strange_answers_are_never_a_view) ... ok
+test_a_lost_request_is_sent_again (test_steady_dns.SteadyDns.test_a_lost_request_is_sent_again) ... ok
+test_an_unknown_name_is_not_tried_again (test_steady_dns.SteadyDns.test_an_unknown_name_is_not_tried_again) ... ok
+test_only_a_whole_answer_to_our_question_is_read (test_steady_dns.SteadyDns.test_only_a_whole_answer_to_our_question_is_read) ... ok
+test_the_last_address_serves_during_an_outage_but_not_for_another_name (test_steady_dns.SteadyDns.test_the_last_address_serves_during_an_outage_but_not_for_another_name) ... ok
+test_the_public_resolvers_answer_when_the_system_does_not (test_steady_dns.SteadyDns.test_the_public_resolvers_answer_when_the_system_does_not) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 0.840s
+
+OK

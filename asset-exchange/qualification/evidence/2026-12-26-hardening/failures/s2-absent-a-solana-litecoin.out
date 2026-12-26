@@ -1,0 +1,5 @@
+A still off: refunded by the guardian
+absent-a exit=0
+1755s A sweep refunded solana:d3/r3 litecoin:d99/r99  
+1757s A done refunded solana:d3/r3 litecoin:d99/r99  
+1762s {"result":["refunded","refunded"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"solana":"-2010005000","litecoin":"0"},"B":{"solana":"-10000","litecoin":"-5600"}}}

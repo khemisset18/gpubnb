@@ -1,0 +1,7 @@
+B waits: no deposit while one guardian is dead
+B deposited once both guardians had proved it
+B still off, first guardian dead: paid by the second one
+guard exit=0
+278s B done settled bitcoin:d9/c3 litecoin:d22/c20  
+280s A done settled bitcoin:d9/c3 litecoin:d22/c20  
+285s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"bitcoin":"-3000520","litecoin":"19997000"},"B":{"bitcoin":"2999700","litecoin":"-20002600"}}}
