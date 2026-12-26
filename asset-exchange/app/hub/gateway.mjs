@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Door of the hub: node requests, shared order book and signed messages. TEST MODE, coins without value.
 //
-//   node gateway.mjs <directory> [port] [host]
+//   node gateway.mjs <directory> [port]
+//
+// This computer only: the token and the packages travel in clear, so there is no way to listen on a network.
 //
 // Every request needs the token of <directory>/token (in the link code given to PC 2). The hub is not trusted with
 // anything else: offers and messages are signed by their authors and checked again by whoever receives them, and the
@@ -16,6 +18,7 @@ import { openMessage } from "../messages.mjs";
 
 const MAX_BODY = 8 * 1024 * 1024;
 const MAX_MAIL = 5000;
+export const LOOPBACK = Object.freeze(["127.0.0.1", "localhost"]);
 
 // Text in, text out: an amount in wei is larger than what a JavaScript number holds, so it is never parsed here.
 export function askSocketText(path, request, timeout = 90_000) {
@@ -89,6 +92,8 @@ export function createGateway({ directory, ask = (text) => askSocketText(join(di
       response.end(text);
     };
     try {
+      // A page of another web site can reach this port under its own name (DNS rebinding): only ours is answered.
+      if (!LOOPBACK.includes(String(request.headers.host ?? "").replace(/:\d+$/, "")) || request.headers.origin) return send(403, { error: "this computer only" });
       if (!timingSafeEqual(digest(request.headers.authorization ?? ""), token)) return send(401, { error: "bad link code" });
       if (request.method !== "POST") return send(405, { error: "POST only" });
       if (request.url === "/sync") return send(200, sync(await readBody(request)));
@@ -106,6 +111,10 @@ export function createGateway({ directory, ask = (text) => askSocketText(join(di
 }
 
 if (process.argv[1]?.endsWith("gateway.mjs")) {
-  const [directory, port = "7400", host = "127.0.0.1"] = process.argv.slice(2);
+  const [directory, port = "7400", host = LOOPBACK[0]] = process.argv.slice(2);
+  if (host !== LOOPBACK[0]) {
+    console.error("refused: a link to another computer is not encrypted. The gateway only listens on 127.0.0.1.");
+    process.exit(2);
+  }
   createGateway({ directory }).listen(Number(port), host, () => console.log(`ready on ${host}:${port}`));
 }

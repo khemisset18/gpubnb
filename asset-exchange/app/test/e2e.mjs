@@ -9,7 +9,8 @@ import { join } from "node:path";
 
 const [hub, portA, portB, give, giveAmount, want, wantAmount, scenario = "settle", linkHost = "127.0.0.1"] = process.argv.slice(2);
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
-const code = Buffer.from(JSON.stringify({ h: linkHost, p: Number(process.env.GPUBNB_GATE ?? 7400), t: readFileSync(join(hub, "token"), "utf8").trim() })).toString("base64url");
+const code = Buffer.from(JSON.stringify({ h: linkHost, p: Number(process.env.GPUBNB_GATE ?? 7400), t: readFileSync(join(hub, "token"), "utf8").trim(),
+  g: readFileSync(join(hub, "guardian.pub"), "utf8").trim(), w: JSON.parse(process.env.GPUBNB_OTHER_GUARDIANS ?? "[]") })).toString("base64url");
 const started = Date.now();
 const log = (...x) => console.log(`${((Date.now() - started) / 1000).toFixed(0)}s`, ...x);
 

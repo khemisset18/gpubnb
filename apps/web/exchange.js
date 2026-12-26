@@ -286,13 +286,25 @@ function late(notes) {
 function card(s) {
   const mine = s.legs[s.own];
   const left = mine ? (mine.lock - mine.tip) * s.secondsPerBlock[s.own] : null;
-  const guard = s.guarded.length === 2 && s.role === "bob" ? "Le gardien peut terminer l'échange à votre place, même si cet ordinateur s'éteint."
+  const states = s.guardians ?? [];
+  const active = states.filter((g) => g.state === "active").length;
+  const guardLine = { active: "suivi actif", received: "dossier reçu, mais pas suivi en ce moment", over: "échange terminé pour lui", unknown: "état inconnu" };
+  const why = /no coins for the network fee/.test(states.map((g) => g.why).join()) ? "Le gardien n'a plus de pièces de test pour payer les frais de réseau : envoyez-lui-en, son adresse est dans la fenêtre de démarrage."
+    : /new link code/.test(states.map((g) => g.why).join()) ? "Ce portefeuille ne sait pas qui est le gardien : arrêtez puis relancez l'échange." : "";
+  const waits = s.phase === "run" && !mine?.deposit && active < states.length && states.some((g) => g.state) && "Aucun dépôt ne part de chez vous tant que chaque gardien n'a pas confirmé qu'il suit cet échange.";
+  const risk = s.phase === "run" && mine?.deposit && !mine.spend && (s.role === "bob"
+    ? "Risque qui reste : si cet ordinateur et tous les gardiens s'arrêtent en même temps, l'autre personne peut prendre vos pièces sans que vous receviez les siennes."
+    : "Si cet ordinateur et tous les gardiens s'arrêtent, vos pièces attendent : le remboursement se fait au retour.");
+  const guard = active < states.length ? null : s.guarded.length === 2 && s.role === "bob" ? "Le gardien peut terminer l'échange à votre place, même si cet ordinateur s'éteint."
     : s.guarded.includes(s.own) ? "Si cet ordinateur s'éteint trop longtemps, le gardien vous rembourse après le délai." : mine?.deposit ? "Laissez cet ordinateur allumé : le gardien n'a pas encore pris le relais." : null;
   const text = s.cancelled && !mine?.deposit ? "Annulation en cours." : s.phase === "prepare" ? "Préparation des frais de réseau."
     : s.phase === "sweep" ? "Échange terminé, dernières pièces en route vers votre portefeuille." : s.phase === "payout" ? "Échange réussi. Vos pièces partent vers l'adresse que vous avez donnée." : null;
   return el("article", { class: "ex-card ex-swap" },
     el("header", {}, el("h2", {}, `${money(s.give.amount, s.give.chain)} contre ${money(s.get.amount, s.get.chain)}`), el("span", { class: "when" }, `Commencé ${clock(s.createdAt * 1000)}`)),
     steps(s), text && el("p", { class: "ex-note" }, text), guard && s.phase === "run" && el("p", { class: "ex-note" }, guard),
+    s.phase === "run" && states.length > 0 && el("p", { class: active === states.length ? "ex-note" : "ex-note wait-text" },
+      states.map((g, i) => `Gardien${states.length > 1 ? ` ${i + 1}` : ""} : ${guardLine[g.state] ?? "pas encore interrogé"}`).join(" · ")),
+    waits && el("p", { class: "ex-note wait-text" }, `${waits} ${why}`), risk && el("p", { class: "ex-note" }, risk),
     mine?.deposit && !mine.spend && left !== null && el("p", { class: "ex-note" }, left > 0 ? `Si l'autre personne disparaît, vos pièces reviennent dans ${duration(Math.ceil(left / 60) * 60)} environ.` : "Le délai est passé : remboursement automatique en cours."),
     s.phase === "run" && late(s.notes) && el("p", { class: "ex-note wait-text" }, late(s.notes)),
     s.error && el("p", { class: "ex-note wait-text" }, `Attente : ${s.error}`),
@@ -306,7 +318,8 @@ function drawWallet() {
   options($("send-chain"), list.map(([c]) => c));
   put("sent", state.sent, () => (state.sent?.length ? [el("div", { class: "ex-table" }, el("table", {}, el("thead", {}, el("tr", {}, ...["Envoyé", "Montant", "Adresse", "État"].map((t) => el("th", {}, t)))),
     el("tbody", {}, ...state.sent.map((s) => el("tr", {}, el("td", {}, clock(s.at * 1000)), el("td", {}, money(s.amount, s.chain)), el("td", {}, el("code", { class: "ex-address" }, s.to)),
-      el("td", { class: s.state === "sent" ? "ok-text" : "wait-text" }, { sent: "Transmis au réseau", refused: "Refusé, rien n'est parti" }[s.state] ?? "Sans réponse, à vérifier"))))))] : []));
+      el("td", { class: s.state === "sent" ? "ok-text" : "wait-text" }, { sent: "Transmis au réseau", refused: "Refusé, rien n'est parti", expired: "Pas parti, et ne peut plus partir" }[s.state] ?? "Sans réponse, à vérifier",
+        s.state === "unknown" && s.order && el("button", { class: "button button-secondary", onclick: (e) => follow(e.target, s.order) }, "Vérifier")))))))] : []));
   put("balances", list, () => (list.length ? list.map(([c, b]) => el("tr", {}, el("td", {}, el("b", {}, ticker(c)), ` ${NAMES[c]}`), ...(b.ok ? [el("td", {}, units(b.free, c)), el("td", {}, units(b.pending, c))]
     : [el("td", { colspan: 2, class: "wait-text" }, "solde indisponible")]), el("td", {}, units(b.inSwaps, c)),
   el("td", {}, isPublic() ? el("code", { class: "ex-address" }, b.receive ?? "") : el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/faucet", { chain: c }), `Pièces ${ticker(c)} de test envoyées. Elles arrivent dans quelques secondes.`) }, "Recevoir des pièces de test"), !isPublic() && el("details", {}, el("summary", {}, "Adresse"), el("code", { class: "ex-address" }, b.receive ?? ""))))) : [el("tr", {}, el("td", { colspan: 5 }, "Lecture des soldes…"))]));
@@ -384,8 +397,30 @@ $("form-create").addEventListener("submit", async (e) => {
 });
 $("form-unlock").addEventListener("submit", (e) => { e.preventDefault(); const [password] = take("password"); run(e.submitter, () => post("/api/vault/unlock", { password })); });
 $("send-all").addEventListener("change", () => { $("send-amount").disabled = $("send-all").checked; });
+// The number of an order is made once, when the user confirms, and kept until its fate is known: a lost answer, a closed
+// page or a second click asks about the same order. Only a new confirmation makes a new one.
+const ORDER = "gpubnb-exchange-order";
+const outcome = { sent: ["Envoyé. Le réseau confirme dans quelques minutes.", "good"], refused: ["Le réseau a refusé ce paiement. Rien n'est sorti du portefeuille.", "bad"],
+  expired: ["Cet envoi n'est pas parti et ne peut plus partir. Vous pouvez en faire un nouveau.", "bad"], none: ["Le dernier envoi n'a pas été signé : rien n'est parti.", "bad"] };
+function tell(done) {
+  if (Object.hasOwn(outcome, done.state)) localStorage.removeItem(ORDER);
+  if (done.state === "sent") { $("form-send").reset(); $("send-amount").disabled = false; }
+  say(...outcome[done.state] ?? ["Envoi signé, mais le réseau ne l'a pas encore confirmé. Ne refaites pas l'envoi : appuyez sur « Vérifier » dans l'historique.", "bad"]);
+}
+async function follow(button, order) {
+  const done = await run(button, () => post("/api/order", { order }));
+  if (done) tell(done);
+  return done;
+}
 $("form-send").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const before = localStorage.getItem(ORDER);
+  if (before) { // the last one first: nobody knows yet what became of it
+    const done = await run(e.submitter, () => post("/api/order", { order: before }));
+    if (!done) return;
+    if (done.state !== "none") { tell(done); return; }
+    localStorage.removeItem(ORDER); // never signed: a wrong password, for instance
+  }
   const chain = $("send-chain").value;
   const to = $("send-to").value.trim();
   const button = e.submitter;
@@ -393,18 +428,18 @@ $("form-send").addEventListener("submit", async (e) => {
   if (!quote) return;
   const password = el("input", { type: "password", id: "send-password", maxlength: "200", autocomplete: "current-password" });
   const ok = await ask("Envoyer ces pièces ?", [
-    el("dl", { class: "ex-summary" }, ...summary([["Montant", money(quote.amount, chain)], ["À l'adresse", el("code", { class: "ex-address" }, to)], ["Frais de réseau, au plus", money(quote.fee, chain)], ["Commission GPUbnb", "0 %"]])),
+    el("dl", { class: "ex-summary" }, ...summary([["Réseau", `${state.tickers[chain]} · ${quote.network}`], ["Montant", money(quote.amount, chain)], ["À l'adresse", el("code", { class: "ex-address" }, to)], ["Frais de réseau, au plus", money(quote.fee, chain)], ["Commission GPUbnb", "0 %"]])),
     el("p", {}, "Comparez l'adresse avec l'original, du début à la fin. Un envoi ne peut pas être annulé."),
+    quote.similar && el("p", { class: "ex-alert" }, `Vous avez déjà envoyé ce montant à cette adresse (${clock(quote.similar.at * 1000)}). Continuer fera un second paiement.`),
     quote.doubt && el("p", { class: "ex-alert" }, doubtful(chain)),
     el("label", { for: "send-password" }, "Votre mot de passe"), password], "Envoyer");
   const typed = password.value;
   password.value = "";
   if (!ok) return;
-  const done = await run(button, () => post("/api/send", { chain, to, amount: quote.amount, fee: quote.fee, password: typed }));
-  if (!done) return;
-  $("form-send").reset();
-  $("send-amount").disabled = false;
-  say(done.state === "sent" ? "Envoyé. Le réseau confirme dans quelques minutes." : "Envoi signé, mais aucun service n'a répondu. Ne recommencez pas : regardez d'abord l'historique.", done.state === "sent" ? "good" : "bad");
+  const order = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  localStorage.setItem(ORDER, order);
+  const done = await run(button, () => post("/api/send", { chain, to, amount: quote.amount, fee: quote.fee, network: quote.network, order, password: typed }));
+  if (done) tell(done);
 });
 $("form-backup").addEventListener("submit", async (e) => {
   e.preventDefault();

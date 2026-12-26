@@ -90,7 +90,10 @@ def schnorr_verify(public: bytes, message: bytes, sig: bytes) -> bool:
 
 
 def sign_with_key(key, digest: bytes) -> bytes:
-    """BIP 340 signature by a laboratory key file (EphemeralKey or FileKey), with its hash type."""
+    """BIP 340 signature by a laboratory key file (EphemeralKey or FileKey), with its hash type. A key that is not a
+    file (app/agent/vault.py) signs by itself."""
+    if hasattr(key, "schnorr"):
+        return key.schnorr(digest) + bytes([SIGHASH_ALL])
     text = key._ssl("pkey", "-in", str(key.path), "-text", "-noout").decode()
     secret = int(re.search(r"priv:\s*((?:[0-9a-f]{2}:?\s*)+)", text)[1].replace(":", "").replace("\n", "")
                  .replace(" ", ""), 16)

@@ -137,6 +137,8 @@ class Sources:
             view = self._keep(("scan", chain, n, r["spk"], r["since"]), lambda: node.scan(bytes.fromhex(r["spk"]), r["since"]))
             return view | {"outputs": [[*p, o] for p, o in view["outputs"].items()],
                            "spends": [[*p, s | {"pushes": [x.hex() for x in s["pushes"]]}] for p, s in view["spends"].items()]}
+        if op == "known":
+            return node.known(r["txid"])
         if op == "send":
             try:
                 return node.send(bytes.fromhex(r["raw"]))

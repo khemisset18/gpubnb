@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Everything behind the Windows buttons. TEST MODE, coins without value.
 #   run.sh essai: two people on this PC, public test networks (Signet, Sepolia, Devnet)
-#   run.sh pc1 [address of this PC on the home network] | pc2 | stop | check
+#   run.sh pc1 | stop | check          private networks, this PC only: no link to another computer, it would not be encrypted
 # Data in ~/gpubnb-echange: code (a copy), hub (networks, PC 1 only), user (account and wallet), logs.
 set -u
 umask 077
@@ -51,7 +51,9 @@ stop_all() {
 }
 wait_for() { for _ in $(seq "$2"); do grep -q '^ready' "$1" 2> /dev/null && return 0; grep -q Traceback "$1" 2> /dev/null && return 1; sleep 1; done; return 1; }
 open_page() { [ -n "${GPUBNB_NO_BROWSER:-}" ] || (cd /mnt/c && cmd.exe /c start "" "http://127.0.0.1:$PAGE/") > /dev/null 2>&1; }
-link_code() { printf '{"h":"%s","p":%s,"t":"%s"}' "$1" "$2" "$(cat "$HUB/token")" | base64 -w0 | tr '+/' '-_' | tr -d '='; }
+link_file() { # <hub directory> <port> <file>: who the guardian is, for a new wallet or one of an earlier version
+  grep -q '"guardian"' "$3" 2> /dev/null || printf '{"host":"127.0.0.1","port":%s,"token":"%s","guardian":"%s"}' "$2" "$(cat "$1/token")" "$(cat "$1/guardian.pub")" > "$3"
+}
 
 start_agent() {
   : > "$LOGS/agent.log"
@@ -79,15 +81,8 @@ pc1() {
   : > "$LOGS/gateway.log"
   "$NODE" "$APP/hub/gateway.mjs" "$HUB" "$GATE" >> "$LOGS/gateway.log" 2>&1 &
   wait_for "$LOGS/gateway.log" 20 || { tail -n 5 "$LOGS/gateway.log"; stop_all; exit 1; }
-  [ -f "$ME/hub.json" ] || printf '{"host":"127.0.0.1","port":%s,"token":"%s"}' "$GATE" "$(cat "$HUB/token")" > "$ME/hub.json"
-  start_agent
-  [ -n "${1:-}" ] && { echo; echo "Code de liaison à saisir sur le PC 2 (adresse $1) :"; echo; echo "  $(link_code "$1" 7401)"; }
-  stay
-}
-pc2() {
-  need_tools; find_node
-  [ -n "$(pids)" ] && { echo "Déjà démarré."; open_page; exit 0; }
-  install_code; start_agent; stay
+  link_file "$HUB" "$GATE" "$ME/hub.json"
+  start_agent; stay
 }
 essai() { # both people of a swap on this PC, one page each, through the public test networks
   export GPUBNB_NETWORKS=public-test
@@ -98,11 +93,13 @@ essai() { # both people of a swap on this PC, one page each, through the public 
   : > "$LOGS/gardien.log"; : > "$LOGS/carnet.log"
   python3 "$APP/hub/watch.py" "$two/hub" >> "$LOGS/gardien.log" 2>&1 &
   wait_for "$LOGS/gardien.log" 40 || { echo "Le gardien n'a pas démarré :"; tail -n 5 "$LOGS/gardien.log"; stop_all; exit 1; }
+  echo "Le gardien paie lui-même les frais ETH et SOL. Envoyez-lui des pièces de test (0,02 ETH et 0,05 SOL suffisent)."
+  echo "Sans elles, aucun dépôt ETH ou SOL ne part :"; grep '^fees' "$LOGS/gardien.log" | sed 's/^fees /  /'
   "$NODE" "$APP/hub/gateway.mjs" "$two/hub" 7420 >> "$LOGS/carnet.log" 2>&1 &
   wait_for "$LOGS/carnet.log" 20 || { echo "Le carnet n'a pas démarré :"; tail -n 5 "$LOGS/carnet.log"; stop_all; exit 1; }
   for u in "a 7421" "b 7422"; do
     port=${u#* }; u=${u% *}
-    [ -f "$two/$u/hub.json" ] || printf '{"host":"127.0.0.1","port":7420,"token":"%s"}' "$(cat "$two/hub/token")" > "$two/$u/hub.json"
+    link_file "$two/hub" 7420 "$two/$u/hub.json"
     : > "$LOGS/personne-$u.log"
     "$NODE" "$APP/agent/server.mjs" "$two/$u" "$port" >> "$LOGS/personne-$u.log" 2>&1 &
     wait_for "$LOGS/personne-$u.log" 20 || { echo "La page n'a pas démarré :"; tail -n 5 "$LOGS/personne-$u.log"; stop_all; exit 1; }
@@ -126,7 +123,9 @@ check() {
   for f in "$LOGS"/*.log; do [ -s "$f" ] && { echo "--- $(basename "$f")"; tail -n 6 "$f" | cut -c1-300; }; done
 }
 case ${1:-} in
-  essai) essai;; pc1) pc1 "${2:-}";; pc2) pc2;; stop) stop_all;; check) check;;
+  pc1) [ -z "${2:-}" ] || { echo "Refusé : la liaison avec un autre ordinateur ne serait pas chiffrée."; exit 2; }; pc1;;
+  pc2) echo "Refusé : la liaison avec un autre ordinateur ne serait pas chiffrée."; exit 2;;
+  essai) essai;; stop) stop_all;; check) check;;
   files) list "$SRC";;
   *) sed -n 2,5p "${BASH_SOURCE[0]}"; exit 2;;
 esac

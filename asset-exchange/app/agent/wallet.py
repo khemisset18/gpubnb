@@ -7,8 +7,9 @@
 One directory per swap, in <directory>/swaps/<id>: swap.json (what this file knows), terms.json and journal.jsonl (the
 engine's own files). Killing this program, or the computer, at any moment is safe: it goes on where it was.
 
-Rule added to the engine: Bob deposits nothing until the guardian holds his signed claim, and nobody deposits when the
-guardian does not answer. See guardian.py for what that protects from.
+Rule added to the engine: Bob deposits nothing, and nobody deposits Ethereum or Solana, until EVERY guardian of this
+wallet has just proved that it is looking after the package of this very swap (watching.py). Alice's other deposits need
+no guardian: if she disappears, they wait for her. Refunds and claims never wait for a guardian. See guardian.py.
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import sys
 import threading
 import time
@@ -26,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import hublink  # noqa: E402  (asks the hub for the speed of the clock before anything else is imported)
 from common import (CHAINS, CONTRACTS, DECIMALS, GAS, GAS_PRICE, MAXIMUM, MINIMUM, PAY_AGAIN, PLANS, PROFILE,  # noqa: E402
                     SLOW_SHORT, SPEED, TERMS_NETWORK, TICK, Fail, Unreachable, alone, ask, leave_with_parent,
-                    require, serve, write_json)
+                    network_id, require, serve, write_json)
 
 from account_nodes import EthNode, SolNode  # noqa: E402
 from account_terms import ACCOUNT_CHAINS  # noqa: E402
@@ -35,6 +37,7 @@ from lab_nodes import Node  # noqa: E402
 from swap_engine import FAST, FINAL_CONF, MIN_CONF, SLOW, Engine, check_terms, claim_margin, safe_order  # noqa: E402
 import destination  # noqa: E402
 from vault import DUST, MAX_INPUTS, UTXO, network_fee  # noqa: E402
+from watching import digest, oldest  # noqa: E402
 
 FINAL = ("settled", "refunded", "unexposed", "LOST")
 
@@ -84,6 +87,7 @@ def account_node(chain, number, wallet):
     return node
 
 
+ASK_GUARDIANS = 20 if PROFILE == "lab" else 120  # seconds between two questions while a swap runs
 PAYOUT_PATIENCE = 900  # seconds; then what a swap brought stays in this wallet
 
 
@@ -95,7 +99,7 @@ def out_of_date(wallet, chain: str, number: int) -> str | None:
     if PROFILE == "lab":
         return None
     age = time.time() - wallet.hub.node({"op": "tip-time", "chain": chain, "node": number})
-    if age > max(600, 6 * CHAINS[chain]["seconds"]):
+    if age > oldest(chain):
         return f"{chain}: the last block is {int(age // 60)} minutes old, nothing new is risked before the next one"
     # Bitcoin allows a block to be dated two hours ahead. More than that: the clock of this computer is wrong.
     if age < (-600 if chain in ACCOUNT_CHAINS else -7200):
@@ -106,7 +110,8 @@ def out_of_date(wallet, chain: str, number: int) -> str | None:
 class GuardedEngine(Engine):
     wallet = None
     guarded, stopped = None, False  # the lock of Alice covered by the guardian; the user changed their mind
-    handed = False  # the guardian holds a package for this swap
+    handed = False  # the guardians hold a package for this swap
+    cover = None  # asks every guardian now: why the swap is not covered, or None
 
     def _look(self):
         """A side seen in the past counts as one whose observers disagree: no deposit, and the secret stays secret.
@@ -133,13 +138,21 @@ class GuardedEngine(Engine):
         if self.role == "alice" and own.is_account and not self.handed:
             self.notes.append("waiting for the guardian before any deposit")
             return False
-        return super()._may_expose(own, other)
+        if not super()._may_expose(own, other):
+            return False
+        if self.role == "bob" or own.is_account:  # last, so that the answer is seconds old when the deposit is signed
+            reason = self.cover()  # pylint: disable=not-callable
+            if reason:
+                self.notes.append(f"waiting for the guardian before any deposit: {reason}")
+                return False
+        return True
 
 
 class Swap:
     def __init__(self, wallet, folder: Path):
         self.wallet, self.dir, self.id = wallet, folder, folder.name
         self.lock, self.engine = threading.RLock(), None
+        self.watched, self.asked = {}, 0.0  # what each guardian said last, and when they were asked
         self.data = json.loads((folder / "swap.json").read_text())
         self.live = {}
 
@@ -203,16 +216,17 @@ class Swap:
     def _open_engine_files(self):
         opened = self.wallet.vault({"op": "open", "id": self.id, "role": self.role, "terms": self.terms})
         write_json(self.dir / "terms.json", self.terms)
-        if self.role == "alice":
-            path = self.dir / "secret"
-            path.write_text(self.wallet.vault({"op": "secret", "id": self.id}))
         write_json(self.dir / "runtime.json", {"role": self.role, "fresh": True, "signer": opened["socket"],
                                                "destinations": opened["destinations"], "nodes": {}})
 
     def _run(self):
         if self.engine is None:
-            self.engine = GuardedEngine(self.dir, nodes=self.nodes())
-            self.engine.wallet = self.wallet
+            secret = None
+            if self.role == "alice":  # it comes from the seed each time: whoever reads it could take her deposit
+                secret = bytes.fromhex(self.wallet.vault({"op": "secret", "id": self.id}))
+                (self.dir / "secret").unlink(missing_ok=True)  # written there by the first versions
+            self.engine = GuardedEngine(self.dir, nodes=self.nodes(), secret=secret)
+            self.engine.wallet, self.engine.cover = self.wallet, self.uncovered
             self.engine.guarded = self.data.get("guarded", {}).get("long")
             self.engine.handed = "guarded" in self.data
         engine = self.engine
@@ -222,6 +236,7 @@ class Swap:
             self._give_to_guardian(engine)
             state = engine.tick()
             self._give_to_guardian(engine)
+            self._ask_guardians()
         except BaseException:
             engine.close()
             self.engine = None  # start again from the files, exactly like after a power cut
@@ -236,6 +251,8 @@ class Swap:
             self.engine = None
 
     def _give_to_guardian(self, engine):
+        """One package, the same for every guardian, until something new is seen on the chains. A guardian that did not
+        take it is asked again at the next look; meanwhile nothing new is deposited."""
         points = {}
         for leg, side in engine.side.items():
             point = side.lock()
@@ -244,20 +261,70 @@ class Swap:
                 point = side.safe_lock() if self.role == "bob" and engine.journal.last("FUND") is None else point
             if point:
                 points[leg] = list(point)
+        made = self.data.get("package")
         # Ethereum and Solana refunds need no signature: Alice's package leaves before her deposit does. Waiting to see
         # the deposit would leave it unguarded if her computer stopped between the two.
-        early = self.role == "alice" and self.terms["long"] in ACCOUNT_CHAINS and "guarded" not in self.data
-        if points == self.data.get("guarded") or not (points or early):
+        early = self.role == "alice" and self.terms["long"] in ACCOUNT_CHAINS and made is None
+        points = (made["points"] if made else {}) | points  # a server that is silent now takes nothing back
+        package = None
+        if (points or early) and (made is None or points != made["points"] or (package := self._package(made)) is None):
+            package = json.loads(json.dumps(prepare(
+                self.terms, self.role, engine.signer, {k: v.nodes[0] for k, v in engine.side.items()},
+                {k: tuple(v) for k, v in points.items()}, engine.dest)))
+            made = {"points": points, "hash": digest(package), "number": (made or {}).get("number", 0) + 1}
+            write_json(self.dir / "package.json", package)
+            self.save(package=made)
+        if made is None:
             return
-        package = prepare(self.terms, self.role, engine.signer, {k: v.nodes[0] for k, v in engine.side.items()},
-                          {k: tuple(v) for k, v in points.items()}, engine.dest)
+        name, given = f"{self.id}-{self.role}", dict(self.data.get("given") or {})
+        late = [g for g in self.wallet.hub.guards if given.get(g.place) != made["hash"]]
+        if late:
+            package = package or self._package(made)
+            proof = self.wallet.vault({"op": "guard-proof", "id": self.id, "number": made["number"], "package": made["hash"]})
+        for guard in late:
+            try:
+                guard.give(name, package, made["number"], proof)
+            except Fail as error:
+                engine.notes.append(f"guardian {guard.place}: {error}")
+                continue
+            given[guard.place] = made["hash"]
+            self.save(given=given)
+        if late and all(given.get(g.place) == made["hash"] for g in self.wallet.hub.guards):
+            self.save(guarded=points)
+            engine.guarded, engine.handed = points.get("long"), True
+
+    def _package(self, made: dict) -> dict | None:
+        """The package as it was given: signing it again would make another one."""
         try:
-            kept = self.wallet.hub.node({"op": "guard", "id": f"{self.id}-{self.role}", "package": package})["points"]
-        except Unreachable as error:
-            engine.notes.append(f"guardian unreachable: {error}")
-            return
-        self.save(guarded=kept)
-        engine.guarded, engine.handed = kept.get("long"), True
+            package = json.loads((self.dir / "package.json").read_text())
+        except (OSError, ValueError):
+            return None
+        return package if digest(package) == made["hash"] else None
+
+    def uncovered(self) -> str | None:
+        """Why this swap is not looked after at this very moment, or None. Every guardian must prove it, for the exact
+        package it was given last."""
+        guards, made = self.wallet.hub.guards, self.data.get("package")
+        self.asked = time.time()
+        if not guards or made is None:
+            return "no guardian has the package"
+        reasons = []
+        for guard in guards:
+            try:
+                state, why = guard.state(f"{self.id}-{self.role}", made["hash"])
+            except Fail as error:  # silent, or an answer that proves nothing
+                state, why = "unknown", str(error)[:200]
+            self.watched[guard.place] = {"state": state, "why": why, "at": time.time()}
+            if state == "unknown" and why == "it does not have this package" and (self.data.get("given") or {}).get(guard.place):
+                self.save(given={k: v for k, v in self.data["given"].items() if k != guard.place})  # it lost it: give it again
+            if state != "active":
+                reasons.append(f"{guard.place}: {state}{f' ({why})' if why else ''}")
+        return "; ".join(reasons) or None
+
+    def _ask_guardians(self) -> None:
+        """During the swap too: the user must know when nobody looks after it any more."""
+        if self.data.get("package") and time.time() - self.asked > ASK_GUARDIANS:
+            self.uncovered()
 
     def _progress(self, engine) -> dict:
         out = {}
@@ -333,6 +400,8 @@ class Swap:
                 "peer": d.get("peer"), "give": {"chain": self.terms[own], "amount": str(self.terms[own + "Amount"])},
                 "get": {"chain": self.terms[other], "amount": str(self.terms[other + "Amount"])},
                 "own": own, "legs": self.live.get("legs") or d.get("legs") or {}, "guarded": sorted(d.get("guarded") or {}),
+                "guardians": [{"place": g.place, **{k: (self.watched.get(g.place) or {}).get(k) for k in ("state", "why", "at")}}
+                              for g in self.wallet.hub.guards],
                 "notes": self.live.get("notes") or [], "error": self.live.get("error"),
                 "secondsPerBlock": {leg: CHAINS[self.terms[leg]]["seconds"] / SPEED if self.terms[leg] != "solana" else 1
                                     for leg in ("long", "short")}}
@@ -346,6 +415,10 @@ class Wallet:
         self.own = self.vault({"op": "wallet"})
         self.sent_path, self.spent = root / "sent.json", set()
         self.sent = json.loads(self.sent_path.read_text()) if self.sent_path.exists() else []
+        known = {one.get("order") for one in self.sent}
+        for order in self.vault({"op": "orders"}):  # signed just before a power cut, and not written down here
+            if order["order"] not in known:
+                self.sent.insert(0, self._entry(order))
         for one in self.sent:  # a payment nobody could confirm: its coins stay aside
             self.spent |= set(one.get("points") or [])
         (root / "swaps").mkdir(mode=0o700, exist_ok=True)
@@ -453,16 +526,93 @@ class Wallet:
         amount = total - fee if everything else amount
         require(picked and amount > 0 and total >= amount + fee, f"{chain}: not enough coins")
         require(amount >= DUST[chain], f"{chain}: amount too small for the network")
+        left = total - amount - fee
+        fee += left if left < DUST[chain] else 0  # too small to come back: the network takes it, and the user must see it
         return {"amount": str(amount), "fee": str(fee)}, {"coins": picked}
 
+    def quote(self, r: dict) -> dict:
+        """What the user is about to confirm, and whether it looks like something already sent."""
+        seen = self.prepare(r)[0]
+        same = [one for one in self.sent if (one["chain"], one["to"], one["amount"]) == (r["chain"], r["to"].strip(), seen["amount"])
+                and (one["state"] == "unknown" or one["state"] == "sent" and time.time() - one["at"] < 86_400)]
+        return seen | {"network": network_id(r["chain"]), "similar": same and {k: same[0][k] for k in ("at", "state")} or None}
+
+    @staticmethod
+    def _entry(order: dict) -> dict:
+        return {"at": order["at"], "chain": order["chain"], "to": order["to"], "amount": order["amount"], "fee": order["fee"],
+                "txid": order["txid"], "state": "unknown", "points": order["points"], "order": order["order"]}
+
+    @staticmethod
+    def _public(one: dict) -> dict:
+        return {k: v for k, v in one.items() if k != "points"}
+
     def send(self, r: dict) -> dict:
-        """The amount and the fee are the ones the user has seen."""
+        """The amount and the fee are the ones the user has seen. The order number was made by the page when the user
+        confirmed: asked again with it, whatever happened in between, nothing new is signed."""
         with self.money:
+            known = self.vault({"op": "order-of", "order": r["order"]})
+            if known:
+                # The vault compares every detail, and gives back the payment it has.
+                known = self.vault({**{k: r[k] for k in ("order", "network", "chain", "to", "amount", "fee", "password")}, "op": "send"})
+                return self._again(known)
             seen, options = self.prepare(r)
             require(int(seen["fee"]) <= int(r["fee"]), "the network fee has changed: check again")
-            one = self._pay(r["chain"], r["to"], seen, options, {"op": "send", "password": r["password"]})
+            one = self._pay(r["chain"], r["to"], seen, options, {"op": "send", "password": r["password"], "order": r["order"],
+                                                                 "network": r["network"], "fee": r["fee"]})
         require(one["state"] != "refused", "the network refused this payment: nothing left the wallet")
-        return {k: v for k, v in one.items() if k != "points"}
+        return self._public(one)
+
+    def order(self, number: str) -> dict:
+        """What became of an order, for a page that did not get the answer. Never signs."""
+        with self.money:
+            known = self.vault({"op": "order-of", "order": number})
+            return self._again(known) if known else {"state": "none"}
+
+    def _again(self, order: dict) -> dict:
+        """First the network, then the same signed payment once more if it can still be accepted. Never another one."""
+        one = next((s for s in self.sent if s.get("order") == order["order"]), None)
+        if one is None:
+            one = self._entry(order)
+            self.sent.insert(0, one)
+            self.spent |= set(one["points"])
+            write_json(self.sent_path, self.sent)
+        if one["state"] in ("refused", "expired"):
+            return self._public(one)
+        chain, state = order["chain"], self._found(order)
+        if state == "absent":
+            # Refused now: it may have been accepted before by somebody else. Only the network knows.
+            state = "sent" if self._broadcast(chain, order["raw"]) == "sent" else "unknown"
+        one["state"] = state
+        if state == "expired":  # it can never be accepted any more
+            self.spent -= set(one["points"])
+            one["points"] = []
+        write_json(self.sent_path, self.sent)
+        return self._public(one)
+
+    def _found(self, order: dict) -> str:
+        """sent: a node knows it. expired: both nodes say that it can no longer be accepted, then that they never saw it.
+        absent: both answered, and it may still be sent. unknown: no certainty."""
+        chain, dead, answers = order["chain"], [], []
+        for n in (0, 1):
+            node = account_node(chain, n, self) if chain in ACCOUNT_CHAINS else None
+            try:
+                if chain == "ethereum":
+                    dead.append(int(node.rpc("eth_getTransactionCount", "0x" + self.own["accounts"][chain], "latest"), 16) > order["nonce"])
+                    answers.append(node.rpc("eth_getTransactionByHash", order["txid"]) is not None)
+                elif chain == "solana":
+                    import sol_leg  # pylint: disable=import-outside-toplevel
+                    dead.append(not node.rpc("isBlockhashValid", sol_leg.b58(bytes.fromhex(order["blockhash"])), {"commitment": "finalized"})["value"])
+                    answers.append(node.rpc("getSignatureStatuses", [order["txid"]], {"searchTransactionHistory": True})["value"][0] is not None)
+                else:
+                    dead.append(False)
+                    answers.append(self.hub.node({"op": "known", "chain": chain, "node": n, "txid": order["txid"]}))
+            except Fail:
+                continue
+        if any(answers):
+            return "sent"
+        if len(answers) < 2:
+            return "unknown"
+        return "expired" if all(dead) else "absent"
 
     def forward(self, swap: str, chain: str, amount: int, claim: str | None) -> dict:
         """The coins a swap brought go on to the address the user gave with the password. The vault signs this once:
@@ -499,8 +649,10 @@ class Wallet:
             options["branch"] = self.hub.node({"op": "next-branch", "chain": chain, "node": 0})
         done = {"amount": seen["amount"], "points": [f"{c['txid']}:{c['vout']}" for c in options.get("coins", [])]} | self.vault(
             {**order, "chain": chain, "to": to, "amount": seen["amount"], **options})
-        one = {"at": int(time.time()), "chain": chain, "to": to.strip(), "amount": done["amount"], "fee": seen["fee"],
+        one = {"at": int(time.time()), "chain": chain, "to": to.strip(), "amount": done["amount"], "fee": done.get("fee", seen["fee"]),
                "txid": done["txid"], "state": "unknown", "points": done["points"]}
+        if order["op"] == "send":
+            one["order"] = order["order"]
         if order["op"] == "forward":
             one["swap"] = order["id"]
         self.sent.insert(0, one)
@@ -675,9 +827,11 @@ class Wallet:
         if op == "info":
             return self.hub.info()
         if op == "quote":
-            return self.prepare(r)[0]
+            return self.quote(r)
         if op == "send":
             return self.send(r)
+        if op == "order":
+            return self.order(r["order"])
         if op == "check-address":
             return {"doubt": self.doubt(r["chain"], r["to"])}
         if op == "payout":  # given before the swap; without an address, the coins stay in this wallet
@@ -709,7 +863,7 @@ class Wallet:
             to = self.own["spk"].get(r["chain"]) or self.own["accounts"][r["chain"]]
             return self.hub.node({"op": "faucet", "chain": r["chain"], "to": to})
         if op == "guard-state":
-            return self.hub.node({"op": "guard-state", "id": f"{r['id']}-{self.swaps[r['id']].role}"})
+            return self.hub.guards[0].ask({"op": "guard-state", "id": f"{r['id']}-{self.swaps[r['id']].role}"})
         raise Fail("unknown operation")
 
 

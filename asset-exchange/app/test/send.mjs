@@ -39,13 +39,28 @@ async function one(chain) {
   need(quote.ok, `${chain} quote: ${quote.error}`);
   const unused = { ethereum: `0x${randomBytes(20).toString("hex")}`, solana: newSolana() }[chain];
   if (unused) need((await post(portA, "/api/quote", { ...order, to: unused })).doubt === true, `${chain}: unused address not announced`);
-  const send = { chain, to: order.to, amount: quote.amount, fee: quote.fee, password: "essai-sans-valeur-7" };
+  const send = { chain, to: order.to, amount: quote.amount, fee: quote.fee, network: quote.network, order: randomBytes(16).toString("hex"), password: "essai-sans-valeur-7" };
   need(!(await post(portA, "/api/send", { ...send, password: "wrong-password-9" })).ok, `${chain}: sent without the password`);
   need(!(await post(portA, "/api/send", { ...send, to: order.to.slice(0, -2) })).ok, `${chain}: cut address accepted`);
   need(!(await post(portA, "/api/send", { ...send, amount: "9".repeat(29) })).ok, `${chain}: more than owned`);
-  const done = await post(portA, "/api/send", send);
+  need(!(await post(portA, "/api/send", { ...send, network: "mainnet" })).ok, `${chain}: another network accepted`);
+  need((await post(portA, "/api/order", { order: send.order })).state === "none", `${chain}: signed by a refused order`);
+  const [done, twice] = await Promise.all([send, send].map((x) => post(portA, "/api/send", x))); // a double click
   need(done.ok && done.state === "sent", `${chain} send: ${JSON.stringify(done)}`);
+  const later = await post(portA, "/api/send", send); // the answer was lost: the page asks again
+  const asked = await post(portA, "/api/order", { order: send.order });
+  need([twice, later, asked].every((x) => x.ok && x.txid === done.txid), `${chain}: one order, several payments`);
+  need(!(await post(portA, "/api/send", { ...send, amount: String(BigInt(send.amount) + 1n) })).ok, `${chain}: an order changed`);
   await until(`${chain} received`, async () => { const b = await read(portB); return b && total(b) - total(b0) === BigInt(quote.amount); });
+  await sleep(4000);
+  need(total(await until(chain, () => read(portB))) - total(b0) === BigInt(quote.amount), `${chain}: paid twice`);
+  if (process.env.SEND_AGAIN) { // the user wants a second payment, exactly the same
+    const next = await until(`${chain} second quote`, async () => { const q = await post(portA, "/api/quote", order); return q.ok && q; });
+    need(next.similar, `${chain}: the second payment is not announced`);
+    const more = await until(`${chain} second payment`, async () => { const v = await post(portA, "/api/send", { ...send, fee: next.fee, order: randomBytes(16).toString("hex") }); return v.ok && v; });
+    need(more.txid !== done.txid, `${chain}: the second payment is the first one`);
+    await until(`${chain} received twice`, async () => { const b = await read(portB); return b && total(b) - total(b0) === 2n * BigInt(quote.amount); });
+  }
   await until(`${chain} in the history`, async () => (await state(portA)).sent.some((s) => s.txid === done.txid));
   return `${chain} ${quote.amount} fee<=${quote.fee}`;
 }

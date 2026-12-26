@@ -6,7 +6,8 @@ Pièces sans valeur seulement : réseaux privés, ou réseaux publics de test av
 |---|---|
 | `hub/nodes.py` | les huit réseaux d'essai, isolés de tout réseau réel, le robinet et le gardien |
 | `hub/gateway.mjs` | accès aux réseaux, carnet d'offres et messages signés |
-| `hub/watch.py` | le gardien sur les réseaux publics de test, sans clé des utilisateurs |
+| `hub/watch.py` | le gardien sur les réseaux publics de test, ou un second au laboratoire, sans clé des utilisateurs |
+| `watching.py` | la preuve qu'un gardien suit un échange, et celle que le dossier vient bien de son propriétaire |
 | `sources.py` | lecture directe de deux services publics de test par monnaie |
 | `agent/destination.py` | contrôle des adresses avant un envoi |
 | `agent/vault.py` | les clés de l'utilisateur, et elles seules |

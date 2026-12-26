@@ -178,6 +178,16 @@ class Node:
     def tx(self, txid: str) -> dict:
         return self.rpc("getrawtransaction", txid, 1)
 
+    def known(self, txid: str) -> bool:
+        """This node has the transaction, in a block or waiting."""
+        try:
+            self.tx(txid)
+            return True
+        except RpcError as error:
+            if any(x in str(error).lower() for x in ("no such", "no information", "not found")):
+                return False
+            raise
+
     def block_txs(self, block_hash: str) -> list[dict]:
         if block_hash not in self.blocks:
             if self.kind in ("dogecoind", "zebrad", "pearld"):  # no decoded transactions in getblock

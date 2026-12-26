@@ -95,6 +95,11 @@ def write_json(path: Path, value) -> None:
         f.flush()
         os.fsync(f.fileno())
     temporary.replace(path)
+    folder = os.open(path.parent, os.O_RDONLY)  # the new name too must survive a power cut
+    try:
+        os.fsync(folder)
+    finally:
+        os.close(folder)
 
 
 def ask(path, request: dict, timeout=60):

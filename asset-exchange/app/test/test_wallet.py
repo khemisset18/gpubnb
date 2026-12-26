@@ -1,30 +1,61 @@
 #!/usr/bin/env python3
 """The order "guardian first, deposit second", without any node. python3 test/test_wallet.py"""
+import hashlib
+import json
 import os
+import shutil
 import sys
+import tempfile
+import threading
+import time
 import unittest
+from pathlib import Path
 from types import SimpleNamespace as Fake
 from unittest import mock
 
 os.environ.setdefault("LAB_SOLANA_SECONDS", "20")
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [APP, os.path.join(APP, "agent")]
+import destination  # noqa: E402
+import vault  # noqa: E402
 import wallet as module  # noqa: E402
+import watching  # noqa: E402
 from common import Unreachable  # noqa: E402
 from swap_engine import Engine, Side  # noqa: E402
 
 LOCK = ("aa" * 32, 0)
 
 
-class Hub:
-    def __init__(self):
-        self.packages, self.down = [], False
+ID = "ab" * 16
 
-    def node(self, request):
+
+class Guardian:
+    """The guardian's side of watching.py, on a real directory, without any chain. `time` moves its clock."""
+
+    def __init__(self, root, name):
+        self.root, self.place, self.down, self.packages, self.late = Path(root) / name, name, False, [], 0
+        self.root.mkdir()
+        self.start()
+
+    def start(self):
+        self.keeper = watching.Keeper(self.root)
+
+    def look(self, problem=None):
+        for folder in self.root.glob("*-*"):
+            self.keeper.looked(folder.name, json.loads((folder / "package.json").read_text()), problem)
+
+    def ask(self, r):
         if self.down:
             raise Unreachable("off")
-        self.packages.append(request["package"])
-        return {"points": request["package"]["points"]}
+        folder = self.root / r["id"]
+        if r["op"] == "guard":
+            self.keeper.admit(r["id"], folder, r)
+            folder.mkdir(exist_ok=True)
+            module.write_json(folder / "package.json", r["package"])
+            self.keeper.admitted(folder, r["number"])
+            self.packages.append(r["package"])
+        with mock.patch.object(watching.time, "monotonic", lambda now=time.monotonic(): now + self.late):
+            return {"receipt": self.keeper.receipt(r["id"], folder, r["nonce"])}
 
 
 def side(account, lock=None):
@@ -32,46 +63,72 @@ def side(account, lock=None):
 
 
 class GuardianFirst(unittest.TestCase):
-    def swap(self, role, long, short, lock=None):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.keys = {p: vault.CoinKey(n) for n, p in enumerate(("alice", "bob"), 5)}
+
+    def swap(self, role, long, short, lock=None, guardians=1):
         s = module.Swap.__new__(module.Swap)
-        s.id, s.data, s.wallet = "ab" * 16, {"role": role, "terms": {"long": long, "short": short}}, Fake(hub=Hub())
+        self.places = [Guardian(self.root, f"g{n}") for n in range(guardians)]
+        guards = [watching.Guard(g.ask, g.keeper.public, g.place) for g in self.places]
+
+        def sign(r):
+            self.assertEqual((r["op"], r["id"]), ("guard-proof", ID))
+            return self.keys[role].sign(watching.proof_digest(f"{ID}-{role}", r["number"], r["package"]))[:-1].hex()
+        s.id, s.wallet, s.dir, s.watched, s.asked = ID, Fake(hub=Fake(guards=guards), vault=sign), self.root / "swap", {}, 0
+        s.dir.mkdir()
+        s.data = {"role": role, "terms": {"long": long, "short": short, **{p: k.public.hex() for p, k in self.keys.items()}}}
         s.save = lambda **more: s.data.update(more)
         e = module.GuardedEngine.__new__(module.GuardedEngine)
-        e.role, e.notes, e.signer, e.dest = role, [], None, {}
+        e.role, e.notes, e.signer, e.dest, e.terms, e.cover = role, [], None, {}, s.data["terms"], s.uncovered
         e.journal = Fake(last=lambda _kind: None)
         accounts = module.ACCOUNT_CHAINS
         e.side = {"long": side(long in accounts, lock), "short": side(short in accounts)}
         return s, e
 
-    def hand(self, s, e):
+    def hand(self, s, e, look=True):
         with mock.patch.object(module, "prepare", lambda terms, party, signer, nodes, points, dest:
-                               {"party": party, "points": {k: list(v) for k, v in points.items()}}):
+                               {"party": party, "terms": terms, "points": {k: list(v) for k, v in points.items()}}):
             s._give_to_guardian(e)
+        if look:
+            for g in self.places:
+                g.look()
 
     def may(self, e):
+        e.notes = []
         own, other = ("long", "short") if e.role == "alice" else ("short", "long")
         with mock.patch.object(Engine, "_may_expose", lambda *_: True):
             return e._may_expose(e.side[own], e.side[other])
 
     def test_alice_on_ethereum_or_solana_deposits_only_after_the_guardian_has_her_package(self):
         for chain in ("ethereum", "solana"):
-            s, e = self.swap("alice", chain, "litecoin")
-            self.assertFalse(self.may(e))
-            s.wallet.hub.down = True
-            self.hand(s, e)
-            self.assertFalse(self.may(e), "the guardian did not answer")
-            s.wallet.hub.down = False
-            self.hand(s, e)
-            self.assertTrue(self.may(e))
-            self.hand(s, e)
-            self.assertEqual(len(s.wallet.hub.packages), 1, "the same package is not sent twice")
+            with self.subTest(chain), tempfile.TemporaryDirectory() as directory:
+                self.root = Path(directory)
+                s, e = self.swap("alice", chain, "litecoin")
+                self.assertFalse(self.may(e))
+                self.places[0].down = True
+                self.hand(s, e)
+                self.assertFalse(self.may(e), "the guardian did not answer")
+                self.places[0].down = False
+                self.hand(s, e, look=False)
+                self.assertFalse(self.may(e), "received is not looked after")
+                self.assertEqual(s.watched["g0"]["state"], "received")
+                self.places[0].look()
+                self.assertTrue(self.may(e))
+                self.assertEqual(s.watched["g0"]["state"], "active")
+                self.hand(s, e)
+                self.assertEqual(len(self.places[0].packages), 1, "the same package is not sent twice")
 
     def test_the_package_is_completed_once_the_deposit_is_seen(self):
         s, e = self.swap("alice", "ethereum", "litecoin")
         self.hand(s, e)
         e.side["long"] = side(True, LOCK)
+        self.hand(s, e, look=False)
+        self.assertEqual(s.uncovered(), "g0: received", "it looked after the first package, not after this one yet")
         self.hand(s, e)
-        self.assertEqual([p["points"] for p in s.wallet.hub.packages], [{}, {"long": list(LOCK)}])
+        self.assertEqual([p["points"] for p in self.places[0].packages], [{}, {"long": list(LOCK)}])
 
     def test_bob_deposits_only_after_the_guardian_covers_the_lock_of_alice(self):
         s, e = self.swap("bob", "ethereum", "litecoin", LOCK)
@@ -80,6 +137,311 @@ class GuardianFirst(unittest.TestCase):
         self.assertTrue(self.may(e))
         e.side["long"] = side(True, ("bb" * 32, 0))
         self.assertFalse(self.may(e), "another lock than the one covered")
+
+    def test_a_guardian_that_stops_blocks_the_deposit_until_it_really_looks_again(self):
+        s, e = self.swap("bob", "bitcoin", "litecoin", LOCK)
+        self.hand(s, e)
+        g = self.places[0]
+        g.down = True
+        self.assertFalse(self.may(e), "stopped after it took the package")
+        self.assertEqual(s.watched["g0"]["state"], "unknown")
+        g.down = False
+        g.start()  # same directory, new process: it has the package, but has not looked yet
+        self.assertFalse(self.may(e))
+        self.assertEqual(s.watched["g0"]["state"], "received")
+        g.look("bitcoin: no server answers")
+        self.assertFalse(self.may(e))
+        self.assertIn("no server answers", e.notes[0])
+        g.look()
+        self.assertTrue(self.may(e))
+        g.look("bitcoin: no server answers")  # one failed look: the last good one is still recent
+        self.assertTrue(self.may(e))
+        g.late = watching.FRESH + 1
+        said = g.ask({"op": "guard-state", "id": f"{ID}-bob", "nonce": "11" * 16})["receipt"]["body"]
+        self.assertEqual((said["status"], said["age"] > watching.FRESH), ("received", True), "the guardian does not claim it either")
+        self.assertFalse(self.may(e), "the last good look is too old")
+
+    def test_a_guardian_that_lost_the_package_is_given_it_again(self):
+        s, e = self.swap("bob", "bitcoin", "litecoin", LOCK)
+        self.hand(s, e)
+        shutil.rmtree(self.places[0].root / f"{ID}-bob")
+        self.assertFalse(self.may(e))
+        self.assertEqual(s.watched["g0"]["state"], "unknown")
+        self.hand(s, e)
+        self.assertTrue(self.may(e))
+
+    def test_an_old_false_or_foreign_receipt_proves_nothing(self):
+        s, e = self.swap("bob", "bitcoin", "litecoin", LOCK)
+        self.hand(s, e)
+        guard, honest = s.wallet.hub.guards[0], self.places[0].ask
+        self.assertTrue(self.may(e))
+        old = honest({"op": "guard-state", "id": f"{ID}-bob", "nonce": "11" * 16})
+        other = Guardian(self.root, "stranger")
+        # The very same package under the name of another swap, looked after too.
+        shutil.copytree(self.places[0].root / f"{ID}-bob", self.places[0].root / f"{'cd' * 16}-bob")
+        self.places[0].look()
+
+        def change(**more):
+            def ask(r):
+                out = honest(r)
+                out["receipt"]["body"].update(more)
+                return out
+            return ask
+
+        def stranger(r):
+            shutil.copytree(self.places[0].root / f"{ID}-bob", other.root / f"{ID}-bob", dirs_exist_ok=True)
+            other.look()
+            return other.ask(r)
+        for name, ask in {"replayed": lambda _r: old, "another swap": lambda r: honest(r | {"id": f"{'cd' * 16}-bob"}),
+                          "age": change(age=0), "status": change(status="active"), "stranger": stranger,
+                          "empty": lambda _r: {"receipt": None},
+                          "plain": lambda _r: {"receipt": {"body": {"status": "active"}, "sig": ""}}}.items():
+            if name in ("age", "status"):
+                self.places[0].late = 1
+                self.places[0].start()
+            guard.ask = ask
+            self.assertFalse(self.may(e), name)
+        self.places[0].late = 0
+        self.places[0].look()
+        guard.ask = honest
+        self.assertTrue(self.may(e))
+        guard.public = None  # a link code of an earlier version
+        self.assertFalse(self.may(e))
+        self.assertIn("new link code", e.notes[0])
+
+    def test_every_guardian_must_look_and_one_that_returns_is_enough_to_go_on(self):
+        s, e = self.swap("bob", "bitcoin", "litecoin", LOCK, guardians=2)
+        self.places[1].down = True
+        self.hand(s, e)
+        self.assertFalse(self.may(e), "one of two")
+        self.places[1].down = False
+        self.hand(s, e)
+        self.assertEqual([len(g.packages) for g in self.places], [1, 1])
+        self.assertTrue(self.may(e))
+        self.places[0].down = True
+        self.assertFalse(self.may(e))
+        self.assertEqual([s.watched[g]["state"] for g in ("g0", "g1")], ["unknown", "active"])
+
+    def test_nobody_else_can_replace_the_package(self):
+        """The other party knows the number and the terms of the swap, and the way to the guardian."""
+        s, e = self.swap("bob", "bitcoin", "litecoin", LOCK)
+        self.hand(s, e)
+        g, good = self.places[0], self.places[0].packages[0]
+        empty, name = good | {"points": {}}, f"{ID}-bob"
+
+        def give(package, number, key, name=name):
+            proof = self.keys[key].sign(watching.proof_digest(name, number, watching.digest(package)))[:-1].hex()
+            return g.ask({"op": "guard", "id": name, "package": package, "number": number, "proof": proof, "nonce": "11" * 16})
+        for bad in (lambda: give(empty, 9, "alice"), lambda: give(good, 0, "bob"), lambda: give(empty, 1, "bob", f"{ID}-alice"),
+                    lambda: g.ask({"op": "guard", "id": name, "package": empty, "number": 9, "nonce": "11" * 16}),
+                    lambda: g.ask({"op": "guard", "id": name, "package": empty, "number": 9, "proof": "00", "nonce": "11" * 16})):
+            with self.assertRaises(module.Fail):
+                bad()
+        e.side["long"] = side(False, ("bb" * 32, 0))
+        self.hand(s, e)
+        with self.assertRaisesRegex(module.Fail, "older"):  # its own first package, sent again by somebody who saw it
+            give(good, 1, "bob")
+        self.assertTrue(self.may(e))
+
+    def test_refunds_and_claims_never_ask_the_guardian(self):
+        """The whole engine with real terms: the guardian is gone, the time-lock has passed."""
+        for role, own, branch in (("bob", "short", "refund"), ("alice", "long", "refund"), ("bob", "long", "claim")):
+            sides = {"long": real_side(), "short": real_side()}
+            if branch == "claim":
+                sides["short"].views[0]["spends"][LOCK] = {"txid": "cc" * 32, "height": 95, "pushes": [b"s" * 32]}
+            e = module.GuardedEngine.__new__(module.GuardedEngine)
+            e.role, e.own, e.other = role, *(("long", "short") if role == "alice" else ("short", "long"))
+            e.secret, e.side, e.wallet, e.notes, e.sent = b"s" * 32, sides, None, [], []
+            e.terms = {"longLock": 90 if role == "alice" else 500, "shortLock": 80, "secretHash": hashlib.sha256(b"s" * 32).hexdigest()}
+            e.journal = Fake(last=lambda kind: {"raw": ""} if kind == "FUND" else None)
+            e.cover = lambda: self.fail("the guardian was asked")
+            e._look = lambda: None
+            e._spend = lambda leg, _point, how, *_, sent=e.sent: sent.append((leg, how))
+            e.state = lambda: None
+            e.tick()
+            self.assertIn((own, branch), e.sent, role)
+
+
+class Net:
+    """Two nodes of one network. `drop`: the payment arrives, the answer does not."""
+
+    def __init__(self, chain="litecoin"):
+        self.chain, self.pool, self.off, self.drop, self.refuse, self.sent = chain, set(), set(), False, False, []
+        self.nonce, self.valid, self.coins = 0, True, [{"txid": f"{n:064x}", "vout": 0, "value": 5 * 10**8} for n in (1, 2, 3)]
+        self.guards = []
+
+    def node(self, r):
+        op, n = r["op"], r.get("node", 0)
+        if n in self.off and op != "coins":
+            raise Unreachable("off")
+        raw = r.get("raw") or (r["params"][0] if r.get("method") in ("eth_sendRawTransaction", "sendTransaction") else None)
+        if raw is not None:
+            self.sent.append(raw)
+            if self.refuse:
+                raise module.Fail("bad-txns")
+            self.pool.add(self.name(raw))
+            if self.drop:
+                raise Unreachable("cut")
+            return self.name(raw)
+        if op == "coins":
+            return {"coins": [dict(c) for c in self.coins], "pending": 0, "height": 9}
+        if op == "known":
+            return r["txid"] in self.pool
+        if op == "balance":
+            return 10**19
+        return {"eth_getTransactionCount": lambda: hex(self.nonce), "eth_getCode": lambda: "0x",
+                "eth_getTransactionByHash": lambda: {} if r["params"][0] in self.pool else None,
+                "getLatestBlockhash": lambda: {"value": {"blockhash": "1" * 31 + "2"}},
+                "isBlockhashValid": lambda: {"value": self.valid},
+                "getSignatureStatuses": lambda: {"value": [{} if r["params"][0][0] in self.pool else None]}}[r["method"]]()
+
+    def name(self, raw):
+        if self.chain == "ethereum":
+            import eth_leg
+            return "0x" + eth_leg.keccak(bytes.fromhex(raw[2:])).hex()
+        if self.chain == "solana":
+            import base64
+            import sol_leg
+            return sol_leg.b58(base64.b64decode(raw)[1:65])
+        return self.txid
+
+
+class OneOrderOnePayment(unittest.TestCase):
+    PASSWORD = "essai-sans-valeur-7"
+    TO = {"litecoin": "0014" + "77" * 20, "ethereum": "77" * 20, "solana": "58" + "66" * 31}
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        (self.root / "vault").mkdir(mode=0o700)
+        self.box = vault.Locked(self.root / "vault")
+        self.box.answer({"op": "create", "password": self.PASSWORD})
+        self.signed = []
+
+    def wallet(self, net):
+        def ask(_self, request):
+            out = self.box.answer(json.loads(json.dumps(request)))
+            if request["op"] in ("send", "forward"):
+                self.signed.append(out["txid"])
+                net.txid = out["txid"]
+            return out
+        with mock.patch.object(module.Wallet, "vault", ask):
+            w = module.Wallet(self.root, net)
+        w.vault = lambda r: ask(w, r)
+        return w
+
+    def order(self, w, chain, number="01" * 16, **more):
+        to = destination.show(chain, self.TO[chain])
+        seen = w.quote({"chain": chain, "to": to, "amount": "100000000"})
+        return {"chain": chain, "to": to, "amount": seen["amount"], "fee": seen["fee"], "network": seen["network"], "order": number,
+                "password": self.PASSWORD} | more
+
+    def payments(self):
+        return len({json.loads(p.read_text())["txid"] for p in (self.root / "vault" / "orders").iterdir()})
+
+    def test_a_lost_answer_a_double_click_and_a_restart_give_the_same_payment(self):
+        for chain in ("litecoin", "ethereum", "solana"):
+            with self.subTest(chain):
+                self.setUp()
+                net = Net(chain)
+                w = self.wallet(net)
+                order, net.drop = self.order(w, chain), True
+                first = w.send(order)
+                self.assertEqual(first["state"], "unknown", "both nodes were cut after they took it")
+                net.drop = False
+                out = []
+                threads = [threading.Thread(target=lambda: out.append(w.send(order))) for _ in range(4)]
+                for t in threads:
+                    t.start()
+                for t in threads:
+                    t.join()
+                again = self.wallet(net)
+                out += [w.order(order["order"]), again.send(order), again.order(order["order"])]
+                self.assertEqual({(x["txid"], x["state"]) for x in out}, {(first["txid"], "sent")})
+                self.assertEqual((self.payments(), len(set(net.sent)), len(again.sent)), (1, 1, 1))
+                with self.assertRaisesRegex(module.Fail, "another payment"):
+                    w.send(order | {"amount": "1000000"})
+
+    def test_a_power_cut_between_the_signature_and_the_network(self):
+        net = Net()
+        w = self.wallet(net)
+        order = self.order(w, "litecoin")
+        with mock.patch.object(w, "_broadcast", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            w.send(order)
+        self.assertEqual(net.sent, [])
+        (self.root / "sent.json").unlink()  # worse: the power went off even before the wallet wrote it down
+        w = self.wallet(net)
+        self.assertEqual([(s["order"], s["state"]) for s in w.sent], [(order["order"], "unknown")])
+        self.assertEqual(len(w.coins("litecoin")["coins"]), 2, "its coin is not used for something else")
+        done = w.order(order["order"])
+        self.assertEqual((done["state"], self.payments(), len(net.sent)), ("sent", 1, 1), "the signed payment leaves, no other one")
+
+    def test_when_nobody_can_tell_nothing_is_signed_and_nothing_is_sent(self):
+        net = Net("ethereum")
+        w = self.wallet(net)
+        order, net.off = self.order(w, "ethereum"), {0, 1}
+        with self.assertRaises(module.Fail):
+            w.send(order)  # nothing could even be prepared
+        self.assertEqual(w.order(order["order"]), {"state": "none"})
+        net.off = set()
+        net.drop = True
+        w.send(order)
+        net.drop, net.pool, net.off = False, set(), {1}
+        self.assertEqual((w.order(order["order"])["state"], len(net.sent)), ("unknown", 2), "one silent node is a doubt: not sent again")
+        net.off = set()
+        self.assertEqual((w.order(order["order"])["state"], self.payments()), ("sent", 1))
+
+    def test_an_expired_payment_is_said_to_be_so_and_never_replaced(self):
+        for chain in ("ethereum", "solana"):
+            with self.subTest(chain):
+                self.setUp()
+                net = Net(chain)
+                w = self.wallet(net)
+                order, net.drop = self.order(w, chain), True
+                w.send(order)
+                net.drop, net.pool, net.nonce, net.valid = False, set(), 1, False
+                sent = len(net.sent)
+                for _ in range(2):
+                    self.assertEqual(w.send(order)["state"], "expired")
+                self.assertEqual((self.payments(), len(net.sent)), (1, sent))
+
+    def test_a_payment_that_went_through_is_not_called_expired(self):
+        net = Net("ethereum")
+        w = self.wallet(net)
+        order, net.drop = self.order(w, "ethereum"), True
+        w.send(order)
+        net.nonce = 1  # in a block: its own nonce is used
+        self.assertEqual(w.order(order["order"])["state"], "sent")
+
+    def test_a_second_payment_that_the_user_wants(self):
+        net = Net()
+        w = self.wallet(net)
+        one = w.send(self.order(w, "litecoin"))
+        r = {"chain": "litecoin", "to": destination.show("litecoin", self.TO["litecoin"]), "amount": "100000000"}
+        self.assertEqual(w.quote(r)["similar"]["state"], "sent", "the user is told")
+        two = w.send(self.order(w, "litecoin", "02" * 16))
+        self.assertNotEqual(one["txid"], two["txid"])
+        self.assertEqual((one["state"], two["state"], self.payments()), ("sent", "sent", 2))
+
+    def test_a_refused_payment_frees_its_coins_and_is_not_sent_later(self):
+        net = Net()
+        w = self.wallet(net)
+        order, net.refuse = self.order(w, "litecoin"), True
+        with self.assertRaisesRegex(module.Fail, "refused this payment"):
+            w.send(order)
+        net.refuse, sent = False, len(net.sent)
+        self.assertEqual(w.order(order["order"])["state"], "refused")
+        self.assertEqual((len(net.sent), len(w.coins("litecoin")["coins"])), (sent, 3))
+
+    def test_the_quote_says_the_whole_fee(self):
+        net = Net()
+        fee = vault.network_fee("litecoin", 1, 2)
+        net.coins = [{"txid": "01" * 32, "vout": 0, "value": 10**8 + fee + 1_500}]
+        w = self.wallet(net)
+        order = self.order(w, "litecoin")
+        self.assertEqual(order["fee"], str(fee + 1_500))
+        self.assertEqual(w.send(order)["fee"], order["fee"])
 
 
 def real_side(tip=100, height=90):
@@ -152,5 +514,7 @@ class Present(unittest.TestCase):
                 with self.assertRaisesRegex(module.Fail, "out of date"):
                     step(r)
 
+
 if __name__ == "__main__":
+    os.umask(0o077)
     unittest.main()

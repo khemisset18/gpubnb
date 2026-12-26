@@ -3,35 +3,51 @@
 
     vault.py <directory>          answers on <directory>/vault.sock and, for each swap, on <directory>/swaps/<id>.sock
 
-It signs four things and nothing else, so that even a hijacked wallet or web page cannot send coins to a stranger:
+Without the password it signs five things and nothing else, so that even a hijacked wallet or web page cannot send coins
+to a stranger:
 
   deposit   the lock of a swap opened here, for the exact script and amount of its terms; change comes back
   claim and refund of that swap, towards the user's own address (policy of signer_service.py)
   gas       from the user's Ethereum or Solana account to the user's own account of one swap, and `sweep` back
   child     from one of the user's coins to the user, to speed up a payment
+  guard-proof  not a payment: "this package for the guardian comes from me" (watching.py)
+
+With the password, it pays an address that the user typed. Each of these orders has a number, given by the page when the
+user confirms. The network, address, amount and dearest fee belong to that number, and the signed payment is written down
+here before anybody else sees it: the same number asked again gives the same payment, never a second one.
 
 All keys come from one 32-byte seed (HKDF, RFC 5869): the backup is that seed. The seed never leaves this process,
-except through `backup`, which asks for the password again. On disk it is closed by that password (lockbox.py). While
-the vault is open, the keys OpenSSL needs are files in memory (/dev/shm), private to this Unix user and removed when it
-closes. After every start the vault is locked: until the password is typed it signs nothing, only the guardian works.
-A program already running as this Unix user while the vault is open is out of reach of this protection.
+except through `backup`, which asks for the password again. On disk it is closed by that password (lockbox.py). The keys
+of an open vault are only in the memory of this process: no file, not even in /dev/shm, and no other program is given
+one. The process leaves no core dump and the system refuses that others read its memory (main). After every start the
+vault is locked: until the password is typed it signs nothing, only the guardian works.
+What this does not stop: a program already running as this Unix user can ask on the socket what the wallet may ask, wait
+for the password on the page, or replace these files. Only a separate device with its own screen would (not done).
 """
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import hmac
 import json
 import os
 import re
+import resource
 import shutil
 import signal
 import struct
 import sys
 import threading
+import time
 from pathlib import Path
 
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import ec, ed25519, utils
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import CHAIN_ID, CHAINS, GAS, GAS_PRICE, Fail, alone, leave_with_parent, require, serve, write_json  # noqa: E402
+from common import (CHAIN_ID, CHAINS, GAS, GAS_PRICE, Fail, alone, leave_with_parent, network_id, require, serve,  # noqa: E402
+                    write_json)
 
 import destination  # noqa: E402
 import lockbox  # noqa: E402
@@ -42,10 +58,10 @@ import sol_leg  # noqa: E402
 import taproot  # noqa: E402
 from account_terms import ACCOUNT_CHAINS  # noqa: E402
 from doge_leg import legacy_sighash, serialize_legacy_tx  # noqa: E402
-from lab_nodes import FileKey  # noqa: E402
 from segwit_v0 import bip143_digest, dsha, serialize_witness_tx  # noqa: E402
-from signer_service import SolanaKey  # noqa: E402
+from native_regtest import encode_der  # noqa: E402
 from swap_engine import check_terms, scripts  # noqa: E402
+from watching import proof_digest  # noqa: E402
 
 UTXO = ("bitcoin", "litecoin", "dogecoin", "zcash", "bitcoin-cash", "pearl")
 RATE = {"bitcoin": 2, "litecoin": 10, "dogecoin": 1_000, "bitcoin-cash": 2, "pearl": 2}  # atomic units per byte
@@ -60,6 +76,40 @@ def hkdf(seed: bytes, label: str, size: int) -> bytes:
         block = hmac.new(key, block + label.encode() + bytes([len(out) // 32 + 1]), hashlib.sha256).digest()
         out += block
     return out[:size]
+
+
+class CoinKey:
+    """secp256k1 key held in this process. Signs with the `cryptography` library (OpenSSL), except the Schnorr form that
+    Pearl needs, which that library does not offer: taproot.py, checked against the vectors of BIP 340."""
+
+    def __init__(self, secret: int):
+        self._secret, self._key = secret, ec.derive_private_key(secret, ec.SECP256K1())
+        self.public = self._key.public_key().public_bytes(Encoding.X962, PublicFormat.CompressedPoint)
+
+    def sign(self, digest: bytes) -> bytes:
+        require(len(digest) == 32, "32-byte digest required")
+        r, s = utils.decode_dss_signature(self._key.sign(digest, ec.ECDSA(utils.Prehashed(hashes.SHA256()))))
+        return encode_der(r, min(s, taproot.N - s)) + b"\x01"  # low S, SIGHASH_ALL
+
+    def schnorr(self, digest: bytes) -> bytes:
+        return taproot.schnorr_sign(self._secret, digest, os.urandom(32))
+
+    def __repr__(self):
+        return f"CoinKey({self.public.hex()})"
+
+
+class AccountKey:
+    """Ed25519 key of a Solana account, held in this process."""
+
+    def __init__(self, secret: bytes):
+        self._key = ed25519.Ed25519PrivateKey.from_private_bytes(secret)
+        self.public = self._key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+
+    def sign(self, message: bytes) -> bytes:
+        return self._key.sign(message)
+
+    def __repr__(self):
+        return f"AccountKey({self.public.hex()})"
 
 
 DUST = {c: 10_000_000 if c == "dogecoin" else 2_000 for c in UTXO}  # smallest output worth making
@@ -103,8 +153,8 @@ def legacy_output(raw: bytes, vout: int) -> int:
 
 
 def memory_directory(root: Path) -> Path:
-    """Keys of an open vault: in memory, never on the disk. The name is fixed, so what a power cut or a kill -9 left
-    behind is found and removed."""
+    """Where earlier versions put the keys of an open vault. Nothing is written there any more; what a killed one left
+    behind is still found and removed."""
     return Path("/dev/shm") / f"gpubnb-{os.getuid()}-{hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:16]}"
 
 
@@ -158,7 +208,7 @@ class Locked:
                 seed = lockbox.open_box(self._stored(), r["password"])
                 if op == "send":  # the only payment to somebody else: never without the password
                     require(self.vault is not None, "the vault is locked")
-                    return self.vault.send(r)
+                    return self.vault.order(r)
                 if op == "payout":  # or this one, agreed before the swap: see Vault.forward
                     require(self.vault is not None, "the vault is locked")
                     return self.vault.payout(r["id"], r["chain"], r["to"])
@@ -175,44 +225,24 @@ class Locked:
 class Vault:
     def __init__(self, root: Path, seed: bytes):
         self.root, self.seed, self.keys, self.lock, self.forwarding = root, seed, {}, threading.Lock(), threading.Lock()
-        for name in ("swaps", "payouts"):
+        for name in ("swaps", "payouts", "orders"):
             (root / name).mkdir(mode=0o700, exist_ok=True)
         forget_keys(root)
-        self.memory = memory_directory(root)
-        self.memory.mkdir(mode=0o700)
         for opened in sorted((root / "swaps").glob("*.json")):
             self._listen(opened.stem)
 
     # --- keys --------------------------------------------------------------------------------
-    def _write(self, path: Path, der: bytes) -> None:
-        raw = path.with_suffix(".der")
-        fd = os.open(raw, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "wb") as f:
-            f.write(der)
-        SolanaKey._ssl("pkey", "-inform", "DER", "-in", str(raw), "-out", str(path))  # pylint: disable=protected-access
-        path.chmod(0o600)
-        raw.unlink()
-
-    def key(self, label: str) -> FileKey:
+    def key(self, label: str) -> CoinKey:
         """secp256k1 key of this label: wallet-<chain>, or swap-<id>."""
         with self.lock:
             if label not in self.keys:
-                path = self.memory / f"{label}.pem"
-                if not path.exists():
-                    secret = int.from_bytes(hkdf(self.seed, "secp256k1:" + label, 48), "big") % (taproot.N - 1) + 1
-                    self._write(path, bytes.fromhex("302e0201010420") + secret.to_bytes(32, "big")
-                                + bytes.fromhex("a00706052b8104000a"))
-                self.keys[label] = FileKey(path)
+                self.keys[label] = CoinKey(int.from_bytes(hkdf(self.seed, "secp256k1:" + label, 48), "big") % (taproot.N - 1) + 1)
             return self.keys[label]
 
-    def solana(self, label: str) -> SolanaKey:
+    def solana(self, label: str) -> AccountKey:
         with self.lock:
             if "s:" + label not in self.keys:
-                path = self.memory / f"{label}.ed25519.pem"
-                if not path.exists():
-                    self._write(path, bytes.fromhex("302e020100300506032b657004220420")
-                                + hkdf(self.seed, "ed25519:" + label, 32))
-                self.keys["s:" + label] = SolanaKey(path)
+                self.keys["s:" + label] = AccountKey(hkdf(self.seed, "ed25519:" + label, 32))
             return self.keys["s:" + label]
 
     def accounts(self, label: str) -> dict:
@@ -318,15 +348,45 @@ class Vault:
         txid, raw = self._sign(chain, coins, outputs, branch)
         return {"txid": txid, "raw": raw.hex()}
 
+    def _order(self, number) -> Path:
+        require(isinstance(number, str) and ID.fullmatch(number) is not None, "bad order number")
+        return self.root / "orders" / f"{number}.json"
+
+    def order_of(self, number: str) -> dict | None:
+        path = self._order(number)
+        return json.loads(path.read_text()) if path.exists() else None
+
+    def order(self, r: dict) -> dict:
+        """One confirmation of the user, one payment. Written down before the answer leaves."""
+        with self.forwarding:
+            chain, known = r["chain"], self.order_of(r["order"])
+            asked = {"network": r["network"], "chain": chain, "to": str(r["to"]).strip(), "amount": str(int(r["amount"])),
+                     "maxFee": str(int(r["fee"]))}
+            if known:
+                require(all(known[k] == v for k, v in asked.items()), "this order number was used for another payment")
+                return known
+            require(asked["network"] == network_id(chain), "this order is for another network")
+            done = self.send(r)
+            require(int(done["fee"]) <= int(asked["maxFee"]), "the network fee has changed: check again")
+            # Same account, same amount, same moment: that would be the very same transaction, paid once and shown twice.
+            for path in (self.root / "orders").glob("*.json"):
+                require(json.loads(path.read_text())["txid"] != done["txid"], "same payment signed a moment ago: wait a little")
+            known = {**asked, **done, "order": r["order"], "at": int(time.time()), "nonce": r.get("nonce"),
+                     "blockhash": r.get("blockhash"), "points": [f"{c['txid']}:{c['vout']}" for c in r.get("coins") or []]}
+            write_json(self._order(r["order"]), known)
+            return known
+
     def send(self, r: dict) -> dict:
-        """The user sends their coins to an address they typed. This program reads the address by itself."""
+        """The user sends their coins to an address they typed. This program reads the address by itself. `fee` in the
+        answer is the most that this very payment can cost, not what the wallet said."""
         chain, value = r["chain"], int(r["amount"])
         to = destination.parse(chain, r["to"])
         require(value > 0, "nothing to send")
         if chain in ACCOUNT_CHAINS:
             require(to.hex() != self.accounts("wallet-main")[chain], "this is the address of this wallet")
+            units = 300_000 if r.get("new") else 21_000
             return self._pay(chain, "wallet-main", to, value, nonce=r.get("nonce"), blockhash=r.get("blockhash"),
-                             units=300_000 if r.get("new") else 21_000)
+                             units=units) | {"fee": str(units * GAS_PRICE if chain == "ethereum" else sol_leg.BASE_FEE)}
         coins = r["coins"]
         require(chain in UTXO and 0 < len(coins) <= MAX_INPUTS, "not a coin chain, or too many coins")
         require(to != self.spk(chain), "this is the address of this wallet")
@@ -335,7 +395,7 @@ class Vault:
         require(value >= DUST[chain], f"{chain}: amount too small for the network")
         outputs = [(value, to)] + ([(change, self.spk(chain))] if change >= DUST[chain] else [])
         txid, raw = self._sign(chain, coins, outputs, r.get("branch"))
-        return {"txid": txid, "raw": raw.hex()}
+        return {"txid": txid, "raw": raw.hex(), "fee": str(sum(c["value"] for c in coins) - sum(v for v, _ in outputs))}
 
     # What a swap brings can go on to an address of the user, typed with the password before the swap starts.
     def _payout(self, swap: str) -> Path:
@@ -423,6 +483,13 @@ class Vault:
             return order and {k: order[k] for k in ("chain", "to")}
         if op == "forward":
             return self.forward(r)
+        if op == "order-of":  # signed already, for the address the user typed: nothing new can come out of it
+            return self.order_of(r["order"])
+        if op == "orders":
+            return [json.loads(p.read_text()) for p in sorted((self.root / "orders").glob("*.json"))]
+        if op == "guard-proof":
+            role = self.opened(r["id"])["role"]
+            return self.key("swap-" + r["id"]).sign(proof_digest(f"{r['id']}-{role}", r["number"], r["package"]))[:-1].hex()
         if op == "child":
             return self.child(r["chain"], r["coin"], r["fee"])
         if op == "gas":
@@ -473,8 +540,15 @@ def _signer_socket(path: Path, reply) -> None:
                     continue
 
 
+def close_memory() -> None:
+    """No core dump, and no other program of this user may read this process (ptrace, /proc/<pid>/mem)."""
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    require(ctypes.CDLL(None, use_errno=True).prctl(4, 0, 0, 0, 0) == 0, "PR_SET_DUMPABLE refused")
+
+
 def main():
     os.umask(0o077)
+    close_memory()
     root = Path(sys.argv[1])
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     require(root.stat().st_mode & 0o077 == 0, "the vault directory must be private")

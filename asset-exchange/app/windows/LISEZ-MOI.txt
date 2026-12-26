@@ -16,6 +16,8 @@ ESSAYER
      Recopiez le code de sauvegarde sur papier.
   3. Dans « Portefeuille », copiez l'adresse et demandez des pièces de test
      gratuites à un distributeur (« faucet ») Signet, Sepolia ou Devnet.
+     Le gardien en a besoin aussi, pour payer les frais ETH et SOL : ses adresses
+     sont dans la fenêtre noire. Sans cela, aucun dépôt ETH ou SOL ne part.
   4. La première personne crée une offre, la deuxième l'accepte, la première
      confirme. Laissez le PC allumé : comptez une à deux heures, parfois plus,
      car les blocs de test sont lents.

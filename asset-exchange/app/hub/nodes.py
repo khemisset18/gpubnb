@@ -30,6 +30,7 @@ import sol_leg  # noqa: E402
 from account_nodes import JsonRpc  # noqa: E402
 from account_terms import ACCOUNT_CHAINS  # noqa: E402
 from guardian import FINAL, Courier, Guardian  # noqa: E402
+from watching import Keeper  # noqa: E402
 from lab_nodes import Daemon, EphemeralKey, FileKey, Node, Pair, atomic, require_isolation  # noqa: E402
 from signer_service import SolanaKey  # noqa: E402
 
@@ -237,6 +238,7 @@ class Hub:
     def __init__(self, config: dict, root: Path, names: list[str]):
         self.root, self.chains, self.guards, self.given = root, {}, {}, {}
         self.stop, self.problems, self.clock = threading.Event(), {}, root / "clock.json"
+        self.guard_lock = threading.Lock()
         errors = []
 
         def start(name):
@@ -256,14 +258,17 @@ class Hub:
         if errors:
             self.close()
             raise Fail("; ".join(errors))
-        self.courier = Courier(root / "courier")
+        self.courier, self.keeper = Courier(root / "courier"), Keeper(root)
         for name in ACCOUNT_CHAINS:
             if name in self.chains and self._balance(name, self.courier.addresses[name]) < FAUCET[name] // 5:
                 self.chains[name].give(self.courier.addresses[name], FAUCET[name])
         (root / "guards").mkdir(exist_ok=True)
         for folder in (root / "guards").iterdir():
             if not (folder / "over").exists():
-                self._watch(folder)
+                try:
+                    self._watch(folder)
+                except (Fail, KeyError, OSError, TypeError, ValueError) as error:  # one bad file leaves the others alone
+                    print(folder.name, f"unreadable package: {error}"[:300], flush=True)
 
     # --- guardian ----------------------------------------------------------------------------
     def _watch(self, folder: Path):
@@ -271,22 +276,29 @@ class Hub:
         nodes = {leg: self.chains[terms[leg]].pair.nodes for leg in ("long", "short")}
         self.guards[folder.name] = Guardian(folder, self.courier, nodes=nodes)
 
-    def guard(self, key: str, package: dict) -> dict:
-        import re
-        require(re.fullmatch(r"[0-9a-f]{32}-(alice|bob)", key) and key.endswith(package.get("party", "?")), "bad name")
+    def guard(self, key: str, package: dict, r: dict) -> dict:
         require(all(package["terms"][leg] in self.chains for leg in ("long", "short")), "unknown chain")
-        folder = self.root / "guards" / key
-        Guardian.install(folder, package)
-        self._watch(folder)
-        return {"points": package["points"]}
+        folder = self.root / "guards" / Path(key).name
+        with self.guard_lock:
+            self.keeper.admit(key, folder, r)
+            Guardian.install(folder, package)
+            self.keeper.admitted(folder, r["number"])
+            if not (folder / "over").exists():
+                self._watch(folder)
+        return {"points": package["points"], "receipt": self.keeper.receipt(key, folder, r.get("nonce"))}
 
     def _guard_round(self):
+        if (self.root / "guardian.off").exists():  # test/failures.sh: this guardian fails, its networks go on
+            return
         for key, guardian in list(self.guards.items()):
             try:
                 state = guardian.tick()
                 self.problems.pop(key, None)
+                self.keeper.looked(key, guardian.package, next(
+                    (f"{s.chain}: no server answers" for s in guardian.side.values() if not s.views), None))
             except Exception as error:  # pylint: disable=broad-except
                 self.problems[key] = str(error)[:200]
+                self.keeper.looked(key, guardian.package, str(error)[:200])
                 continue
             if state["notes"]:
                 print(time.strftime("%H:%M:%S"), key, state["notes"], flush=True)
@@ -362,11 +374,12 @@ class Hub:
         if op == "info":
             return self.info()
         if op == "guard":
-            return self.guard(r["id"], r["package"])
+            return self.guard(r["id"], r["package"], r)
         if op == "guard-state":
             folder = self.root / "guards" / Path(r["id"]).name
             log = folder / "actions.log"
             return {"known": folder.exists(), "over": (folder / "over").exists(),
+                    "receipt": self.keeper.receipt(r["id"], folder, r["nonce"]) if r.get("nonce") else None,
                     "actions": [json.loads(x) for x in log.read_text().splitlines()[-5:]] if log.exists() else []}
         chain, node = self._node(r)
         if op == "height":
@@ -376,6 +389,8 @@ class Hub:
             view["outputs"] = [[*p, o] for p, o in view["outputs"].items()]
             view["spends"] = [[*p, s | {"pushes": [x.hex() for x in s["pushes"]]}] for p, s in view["spends"].items()]
             return view
+        if op == "known":
+            return node.known(r["txid"])
         if op == "send":
             chain.needed = time.monotonic()
             return node.send(bytes.fromhex(r["raw"]))
@@ -416,7 +431,8 @@ class Hub:
                             "seconds": CHAINS[name]["seconds"] / SPEED if name != "solana" else 0.4,
                             "contract": getattr(chain.pair, "contract", None), "network": getattr(chain.pair, "network", None),
                             "problem": self.problems.get(name)}
-        return {"speed": SPEED, "profile": PROFILE, "chains": chains, "watching": len(self.guards), "mode": "TEST", "realFunds": False}
+        return {"speed": SPEED, "profile": PROFILE, "chains": chains, "watching": len(self.guards), "mode": "TEST", "realFunds": False,
+                "guardian": self.keeper.public}
 
     def close(self):
         self.stop.set()

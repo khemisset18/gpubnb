@@ -174,5 +174,15 @@ class EsploraNode(Node):
         self._check()
         return _hash(self._get("/tx", raw.hex()))
 
+    def known(self, txid: str) -> bool:
+        self._check()
+        status, raw = self._ask("GET", f"/tx/{_hash(txid)}/status")
+        if status == 404:
+            return False
+        if status != 200:
+            raise Unreachable(f"{self.url.netloc}: no answer about a transaction ({status})")
+        with self._strict():
+            return type(json.loads(raw)["confirmed"]) is bool
+
     def _rpc(self, method: str, *params, **_):
         raise RpcError(f"{method}: not offered by this kind of server")

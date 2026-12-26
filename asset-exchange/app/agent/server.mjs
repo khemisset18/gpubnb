@@ -19,7 +19,7 @@ import { createOfferBook } from "../../core/src/p2p-offer-book.mjs";
 import { assertDirectOffer, listDirectPairs } from "../../core/src/exchange-policy.mjs";
 import { generateMakerKey, signCancellation, signOffer } from "../../wallet-agent/p2p-book-signer.mjs";
 import { openMessage, writeMessage } from "../messages.mjs";
-import { askSocketText, readBody, saveJson } from "../hub/gateway.mjs";
+import { LOOPBACK, askSocketText, readBody, saveJson } from "../hub/gateway.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB = join(HERE, "../../../apps/web");
@@ -67,13 +67,22 @@ export const asset = (chain) => createAssetIdentity({ chainId: chain, networkId:
   assetId: `${TICKERS[chain]}_NATIVE`, decimals: DECIMALS[chain] ?? 8 });
 
 export function readLink(code) {
+  let links;
   try {
-    const { h, p, t } = JSON.parse(Buffer.from(String(code).trim(), "base64url").toString("utf8"));
-    need(/^[A-Za-z0-9.-]{1,253}$/.test(h) && Number.isInteger(p) && p > 0 && p < 65536 && /^[A-Za-z0-9_-]{16,64}$/.test(t), "x");
-    return { host: h, port: p, token: t };
+    // g: public key of the guardian, checked on each of its answers. w: other guardians that run by themselves.
+    const { h, p, t, g, w = [] } = JSON.parse(Buffer.from(String(code).trim(), "base64url").toString("utf8"));
+    links = [{ h, p, t, g }, ...w].map((x) => {
+      need(/^[A-Za-z0-9.-]{1,253}$/.test(x.h) && Number.isInteger(x.p) && x.p > 0 && x.p < 65536 && /^[A-Za-z0-9_-]{16,64}$/.test(x.t)
+        && (x.g === undefined || /^[0-9a-f]{64}$/.test(x.g)), "x");
+      return { host: x.h, port: x.p, token: x.t, ...(x.g && { guardian: x.g }) };
+    });
   } catch {
     throw new Refused("Code de liaison illisible. Copiez-le en entier.");
   }
+  need(links.every((x) => LOOPBACK.includes(x.host)), "Liaison refusée : ce carnet est sur un autre ordinateur, et la liaison ne serait pas chiffrée.");
+  need(links.every((x) => x.guardian), "Ce code de liaison est ancien : il ne dit pas qui est le gardien. Demandez-en un nouveau.");
+  need(new Set(links.map((x) => x.guardian)).size === links.length, "Le même gardien est compté deux fois dans ce code de liaison.");
+  return links.length > 1 ? { ...links[0], guardians: links.slice(1) } : links[0];
 }
 
 // The terms travel as JSON text written by Python: amounts of ETH are larger than what JavaScript numbers hold. They are
@@ -113,6 +122,7 @@ export class Exchange {
 
   #hubHttp(url, body, timeout = 20_000) {
     return new Promise((resolve, reject) => {
+      if (!LOOPBACK.includes(this.link.host)) throw new Refused("Liaison refusée : elle ne serait pas chiffrée.");
       const text = JSON.stringify(body);
       const r = httpRequest({ host: this.link.host, port: this.link.port, path: url, method: "POST", timeout, headers: {
         Authorization: `Bearer ${this.link.token}`, "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) } }, (answer) => {
@@ -382,7 +392,12 @@ export class Exchange {
       case "/api/quote": return (await this.askWallet({ op: "quote", chain: body.chain, to: String(body.to ?? ""), amount: amountOf(body) })).value;
       case "/api/address": return (await this.askWallet({ op: "check-address", chain: body.chain, to: String(body.to ?? "") })).value;
       case "/api/send": {
-        const value = (await this.askWallet({ op: "send", chain: body.chain, to: String(body.to ?? ""), amount: atomic(body.amount), fee: atomic(body.fee), password: String(body.password ?? "") })).value;
+        const value = (await this.askWallet({ op: "send", chain: body.chain, to: String(body.to ?? ""), amount: atomic(body.amount), fee: atomic(body.fee), order: number(body.order), network: String(body.network ?? ""), password: String(body.password ?? "") })).value;
+        for (const k of ["balances", "sent"]) if (this.cache[k]) this.cache[k].at = 0;
+        return value;
+      }
+      case "/api/order": {
+        const value = (await this.askWallet({ op: "order", order: number(body.order) })).value;
         for (const k of ["balances", "sent"]) if (this.cache[k]) this.cache[k].at = 0;
         return value;
       }
@@ -451,6 +466,9 @@ export function explain(text) {
   if (/nothing to send/.test(text)) return "Indiquez un montant.";
   if (/network fee has changed/.test(text)) return "Les frais de réseau ont changé. Vérifiez de nouveau. Rien n'a été envoyé.";
   if (/network refused this payment/.test(text)) return "Le réseau a refusé ce paiement. Rien n'est sorti du portefeuille.";
+  if (/order number was used/.test(text)) return "Cet ordre existe déjà avec d'autres détails. Rien n'a été envoyé.";
+  if (/same payment signed a moment ago/.test(text)) return "Le même paiement vient d'être signé. Attendez une minute avant d'en faire un second.";
+  if (/another network/.test(text)) return "Cet ordre est pour un autre réseau. Rien n'a été envoyé.";
   if (/clock of this computer is late/.test(text)) return "L'horloge de cet ordinateur est en retard. Réglez l'heure, puis réessayez. Rien n'est risqué en attendant.";
   if (/out of date/.test(text)) return "Un réseau n'a pas produit de bloc récemment. Réessayez dans quelques minutes : rien n'est engagé.";
   if (/vault is locked/.test(text)) return "Le portefeuille est verrouillé.";
@@ -463,6 +481,10 @@ export function explain(text) {
 function atomic(value) {
   need(/^[1-9][0-9]{0,29}$/.test(String(value ?? "")), "Montant incorrect.");
   return String(value);
+}
+function number(value) {
+  need(/^[0-9a-f]{32}$/.test(String(value ?? "")), "Numéro d'ordre incorrect.");
+  return value;
 }
 const amountOf = (body) => (body.amount === "all" ? "all" : toAtomic(body.amount, body.chain));
 

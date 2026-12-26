@@ -107,6 +107,16 @@ try {
   await a.click("Vérifier", "#form-send"); await a.has("ne peut pas être annulé", 10, "dialog"); await a.shot("envoyer");
   await a.type("send-password", password); await a.click("Envoyer", "dialog"); await a.has("Transmis au réseau", 20);
   await a.until("one more payment", `return document.querySelectorAll("#sent tbody tr").length===${before + 1}`, 15); await a.shot("envoye");
+  // The answer of the next payment is lost on the way. The user presses the button again: the same payment, not another one.
+  await a.until("change back", 'const r=[...document.querySelectorAll("#balances tr")].find(x=>x.innerText.includes("Litecoin"));return parseFloat(r.cells[1].innerText.replace(/\\s/g,"").replace(",","."))>=1', 60);
+  await a.js('const f=window.fetch;window.fetch=async(...x)=>{const r=await f(...x);if(x[0]==="/api/send"&&!window.lost){window.lost=true;throw new TypeError("réponse perdue")}return r}');
+  await a.choose("send-chain", "litecoin"); await a.js('document.getElementById("send-to").value="";document.getElementById("send-amount").value=""');
+  await a.type("send-to", target); await a.type("send-amount", "0,25"); await a.click("Vérifier", "#form-send"); await a.has("Vous avez déjà envoyé ce montant", 10, "dialog"); await a.shot("deja-envoye");
+  await a.type("send-password", password); await a.click("Envoyer", "dialog");
+  await a.until("answer lost", "return window.lost===true&&localStorage.getItem('gpubnb-exchange-order')!==null", 20);
+  await a.click("Vérifier", "#form-send"); await a.has("Le réseau confirme dans quelques minutes", 20, "body"); await a.shot("reponse-perdue");
+  await sleep(3000);
+  if (await a.js(`return document.querySelectorAll("#sent tbody tr").length!==${before + 2}||document.querySelector("dialog").open||localStorage.getItem('gpubnb-exchange-order')!==null`)) problems.push("a lost answer made another payment");
   // The change of that payment can be used again after its first block.
   await a.until("change confirmed", 'const r=[...document.querySelectorAll("#balances tr")].find(x=>x.innerText.includes("Litecoin"));return parseFloat(r.cells[1].innerText.replace(/\\s/g,"").replace(",","."))>=1', 60);
   await a.click("Réseaux"); await a.has("bloc"); await a.shot("reseaux");
@@ -128,6 +138,7 @@ try {
   await a.type("payout-password", password); await a.click("Utiliser cette adresse", "dialog"); await a.has("Votre dépôt de 0,5 LTC");
   console.log(`${Math.round((Date.now() - started) / 1000)}s swap confirmed`);
   await b.has("Si l'autre personne disparaît", 60); await b.shot("en-cours");
+  await b.has("suivi actif", 60); await b.shot("gardien");
   await b.size(390, 800); await sleep(500); await b.shot("telephone");
   if (await b.js("return document.documentElement.scrollWidth>innerWidth")) problems.push("the page is wider than a phone");
   await b.until("settled", 'return !document.querySelector("#running").children.length&&document.querySelector("#history").innerText.includes("Échange réussi")', 90);

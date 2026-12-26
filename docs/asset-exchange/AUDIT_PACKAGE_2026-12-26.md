@@ -1,6 +1,6 @@
 # Exchange : dossier de relecture
 
-État au 26 décembre 2026, branche `qualification/exchange-finish`. Pour une personne qui n'a pas écrit ce code. Il complète `AUDIT_PACKAGE_2026-12-19.md` (moteur et scripts BTC, LTC, DOGE, ZEC, BCH, PRL) avec Ethereum, Solana, le gardien et l'application. L'auteur est une IA (Claude) : aucune relecture indépendante n'a encore eu lieu.
+État au 26 décembre 2026, branche `qualification/exchange-finish`. Pour une personne qui n'a pas écrit ce code. Durcissement du même jour (gardien, envoi, coffre, passerelle) : `HARDENING_2026-12-26.md`. Il complète `AUDIT_PACKAGE_2026-12-19.md` (moteur et scripts BTC, LTC, DOGE, ZEC, BCH, PRL) avec Ethereum, Solana, le gardien et l'application. L'auteur est une IA (Claude) : aucune relecture indépendante n'a encore eu lieu.
 
 Le programme n'accepte que des réseaux de test. Aucun fonds réel n'a été utilisé.
 
@@ -22,6 +22,7 @@ Chemins sous `asset-exchange/`. Environ 4 000 lignes pour cette partie.
 | 2 | `app/agent/vault.py` | Seul fichier qui a les clés. Un portefeuille piraté peut-il obtenir une signature hors d'un échange accepté ou d'un envoi confirmé par mot de passe ? |
 | 3 | `app/agent/lockbox.py` | Mot de passe et code de sauvegarde : scrypt, HKDF et AES-256-GCM sont-ils bien assemblés ? |
 | 4 | `qualification/pairs/guardian.py` | Un gardien malhonnête peut-il faire plus que ne rien faire ? |
+| 4b | `app/watching.py`, `app/hub/watch.py` | Un reçu peut-il être rejoué, falsifié, ou dire « suivi actif » à tort ? Un dossier peut-il être remplacé par un autre que son propriétaire ? |
 | 5 | `app/agent/wallet.py` | `GuardedEngine` : un dépôt peut-il partir sans gardien, ou sur une vue périmée ? Un paiement peut-il partir deux fois ? |
 | 6 | `qualification/pairs/account_nodes.py`, `eth_leg.py`, `sol_leg.py` | Finalité, confirmations et lecture des contrats |
 | 7 | `app/agent/destination.py` | Une adresse fausse, ou d'un autre réseau, peut-elle être acceptée ? |
@@ -35,17 +36,17 @@ Le contrat Ethereum est `EtherSwap` de Boltz, non modifié (`qualification/accou
 
 Celles du dossier du 19 décembre, plus :
 
-1. Personne ne dépose ETH ou SOL, et Bob ne dépose rien, tant que le gardien n'a pas son dossier.
+1. Personne ne dépose ETH ou SOL, et Bob ne dépose rien, tant que chaque gardien n'a pas prouvé qu'il suit son dossier à cet instant.
 2. Aucun dépôt et aucune première révélation du secret si les deux serveurs d'une monnaie ne montrent pas exactement le même état **récent**.
 3. Le coffre ne signe pour une adresse étrangère qu'avec le mot de passe, et jamais plus que ce que l'échange a rapporté.
-4. Demander deux fois le même paiement donne la même transaction.
+4. Demander deux fois le même paiement (même numéro d'ordre) donne la même transaction. Un ordre incertain n'est jamais remplacé par un nouveau sans l'utilisateur.
 5. Une commission autre que 0 rend les conditions invalides.
 
 ## Points faibles connus
 
-- **Gardien et Bob absents ensemble** jusqu'à la date d'Alice : Bob peut perdre.
-- **Un seul gardien**, sur l'ordinateur qui tient le carnet. Dans l'essai à deux personnes sur un PC, l'éteindre arrête aussi le gardien.
-- **Coffre ouvert** : un programme malveillant lancé sous le même utilisateur peut lire les clés en mémoire.
+- **Tous les gardiens et Bob absents ensemble** jusqu'à la date d'Alice : Bob peut perdre.
+- **Un seul gardien par défaut**, sur l'ordinateur qui tient le carnet. Dans l'essai à deux personnes sur un PC, l'éteindre arrête aussi le gardien.
+- **Coffre ouvert** : un programme malveillant lancé sous le même utilisateur ne lit plus les clés, mais peut guetter le mot de passe ou remplacer les programmes.
 - **Écran de confirmation** : la page et le programme local ne sont pas un écran indépendant. Un programme local piraté peut proposer un taux absurde.
 - **Serveurs publics gratuits** : deux par monnaie, un troisième pour Solana. Une panne arrête les nouveaux dépôts. Ces services voient les adresses de l'utilisateur.
 - **Frais et confirmations fixes** : non adaptés à de vraies sommes.

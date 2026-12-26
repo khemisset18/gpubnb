@@ -39,7 +39,8 @@ async function ready(u, code) {
   if (s.vault === "locked") await u.post("/api/vault/unlock", { password });
   return until("balances", 60, async () => { const v = await u.state(); return Object.keys(v.balances ?? {}).length && v; });
 }
-const code = Buffer.from(JSON.stringify({ h: "127.0.0.1", p: Number(process.env.GPUBNB_GATE ?? 7700), t: readFileSync(join(hub, "token"), "utf8").trim() })).toString("base64url");
+const code = Buffer.from(JSON.stringify({ h: "127.0.0.1", p: Number(process.env.GPUBNB_GATE ?? 7700), t: readFileSync(join(hub, "token"), "utf8").trim(),
+  g: readFileSync(join(hub, "guardian.pub"), "utf8").trim(), w: JSON.parse(process.env.GPUBNB_OTHER_GUARDIANS ?? "[]") })).toString("base64url");
 for (const u of [a, b]) u.now = await ready(u, code);
 if (command === "setup") {
   for (const u of [a, b]) {

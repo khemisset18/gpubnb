@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""The guardian on the public test networks. Coins without any value.
+"""The guardian on the public test networks, or a second one in the laboratory. Coins without any value.
 
-    watch.py <directory>          answers on <directory>/hub.sock, for gateway.mjs
+    watch.py <directory>                  answers on <directory>/hub.sock, for gateway.mjs
+    watch.py <directory> <hub.sock>       laboratory: reads the private nodes through the socket of nodes.py
+
+Several of them can look after the same swap: each has its own directory, identity, packages and coins for the fees.
 
 It keeps the packages of the users (guardian.py: signed payments to their owner, never a key) and reads the chains by
 itself, through the same kind of public servers. It has a small Ethereum and Solana account for the network fees."""
@@ -9,20 +12,31 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import signal
+import socket
 import sys
 import threading
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import PROFILE, TICK, Fail, alone, require, serve  # noqa: E402
+APP = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(APP), str(APP / "agent")]
+if Path(sys.argv[0]).name == "watch.py" and len(sys.argv) == 3:  # the speed of the clock, before anything reads it
+    with socket.socket(socket.AF_UNIX) as s:
+        s.connect(sys.argv[2])
+        s.sendall(b'{"op": "info"}\n')
+        os.environ["LAB_SOLANA_SECONDS"] = str(json.loads(s.makefile("rb").readline())["result"]["speed"])
+from common import CHAINS, FAUCET, PROFILE, TICK, Fail, alone, ask, require, serve  # noqa: E402
 
 import sources  # noqa: E402
+import destination  # noqa: E402
+import eth_leg  # noqa: E402
+import sol_leg  # noqa: E402
+from account_terms import ACCOUNT_CHAINS  # noqa: E402
 from guardian import FINAL, Courier, Guardian  # noqa: E402
+from watching import NAME, Keeper, oldest  # noqa: E402
 
-NAME = re.compile(r"[0-9a-f]{32}-(alice|bob)")
+KEEP = 60  # seconds an answer about a chain or a balance is used again
 
 
 class Watch:
@@ -30,10 +44,15 @@ class Watch:
         self.root, self.nodes, self.stop = root, nodes or sources.open_nodes(), threading.Event()
         self.courier, self.lock = Courier(root / "courier"), threading.Lock()
         self.guards: dict[str, Guardian] = {}
+        self.keeper, self.known, self.broken = Keeper(root), {}, {}
         (root / "guards").mkdir(mode=0o700, exist_ok=True)
         for folder in (root / "guards").iterdir():
             if NAME.fullmatch(folder.name) and (folder / "package.json").exists() and not (folder / "over").exists():
-                self._open(folder)
+                try:
+                    self._open(folder)
+                except (Fail, KeyError, TypeError, ValueError) as error:  # one bad file must not leave the others alone
+                    self.broken[folder.name] = str(error)[:200]
+                    print(time.strftime("%H:%M:%S"), folder.name, f"unreadable package: {error}"[:300], flush=True)
 
     def _open(self, folder: Path):
         terms = json.loads((folder / "package.json").read_text())["terms"]
@@ -43,28 +62,79 @@ class Watch:
     def answer(self, r: dict):
         if r["op"] == "info":
             return {"speed": 1, "profile": PROFILE, "mode": "TEST", "realFunds": False, "watching": len(self.guards),
-                    "chains": {}, "courier": self.courier.addresses}
+                    "chains": {}, "courier": self.courier.addresses, "guardian": self.keeper.public,
+                    "unreadable": len(self.broken)}
         require(NAME.fullmatch(r.get("id") or "") is not None, "bad name")
         folder = self.root / "guards" / r["id"]
         if r["op"] == "guard":
             package = r["package"]
-            require(r["id"].endswith("-" + package["party"]), "bad name")
             require(all(package["terms"][leg] in self.nodes for leg in ("long", "short")), "unknown chain")
             with self.lock:
+                self.keeper.admit(r["id"], folder, r)
                 Guardian.install(folder, package)
-                self._open(folder)
-            return {"points": package["points"]}
+                self.keeper.admitted(folder, r["number"])
+                if not (folder / "over").exists():
+                    self._open(folder)
+                self.broken.pop(r["id"], None)
+            return {"points": package["points"], "receipt": self.keeper.receipt(r["id"], folder, r.get("nonce"))}
         if r["op"] == "guard-state":
             log = folder / "actions.log"
             return {"known": folder.exists(), "over": (folder / "over").exists(),
+                    "receipt": self.keeper.receipt(r["id"], folder, r["nonce"]) if r.get("nonce") else None,
                     "actions": [json.loads(x) for x in log.read_text().splitlines()[-5:]] if log.exists() else []}
         raise Fail("the guardian only keeps packages")
+
+    def _once(self, key, load):
+        at, value = self.known.get(key, (float("-inf"), None))
+        if time.monotonic() - at > KEEP:
+            value = load()
+            self.known[key] = (time.monotonic(), value)
+        return value
+
+    def _old(self, chain: str) -> bool:
+        """No server of this chain knows a recent block. Private networks make one only when somebody needs it."""
+        if PROFILE == "lab":
+            return False
+        ages = []
+        for node in self.nodes[chain]:
+            try:
+                ages.append(time.time() - node.tip_time())
+            except (Fail, KeyError, TypeError, ValueError):
+                continue
+        return not ages or min(ages) > oldest(chain)
+
+    def _poor(self, chain: str) -> bool:
+        """The guardian pays the fee itself on Ethereum and Solana: without coins it can only look."""
+        dearest = CHAINS[chain]["fees"][-1]
+        need = dearest * eth_leg.GAS["claim"] if chain == "ethereum" else sol_leg.fee(dearest)
+        for node in self.nodes[chain]:
+            try:
+                return self.balance(node, chain) < need
+            except Fail:
+                continue
+        return True
+
+    def balance(self, node, chain: str) -> int:
+        return sources.Sources._balance(node, self.courier.addresses[chain])  # pylint: disable=protected-access
+
+    def problem(self, guardian: Guardian) -> str | None:
+        """Why this package is not looked after properly at this moment, or None."""
+        for side in guardian.side.values():
+            if not side.views:
+                return f"{side.chain}: no server answers"
+            if self._once(("old", side.chain), lambda c=side.chain: self._old(c)):
+                return f"{side.chain}: no recent block"
+            if side.chain in ACCOUNT_CHAINS and self._once(("poor", side.chain), lambda c=side.chain: self._poor(c)):
+                return f"{side.chain}: the guardian has no coins for the network fee"
+        return None
 
     def round(self):
         for key, guardian in list(self.guards.items()):
             try:
                 state = guardian.tick()
+                self.keeper.looked(key, guardian.package, self.problem(guardian))
             except Exception as error:  # pylint: disable=broad-except
+                self.keeper.looked(key, guardian.package, f"{type(error).__name__}: {error}"[:200])
                 print(time.strftime("%H:%M:%S"), key, f"{type(error).__name__}: {error}"[:300], flush=True)
                 continue
             if state["notes"]:
@@ -77,15 +147,32 @@ class Watch:
                     del self.guards[key]
 
 
+def laboratory(path: Path) -> dict:
+    """The private nodes, seen through the socket of nodes.py: the same questions as a wallet, without its keys."""
+    from types import SimpleNamespace  # pylint: disable=import-outside-toplevel
+    from wallet import CoinNode, account_node  # pylint: disable=import-outside-toplevel
+    hub = SimpleNamespace(node=lambda request: ask(path, request))
+    seen = SimpleNamespace(hub=hub)
+    return {c: [(account_node if c in ACCOUNT_CHAINS else CoinNode)(c, n, seen) for n in (0, 1)]
+            for c in ask(path, {"op": "info"})["chains"]}
+
+
 def main():
     os.umask(0o077)
     root = Path(sys.argv[1])
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     held = alone(root / "watch.lock")  # noqa: F841  one guardian
-    watch = Watch(root)
+    require(PROFILE == "public-test" or len(sys.argv) == 3, "laboratory: the socket of nodes.py is needed")
+    watch = Watch(root, laboratory(Path(sys.argv[2])) if PROFILE == "lab" else None)
+    if PROFILE == "lab":
+        for chain in set(watch.nodes) & set(ACCOUNT_CHAINS):
+            if watch.balance(watch.nodes[chain][0], chain) < FAUCET[chain] // 5:
+                ask(Path(sys.argv[2]), {"op": "faucet", "chain": chain, "to": watch.courier.addresses[chain]})
     for number in (signal.SIGTERM, signal.SIGINT):
         signal.signal(number, lambda *_: watch.stop.set())
     threading.Thread(target=serve, args=(root / "hub.sock", watch.answer), daemon=True).start()
+    for chain, address in watch.courier.addresses.items():
+        print("fees", chain, destination.show(chain, address), flush=True)
     print("ready", flush=True)
     while not watch.stop.wait(TICK):
         watch.round()

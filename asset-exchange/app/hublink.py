@@ -11,8 +11,12 @@ import time
 from decimal import Decimal
 from pathlib import Path
 
+LOOPBACK = ("127.0.0.1", "localhost")
+
 
 def _call(config: dict, request: dict, timeout: float) -> dict:
+    if config["host"] not in LOOPBACK:  # the token and the packages would travel in clear
+        raise ValueError("a link to another computer is not encrypted: refused")
     c = http.client.HTTPConnection(config["host"], config["port"], timeout=timeout)
     try:
         c.request("POST", "/node", json.dumps(request), {"Authorization": "Bearer " + config["token"],
@@ -26,9 +30,6 @@ def _call(config: dict, request: dict, timeout: float) -> dict:
         c.close()
 
 
-GUARD = ("guard", "guard-state")
-
-
 class Hub:
     def __init__(self, path: Path):
         self.config, self.lock, self.last = json.loads(Path(path).read_text()), threading.Lock(), (0, None)
@@ -36,16 +37,20 @@ class Hub:
         if os.environ.get("GPUBNB_NETWORKS") == "public-test":  # the chains are read from here, not through the hub
             from sources import Sources  # pylint: disable=import-outside-toplevel
             self.sources = Sources()
+        # The guardian of the hub, then others that run by themselves. Every one of them must look after a swap.
+        from watching import Guard  # pylint: disable=import-outside-toplevel
+        self.guards = [Guard(lambda r, c=c: self._hub(r, 30, c), c.get("guardian"), f"{c['host']}:{c['port']}")
+                       for c in (self.config, *self.config.get("guardians", []))]
 
     def node(self, request: dict, timeout=60):
-        if self.sources and request["op"] not in GUARD:
+        if self.sources:
             return self.sources.answer(request)
         return self._hub(request, timeout)
 
-    def _hub(self, request: dict, timeout):
+    def _hub(self, request: dict, timeout, config=None):
         from common import ERRORS, Fail, Unreachable  # pylint: disable=import-outside-toplevel
         try:
-            reply = _call(self.config, request, timeout)
+            reply = _call(config or self.config, request, timeout)
         except (OSError, ValueError, http.client.HTTPException) as error:
             raise Unreachable(f"PC 1 does not answer: {error}") from error
         if "error" in reply:

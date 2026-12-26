@@ -22,6 +22,8 @@ from doge_leg import serialize_legacy_tx  # noqa: E402
 from segwit_v0 import dsha  # noqa: E402
 from swap_engine import scripts  # noqa: E402
 
+from native_regtest import decode_der as legs_der  # noqa: E402
+
 SWAP = "ab" * 16
 PASSWORD = "essai-sans-valeur-7"
 
@@ -65,7 +67,8 @@ class VaultTest(unittest.TestCase):
     def test_sending_needs_the_password_and_pays_the_typed_address_only(self):
         lock = self.locked("s")
         to, own, show = "0014" + "77" * 20, lock.vault.spk("litecoin").hex(), destination.show
-        order = {"op": "send", "chain": "litecoin", "to": show("litecoin", to), "amount": str(10**8), "coins": [self.coin(5 * 10**8)]}
+        order = {"op": "send", "chain": "litecoin", "to": show("litecoin", to), "amount": str(10**8), "coins": [self.coin(5 * 10**8)],
+                 "order": "01" * 16, "network": "regtest", "fee": str(module.network_fee("litecoin", 1, 2))}
         for bad in ({}, {"password": "wrong-password-9"}):
             with self.assertRaises((Fail, KeyError)):
                 lock.answer(order | bad)
@@ -77,7 +80,101 @@ class VaultTest(unittest.TestCase):
         for bad in ({"to": show("litecoin", own)}, {"to": to}, {"to": show("bitcoin", to)}, {"to": order["to"][:-1]}, {"amount": "0"}, {"amount": "-5"},
                     {"amount": "1"}, {"amount": str(5 * 10**8)}, {"coins": []}):
             with self.assertRaises(Fail, msg=str(bad)):
-                lock.answer(order | {"password": PASSWORD} | bad)
+                lock.answer(order | {"password": PASSWORD, "order": "02" * 16} | bad)
+        self.assertEqual(len(list((lock.root / "orders").iterdir())), 1, "a refused order leaves nothing")
+
+    def test_one_order_number_is_one_payment(self):
+        lock = self.locked("o")
+        to = destination.show("litecoin", "0014" + "77" * 20)
+        order = {"op": "send", "password": PASSWORD, "chain": "litecoin", "to": to, "amount": str(10**8), "coins": [self.coin(5 * 10**8)],
+                 "order": "01" * 16, "network": "regtest", "fee": "10000"}
+        self.assertIsNone(lock.answer({"op": "order-of", "order": "01" * 16}))
+        one = lock.answer(order)
+        # Written down before the answer: a power cut here loses nothing, and the raw payment is what the file has.
+        self.assertEqual(json.loads((lock.root / "orders" / f"{'01' * 16}.json").read_text()), one)
+        self.assertEqual(lock.answer(order | {"coins": [self.coin(9 * 10**8, 2)]}), one, "other coins do not make another payment")
+        again = Locked(lock.root)
+        again.answer({"op": "unlock", "password": PASSWORD})
+        self.assertEqual(again.answer(order), one, "after a restart")
+        self.assertEqual(again.answer({"op": "order-of", "order": "01" * 16}), one)
+        self.assertEqual(again.answer({"op": "orders"}), [one])
+        for change in ({"to": destination.show("litecoin", "0014" + "78" * 20)}, {"amount": "99999999"}, {"fee": "9999"},
+                       {"network": "mainnet"}, {"chain": "bitcoin"}):
+            with self.assertRaisesRegex(Fail, "used for another payment"):
+                again.answer(order | change)
+        second = again.answer(order | {"order": "02" * 16, "coins": [self.coin(5 * 10**8, 3)]})
+        self.assertNotEqual(second["txid"], one["txid"], "a second payment that the user wants")
+        with self.assertRaisesRegex(Fail, "signed a moment ago"):
+            again.answer(order | {"order": "03" * 16})  # same coins: the very same transaction under another number
+        for bad in ({"order": "../x"}, {"order": None}):
+            with self.assertRaisesRegex(Fail, "bad order number", msg=str(bad)):
+                again.answer(order | bad)
+        for network in ("signet", "mainnet", ""):
+            with self.assertRaisesRegex(Fail, "for another network"):
+                again.answer(order | {"order": "04" * 16, "network": network, "coins": [self.coin(5 * 10**8, 4)]})
+
+    def test_the_real_fee_is_the_one_that_was_approved(self):
+        lock = self.locked("f")
+        fee = module.network_fee("litecoin", 1, 2)
+        order = {"op": "send", "password": PASSWORD, "chain": "litecoin", "to": destination.show("litecoin", "0014" + "77" * 20),
+                 "amount": str(10**8), "coins": [self.coin(10**8 + fee + 1_500)], "order": "01" * 16, "network": "regtest"}
+        with self.assertRaisesRegex(Fail, "fee has changed"):  # 1,500 too small to come back: the network takes it
+            lock.answer(order | {"fee": str(fee)})
+        self.assertEqual(lock.answer(order | {"fee": str(fee + 1_500)})["fee"], str(fee + 1_500))
+        for chain, options, real in (("ethereum", {"nonce": 0, "new": False}, 21_000 * module.GAS_PRICE),
+                                     ("solana", {"blockhash": "11" * 32}, 5_000)):
+            to = destination.show(chain, "77" * 20 if chain == "ethereum" else "58" + "66" * 31)
+            more = order | {"chain": chain, "to": to, "coins": None, "network": network_id(chain), **options}
+            with self.assertRaisesRegex(Fail, "fee has changed"):
+                lock.answer(more | {"order": "05" * 16, "fee": str(real - 1)})
+            self.assertEqual(lock.answer(more | {"order": ("06" if chain == "solana" else "07") * 16, "fee": str(real)})["fee"], str(real))
+
+    def test_keys_in_memory_sign_like_the_key_files_did(self):
+        import signer_service
+        import taproot
+        from lab_nodes import FileKey
+        digest, folder = hashlib.sha256(b"x").digest(), Path(self.temporary.name)
+        key, account = self.vault.key("wallet-pearl"), self.vault.solana("wallet-main")
+        def pem(name, der):
+            (folder / "k.der").write_bytes(der)
+            subprocess.run(["openssl", "pkey", "-inform", "DER", "-in", str(folder / "k.der"), "-out", str(folder / name)], check=True)
+            return folder / name
+        old = FileKey(pem("a.pem", bytes.fromhex("302e0201010420") + key._secret.to_bytes(32, "big") + bytes.fromhex("a00706052b8104000a")))
+        self.assertEqual(key.public, old.public)
+        for one in (key, old):
+            sig = one.sign(digest)
+            self.assertEqual(sig[-1], 1)
+            r, s = legs_der(sig[:-1])
+            self.assertLessEqual(s, taproot.N // 2)
+            key._key.public_key().verify(sig[:-1], digest, module.ec.ECDSA(module.utils.Prehashed(module.hashes.SHA256())))
+            self.assertTrue(taproot.schnorr_verify(key.public[1:], digest, taproot.sign_with_key(one, digest)[:64]))
+        seed = module.hkdf(self.vault.seed, "ed25519:wallet-main", 32)
+        same = signer_service.SolanaKey(pem("b.pem", bytes.fromhex("302e020100300506032b657004220420") + seed))
+        self.assertEqual((account.public, account.sign(b"hello")), (same.public, same.sign(b"hello")))
+        for one in (key, account):
+            self.assertNotIn(seed.hex(), repr(one) + str(vars(one).keys()))
+
+    def test_no_secret_is_written_anywhere(self):
+        """Files, name of the program and its output, after everything the vault can do."""
+        lock = self.locked("w")
+        v = lock.vault
+        me = v.key("swap-" + SWAP).public.hex()
+        v.open(SWAP, "alice", terms_for(me, self.peer))
+        v.deposit(SWAP, [self.coin(5 * 10**8)])
+        preimage = v.answer({"op": "secret", "id": SWAP})
+        v.answer({"op": "guard-proof", "id": SWAP, "number": 1, "package": "ab" * 32})
+        lock.answer({"op": "send", "password": PASSWORD, "chain": "litecoin", "to": destination.show("litecoin", "0014" + "77" * 20),
+                     "amount": str(10**8), "coins": [self.coin(5 * 10**8)], "order": "01" * 16, "network": "regtest", "fee": "10000"})
+        secrets = [v.seed, bytes.fromhex(preimage), *(k._secret.to_bytes(32, "big") for n, k in v.keys.items() if not n.startswith("s:")),
+                   *(module.hkdf(v.seed, "ed25519:" + n[2:], 32) for n in v.keys if n.startswith("s:"))]
+        self.assertGreater(len(secrets), 4)
+        looked = 0
+        for path in [*lock.root.rglob("*"), *Path("/dev/shm").glob("gpubnb-*/*")]:
+            if path.is_file() and os.access(path, os.R_OK) and (path.is_relative_to(lock.root) or path.parent == memory_directory(lock.root)):
+                data, looked = path.read_bytes(), looked + 1
+                for secret in secrets:
+                    self.assertFalse(secret in data or secret.hex().encode() in data.lower(), path.name)
+        self.assertGreater(looked, 2)
 
     def test_what_a_swap_brings_goes_once_to_the_address_given_before(self):
         lock = self.locked("p")
@@ -200,7 +297,7 @@ class VaultTest(unittest.TestCase):
                 self.vault.child("litecoin", self.coin(value), fee)
 
     def test_unknown_operations_are_refused(self):
-        for op in ("send", "key", "sign", "seed", "export"):
+        for op in ("send", "order", "key", "sign", "seed", "export"):
             with self.assertRaises(Fail):
                 self.vault.answer({"op": op})
         for bad in ("../x", "", "AB" * 16, "ab"):
@@ -233,7 +330,9 @@ class VaultTest(unittest.TestCase):
             if path.is_file():
                 self.assertNotIn(seed.hex().encode(), path.read_bytes())
                 self.assertNotIn(b"PRIVATE", path.read_bytes())
-        self.assertTrue(list(memory_directory(box.root).iterdir()))
+        self.assertFalse(memory_directory(box.root).exists(), "no key file, not even in memory")
+        memory_directory(box.root).mkdir(mode=0o700)
+        (memory_directory(box.root) / "wallet-litecoin.pem").write_text("left by an earlier version")
         again = Locked(box.root)  # after a power cut, with the keys still in memory
         self.assertFalse(memory_directory(box.root).exists())
         self.assertEqual(again.answer({"op": "status"}), {"state": "locked"})
@@ -301,7 +400,9 @@ class VaultTest(unittest.TestCase):
                 time.sleep(0.02)
         module_ask(root / "vault.sock", {"op": "unlock", "password": PASSWORD})
         module_ask(root / "vault.sock", {"op": "wallet"})
-        self.assertTrue(memory_directory(root).exists())
+        self.assertFalse(memory_directory(root).exists())
+        with self.assertRaises(PermissionError, msg="another program of this user reads the memory of the vault"):
+            Path(f"/proc/{program.pid}/mem").open("rb")  # pylint: disable=consider-using-with
         program.terminate()
         program.wait(10)
         program.stdout.close()
@@ -329,7 +430,6 @@ class VaultTest(unittest.TestCase):
         second = subprocess.Popen([*command, str(root)], stdout=subprocess.PIPE)
         self.addCleanup(second.kill)
         time.sleep(1)
-        self.assertTrue(memory_directory(root).exists(), "the second one removed the keys of the first one")
         wait({"op": "wallet"}, "ready")
         parent.kill()
         parent.wait()

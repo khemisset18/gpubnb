@@ -247,7 +247,8 @@ class Side:
 
 
 class Engine:
-    def __init__(self, directory: Path, *, nodes: dict | None = None):
+    def __init__(self, directory: Path, *, nodes: dict | None = None, secret: bytes | None = None):
+        """secret: Alice's, when the caller has it; otherwise it is read from the file `secret` of this directory."""
         self.dir = Path(directory)
         self.guard = open(self.dir / "engine.lock", "w")
         try:
@@ -278,7 +279,7 @@ class Engine:
         self.own, self.other = ("long", "short") if self.role == "alice" else ("short", "long")
         self.secret = None
         if self.role == "alice":
-            self.secret = bytes.fromhex((self.dir / "secret").read_text().strip())
+            self.secret = secret or bytes.fromhex((self.dir / "secret").read_text().strip())
             require(len(self.secret) == 32 and hashlib.sha256(self.secret).hexdigest() == self.terms["secretHash"],
                     "secret does not match the terms")
         self.notes: list[str] = []

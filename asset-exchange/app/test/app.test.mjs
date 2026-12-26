@@ -5,6 +5,8 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { createServer, request as httpRequest } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { openMessage, writeMessage } from "../messages.mjs";
 import { createGateway } from "../hub/gateway.mjs";
 import { asset, createExchangeServer, Exchange, readLink, toAtomic } from "../agent/server.mjs";
@@ -65,13 +67,65 @@ test("the page refuses other web sites and foreign host names", async (t) => {
   assert.equal(JSON.parse(state.text).realFunds, false);
 });
 
+const codeOf = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+const run = (args) => new Promise((resolve) => {
+  const child = spawn(process.execPath, args, { stdio: ["ignore", "ignore", "pipe"] });
+  let text = ""; child.stderr.on("data", (c) => { text += c; });
+  child.once("exit", (status) => resolve({ status, text }));
+});
+
+test("nothing links this computer to another one in clear", async (t) => {
+  const good = { h: "127.0.0.1", p: 7400, t: "x".repeat(20), g: "ab".repeat(32) };
+  assert.deepEqual(readLink(codeOf(good)), { host: "127.0.0.1", port: 7400, token: good.t, guardian: good.g });
+  const second = { h: "localhost", p: 7401, t: "y".repeat(20), g: "cd".repeat(32) };
+  assert.equal(readLink(codeOf({ ...good, w: [second] })).guardians[0].guardian, second.g);
+  for (const h of ["192.168.1.20", "0.0.0.0", "example.org", "127.0.0.1.example.org"]) {
+    assert.throws(() => readLink(codeOf({ ...good, h })), /ne serait pas chiffrée/);
+    assert.throws(() => readLink(codeOf({ ...good, w: [{ ...second, h }] })), /ne serait pas chiffrée/);
+  }
+  assert.throws(() => readLink(codeOf({ ...good, g: undefined })), /ancien/, "the guardian is unknown");
+  assert.throws(() => readLink(codeOf({ ...good, w: [{ ...second, g: good.g }] })), /deux fois/);
+  const u = new Exchange(temporary()); // a link file written by an earlier version
+  u.createAccount("Testeur");
+  u.link = { host: "192.0.2.1", port: 7401, token: "x".repeat(20) };
+  await u.sync();
+  assert.match(u.hubState.problem, /ne serait pas chiffrée/);
+  const gateway = fileURLToPath(new URL("../hub/gateway.mjs", import.meta.url));
+  for (const host of ["0.0.0.0", "192.168.1.20", "::"]) {
+    const { status, text } = await run([gateway, temporary(), "0", host]);
+    assert.equal(status, 2);
+    assert.match(text, /not encrypted/);
+  }
+  const directory = temporary();
+  const server = createGateway({ directory, ask: async () => '{"result": 1}' });
+  const port = await listen(server);
+  t.after(() => server.close());
+  const headers = { Authorization: `Bearer ${readFileSync(join(directory, "token"), "utf8")}` };
+  assert.equal((await call(port, "/node", { headers })).status, 200, "the local link still works");
+  assert.equal((await call(port, "/node", { headers: { ...headers, Host: "evil.example" } })).status, 403);
+  assert.equal((await call(port, "/node", { headers: { ...headers, Origin: "https://evil.example" } })).status, 403);
+});
+
+test("an order needs its number, and keeps the network, the amount and the fee the user has seen", async (t) => {
+  const [a] = await market(t);
+  const order = { chain: "litecoin", to: "x", amount: "5", fee: "2", network: "regtest", order: "ab".repeat(16), password: "p" };
+  await a.act("/api/send", order);
+  assert.deepEqual(a.asked.at(-1), { op: "send", ...order });
+  for (const bad of [undefined, "", "AB".repeat(16), "ab"]) {
+    await assert.rejects(a.act("/api/send", { ...order, order: bad }), /Numéro/);
+    await assert.rejects(a.act("/api/order", { order: bad }), /Numéro/);
+  }
+  await a.act("/api/order", { order: order.order });
+  assert.deepEqual(a.asked.at(-1), { op: "order", order: order.order });
+});
+
 // Two users joined by a gateway; wallets are simulated and record what they are asked.
 async function market(t) {
   const directory = temporary();
   const gateway = createGateway({ directory, ask: async () => '{"result": {"chains": {}}}' });
   const port = await listen(gateway);
   t.after(() => gateway.close());
-  const link = Buffer.from(JSON.stringify({ h: "127.0.0.1", p: port, t: readFileSync(join(directory, "token"), "utf8") })).toString("base64url");
+  const link = codeOf({ h: "127.0.0.1", p: port, t: readFileSync(join(directory, "token"), "utf8"), g: "ab".repeat(32) });
   const users = [];
   for (const name of ["Alice", "Bob"]) {
     const asked = [];

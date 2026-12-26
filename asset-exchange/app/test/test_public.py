@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 
@@ -14,11 +15,13 @@ sys.path[:0] = [str(APP), str(APP / "agent"), str(APP / "hub")]
 import common  # noqa: E402
 from common import CHAINS, CONTRACTS, Fail, Unreachable  # noqa: E402
 import destination  # noqa: E402
+import eth_leg  # noqa: E402
 from destination import show as address  # noqa: E402
 import sources  # noqa: E402
 import swap_engine  # noqa: E402
 import vault  # noqa: E402
 import wallet as wallets  # noqa: E402
+import watching  # noqa: E402
 from watch import Watch  # noqa: E402
 
 
@@ -203,12 +206,50 @@ class PublicTest(unittest.TestCase):
             for bad in ({"op": "guard", "id": "../x-alice"}, {"op": "send", "id": "ab" * 16 + "-bob", "raw": "00"}, {"op": "rpc"}):
                 with self.assertRaises((Fail, KeyError)):
                     w.answer(bad)
-            package = {"version": 1, "party": "alice", "terms": self.terms("ethereum", "bitcoin"), "points": {},
+            key = vault.CoinKey(7)
+            terms = self.terms("ethereum", "bitcoin") | {"alice": key.public.hex()}
+            terms["accounts"]["alice"]["ethereum"] = eth_leg.address(key.public)
+            package = {"version": 1, "party": "alice", "terms": terms, "points": {},
                        "destinations": {"short": "00"}, "branches": {}, "signed": {}}
-            with self.assertRaises(Fail):
-                w.answer({"op": "guard", "id": "ab" * 16 + "-bob", "package": package})
-            self.assertEqual(w.answer({"op": "guard", "id": "ab" * 16 + "-alice", "package": package}), {"points": {}})
-            self.assertEqual(len(w.guards), 1)
+            name, ask = "ab" * 16 + "-alice", {"op": "guard", "package": package, "number": 1, "nonce": "11" * 16}
+            proof = key.sign(watching.proof_digest(name, 1, watching.digest(package)))[:-1].hex()
+            for bad in ({"id": "ab" * 16 + "-bob", "proof": proof}, {"id": name}, {"id": name, "proof": "00"}, {"id": name, "proof": proof, "number": 2}):
+                with self.assertRaises(Fail):
+                    w.answer(ask | bad)
+            self.assertEqual(len(w.guards), 0)
+            got = w.answer(ask | {"id": name, "proof": proof})
+            self.assertEqual((got["points"], got["receipt"]["body"]["status"], len(w.guards)), ({}, "received", 1))
+            # One unreadable package must not leave the others without a guardian after a restart.
+            (Path(directory) / "guards" / ("cd" * 16 + "-bob")).mkdir()
+            (Path(directory) / "guards" / ("cd" * 16 + "-bob") / "package.json").write_text("{")
+            again = Watch(Path(directory))
+            self.assertEqual((list(again.guards), list(again.broken), again.keeper.public), ([name], ["cd" * 16 + "-bob"], w.keeper.public))
+
+    def test_the_guardian_says_when_it_cannot_do_its_work(self):
+        side = lambda chain, views=True: type("S", (), {"chain": chain, "views": [1] if views else []})()
+        now, state = time.time(), {"age": 30, "money": 10**18}
+
+        class Net:
+            def __init__(self, chain):
+                self.chain = chain
+
+            def tip_time(self):
+                return now - state["age"]
+
+            def rpc(self, method, *_):
+                return hex(state["money"]) if method == "eth_getBalance" else {"value": state["money"]}
+        with tempfile.TemporaryDirectory() as directory:
+            w = Watch(Path(directory), {c: [Net(c), Net(c)] for c in ("bitcoin", "ethereum", "solana")})
+
+            def why(*sides, **change):
+                w.known.clear()
+                state.update({"age": 30, "money": 10**18} | change)
+                return w.problem(type("G", (), {"side": dict(enumerate(sides))})())
+            self.assertIsNone(why(side("bitcoin"), side("ethereum"), side("solana")))
+            self.assertIn("no server", why(side("bitcoin"), side("solana", False)))
+            self.assertIn("no recent block", why(side("bitcoin"), age=3700))
+            self.assertIn("no coins", why(side("ethereum"), money=0))
+            self.assertIn("no coins", why(side("solana"), money=0))
 
 
 if __name__ == "__main__":
