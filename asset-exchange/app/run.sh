@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Everything behind the Windows buttons. TEST MODE, coins without value.
+#   run.sh essai: two people on this PC, public test networks (Signet, Sepolia, Devnet)
 #   run.sh pc1 [address of this PC on the home network] | pc2 | stop | check
 # Data in ~/gpubnb-echange: code (a copy), hub (networks, PC 1 only), user (account and wallet), logs.
 set -u
@@ -39,7 +40,7 @@ need_tools() {
   python3 -c 'import hashlib; hashlib.new("KECCAK-256")' 2> /dev/null || { echo "Cette version d'Ubuntu est trop ancienne pour l'echange : il faut OpenSSL 3.2 ou plus (Ubuntu 26.04)."; exit 1; }
 }
 pids() { # exact programs of this installation only
-  pgrep -f "$APP/(hub/gateway|agent/server).mjs" ; pgrep -f "$APP/agent/(vault|wallet).py"; }
+  pgrep -f "$APP/(hub/gateway|agent/server).mjs" ; pgrep -f "^python3 $APP/hub/watch.py" ; pgrep -f "$APP/agent/(vault|wallet).py"; }
 hub_pid() { pgrep -f "^python3 $APP/hub/nodes.py" | head -1; }
 stop_all() {
   echo "Arrêt en cours, les échanges sont enregistrés…"
@@ -88,21 +89,44 @@ pc2() {
   [ -n "$(pids)" ] && { echo "Déjà démarré."; open_page; exit 0; }
   install_code; start_agent; stay
 }
+essai() { # both people of a swap on this PC, one page each, through the public test networks
+  export GPUBNB_NETWORKS=public-test
+  local two="$HOME_DIR/essai" u port
+  need_tools; find_node
+  if [ -n "$(pids)$(hub_pid)" ]; then echo "Déjà démarré."; PAGE=7421 open_page; exit 0; fi
+  install_code; mkdir -p "$two/hub" "$two/a" "$two/b"
+  : > "$LOGS/gardien.log"; : > "$LOGS/carnet.log"
+  python3 "$APP/hub/watch.py" "$two/hub" >> "$LOGS/gardien.log" 2>&1 &
+  wait_for "$LOGS/gardien.log" 40 || { echo "Le gardien n'a pas démarré :"; tail -n 5 "$LOGS/gardien.log"; stop_all; exit 1; }
+  "$NODE" "$APP/hub/gateway.mjs" "$two/hub" 7420 >> "$LOGS/carnet.log" 2>&1 &
+  wait_for "$LOGS/carnet.log" 20 || { echo "Le carnet n'a pas démarré :"; tail -n 5 "$LOGS/carnet.log"; stop_all; exit 1; }
+  for u in "a 7421" "b 7422"; do
+    port=${u#* }; u=${u% *}
+    [ -f "$two/$u/hub.json" ] || printf '{"host":"127.0.0.1","port":7420,"token":"%s"}' "$(cat "$two/hub/token")" > "$two/$u/hub.json"
+    : > "$LOGS/personne-$u.log"
+    "$NODE" "$APP/agent/server.mjs" "$two/$u" "$port" >> "$LOGS/personne-$u.log" 2>&1 &
+    wait_for "$LOGS/personne-$u.log" 20 || { echo "La page n'a pas démarré :"; tail -n 5 "$LOGS/personne-$u.log"; stop_all; exit 1; }
+  done
+  echo; echo "Première personne : http://127.0.0.1:7421/"; echo "Deuxième personne : http://127.0.0.1:7422/"
+  PAGE=7422 open_page; PAGE=7421; stay
+}
 check() {
   echo "=== GPUbnb, diagnostic $(date '+%d/%m/%Y %H:%M') ==="
   free -m | awk 'NR==2 {print "Mémoire libre : " $7 " Mo sur " $2}'
   df -h "$HOME" | awk 'NR==2 {print "Disque libre  : " $4}'
-  [ -n "$(hub_pid)" ] && echo "Réseaux       : en marche" || echo "Réseaux       : arrêtés (normal sur le PC 2)"
+  [ -n "$(hub_pid)" ] && echo "Réseaux       : en marche" || echo "Réseaux       : réseaux privés arrêtés (normal pour un essai public)"
   [ -n "$(pids)" ] && echo "Échange       : en marche" || echo "Échange       : arrêté"
   if [ -n "$(pids)" ]; then
     find_node
-    "$NODE" -e 'fetch(process.argv[1]).then((r)=>r.json()).then((s)=>{console.log("Compte        :",s.account?.name??"à créer");console.log("PC 1          :",s.hub.ok?"relié":s.hub.problem);
+    for PAGE in "$PAGE" 7421 7422; do pgrep -f "$APP/agent/server.mjs .* $PAGE\$" > /dev/null || continue; echo "Page $PAGE"
+    "$NODE" -e 'fetch(process.argv[1]).then((r)=>r.json()).then((s)=>{console.log("Compte        :",s.account?.name??"à créer");console.log("Carnet        :",s.hub.ok?"relié":s.hub.problem);
       for(const [c,n] of Object.entries(s.networks??{}))console.log("  "+c.padEnd(13),n.nodes.map((x)=>x.ok?"bloc "+x.height:"NE RÉPOND PAS").join(" / "),n.problem??"");
-      for(const x of (s.swaps??[]).filter((x)=>x.phase!=="done"))console.log("  échange",x.id.slice(0,8),x.phase,x.state,x.error??"")}).catch((e)=>console.log("Page          : ne répond pas",e.message))' "http://127.0.0.1:$PAGE/api/state"
+      for(const x of (s.swaps??[]).filter((x)=>x.phase!=="done"))console.log("  échange",x.id.slice(0,8),x.phase,x.state,x.error??"")}).catch((e)=>console.log("Page          : ne répond pas",e.message))' "http://127.0.0.1:$PAGE/api/state"; done
   fi
   for f in "$LOGS"/*.log; do [ -s "$f" ] && { echo "--- $(basename "$f")"; tail -n 6 "$f" | cut -c1-300; }; done
 }
 case ${1:-} in
-  pc1) pc1 "${2:-}";; pc2) pc2;; stop) stop_all;; check) check;;
-  *) sed -n 2,4p "${BASH_SOURCE[0]}"; exit 2;;
+  essai) essai;; pc1) pc1 "${2:-}";; pc2) pc2;; stop) stop_all;; check) check;;
+  files) list "$SRC";;
+  *) sed -n 2,5p "${BASH_SOURCE[0]}"; exit 2;;
 esac

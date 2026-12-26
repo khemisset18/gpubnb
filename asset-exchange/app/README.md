@@ -13,7 +13,8 @@ Pièces sans valeur seulement : réseaux privés, ou réseaux publics de test av
 | `agent/lockbox.py` | le fichier du portefeuille, chiffré par le mot de passe |
 | `agent/wallet.py` | soldes et moteur des échanges |
 | `agent/server.mjs` | page locale `http://127.0.0.1:7411` et négociation |
-| `windows/` | boutons DEMARRER, ARRETER, DIAGNOSTIC |
+| `windows/` | boutons DEMARRER (deux personnes sur un PC, réseaux publics de test), ARRETER, DIAGNOSTIC, LABORATOIRE (réseaux privés) |
+| `../tools/package.py` | fabrique le dossier à télécharger, toujours identique |
 
 Essais, sous Linux ou WSL :
 

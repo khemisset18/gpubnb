@@ -9,5 +9,5 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-wsl.exe -d Ubuntu --cd "%APP%" -e bash ./run.sh pc1
+wsl.exe -d Ubuntu --cd "%APP%" -e bash ./run.sh essai
 pause

@@ -44,6 +44,8 @@
 - Second service Solana saturé : remplacé, l'ancien sert de secours du second seulement.
 - L'essai DOGE/ZEC de réception ailleurs n'a pas eu lieu : B n'avait plus assez de ZEC de test.
 
+- Version installable : un dossier de 45 Mo avec trois boutons. DEMARRER ouvre deux pages, une par personne, sur les réseaux publics de test. Essayé sous Windows dans un dossier avec espace et accent : démarrage, diagnostic, arrêt. Il faut Ubuntu 26.04 sous Windows ; le paquet n'est publié nulle part.
+
 ## Comment reprendre
 
 `asset-exchange/app/README.md` décrit l'application. Les campagnes longues écrivent leurs résultats dans `~/gpubnb-exchange-finish/ethsol/campaign/` (Ubuntu).

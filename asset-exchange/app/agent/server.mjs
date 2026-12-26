@@ -72,7 +72,7 @@ export function readLink(code) {
     need(/^[A-Za-z0-9.-]{1,253}$/.test(h) && Number.isInteger(p) && p > 0 && p < 65536 && /^[A-Za-z0-9_-]{16,64}$/.test(t), "x");
     return { host: h, port: p, token: t };
   } catch {
-    throw new Refused("Code de liaison illisible. Copiez-le en entier depuis le PC 1.");
+    throw new Refused("Code de liaison illisible. Copiez-le en entier.");
   }
 }
 
@@ -92,7 +92,7 @@ export class Exchange {
     this.book = createOfferBook();
     this.book.merge(read("book.json", {}));
     this.link = read("hub.json", null);
-    this.hubState = { ok: false, problem: this.link ? "connexion en cours" : "PC 1 non relié" };
+    this.hubState = { ok: false, problem: this.link ? "connexion en cours" : "non relié" };
     this.askWallet = wallet ?? ((r) => this.#socket("wallet.sock", r));
     this.askVault = vault ?? (wallet ? async () => ({ state: "ready" }) : async (r) => (await this.#socket("vault/vault.sock", r)).value);
     this.askHub = hub ?? ((url, body, timeout) => this.#hubHttp(url, body, timeout));
@@ -119,11 +119,11 @@ export class Exchange {
         const parts = [];
         answer.on("data", (c) => parts.push(c));
         answer.on("end", () => {
-          if (answer.statusCode === 401) return reject(new Refused("Code de liaison refusé par le PC 1."));
+          if (answer.statusCode === 401) return reject(new Refused("Code de liaison refusé."));
           try { const v = JSON.parse(Buffer.concat(parts).toString("utf8")); return v.error ? reject(new Error(v.error)) : resolve(v); } catch (e) { return reject(e); }
         });
       });
-      r.on("timeout", () => r.destroy(new Error("PC 1 ne répond pas")));
+      r.on("timeout", () => r.destroy(new Error("pas de réponse")));
       r.on("error", reject);
       r.end(text);
     });
@@ -152,7 +152,7 @@ export class Exchange {
       need((result?.profile ?? "lab") === (PUBLIC ? "public-test" : "lab"), "Ce code de liaison est celui d'autres réseaux.");
     } catch (error) {
       this.link = previous;
-      throw error instanceof Refused ? error : new Refused(`PC 1 injoignable à l'adresse ${link.host}. Est-il démarré, et sur le même réseau ?`);
+      throw error instanceof Refused ? error : new Refused(`Carnet d'offres injoignable à l'adresse ${link.host}.`);
     }
     this.save("hub.json", link);
     this.hubState = { ok: true, problem: null };
@@ -454,7 +454,7 @@ export function explain(text) {
   if (/vault is locked/.test(text)) return "Le portefeuille est verrouillé.";
   if (/wallet already exists/.test(text)) return "Un portefeuille existe déjà sur cet ordinateur.";
   if (/backup code/.test(text)) return "Code de sauvegarde incorrect : 72 caractères, chiffres et lettres de a à f.";
-  if (/PC 1 does not answer/.test(text)) return "Le PC 1 ne répond pas. Vos échanges reprendront dès son retour.";
+  if (/PC 1 does not answer/.test(text)) return "Le carnet d'offres ne répond pas. Vos échanges reprendront dès son retour.";
   return text;
 }
 

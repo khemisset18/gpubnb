@@ -100,7 +100,7 @@ function alerts() {
   const list = [];
   if (flash && flash.until > Date.now()) list.push([flash.text, flash.kind]);
   if (failures > 2) list.push(["L'échange ne répond plus sur cet ordinateur. Vos échanges en cours sont enregistrés : relancez DEMARRER.", "bad"]);
-  else if (state?.linked && state.hub && !state.hub.ok) list.push([`Le PC 1 ne répond pas. Rien n'est perdu : tout reprend dès son retour. (${state.hub.problem})`, ""]);
+  else if (state?.linked && state.hub && !state.hub.ok) list.push([`Le carnet d'offres ne répond pas. Rien n'est perdu : tout reprend dès son retour. (${state.hub.problem})`, ""]);
   else if (state?.walletProblem) list.push([state.walletProblem, ""]);
   put("alerts", list, () => list.map(([t, k]) => el("div", { class: `ex-alert ${k}`, role: k === "bad" ? "alert" : null }, t)));
 }
@@ -136,7 +136,7 @@ function drawBook() {
     el("td", {}, o.mine ? el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/offer/cancel", { digest: o.digest }), "Offre retirée du carnet.") }, "Retirer")
       : el("button", { class: "button button-primary", onclick: (e) => accept(o, e.target) }, "Accepter")))));
   $("no-offers").hidden = list.length > 0;
-  $("no-offers").textContent = state.offers.length ? "Aucune offre pour ces monnaies." : "Le carnet est vide. Créez la première offre, elle apparaîtra sur l'autre ordinateur.";
+  $("no-offers").textContent = state.offers.length ? "Aucune offre pour ces monnaies." : "Le carnet est vide. Créez la première offre, les autres personnes la verront aussitôt.";
 }
 
 // Where the coins received go in the end. Returns what the server needs, or null if the user goes back.
@@ -209,7 +209,7 @@ function why(a, b) {
   if (!p) return "Choisissez deux monnaies différentes.";
   if (p.reason === "HELD_RISK_OF_LOSS") return "Suspendue : une personne absente trop longtemps pourrait perdre ses pièces.";
   if (p.reason === "NO_DIRECT_PROTOCOL") return "Aucun échange direct assez sûr n'existe entre ces deux monnaies.";
-  return p.admissible ? "" : "Un des deux réseaux est arrêté sur le PC 1.";
+  return p.admissible ? "" : "Un des deux réseaux ne répond pas.";
 }
 
 // --- swaps -----------------------------------------------------------------------------------
@@ -348,8 +348,8 @@ async function refresh() {
 }
 
 $("form-account").addEventListener("submit", (e) => { e.preventDefault(); run(e.submitter, () => post("/api/account", { name: $("name").value })); });
-$("form-link").addEventListener("submit", (e) => { e.preventDefault(); run(e.submitter, () => post("/api/link", { code: $("code").value }), "Relié au PC 1."); });
-$("form-relink").addEventListener("submit", (e) => { e.preventDefault(); run(e.submitter, () => post("/api/link", { code: $("code2").value }).then((v) => { $("code2").value = ""; return v; }), "Relié au PC 1."); });
+$("form-link").addEventListener("submit", (e) => { e.preventDefault(); run(e.submitter, () => post("/api/link", { code: $("code").value }), "Relié au carnet d'offres."); });
+$("form-relink").addEventListener("submit", (e) => { e.preventDefault(); run(e.submitter, () => post("/api/link", { code: $("code2").value }).then((v) => { $("code2").value = ""; return v; }), "Relié au carnet d'offres."); });
 $("form-offer").addEventListener("submit", async (e) => {
   e.preventDefault();
   const body = { give: $("give").value, giveAmount: $("give-amount").value, want: $("want").value, wantAmount: $("want-amount").value, hours: Number($("hours").value) };

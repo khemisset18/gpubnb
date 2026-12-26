@@ -1,0 +1,31 @@
+﻿GPUbnb - échange direct - MODE TEST, FONDS SANS VALEUR
+
+N'envoyez jamais de vraies pièces ici. Ce programme n'accepte que les réseaux
+publics de test : Bitcoin Signet, Ethereum Sepolia, Solana Devnet.
+
+AVANT, UNE SEULE FOIS
+  1. Il faut Windows 10 ou 11 avec Ubuntu 26.04. Dans PowerShell :
+         wsl --install -d Ubuntu
+     puis redémarrez le PC, ouvrez Ubuntu et choisissez un nom et un mot de passe.
+  2. Dans Ubuntu :
+         sudo apt install python3 python3-cryptography openssl procps
+
+ESSAYER
+  1. Double-cliquez sur DEMARRER. Deux pages s'ouvrent : une par personne.
+  2. Dans chaque page : choisissez un pseudo, puis un mot de passe.
+     Recopiez le code de sauvegarde sur papier.
+  3. Dans « Portefeuille », copiez l'adresse et demandez des pièces de test
+     gratuites à un distributeur (« faucet ») Signet, Sepolia ou Devnet.
+  4. La première personne crée une offre, la deuxième l'accepte, la première
+     confirme. Laissez le PC allumé : comptez une à deux heures, parfois plus,
+     car les blocs de test sont lents.
+
+ARRÊTER
+  Double-cliquez sur ARRETER. Un échange en cours est enregistré : relancez
+  DEMARRER et tapez vos mots de passe sans tarder.
+
+UN PROBLÈME
+  Double-cliquez sur DIAGNOSTIC et envoyez ce qui s'affiche. Il ne contient ni
+  mot de passe ni clé.
+
+Commission GPUbnb : 0 %. Vos clés ne quittent pas cet ordinateur.
