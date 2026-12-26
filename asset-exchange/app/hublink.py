@@ -39,7 +39,7 @@ class Hub:
             self.sources = Sources()
         # The guardian of the hub, then others that run by themselves. Every one of them must look after a swap.
         from watching import Guard  # pylint: disable=import-outside-toplevel
-        self.guards = [Guard(lambda r, c=c: self._hub(r, 30, c), c.get("guardian"), f"{c['host']}:{c['port']}")
+        self.guards = [Guard(lambda r, c=c: self._hub(r, 10, c), c.get("guardian"), f"{c['host']}:{c['port']}")
                        for c in (self.config, *self.config.get("guardians", []))]
 
     def node(self, request: dict, timeout=60):

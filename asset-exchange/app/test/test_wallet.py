@@ -78,6 +78,7 @@ class GuardianFirst(unittest.TestCase):
             self.assertEqual((r["op"], r["id"]), ("guard-proof", ID))
             return self.keys[role].sign(watching.proof_digest(f"{ID}-{role}", r["number"], r["package"]))[:-1].hex()
         s.id, s.wallet, s.dir, s.watched, s.asked = ID, Fake(hub=Fake(guards=guards), vault=sign), self.root / "swap", {}, 0
+        s.lost, s.slow, s.asking = set(), {}, None
         s.dir.mkdir()
         s.data = {"role": role, "terms": {"long": long, "short": short, **{p: k.public.hex() for p, k in self.keys.items()}}}
         s.save = lambda **more: s.data.update(more)
@@ -161,6 +162,31 @@ class GuardianFirst(unittest.TestCase):
         self.assertEqual((said["status"], said["age"] > watching.FRESH), ("received", True), "the guardian does not claim it either")
         self.assertFalse(self.may(e), "the last good look is too old")
 
+    def test_a_guardian_that_hangs_does_not_delay_the_swap(self):
+        s, e = self.swap("bob", "bitcoin", "litecoin", LOCK)
+        self.hand(s, e)
+        free, guard = threading.Event(), s.wallet.hub.guards[0]
+        self.addCleanup(free.set)
+        asked = threading.Event()
+        guard.ask = lambda _r: asked.set() or free.wait(60)
+        began = time.monotonic()
+        for _ in range(3):
+            s._ask_guardians()
+        self.assertLess(time.monotonic() - began, 15, "it waited for the answer")
+        self.assertTrue(asked.wait(30))
+        self.assertTrue(s.asking.is_alive())
+        e.side["long"] = side(False, ("bb" * 32, 0))  # something new to give, to a guardian that never answers
+        clock = [1.0]
+
+        def hangs(_r):
+            clock[0] += 10
+            raise Unreachable("timed out")
+        guard.ask = hangs
+        with mock.patch.object(module.time, "monotonic", lambda: clock[0]):
+            for _ in range(5):
+                self.hand(s, e, look=False)
+        self.assertEqual(clock[0], 11, "asked once a minute, not at every look")
+
     def test_a_guardian_that_lost_the_package_is_given_it_again(self):
         s, e = self.swap("bob", "bitcoin", "litecoin", LOCK)
         self.hand(s, e)
@@ -194,7 +220,7 @@ class GuardianFirst(unittest.TestCase):
             return other.ask(r)
         for name, ask in {"replayed": lambda _r: old, "another swap": lambda r: honest(r | {"id": f"{'cd' * 16}-bob"}),
                           "age": change(age=0), "status": change(status="active"), "stranger": stranger,
-                          "empty": lambda _r: {"receipt": None},
+                          "empty": lambda _r: {"receipt": None}, "earlier version": lambda _r: {"points": {}}, "nonsense": lambda _r: True,
                           "plain": lambda _r: {"receipt": {"body": {"status": "active"}, "sig": ""}}}.items():
             if name in ("age", "status"):
                 self.places[0].late = 1
@@ -402,9 +428,53 @@ class OneOrderOnePayment(unittest.TestCase):
                 w.send(order)
                 net.drop, net.pool, net.nonce, net.valid = False, set(), 1, False
                 sent = len(net.sent)
+                if chain == "solana":  # too early to say: a server that is late does not know the block hash yet
+                    self.assertEqual(w.send(order)["state"], "unknown")
+                    self.later(w, order, 400)
                 for _ in range(2):
                     self.assertEqual(w.send(order)["state"], "expired")
                 self.assertEqual((self.payments(), len(net.sent)), (1, sent))
+
+    def later(self, w, order, seconds):
+        path = self.root / "vault" / "orders" / f"{order['order']}.json"
+        module.write_json(path, json.loads(path.read_text()) | {"at": time.time() - seconds})
+
+    def test_a_doubt_is_never_called_expired(self):
+        for chain, change in (("ethereum", {"off": {1}}), ("ethereum", {"old": 100_000}), ("solana", {"off": {1}, "old": 400}),
+                              ("solana", {"old": 100_000}), ("ethereum", {"one": True})):
+            with self.subTest(chain, **change):
+                self.setUp()
+                net = Net(chain)
+                w = self.wallet(net)
+                order, net.drop = self.order(w, chain), True
+                w.send(order)
+                net.drop, net.pool, net.nonce, net.valid, net.off = False, set(), 1, False, change.get("off", set())
+                self.later(w, order, change.get("old", 0))
+                if change.get("one"):  # one node is ahead of the other
+                    node = net.node
+                    net.node = lambda r: "0x0" if r.get("method") == "eth_getTransactionCount" and r["node"] else node(r)
+                sent = len(net.sent)
+                self.assertEqual((w.order(order["order"])["state"], len(net.sent)), ("unknown", sent))
+
+    def test_a_nonce_already_used_is_not_a_payment_that_left(self):
+        net = Net("ethereum")
+        w = self.wallet(net)
+        order, node = self.order(w, "ethereum"), net.node
+
+        def used(r):
+            if r.get("method") == "eth_sendRawTransaction":
+                raise module.Fail("already done: nonce too low")
+            return node(r)
+        net.node = used
+        self.assertEqual(w.send(order)["state"], "unknown")
+
+    def test_a_payment_that_was_seen_stays_sent(self):
+        net = Net("ethereum")
+        w = self.wallet(net)
+        order = self.order(w, "ethereum")
+        self.assertEqual(w.send(order)["state"], "sent")
+        net.pool, net.nonce = set(), 1
+        self.assertEqual(w.order(order["order"])["state"], "sent")
 
     def test_a_payment_that_went_through_is_not_called_expired(self):
         net = Net("ethereum")

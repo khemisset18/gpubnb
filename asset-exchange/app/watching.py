@@ -119,8 +119,9 @@ class Guard:
     def __init__(self, ask, public: str | None, place: str):
         self.ask, self.public, self.place = ask, public, place
 
-    def _read(self, receipt, name: str, nonce: str) -> dict:
+    def _read(self, answer, name: str, nonce: str) -> dict:
         try:
+            receipt = answer["receipt"]
             body = receipt["body"]
             ed25519.Ed25519PublicKey.from_public_bytes(bytes.fromhex(self.public)).verify(
                 bytes.fromhex(receipt["sig"]), b"gpubnb-guard-receipt-v1\n" + _text(body))
@@ -133,7 +134,7 @@ class Guard:
     def _question(self, request: dict) -> dict:
         require(self.public is not None, "the guardian has no known identity: a new link code is needed")
         nonce, began = secrets.token_hex(16), time.monotonic()
-        body = self._read(self.ask(request | {"nonce": nonce})["receipt"], request["id"], nonce)
+        body = self._read(self.ask(request | {"nonce": nonce}), request["id"], nonce)
         return body | {"took": time.monotonic() - began}
 
     def give(self, name: str, package: dict, number: int, proof: str) -> dict:

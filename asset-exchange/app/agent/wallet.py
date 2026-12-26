@@ -88,6 +88,7 @@ def account_node(chain, number, wallet):
 
 
 ASK_GUARDIANS = 20 if PROFILE == "lab" else 120  # seconds between two questions while a swap runs
+LANDS_WITHIN, KNOWN_FOR = 300, 86_400  # seconds: a Solana payment not in a block by then never will be; servers forget old ones
 PAYOUT_PATIENCE = 900  # seconds; then what a swap brought stays in this wallet
 
 
@@ -153,6 +154,7 @@ class Swap:
         self.wallet, self.dir, self.id = wallet, folder, folder.name
         self.lock, self.engine = threading.RLock(), None
         self.watched, self.asked = {}, 0.0  # what each guardian said last, and when they were asked
+        self.lost, self.slow, self.asking = set(), {}, None  # who lost the package; who hangs until when; the thread
         self.data = json.loads((folder / "swap.json").read_text())
         self.live = {}
 
@@ -277,17 +279,22 @@ class Swap:
         if made is None:
             return
         name, given = f"{self.id}-{self.role}", dict(self.data.get("given") or {})
-        late = [g for g in self.wallet.hub.guards if given.get(g.place) != made["hash"]]
+        late = [g for g in self.wallet.hub.guards if given.get(g.place) != made["hash"] or g.place in self.lost]
+        late = [g for g in late if time.monotonic() > self.slow.get(g.place, 0)]
         if late:
             package = package or self._package(made)
             proof = self.wallet.vault({"op": "guard-proof", "id": self.id, "number": made["number"], "package": made["hash"]})
         for guard in late:
+            began = time.monotonic()
             try:
                 guard.give(name, package, made["number"], proof)
             except Fail as error:
+                if time.monotonic() - began > 3:  # it hangs: the swap itself must not wait for it at every look
+                    self.slow[guard.place] = time.monotonic() + 60
                 engine.notes.append(f"guardian {guard.place}: {error}")
                 continue
             given[guard.place] = made["hash"]
+            self.lost.discard(guard.place)
             self.save(given=given)
         if late and all(given.get(g.place) == made["hash"] for g in self.wallet.hub.guards):
             self.save(guarded=points)
@@ -315,16 +322,18 @@ class Swap:
             except Fail as error:  # silent, or an answer that proves nothing
                 state, why = "unknown", str(error)[:200]
             self.watched[guard.place] = {"state": state, "why": why, "at": time.time()}
-            if state == "unknown" and why == "it does not have this package" and (self.data.get("given") or {}).get(guard.place):
-                self.save(given={k: v for k, v in self.data["given"].items() if k != guard.place})  # it lost it: give it again
+            if state == "unknown" and why == "it does not have this package":
+                self.lost.add(guard.place)  # it is given again at the next look
             if state != "active":
                 reasons.append(f"{guard.place}: {state}{f' ({why})' if why else ''}")
         return "; ".join(reasons) or None
 
     def _ask_guardians(self) -> None:
-        """During the swap too: the user must know when nobody looks after it any more."""
-        if self.data.get("package") and time.time() - self.asked > ASK_GUARDIANS:
-            self.uncovered()
+        """During the swap too: the user must know when nobody looks after it any more. Aside, so that a guardian that
+        hangs never delays a claim or a refund."""
+        if self.data.get("package") and time.time() - self.asked > ASK_GUARDIANS and not (self.asking and self.asking.is_alive()):
+            self.asking = threading.Thread(target=self.uncovered, daemon=True)
+            self.asking.start()
 
     def _progress(self, engine) -> dict:
         out = {}
@@ -581,7 +590,9 @@ class Wallet:
         chain, state = order["chain"], self._found(order)
         if state == "absent":
             # Refused now: it may have been accepted before by somebody else. Only the network knows.
-            state = "sent" if self._broadcast(chain, order["raw"]) == "sent" else "unknown"
+            state = "sent" if self._broadcast(chain, order["raw"], order["txid"]) == "sent" else "unknown"
+        if one["state"] == "sent":  # a node had it: that it cannot be found any more proves nothing
+            state = "sent"
         one["state"] = state
         if state == "expired":  # it can never be accepted any more
             self.spent -= set(one["points"])
@@ -591,8 +602,9 @@ class Wallet:
 
     def _found(self, order: dict) -> str:
         """sent: a node knows it. expired: both nodes say that it can no longer be accepted, then that they never saw it.
-        absent: both answered, and it may still be sent. unknown: no certainty."""
-        chain, dead, answers = order["chain"], [], []
+        absent: both answered, and it may still be sent. unknown: no certainty. Saying "expired" too early would make the
+        user pay twice: the slightest doubt is "unknown"."""
+        chain, dead, answers, age = order["chain"], [], [], time.time() - order["at"]
         for n in (0, 1):
             node = account_node(chain, n, self) if chain in ACCOUNT_CHAINS else None
             try:
@@ -601,7 +613,7 @@ class Wallet:
                     answers.append(node.rpc("eth_getTransactionByHash", order["txid"]) is not None)
                 elif chain == "solana":
                     import sol_leg  # pylint: disable=import-outside-toplevel
-                    dead.append(not node.rpc("isBlockhashValid", sol_leg.b58(bytes.fromhex(order["blockhash"])), {"commitment": "finalized"})["value"])
+                    dead.append(not node.rpc("isBlockhashValid", sol_leg.b58(bytes.fromhex(order["blockhash"])), {"commitment": "processed"})["value"])
                     answers.append(node.rpc("getSignatureStatuses", [order["txid"]], {"searchTransactionHistory": True})["value"][0] is not None)
                 else:
                     dead.append(False)
@@ -612,7 +624,9 @@ class Wallet:
             return "sent"
         if len(answers) < 2:
             return "unknown"
-        return "expired" if all(dead) else "absent"
+        if not any(dead):
+            return "absent"
+        return "expired" if all(dead) and (chain != "solana" or age > LANDS_WITHIN) and age < KNOWN_FOR else "unknown"
 
     def forward(self, swap: str, chain: str, amount: int, claim: str | None) -> dict:
         """The coins a swap brought go on to the address the user gave with the password. The vault signs this once:
@@ -621,7 +635,7 @@ class Wallet:
             one = next((s for s in self.sent if s.get("swap") == swap), None)
             if one:
                 done = self.vault({"op": "forward", "id": swap})
-                again = self._broadcast(chain, done["raw"])
+                again = self._broadcast(chain, done["raw"], done["txid"])
                 # Refused the second time: the first try has probably been accepted. Only the network knows.
                 one["state"] = "sent" if again == "sent" else "unknown"
                 write_json(self.sent_path, self.sent)
@@ -658,14 +672,14 @@ class Wallet:
         self.sent.insert(0, one)
         self.spent |= set(one["points"])
         write_json(self.sent_path, self.sent)
-        one["state"] = self._broadcast(chain, done["raw"])
+        one["state"] = self._broadcast(chain, done["raw"], done["txid"])
         if one["state"] == "refused":
             self.spent -= set(one["points"])
             one["points"] = []
         write_json(self.sent_path, self.sent)
         return one
 
-    def _broadcast(self, chain: str, raw: str) -> str:
+    def _broadcast(self, chain: str, raw: str, txid: str) -> str:
         """The same signed payment to both nodes: sending it twice cannot pay twice."""
         refused = 0
         for n in (0, 1):
@@ -678,6 +692,11 @@ class Wallet:
             except Unreachable:
                 continue
             except Fail as error:
+                if "nonce too low" in str(error).lower():  # this payment, or another one of this account
+                    try:
+                        return "sent" if account_node(chain, n, self).rpc("eth_getTransactionByHash", txid) else "unknown"
+                    except Fail:
+                        return "unknown"
                 if "already" in str(error).lower():
                     return "sent"
                 refused += 1

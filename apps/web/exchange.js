@@ -403,7 +403,7 @@ const ORDER = "gpubnb-exchange-order";
 const outcome = { sent: ["Envoyé. Le réseau confirme dans quelques minutes.", "good"], refused: ["Le réseau a refusé ce paiement. Rien n'est sorti du portefeuille.", "bad"],
   expired: ["Cet envoi n'est pas parti et ne peut plus partir. Vous pouvez en faire un nouveau.", "bad"], none: ["Le dernier envoi n'a pas été signé : rien n'est parti.", "bad"] };
 function tell(done) {
-  if (Object.hasOwn(outcome, done.state)) localStorage.removeItem(ORDER);
+  localStorage.removeItem(ORDER); // from now on it is in the history, with a button to check it
   if (done.state === "sent") { $("form-send").reset(); $("send-amount").disabled = false; }
   say(...outcome[done.state] ?? ["Envoi signé, mais le réseau ne l'a pas encore confirmé. Ne refaites pas l'envoi : appuyez sur « Vérifier » dans l'historique.", "bad"]);
 }
@@ -430,7 +430,7 @@ $("form-send").addEventListener("submit", async (e) => {
   const ok = await ask("Envoyer ces pièces ?", [
     el("dl", { class: "ex-summary" }, ...summary([["Réseau", `${state.tickers[chain]} · ${quote.network}`], ["Montant", money(quote.amount, chain)], ["À l'adresse", el("code", { class: "ex-address" }, to)], ["Frais de réseau, au plus", money(quote.fee, chain)], ["Commission GPUbnb", "0 %"]])),
     el("p", {}, "Comparez l'adresse avec l'original, du début à la fin. Un envoi ne peut pas être annulé."),
-    quote.similar && el("p", { class: "ex-alert" }, `Vous avez déjà envoyé ce montant à cette adresse (${clock(quote.similar.at * 1000)}). Continuer fera un second paiement.`),
+    quote.similar && el("p", { class: "ex-alert" }, quote.similar.state === "unknown" ? `Le même envoi, signé le ${clock(quote.similar.at * 1000)}, est sans réponse du réseau : il est peut-être déjà payé. Appuyez sur Retour, puis sur « Vérifier » dans l'historique.` : `Vous avez déjà envoyé ce montant à cette adresse (${clock(quote.similar.at * 1000)}). Continuer fera un second paiement.`),
     quote.doubt && el("p", { class: "ex-alert" }, doubtful(chain)),
     el("label", { for: "send-password" }, "Votre mot de passe"), password], "Envoyer");
   const typed = password.value;
