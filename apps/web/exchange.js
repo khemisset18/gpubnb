@@ -144,10 +144,49 @@ function drawBook() {
   $("no-offers").textContent = state.offers.length ? "Aucune offre pour ces monnaies." : "Le carnet est vide. Créez la première offre, les autres personnes la verront aussitôt.";
 }
 
+// --- outside wallets -------------------------------------------------------------------------
+const outside = GPUbnbWallets.create(window, () => { if (state) drawOutside(); if ($("wallet-list")) listWallets(); });
+// Official pages only. What each one can do here is what this program can do with it, not what the wallet can do elsewhere.
+const KNOWN = [["Trust Wallet", "https://trustwallet.com/browser-extension", "ETH et SOL"], ["Phantom", "https://phantom.com/download", "SOL et ETH"], ["MetaMask", "https://metamask.io/download", "ETH"],
+  ["Rabby Wallet", "https://rabby.io", "ETH"], ["Coinbase Wallet", "https://www.coinbase.com/wallet/downloads", "ETH"], ["Solflare", "https://www.solflare.com/download", "SOL"], ["Backpack", "https://backpack.app/download", "SOL"]];
+const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+const fillWith = (field, chain) => outside.getSessions().filter((s) => s.chain === chain && s.address).map((s) =>
+  el("button", { type: "button", class: "button button-secondary ex-small", onclick: () => { field.value = s.address; } }, `Utiliser ${s.name}, ${short(s.address)}`));
+function drawOutside() {
+  const list = outside.getSessions();
+  put("outside", list, () => list.map((s) => el("div", { class: "ex-outside" }, el("p", {}, el("b", {}, s.name), ` — ${ticker(s.chain)} `,
+    el("span", { class: s.ready ? "ok-text" : "wait-text" }, !s.address ? "compte déconnecté" : s.ready ? `connecté, réseau de test ${s.expected}` : `mauvais réseau : choisissez ${s.expected}`)),
+  s.address && el("code", { class: "ex-address" }, s.address),
+  el("div", { class: "ex-actions" }, s.address && !s.ready && s.chain === "ethereum" && el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => outside.useTestNetwork(s.key)) }, `Passer sur ${s.expected}`),
+    el("button", { class: "button button-secondary", onclick: () => outside.disconnectWallet(s.key) }, "Déconnecter")))));
+}
+function listWallets() {
+  const found = outside.detectWallets();
+  const missing = KNOWN.filter(([name]) => !found.some((w) => w.name.toLowerCase().startsWith(name.toLowerCase().split(" ")[0])));
+  $("wallet-list").replaceChildren(
+    found.length ? el("ul", { class: "ex-wallets" }, ...found.map((w) => el("li", {}, w.icon && el("img", { src: w.icon, alt: "", width: 28, height: 28 }), el("span", {}, el("b", {}, w.name), el("small", {}, `${ticker(w.chain)} — recevoir`)),
+      w.connected ? el("span", { class: "ok-text" }, "connecté") : el("button", { type: "button", class: "button button-primary ex-small", onclick: (e) => connect(w, e.target) }, "Connecter"))))
+      : el("p", {}, "Aucun portefeuille trouvé dans ce navigateur. Installez-en un, puis rechargez cette page."),
+    missing.length && el("details", { open: !found.length }, el("summary", {}, "Pas encore installés"), el("ul", { class: "ex-wallets" }, ...missing.map(([name, link, coins]) =>
+      el("li", {}, el("span", {}, el("b", {}, name), el("small", {}, coins)), el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Site officiel"))))) || "",
+    el("p", { class: "ex-note" }, "BTC, LTC, DOGE, ZEC, BCH et PRL : pas encore de connexion. Collez l'adresse de votre portefeuille au moment de l'échange."));
+}
+async function connect(w, button) {
+  button.disabled = true;
+  try { await outside.connectWallet(w.key); $("dialog").close("no"); say(`${w.name} est connecté.`, "good"); location.hash = "portefeuille"; } catch (error) {
+    button.disabled = false;
+    $("wallet-problem").textContent = error.message;
+  }
+}
+$("connect").addEventListener("click", () => {
+  ask("Connecter mon portefeuille", [el("p", {}, "La page verra seulement votre adresse. Votre portefeuille vous demandera votre accord."), el("p", { id: "wallet-problem", class: "wait-text", role: "alert" }), el("div", { id: "wallet-list" })]);
+  listWallets();
+});
+
 // Where the coins received go in the end. Returns what the server needs, or null if the user goes back.
 function payoutField(chain) {
   const field = el("input", { id: "payout", maxlength: "120", autocomplete: "off", spellcheck: "false", placeholder: "Laisser vide : votre portefeuille ici" });
-  return { field, node: el("label", { for: "payout" }, `Recevoir les ${ticker(chain)} sur une autre adresse (facultatif)`, field) };
+  return { field, node: el("div", {}, el("label", { for: "payout" }, `Recevoir les ${ticker(chain)} sur une autre adresse (facultatif)`, field), ...fillWith(field, chain)) };
 }
 async function payoutOf(field, chain, button) {
   const payout = field.value.trim();
@@ -380,7 +419,7 @@ function draw() {
   }
   alerts();
   if (state) { $("form-account").hidden = Boolean(state.account); $("form-link").hidden = !state.account || state.linked; }
-  if (ready && state.pairs) { drawBook(); drawCreate(); drawSwaps(); drawWallet(); drawNetworks(); drawGuardians(); }
+  if (ready && state.pairs) { drawBook(); drawCreate(); drawSwaps(); drawWallet(); drawOutside(); drawNetworks(); drawGuardians(); }
 }
 async function refresh() {
   try {

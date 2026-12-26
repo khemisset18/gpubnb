@@ -25,6 +25,7 @@ import { askLink, PIN, saveJson, usable } from "../link.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB = join(HERE, "../../../apps/web");
 const FILES = { "/exchange.html": "text/html; charset=utf-8", "/exchange.js": "text/javascript; charset=utf-8",
+  "/exchange-wallets.js": "text/javascript; charset=utf-8",
   "/exchange.css": "text/css; charset=utf-8", "/styles.css": "text/css; charset=utf-8",
   "/i18n.js": "text/javascript; charset=utf-8", "/i18n.css": "text/css; charset=utf-8" };
 const LOCALE = /^\/locales\/[a-z]{2}\.json$/;

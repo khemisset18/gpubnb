@@ -8,11 +8,14 @@
 - Un changement de compte ou de réseau annule ce qui était préparé. Mainnet est refusé. Deux clics font un seul envoi. Le texte d'un portefeuille n'est jamais montré.
 - 8 essais avec des portefeuilles **simulés** : `asset-exchange/app/test/wallets.test.mjs`.
 
-**Pas encore relié à la page** : aucun utilisateur ne peut s'en servir.
+- Page : bouton « Connecter mon portefeuille » (onglet Portefeuille), liste des portefeuilles trouvés, liens officiels des autres, déconnexion, passage sur le réseau de test. Au moment d'un échange, un bouton remplit l'adresse de réception ETH ou SOL.
+- Essai dans Chrome avec un portefeuille **simulé**, en taille ordinateur et téléphone : `qualification/evidence/2026-12-27-wallets/`.
+
+**Limites actuelles** : le portefeuille extérieur sert à recevoir, pas encore à payer un échange. L'envoi et le solde ETH existent dans le connecteur mais pas sur la page. La page a toujours besoin du programme local.
 
 ## Ordre de travail
 
-1. Trust Wallet (ETH) et Phantom (SOL) : bouton « Connecter mon portefeuille », adresse de réception.
+1. Fait avec un portefeuille simulé : bouton « Connecter mon portefeuille », adresse de réception. Reste à essayer avec les vrais Trust Wallet et Phantom.
 2. LTC et DOGE depuis Trust Wallet : envoi ordinaire vers l'adresse du contrat de l'échange, réception sur l'adresse de l'utilisateur. À concevoir : clé temporaire de remboursement, sa sauvegarde, dossier des gardiens, montant faux, envoi en retard, envoi en double.
 3. ETH et SOL : signature de l'échange dans le portefeuille.
 4. Autres portefeuilles de la liste, puis matrice de compatibilité.

@@ -58,4 +58,11 @@ dialog code{display:block;font-size:1.05rem;line-height:1.9;overflow-wrap:anywhe
 .ex-check input { width: auto; }
 dialog .ex-address { font-size: 1rem; padding: 10px 12px; }
 #dialog-body label input { margin-top: 8px; }
+#dialog-body .ex-small { margin-left: 0; }
 .ex-small { margin-left: .6rem; padding: 2px 10px; font-size: .85rem; }
+.ex-wallets { list-style: none; padding: 0; }
+.ex-wallets li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.ex-wallets li > span:first-of-type { flex: 1; }
+.ex-wallets small { display: block; color: var(--muted); }
+.ex-outside { border-top: 1px solid var(--line); padding: 12px 0; }
+dialog a, dialog summary { color: var(--green); }
