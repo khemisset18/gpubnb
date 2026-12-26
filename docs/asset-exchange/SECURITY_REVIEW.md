@@ -41,7 +41,7 @@ Ce que cela ne couvre pas :
 | Tests de mutation du moteur : deux modifications ne s'appliquaient plus depuis l'ajout d'ETH et SOL | contrôle incomplet, aucun effet sur les pièces | modifications réécrites, campagne relancée |
 | Contrôle des montants DOGE mal lu par le coffre | dépôt toujours refusé, sans perte | corrigé dans `app/agent/vault.py` |
 | Deux serveurs bloqués sur le même vieux bloc étaient crus | dépôt avec un délai trop court, ou secret révélé trop tard : perte possible | âge du dernier bloc contrôlé avant tout nouveau risque, réseaux publics ; `app/test/test_wallet.py` |
-| Application démarrée deux fois sur le même dossier : un second coffre effaçait les clés en mémoire du premier | plus de signature jusqu'au redémarrage : échange bloqué, au pire remboursé ou terminé par le gardien | la page réserve son port avant tout, un seul coffre et un seul portefeuille par dossier, et ils s'arrêtent avec le programme qui les a lancés ; `app/test/test_vault.py`, `app/test/app.test.mjs` |
+| Application démarrée deux fois sur le même dossier : un second coffre effaçait les clés en mémoire du premier | plus de signature jusqu'au redémarrage : échange bloqué, au pire remboursé ou terminé par le gardien | la page réserve son port avant tout, un seul coffre et un seul portefeuille par dossier, et ils s'arrêtent avec le programme qui les a lancés ; `app/test/test_vault.py`, `app/test/start.test.mjs` |
 
 ## Composants cryptographiques
 
