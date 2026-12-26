@@ -82,6 +82,9 @@ try {
   await a.until("backup code", 'return /^([0-9a-f]{6} ){11}[0-9a-f]{6}$/.test(document.querySelector("#dialog-body code")?.textContent??"")', 15);
   await a.click("Fermer", "dialog");
   if (await a.js('return document.querySelector("#dialog-body").innerHTML+document.querySelector("#backup-password").value')) problems.push("the code or the password stays in the page");
+  await a.js('window.saved=null;URL.createObjectURL=(b)=>{b.text().then((t)=>{window.saved=t});return "blob:none"}');
+  await a.click("Télécharger le fichier");
+  await a.until("backup file", 'return window.saved&&JSON.parse(window.saved).version===1', 15);
   await a.click("Verrouiller le portefeuille"); await a.has("Portefeuille verrouillé", 20); await a.shot("verrouille");
   await a.type("password", "pas le bon mot"); await a.click("Ouvrir"); await a.has("Mot de passe incorrect");
   await a.type("password", password); await a.click("Ouvrir"); await a.has("Portefeuille de test", 30);
@@ -119,7 +122,16 @@ try {
   if (await a.js(`return document.querySelectorAll("#sent tbody tr").length!==${before + 2}||document.querySelector("dialog").open||localStorage.getItem('gpubnb-exchange-order')!==null`)) problems.push("a lost answer made another payment");
   // The change of that payment can be used again after its first block.
   await a.until("change confirmed", 'const r=[...document.querySelectorAll("#balances tr")].find(x=>x.innerText.includes("Litecoin"));return parseFloat(r.cells[1].innerText.replace(/\\s/g,"").replace(",","."))>=1', 60);
-  await a.click("Réseaux"); await a.has("bloc"); await a.shot("reseaux");
+  await a.click("Réseaux"); await a.has("bloc"); await a.has("Gardien 1"); await a.shot("reseaux");
+  // One pair stopped by hand, opened again with the password only.
+  await a.click("Carnet d'offres");
+  const line = '[...document.querySelectorAll("#pairs li")].find(x=>/LTC \\/ DOGE|DOGE \\/ LTC/.test(x.innerText))';
+  await a.until("the pair is open", `return ${line}?.innerText.includes("disponible")`, 60);
+  await a.js(`${line}.id="pair"`); await a.click("Arrêter", "#pair"); await a.has("arrêtée par vous"); await a.shot("paire-arretee");
+  for (const [typed, text] of [["pas le bon mot", "Mot de passe incorrect"], [password, "Rouvert"]]) {
+    await a.js(`${line}.id="pair"`); await a.click("Rouvrir", "#pair"); await a.type("reopen-password", typed); await a.click("Rouvrir", "dialog"); await a.has(text, 20, "body");
+  }
+  await a.until("the pair is open again", `return ${line}.innerText.includes("disponible")`, 20);
   await a.click("Créer une offre");
   await a.choose("give", "litecoin"); await a.choose("want", "dogecoin");
   await a.type("give-amount", "0,5"); await a.type("want-amount", "250"); await a.shot("creer");

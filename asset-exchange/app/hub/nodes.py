@@ -29,6 +29,7 @@ import eth_leg  # noqa: E402
 import sol_leg  # noqa: E402
 from account_nodes import JsonRpc  # noqa: E402
 from account_terms import ACCOUNT_CHAINS  # noqa: E402
+from agent.safety import fee_now  # noqa: E402
 from guardian import FINAL, Courier, Guardian  # noqa: E402
 from watching import Keeper  # noqa: E402
 from lab_nodes import Daemon, EphemeralKey, FileKey, Node, Pair, atomic, require_isolation  # noqa: E402
@@ -389,6 +390,10 @@ class Hub:
             view["outputs"] = [[*p, o] for p, o in view["outputs"].items()]
             view["spends"] = [[*p, s | {"pushes": [x.hex() for x in s["pushes"]]}] for p, s in view["spends"].items()]
             return view
+        if op == "hash-at":
+            return node.block_hash(r["height"])
+        if op == "fee-now":
+            return fee_now(node)
         if op == "known":
             return node.known(r["txid"])
         if op == "send":

@@ -29,7 +29,7 @@ import eth_leg
 import sol_leg
 from account_terms import ACCOUNT_CHAINS
 from signer_service import SolanaKey
-from swap_engine import BUMP_AFTER, FINAL_CONF, Side, check_terms, scripts
+from swap_engine import BUMP_AFTER, Side, check_terms, final_conf, scripts
 
 FINAL = ("settled", "refunded", "nothing")
 
@@ -254,7 +254,7 @@ class Guardian:
         def closed(side):
             point = side.lock()
             spend = side.spend_of(point) if point else None
-            return spend is not None and side.conf(side.best, spend["height"]) >= FINAL_CONF
+            return spend is not None and side.conf(side.best, spend["height"]) >= final_conf(side.chain)
 
         if not (own.views and other.views):
             return "watching"

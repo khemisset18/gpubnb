@@ -59,7 +59,7 @@ class Guardian:
 
 
 def side(account, lock=None):
-    return Fake(is_account=account, nodes=[None], lock=lambda: lock, safe_lock=lambda: lock)
+    return Fake(chain="x", is_account=account, nodes=[None], lock=lambda: lock, safe_lock=lambda: lock)
 
 
 class GuardianFirst(unittest.TestCase):
@@ -100,6 +100,7 @@ class GuardianFirst(unittest.TestCase):
     def may(self, e):
         e.notes = []
         own, other = ("long", "short") if e.role == "alice" else ("short", "long")
+        e.wallet = Fake(safety=Fake(require_open=lambda *_: None))
         with mock.patch.object(Engine, "_may_expose", lambda *_: True):
             return e._may_expose(e.side[own], e.side[other])
 
@@ -579,6 +580,7 @@ class Present(unittest.TestCase):
 
     def test_no_terms_are_made_or_accepted_from_an_old_height(self):
         w, r = module.Wallet.__new__(module.Wallet), {"long": "bitcoin", "short": "ethereum", "terms": {}}
+        w.safety = Fake(require_open=lambda *_: None)
         with mock.patch.object(module, "out_of_date", lambda _w, chain, _n: "old" if chain == "ethereum" else None):
             for step in (w.make_terms, w.check_terms_of_maker):
                 with self.assertRaisesRegex(module.Fail, "out of date"):

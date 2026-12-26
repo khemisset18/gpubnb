@@ -3,6 +3,7 @@
 
     watch.py <directory>                  answers on <directory>/hub.sock, for gateway.mjs
     watch.py <directory> <hub.sock>       laboratory: reads the private nodes through the socket of nodes.py
+    watch.py <directory> <hub.json>       laboratory, on another computer: through the encrypted link of that file
 
 Several of them can look after the same swap: each has its own directory, identity, packages and coins for the fees.
 
@@ -22,10 +23,14 @@ from pathlib import Path
 APP = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(APP), str(APP / "agent")]
 if Path(sys.argv[0]).name == "watch.py" and len(sys.argv) == 3:  # the speed of the clock, before anything reads it
-    with socket.socket(socket.AF_UNIX) as s:
-        s.connect(sys.argv[2])
-        s.sendall(b'{"op": "info"}\n')
-        os.environ["LAB_SOLANA_SECONDS"] = str(json.loads(s.makefile("rb").readline())["result"]["speed"])
+    if sys.argv[2].endswith(".json"):
+        import hublink
+        hublink.learn_speed()
+    else:
+        with socket.socket(socket.AF_UNIX) as s:
+            s.connect(sys.argv[2])
+            s.sendall(b'{"op": "info"}\n')
+            os.environ["LAB_SOLANA_SECONDS"] = str(json.loads(s.makefile("rb").readline())["result"]["speed"])
 from common import CHAINS, FAUCET, PROFILE, TICK, Fail, alone, ask, require, serve  # noqa: E402
 
 import sources  # noqa: E402
@@ -63,7 +68,7 @@ class Watch:
         if r["op"] == "info":
             return {"speed": 1, "profile": PROFILE, "mode": "TEST", "realFunds": False, "watching": len(self.guards),
                     "chains": {}, "courier": self.courier.addresses, "guardian": self.keeper.public,
-                    "unreadable": len(self.broken)}
+                    "unreadable": len(self.broken), "trouble": self.trouble()}
         require(NAME.fullmatch(r.get("id") or "") is not None, "bad name")
         folder = self.root / "guards" / r["id"]
         if r["op"] == "guard":
@@ -117,6 +122,16 @@ class Watch:
     def balance(self, node, chain: str) -> int:
         return sources.Sources._balance(node, self.courier.addresses[chain])  # pylint: disable=protected-access
 
+    def trouble(self) -> dict:
+        """The coins this guardian could not look after now, for the wallets that ask before they start something."""
+        out = {}
+        for chain in self.nodes:
+            if self._once(("old", chain), lambda c=chain: self._old(c)):
+                out[chain] = "no recent block"
+            elif chain in ACCOUNT_CHAINS and self._once(("poor", chain), lambda c=chain: self._poor(c)):
+                out[chain] = "the guardian has no coins for the network fee"
+        return out
+
     def problem(self, guardian: Guardian) -> str | None:
         """Why this package is not looked after properly at this moment, or None."""
         for side in guardian.side.values():
@@ -147,14 +162,21 @@ class Watch:
                     del self.guards[key]
 
 
-def laboratory(path: Path) -> dict:
-    """The private nodes, seen through the socket of nodes.py: the same questions as a wallet, without its keys."""
+def asker(path: Path):
+    if path.suffix != ".json":
+        return lambda request: ask(path, request)
+    import hublink  # pylint: disable=import-outside-toplevel,redefined-outer-name
+    return hublink.Hub(path).node
+
+
+def laboratory(question) -> dict:
+    """The private nodes, seen through nodes.py: the same questions as a wallet, without its keys."""
     from types import SimpleNamespace  # pylint: disable=import-outside-toplevel
     from wallet import CoinNode, account_node  # pylint: disable=import-outside-toplevel
-    hub = SimpleNamespace(node=lambda request: ask(path, request))
+    hub = SimpleNamespace(node=question)
     seen = SimpleNamespace(hub=hub)
     return {c: [(account_node if c in ACCOUNT_CHAINS else CoinNode)(c, n, seen) for n in (0, 1)]
-            for c in ask(path, {"op": "info"})["chains"]}
+            for c in question({"op": "info"})["chains"]}
 
 
 def main():
@@ -163,11 +185,12 @@ def main():
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     held = alone(root / "watch.lock")  # noqa: F841  one guardian
     require(PROFILE == "public-test" or len(sys.argv) == 3, "laboratory: the socket of nodes.py is needed")
-    watch = Watch(root, laboratory(Path(sys.argv[2])) if PROFILE == "lab" else None)
+    question = asker(Path(sys.argv[2])) if PROFILE == "lab" else None
+    watch = Watch(root, laboratory(question) if PROFILE == "lab" else None)
     if PROFILE == "lab":
         for chain in set(watch.nodes) & set(ACCOUNT_CHAINS):
             if watch.balance(watch.nodes[chain][0], chain) < FAUCET[chain] // 5:
-                ask(Path(sys.argv[2]), {"op": "faucet", "chain": chain, "to": watch.courier.addresses[chain]})
+                question({"op": "faucet", "chain": chain, "to": watch.courier.addresses[chain]})
     for number in (signal.SIGTERM, signal.SIGINT):
         signal.signal(number, lambda *_: watch.stop.set())
     threading.Thread(target=serve, args=(root / "hub.sock", watch.answer), daemon=True).start()

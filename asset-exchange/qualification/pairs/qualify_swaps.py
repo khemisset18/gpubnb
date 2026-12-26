@@ -99,9 +99,9 @@ class Swap:
         root.mkdir(mode=0o700)
         self.root, self.pairs, self.chains = root, {"long": chains[long], "short": chains[short]}, chains
         used = {long, short} & set(ACCOUNT_CHAINS)
-        # Finality takes 64 blocks on Ethereum, and two real seconds on Solana: longer rounds, and more of them.
-        self.step = max(300 if used else 150, CHAINS[long]["seconds"], CHAINS[short]["seconds"])  # simulated seconds
-        rounds, self.owed = rounds or (14 if used else 10), 0.0
+        # Finality takes 64 blocks on Ethereum, two real seconds on Solana, and up to six blocks elsewhere.
+        self.step = max(300, CHAINS[long]["seconds"], CHAINS[short]["seconds"])  # simulated seconds
+        rounds, self.owed = rounds or 14, 0.0
         if "solana" in used and restarts:  # that clock does not wait while a program starts again
             rounds *= 2
         self.secret, self.signers, self.nodes, self.ticks = os.urandom(32), {}, {}, 0

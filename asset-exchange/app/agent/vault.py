@@ -16,7 +16,12 @@ With the password, it pays an address that the user typed. Each of these orders 
 user confirms. The network, address, amount and dearest fee belong to that number, and the signed payment is written down
 here before anybody else sees it: the same number asked again gives the same payment, never a second one.
 
-All keys come from one 32-byte seed (HKDF, RFC 5869): the backup is that seed. The seed never leaves this process,
+Two things bring a wallet back on another computer: the backup code, which is that seed, on paper; and backup.json, which
+says what the keys are used for at this moment (terms of the swaps, orders, addresses). That file is closed by a key made
+from the seed (AES-256-GCM), written again at each change, and useless without the code. Without it the coins of the
+wallet come back, but not those of a swap that was running, except through the guardians.
+
+All keys come from one 32-byte seed (HKDF, RFC 5869): the backup code is that seed. The seed never leaves this process,
 except through `backup`, which asks for the password again. On disk it is closed by that password (lockbox.py). The keys
 of an open vault are only in the memory of this process: no file, not even in /dev/shm, and no other program is given
 one. The process leaves no core dump and the system refuses that others read its memory (main). After every start the
@@ -44,6 +49,8 @@ from pathlib import Path
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519, utils
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import (CHAIN_ID, CHAINS, GAS, GAS_PRICE, Fail, alone, leave_with_parent, network_id, require, serve,  # noqa: E402
@@ -76,6 +83,10 @@ def hkdf(seed: bytes, label: str, size: int) -> bytes:
         block = hmac.new(key, block + label.encode() + bytes([len(out) // 32 + 1]), hashlib.sha256).digest()
         out += block
     return out[:size]
+
+
+KINDS = ("swaps", "payouts", "orders")  # what the vault writes down, one file each
+BACKUP, BACKUP_LABEL = "backup.json", b"gpubnb-exchange-backup-v1"
 
 
 class CoinKey:
@@ -170,6 +181,7 @@ class Locked:
 
     def __init__(self, root: Path):
         self.root, self.path, self.vault, self.busy = root, root / "seed", None, threading.Lock()
+        self.wrong, self.until = 0, 0.0  # wrong passwords in a row; nothing is tried before that moment
         forget_keys(root)
 
     def _stored(self):
@@ -187,13 +199,30 @@ class Locked:
         self.vault = vault
         return {"state": "ready"}
 
-    def create(self, password: str, code: str | None = None) -> dict:
+    def _seed(self, password) -> bytes:
+        """After five wrong passwords, each new try costs twice the time of the one before, up to a minute."""
+        require(time.monotonic() >= self.until, "too many wrong passwords: wait a little")
+        try:
+            seed = lockbox.open_box(self._stored(), password)
+        except Fail as error:
+            if "wrong password" in str(error):
+                self.wrong += 1
+                self.until = time.monotonic() + (min(60, 2 ** (self.wrong - 4)) if self.wrong >= 5 else 0)
+            raise
+        self.wrong = 0
+        return seed
+
+    def create(self, password: str, code: str | None = None, file: str | None = None) -> dict:
         state = self.state()
         require(state in ("new", "unprotected"), "this wallet already exists")
         require(state == "new" or not code, "this wallet already exists")
         seed = read_code(code) if code else os.urandom(32) if state == "new" else bytes.fromhex(self._stored())
+        require(not file or code, "backup code: needed to open the backup file")
+        kept = open_backup(seed, file) if file else None  # before anything is written: a wrong file changes nothing
         write_json(self.path, lockbox.close(seed, password))
         shutil.rmtree(self.root / "keys", ignore_errors=True)  # keys in clear of the first test version
+        if kept:
+            put_back(self.root, kept)
         return self._open(seed)
 
     def answer(self, r: dict):
@@ -203,9 +232,9 @@ class Locked:
         if op in ("create", "unlock", "backup", "password", "send", "payout"):
             with self.busy:  # one password at a time: 128 MiB each
                 if op == "create":
-                    return self.create(r["password"], r.get("code"))
+                    return self.create(r["password"], r.get("code"), r.get("file"))
                 require(self.state() in ("locked", "ready"), "this wallet has no password yet")
-                seed = lockbox.open_box(self._stored(), r["password"])
+                seed = self._seed(r["password"])
                 if op == "send":  # the only payment to somebody else: never without the password
                     require(self.vault is not None, "the vault is locked")
                     return self.vault.order(r)
@@ -225,11 +254,36 @@ class Locked:
 class Vault:
     def __init__(self, root: Path, seed: bytes):
         self.root, self.seed, self.keys, self.lock, self.forwarding = root, seed, {}, threading.Lock(), threading.Lock()
-        for name in ("swaps", "payouts", "orders"):
+        self.saving, self.name = threading.Lock(), hashlib.sha256(hkdf(seed, "wallet-name", 32)).hexdigest()[:8]
+        for name in KINDS:
             (root / name).mkdir(mode=0o700, exist_ok=True)
         forget_keys(root)
-        for opened in sorted((root / "swaps").glob("*.json")):
-            self._listen(opened.stem)
+        self.damaged = []
+        for kind in KINDS:
+            for path in sorted((root / kind).glob("*.json")):
+                try:
+                    require(isinstance(json.loads(path.read_text()), dict), "not a record")
+                    if kind == "swaps":
+                        self._listen(path.stem)
+                except (Fail, KeyError, OSError, TypeError, ValueError):  # one bad file must not close all the others
+                    self.damaged.append(f"{kind}/{path.name}")
+                    path.replace(path.with_name(path.name + ".damaged"))
+        self.damaged += [f"{p.parent.name}/{p.name}" for k in KINDS for p in (root / k).glob("*.damaged") if f"{k}/{p.stem}" not in self.damaged]
+        self.keep_backup()
+
+    # --- backup ------------------------------------------------------------------------------
+    def keep_backup(self) -> None:
+        """After every change, and also in GPUBNB_BACKUP_DIR: a copy on the same disk does not survive the disk."""
+        with self.saving:
+            box = close_backup(self.seed, {k: {p.stem: json.loads(p.read_text()) for p in sorted((self.root / k).glob("*.json"))}
+                                           for k in KINDS})
+            write_json(self.root / BACKUP, box)
+            elsewhere = os.environ.get("GPUBNB_BACKUP_DIR")
+            if elsewhere:
+                try:
+                    write_json(Path(elsewhere) / f"gpubnb-echange-{self.name}.sauvegarde", box)
+                except OSError as error:  # a stick that was taken away must not stop a payment
+                    print(f"no copy of the backup in {elsewhere}: {error}", flush=True)
 
     # --- keys --------------------------------------------------------------------------------
     def key(self, label: str) -> CoinKey:
@@ -270,6 +324,7 @@ class Vault:
             require(json.loads(path.read_text()) == record, "this swap is already open with other terms")
             return self.socket(swap)
         write_json(path, record)
+        self.keep_backup()
         self._listen(swap)
         return self.socket(swap)
 
@@ -374,6 +429,7 @@ class Vault:
             known = {**asked, **done, "order": r["order"], "at": int(time.time()), "nonce": r.get("nonce"),
                      "blockhash": r.get("blockhash"), "points": [f"{c['txid']}:{c['vout']}" for c in r.get("coins") or []]}
             write_json(self._order(r["order"]), known)
+            self.keep_backup()
             return known
 
     def send(self, r: dict) -> dict:
@@ -415,6 +471,7 @@ class Vault:
         own = self.accounts("wallet-main")[chain] if chain in ACCOUNT_CHAINS else self.spk(chain).hex()
         require(destination.parse(chain, to).hex() != own, "this is the address of this wallet")
         write_json(path, {"chain": chain, "to": to.strip()})
+        self.keep_backup()
         return {}
 
     def forward(self, r: dict) -> dict:
@@ -428,6 +485,7 @@ class Vault:
                 order |= self.send({**r, "chain": order["chain"], "to": order["to"]})
                 order |= {"amount": r["amount"], "points": [f"{c['txid']}:{c['vout']}" for c in r.get("coins", [])]}
                 write_json(self._payout(r["id"]), order)
+                self.keep_backup()
             return order
 
     def child(self, chain: str, coin: dict, fee: int) -> dict:
@@ -474,6 +532,12 @@ class Vault:
             return {"public": self.key("swap-" + r["id"]).public.hex(), "accounts": self.accounts("swap-" + r["id"])}
         if op == "open":
             return self.open(r["id"], r["role"], r["terms"])
+        if op == "opened":  # the wallet makes its own files again from this when they are lost or damaged
+            return [{"id": p.stem, "at": int(p.stat().st_mtime), **json.loads(p.read_text())} for p in sorted((self.root / "swaps").glob("*.json"))]
+        if op == "damaged":
+            return self.damaged
+        if op == "backup-file":  # closed: it says nothing without the code
+            return {"name": f"gpubnb-echange-{self.name}.sauvegarde", "text": (self.root / BACKUP).read_text()}
         if op == "deposit":
             return self.deposit(r["id"], r["coins"], r.get("branch"))
         if op == "no-payout":
@@ -502,6 +566,34 @@ class Vault:
             require(ID.fullmatch(r["id"]) is not None, "bad swap id")
             return hkdf(self.seed, "preimage:" + r["id"], 32).hex()
         raise Fail("operation not allowed")
+
+
+def close_backup(seed: bytes, kept: dict) -> dict:
+    nonce = os.urandom(12)
+    box = AESGCM(hkdf(seed, "backup-file", 32)).encrypt(nonce, json.dumps(kept).encode(), BACKUP_LABEL)
+    return {"version": 1, "nonce": nonce.hex(), "box": box.hex()}
+
+
+def open_backup(seed: bytes, text: str) -> dict:
+    """Checked down to the last name before anything is written."""
+    try:
+        box = json.loads(text)
+        require(box["version"] == 1, "backup file: unknown version")
+        kept = json.loads(AESGCM(hkdf(seed, "backup-file", 32)).decrypt(bytes.fromhex(box["nonce"]), bytes.fromhex(box["box"]), BACKUP_LABEL))
+        require(set(kept) == set(KINDS) and all(ID.fullmatch(n) and isinstance(r, dict) for k in KINDS for n, r in kept[k].items()),
+                "backup file: unreadable")
+        return kept
+    except InvalidTag as error:
+        raise Fail("backup file: made by another wallet, or damaged") from error
+    except (AttributeError, KeyError, TypeError, ValueError) as error:
+        raise Fail("backup file: unreadable") from error
+
+
+def put_back(root: Path, kept: dict) -> None:
+    for kind in KINDS:
+        (root / kind).mkdir(mode=0o700, exist_ok=True)
+        for name, record in kept[kind].items():
+            write_json(root / kind / f"{name}.json", record)
 
 
 def write_code(seed: bytes) -> str:

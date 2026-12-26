@@ -64,6 +64,8 @@
         <div id="restore-part">
           <label for="restore-code">Code de sauvegarde, seulement pour retrouver un ancien portefeuille</label>
           <input id="restore-code" autocomplete="off" spellcheck="false">
+          <label for="restore-file">Fichier de sauvegarde, si vous l'avez : il retrouve aussi les échanges en cours</label>
+          <input id="restore-file" type="file" accept=".sauvegarde">
         </div>
         <p class="ex-note">Personne ne peut retrouver ce mot de passe, pas même GPUbnb. S'il est perdu, seul le code de sauvegarde rouvre le portefeuille.</p>
         <button class="button button-primary">Protéger mon portefeuille</button>
@@ -150,6 +152,11 @@
         <input id="backup-password" type="password" maxlength="200" autocomplete="current-password" required>
         <button class="button button-secondary">Afficher le code de sauvegarde</button>
       </form>
+      <div class="ex-card">
+        <h2>Fichier de sauvegarde</h2>
+        <p>Il retient vos échanges en cours et vos envois. Il est fermé : sans le code de sauvegarde, il ne sert à rien. Téléchargez-le après chaque nouvel échange et gardez-le sur une clé USB.</p>
+        <button id="backup-file" class="button button-secondary">Télécharger le fichier</button>
+      </div>
       <form id="form-password" class="ex-card">
         <h2>Changer le mot de passe</h2>
         <label for="old-password">Mot de passe actuel</label>
@@ -162,7 +169,7 @@
       </form>
       <div class="ex-card">
         <h2>Verrouiller</h2>
-        <p>Le mot de passe sera demandé pour continuer. Impossible pendant un échange.</p>
+        <p>Le mot de passe sera demandé pour continuer. Impossible pendant un échange. Sans activité pendant 15 minutes, et sans échange en cours, le portefeuille se verrouille tout seul.</p>
         <button id="lock" class="button button-secondary">Verrouiller le portefeuille</button>
       </div>
     </section>
@@ -174,6 +181,17 @@
         <thead><tr><th>Réseau</th><th>État</th><th>Nœud 1</th><th>Nœud 2</th></tr></thead>
         <tbody id="networks"></tbody>
       </table></div>
+      <div class="ex-card">
+        <h2>Gardiens</h2>
+        <p>Un gardien termine l'échange ou vous rembourse si votre ordinateur s'éteint. Il n'a aucune clé et ne peut payer que vous.</p>
+        <ul id="guardians"></ul>
+        <p id="one-guardian" class="ex-note" hidden>Un seul gardien : si son ordinateur tombe en panne en même temps que le vôtre, vous pouvez perdre un échange. Ajoutez-en un sur une autre machine.</p>
+        <form id="form-guardian">
+          <label for="guardian-code">Code d'un gardien installé sur un autre ordinateur</label>
+          <input id="guardian-code" autocomplete="off" spellcheck="false" required>
+          <button class="button button-secondary">Ajouter ce gardien</button>
+        </form>
+      </div>
       <form id="form-relink" class="ex-card">
         <h2>Changer le code de liaison</h2>
         <label for="code2">Seulement si le carnet d'offres a changé d'adresse et n'est plus trouvé</label>

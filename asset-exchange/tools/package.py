@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 APP = ROOT / "asset-exchange" / "app"
-BUTTONS = ("DEMARRER.cmd", "ARRETER.cmd", "DIAGNOSTIC.cmd", "LISEZ-MOI.txt")
+BUTTONS = ("DEMARRER.cmd", "ARRETER.cmd", "DIAGNOSTIC.cmd", "PC1.cmd", "PC2.cmd", "ordinateur.ps1", "LISEZ-MOI.txt", "GUIDE-DEUX-PC.txt")
 
 
 def main():

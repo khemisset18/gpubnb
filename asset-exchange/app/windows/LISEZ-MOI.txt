@@ -22,6 +22,9 @@ ESSAYER
      confirme. Laissez le PC allumé : comptez une à deux heures, parfois plus,
      car les blocs de test sont lents.
 
+AVEC DEUX ORDINATEURS
+  Lisez GUIDE-DEUX-PC, puis utilisez les boutons PC1 et PC2.
+
 ARRÊTER
   Double-cliquez sur ARRETER. Un échange en cours est enregistré : relancez
   DEMARRER et tapez vos mots de passe sans tarder.

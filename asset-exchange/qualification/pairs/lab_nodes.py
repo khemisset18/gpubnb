@@ -42,19 +42,25 @@ RBF = 0xFFFFFFFD
 MWEB_HEIGHT = 432  # Litecoin Regtest
 
 # fees: ladder, in atomic units, for one 250-330 byte spend. bump: how a stuck spend is sped up.
+# minConf: confirmations of the other side's lock before acting on it. finalConf: of a spend before the swap is over.
+# margin: blocks that must remain before Bob's refund when Alice reveals the secret, ten minutes at least. Counted in
+# blocks alone, "3" was 30 minutes on Bitcoin and 75 seconds on Zcash. Our proposal, to be judged by the auditor:
+#   bitcoin 20 min; litecoin 10 min, own miners (scrypt); dogecoin 6 min of merge-mined work; zcash 5 min of short
+#   blocks; bitcoin-cash 3 blocks, because most SHA-256 miners work elsewhere; pearl 13 min, young and small network.
+# Ethereum and Solana: their own finality decides (`final` in account_nodes.py), these numbers only add to it.
 CHAINS = {
-    "bitcoin": dict(seconds=600, sighash="bip143", bump="rbf", fees=[300, 20_000, 200_000], amount=COIN),
-    "litecoin": dict(seconds=150, sighash="bip143", bump="cpfp", fees=[3_000, 20_000, 200_000], amount=4 * COIN),
-    "dogecoin": dict(seconds=60, sighash="legacy", bump="rbf", fees=[1_000_000, COIN, 5 * COIN], amount=1000 * COIN),
+    "bitcoin": dict(seconds=600, minConf=2, finalConf=3, margin=3, sighash="bip143", bump="rbf", fees=[300, 20_000, 200_000], amount=COIN),
+    "litecoin": dict(seconds=150, minConf=4, finalConf=6, margin=4, sighash="bip143", bump="cpfp", fees=[3_000, 20_000, 200_000], amount=4 * COIN),
+    "dogecoin": dict(seconds=60, minConf=6, finalConf=10, margin=10, sighash="legacy", bump="rbf", fees=[1_000_000, COIN, 5 * COIN], amount=1000 * COIN),
     # ZIP 317: two logical actions = 10 000 zat. Block templates weight a transaction by its fee over
     # the conventional fee, capped at 4: above 40 000 zat nothing is gained. No replacement by fee.
     # ZIP 218: 25 s between blocks since NU7, not 75 s. Assuming 75 s made a ZEC time-lock expire three times
     # sooner than planned.
-    "zcash": dict(seconds=25, sighash="zip244", bump="none", fees=[40_000], amount=1_000_000),
+    "zcash": dict(seconds=25, minConf=12, finalConf=24, margin=24, sighash="zip244", bump="none", fees=[40_000], amount=1_000_000),
     # First seen wins on Bitcoin Cash Node (no RBF): the first version must already pay enough.
-    "bitcoin-cash": dict(seconds=600, sighash="forkid", bump="none", fees=[10_000], amount=COIN),
+    "bitcoin-cash": dict(seconds=600, minConf=3, finalConf=6, margin=3, sighash="forkid", bump="none", fees=[10_000], amount=COIN),
     # Relay floor: 1 grain per vbyte. Replacement by fee is accepted by pearld unless --rejectreplacement.
-    "pearl": dict(seconds=194, sighash="bip341", bump="rbf", fees=[400, 20_000, 200_000], amount=COIN // 10),
+    "pearl": dict(seconds=194, minConf=4, finalConf=8, margin=4, sighash="bip341", bump="rbf", fees=[400, 20_000, 200_000], amount=COIN // 10),
     # Account chains (account_nodes.py). fees: highest price of one unit of gas, in wei. A missed slot makes blocks
     # rarer, never faster. margin: ten minutes to get the claim into a block.
     "ethereum": dict(seconds=12, sighash="eip1559", bump="rbf", fees=[2 * 10**9, 20 * 10**9, 200 * 10**9],

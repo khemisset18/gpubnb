@@ -6,10 +6,10 @@
 //
 // Holds the account key (it signs offers and messages), never a blockchain key: those are in vault.py. The page is only
 // reachable from this computer; requests from other web sites are refused (Host, Origin and a custom header).
-import { createServer, request as httpRequest } from "node:http";
+import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createUnsignedOffer, offerDigestHex } from "../../core/src/offer.mjs";
@@ -19,7 +19,8 @@ import { createOfferBook } from "../../core/src/p2p-offer-book.mjs";
 import { assertDirectOffer, listDirectPairs } from "../../core/src/exchange-policy.mjs";
 import { generateMakerKey, signCancellation, signOffer } from "../../wallet-agent/p2p-book-signer.mjs";
 import { openMessage, writeMessage } from "../messages.mjs";
-import { LOOPBACK, askSocketText, readBody, saveJson } from "../hub/gateway.mjs";
+import { askSocketText, readBody } from "../hub/gateway.mjs";
+import { askLink, PIN, saveJson, usable } from "../link.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB = join(HERE, "../../../apps/web");
@@ -47,6 +48,8 @@ function assertOpen(offer) {
 const onTrialNames = (p) => p.admissible && TRIALS.has([p.a, p.b].sort().join(":"));
 export const PLANS = Object.freeze(["rapide", "normal"]);
 const ANSWER_MS = 5 * 60_000;
+// Nobody touched the page for so long, and nothing needs a signature: the keys are forgotten.
+const LOCK_MS = Number(process.env.GPUBNB_LOCK_MINUTES ?? 15) * 60_000;
 
 const LATER = /portefeuille (démarre|est verrouillé)/; // nothing wrong with the message itself
 
@@ -69,17 +72,18 @@ export const asset = (chain) => createAssetIdentity({ chainId: chain, networkId:
 export function readLink(code) {
   let links;
   try {
-    // g: public key of the guardian, checked on each of its answers. w: other guardians that run by themselves.
-    const { h, p, t, g, w = [] } = JSON.parse(Buffer.from(String(code).trim(), "base64url").toString("utf8"));
-    links = [{ h, p, t, g }, ...w].map((x) => {
+    // g: public key of the guardian, checked on each of its answers. f: SHA-256 of the certificate, for another computer.
+    // w: other guardians that run by themselves.
+    const { h, p, t, g, f, w = [] } = JSON.parse(Buffer.from(String(code).trim(), "base64url").toString("utf8"));
+    links = [{ h, p, t, g, f }, ...w].map((x) => {
       need(/^[A-Za-z0-9.-]{1,253}$/.test(x.h) && Number.isInteger(x.p) && x.p > 0 && x.p < 65536 && /^[A-Za-z0-9_-]{16,64}$/.test(x.t)
-        && (x.g === undefined || /^[0-9a-f]{64}$/.test(x.g)), "x");
-      return { host: x.h, port: x.p, token: x.t, ...(x.g && { guardian: x.g }) };
+        && (x.g === undefined || PIN.test(x.g)) && (x.f === undefined || PIN.test(x.f)), "x");
+      return { host: x.h, port: x.p, token: x.t, ...(x.g && { guardian: x.g }), ...(x.f && { pin: x.f }) };
     });
   } catch {
     throw new Refused("Code de liaison illisible. Copiez-le en entier.");
   }
-  need(links.every((x) => LOOPBACK.includes(x.host)), "Liaison refusée : ce carnet est sur un autre ordinateur, et la liaison ne serait pas chiffrée.");
+  need(links.every(usable), "Liaison refusée : ce carnet est sur un autre ordinateur, et la liaison ne serait pas chiffrée.");
   need(links.every((x) => x.guardian), "Ce code de liaison est ancien : il ne dit pas qui est le gardien. Demandez-en un nouveau.");
   need(new Set(links.map((x) => x.guardian)).size === links.length, "Le même gardien est compté deux fois dans ce code de liaison.");
   return links.length > 1 ? { ...links[0], guardians: links.slice(1) } : links[0];
@@ -93,7 +97,17 @@ export class Exchange {
   constructor(directory, { wallet = null, hub = null, vault = null } = {}) {
     this.dir = directory;
     this.path = (name) => join(directory, name);
-    const read = (name, otherwise) => (existsSync(this.path(name)) ? JSON.parse(readFileSync(this.path(name), "utf8")) : otherwise);
+    // A damaged file is put aside, never thrown away: this program must start, or no swap could be finished.
+    this.damaged = [];
+    const read = (name, otherwise) => {
+      if (!existsSync(this.path(name))) return otherwise;
+      try { return JSON.parse(readFileSync(this.path(name), "utf8")); } catch {
+        renameSync(this.path(name), this.path(`${name}.damaged-${Date.now()}`));
+        this.damaged.push(name);
+        return otherwise;
+      }
+    };
+    this.touched = Date.now();
     this.account = read("account.json", null);
     this.deals = read("deals.json", {});
     this.outbox = read("outbox.json", []);
@@ -120,23 +134,13 @@ export class Exchange {
     return { value: parsed.result, raw: reply.trim().slice('{"result": '.length, -1) };
   }
 
-  #hubHttp(url, body, timeout = 20_000) {
-    return new Promise((resolve, reject) => {
-      if (!LOOPBACK.includes(this.link.host)) throw new Refused("Liaison refusée : elle ne serait pas chiffrée.");
-      const text = JSON.stringify(body);
-      const r = httpRequest({ host: this.link.host, port: this.link.port, path: url, method: "POST", timeout, headers: {
-        Authorization: `Bearer ${this.link.token}`, "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) } }, (answer) => {
-        const parts = [];
-        answer.on("data", (c) => parts.push(c));
-        answer.on("end", () => {
-          if (answer.statusCode === 401) return reject(new Refused("Code de liaison refusé."));
-          try { const v = JSON.parse(Buffer.concat(parts).toString("utf8")); return v.error ? reject(new Error(v.error)) : resolve(v); } catch (e) { return reject(e); }
-        });
-      });
-      r.on("timeout", () => r.destroy(new Error("pas de réponse")));
-      r.on("error", reject);
-      r.end(text);
-    });
+  async #hubHttp(url, body, timeout = 20_000) {
+    if (!usable(this.link)) throw new Refused("Liaison refusée : elle ne serait pas chiffrée.");
+    const { status, text } = await askLink(this.link, url, JSON.stringify(body), timeout);
+    if (status === 401) throw new Refused("Code de liaison refusé.");
+    const value = JSON.parse(text);
+    if (value.error) throw new Error(value.error);
+    return value;
   }
 
   save(name, value) { saveJson(this.path(name), value); }
@@ -156,6 +160,8 @@ export class Exchange {
   async setLink(code) {
     const link = readLink(code);
     const previous = this.link;
+    if (previous?.guardians && !link.guardians) link.guardians = previous.guardians.filter((x) => x.guardian !== link.guardian); // added one by one
+    if (link.guardians) link.needed = link.guardians.length + 1;
     this.link = link;
     try {
       const { result } = await this.askHub("/node", { op: "info" }, 8000);
@@ -167,6 +173,48 @@ export class Exchange {
     this.save("hub.json", link);
     this.hubState = { ok: true, problem: null };
     this.children[1]?.kill(); // the wallet restarts by itself and reads the new address
+  }
+
+  // One more guardian, on another computer: its own link code. From then on every guardian must look after each new swap.
+  async addGuardian(code) {
+    need(this.link, "Reliez d'abord ce portefeuille au carnet d'offres.");
+    const { guardians: more = [], ...one } = readLink(code);
+    const known = [this.link, ...(this.link.guardians ?? [])];
+    need(!more.length && one.guardian && this.link.guardian !== one.guardian, "Ce gardien est déjà connu.");
+    const { status, text } = await askLink(one, "/node", JSON.stringify({ op: "info" }), 8000).catch(() => ({ status: 0, text: "" }));
+    need(status === 200 && JSON.parse(text).result?.guardian === one.guardian, "Ce gardien ne répond pas. Vérifiez qu'il est démarré.");
+    const others = known.slice(1).filter((x) => x.guardian !== one.guardian); // the same one, at a new address: replaced
+    this.link = { ...this.link, guardians: [...others, one], needed: others.length + 2 };
+    this.save("hub.json", this.link);
+    this.children[1]?.kill(); // the wallet restarts by itself and reads the list
+  }
+
+  async removeGuardian(guardian) {
+    const rest = (this.link?.guardians ?? []).filter((x) => x.guardian !== guardian);
+    need(rest.length < (this.link?.guardians ?? []).length, "Ce gardien n'est pas dans la liste.");
+    const { swaps } = await this.running();
+    need(!swaps, "Un échange est en cours : son gardien ne peut pas être retiré.");
+    this.link = { ...this.link, guardians: rest, needed: rest.length + 1 };
+    this.save("hub.json", this.link);
+    this.children[1]?.kill();
+  }
+
+  // What still needs this wallet open.
+  async running() {
+    const swaps = (await this.askWallet({ op: "swaps" })).value.filter((s) => s.phase !== "done").length;
+    return { swaps, deals: Object.values(this.deals).filter((d) => ["REQUESTED", "TERMS_SENT"].includes(d.status)).length };
+  }
+
+  async lockWhenIdle(now = Date.now()) {
+    if (!(LOCK_MS > 0) || now - this.touched < LOCK_MS || !this.account || !this.link || this.locking) return false;
+    this.locking = true;
+    try {
+      if ((await this.askVault({ op: "status" })).state !== "ready") return false;
+      const { swaps, deals } = await this.running();
+      if (swaps || deals) return false;
+      await this.lockVault();
+      return true;
+    } catch { return false; } finally { this.locking = false; }
   }
 
   // --- offers --------------------------------------------------------------------------------
@@ -355,16 +403,19 @@ export class Exchange {
     if (!this.account || !this.link) return base;
     base.vault = await this.askVault({ op: "status" }).then((v) => v.state, () => "starting");
     if (base.vault !== "ready") return base;
-    const [info, balances, limits, swaps, sent] = await Promise.all([
+    const [info, balances, limits, swaps, sent, safety] = await Promise.all([
       this.#cached("info", 4000, async () => (await this.askWallet({ op: "info" })).value),
       this.#cached("balances", 4000, async () => (await this.askWallet({ op: "balances" })).value),
       this.#cached("limits", 3_600_000, async () => (await this.askWallet({ op: "limits" })).value),
       this.#cached("swaps", 1200, async () => (await this.askWallet({ op: "swaps" })).value),
-      this.#cached("sent", 10_000, async () => (await this.askWallet({ op: "sent" })).value)]);
+      this.#cached("sent", 10_000, async () => (await this.askWallet({ op: "sent" })).value),
+      this.#cached("safety", 2500, async () => (await this.askWallet({ op: "safety" })).value)]);
     if (limits.error) limits.at = 0;
     const chains = info.value?.chains ?? {};
     const pairs = directPairs().map(({ a, b, admissible, reason, detail }) => ({ a, b, reason, detail,
-      admissible: admissible && Object.hasOwn(chains, a) && Object.hasOwn(chains, b) }));
+      admissible: admissible && Object.hasOwn(chains, a) && Object.hasOwn(chains, b),
+      stopped: (safety.error ? [{ key: "all", code: "watch", kept: false }] : safety.value?.pairs[[a, b].sort().join("+")] ?? [])
+        .map(({ key, code, kept }) => ({ key, kept, text: STOPS[code] ?? code })) }));
     const offers = this.book.liveOffers().filter((o) => o.expiryUnixMs > Date.now() && pairs.some((p) => p.admissible
       && [p.a, p.b].includes(o.giveAsset.chainId) && [p.a, p.b].includes(o.wantAsset.chainId)))
       .map((o) => ({ digest: offerDigestHex(o), mine: o.maker === this.account.maker, maker: o.maker.slice(8, 20), give: o.giveAsset.chainId,
@@ -373,10 +424,12 @@ export class Exchange {
       peerName: d.peerName, peer: d.peer.slice(8, 20), reason: d.reason ?? null, give: d.offer.giveAsset.chainId, giveAmount: d.offer.giveAmountAtomic,
       want: d.offer.wantAsset.chainId, wantAmount: d.offer.wantAmountAtomic }));
     return { ...base, networks: chains, speed: info.value?.speed ?? null, networksProblem: info.error, balances: balances.value ?? {}, walletProblem: balances.error ?? swaps.error,
-      limits: limits.value ?? {}, pairs, offers, deals, swaps: swaps.value ?? [], sent: sent.value ?? [] };
+      limits: limits.value ?? {}, pairs, offers, deals, swaps: swaps.value ?? [], sent: sent.value ?? [], damaged: this.damaged,
+      guardians: [this.link, ...(this.link.guardians ?? [])].map((x) => ({ id: x.guardian, place: `${x.host}:${x.port}`, encrypted: Boolean(x.pin) })) };
   }
 
   async act(path, body) {
+    this.touched = Date.now();
     this.cache.swaps && (this.cache.swaps.at = 0);
     switch (path) {
       case "/api/account": this.createAccount(body.name); return {};
@@ -401,7 +454,15 @@ export class Exchange {
         for (const k of ["balances", "sent"]) if (this.cache[k]) this.cache[k].at = 0;
         return value;
       }
-      case "/api/vault/create": return this.askVault({ op: "create", password: String(body.password ?? ""), code: String(body.code ?? "").trim() || null });
+      case "/api/vault/create": return this.askVault({ op: "create", password: String(body.password ?? ""), code: String(body.code ?? "").trim() || null, file: String(body.file ?? "") || null });
+      case "/api/backup-file": return this.askVault({ op: "backup-file" });
+      case "/api/guardian": await this.addGuardian(body.code); return {};
+      case "/api/guardian/remove": await this.removeGuardian(body.guardian); return {};
+      case "/api/pause": case "/api/resume": {
+        const { value } = await this.askWallet({ op: path.slice(5), a: body.a ?? null, b: body.b ?? null, password: String(body.password ?? "") });
+        if (this.cache.safety) this.cache.safety.at = 0;
+        return value;
+      }
       case "/api/vault/unlock": return this.askVault({ op: "unlock", password: String(body.password ?? "") });
       case "/api/vault/password": return this.askVault({ op: "password", password: String(body.password ?? ""), new: String(body.next ?? "") });
       case "/api/vault/lock": await this.lockVault(); return {};
@@ -445,6 +506,13 @@ export class Exchange {
   }
 }
 
+// The reasons of safety.py, in the words of the page.
+const STOPS = { paused: "arrêtée par vous.", guardian: "un gardien nécessaire ne répond pas ou n'a plus de pièces pour les frais.", servers: "les deux sources de la blockchain ne sont pas d'accord, ou l'une ne répond pas.",
+  old: "pas de bloc récent.", fees: "les frais de réseau sont trop élevés en ce moment.", unseen: "contrôle en cours.", watch: "le contrôle de sécurité a échoué.", networks: "les réseaux ne répondent pas.",
+  disk: "le disque est presque plein.", file: "le fichier de sécurité était abîmé.", journal: "un journal d'échange était abîmé.", "swap-file": "un fichier d'échange était abîmé.", vault: "un fichier du coffre était abîmé.",
+  reorganised: "la blockchain a remplacé des blocs déjà confirmés.", contract: "le contrat trouvé sur ce réseau n'est pas le nôtre.", lost: "un échange s'est mal terminé." };
+const stopped = (text) => [...new Set([...text.matchAll(/(?:^suspended for safety: |; )\S+ ([a-z-]+): /g)].map((m) => STOPS[m[1]] ?? m[1]))].map((t) => t[0].toUpperCase() + t.slice(1)).join(" ");
+
 export function explain(text) {
   const short = (c) => TICKERS[c] ?? c;
   let m;
@@ -455,6 +523,10 @@ export function explain(text) {
   if (/too late to cancel/.test(text)) return "Trop tard pour annuler : votre dépôt est déjà signé. Si l'autre disparaît, il vous revient automatiquement.";
   if (/no faucet/.test(text)) return "Pas de robinet sur les réseaux publics : envoyez des pièces de test à votre adresse.";
   if (/one payment per minute/.test(text)) return "Robinet : une demande par minute et par monnaie.";
+  if (/^suspended for safety/.test(text)) return `Paire suspendue par sécurité : ${stopped(text)} Rien n'est engagé. Vos échanges en cours continuent.`;
+  if (/too many wrong passwords/.test(text)) return "Trop de mots de passe faux. Attendez une minute.";
+  if (/backup file: made by another/.test(text)) return "Ce fichier de sauvegarde ne va pas avec ce code, ou il est abîmé.";
+  if (/backup file/.test(text)) return "Fichier de sauvegarde illisible.";
   if (/wrong password/.test(text)) return "Mot de passe incorrect.";
   if (/password too weak/.test(text)) return "Mot de passe trop simple : 10 caractères au moins, et variés.";
   if (/this is the address of this wallet/.test(text)) return "C'est l'adresse de votre propre portefeuille.";
@@ -513,7 +585,7 @@ export function createExchangeServer(exchange, port) {
       if (request.method !== "POST" || request.headers["x-gpubnb-exchange"] !== "1" || !origin || !hosts.has(origin.replace(/^http:\/\//, ""))) {
         return json(403, { error: "Requête refusée." });
       }
-      const result = await exchange.act(path, await readBody(request, 64 * 1024));
+      const result = await exchange.act(path, await readBody(request, 4 * 1024 * 1024));
       return result === null ? json(404, { error: "Action inconnue." }) : json(200, result);
     } catch (error) {
       if (!(error instanceof Refused)) console.error(error);
@@ -527,7 +599,7 @@ if (process.argv[1]?.endsWith("server.mjs")) {
   process.umask(0o077);
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const exchange = new Exchange(directory);
-  const loop = async () => { await exchange.sync(); setTimeout(loop, 1500); };
+  const loop = async () => { await exchange.sync(); await exchange.lockWhenIdle(); setTimeout(loop, 1500); };
   const server = createExchangeServer(exchange, Number(port));
   // The port first: a second start of the same program must not touch the wallet of the first one.
   server.once("error", (error) => { console.error(error.code === "EADDRINUSE" ? `Déjà démarré, ou port ${port} occupé.` : error); process.exit(1); });

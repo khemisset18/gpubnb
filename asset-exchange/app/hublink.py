@@ -1,10 +1,14 @@
-"""Connection of a wallet to the hub: over HTTP with a token, or on the local socket. Imported first: it learns the
-speed of the simulated clock, which lab_nodes reads once when it is imported."""
+"""Connection of a wallet or a guardian to the hub: HTTP on this computer, TLS 1.3 to another one
+(see link.mjs). Imported first: it learns the speed of the simulated clock, which lab_nodes reads once when it is imported."""
 from __future__ import annotations
 
+import hashlib
+import hmac
 import http.client
 import json
 import os
+import re
+import ssl
 import sys
 import threading
 import time
@@ -15,10 +19,22 @@ LOOPBACK = ("127.0.0.1", "localhost")
 
 
 def _call(config: dict, request: dict, timeout: float) -> dict:
-    if config["host"] not in LOOPBACK:  # the token and the packages would travel in clear
+    pin = config.get("pin")
+    if pin is None and config["host"] not in LOOPBACK:  # the token and the packages would travel in clear
         raise ValueError("a link to another computer is not encrypted: refused")
-    c = http.client.HTTPConnection(config["host"], config["port"], timeout=timeout)
+    if pin is None:
+        c = http.client.HTTPConnection(config["host"], config["port"], timeout=timeout)
+    else:
+        if not re.fullmatch(r"[0-9a-f]{64}", pin):
+            raise ValueError("bad certificate number in the link")
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)  # authority and name: replaced by the exact certificate, below
+        context.check_hostname, context.verify_mode, context.minimum_version = False, ssl.CERT_NONE, ssl.TLSVersion.TLSv1_3
+        c = http.client.HTTPSConnection(config["host"], config["port"], timeout=timeout, context=context)
     try:
+        if pin is not None:  # before the token leaves
+            c.connect()
+            if not hmac.compare_digest(hashlib.sha256(c.sock.getpeercert(True)).hexdigest(), pin):
+                raise ValueError("this is not the computer of the link code")
         c.request("POST", "/node", json.dumps(request), {"Authorization": "Bearer " + config["token"],
                                                          "Content-Type": "application/json"})
         answer = c.getresponse()
@@ -39,6 +55,7 @@ class Hub:
             self.sources = Sources()
         # The guardian of the hub, then others that run by themselves. Every one of them must look after a swap.
         from watching import Guard  # pylint: disable=import-outside-toplevel
+        self.needed = max(1, int(self.config.get("needed", 1)))  # guardians without which nothing new starts
         self.guards = [Guard(lambda r, c=c: self._hub(r, 10, c), c.get("guardian"), f"{c['host']}:{c['port']}")
                        for c in (self.config, *self.config.get("guardians", []))]
 

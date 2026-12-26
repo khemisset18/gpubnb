@@ -340,11 +340,13 @@ class VaultTest(unittest.TestCase):
             with self.assertRaisesRegex(Fail, "vault is locked"):
                 again.answer({"op": op, "id": SWAP})
         for op in ("unlock", "backup"):
+            again.wrong = 0  # test_safety.py checks that many tries are slowed down
             for wrong in ("", PASSWORD + " ", None, PASSWORD.upper()):
                 with self.assertRaisesRegex(Fail, "wrong password"):
                     again.answer({"op": op, "password": wrong})
         with self.assertRaises(Fail):
             again.answer({"op": "create", "password": PASSWORD})
+        again.until = 0
         again.answer({"op": "unlock", "password": PASSWORD})
         self.assertEqual(again.answer({"op": "wallet"}), wallet)
 

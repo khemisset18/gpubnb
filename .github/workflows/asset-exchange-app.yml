@@ -50,6 +50,7 @@ jobs:
         run: |
           python3 test/test_vault.py
           python3 test/test_wallet.py
+          python3 test/test_safety.py
           env -u LAB_SOLANA_SECONDS python3 test/test_public.py
           node --test test/start.test.mjs
       - name: Swap engine and readers of public networks

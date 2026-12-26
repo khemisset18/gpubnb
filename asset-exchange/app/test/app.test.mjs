@@ -1,15 +1,16 @@
 // The parts of the application that need no blockchain node. Run with node --test (Linux or WSL).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createServer, request as httpRequest } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { openMessage, writeMessage } from "../messages.mjs";
-import { createGateway } from "../hub/gateway.mjs";
-import { asset, createExchangeServer, Exchange, readLink, toAtomic } from "../agent/server.mjs";
+import { createGateway, invitation } from "../hub/gateway.mjs";
+import { askLink, Clients, Pace } from "../link.mjs";
+import { asset, createExchangeServer, Exchange, explain, readLink, toAtomic } from "../agent/server.mjs";
 import { generateMakerKey } from "../../wallet-agent/p2p-book-signer.mjs";
 
 const temporary = () => mkdtempSync(join(tmpdir(), "gpubnb-app-"));
@@ -94,7 +95,7 @@ test("nothing links this computer to another one in clear", async (t) => {
   for (const host of ["0.0.0.0", "192.168.1.20", "::"]) {
     const { status, text } = await run([gateway, temporary(), "0", host]);
     assert.equal(status, 2);
-    assert.match(text, /not encrypted/);
+    assert.match(text, /in clear/);
   }
   const directory = temporary();
   const server = createGateway({ directory, ask: async () => '{"result": 1}' });
@@ -104,6 +105,99 @@ test("nothing links this computer to another one in clear", async (t) => {
   assert.equal((await call(port, "/node", { headers })).status, 200, "the local link still works");
   assert.equal((await call(port, "/node", { headers: { ...headers, Host: "evil.example" } })).status, 403);
   assert.equal((await call(port, "/node", { headers: { ...headers, Origin: "https://evil.example" } })).status, 403);
+});
+
+test("another computer is only reached through the certificate of its link code", async (t) => {
+  const directory = temporary();
+  writeFileSync(join(directory, "guardian.pub"), "ab".repeat(32));
+  const gateway = createGateway({ directory, ask: async () => '{"result": 1234567890123456789}' });
+  const remote = gateway.remote();
+  const port = await listen(remote);
+  t.after(() => remote.close());
+  const link = readLink(invitation(directory, "PC 2", "127.0.0.1", port));
+  assert.deepEqual(await askLink(link, "/node", "{}"), { status: 200, text: '{"result": 1234567890123456789}' });
+  // Somebody else answers in its place: the token is never sent.
+  const other = temporary();
+  const thief = createGateway({ directory: other, ask: async () => '{"result": 1}' }).remote();
+  let requests = 0; thief.on("request", () => { requests += 1; });
+  const thiefPort = await listen(thief);
+  t.after(() => thief.close());
+  await assert.rejects(askLink({ ...link, port: thiefPort }, "/node", "{}"), /pas l'ordinateur/);
+  assert.equal(requests, 0);
+  // In clear, or without knowing who answers: refused before any connection.
+  await assert.rejects(askLink({ ...link, host: "192.0.2.1", pin: undefined }, "/node", "{}"), /chiffrée/);
+  await assert.rejects(call(port, "/node", { headers: { Authorization: `Bearer ${link.token}` } }), "no plain HTTP on that port");
+  // The token of this computer does not work from elsewhere, and an access can be taken back alone.
+  const local = readFileSync(join(directory, "token"), "utf8");
+  assert.equal((await askLink({ ...link, token: local }, "/node", "{}")).status, 401);
+  const third = readLink(invitation(directory, "PC 3", "127.0.0.1", port));
+  assert.throws(() => new Clients(directory).invite("PC 3"), /already/);
+  new Clients(directory).revoke("PC 2");
+  assert.equal((await askLink(link, "/node", "{}")).status, 401);
+  assert.equal((await askLink(third, "/node", "{}")).status, 200);
+  const files = readdirSync(directory).filter((n) => n !== "token").map((n) => readFileSync(join(directory, n), "utf8")).join();
+  assert.ok(!files.includes(link.token) && !files.includes(third.token), "only a hash of each token is kept");
+  let last;
+  for (let i = 0; i < 12; i += 1) last = await askLink(link, "/node", "{}");
+  assert.equal(last.status, 429, "guessing is slowed down");
+  assert.equal((await askLink(third, "/node", "{}")).status, 200, "and the others go on");
+  const pace = new Pace(1, 2);
+  assert.deepEqual([0, 0, 0, 1000].map((at) => pace.take("x", at)), [true, true, false, true]);
+});
+
+test("a second guardian is added once, and only if it is the one of its code", async (t) => {
+  const [a] = await market(t);
+  const other = temporary();
+  const key = "cd".repeat(32);
+  writeFileSync(join(other, "guardian.pub"), key);
+  let says = key;
+  const remote = createGateway({ directory: other, ask: async () => JSON.stringify({ result: { guardian: says } }) }).remote();
+  const port = await listen(remote);
+  t.after(() => remote.close());
+  const code = invitation(other, "PC 1", "127.0.0.1", port);
+  says = "ef".repeat(32);
+  await assert.rejects(a.act("/api/guardian", { code }), /ne répond pas/);
+  says = key;
+  await a.act("/api/guardian", { code });
+  assert.equal(a.link.guardians[0].guardian, key);
+  assert.equal(a.link.needed, 2, "from now on both are needed");
+  await a.act("/api/guardian", { code }); // its computer changed address: replaced, not counted twice
+  assert.deepEqual([a.link.guardians.length, a.link.needed], [1, 2]);
+  a.askWallet = async () => ({ value: [{ phase: "run" }] });
+  await assert.rejects(a.act("/api/guardian/remove", { guardian: key }), /échange est en cours/);
+  a.askWallet = async () => ({ value: [] });
+  await a.act("/api/guardian/remove", { guardian: key });
+  assert.deepEqual([a.link.guardians, a.link.needed], [[], 1]);
+});
+
+test("a forgotten wallet locks by itself, never during a swap", async () => {
+  let [vault, phase, killed] = ["ready", "run", 0];
+  const u = new Exchange(temporary(), { hub: async () => { throw new Error("off"); }, vault: async () => ({ state: vault }), wallet: async () => ({ value: [{ phase }] }) });
+  u.createAccount("Testeur");
+  u.link = { host: "127.0.0.1", port: 1, token: "x".repeat(20) };
+  u.children = [{ kill: () => { killed += 1; vault = "locked"; } }];
+  const later = Date.now() + 16 * 60_000;
+  assert.equal(await u.lockWhenIdle(), false, "just used");
+  assert.equal(await u.lockWhenIdle(later), false, "a swap runs");
+  phase = "done";
+  u.deals = { x: { status: "REQUESTED" } };
+  assert.equal(await u.lockWhenIdle(later), false, "an answer is expected");
+  u.deals = {};
+  assert.equal(await u.lockWhenIdle(later), true);
+  assert.equal(killed, 1);
+});
+
+test("a damaged file is put aside and the program starts", () => {
+  const directory = temporary();
+  for (const name of ["deals.json", "book.json", "outbox.json", "cursor.json"]) writeFileSync(join(directory, name), "{");
+  const u = new Exchange(directory, { wallet: async () => ({ value: {} }) });
+  assert.deepEqual(u.damaged.sort(), ["book.json", "cursor.json", "deals.json", "outbox.json"]);
+  assert.equal(readdirSync(directory).filter((n) => n.includes(".damaged-")).length, 4);
+});
+
+test("the reasons of a stop are said in plain words", () => {
+  assert.equal(explain("suspended for safety: all guardian: x is off; bitcoin fees: the network asks 9"),
+    "Paire suspendue par sécurité : Un gardien nécessaire ne répond pas ou n'a plus de pièces pour les frais. Les frais de réseau sont trop élevés en ce moment. Rien n'est engagé. Vos échanges en cours continuent.");
 });
 
 test("an order needs its number, and keeps the network, the amount and the fee the user has seen", async (t) => {

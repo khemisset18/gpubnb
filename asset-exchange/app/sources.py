@@ -10,6 +10,7 @@ import time
 
 from common import CONTRACTS, NETWORK_IDS, PROFILE, READ_ONLY, SPEED, Fail, Unreachable, require
 
+from agent.safety import fee_now
 from account_nodes import EthNode, SolNode
 from account_terms import ACCOUNT_CHAINS
 from esplora_node import EsploraNode
@@ -137,6 +138,10 @@ class Sources:
             view = self._keep(("scan", chain, n, r["spk"], r["since"]), lambda: node.scan(bytes.fromhex(r["spk"]), r["since"]))
             return view | {"outputs": [[*p, o] for p, o in view["outputs"].items()],
                            "spends": [[*p, s | {"pushes": [x.hex() for x in s["pushes"]]}] for p, s in view["spends"].items()]}
+        if op == "hash-at":
+            return node.block_hash(r["height"])
+        if op == "fee-now":
+            return self._keep(("fee-now", chain, n), lambda: {"fee": fee_now(node)}, 60)["fee"]
         if op == "known":
             return node.known(r["txid"])
         if op == "send":

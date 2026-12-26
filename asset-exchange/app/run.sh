@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Everything behind the Windows buttons. TEST MODE, coins without value.
 #   run.sh essai: two people on this PC, public test networks (Signet, Sepolia, Devnet)
-#   run.sh pc1 | stop | check          private networks, this PC only: no link to another computer, it would not be encrypted
+#   run.sh pc1                         laboratory on this PC only: private networks, one person
+#   run.sh pc1 labo|public <address>   first of two computers: its book, its guardian, and with "labo" the private networks
+#   run.sh pc2 labo|public <address>   second one: its own guardian too. The link is encrypted (link.mjs)
+#   run.sh stop | check
 # Data in ~/gpubnb-echange: code (a copy), hub (networks, PC 1 only), user (account and wallet), logs.
 set -u
 umask 077
@@ -9,7 +12,7 @@ SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 HOME_DIR=${GPUBNB_ECHANGE:-$HOME/gpubnb-echange}
 CODE=$HOME_DIR/code; HUB=$HOME_DIR/hub; ME=$HOME_DIR/user; LOGS=$HOME_DIR/logs
 APP=$CODE/asset-exchange/app
-GATE=${GPUBNB_GATE:-7400}; PAGE=${GPUBNB_PAGE:-7411}
+GATE=${GPUBNB_GATE:-7400}; REMOTE=${GPUBNB_REMOTE:-7442}; BRIDGE=${GPUBNB_BRIDGE:-7443}; PAGE=${GPUBNB_PAGE:-7411}
 NODES=${GPUBNB_NODES:-$HOME/gpubnb-exchange-finish/ethsol/nodes.json}
 export PYTHONDONTWRITEBYTECODE=1
 
@@ -55,7 +58,13 @@ link_file() { # <hub directory> <port> <file>: who the guardian is, for a new wa
   grep -q '"guardian"' "$3" 2> /dev/null || printf '{"host":"127.0.0.1","port":%s,"token":"%s","guardian":"%s"}' "$2" "$(cat "$1/token")" "$(cat "$1/guardian.pub")" > "$3"
 }
 
+backup_dir() { # a copy of the closed backup file in the Windows documents: Ubuntu can be lost alone
+  [ -z "${GPUBNB_BACKUP_DIR:-}" ] && [ -z "${GPUBNB_NO_BROWSER:-}" ] || return 0
+  local d; d=$(cd /mnt/c 2> /dev/null && cmd.exe /c 'echo %USERPROFILE%' 2> /dev/null | tr -d '\r') && d=$(wslpath "$d" 2> /dev/null) || return 0
+  [ -d "$d/Documents" ] && mkdir -p "$d/Documents/GPUbnb-Sauvegarde" && export GPUBNB_BACKUP_DIR=$d/Documents/GPUbnb-Sauvegarde
+}
 start_agent() {
+  backup_dir
   : > "$LOGS/agent.log"
   "$NODE" "$APP/agent/server.mjs" "$ME" "$PAGE" >> "$LOGS/agent.log" 2>&1 &
   wait_for "$LOGS/agent.log" 20 || { echo "La page n'a pas démarré :"; tail -n 5 "$LOGS/agent.log"; stop_all; exit 1; }
@@ -67,9 +76,47 @@ stay() {
   open_page
   while sleep 5; do [ -n "$(pids)" ] || { echo "Arrêté."; exit 0; }; done
 }
-pc1() {
-  need_tools; find_node
+start_guardian() { # <what it reads the laboratory through, or nothing>
+  : > "$LOGS/gardien.log"
+  python3 "$APP/hub/watch.py" "$HUB" "$@" >> "$LOGS/gardien.log" 2>&1 &
+  wait_for "$LOGS/gardien.log" 60 || { echo "Le gardien n'a pas démarré :"; tail -n 5 "$LOGS/gardien.log"; stop_all; exit 1; }
+  [ "${GPUBNB_NETWORKS:-lab}" = lab ] && return
+  echo "Le gardien paie lui-même les frais ETH et SOL. Envoyez-lui des pièces de test (0,02 ETH et 0,05 SOL suffisent) :"
+  grep '^fees' "$LOGS/gardien.log" | sed 's/^fees /  /'
+}
+start_gateway() {
+  : > "$LOGS/gateway.log"
+  "$NODE" "$APP/hub/gateway.mjs" "$HUB" "$GATE" "$@" >> "$LOGS/gateway.log" 2>&1 &
+  wait_for "$LOGS/gateway.log" 20 || { tail -n 5 "$LOGS/gateway.log"; stop_all; exit 1; }
+}
+network() { # <labo|public>: each choice has its own wallet, book and guardian
+  case $1 in labo) ;; public) export GPUBNB_NETWORKS=public-test; HUB=$HOME_DIR/deux-pc/hub; ME=$HOME_DIR/deux-pc/user;; *) echo "labo ou public"; exit 2;; esac
+}
+show_code() { # <for whom> <address> <what to do with it>
+  local code; code=$("$NODE" "$APP/link-cli.mjs" code "$HUB" "$1" "$2" "$BRIDGE") || { stop_all; exit 1; }
+  echo; echo "$3"; echo; echo "$code"; echo
+  echo "Ce code est un secret entre vos deux ordinateurs : ne le publiez pas."
+}
+pc2() {
+  need_tools; find_node; network "$1"
   [ -n "$(pids)$(hub_pid)" ] && { echo "Déjà démarré."; open_page; exit 0; }
+  install_code; mkdir -p "$HUB" "$ME"
+  if [ -f "$HUB/link.json" ]; then echo "Appuyez sur Entrée. Si l'adresse du PC 1 a changé, collez son nouveau code :"; else echo "Collez ici le code affiché par le PC 1, puis Entrée :"; fi
+  local code; read -r code || true
+  if [ -n "$code" ] || [ ! -f "$HUB/link.json" ]; then printf %s "$code" | "$NODE" "$APP/link-cli.mjs" join "$HUB" "$HUB/link.json" || exit 1; fi
+  if [ "$1" = labo ]; then start_guardian "$HUB/link.json"; else start_guardian; fi
+  start_gateway --remote "$REMOTE"
+  "$NODE" "$APP/link-cli.mjs" both "$HUB" "$GATE" "$ME" || { stop_all; exit 1; }
+  show_code pc1 "$2" "CODE DU GARDIEN DU PC 2. Sur le PC 1 : page de l'échange, onglet Réseaux, Gardiens, « Ajouter ce gardien » :"
+  start_agent; stay
+}
+pc1() {
+  need_tools; find_node; network "${1:-labo}"
+  [ -n "$(pids)$(hub_pid)" ] && { echo "Déjà démarré."; open_page; exit 0; }
+  if [ "${1:-labo}" = public ]; then
+    install_code; mkdir -p "$HUB" "$ME"; start_guardian
+    pc1_ready "$2"
+  fi
   [ -f "$NODES" ] || { echo "Les réseaux d'essai ne sont pas installés sur ce PC. "; exit 1; }
   install_code; mkdir -p "$HUB" "$HOME/lt"
   echo "Démarrage des 8 réseaux d'essai, environ une minute…"
@@ -78,10 +125,12 @@ pc1() {
   TMPDIR=$HOME/lt setsid unshare -Urnmpf --kill-child --mount-proc bash -c 'mount -t tmpfs tmpfs /root; ip link set lo up; exec python3 "$@"' \
     lab "$APP/hub/nodes.py" "$NODES" "$HUB" >> "$LOGS/hub.log" 2>&1 < /dev/null &
   wait_for "$LOGS/hub.log" 240 || { echo "Les réseaux n'ont pas démarré :"; tail -n 5 "$LOGS/hub.log"; stop_all; exit 1; }
-  : > "$LOGS/gateway.log"
-  "$NODE" "$APP/hub/gateway.mjs" "$HUB" "$GATE" >> "$LOGS/gateway.log" 2>&1 &
-  wait_for "$LOGS/gateway.log" 20 || { tail -n 5 "$LOGS/gateway.log"; stop_all; exit 1; }
+  pc1_ready "${2:-}"
+}
+pc1_ready() { # <address for the other computer, or nothing>
+  if [ -n "$1" ]; then start_gateway --remote "$REMOTE"; else start_gateway; fi
   link_file "$HUB" "$GATE" "$ME/hub.json"
+  [ -z "$1" ] || show_code pc2 "$1" "CODE POUR LE PC 2, à coller dans sa fenêtre noire :"
   start_agent; stay
 }
 essai() { # both people of a swap on this PC, one page each, through the public test networks
@@ -123,8 +172,8 @@ check() {
   for f in "$LOGS"/*.log; do [ -s "$f" ] && { echo "--- $(basename "$f")"; tail -n 6 "$f" | cut -c1-300; }; done
 }
 case ${1:-} in
-  pc1) [ -z "${2:-}" ] || { echo "Refusé : la liaison avec un autre ordinateur ne serait pas chiffrée."; exit 2; }; pc1;;
-  pc2) echo "Refusé : la liaison avec un autre ordinateur ne serait pas chiffrée."; exit 2;;
+  pc1) [ $# = 1 ] || [ $# = 3 ] || { echo "pc1 labo|public <adresse>"; exit 2; }; shift; pc1 "$@";;
+  pc2) [ $# = 3 ] || { echo "pc2 labo|public <adresse>"; exit 2; }; shift; pc2 "$@";;
   essai) essai;; stop) stop_all;; check) check;;
   files) list "$SRC";;
   *) sed -n 2,5p "${BASH_SOURCE[0]}"; exit 2;;

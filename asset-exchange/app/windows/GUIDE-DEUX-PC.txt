@@ -1,0 +1,94 @@
+﻿GPUbnb - essai de l'échange sur DEUX ORDINATEURS - MODE TEST, FONDS SANS VALEUR
+
+N'envoyez jamais de vraies pièces ici. Commission GPUbnb : 0 %.
+
+
+CE QU'IL FAUT
+  - Deux PC Windows 10 ou 11 reliés à la même box, tous les deux allumés.
+  - Sur CHAQUE PC, Ubuntu 26.04. Dans PowerShell :  wsl --install -d Ubuntu
+    Redémarrez, ouvrez Ubuntu, choisissez un nom et un mot de passe.
+    Puis, dans Ubuntu :  sudo apt install python3 python3-cryptography openssl procps
+  - Le dossier GPUbnb-Echange copié sur chaque PC (clé USB par exemple).
+  - Pour le choix 1 « laboratoire », le PC 1 doit être celui où les huit réseaux
+    d'essai sont déjà installés, avec 8 Go de mémoire ou plus. Rien à ajouter sur le PC 2.
+
+
+DÉMARRER, LA PREMIÈRE FOIS
+  1. PC 1 : double-cliquez sur PC1. Choisissez 1 (laboratoire) ou 2 (réseaux publics).
+     Si Windows demande d'autoriser l'accès au réseau : cochez seulement
+     « Réseaux privés », puis Autoriser. (Mot de passe administrateur possible.)
+  2. PC 1 affiche « CODE POUR LE PC 2 ». Copiez-le dans un fichier texte sur la clé USB.
+     Ce code est un secret entre vos deux ordinateurs.
+  3. PC 2 : double-cliquez sur PC2, même choix, collez le code, puis Entrée.
+  4. PC 2 affiche « CODE DU GARDIEN DU PC 2 ». Rapportez-le sur le PC 1.
+  5. Sur la page de chaque PC : choisissez un pseudo, puis un mot de passe.
+     Recopiez le code de sauvegarde sur PAPIER.
+  6. PC 1 : onglet « Réseaux », cadre « Gardiens », collez le code du PC 2,
+     « Ajouter ce gardien ». La liste doit montrer deux gardiens.
+  Les fois suivantes : PC1, puis PC2 (Entrée quand il demande le code), puis vos
+  mots de passe. Rien d'autre.
+
+
+FAIRE UN ÉCHANGE
+  1. Choix 1 : « Portefeuille », « Recevoir des pièces de test » pour la monnaie donnée.
+     Choix 2 : envoyez des pièces de test gratuites (« faucet ») à l'adresse affichée.
+  2. PC 1 : « Créer une offre ». PC 2 : « Accepter ». PC 1 : « Confirmer l'échange ».
+  3. Attendez « Terminé » sur les deux PC. Au laboratoire : quelques minutes.
+     Comparez les soldes : reçu = montant de l'offre moins les frais de réseau.
+
+
+LES ESSAIS DE PANNE (choix 1, avec LTC et DOGE)
+  A. Quand la page dit que les deux dépôts sont faits, ÉTEIGNEZ le PC 2.
+     Attendez que le PC 1 affiche « Terminé ». Rallumez le PC 2, relancez PC2,
+     tapez le mot de passe : ses pièces doivent être là.
+  B. Juste après le dépôt du PC 1 et avant celui du PC 2, éteignez le PC 2.
+     Laissez le PC 1 allumé : il est remboursé après le délai (environ 30 minutes).
+  C. PC 2 éteint : une nouvelle offre sur le PC 1 doit être refusée
+     (« Un gardien nécessaire ne répond pas »).
+  D. Débranchez le câble ou coupez le Wi-Fi du PC 2 une minute pendant un échange,
+     rebranchez : l'échange continue tout seul.
+  Au laboratoire, les réseaux sont SUR le PC 1 : éteindre le PC 1 arrête tout, et tout
+  reprend quand vous le rallumez. Seul le choix 2 permet d'essayer l'arrêt du PC 1.
+
+
+LES 28 PAIRES
+  Cochez dans les deux sens (PC 1 donne la première, puis PC 2) :
+    [ ][ ] BTC/LTC   [ ][ ] BTC/DOGE  [ ][ ] BTC/ZEC   [ ][ ] BTC/BCH   [ ][ ] BTC/PRL
+    [ ][ ] BTC/ETH   [ ][ ] BTC/SOL   [ ][ ] LTC/DOGE  [ ][ ] LTC/ZEC   [ ][ ] LTC/BCH
+    [ ][ ] LTC/PRL   [ ][ ] LTC/ETH   [ ][ ] LTC/SOL   [ ][ ] DOGE/ZEC  [ ][ ] DOGE/BCH
+    [ ][ ] DOGE/PRL  [ ][ ] DOGE/ETH  [ ][ ] DOGE/SOL  [ ][ ] ZEC/BCH   [ ][ ] ZEC/PRL
+    [ ][ ] ZEC/ETH   [ ][ ] ZEC/SOL   [ ][ ] BCH/PRL   [ ][ ] BCH/ETH   [ ][ ] BCH/SOL
+    [ ][ ] PRL/ETH   [ ][ ] PRL/SOL   [ ][ ] ETH/SOL
+  Choix 2 : seulement BTC/ETH, BTC/SOL et ETH/SOL.
+  Les paires avec Monero (XMR) sont suspendues : leur récupération n'est pas assez sûre.
+
+
+SAUVEGARDER
+  - Le code de sauvegarde, sur papier. Sans lui, rien ne peut être retrouvé.
+  - Le fichier « .sauvegarde ». Il est refait à chaque échange, avec une copie dans
+    Documents\GPUbnb-Sauvegarde. Copiez-le sur une clé USB. Il est chiffré : il ne
+    sert à rien sans le code.
+
+RETROUVER SON PORTEFEUILLE SUR UN AUTRE PC
+  Installez et démarrez. À l'étape « Protéger votre portefeuille » : un nouveau mot de
+  passe, le code de sauvegarde, et le fichier « .sauvegarde ».
+  Un échange en cours est repris : il se termine ou vous êtes remboursé. Il ne fera
+  plus de nouveau dépôt.
+  N'utilisez jamais le même portefeuille sur deux PC à la fois.
+
+ARRÊTER, REDÉMARRER
+  ARRETER sur chaque PC. Pendant un échange, relancez vite et tapez le mot de passe :
+  sans lui, seuls les gardiens travaillent. Après 15 minutes sans rien faire et sans
+  échange en cours, le portefeuille se verrouille tout seul.
+
+ARRÊT DE SÉCURITÉ
+  Une paire « arrêtée par sécurité » se rouvre seule quand la cause disparaît. Si un
+  bouton « Rouvrir » reste, lisez la raison et faites un DIAGNOSTIC avant.
+
+ÇA NE MARCHE PAS
+  DIAGNOSTIC : ce qui s'affiche ne contient ni mot de passe ni clé.
+  - « PC 1 does not answer » : le PC 1 est éteint, ou Windows croit que le réseau est
+    « public ». Paramètres > Réseau et Internet > Propriétés > Réseau privé.
+  - L'adresse d'un PC a changé (box redémarrée) : relancez PC1, recopiez le nouveau code
+    sur le PC 2 ; refaites aussi l'étape 6 avec le code du PC 2.
+  - « Le port 7443 est déjà pris » : ARRETER, fermez les fenêtres noires, recommencez.

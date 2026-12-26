@@ -63,7 +63,7 @@ class EsploraNode(Node):
         if status == 429 or status >= 500:
             raise Unreachable(f"{self.url.netloc}: server busy ({status})")
         text = raw.decode(errors="replace").strip()
-        if status != 200:
+        if not 200 <= status < 300:
             raise RpcError(f"{self.url.netloc}: {text[:300]}")
         return text
 
@@ -110,6 +110,13 @@ class EsploraNode(Node):
     def block_hash(self, height: int) -> str:
         self._check()
         return _hash(self._get(f"/block-height/{height}"))
+
+    def fee_rate(self) -> float:
+        """Satoshis per virtual byte asked today for one of the next six blocks."""
+        self._check()
+        found = self._json("/fee-estimates")
+        with self._strict():
+            return float(found["6"]) if found else 1.0  # an empty list: no traffic to estimate from
 
     def _history(self, spk: bytes) -> list[dict]:
         base, out, last = f"/scripthash/{hashlib.sha256(spk).hexdigest()}/txs", [], ""

@@ -94,6 +94,7 @@ function ask(title, body, yes) {
     dialog.addEventListener("close", () => { const ok = dialog.returnValue === "yes"; resolve(ok); }, { once: true });
   });
 }
+const causes = (list) => [...new Set(list.map((r) => r.text.replace(/\.$/, "")))].join(" ; ");
 const summary = (rows) => rows.filter(Boolean).flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]);
 
 function alerts() {
@@ -102,6 +103,10 @@ function alerts() {
   if (failures > 2) list.push(["L'échange ne répond plus sur cet ordinateur. Vos échanges en cours sont enregistrés : relancez DEMARRER.", "bad"]);
   else if (state?.linked && state.hub && !state.hub.ok) list.push([`Le carnet d'offres ne répond pas. Rien n'est perdu : tout reprend dès son retour. (${state.hub.problem})`, ""]);
   else if (state?.walletProblem) list.push([state.walletProblem, ""]);
+  // Closed for every pair: said once at the top. Closed for one pair: said next to that pair.
+  const everywhere = (state?.pairs?.[0]?.stopped ?? []).filter((r) => r.key === "all");
+  if (everywhere.length) list.push([`Nouveaux échanges suspendus par sécurité : ${causes(everywhere)}. Les échanges en cours, les réceptions et les remboursements continuent.`, "bad"]);
+  if (state?.damaged?.length) list.push(["Un fichier de l'application était abîmé. Il a été mis de côté et l'application continue. Vos pièces ne sont pas dans ce fichier.", ""]);
   put("alerts", list, () => list.map(([t, k]) => el("div", { class: `ex-alert ${k}`, role: k === "bad" ? "alert" : null }, t)));
 }
 
@@ -122,7 +127,7 @@ function options(select, chains, first) {
   if ([...select.options].some((o) => o.value === value)) select.value = value;
 }
 const tradable = () => Object.keys(state.tickers).filter((c) => state.pairs.some((p) => p.admissible && (p.a === c || p.b === c)));
-const open = (a, b) => state.pairs.some((p) => p.admissible && ((p.a === a && p.b === b) || (p.a === b && p.b === a)));
+const open = (a, b) => state.pairs.some((p) => p.admissible && !p.stopped?.length && ((p.a === a && p.b === b) || (p.a === b && p.b === a)));
 
 function drawBook() {
   options($("filter-get"), tradable(), "Toutes");
@@ -201,13 +206,28 @@ function drawCreate() {
   put("offer-summary", key, () => (allowed ? summary([["Taux", a > 0 && c > 0 ? `1 ${ticker(g)} = ${(c / a).toLocaleString("fr-FR", { maximumSignificantDigits: 6 })} ${ticker(w)}` : "—"],
     ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(g, w)]]) : summary([["Indisponible", why(g, w)]])));
   $("form-offer").querySelector("button.button-primary").disabled = !allowed;
-  put("pairs", state.pairs, () => state.pairs.map((p) => el("li", {}, `${ticker(p.a)} / ${ticker(p.b)} — `, el("span", { class: p.admissible ? "ok-text" : "wait-text" }, p.admissible ? "disponible" : p.reason ? "suspendue" : "réseau arrêté"),
-    !p.admissible && el("small", {}, why(p.a, p.b)))));
+  put("pairs", state.pairs, () => state.pairs.map((p) => { const good = p.admissible && !p.stopped?.length;
+    const [own, kept] = [p.stopped?.some((r) => r.kept && r.key.includes("+")), p.stopped?.find((r) => r.kept)];
+    return el("li", {}, `${ticker(p.a)} / ${ticker(p.b)} — `, el("span", { class: good ? "ok-text" : "wait-text" }, good ? "disponible" : p.admissible ? "arrêtée par sécurité" : p.reason ? "suspendue" : "réseau arrêté"),
+      !good && el("small", {}, why(p.a, p.b)),
+      p.admissible && !own && el("button", { class: "button button-secondary ex-small", onclick: (e) => run(e.target, () => post("/api/pause", { a: p.a, b: p.b }), "Paire arrêtée. Les échanges en cours continuent.") }, "Arrêter"),
+      p.admissible && kept && el("button", { class: "button button-secondary ex-small", onclick: (e) => reopen(kept, e.target) }, "Rouvrir")); }));
+}
+// Only what stays closed after its cause is gone, and only by the owner of the wallet.
+async function reopen(reason, button) {
+  const password = el("input", { type: "password", id: "reopen-password", maxlength: "200", autocomplete: "current-password" });
+  const ok = await ask("Rouvrir ?", [el("p", {}, `Raison de l'arrêt : ${reason.text}`), el("p", {}, "Rouvrez seulement si vous savez pourquoi cela s'est produit. Si la cause est encore là, l'arrêt revient tout seul."),
+    el("label", { for: "reopen-password" }, "Votre mot de passe"), password], "Rouvrir");
+  const typed = password.value;
+  password.value = "";
+  const [a, b] = reason.key === "all" ? [] : reason.key.split("+");
+  if (ok) await run(button, () => post("/api/resume", { a, b, password: typed }), "Rouvert.");
 }
 function why(a, b) {
   const p = state.pairs.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a));
   if (!p) return "Choisissez deux monnaies différentes.";
   if (p.reason === "HELD_RISK_OF_LOSS") return "Suspendue : une personne absente trop longtemps pourrait perdre ses pièces.";
+  if (p.admissible && p.stopped?.length) return `Arrêtée par sécurité : ${causes(p.stopped)}. Les échanges en cours continuent.`;
   if (p.reason === "NO_DIRECT_PROTOCOL") return "Aucun échange direct assez sûr n'existe entre ces deux monnaies.";
   return p.admissible ? "" : "Un des deux réseaux ne répond pas.";
 }
@@ -332,6 +352,12 @@ function drawNetworks() {
     return el("tr", {}, el("td", {}, el("b", {}, ticker(c)), ` ${NAMES[c]}`), el("td", { class: good ? "ok-text" : "bad-text" }, good ? (n.active ? "en marche" : "prêt, au repos") : (n.problem ?? "un nœud est arrêté")), node(n.nodes[0]), node(n.nodes[1])); }));
 }
 
+function drawGuardians() {
+  put("guardians", state.guardians, () => state.guardians.map((g, i) => el("li", {}, `Gardien ${i + 1} : ${g.place} — ${g.encrypted ? "autre ordinateur, liaison chiffrée" : "cet ordinateur"} · ${g.id.slice(0, 12)}`,
+    i > 0 && el("button", { class: "button button-secondary ex-small", onclick: (e) => run(e.target, () => post("/api/guardian/remove", { guardian: g.id }), "Gardien retiré.") }, "Retirer"))));
+  $("one-guardian").hidden = state.guardians.length > 1;
+}
+
 // --- page ------------------------------------------------------------------------------------
 function draw() {
   const linked = Boolean(state?.account && state.linked);
@@ -354,7 +380,7 @@ function draw() {
   }
   alerts();
   if (state) { $("form-account").hidden = Boolean(state.account); $("form-link").hidden = !state.account || state.linked; }
-  if (ready && state.pairs) { drawBook(); drawCreate(); drawSwaps(); drawWallet(); drawNetworks(); }
+  if (ready && state.pairs) { drawBook(); drawCreate(); drawSwaps(); drawWallet(); drawNetworks(); drawGuardians(); }
 }
 async function refresh() {
   try {
@@ -392,7 +418,7 @@ async function showCode(code) {
 $("form-create").addEventListener("submit", async (e) => {
   e.preventDefault();
   const [password, again, code] = take("new-password", "new-password2", "restore-code");
-  const value = await run(e.submitter, async () => { same(password, again); await post("/api/vault/create", { password, code }); return post("/api/backup", { password }); }, "Portefeuille protégé.");
+  const value = await run(e.submitter, async () => { same(password, again); await post("/api/vault/create", { password, code, file: await $("restore-file").files[0]?.text() }); return post("/api/backup", { password }); }, "Portefeuille protégé.");
   if (value) await showCode(value.code);
 });
 $("form-unlock").addEventListener("submit", (e) => { e.preventDefault(); const [password] = take("password"); run(e.submitter, () => post("/api/vault/unlock", { password })); });
@@ -451,6 +477,14 @@ $("form-password").addEventListener("submit", (e) => {
   e.preventDefault();
   const [password, next, again] = take("old-password", "next-password", "next-password2");
   run(e.submitter, async () => { same(next, again); return post("/api/vault/password", { password, next }); }, "Mot de passe changé. Le code de sauvegarde reste le même.");
+});
+$("form-guardian").addEventListener("submit", (e) => { e.preventDefault(); run(e.submitter, () => post("/api/guardian", { code: $("guardian-code").value }).then((v) => { $("guardian-code").value = ""; return v; }), "Gardien ajouté. Il devra suivre chaque nouvel échange."); });
+$("backup-file").addEventListener("click", async (e) => {
+  const file = await run(e.target, () => post("/api/backup-file"), "Fichier de sauvegarde enregistré dans vos téléchargements.");
+  if (!file) return;
+  const url = URL.createObjectURL(new Blob([file.text], { type: "application/octet-stream" }));
+  el("a", { href: url, download: file.name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 });
 $("lock").addEventListener("click", (e) => run(e.target, () => post("/api/vault/lock"), "Portefeuille verrouillé."));
 for (const id of ["filter-get", "filter-give", "give", "want", "give-amount", "want-amount"]) $(id).addEventListener("input", () => state && draw());

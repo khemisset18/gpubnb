@@ -44,9 +44,10 @@ from candidate_htlc import build_synthetic_htlc_script  # noqa: E402
 from lab_nodes import CHAINS, Fail, Node, RpcError, Unreachable, open_node, require  # noqa: E402
 from signer_service import SignerClient  # noqa: E402
 
+# Least values; lab_nodes.CHAINS asks for more where blocks are quick or cheap to replace (min_conf, final_conf, claim_margin).
 MIN_CONF = 2           # confirmations of the other side's lock, on every observer, before acting on it
 FINAL_CONF = 3         # confirmations of a spend before the swap is declared over
-CLAIM_MARGIN = 3       # blocks that must remain before Bob's refund when Alice reveals the secret (default)
+CLAIM_MARGIN = 3       # blocks that must remain before Bob's refund when Alice reveals the secret
 BUMP_AFTER = 2         # blocks a spend may stay unconfirmed before its fee is raised
 SAFETY_SECONDS = 1800  # Bob's refund opens at least this long before Alice's
 # Blocks are random. The order of the two refunds must hold even if the long chain runs a third faster than
@@ -177,6 +178,14 @@ def claim_margin(chain: str) -> int:
     return CHAINS[chain].get("margin", CLAIM_MARGIN)
 
 
+def min_conf(chain: str) -> int:
+    return max(MIN_CONF, CHAINS[chain].get("minConf", MIN_CONF))
+
+
+def final_conf(chain: str) -> int:
+    return max(FINAL_CONF, CHAINS[chain].get("finalConf", FINAL_CONF))
+
+
 class Side:
     """One chain of the swap, seen through all its observers."""
 
@@ -218,13 +227,13 @@ class Side:
         return max(found)[1] if found else None
 
     def safe_lock(self):
-        """The lock, only if every observer agrees on the tip and shows it unspent at MIN_CONF."""
+        """The lock, only if every observer agrees on the tip and shows it unspent at min_conf()."""
         point = self.lock()
         if point is None or not self.agreed:
             return None
         for v in self.views:
             o = v["outputs"].get(point)
-            if o is None or self.conf(v, o["height"]) < MIN_CONF or point in v["spends"]:
+            if o is None or self.conf(v, o["height"]) < min_conf(self.chain) or point in v["spends"]:
                 return None
         return point
 
@@ -255,6 +264,13 @@ class Engine:
             fcntl.flock(self.guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             raise Fail("another engine already runs on this swap") from None
+        try:
+            self._open(nodes, secret)
+        except BaseException:  # a damaged journal: the caller repairs, and opens this directory again
+            self.guard.close()
+            raise
+
+    def _open(self, nodes: dict | None, secret: bytes | None) -> None:
         self.terms = json.loads((self.dir / "terms.json").read_text())
         check_terms(self.terms)
         runtime = json.loads((self.dir / "runtime.json").read_text())
@@ -410,7 +426,7 @@ class Engine:
             return False
         left = {leg: self.terms[leg + "Lock"] - self.side[leg].tip for leg in ("long", "short")}
         if not safe_order(self.terms["long"], left["long"], self.terms["short"],
-                          left["short"]) or left["short"] <= self.side["short"].margin + MIN_CONF:
+                          left["short"]) or left["short"] <= self.side["short"].margin + min_conf(self.terms["short"]):
             self.notes.append("too late to lock safely")
             return False
         for side in (own, other):
@@ -438,7 +454,7 @@ class Engine:
         own_point, other_point = own.lock(), other.lock()
 
         def final(side, spend):
-            return spend is not None and side.conf(side.best, spend["height"]) >= FINAL_CONF
+            return spend is not None and side.conf(side.best, spend["height"]) >= final_conf(side.chain)
 
         own_spend = own.spend_of(own_point) if own_point else None
         other_spend = other.spend_of(other_point) if other_point else None
