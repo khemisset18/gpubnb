@@ -62,17 +62,18 @@ log("funded", String(free(a0, give)), give, String(free(b0, want)), want);
 
 const c0 = c && await until("wallet C", 60, async () => { const s = await c.state(); return s.balances?.[give]?.ok && s.balances?.[want]?.ok && s; });
 const ownC = (s, chain) => BigInt(s.balances[chain].free) + BigInt(s.balances[chain].pending);
-const goesTo = (chain) => (c ? { payout: c0.balances[chain].receive, password } : {});
+const goesTo = (get, own) => (c ? { payout: c0.balances[get].receive, home: c0.balances[own].receive, password } : {});
 const { digest } = await a.post("/api/offer", { give, giveAmount, want, wantAmount, hours: 1 });
 await until("offer seen by B", 20, async () => (await b.state()).offers.some((o) => o.digest === digest && !o.mine));
 if (c) {
   const refused = (body) => b.post("/api/accept", { digest, plan: "rapide", ...body }).then(() => { throw new Error("accepted a bad address or password"); }, () => {});
-  await refused({ ...goesTo(give), password: "wrong-password-9" });
+  await refused({ ...goesTo(give, want), password: "wrong-password-9" });
   await refused({ payout: c0.balances[want].receive, password });
+  await refused({ home: c0.balances[give].receive, password });
 }
-const { id } = await b.post("/api/accept", { digest, plan: "rapide", ...goesTo(give) });
+const { id } = await b.post("/api/accept", { digest, plan: "rapide", ...goesTo(give, want) });
 await until("A is asked", 20, async () => (await a.state()).deals.some((d) => d.id === id && d.status === "TO_CONFIRM"));
-await a.post("/api/confirm", { id, ...goesTo(want) });
+await a.post("/api/confirm", { id, ...goesTo(want, give) });
 await until("both started", 40, async () => (await Promise.all([a, b].map((u) => u.state()))).every((s) => s.swaps.some((x) => x.id === id)));
 log("swap started", id);
 if (scenario === "cancel") {
@@ -105,5 +106,11 @@ if (c && expected === "settled") {
   const got = Object.fromEntries([[want, 0], [give, 1]].map(([x, i]) => [x, { promised: done[i].get.amount, received: String(ownC(s, x) - ownC(c0, x)), signed: done[i].payout.amount, state: done[i].payout.state }]));
   log(JSON.stringify({ C: got }));
   if (Object.values(got).some((g) => g.received !== g.signed || g.state !== "sent" || BigInt(g.received) > BigInt(g.promised))) process.exit(1);
+}
+if (c && expected === "refunded") { // the deposit of A came back, then went on to its return address
+  const s = await until("C has received the refund", 90, async () => { const v = await c.state(); return ownC(v, give) > ownC(c0, give) && v; });
+  const got = { received: String(ownC(s, give) - ownC(c0, give)), signed: done[0].payout.amount, state: done[0].payout.state, returning: done[0].returning, deposited: done[0].give.amount };
+  log(JSON.stringify({ C: got }));
+  if (got.received !== got.signed || got.state !== "sent" || !got.returning || BigInt(got.received) > BigInt(got.deposited)) process.exit(1);
 }
 process.exit(done.every((s) => s.state === expected || (expected === "refunded" && s.state === "unexposed")) ? 0 : 1);

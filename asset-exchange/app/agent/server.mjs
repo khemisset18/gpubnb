@@ -25,7 +25,7 @@ import { askLink, PIN, saveJson, usable } from "../link.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB = join(HERE, "../../../apps/web");
 const FILES = { "/exchange.html": "text/html; charset=utf-8", "/exchange.js": "text/javascript; charset=utf-8",
-  "/exchange-wallets.js": "text/javascript; charset=utf-8",
+  "/exchange-wallets.js": "text/javascript; charset=utf-8", "/exchange-qr.js": "text/javascript; charset=utf-8",
   "/exchange.css": "text/css; charset=utf-8", "/styles.css": "text/css; charset=utf-8",
   "/i18n.js": "text/javascript; charset=utf-8", "/i18n.css": "text/css; charset=utf-8" };
 const LOCALE = /^\/locales\/[a-z]{2}\.json$/;
@@ -259,9 +259,13 @@ export class Exchange {
   }
 
   // Where the coins of this swap go in the end: this wallet, or an address typed by the user with the password.
-  async payout(id, chain, { payout, password }) {
-    const to = String(payout ?? "").trim();
-    await this.askWallet(to ? { op: "payout", id, chain, to, password: String(password ?? "") } : { op: "payout", id });
+  // `home`: where the deposit goes if it is refunded.
+  async payout(id, get, give, { payout, home, password }) {
+    await this.askWallet({ op: "payout", id });
+    for (const [chain, text, back] of [[get, payout, false], [give, home, true]]) {
+      const to = String(text ?? "").trim();
+      if (to) await this.askWallet({ op: "payout", id, chain, to, back, password: String(password ?? "") });
+    }
   }
 
   async accept({ digest, plan, ...where }) {
@@ -275,7 +279,7 @@ export class Exchange {
     await this.askWallet({ op: "affordable", give: offer.wantAsset.chainId, amount: offer.wantAmountAtomic, get: offer.giveAsset.chainId, getAmount: offer.giveAmountAtomic });
     const id = randomBytes(16).toString("hex");
     const { value: identity } = await this.askWallet({ op: "identity", id });
-    await this.payout(id, offer.giveAsset.chainId, where);
+    await this.payout(id, offer.giveAsset.chainId, offer.wantAsset.chainId, where);
     this.deals[id] = { id, digest, offer, plan, side: "taker", peer: offer.maker, peerName: null, status: "REQUESTED", at: Date.now() };
     this.saveDeals();
     this.send(offer.maker, "TAKE", id, { digest, plan, taker: identity, name: this.account.name });
@@ -288,7 +292,7 @@ export class Exchange {
     need(this.offer(deal.digest), "Votre offre n'est plus dans le carnet.");
     const o = deal.offer;
     await this.askWallet({ op: "affordable", give: o.giveAsset.chainId, amount: o.giveAmountAtomic, get: o.wantAsset.chainId, getAmount: o.wantAmountAtomic });
-    await this.payout(id, o.wantAsset.chainId, where);
+    await this.payout(id, o.wantAsset.chainId, o.giveAsset.chainId, where);
     const { raw } = await this.askWallet({ op: "make-terms", ...this.swapOf(o, id, deal.plan), taker: deal.taker });
     this.withdraw(deal.digest); // one offer, one swap
     Object.assign(deal, { status: "TERMS_SENT", terms: raw, at: Date.now() });
@@ -442,6 +446,11 @@ export class Exchange {
       case "/api/decline": this.decline(body.id); await this.sync(); return {};
       case "/api/swap/cancel": return (await this.askWallet({ op: "cancel", id: body.id })).value;
       case "/api/guard": return (await this.askWallet({ op: "guard-state", id: body.id })).value;
+      case "/api/shortfall": {
+        const [amount, getAmount] = body.atomic ? [atomic(body.giveAmount), atomic(body.wantAmount)] : [toAtomic(body.giveAmount, body.give), toAtomic(body.wantAmount, body.want)];
+        return { list: (await this.askWallet({ op: "shortfall", give: body.give, amount, get: body.want, getAmount })).value };
+      }
+      case "/api/recent-block": return { hash: (await this.askWallet({ op: "recent-block" })).value };
       case "/api/faucet": { const v = (await this.askWallet({ op: "faucet", chain: body.chain })).value; this.cache.balances && (this.cache.balances.at = 0); return v; }
       case "/api/quote": return (await this.askWallet({ op: "quote", chain: body.chain, to: String(body.to ?? ""), amount: amountOf(body) })).value;
       case "/api/address": return (await this.askWallet({ op: "check-address", chain: body.chain, to: String(body.to ?? "") })).value;

@@ -66,3 +66,4 @@ dialog .ex-address { font-size: 1rem; padding: 10px 12px; }
 .ex-wallets small { display: block; color: var(--muted); }
 .ex-outside { border-top: 1px solid var(--line); padding: 12px 0; }
 dialog a, dialog summary { color: var(--green); }
+.ex-qr { display: block; width: 190px; height: 190px; background: #fff; border-radius: 10px; margin: 0 0 12px; }

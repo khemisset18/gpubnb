@@ -333,6 +333,59 @@ class Net:
         return self.txid
 
 
+class FromOutside(unittest.TestCase):
+    """Coins sent here by the user's own wallet before a swap, and sent back to it when the swap is refunded."""
+
+    def wallet(self, coins, pending=0, balance=0):
+        w = module.Wallet.__new__(module.Wallet)
+        w.safety = Fake(require_open=lambda *_: None)
+        w.own = {"spk": {"litecoin": "0014" + "11" * 20}, "accounts": {"ethereum": "22" * 20, "solana": "33" * 32}}
+        w.coins = lambda c: {"coins": [{"value": v} for v in coins], "pending": pending}
+        w.balance_of = lambda c, a: balance
+        return w
+
+    def test_the_missing_amount_is_exact_and_goes_to_this_wallet_only(self):
+        fee, gas = module.network_fee("litecoin", 3, 2), 2 * module.GAS["ethereum"]
+        w = self.wallet([10**7], pending=5)
+        ltc, eth = w.shortfall("litecoin", 10**8, "ethereum")
+        self.assertEqual((ltc["missing"], ltc["coming"]), (str(9 * 10**7 + fee), "5"))
+        self.assertEqual(destination.parse("litecoin", ltc["to"]).hex(), w.own["spk"]["litecoin"])
+        self.assertEqual((eth["missing"], destination.parse("ethereum", eth["to"]).hex()), (str(gas), "22" * 20))
+        for have in (10**8 + fee, 10**8 + fee - 1):  # to the last unit, the same answer as the check before the swap
+            w = self.wallet([have], balance=gas)
+            if have == 10**8 + fee:
+                self.assertEqual(w.shortfall("litecoin", 10**8, "ethereum"), [])
+                w.check_affordable("litecoin", 10**8, "ethereum")
+            else:
+                self.assertEqual(w.shortfall("litecoin", 10**8, "ethereum")[0]["missing"], "1")
+                with self.assertRaises(module.Fail):
+                    w.check_affordable("litecoin", 10**8, "ethereum")
+
+    def test_nothing_is_asked_for_a_pair_that_is_stopped(self):
+        w = self.wallet([])
+        w.safety = Fake(require_open=mock.Mock(side_effect=module.Fail("suspended")))
+        with self.assertRaises(module.Fail):
+            w.shortfall("litecoin", 10**8, "dogecoin")
+
+    def test_only_a_refund_uses_the_return_address(self):
+        for state, back, payout, expected in (("refunded", 1, 1, ("payout", "home")), ("refunded", 0, 1, ("done", "away")), ("settled", 1, 1, ("payout", "away")),
+                                              ("settled", 1, 0, ("done", None)), ("unexposed", 1, 1, ("done", "away"))):
+            with self.subTest(state=state, back=back, payout=payout):
+                s = module.Swap.__new__(module.Swap)
+                s.lock, s.id, s._swept = threading.RLock(), ID, lambda: True
+                s.data = {"role": "alice", "phase": "sweep", "state": state, "payout": {"to": "away"} if payout else None, "back": {"to": "home"} if back else None,
+                          "terms": {"long": "litecoin", "short": "dogecoin", "longAmount": 7, "shortAmount": 9}, "legs": {"long": {"spend": {"txid": "L"}}, "short": {"spend": {"txid": "S"}}}}
+                s.save = lambda s=s, **more: s.data.update(more)
+                s.step()
+                self.assertEqual((s.data["phase"], (s.data["payout"] or {}).get("to")), expected)
+                if expected[0] == "payout":
+                    asked = []
+                    s.wallet = Fake(forward=lambda *a: asked.append(a) or {"state": "sent", "txid": "T", "amount": "1"})
+                    s.step()
+                    self.assertEqual(asked, [(ID, "litecoin", 7, "L", True) if state == "refunded" else (ID, "dogecoin", 9, "S", False)])
+                    self.assertEqual(s.data["phase"], "done")
+
+
 class OneOrderOnePayment(unittest.TestCase):
     PASSWORD = "essai-sans-valeur-7"
     TO = {"litecoin": "0014" + "77" * 20, "ethereum": "77" * 20, "solana": "58" + "66" * 31}

@@ -91,10 +91,49 @@ test("Solana by Wallet Standard, next to Ethereum, each with its own session", a
   await w.connectWallet(KEY); const s = await w.connectWallet("solana:Phantom");
   assert.equal(s.ready, true); assert.equal(w.getSessions().length, 2);
   assert.equal(await w.getBalance("solana:Phantom"), null);
-  await assert.rejects(w.sendPayment("solana:Phantom", { to: YOU, amount: 1n, turn: s.turn }), /pas encore/);
+  await assert.rejects(w.sendPayment("solana:Phantom", { to: YOU, amount: 1n, turn: s.turn }), /ne sait pas envoyer/);
   change({ accounts: [account(["solana:mainnet"])] });
   const [eth, sol] = w.getSessions();
   assert.equal(sol.ready, false); assert.equal(eth.ready, true);
   w.disconnectWallet("solana:Phantom");
   assert.equal(w.getSessions().length, 1);
+});
+
+test("a payment whose fate is not clear is said to be so; a refusal is not", async () => {
+  for (const [answer, unsure] of [[refused, false], [new Error("boom"), true], ["nonsense", true], [Object.assign(new Error("x"), { code: -32002 }), true]]) {
+    const { w, s } = await ready({ eth_sendTransaction: answer });
+    await assert.rejects(w.sendPayment(KEY, { to: YOU, amount: 1n, turn: s.turn }), (e) => e.unsure === unsure);
+  }
+});
+function solana(over = {}) {
+  const calls = [];
+  const wallet = { name: "Phantom", chains: ["solana:mainnet", "solana:devnet"], accounts: [{ address: over.address ?? "9".repeat(43), chains: over.chains ?? ["solana:devnet"] }], features: {
+    "standard:connect": { connect: async () => ({ accounts: wallet.accounts }) },
+    "solana:signAndSendTransaction": { signAndSendTransaction: async (x) => { calls.push(x); if (over.fail) throw over.fail; return [{ signature: new Uint8Array(64).fill(7) }]; } } } };
+  const t = page(); const w = create(t);
+  t.addEventListener("wallet-standard:app-ready", (e) => e.detail.register(wallet));
+  w.detectWallets();
+  return { w, calls, wallet };
+}
+test("Solana: one transfer to the exact receiver, on Devnet only", async () => {
+  const [from, to, recent] = ["4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi", "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR", "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8"];
+  const { w, calls, wallet } = solana({ address: from });
+  const s = await w.connectWallet("solana:Phantom");
+  assert.equal(await w.sendPayment(s.key, { to, amount: 0x0102n, turn: s.turn, recent }), "07".repeat(64));
+  const [{ transaction: b, chain, account }] = calls;
+  assert.equal(chain, "solana:devnet"); assert.equal(account.address, from);
+  // These three texts are the bytes 01, 02 (repeated)... of the public base58 test vectors: 32 times the same byte.
+  const same = (x) => new Set(x).size === 1 && x.length === 32 && x[0];
+  assert.deepEqual([b.length, [...b.slice(0, 69)].join(""), same(b.slice(69, 101)), same(b.slice(101, 133)), same(b.slice(133, 165)), same(b.slice(165, 197))], [215, `1${"0".repeat(64)}1013`, 1, 2, 0, 3]);
+  assert.deepEqual([...b.slice(197)], [1, 2, 2, 0, 1, 12, 2, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0]);
+  await assert.rejects(w.sendPayment(s.key, { to: `${to}zz`, amount: 1n, turn: s.turn, recent }));
+  await assert.rejects(w.sendPayment(s.key, { to, amount: 1n, turn: s.turn }));
+  await assert.rejects(w.sendPayment(s.key, { to, amount: 2n ** 64n, turn: s.turn, recent }));
+  wallet.accounts = [];
+  await assert.rejects(w.sendPayment(s.key, { to, amount: 1n, turn: s.turn, recent }), /changé/);
+  assert.equal(calls.length, 1);
+  const main = solana({ address: from, chains: ["solana:mainnet"] });
+  const m = await main.w.connectWallet("solana:Phantom");
+  await assert.rejects(main.w.sendPayment(m.key, { to, amount: 1n, turn: m.turn, recent }), /Devnet/);
+  assert.equal(main.calls.length, 0);
 });

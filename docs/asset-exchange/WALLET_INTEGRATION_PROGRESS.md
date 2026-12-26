@@ -4,21 +4,37 @@
 
 ## Fait
 
-- `apps/web/exchange-wallets.js` : connecteur commun. Ethereum par EIP-6963 et EIP-1193, Solana par Wallet Standard. Connexion, déconnexion, compte, réseau, solde ETH, envoi ETH ordinaire sur Sepolia. Plusieurs portefeuilles à la fois, chacun avec sa session.
+- `apps/web/exchange-wallets.js` : connecteur commun. Ethereum par EIP-6963 et EIP-1193, Solana par Wallet Standard. Connexion, déconnexion, compte, réseau, solde ETH, envoi ordinaire ETH sur Sepolia et SOL sur Devnet. Plusieurs portefeuilles à la fois, chacun avec sa session.
 - Un changement de compte ou de réseau annule ce qui était préparé. Mainnet est refusé. Deux clics font un seul envoi. Le texte d'un portefeuille n'est jamais montré.
-- 8 essais avec des portefeuilles **simulés** : `asset-exchange/app/test/wallets.test.mjs`.
+- Une réponse peu claire du portefeuille compte comme un envoi peut-être parti : la page ne propose pas de payer de nouveau.
+- 10 essais avec des portefeuilles **simulés** : `asset-exchange/app/test/wallets.test.mjs`.
 
 - Page : bouton « Connecter mon portefeuille » (onglet Portefeuille), liste des portefeuilles trouvés, liens officiels des autres, déconnexion, passage sur le réseau de test. Au moment d'un échange, un bouton remplit l'adresse de réception ETH ou SOL.
 - Essai dans Chrome avec un portefeuille **simulé**, en taille ordinateur et téléphone : `qualification/evidence/2026-12-27-wallets/`.
 
-**Limites actuelles** : le portefeuille extérieur sert à recevoir, pas encore à payer un échange. L'envoi et le solde ETH existent dans le connecteur mais pas sur la page. La page a toujours besoin du programme local.
+- **Payer depuis son portefeuille, pour toutes les monnaies.** Avant une offre, une acceptation ou une confirmation, la page calcule ce qui manque et affiche le montant, une adresse et un code à scanner. ETH et SOL ont aussi un bouton « Payer avec… ». L'échange continue dès que les pièces sont arrivées.
+- **Être remboursé sur son portefeuille.** Une adresse de retour, donnée avec le mot de passe avant l'échange, reçoit le dépôt s'il est remboursé. Le coffre ne signe ce renvoi qu'une fois, vers cette adresse seulement, jamais pour plus que le dépôt.
+- Code à scanner fait sur l'ordinateur (`apps/web/exchange-qr.js`) : 318 textes au hasard, 318 identiques à un encodeur indépendant et relus par un lecteur indépendant.
+
+## Choix : passer par une adresse de l'ordinateur, pas payer directement le contrat
+
+Un portefeuille ordinaire ne sait ni préparer le remboursement, ni respecter l'ordre « gardiens d'abord, dépôt ensuite ». Un montant faux ou un paiement en retard resterait bloqué dans le contrat jusqu'au délai. Les pièces arrivent donc sur une adresse dont seul cet ordinateur a la clé, puis le moteur déjà testé fait le dépôt. GPUbnb n'a jamais cette clé.
+
+Contreparties : des frais de réseau en plus, et une attente de confirmation. Si cet ordinateur est perdu à ce moment, il faut la sauvegarde. Si l'échange est annulé avant le dépôt, les pièces restent dans le portefeuille local et se renvoient avec « Envoyer ».
+
+## Limites actuelles
+
+- Aucun vrai portefeuille essayé. Retour d'un remboursement : essayé sur le coffre et le portefeuille, **pas encore sur de vrais nœuds**.
+- La page a toujours besoin du programme local.
+- Recevoir ETH ou SOL demande d'avoir d'abord un peu de cette monnaie pour les frais de réseau.
+- Les réseaux publics de test du programme sont BTC, ETH et SOL. LTC et DOGE n'ont que le réseau privé d'essai : le paiement LTC et DOGE depuis Trust Wallet ne peut donc pas encore être essayé sans valeur.
 
 ## Ordre de travail
 
-1. Fait avec un portefeuille simulé : bouton « Connecter mon portefeuille », adresse de réception. Reste à essayer avec les vrais Trust Wallet et Phantom.
-2. LTC et DOGE depuis Trust Wallet : envoi ordinaire vers l'adresse du contrat de l'échange, réception sur l'adresse de l'utilisateur. À concevoir : clé temporaire de remboursement, sa sauvegarde, dossier des gardiens, montant faux, envoi en retard, envoi en double.
-3. ETH et SOL : signature de l'échange dans le portefeuille.
-4. Autres portefeuilles de la liste, puis matrice de compatibilité.
+1. Échange et remboursement complets avec adresses extérieures, sur les nœuds d'essai.
+2. Essai avec les vrais Trust Wallet, MetaMask et Phantom, pièces sans valeur.
+3. Fonctionner depuis le site, sans programme local.
+4. Matrice de compatibilité et autres documents.
 5. Accès aux vrais réseaux pour les personnes admises par le propriétaire : après les essais sans valeur et avec son accord sur les montants.
 
 ## Constats

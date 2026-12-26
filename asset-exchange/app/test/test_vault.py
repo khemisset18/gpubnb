@@ -206,6 +206,30 @@ class VaultTest(unittest.TestCase):
         self.assertIn("0014" + "77" * 20, one["raw"])
         self.assertEqual(lock.answer(forward | {"amount": "5000", "coins": [self.coin(2 * got)], "to": "x"}), one)
 
+    def test_a_refunded_deposit_goes_once_to_the_return_address_and_nowhere_else(self):
+        lock = self.locked("h")
+        v, show = lock.vault, destination.show
+        home, away = "76a914" + "66" * 20 + "88ac", "0014" + "77" * 20
+        me = v.key("swap-" + SWAP).public.hex()
+        lock.answer({"op": "payout", "id": SWAP, "chain": "dogecoin", "to": show("dogecoin", home), "back": True, "password": PASSWORD})
+        self.assertIsNone(lock.answer({"op": "payout-of", "id": SWAP}), "a return address is not an address to be paid on")
+        lock.answer({"op": "payout", "id": SWAP, "chain": "litecoin", "to": show("litecoin", away), "password": PASSWORD})
+        self.assertEqual(lock.answer({"op": "payout-of", "id": SWAP, "back": True}), {"chain": "dogecoin", "to": show("dogecoin", home)})
+        self.assertEqual(lock.answer({"op": "payout-of", "id": SWAP}), {"chain": "litecoin", "to": show("litecoin", away)})
+        v.open(SWAP, "bob", terms_for(self.peer, me))  # Bob deposits 500 DOGE and expects 1 LTC
+        most = 500 * 10**8
+        previous = module.serialize_legacy_tx(1, [{"txid": "11" * 32, "vout": 0, "sequence": 0}], [b""], [(2 * most, v.spk("dogecoin"))], 0)
+        coin = {"txid": module.dsha(previous)[::-1].hex(), "vout": 0, "value": 2 * most, "raw": previous.hex()}
+        back = {"op": "forward", "id": SWAP, "back": True, "coins": [coin]}
+        with self.assertRaises(Fail):
+            lock.answer(back | {"amount": str(most + 1)})
+        one = lock.answer(back | {"amount": str(most)})
+        self.assertIn(home, one["raw"])
+        self.assertEqual(lock.answer(back | {"amount": "5000"}), one)
+        other = lock.answer({"op": "forward", "id": SWAP, "amount": "90000000", "coins": [self.coin(10**8)]})
+        self.assertIn(away, other["raw"])
+        self.assertEqual(lock.answer(back | {"amount": "5000"}), one, "one record does not wipe the other")
+
     def test_every_coin_shows_an_address_that_it_reads_back(self):
         key, script = "76a914" + "77" * 20 + "88ac", "a914" + "78" * 20 + "87"
         point = "58" + "66" * 31

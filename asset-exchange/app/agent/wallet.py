@@ -211,7 +211,10 @@ class Swap:
             elif phase == "run":
                 self._run()
             elif phase == "sweep" and self._swept():
-                self.save(phase="payout" if self.data.get("payout") and self.data.get("state") == "settled" else "done",
+                if self.data.get("state") == "refunded" and self.data.get("back"):  # the deposit goes home instead
+                    self.data["payout"], self.data["returning"] = self.data.pop("back"), True
+                on = self.data.get("payout") and (self.data.get("state") == "settled" or self.data.get("returning"))
+                self.save(phase="payout" if on else "done",
                           endedAt=self.data.get("endedAt") or int(time.time()))
             elif phase == "payout" and self._paid_out():
                 self.save(phase="done", endedAt=self.data.get("endedAt") or int(time.time()))
@@ -411,14 +414,15 @@ class Swap:
         return done
 
     def _paid_out(self) -> bool:
-        """What the swap brought goes on to the address the user gave. If it cannot, it simply stays in the wallet."""
-        order, leg = self.data["payout"], self.legs()[1]
+        """What the swap brought, or gave back, goes on to the address the user gave. If it cannot, it simply stays in the wallet."""
+        back = bool(self.data.get("returning"))
+        order, leg = self.data["payout"], self.legs()[0 if back else 1]
         if order.get("state") in ("sent", "failed"):
             return True
         since = order.setdefault("since", time.time())
         claim = ((self.data.get("legs") or {}).get(leg) or {}).get("spend") or {}
         try:
-            order |= self.wallet.forward(self.id, self.terms[leg], self.terms[leg + "Amount"], claim.get("txid"))
+            order |= self.wallet.forward(self.id, self.terms[leg], self.terms[leg + "Amount"], claim.get("txid"), back)
         except Unreachable:
             raise
         except Fail as error:  # coins already used by the user, for instance
@@ -442,7 +446,7 @@ class Swap:
         own, other = self.legs()
         return {"id": self.id, "role": self.role, "phase": d["phase"], "state": self.live.get("state") or d.get("state") or "running",
                 "createdAt": d["createdAt"], "endedAt": d.get("endedAt"), "cancelled": bool(d.get("cancelled")), "recovered": bool(d.get("recovered")),
-                "payout": d.get("payout") and {k: d["payout"].get(k) for k in ("to", "state", "txid", "amount")},
+                "returning": bool(d.get("returning")), "payout": d.get("payout") and {k: d["payout"].get(k) for k in ("to", "state", "txid", "amount")},
                 "peer": d.get("peer"), "give": {"chain": self.terms[own], "amount": str(self.terms[own + "Amount"])},
                 "get": {"chain": self.terms[other], "amount": str(self.terms[other + "Amount"])},
                 "own": own, "legs": self.live.get("legs") or d.get("legs") or {}, "guarded": sorted(d.get("guarded") or {}),
@@ -495,7 +499,8 @@ class Wallet:
             self.safety.latch(safety.ALL, "swap-file", f"the file of swap {one['id'][:8]} was damaged")
         # An intact journal still knows what was deposited: it is used. Otherwise a new one says "never deposit".
         write_json(path, {"role": one["role"], "terms": one["terms"], "phase": "run", "peer": None, "plan": None, "recovered": True,
-                          "payout": self.vault({"op": "payout-of", "id": one["id"]}), "createdAt": one["at"]})
+                          "payout": self.vault({"op": "payout-of", "id": one["id"]}),
+                          "back": self.vault({"op": "payout-of", "id": one["id"], "back": True}), "createdAt": one["at"]})
         opened = self.vault({"op": "open", "id": one["id"], "role": one["role"], "terms": one["terms"]})
         write_json(folder / "terms.json", one["terms"])
         write_json(folder / "runtime.json", {"role": one["role"], "fresh": False, "signer": opened["socket"],
@@ -729,19 +734,19 @@ class Wallet:
             return "absent"
         return "expired" if all(dead) and (chain != "solana" or age > LANDS_WITHIN) and age < KNOWN_FOR else "unknown"
 
-    def forward(self, swap: str, chain: str, amount: int, claim: str | None) -> dict:
-        """The coins a swap brought go on to the address the user gave with the password. The vault signs this once:
+    def forward(self, swap: str, chain: str, amount: int, claim: str | None, back: bool = False) -> dict:
+        """The coins a swap brought, or gave back, go on to the address the user gave with the password. The vault signs this once:
         asked again, it gives the same payment, so that trying again can never pay twice."""
         with self.money:
             one = next((s for s in self.sent if s.get("swap") == swap), None)
             if one:
-                done = self.vault({"op": "forward", "id": swap})
+                done = self.vault({"op": "forward", "id": swap, "back": back})
                 again = self._broadcast(chain, done["raw"], done["txid"])
                 # Refused the second time: the first try has probably been accepted. Only the network knows.
                 one["state"] = "sent" if again == "sent" else "unknown"
                 write_json(self.sent_path, self.sent)
             else:
-                to = self.vault({"op": "payout-of", "id": swap})["to"]
+                to = self.vault({"op": "payout-of", "id": swap, "back": back})["to"]
                 if chain in ACCOUNT_CHAINS:  # the network fee comes from the coins kept for the fees, if there are enough
                     fee = int(self.prepare({"chain": chain, "to": to, "amount": "all"})[0]["fee"])
                     amount = min(amount, self.balance_of(chain, self.own["accounts"][chain]) - fee)
@@ -751,7 +756,7 @@ class Wallet:
                     amount = min(amount, came[0]) - network_fee(chain, 1, 2)
                 require(amount > 0, f"{chain}: amount too small for the network")
                 one = self._pay(chain, to, *self.prepare({"chain": chain, "to": to, "amount": str(amount)}),
-                                {"op": "forward", "id": swap})
+                                {"op": "forward", "id": swap, "back": back})
         return {"state": "failed" if one["state"] == "refused" else one["state"], "txid": one["txid"], "amount": one["amount"]}
 
     def _pay(self, chain: str, to: str, seen: dict, options: dict, order: dict) -> dict:
@@ -827,15 +832,29 @@ class Wallet:
                 out[chain] = {"ok": False, "problem": str(error)[:200], "inSwaps": str(locked.get(chain, 0))}
         return out
 
+    def _needs(self, chain, amount, other):
+        """What must be in this wallet before a deposit: (chain, needed, free, on its way), fees included."""
+        for c, need in ((chain, amount + (GAS[chain] * 2 if chain in GAS else network_fee(chain, 3, 2))),
+                        (other, GAS[other] * 2 if other in GAS else 0)):
+            if need and c in GAS:
+                yield c, need, self.balance_of(c, self.own["accounts"][c]), 0
+            elif need:
+                seen = self.coins(c)
+                yield c, need, sum(x["value"] for x in seen["coins"]), seen["pending"]
+
     def check_affordable(self, chain, amount, other):
         """Before an offer is published or accepted: nothing is wrong, and the coins are there, fees included."""
         self.safety.require_open(chain, other)
-        for c, need in ((chain, amount + (GAS[chain] * 2 if chain in GAS else network_fee(chain, 3, 2))),
-                        (other, GAS[other] * 2 if other in GAS else 0)):
-            if need:
-                free = self.balance_of(c, self.own["accounts"][c]) if c in GAS else sum(
-                    x["value"] for x in self.coins(c)["coins"])
-                require(free >= need, f"{c}: not enough coins ({free} free, {need} needed with the network fees)")
+        for c, need, free, _ in self._needs(chain, amount, other):
+            require(free >= need, f"{c}: not enough coins ({free} free, {need} needed with the network fees)")
+
+    def shortfall(self, chain, amount, other) -> list:
+        """What the user still has to send here from another wallet. The address is the one of this wallet: only the vault
+        of this computer can spend from it, and a wrong or late amount is never stuck in a contract."""
+        self.safety.require_open(chain, other)
+        return [{"chain": c, "missing": str(need - free), "coming": str(pending), "to": destination.show(
+            c, self.own["accounts"][c] if c in ACCOUNT_CHAINS else self.own["spk"][c])}
+                for c, need, free, pending in self._needs(chain, amount, other) if free < need]
 
     # --- swaps -------------------------------------------------------------------------------
     def identity(self, swap):
@@ -907,7 +926,8 @@ class Wallet:
         self.vault({"op": "open", "id": r["id"], "role": r["role"], "terms": r["terms"]})
         folder.mkdir(mode=0o700, exist_ok=True)
         write_json(folder / "swap.json", {"role": r["role"], "terms": r["terms"], "phase": "prepare", "peer": r.get("peer"),
-                                          "plan": r.get("plan"), "payout": self.vault({"op": "payout-of", "id": r["id"]}), "createdAt": int(time.time())})
+                                          "plan": r.get("plan"), "payout": self.vault({"op": "payout-of", "id": r["id"]}),
+                                          "back": self.vault({"op": "payout-of", "id": r["id"], "back": True}), "createdAt": int(time.time())})
         self.swaps[r["id"]] = Swap(self, folder)
         return self.swaps[r["id"]].view()
 
@@ -958,17 +978,17 @@ class Wallet:
         if op == "check-address":
             return {"doubt": self.doubt(r["chain"], r["to"])}
         if op == "payout":  # given before the swap; without an address, the coins stay in this wallet
-            return self.vault({"op": "payout", "password": r["password"], "id": r["id"], "chain": r["chain"], "to": r["to"]}
+            return self.vault({"op": "payout", "password": r["password"], "id": r["id"], "chain": r["chain"], "to": r["to"], "back": bool(r.get("back"))}
                               if r.get("to") else {"op": "no-payout", "id": r["id"]})
         if op == "sent":
             return [{k: v for k, v in one.items() if k != "points"} for one in self.sent[:50]]
         if op == "limits":
             return {c: {"min": str(MINIMUM[c]), "max": str(MAXIMUM[c]), "decimals": DECIMALS.get(c, 8), "fees": self.fees(c)}
                     for c in MINIMUM}
-        if op == "affordable":
+        if op in ("affordable", "shortfall"):
             require(MINIMUM[r["give"]] <= int(r["amount"]) <= MAXIMUM[r["give"]], f"{r['give']}: amount outside the test limits")
             require(MINIMUM[r["get"]] <= int(r["getAmount"]) <= MAXIMUM[r["get"]], f"{r['get']}: amount outside the test limits")
-            return self.check_affordable(r["give"], int(r["amount"]), r["get"])
+            return (self.check_affordable if op == "affordable" else self.shortfall)(r["give"], int(r["amount"]), r["get"])
         if op == "identity":
             return self.identity(r["id"])
         if op == "make-terms":
@@ -990,6 +1010,8 @@ class Wallet:
                 self.vault({"op": "unlock", "password": r["password"]})
             getattr(self.safety, op)(key)
             return self.safety.view(self.hub.info()["chains"])
+        if op == "recent-block":  # a wallet outside needs it to sign a Solana payment
+            return account_node("solana", 0, self).rpc("getLatestBlockhash", {"commitment": "confirmed"})["value"]["blockhash"]
         if op == "faucet":
             require(TERMS_NETWORK == "regtest", "no faucet on public networks")
             to = self.own["spk"].get(r["chain"]) or self.own["accounts"][r["chain"]]

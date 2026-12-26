@@ -29,9 +29,10 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm run check
-          node --test app/test/app.test.mjs app/test/wallets.test.mjs
+          node --test app/test/app.test.mjs app/test/wallets.test.mjs app/test/qr.test.mjs
           node --check ../apps/web/exchange.js
           node --check ../apps/web/exchange-wallets.js
+          node --check ../apps/web/exchange-qr.js
 
   # Same system as the application: its OpenSSL (3.2 or later) has the Keccak hash of Ethereum, the one of the runner not.
   engine:

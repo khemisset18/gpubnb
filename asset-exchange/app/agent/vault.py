@@ -240,7 +240,7 @@ class Locked:
                     return self.vault.order(r)
                 if op == "payout":  # or this one, agreed before the swap: see Vault.forward
                     require(self.vault is not None, "the vault is locked")
-                    return self.vault.payout(r["id"], r["chain"], r["to"])
+                    return self.vault.payout(r["id"], r["chain"], r["to"], bool(r.get("back")))
                 if op == "backup":
                     return write_code(seed)
                 if op == "password":
@@ -458,11 +458,19 @@ class Vault:
         require(ID.fullmatch(swap) is not None, "bad swap id")
         return self.root / "payouts" / f"{swap}.json"
 
-    def payout_of(self, swap: str) -> dict | None:
+    def payout_of(self, swap: str, back: bool = False) -> dict | None:
+        """Where what the swap brings goes, or (back) where the deposit goes if it is refunded."""
         path = self._payout(swap)
-        return json.loads(path.read_text()) if path.exists() else None
+        kept = json.loads(path.read_text()) if path.exists() else {}
+        return kept.get("back") if back else {k: v for k, v in kept.items() if k != "back"} or None
 
-    def payout(self, swap: str, chain: str, to: str | None) -> dict:
+    def _keep_payout(self, swap: str, order: dict, back: bool) -> None:
+        kept = self.payout_of(swap, not back)
+        first, second = (kept, order) if back else (order, kept)
+        write_json(self._payout(swap), (first or {}) | ({"back": second} if second else {}))
+        self.keep_backup()
+
+    def payout(self, swap: str, chain: str, to: str | None, back: bool = False) -> dict:
         path = self._payout(swap)
         require(not (self.root / "swaps" / f"{swap}.json").exists(), "too late: this swap has started")
         if to is None:
@@ -470,22 +478,21 @@ class Vault:
             return {}
         own = self.accounts("wallet-main")[chain] if chain in ACCOUNT_CHAINS else self.spk(chain).hex()
         require(destination.parse(chain, to).hex() != own, "this is the address of this wallet")
-        write_json(path, {"chain": chain, "to": to.strip()})
-        self.keep_backup()
+        self._keep_payout(swap, {"chain": chain, "to": to.strip()}, back)
         return {}
 
     def forward(self, r: dict) -> dict:
-        """Signed once, to that address only, and never for more than the swap brought. Asked again: the same payment."""
+        """Signed once, to that address only, and never for more than the swap brought, or gave back. Asked again: the same payment."""
         with self.forwarding:
-            order, record = self.payout_of(r["id"]), self.opened(r["id"])
+            back = bool(r.get("back"))
+            order, record = self.payout_of(r["id"], back), self.opened(r["id"])
             require(order is not None, "no address was given for this swap")
             if "raw" not in order:
-                terms, leg = record["terms"], "short" if record["role"] == "alice" else "long"
+                terms, leg = record["terms"], "short" if (record["role"] == "alice") != back else "long"
                 require(terms[leg] == order["chain"] and 0 < int(r["amount"]) <= terms[leg + "Amount"], "more than this swap brought")
                 order |= self.send({**r, "chain": order["chain"], "to": order["to"]})
                 order |= {"amount": r["amount"], "points": [f"{c['txid']}:{c['vout']}" for c in r.get("coins", [])]}
-                write_json(self._payout(r["id"]), order)
-                self.keep_backup()
+                self._keep_payout(r["id"], order, back)
             return order
 
     def child(self, chain: str, coin: dict, fee: int) -> dict:
@@ -545,7 +552,7 @@ class Vault:
         if op == "no-payout":
             return self.payout(r["id"], "", None)
         if op == "payout-of":
-            order = self.payout_of(r["id"])
+            order = self.payout_of(r["id"], bool(r.get("back")))
             return order and {k: order[k] for k in ("chain", "to")}
         if op == "forward":
             return self.forward(r)

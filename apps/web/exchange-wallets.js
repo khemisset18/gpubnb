@@ -6,21 +6,43 @@
   "use strict";
   const NETWORKS = { ethereum: { id: "0xaa36a7", name: "Sepolia" }, solana: { id: "solana:devnet", name: "Devnet" } };
   // What this file can do, not what was tried with a real wallet. 1 connection, 2 address, 3 ordinary payment, 4 swap signature, 5 settlement and refund, 6 recovery.
-  const LEVELS = { ethereum: 3, solana: 2 };
+  const LEVELS = { ethereum: 3, solana: 3 };
   const WORDS = { 4001: "Vous avez refusé dans le portefeuille.", 4100: "Le portefeuille n'a pas autorisé cette page.",
     4200: "Ce portefeuille ne sait pas le faire.", 4900: "Le portefeuille est déconnecté.", "-32002": "Une demande attend déjà dans le portefeuille : ouvrez-le." };
   const EVM = /^0x[0-9a-fA-F]{40}$/;
   const SOL = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
   const ICON = /^data:image\/(png|jpeg|gif|webp|svg\+xml)[;,]/;
 
+  const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  const SURE = new Set([4001, 4100, 4200]); // answers that mean: nothing was signed
+
   class WalletError extends Error {}
   const need = (ok, text) => { if (!ok) throw new WalletError(text); };
   const plain = (text, most = 40) => String(text ?? "").replace(/[^\p{L}\p{N} ._()-]/gu, "").trim().slice(0, most) || "Portefeuille sans nom";
-  async function told(work) { // a wallet's own text is never shown: it could say anything
+  async function told(work, payment) { // a wallet's own text is never shown: it could say anything
     try { return await work(); } catch (error) {
       if (error instanceof WalletError) throw error;
-      throw new WalletError(WORDS[error?.code] ?? (/reject|denied|cancel/i.test(String(error?.message)) ? WORDS[4001] : "Le portefeuille n'a pas répondu correctement."));
+      const code = WORDS[error?.code] ? error.code : /reject|denied|cancel/i.test(String(error?.message)) ? 4001 : 0;
+      throw Object.assign(new WalletError(WORDS[code] ?? (payment ? "Réponse peu claire. Regardez l'historique du portefeuille avant de recommencer." : "Le portefeuille n'a pas répondu correctement.")), { code });
     }
+  }
+
+  function bytes32(text) { // base58, 32 bytes exactly
+    let value = 0n;
+    need(SOL.test(text), "Adresse Solana incorrecte.");
+    for (const c of text) value = value * 58n + BigInt(ALPHABET.indexOf(c));
+    const zeros = /^1*/.exec(text)[0].length;
+    const hex = value.toString(16);
+    const body = value === 0n ? [] : (hex.length % 2 ? `0${hex}` : hex).match(/../g).map((x) => Number.parseInt(x, 16));
+    need(zeros + body.length === 32, "Adresse Solana incorrecte.");
+    return [...Array(zeros).fill(0), ...body];
+  }
+  // One ordinary transfer and nothing else, unsigned: payer, receiver, System program. `recent` is a block of the test
+  // network, so the same bytes are worth nothing on another network.
+  function solanaTransfer(from, to, amount, recent) {
+    need(from !== to && amount < 2n ** 64n, "Montant ou adresse incorrects.");
+    const number = Array.from({ length: 8 }, (_, i) => Number((amount >> BigInt(8 * i)) & 255n));
+    return new Uint8Array([1, ...Array(64).fill(0), 1, 0, 1, 3, ...bytes32(from), ...bytes32(to), ...Array(32).fill(0), ...bytes32(recent), 1, 2, 2, 0, 1, 12, 2, 0, 0, 0, ...number]);
   }
 
   function create(target, changed = () => {}) {
@@ -125,13 +147,30 @@
 
     // An ordinary payment on the test network. `turn` is the number shown to the user with the summary they accepted.
     const paying = new Set();
-    async function sendPayment(key, { to, amount, turn }) {
+    async function sendPayment(key, { to, amount, turn, recent }) {
       const session = open(key);
-      need(session.chain === "ethereum", "Envoi pas encore possible avec ce portefeuille.");
       need(session.turn === turn, "Le compte ou le réseau a changé. Vérifiez de nouveau avant d'envoyer.");
-      need(EVM.test(to), "Adresse Ethereum incorrecte.");
       need(typeof amount === "bigint" && amount > 0n, "Montant incorrect.");
       need(!paying.has(key), "Une demande attend déjà dans le portefeuille.");
+      const signed = async (work) => { // without a clear refusal, the payment may have left: the caller must not offer it again
+        try { return await told(work, true); } catch (error) { error.unsure = !SURE.has(error.code); throw error; }
+      };
+      if (session.chain === "solana") {
+        need(goodNetwork(session), "Choisissez le réseau Devnet dans le portefeuille.");
+        const { wallet } = found.get(key);
+        const send = wallet.features["solana:signAndSendTransaction"]?.signAndSendTransaction;
+        need(typeof send === "function", "Ce portefeuille ne sait pas envoyer depuis cette page. Copiez l'adresse.");
+        const account = wallet.accounts?.find?.((a) => a.address === session.address);
+        need(account, "Le compte a changé. Vérifiez de nouveau avant d'envoyer.");
+        const transaction = solanaTransfer(session.address, to, amount, recent);
+        paying.add(key);
+        try {
+          const [done] = await signed(() => send({ account, transaction, chain: NETWORKS.solana.id }));
+          if (done?.signature?.length !== 64) throw Object.assign(new WalletError("Réponse illisible. Regardez l'historique du portefeuille avant de recommencer."), { unsure: true });
+          return Array.from(done.signature, (x) => x.toString(16).padStart(2, "0")).join("");
+        } finally { paying.delete(key); }
+      }
+      need(EVM.test(to), "Adresse Ethereum incorrecte.");
       paying.add(key);
       try {
         const p = found.get(key).provider;
@@ -139,8 +178,8 @@
         const [network, accounts] = await told(() => Promise.all([p.request({ method: "eth_chainId" }), p.request({ method: "eth_accounts" })]));
         need(String(network).toLowerCase() === NETWORKS.ethereum.id, "Mauvais réseau : seul Sepolia est accepté.");
         need(String(accounts?.[0]).toLowerCase() === session.address?.toLowerCase() && session.turn === turn, "Le compte a changé. Vérifiez de nouveau avant d'envoyer.");
-        const id = await told(() => p.request({ method: "eth_sendTransaction", params: [{ from: session.address, to, value: `0x${amount.toString(16)}`, chainId: NETWORKS.ethereum.id }] }));
-        need(/^0x[0-9a-f]{64}$/i.test(id), "Réponse illisible. Regardez l'historique du portefeuille avant de recommencer.");
+        const id = await signed(() => p.request({ method: "eth_sendTransaction", params: [{ from: session.address, to, value: `0x${amount.toString(16)}`, chainId: NETWORKS.ethereum.id }] }));
+        if (!/^0x[0-9a-f]{64}$/i.test(id)) throw Object.assign(new WalletError("Réponse illisible. Regardez l'historique du portefeuille avant de recommencer."), { unsure: true });
         return id;
       } finally { paying.delete(key); }
     }
