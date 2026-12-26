@@ -1,3 +1,5 @@
 22:13:31 lAB exit=0 swaps=12 "swaps":12,"settled":12,"refunded":0,"unexposed":0,"kills":0,"refusals":0,"failures":[]
 22:33:42 lCD exit=0 swaps=12 "swaps":12,"settled":12,"refunded":0,"unexposed":0,"kills":0,"refusals":0,"failures":[]
 22:49:19 lAC exit=0 swaps=8 "swaps":8,"settled":8,"refunded":0,"unexposed":0,"kills":0,"refusals":0,"failures":[]
+23:32:16 lBD ABANDONED computer throttled to 800 MHz since about 22:54: 2 settled, 2 refunded on both sides, 1 unfinished, 3 never started
+23:32:51 lBD exit=143 swaps=2 

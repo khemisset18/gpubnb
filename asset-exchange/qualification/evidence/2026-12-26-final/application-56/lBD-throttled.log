@@ -1,0 +1,6 @@
+seed 321817321
+79s funded [{"dogecoin":"1000000000000","ethereum":"10000000000000000000","solana":"100000000000","zcash":"20000000"},{"dogecoin":"1000000000000","ethereum":"10000000000000000000","solana":"100000000000","zcash":"20000000"}]
+179s A dogecoin:solana settled/settled 92s
+223s A dogecoin:ethereum settled/settled 135s
+2128s A ethereum:dogecoin refunded/refunded 2041s
+2238s A solana:dogecoin refunded/refunded 2049s
