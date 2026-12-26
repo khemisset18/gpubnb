@@ -1,0 +1,11 @@
+seed 324573463
+87s funded [{"dogecoin":"1000000000000","ethereum":"10000000000000000000","solana":"100000000000","zcash":"20000000"},{"dogecoin":"1000000000000","ethereum":"10000000000000000000","solana":"100000000000","zcash":"20000000"}]
+365s A dogecoin:ethereum settled/settled 270s
+394s A ethereum:dogecoin settled/settled 296s
+513s A dogecoin:solana settled/settled 138s
+543s A solana:dogecoin settled/settled 139s
+810s A zcash:ethereum settled/settled 289s
+901s A ethereum:zcash settled/settled 350s
+990s A zcash:solana settled/settled 172s
+1059s A solana:zcash settled/settled 149s
+1069s {"swaps":8,"settled":8,"refunded":0,"unexposed":0,"kills":0,"refusals":0,"failures":[],"first":[{"dogecoin":"1000000000000","ethereum":"10000000000000000000","solana":"100000000000","zcash":"20000000"},{"dogecoin":"1000000000000","ethereum":"10000000000000000000","solana":"100000000000","zcash":"20000000"}],"last":[{"dogecoin":"999997480000","ethereum":"9999715819998243700","solana":"99995916880","zcash":"19800000"},{"dogecoin":"999997480000","ethereum":"9999715819998222700","solana":"99995916880","zcash":"19800000"}]}
