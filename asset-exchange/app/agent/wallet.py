@@ -91,6 +91,7 @@ def account_node(chain, number, wallet):
 
 ASK_GUARDIANS = 20 if PROFILE == "lab" else 120  # seconds between two questions while a swap runs
 LANDS_WITHIN, KNOWN_FOR = 300, 86_400  # seconds: a Solana payment not in a block by then never will be; servers forget old ones
+LATE_DAYS = 14  # days during which a payment that came too late, twice or with a wrong amount is still given back
 PAYOUT_PATIENCE = 900  # seconds; then what a swap brought stays in this wallet
 
 
@@ -115,15 +116,53 @@ class GuardedEngine(Engine):
     guarded, stopped = None, False  # the lock of Alice covered by the guardian; the user changed their mind
     handed = False  # the guardians hold a package for this swap
     cover = None  # asks every guardian now: why the swap is not covered, or None
+    outside, payable = False, False  # the user pays the contract from another wallet; now is a safe moment to do it
     recovered = False  # its journal was lost: a deposit may exist that nothing here remembers
 
     def state(self):
         """Without a journal, "nothing was deposited" is only sure once both time-locks are over."""
         out = super().state()
-        if self.recovered and out["state"] == "unexposed":
+        if (self.recovered or self.journal.last("SHOWN") is not None) and out["state"] == "unexposed":
             over = all(s.tip is not None and s.tip >= self.terms[leg + "Lock"] for leg, s in self.side.items())
             out["state"] = "unexposed" if over else "running"
         return out
+
+    def _fund(self):
+        """From another wallet: nothing is signed here. The address of the contract is shown, and only as long as every
+        condition of a deposit holds. As soon as anything has arrived there, it is never shown again."""
+        if not self.outside:
+            super()._fund()
+        elif self.side[self.own].best["outputs"]:
+            self.notes.append("another amount was received: it comes back after the delay")
+        else:
+            if self.journal.last("SHOWN") is None:
+                self.journal.append("SHOWN")  # from now on a payment may exist that is not seen yet
+            self.payable = True
+
+    def pay_before(self) -> float:
+        """Until when a payment made now by hand is still in time, with the usual pace of the blocks."""
+        short = self.side["short"]
+        left = self.terms["shortLock"] - short.tip - short.margin - min_conf(short.chain)
+        return time.time() + left * (1 if short.chain == "solana" else CHAINS[short.chain]["seconds"] / SPEED)
+
+    def give_back(self) -> bool:
+        """Once the swap is over: whatever is still on our contract, a payment too late, twice or of another amount, comes
+        back after the time-lock. True when nothing is left there."""
+        side, clear = self.side[self.own], True
+        if not side.agreed:  # the value of a coin is only believed when every server says the same
+            return False
+        for point, seen in side.best["outputs"].items():
+            fee, spend = side.cfg["fees"][0], side.spend_of(point)
+            if spend and spend["height"] is not None or seen["value"] <= 2 * fee:
+                continue
+            clear = False
+            if any((view["outputs"].get(point) or {}).get("value") != seen["value"] for view in side.views):
+                continue
+            if spend is None and side.tip >= self.terms[self.own + "Lock"]:
+                raw = side.live[0].spend(side.script, point, seen["value"], self.dest[self.own], self.signer, branch="refund",
+                                         fee=fee, locktime=self.terms[self.own + "Lock"])
+                self.notes.append(f"given back: {side.send(raw)}")
+        return clear
 
     def _look(self):
         """A side seen in the past counts as one whose observers disagree: no deposit, and the secret stays secret.
@@ -218,6 +257,22 @@ class Swap:
                           endedAt=self.data.get("endedAt") or int(time.time()))
             elif phase == "payout" and self._paid_out():
                 self.save(phase="done", endedAt=self.data.get("endedAt") or int(time.time()))
+            if self.data["phase"] == "done" and self.data.get("shown"):  # the address was shown: somebody may still pay it
+                self.save(phase="late")
+            if self.data["phase"] == "late" and time.time() - self.data.get("lookedLate", 0) > (30 if PROFILE == "lab" else 1800):
+                self._late()
+
+    def _late(self):
+        """Over for the user. A payment that comes now would be nobody's business: it is looked for, and given back."""
+        self.data["lookedLate"] = time.time()
+        engine = self._engine()
+        try:
+            engine._look()  # pylint: disable=protected-access
+            clear = engine.give_back()
+        finally:
+            engine.close()
+        old = time.time() - self.data["endedAt"] > LATE_DAYS * 86_400
+        self.save(phase="done" if clear and old else "late", shown=not (clear and old), onContract=not clear)
 
     def _gas_ready(self) -> bool:
         """Ethereum and Solana: this swap has its own account, filled from the wallet before anything else."""
@@ -253,36 +308,48 @@ class Swap:
         self._open_engine_files(fresh=False)
         self.wallet.safety.latch(safety.ALL, "journal", why)
 
+    def _engine(self):
+        secret = None
+        if self.role == "alice":  # it comes from the seed each time: whoever reads it could take her deposit
+            secret = bytes.fromhex(self.wallet.vault({"op": "secret", "id": self.id}))
+            (self.dir / "secret").unlink(missing_ok=True)  # written there by the first versions
+        try:
+            engine = GuardedEngine(self.dir, nodes=self.nodes(), secret=secret)
+        except JournalCorrupt as error:
+            self._recover(f"swap {self.id[:8]}: {error}")
+            engine = GuardedEngine(self.dir, nodes=self.nodes(), secret=secret)
+        engine.recovered = bool(self.data.get("recovered"))
+        engine.wallet, engine.cover = self.wallet, self.uncovered
+        engine.guarded = self.data.get("guarded", {}).get("long")
+        engine.handed = "guarded" in self.data
+        engine.outside = bool(self.data.get("outside"))
+        return engine
+
     def _run(self):
         if self.engine is None:
-            secret = None
-            if self.role == "alice":  # it comes from the seed each time: whoever reads it could take her deposit
-                secret = bytes.fromhex(self.wallet.vault({"op": "secret", "id": self.id}))
-                (self.dir / "secret").unlink(missing_ok=True)  # written there by the first versions
-            try:
-                self.engine = GuardedEngine(self.dir, nodes=self.nodes(), secret=secret)
-            except JournalCorrupt as error:
-                self._recover(f"swap {self.id[:8]}: {error}")
-                self.engine = GuardedEngine(self.dir, nodes=self.nodes(), secret=secret)
-            self.engine.recovered = bool(self.data.get("recovered"))
-            self.engine.wallet, self.engine.cover = self.wallet, self.uncovered
-            self.engine.guarded = self.data.get("guarded", {}).get("long")
-            self.engine.handed = "guarded" in self.data
+            self.engine = self._engine()
         engine = self.engine
-        engine.stopped = bool(self.data.get("cancelled"))
+        engine.stopped, engine.payable = bool(self.data.get("cancelled")), False
         try:
             engine._look()  # pylint: disable=protected-access
             self._give_to_guardian(engine)
             state = engine.tick()
             self._give_to_guardian(engine)
             self._ask_guardians()
+            shown = engine.journal.last("SHOWN") is not None
+            if shown and not self.data.get("shown"):  # written down before anybody can see the address
+                self.save(shown=True)
         except BaseException:
             engine.close()
             self.engine = None  # start again from the files, exactly like after a power cut
             raise
         self.live = {"state": state["state"], "notes": state["notes"], "legs": self._progress(engine), "at": time.time()}
+        if engine.payable and state["state"] == "running":
+            side = engine.side[engine.own]
+            self.live["pay"] = {"chain": side.chain, "amount": str(side.amount), "to": destination.show(side.chain, side.spk.hex()),
+                                "before": int(engine.pay_before())}
         # Nothing was ever deposited, and nothing can be any more: no reason to keep the user waiting.
-        idle = engine.stopped and engine.journal.last("FUND") is None and not self.data.get("recovered")
+        idle = engine.stopped and engine.journal.last("FUND") is None and not shown and not self.data.get("recovered")
         if state["state"] in FINAL or idle:
             self.save(phase="sweep", state="unexposed" if idle else state["state"], legs=self.live["legs"],
                       endedAt=int(time.time()))
@@ -433,18 +500,25 @@ class Swap:
         self.save()
         return late or order.get("state") in ("sent", "failed")
 
+    def _deposited(self) -> bool:
+        return any(leg["deposit"] for name, leg in (self.live.get("legs") or {}).items() if name == self.legs()[0])
+
     def cancel(self):
         with self.lock:
             journal = self.dir / "journal.jsonl"
             require(self.data["phase"] in ("prepare", "run") and not self.data.get("recovered") and not (journal.exists() and '"FUND"' in journal.read_text()),
                     "too late to cancel: the deposit is signed; it comes back by itself if the other party stops")
+            require(not (self.data.get("shown") and self._deposited()),
+                    "too late to cancel: the deposit was made; it comes back by itself if the other party stops")
+            self.live.pop("pay", None)
             self.save(cancelled=True)
             return self.view()
 
     def view(self) -> dict:
         d = self.data
         own, other = self.legs()
-        return {"id": self.id, "role": self.role, "phase": d["phase"], "state": self.live.get("state") or d.get("state") or "running",
+        return {"id": self.id, "role": self.role, "phase": "done" if d["phase"] == "late" else d["phase"], "outside": bool(d.get("outside")),
+                "pay": self.live.get("pay"), "onContract": bool(d.get("onContract")), "state": self.live.get("state") or d.get("state") or "running",
                 "createdAt": d["createdAt"], "endedAt": d.get("endedAt"), "cancelled": bool(d.get("cancelled")), "recovered": bool(d.get("recovered")),
                 "returning": bool(d.get("returning")), "payout": d.get("payout") and {k: d["payout"].get(k) for k in ("to", "state", "txid", "amount")},
                 "peer": d.get("peer"), "give": {"chain": self.terms[own], "amount": str(self.terms[own + "Amount"])},
@@ -499,6 +573,7 @@ class Wallet:
             self.safety.latch(safety.ALL, "swap-file", f"the file of swap {one['id'][:8]} was damaged")
         # An intact journal still knows what was deposited: it is used. Otherwise a new one says "never deposit".
         write_json(path, {"role": one["role"], "terms": one["terms"], "phase": "run", "peer": None, "plan": None, "recovered": True,
+                          "shown": one["terms"]["long" if one["role"] == "alice" else "short"] in UTXO,
                           "payout": self.vault({"op": "payout-of", "id": one["id"]}),
                           "back": self.vault({"op": "payout-of", "id": one["id"], "back": True}), "createdAt": one["at"]})
         opened = self.vault({"op": "open", "id": one["id"], "role": one["role"], "terms": one["terms"]})
@@ -832,10 +907,12 @@ class Wallet:
                 out[chain] = {"ok": False, "problem": str(error)[:200], "inSwaps": str(locked.get(chain, 0))}
         return out
 
-    def check_affordable(self, chain, amount, other):
-        """Before an offer is published or accepted: nothing is wrong, and the coins are there, fees included."""
+    def check_affordable(self, chain, amount, other, outside=False):
+        """Before an offer is published or accepted: nothing is wrong, and the coins are there, fees included. outside: they
+        are in another wallet, which this program cannot look into."""
         self.safety.require_open(chain, other)
-        for c, need in ((chain, amount + (GAS[chain] * 2 if chain in GAS else network_fee(chain, 3, 2))),
+        require(not outside or chain in UTXO, f"{chain}: cannot be paid from another wallet yet")
+        for c, need in ((chain, 0 if outside else amount + (GAS[chain] * 2 if chain in GAS else network_fee(chain, 3, 2))),
                         (other, GAS[other] * 2 if other in GAS else 0)):
             if need:
                 free = self.balance_of(c, self.own["accounts"][c]) if c in GAS else sum(
@@ -910,9 +987,10 @@ class Wallet:
             require(self.swaps[r["id"]].terms == r["terms"], "another swap has this id")
             return self.swaps[r["id"]].view()
         self.vault({"op": "open", "id": r["id"], "role": r["role"], "terms": r["terms"]})
+        outside = r.get("outside") is True and r["terms"]["long" if r["role"] == "alice" else "short"] in UTXO
         folder.mkdir(mode=0o700, exist_ok=True)
         write_json(folder / "swap.json", {"role": r["role"], "terms": r["terms"], "phase": "prepare", "peer": r.get("peer"),
-                                          "plan": r.get("plan"), "payout": self.vault({"op": "payout-of", "id": r["id"]}),
+                                          "plan": r.get("plan"), "outside": outside, "payout": self.vault({"op": "payout-of", "id": r["id"]}),
                                           "back": self.vault({"op": "payout-of", "id": r["id"], "back": True}), "createdAt": int(time.time())})
         self.swaps[r["id"]] = Swap(self, folder)
         return self.swaps[r["id"]].view()
@@ -974,7 +1052,7 @@ class Wallet:
         if op == "affordable":
             require(MINIMUM[r["give"]] <= int(r["amount"]) <= MAXIMUM[r["give"]], f"{r['give']}: amount outside the test limits")
             require(MINIMUM[r["get"]] <= int(r["getAmount"]) <= MAXIMUM[r["get"]], f"{r['get']}: amount outside the test limits")
-            return self.check_affordable(r["give"], int(r["amount"]), r["get"])
+            return self.check_affordable(r["give"], int(r["amount"]), r["get"], r.get("outside") is True)
         if op == "identity":
             return self.identity(r["id"])
         if op == "make-terms":

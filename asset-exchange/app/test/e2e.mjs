@@ -3,7 +3,10 @@
 //
 //   node e2e.mjs <hub directory> <port A> <port B> <give> <amount> <want> <amount> [scenario] [link host]
 // E2E_PAYOUT=<port C>: what A and B receive goes on to the wallet of a third user, C.
+// E2E_OUTSIDE=1: C also pays for both, straight to the contracts, as an ordinary wallet would. E2E_WRONG=A: C pays twice
+// the amount for A: B must not deposit, and everything must come back after the time-lock.
 // Scenarios: settle (default), refund (B's computer stops answering after A's deposit: see run-e2e.sh), cancel
+import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -50,7 +53,7 @@ for (const u of [a, b, c].filter(Boolean)) {
   if (!s.linked) await u.post("/api/link", { code });
   await until(`vault ${u.name}`, 30, async () => (await opened(u)).vault === "ready");
 }
-await Promise.all([[a, give], [b, want], ...["ethereum", "solana"].filter((c) => [give, want].includes(c)).flatMap((c) => [[a, c], [b, c]])]
+await Promise.all([[a, give], [b, want], ...["ethereum", "solana"].filter((c) => [give, want].includes(c)).flatMap((c) => [[a, c], [b, c]]), ...(process.env.E2E_OUTSIDE ? [[c, give], [c, want]] : [])]
   .map(async ([u, chain]) => {
     await until(`wallet ${u.name}`, 60, async () => (await u.state()).balances?.[chain]?.ok);
     const before = free(await u.state(), chain);
@@ -62,18 +65,19 @@ log("funded", String(free(a0, give)), give, String(free(b0, want)), want);
 
 const c0 = c && await until("wallet C", 60, async () => { const s = await c.state(); return s.balances?.[give]?.ok && s.balances?.[want]?.ok && s; });
 const ownC = (s, chain) => BigInt(s.balances[chain].free) + BigInt(s.balances[chain].pending);
-const goesTo = (get, own) => (c ? { payout: c0.balances[get].receive, home: c0.balances[own].receive, password } : {});
-const { digest } = await a.post("/api/offer", { give, giveAmount, want, wantAmount, hours: 1 });
+const goesTo = (get, own) => (c && !process.env.E2E_OUTSIDE ? { payout: c0.balances[get].receive, home: c0.balances[own].receive, password } : {});
+const { digest } = await a.post("/api/offer", { give, giveAmount, want, wantAmount, hours: 1, outside: Boolean(process.env.E2E_OUTSIDE) });
 await until("offer seen by B", 20, async () => (await b.state()).offers.some((o) => o.digest === digest && !o.mine));
-if (c) {
+if (c && !process.env.E2E_OUTSIDE) {
   const refused = (body) => b.post("/api/accept", { digest, plan: "rapide", ...body }).then(() => { throw new Error("accepted a bad address or password"); }, () => {});
   await refused({ ...goesTo(give, want), password: "wrong-password-9" });
   await refused({ payout: c0.balances[want].receive, password });
   await refused({ home: c0.balances[give].receive, password });
 }
-const { id } = await b.post("/api/accept", { digest, plan: "rapide", ...goesTo(give, want) });
+const outside = Boolean(process.env.E2E_OUTSIDE);
+const { id } = await b.post("/api/accept", { digest, plan: "rapide", outside, ...goesTo(give, want) });
 await until("A is asked", 20, async () => (await a.state()).deals.some((d) => d.id === id && d.status === "TO_CONFIRM"));
-await a.post("/api/confirm", { id, ...goesTo(want, give) });
+await a.post("/api/confirm", { id, outside, ...goesTo(want, give) });
 await until("both started", 40, async () => (await Promise.all([a, b].map((u) => u.state()))).every((s) => s.swaps.some((x) => x.id === id)));
 log("swap started", id);
 if (scenario === "cancel") {
@@ -83,6 +87,15 @@ if (scenario === "cancel") {
   process.exit(r.state === "unexposed" ? 0 : 1);
 }
 const say = {};
+const paid = {};
+async function payFor(name, { pay }) { // what a person does with the address on the screen, and only once
+  if (!pay || paid[name]) return;
+  paid[name] = pay;
+  const amount = (BigInt(pay.amount) * (process.env.E2E_WRONG === name ? 2n : 1n)).toString();
+  const quote = await c.post("/api/quote", { chain: pay.chain, to: pay.to, amount: amount.padStart(9, "0").replace(/(\d{8})$/, ".$1") });
+  const r = await c.post("/api/send", { ...quote, chain: pay.chain, to: pay.to, order: randomBytes(16).toString("hex"), password });
+  log(`C pays for ${name}: ${amount} ${pay.chain} to ${pay.to}: ${r.state}, ${pay.before - Date.now() / 1000 | 0} s before the end`);
+}
 const done = await until("both done", Number(process.env.E2E_SECONDS ?? (scenario === "refund" ? 3300 : 1500)), async () => {
   const swaps = await Promise.all([a, b].map(async (u) => (await opened(u).catch(() => ({}))).swaps?.find((x) => x.id === id))); // one of the computers may be off
   swaps.forEach((s, i) => {
@@ -92,22 +105,29 @@ const done = await until("both done", Number(process.env.E2E_SECONDS ?? (scenari
     if (say[i] !== line) log(line);
     say[i] = line;
   });
+  if (outside) for (const [i, s] of swaps.entries()) if (s) await payFor("AB"[i], s);
   return swaps.every((s) => s?.phase === "done") && swaps;
 });
 await sleep(5000);
 const [a1, b1] = [await a.state(), await b.state()];
-const expected = scenario === "refund" ? "refunded" : "settled";
+const expected = process.env.E2E_WRONG ? "unexposed" : scenario === "refund" ? "refunded" : "settled";
 const change = { A: { [give]: String(free(a1, give) - free(a0, give)), [want]: String(free(a1, want) - free(a0, want)) },
   B: { [give]: String(free(b1, give) - free(b0, give)), [want]: String(free(b1, want) - free(b0, want)) } };
 log(JSON.stringify({ result: done.map((s) => s.state), guarded: done.map((s) => s.guarded), change }));
-if (c && expected === "settled") {
+if (outside && Object.keys(paid).length !== (scenario === "refund" || process.env.E2E_WRONG ? 1 : 2)) process.exit(1);
+if (process.env.E2E_WRONG) { // both are over without a swap: twice the amount, less one fee, comes back to A
+  const back = await until("the wrong amount is back", 600, async () => { const v = free(await a.state(), give) - free(a0, give); return v > 0n && v; });
+  log(JSON.stringify({ paid: String(2n * BigInt(paid.A.amount)), back: String(back) }));
+  if (back > 2n * BigInt(paid.A.amount) || back * 100n < 198n * BigInt(paid.A.amount)) process.exit(1);
+}
+if (c && !outside && expected === "settled") {
   await until("C has received both coins", 90, async () => { const s = await c.state(); return [give, want].every((x) => ownC(s, x) > ownC(c0, x)); });
   const s = await c.state();
   const got = Object.fromEntries([[want, 0], [give, 1]].map(([x, i]) => [x, { promised: done[i].get.amount, received: String(ownC(s, x) - ownC(c0, x)), signed: done[i].payout.amount, state: done[i].payout.state }]));
   log(JSON.stringify({ C: got }));
   if (Object.values(got).some((g) => g.received !== g.signed || g.state !== "sent" || BigInt(g.received) > BigInt(g.promised))) process.exit(1);
 }
-if (c && expected === "refunded") { // the deposit of A came back, then went on to its return address
+if (c && !outside && expected === "refunded") { // the deposit of A came back, then went on to its return address
   const s = await until("C has received the refund", 90, async () => { const v = await c.state(); return ownC(v, give) > ownC(c0, give) && v; });
   const got = { received: String(ownC(s, give) - ownC(c0, give)), signed: done[0].payout.amount, state: done[0].payout.state, returning: done[0].returning, deposited: done[0].give.amount };
   log(JSON.stringify({ C: got }));

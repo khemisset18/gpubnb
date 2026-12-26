@@ -207,29 +207,45 @@ async function payoutOf(list, button) {
   return ok ? { payout: given[0].to, home: given[1].to, password: typed } : null;
 }
 
+// Pay from the wallet of this computer, or straight from another one to the contract of the swap.
+function payFrom(chain) {
+  const list = el("select", { id: "pay-from" }, el("option", { value: "here" }, "Mon portefeuille ici"));
+  if (!["ethereum", "solana"].includes(chain)) list.append(el("option", { value: "outside" }, "Un autre portefeuille (Trust Wallet, Ledger…)"));
+  return { list, node: el("label", { for: "pay-from" }, `Payer les ${ticker(chain)} avec`, list), outside: () => list.value === "outside" };
+}
+function payBox(s) {
+  const amount = units(s.pay.amount, s.pay.chain, 18).replace(/\u202f/g, "");
+  const copy = (text, label) => el("button", { type: "button", class: "button button-secondary", onclick: (e) => navigator.clipboard.writeText(text).then(() => { e.target.textContent = "Copié"; }, () => say("Copie impossible : sélectionnez le texte.", "bad")) }, label);
+  return el("div", { class: "ex-pay" }, el("h2", {}, `À vous de payer : ${amount} ${ticker(s.pay.chain)}`), GPUbnbQr.svg(s.pay.to), el("code", { class: "ex-address" }, s.pay.to),
+    el("div", { class: "ex-actions" }, copy(s.pay.to, "Copier l'adresse"), copy(amount, "Copier le montant")),
+    el("p", { class: "ex-alert" }, `Envoyez exactement ce montant, une seule fois, avant ${clock(s.pay.before * 1000)}. Les frais du réseau s'ajoutent dans votre portefeuille. Un paiement en double peut être perdu. ${isPublic() ? "Pièces de test seulement." : "Réseau d'essai privé : jamais de vraies pièces."}`),
+    el("p", { class: "ex-note" }, "C'est l'adresse du contrat de l'échange, elle ne sert qu'une fois. Elle disparaît d'ici dès que votre paiement est vu."));
+}
 const doubtful = (chain) => `Cette adresse ${ticker(chain)} n'a jamais servi, et une faute de frappe ne peut pas y être détectée. Si une seule lettre est fausse, les pièces sont perdues. Collez l'adresse, ne la recopiez pas à la main.`;
 
 async function confirmDeal(d, button) {
   const { list, node } = payoutField(d.want, d.give);
+  const from = payFrom(d.give);
   const ok = await ask("Confirmer cet échange ?", [
     el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", money(d.giveAmount, d.give)], ["Vous recevez", money(d.wantAmount, d.want)], ["Commission GPUbnb", "0 %"]])),
-    el("p", {}, "Votre dépôt part tout seul après cette confirmation."), node], "Confirmer et déposer");
+    el("p", {}, "Avec le portefeuille d'ici, votre dépôt part tout seul. Avec un autre, l'adresse à payer s'affiche dans « Échanges »."), from.node, node], "Confirmer et déposer");
   if (!ok) return;
   const where = await payoutOf(list, button);
-  if (where) await run(button, () => post("/api/confirm", { id: d.id, ...where }), "Échange confirmé.");
+  if (where) await run(button, () => post("/api/confirm", { id: d.id, outside: from.outside(), ...where }), "Échange confirmé.");
 }
 
 async function accept(o, button) {
   const { list, node } = payoutField(o.give, o.want);
+  const from = payFrom(o.want);
   const plan = el("select", {}, el("option", { value: "rapide" }, `rapide — environ ${isPublic() ? "2 h 30" : "12 minutes"}`), el("option", { value: "normal" }, `normal — environ ${isPublic() ? "5 heures" : "45 minutes"}`));
   const ok = await ask("Accepter cette offre ?", [
     el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", money(o.wantAmount, o.want)], ["Vous recevez", money(o.giveAmount, o.give)], ["Taux", rate(o.giveAmount, o.give, o.wantAmount, o.want)],
       ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(o.want, o.give)]])),
-    el("label", {}, "Si l'autre personne disparaît, vos pièces reviennent après un délai ", plan), node,
-    el("p", {}, `L'autre personne doit confirmer. Elle dépose en premier, vous ensuite, automatiquement : laissez cet ordinateur allumé. ${FEE_NOTE}`)], "Accepter l'offre");
+    el("label", {}, "Si l'autre personne disparaît, vos pièces reviennent après un délai ", plan), from.node, node,
+    el("p", {}, `L'autre personne doit confirmer. Elle dépose en premier, vous ensuite. Laissez cet ordinateur allumé. ${FEE_NOTE}`)], "Accepter l'offre");
   if (!ok) return;
   const where = await payoutOf(list, button);
-  if (where && await run(button, () => post("/api/accept", { digest: o.digest, plan: plan.value, ...where }), "Demande envoyée. L'autre personne doit confirmer.")) location.hash = "echanges";
+  if (where && await run(button, () => post("/api/accept", { digest: o.digest, plan: plan.value, outside: from.outside(), ...where }), "Demande envoyée. L'autre personne doit confirmer.")) location.hash = "echanges";
 }
 
 // --- create an offer -------------------------------------------------------------------------
@@ -364,7 +380,7 @@ function card(s) {
     : s.phase === "sweep" ? "Échange terminé, dernières pièces en route vers votre portefeuille." : s.phase === "payout" ? s.returning ? "Échange non abouti. Vos pièces repartent vers l'adresse de remboursement que vous avez donnée." : "Échange réussi. Vos pièces partent vers l'adresse que vous avez donnée." : null;
   return el("article", { class: "ex-card ex-swap" },
     el("header", {}, el("h2", {}, `${money(s.give.amount, s.give.chain)} contre ${money(s.get.amount, s.get.chain)}`), el("span", { class: "when" }, `Commencé ${clock(s.createdAt * 1000)}`)),
-    steps(s), text && el("p", { class: "ex-note" }, text), guard && s.phase === "run" && el("p", { class: "ex-note" }, guard),
+    steps(s), s.pay && payBox(s), text && el("p", { class: "ex-note" }, text), guard && s.phase === "run" && el("p", { class: "ex-note" }, guard),
     s.phase === "run" && states.length > 0 && el("p", { class: active === states.length ? "ex-note" : "ex-note wait-text" },
       states.map((g, i) => `Gardien${states.length > 1 ? ` ${i + 1}` : ""} : ${guardLine[g.state] ?? "pas encore interrogé"}`).join(" · ")),
     waits && el("p", { class: "ex-note wait-text" }, `${waits} ${why}`), risk && el("p", { class: "ex-note" }, risk),
@@ -442,9 +458,10 @@ $("form-relink").addEventListener("submit", (e) => { e.preventDefault(); run(e.s
 $("form-offer").addEventListener("submit", async (e) => {
   e.preventDefault();
   const body = { give: $("give").value, giveAmount: $("give-amount").value, want: $("want").value, wantAmount: $("want-amount").value, hours: Number($("hours").value) };
+  const from = payFrom(body.give);
   const ok = await ask("Publier cette offre ?", [el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", `${body.giveAmount} ${ticker(body.give)}`], ["Vous recevez", `${body.wantAmount} ${ticker(body.want)}`],
-    ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(body.give, body.want)]])), el("p", {}, "Rien n'est déposé maintenant. Quand quelqu'un acceptera, vous devrez encore confirmer.")], "Publier l'offre");
-  if (ok && await run(e.submitter, () => post("/api/offer", body), "Offre publiée.")) { $("give-amount").value = ""; $("want-amount").value = ""; location.hash = "carnet"; }
+    ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(body.give, body.want)]])), from.node, el("p", {}, "Rien n'est déposé maintenant. Quand quelqu'un acceptera, vous devrez encore confirmer.")], "Publier l'offre");
+  if (ok && await run(e.submitter, () => post("/api/offer", { ...body, outside: from.outside() }), "Offre publiée.")) { $("give-amount").value = ""; $("want-amount").value = ""; location.hash = "carnet"; }
 });
 $("flip").addEventListener("click", () => {
   const [g, w, a, b] = [$("give").value, $("want").value, $("give-amount").value, $("want-amount").value];

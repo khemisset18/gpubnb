@@ -333,6 +333,89 @@ class Net:
         return self.txid
 
 
+class PaidFromOutside(unittest.TestCase):
+    """The user pays the contract from another wallet: this program only shows the address, watches, and gives back."""
+    ONE, TWO = ("aa" * 32, 0), ("bb" * 32, 1)
+
+    def engine(self, outputs=(), tip=50, lock=100, spends=(), agreed=True):
+        e = module.GuardedEngine.__new__(module.GuardedEngine)
+        e.role, e.own, e.other, e.notes, e.outside, e.payable, e.signer = "alice", "long", "short", [], True, False, None
+        view = {"tip": tip, "outputs": {p: {"value": v, "height": 9} for p, v in outputs}, "spends": dict(spends)}
+        e.sent, records = [], []
+        e.journal = Fake(append=lambda kind, **_: records.append(kind), last=lambda kind: {} if kind in records else None, records=records)
+
+        def spend(script, point, value, dest, signer, *, branch, fee, locktime):
+            e.sent.append((point, value, dest, branch, locktime))
+            return b"raw"
+        own = Side.__new__(Side)
+        own.__dict__ |= {"chain": "litecoin", "cfg": module.CHAINS["litecoin"], "amount": 10**8, "script": b"s", "agreed": agreed, "tip": tip, "best": view,
+                         "views": [view, view], "live": [Fake(spend=spend)], "is_account": False, "send": lambda raw: "ok"}
+        e.side, e.terms, e.dest = {"long": own}, {"longLock": lock}, {"long": b"home"}
+        return e
+
+    def test_nothing_is_signed_and_the_address_disappears_once_anything_arrived(self):
+        e = self.engine()
+        e._fund()
+        self.assertTrue(e.payable)
+        self.assertEqual(e.journal.records, ["SHOWN"], "no deposit is invented")
+        for value in (10**8, 1):
+            e = self.engine([(self.ONE, value)])
+            e._fund()
+            self.assertFalse(e.payable)
+
+    def test_what_is_left_on_the_contract_comes_back_after_the_time_lock_only(self):
+        paid = [(self.ONE, 10**8), (self.TWO, 3 * 10**8)]  # too late, and another amount
+        early = self.engine(paid, tip=99)
+        self.assertFalse(early.give_back())
+        self.assertEqual(early.sent, [])
+        e = self.engine(paid, tip=100)
+        self.assertFalse(e.give_back())
+        self.assertEqual(e.sent, [(self.ONE, 10**8, b"home", "refund", 100), (self.TWO, 3 * 10**8, b"home", "refund", 100)])
+        doubt = self.engine(paid, tip=100, agreed=False)
+        self.assertFalse(doubt.give_back())
+        self.assertEqual(doubt.sent, [], "a server alone is not believed about the value of a coin")
+        gone = self.engine(paid, tip=100, spends=[(p, {"txid": "x", "height": 100, "pushes": []}) for p in (self.ONE, self.TWO)])
+        self.assertTrue(gone.give_back())
+        self.assertTrue(self.engine([], tip=100).give_back())
+
+    def test_once_the_address_was_shown_the_swap_is_neither_forgotten_nor_called_free_of_deposit(self):
+        e = self.engine(tip=50)
+        e.recovered, e.side["short"], e.terms["shortLock"] = False, Fake(tip=60), 80
+        with mock.patch.object(Engine, "state", lambda _: {"state": "unexposed"}):
+            self.assertEqual(e.state()["state"], "unexposed")
+            e.journal.append("SHOWN")
+            self.assertEqual(e.state()["state"], "running")
+            e.side["long"].tip, e.side["short"].tip = 100, 80
+            self.assertEqual(e.state()["state"], "unexposed")
+
+    def test_after_the_end_it_is_still_looked_at_for_days(self):
+        s = module.Swap.__new__(module.Swap)
+        s.lock, s.id, looks, clear = threading.RLock(), ID, [], [False, True, True]
+        s.data = {"role": "bob", "phase": "done", "shown": True, "endedAt": time.time(), "terms": {"long": "litecoin", "short": "dogecoin"}}
+        s.save = lambda **more: s.data.update(more)
+        s._engine = lambda: Fake(_look=lambda: None, give_back=lambda: clear.pop(0), close=lambda: looks.append(1))
+        s.step()
+        self.assertEqual((s.data["phase"], s.data["onContract"], len(looks)), ("late", True, 1))
+        s.step()
+        self.assertEqual(len(looks), 1, "not at every look")
+        s.data["lookedLate"] = 0
+        s.step()
+        self.assertEqual((s.data["phase"], s.data["onContract"]), ("late", False))
+        s.data |= {"lookedLate": 0, "endedAt": time.time() - (module.LATE_DAYS + 1) * 86_400}
+        s.step()
+        self.assertEqual((s.data["phase"], s.data["shown"]), ("done", False))
+        s.step()
+        self.assertEqual(s.data["phase"], "done")
+
+    def test_only_coins_with_an_ordinary_address_can_be_paid_from_outside(self):
+        w = module.Wallet.__new__(module.Wallet)
+        w.safety, w.coins = Fake(require_open=lambda *_: None), lambda _: {"coins": []}
+        w.check_affordable("litecoin", 10**8, "dogecoin", True)
+        for chain, outside in (("litecoin", False), ("ethereum", True), ("solana", True)):
+            with self.subTest(chain), self.assertRaises(module.Fail):
+                w.check_affordable(chain, 10**8, "dogecoin", outside)
+
+
 class Return(unittest.TestCase):
     def test_only_a_refund_uses_the_return_address(self):
         for state, back, payout, expected in (("refunded", 1, 1, ("payout", "home")), ("refunded", 0, 1, ("done", "away")), ("settled", 1, 1, ("payout", "away")),
