@@ -12,4 +12,6 @@ regexes = [
   '''^ci-only-internal-token-32-characters$''',
   # Hash of a refused laboratory transaction, in evidence/2026-12-25-eth-sol, next to the words "wrong secret".
   '''0x6db116fc2213a4928d8a0a670d7222784b0138e9b3fef8bc019c2ca3bf255d6e''',
+  # Output script of the published CashAddr test vector, in app/test/test_vault.py: an address, not a key.
+  '''76a91476a04053bda0a88bda5177b86a15c3b29f55987388ac''',
 ]

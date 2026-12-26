@@ -136,10 +136,10 @@ class VaultTest(unittest.TestCase):
 
     def test_published_addresses(self):
         # CashAddr specification: the same key and script on the real network, and its test network
-        key = "76a91476a04053bda0a88bda5177b86a15c3b29f55987388ac"
-        self.assertEqual(destination.cash_address(bytes.fromhex(key), "bitcoincash"), "bitcoincash:qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6a")
-        self.assertEqual(destination.cash("BITCOINCASH:QPM2QSZNHKS23Z7629MMS6S4CWEF74VCWVY22GDX6A", "bitcoincash").hex(), key)
-        self.assertEqual(destination.cash("qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6a", "bitcoincash").hex(), key)
+        output = "76a91476a04053bda0a88bda5177b86a15c3b29f55987388ac"
+        self.assertEqual(destination.cash_address(bytes.fromhex(output), "bitcoincash"), "bitcoincash:qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6a")
+        self.assertEqual(destination.cash("BITCOINCASH:QPM2QSZNHKS23Z7629MMS6S4CWEF74VCWVY22GDX6A", "bitcoincash").hex(), output)
+        self.assertEqual(destination.cash("qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6a", "bitcoincash").hex(), output)
         # Base58Check of the first Bitcoin block, and BIP 173 / BIP 350
         self.assertEqual(destination.base58("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", (b"\0", b"\5")).hex(), "76a91462e907b15cbf27d5425399ebf6f0fb50ebb88f1888ac")
         self.assertEqual(destination.segwit("bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0", "bc").hex(),
