@@ -451,6 +451,8 @@ export function explain(text) {
   if (/nothing to send/.test(text)) return "Indiquez un montant.";
   if (/network fee has changed/.test(text)) return "Les frais de réseau ont changé. Vérifiez de nouveau. Rien n'a été envoyé.";
   if (/network refused this payment/.test(text)) return "Le réseau a refusé ce paiement. Rien n'est sorti du portefeuille.";
+  if (/clock of this computer is late/.test(text)) return "L'horloge de cet ordinateur est en retard. Réglez l'heure, puis réessayez. Rien n'est risqué en attendant.";
+  if (/out of date/.test(text)) return "Un réseau n'a pas produit de bloc récemment. Réessayez dans quelques minutes : rien n'est engagé.";
   if (/vault is locked/.test(text)) return "Le portefeuille est verrouillé.";
   if (/wallet already exists/.test(text)) return "Un portefeuille existe déjà sur cet ordinateur.";
   if (/backup code/.test(text)) return "Code de sauvegarde incorrect : 72 caractères, chiffres et lettres de a à f.";

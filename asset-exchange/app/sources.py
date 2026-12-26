@@ -131,6 +131,8 @@ class Sources:
         node = self.nodes[chain][n]
         if op == "height":
             return node.height()
+        if op == "tip-time":
+            return self._keep(("tip-time", chain, n), node.tip_time)
         if op == "scan":
             view = self._keep(("scan", chain, n, r["spk"], r["since"]), lambda: node.scan(bytes.fromhex(r["spk"]), r["since"]))
             return view | {"outputs": [[*p, o] for p, o in view["outputs"].items()],

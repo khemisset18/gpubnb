@@ -96,6 +96,10 @@ class EthNode(AccountNode):
     def height(self) -> int:
         return int(self.rpc("eth_blockNumber"), 16)
 
+    def tip_time(self) -> int:
+        """When the newest block that this server knows was made, in unix time."""
+        return int(self.block("latest")["timestamp"], 16)
+
     def block_hash(self, height: int) -> str:
         block = self.block(height)
         self._require(block is not None, f"no block {height}")
@@ -182,6 +186,9 @@ class SolNode(AccountNode):
 
     def height(self) -> int:
         return self._time(self._read(sol_leg.CLOCK)[0])
+
+    def tip_time(self) -> int:
+        return self.height()
 
     def genesis(self) -> str:
         return self.rpc("getGenesisHash")

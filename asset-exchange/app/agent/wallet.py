@@ -24,8 +24,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import hublink  # noqa: E402  (asks the hub for the speed of the clock before anything else is imported)
-from common import (CHAINS, CONTRACTS, DECIMALS, GAS, GAS_PRICE, MAXIMUM, MINIMUM, PAY_AGAIN, PLANS, SLOW_SHORT,  # noqa: E402
-                    SPEED, TERMS_NETWORK, TICK, Fail, Unreachable, ask, require, serve, write_json)
+from common import (CHAINS, CONTRACTS, DECIMALS, GAS, GAS_PRICE, MAXIMUM, MINIMUM, PAY_AGAIN, PLANS, PROFILE,  # noqa: E402
+                    SLOW_SHORT, SPEED, TERMS_NETWORK, TICK, Fail, Unreachable, ask, require, serve, write_json)
 
 from account_nodes import EthNode, SolNode  # noqa: E402
 from account_terms import ACCOUNT_CHAINS  # noqa: E402
@@ -86,9 +86,41 @@ def account_node(chain, number, wallet):
 PAYOUT_PATIENCE = 900  # seconds; then what a swap brought stays in this wallet
 
 
+def out_of_date(wallet, chain: str, number: int) -> str | None:
+    """Why the view of this server may not be the present, or None. Two servers stopped at the same old block agree
+    with each other: without this, a deposit could be made with time-locks that are already too short, or the secret
+    given away when the other side can already take its coins back. Public networks only: a private one makes a block
+    only when somebody needs it."""
+    if PROFILE == "lab":
+        return None
+    age = time.time() - wallet.hub.node({"op": "tip-time", "chain": chain, "node": number})
+    if age > max(600, 6 * CHAINS[chain]["seconds"]):
+        return f"{chain}: the last block is {int(age // 60)} minutes old, nothing new is risked before the next one"
+    # Bitcoin allows a block to be dated two hours ahead. More than that: the clock of this computer is wrong.
+    if age < (-600 if chain in ACCOUNT_CHAINS else -7200):
+        return f"{chain}: the clock of this computer is late, nothing new is risked"
+    return None
+
+
 class GuardedEngine(Engine):
+    wallet = None
     guarded, stopped = None, False  # the lock of Alice covered by the guardian; the user changed their mind
     handed = False  # the guardian holds a package for this swap
+
+    def _look(self):
+        """A side seen in the past counts as one whose observers disagree: no deposit, and the secret stays secret.
+        Refunds, and claims whose secret is already out, go on."""
+        super()._look()
+        for side in self.side.values():
+            for number in range(len(side.nodes)) if side.agreed else ():
+                try:
+                    reason = out_of_date(self.wallet, side.chain, number)
+                except (Fail, KeyError, TypeError, ValueError) as error:
+                    reason = f"{side.chain}: the age of the last block is unknown ({error})"
+                if reason:
+                    side.agreed = False
+                    self.notes.append(reason)
+                    break
 
     def _may_expose(self, own, other):
         if self.stopped:
@@ -179,6 +211,7 @@ class Swap:
     def _run(self):
         if self.engine is None:
             self.engine = GuardedEngine(self.dir, nodes=self.nodes())
+            self.engine.wallet = self.wallet
             self.engine.guarded = self.data.get("guarded", {}).get("long")
             self.engine.handed = "guarded" in self.data
         engine = self.engine
@@ -559,8 +592,15 @@ class Wallet:
             require(MINIMUM[r[leg]] <= terms[leg + "Amount"] <= MAXIMUM[r[leg]], f"{r[leg]}: amount outside the test limits")
         return terms
 
+    def present(self, r, number: int) -> None:
+        """Terms made from an old height have time-locks that are too short."""
+        for leg in ("long", "short"):
+            reason = out_of_date(self, r[leg], number)
+            require(reason is None, f"out of date: {reason}")
+
     def make_terms(self, r) -> dict:
         """The maker (Alice) writes the terms once the taker is known. Nothing is committed yet."""
+        self.present(r, 0)
         terms = self._expected(r, self.identity(r["id"]), r["taker"])
         heights = {c: self.hub.node({"op": "height", "chain": c, "node": 0}) for c in (r["long"], r["short"])}
         terms |= self.locks(r["plan"], r["long"], r["short"], heights)
@@ -571,6 +611,7 @@ class Wallet:
     def check_terms_of_maker(self, r) -> None:
         """The taker (Bob) recomputes everything he can: only the secret hash and the heights come from the maker."""
         terms = r["terms"]
+        self.present(r, 1)
         maker = {"public": terms["alice"], "accounts": (terms.get("accounts") or {}).get("alice", {})}
         want = self._expected(r, maker, self.identity(r["id"]))
         for leg in ("long", "short"):

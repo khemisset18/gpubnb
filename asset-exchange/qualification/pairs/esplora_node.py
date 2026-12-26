@@ -99,6 +99,14 @@ class EsploraNode(Node):
     def height(self) -> int:
         return self._tip()[0]
 
+    def tip_time(self) -> int:
+        """When the newest block that this server knows was made, in unix time."""
+        _, name = self._tip()
+        with self._strict():
+            at = self._json(f"/block/{name}")["timestamp"]
+        require(type(at) is int, "esplora: no time")
+        return at
+
     def block_hash(self, height: int) -> str:
         self._check()
         return _hash(self._get(f"/block-height/{height}"))

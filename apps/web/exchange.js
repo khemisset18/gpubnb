@@ -277,6 +277,12 @@ function steps(s) {
   }
   return el("ol", {}, ...list);
 }
+function late(notes) {
+  const text = (notes ?? []).join(" ");
+  if (/clock of this computer is late/.test(text)) return "L'horloge de cet ordinateur est en retard. Réglez l'heure : aucun nouveau dépôt n'est fait en attendant.";
+  if (/the last block is|age of the last block/.test(text)) return "Un réseau n'a pas confirmé de bloc récent. L'échange attend le prochain : rien de nouveau n'est risqué en attendant.";
+  return "";
+}
 function card(s) {
   const mine = s.legs[s.own];
   const left = mine ? (mine.lock - mine.tip) * s.secondsPerBlock[s.own] : null;
@@ -288,6 +294,7 @@ function card(s) {
     el("header", {}, el("h2", {}, `${money(s.give.amount, s.give.chain)} contre ${money(s.get.amount, s.get.chain)}`), el("span", { class: "when" }, `Commencé ${clock(s.createdAt * 1000)}`)),
     steps(s), text && el("p", { class: "ex-note" }, text), guard && s.phase === "run" && el("p", { class: "ex-note" }, guard),
     mine?.deposit && !mine.spend && left !== null && el("p", { class: "ex-note" }, left > 0 ? `Si l'autre personne disparaît, vos pièces reviennent dans ${duration(Math.ceil(left / 60) * 60)} environ.` : "Le délai est passé : remboursement automatique en cours."),
+    s.phase === "run" && late(s.notes) && el("p", { class: "ex-note wait-text" }, late(s.notes)),
     s.error && el("p", { class: "ex-note wait-text" }, `Attente : ${s.error}`),
     !mine?.deposit && !s.cancelled && !["sweep", "payout"].includes(s.phase) && el("div", { class: "ex-actions" }, el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/swap/cancel", { id: s.id }), "Annulation demandée. Vous ne déposerez rien.") }, "Annuler avant mon dépôt")));
 }

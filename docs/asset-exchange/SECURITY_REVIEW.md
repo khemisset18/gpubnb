@@ -1,6 +1,6 @@
 # Revue de sécurité interne de l'échange
 
-État au 25 décembre 2026. Revue faite par l'auteur du code (Claude), donc **pas un audit indépendant**. Le dossier destiné à l'auditeur est `AUDIT_PACKAGE_2026-12-19.md`, à compléter par ce document pour ETH, SOL, le gardien et l'application.
+État au 26 décembre 2026. Revue faite par l'auteur du code (Claude), donc **pas un audit indépendant**. Les dossiers destinés à l'auditeur sont `AUDIT_PACKAGE_2026-12-26.md` et `AUDIT_PACKAGE_2026-12-19.md`.
 
 ## Qui peut faire quoi
 
@@ -40,6 +40,7 @@ Ce que cela ne couvre pas :
 | Alice donne ETH ou SOL et son PC s'éteint juste après le dépôt : le gardien n'avait encore rien reçu (14 directions sur 56 en échec) | pièces bloquées jusqu'à son retour, pas de perte | dossier remis au gardien **avant** le dépôt, sinon dépôt refusé ; `app/test/test_wallet.py` |
 | Tests de mutation du moteur : deux modifications ne s'appliquaient plus depuis l'ajout d'ETH et SOL | contrôle incomplet, aucun effet sur les pièces | modifications réécrites, campagne relancée |
 | Contrôle des montants DOGE mal lu par le coffre | dépôt toujours refusé, sans perte | corrigé dans `app/agent/vault.py` |
+| Deux serveurs bloqués sur le même vieux bloc étaient crus | dépôt avec un délai trop court, ou secret révélé trop tard : perte possible | âge du dernier bloc contrôlé avant tout nouveau risque, réseaux publics ; `app/test/test_wallet.py` |
 
 ## Composants cryptographiques
 
