@@ -79,6 +79,36 @@ class VaultTest(unittest.TestCase):
             with self.assertRaises(Fail, msg=str(bad)):
                 lock.answer(order | {"password": PASSWORD} | bad)
 
+    def test_what_a_swap_brings_goes_once_to_the_address_given_before(self):
+        lock = self.locked("p")
+        v, to = lock.vault, destination.show("dogecoin", "76a914" + "77" * 20 + "88ac")  # another coin
+        me = v.key("swap-" + SWAP).public.hex()
+        order = {"op": "payout", "id": SWAP, "chain": "litecoin", "to": destination.show("litecoin", "0014" + "77" * 20)}
+        for bad in ({}, {"password": "wrong-password-9"}, {"password": PASSWORD, "to": to},
+                    {"password": PASSWORD, "to": destination.show("litecoin", v.spk("litecoin").hex())}):
+            with self.assertRaises((Fail, KeyError), msg=str(bad)):
+                lock.answer(order | bad)
+        with self.assertRaises(Fail):  # not through the door without a password
+            v.answer(order | {"password": PASSWORD})
+        lock.answer(order | {"password": PASSWORD})
+        lock.answer({"op": "no-payout", "id": SWAP})  # changed their mind, then again
+        self.assertIsNone(lock.answer({"op": "payout-of", "id": SWAP}))
+        lock.answer(order | {"password": PASSWORD})
+        got = 10**8
+        with self.assertRaises(Fail):  # not before the swap is agreed
+            lock.answer({"op": "forward", "id": SWAP, "amount": "50000", "coins": [self.coin(got)]})
+        v.open(SWAP, "bob", terms_for(self.peer, me))
+        for late in (order | {"password": PASSWORD}, {"op": "no-payout", "id": SWAP}):
+            with self.assertRaises(Fail):
+                lock.answer(late)
+        forward = {"op": "forward", "id": SWAP, "amount": str(got - 10_000), "coins": [self.coin(got)]}
+        for bad in ({"amount": str(got + 1), "coins": [self.coin(5 * got)]}, {"amount": "0"}, {"id": "ab" * 15 + "cd"}):
+            with self.assertRaises(Fail, msg=str(bad)):
+                lock.answer(forward | bad)
+        one = lock.answer(forward)
+        self.assertIn("0014" + "77" * 20, one["raw"])
+        self.assertEqual(lock.answer(forward | {"amount": "5000", "coins": [self.coin(2 * got)], "to": "x"}), one)
+
     def test_every_coin_shows_an_address_that_it_reads_back(self):
         key, script = "76a914" + "77" * 20 + "88ac", "a914" + "78" * 20 + "87"
         point = "58" + "66" * 31

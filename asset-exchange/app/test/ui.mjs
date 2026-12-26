@@ -118,7 +118,14 @@ try {
   await b.click("Carnet d'offres"); await b.click("Accepter", "#offers"); await b.has("Commission GPUbnb", 5, "dialog"); await b.shot("accepter");
   await b.click("Accepter l'offre", "dialog"); await b.has("Rien n'est encore déposé");
   await a.click("Mes échanges1").catch(() => a.js('location.hash="echanges"')); await a.has("accepte votre offre"); await a.shot("demande");
-  await a.click("Confirmer l'échange"); await a.has("Votre dépôt de 0,5 LTC");
+  // What A receives goes on to another wallet: here the address of B, which is one like any other.
+  const elsewhere = (await (await fetch(`${urlB}/api/state`)).json()).balances.dogecoin.receive;
+  const confirm = async (address) => { await a.click("Confirmer l'échange"); await a.has("sur une autre adresse", 5, "dialog"); await a.type("payout", address); await a.shot("confirmer-echange"); await a.click("Confirmer et déposer", "dialog"); };
+  await confirm(elsewhere.slice(0, -1)); await a.has("Adresse incorrecte");
+  await confirm(elsewhere); await a.has("ne peut pas être annulé", 10, "dialog"); await a.shot("autre-adresse");
+  await a.type("payout-password", "pas le bon mot"); await a.click("Utiliser cette adresse", "dialog"); await a.has("Mot de passe incorrect");
+  await confirm(elsewhere); await a.has("ne peut pas être annulé", 10, "dialog");
+  await a.type("payout-password", password); await a.click("Utiliser cette adresse", "dialog"); await a.has("Votre dépôt de 0,5 LTC");
   console.log(`${Math.round((Date.now() - started) / 1000)}s swap confirmed`);
   await b.has("Si l'autre personne disparaît", 60); await b.shot("en-cours");
   await b.size(390, 800); await sleep(500); await b.shot("telephone");

@@ -39,6 +39,11 @@
 - Adresses normales pour les huit monnaies, affichées et relues par le même code (`agent/destination.py`). Les nœuds Bitcoin, Litecoin, Dogecoin, Bitcoin Cash et Pearl les relisent vers la même sortie ; Zebra (ZEC) les déclare valides. Un envoi de chaque monnaie est arrivé au laboratoire.
 - Adresse SOL, ou ETH écrite sans majuscules, qui n'a jamais servi : la page prévient avant l'envoi, car une faute de frappe ne peut pas y être détectée. C'est une limite de ces adresses, pas une protection complète.
 
+- Recevoir sur une autre adresse, facultatif, choisi avant l'échange avec le mot de passe. Les pièces arrivent d'abord dans le portefeuille de l'application, puis partent une seule fois ; le coffre refuse un montant supérieur à ce que l'échange a rapporté. Remboursements et gardien inchangés. Essayé au laboratoire avec un troisième portefeuille : LTC/DOGE, ZEC/BCH, SOL/LTC, BTC/PRL, et ETH/SOL avec une coupure brutale pendant l'envoi final. Chaque montant signé est arrivé une seule fois. Pas encore essayé en public.
+- Défaut trouvé en public : deux services Ethereum honnêtes ont souvent un bloc d'écart, et l'application attendait un accord parfait. Elle les lit maintenant au même bloc (10 accords sur 10) ; deux chaînes différentes restent détectées.
+- Second service Solana saturé : remplacé, l'ancien sert de secours du second seulement.
+- L'essai DOGE/ZEC de réception ailleurs n'a pas eu lieu : B n'avait plus assez de ZEC de test.
+
 ## Comment reprendre
 
 `asset-exchange/app/README.md` décrit l'application. Les campagnes longues écrivent leurs résultats dans `~/gpubnb-exchange-finish/ethsol/campaign/` (Ubuntu).

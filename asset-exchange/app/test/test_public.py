@@ -99,6 +99,53 @@ class PublicTest(unittest.TestCase):
                 checked(method, "x")
         self.assertEqual(set(node.sent), {"eth_chainId"})
 
+    def test_only_the_second_server_has_a_spare_and_it_is_checked_too(self):
+        first, second = sources.open_nodes()["solana"]
+        self.assertIsNone(first.rpc.spare)
+        self.assertNotIn(sources.SPARE["solana"], sources.SERVERS["solana"])
+
+        def off(*_a, **_o):
+            raise Unreachable("getBalance: server busy (429)")
+        second.rpc.rpc, second.rpc.good = off, CONTRACTS["solana"]["network"]
+        second.rpc.spare.rpc = lambda method, *_a: CONTRACTS["solana"]["network"] if method == "getGenesisHash" else 7
+        self.assertEqual(second.rpc("getBalance", "x"), 7)
+        second.rpc.spare.good, second.rpc.spare.rpc = None, lambda *_a: "another network"
+        with self.assertRaisesRegex(Fail, "not the test network"):
+            second.rpc("getBalance", "x")
+        second.rpc.spare.rpc = off
+        with self.assertRaises(Unreachable):
+            second.rpc("getBalance", "x")
+
+    def test_two_ethereum_servers_one_block_apart_are_read_at_the_same_block(self):
+        def server(tip, silent=False, fork=False):
+            def rpc(method, *params):
+                if silent:
+                    raise Unreachable("off")
+                if method == "eth_blockNumber":
+                    return hex(tip[0])
+                n = tip[0] if params[0] == "latest" else int(params[0], 16)
+                return {"number": hex(n), "hash": f"{'x' if fork else ''}{n}"} if n <= tip[0] else None
+            return rpc
+
+        def read(*servers):
+            head = sources.SameHead()
+            head.servers = list(servers)
+            return [head.block(n)["hash"] for n in range(len(servers))]
+        self.assertEqual(read(server([101]), server([100])), ["100", "100"])
+        self.assertEqual(read(server([100]), server([102])), ["100", "100"])
+        self.assertEqual(read(server([103]), server([100])), ["103", "100"])  # too late: they do not agree
+        self.assertEqual(read(server([101]), server([100], fork=True)), ["100", "x100"])  # another chain is still seen
+        head = sources.SameHead()
+        tip = [100]
+        head.servers = [server(tip), server([99])]
+        first = head.block(0)
+        tip[0] += 1  # a block between the two questions
+        self.assertEqual((first["hash"], head.block(1)["hash"]), ("99", "99"))
+        head.servers[1], head.at = server([0], silent=True), float("-inf")
+        self.assertEqual(head.block(0)["hash"], "101")
+        with self.assertRaises(Unreachable):
+            head.block(1)
+
     def test_views_are_shared_for_a_moment_and_forgotten_after_a_payment(self):
         nodes = {"bitcoin": [Node("bitcoin"), Node("bitcoin")]}
         s = sources.Sources(nodes)

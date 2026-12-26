@@ -83,6 +83,9 @@ def account_node(chain, number, wallet):
     return node
 
 
+PAYOUT_PATIENCE = 900  # seconds; then what a swap brought stays in this wallet
+
+
 class GuardedEngine(Engine):
     guarded, stopped = None, False  # the lock of Alice covered by the guardian; the user changed their mind
     handed = False  # the guardian holds a package for this swap
@@ -140,6 +143,9 @@ class Swap:
             elif phase == "run":
                 self._run()
             elif phase == "sweep" and self._swept():
+                self.save(phase="payout" if self.data.get("payout") and self.data.get("state") == "settled" else "done",
+                          endedAt=self.data.get("endedAt") or int(time.time()))
+            elif phase == "payout" and self._paid_out():
                 self.save(phase="done", endedAt=self.data.get("endedAt") or int(time.time()))
 
     def _gas_ready(self) -> bool:
@@ -257,6 +263,25 @@ class Swap:
                 self.wallet.sweep(self.id, chain, account, left - keep)
         return done
 
+    def _paid_out(self) -> bool:
+        """What the swap brought goes on to the address the user gave. If it cannot, it simply stays in the wallet."""
+        order, leg = self.data["payout"], self.legs()[1]
+        if order.get("state") in ("sent", "failed"):
+            return True
+        since = order.setdefault("since", time.time())
+        claim = ((self.data.get("legs") or {}).get(leg) or {}).get("spend") or {}
+        try:
+            order |= self.wallet.forward(self.id, self.terms[leg], self.terms[leg + "Amount"], claim.get("txid"))
+        except Unreachable:
+            raise
+        except Fail as error:  # coins already used by the user, for instance
+            order["problem"] = str(error)[:200]
+        late = time.time() - since > PAYOUT_PATIENCE
+        if late and not order.get("txid"):
+            order["state"] = "failed"
+        self.save()
+        return late or order.get("state") in ("sent", "failed")
+
     def cancel(self):
         with self.lock:
             journal = self.dir / "journal.jsonl"
@@ -270,6 +295,7 @@ class Swap:
         own, other = self.legs()
         return {"id": self.id, "role": self.role, "phase": d["phase"], "state": self.live.get("state") or d.get("state") or "running",
                 "createdAt": d["createdAt"], "endedAt": d.get("endedAt"), "cancelled": bool(d.get("cancelled")),
+                "payout": d.get("payout") and {k: d["payout"].get(k) for k in ("to", "state", "txid", "amount")},
                 "peer": d.get("peer"), "give": {"chain": self.terms[own], "amount": str(self.terms[own + "Amount"])},
                 "get": {"chain": self.terms[other], "amount": str(self.terms[other + "Amount"])},
                 "own": own, "legs": self.live.get("legs") or d.get("legs") or {}, "guarded": sorted(d.get("guarded") or {}),
@@ -348,6 +374,16 @@ class Wallet:
         node.send(bytes.fromhex(self.vault({"op": "sweep", "id": swap, "chain": chain, "value": str(value),
                                             **options})["raw"]))
 
+    def unused(self, chain: str, to: bytes) -> bool:
+        return chain in ACCOUNT_CHAINS and self.balance_of(chain, to.hex()) == 0 and (chain == "solana" or int(
+            account_node(chain, 0, self).rpc("eth_getTransactionCount", "0x" + to.hex(), "latest"), 16) == 0)
+
+    def doubt(self, chain: str, text: str, unused: bool | None = None) -> bool:
+        """Nothing in a Solana address, or an Ethereum one without capitals, reveals a typing error: say it is unused."""
+        to = destination.parse(chain, text)
+        return (self.unused(chain, to) if unused is None else unused) and (
+            chain == "solana" or text.strip() != destination.show(chain, to.hex()))
+
     def prepare(self, r: dict) -> tuple[dict, dict]:
         """What one payment to another person will be. Nothing is signed. amount: atomic units, or "all"."""
         chain, everything = r["chain"], r["amount"] == "all"
@@ -358,11 +394,9 @@ class Wallet:
             require(to.hex() != account, "this is the address of this wallet")
             free, extra = self.balance_of(chain, account), {}
             node, options = self._account_options(chain, account)
-            unused = self.balance_of(chain, to.hex()) == 0
+            unused = self.unused(chain, to)
             if chain == "ethereum":  # a new account, or one with a program, costs more to pay
-                known = "0x" + to.hex()
-                unused = unused and int(node.rpc("eth_getTransactionCount", known, "latest"), 16) == 0
-                extra["new"] = unused or node.rpc("eth_getCode", known, "latest") != "0x"
+                extra["new"] = unused or node.rpc("eth_getCode", "0x" + to.hex(), "latest") != "0x"
                 fee = GAS_PRICE * (300_000 if extra["new"] else 21_000)
             else:
                 fee = 5_000
@@ -373,9 +407,7 @@ class Wallet:
                         "solana: amount too small for the network")
             amount = free - fee if everything else amount
             require(0 < amount <= free - fee, f"{chain}: not enough coins")
-            # Nothing in these addresses, or in one written without capitals, reveals a typing error: say it is unused.
-            doubt = unused and (chain == "solana" or r["to"].strip() != destination.show(chain, to.hex()))
-            return {"amount": str(amount), "fee": str(fee), "doubt": doubt}, {**options, **extra}
+            return {"amount": str(amount), "fee": str(fee), "doubt": self.doubt(chain, r["to"], unused)}, {**options, **extra}
         require(to.hex() != self.own["spk"][chain], "this is the address of this wallet")
         coins, picked, total = sorted(self.coins(chain)["coins"], key=lambda c: -c["value"])[:MAX_INPUTS], [], 0
         for c in coins:
@@ -390,32 +422,62 @@ class Wallet:
         return {"amount": str(amount), "fee": str(fee)}, {"coins": picked}
 
     def send(self, r: dict) -> dict:
-        """The amount and the fee are the ones the user has seen. The payment is written down before it leaves."""
-        chain = r["chain"]
+        """The amount and the fee are the ones the user has seen."""
         with self.money:
             seen, options = self.prepare(r)
             require(int(seen["fee"]) <= int(r["fee"]), "the network fee has changed: check again")
-            if chain == "dogecoin":
-                for c in options["coins"]:
-                    c["raw"] = self.hub.node({"op": "rpc", "chain": chain, "node": 0, "method": "getrawtransaction",
-                                              "params": [c["txid"], 0]})
-            if chain == "zcash":
-                options["branch"] = self.hub.node({"op": "next-branch", "chain": chain, "node": 0})
-            done = self.vault({"op": "send", "password": r["password"], "chain": chain, "to": r["to"],
-                               "amount": seen["amount"], **options})
-            points = [f"{c['txid']}:{c['vout']}" for c in options.get("coins", [])]
-            one = {"at": int(time.time()), "chain": chain, "to": r["to"].strip(), "amount": seen["amount"], "fee": seen["fee"],
-                   "txid": done["txid"], "state": "unknown", "points": points}
-            self.sent.insert(0, one)
-            self.spent |= set(points)
-            write_json(self.sent_path, self.sent)
-            one["state"] = self._broadcast(chain, done["raw"])
-            if one["state"] == "refused":
-                self.spent -= set(points)
-                one["points"] = []
-            write_json(self.sent_path, self.sent)
+            one = self._pay(r["chain"], r["to"], seen, options, {"op": "send", "password": r["password"]})
         require(one["state"] != "refused", "the network refused this payment: nothing left the wallet")
         return {k: v for k, v in one.items() if k != "points"}
+
+    def forward(self, swap: str, chain: str, amount: int, claim: str | None) -> dict:
+        """The coins a swap brought go on to the address the user gave with the password. The vault signs this once:
+        asked again, it gives the same payment, so that trying again can never pay twice."""
+        with self.money:
+            one = next((s for s in self.sent if s.get("swap") == swap), None)
+            if one:
+                done = self.vault({"op": "forward", "id": swap})
+                again = self._broadcast(chain, done["raw"])
+                # Refused the second time: the first try has probably been accepted. Only the network knows.
+                one["state"] = "sent" if again == "sent" else "unknown"
+                write_json(self.sent_path, self.sent)
+            else:
+                to = self.vault({"op": "payout-of", "id": swap})["to"]
+                if chain in ACCOUNT_CHAINS:  # the network fee comes from the coins kept for the fees, if there are enough
+                    fee = int(self.prepare({"chain": chain, "to": to, "amount": "all"})[0]["fee"])
+                    amount = min(amount, self.balance_of(chain, self.own["accounts"][chain]) - fee)
+                else:  # what is left of the claim, after its own fee and the fee of this payment
+                    came = [c["value"] for c in self.coins(chain)["coins"] if c["txid"] == claim]
+                    require(came, f"{chain}: not enough coins")
+                    amount = min(amount, came[0]) - network_fee(chain, 1, 2)
+                require(amount > 0, f"{chain}: amount too small for the network")
+                one = self._pay(chain, to, *self.prepare({"chain": chain, "to": to, "amount": str(amount)}),
+                                {"op": "forward", "id": swap})
+        return {"state": "failed" if one["state"] == "refused" else one["state"], "txid": one["txid"], "amount": one["amount"]}
+
+    def _pay(self, chain: str, to: str, seen: dict, options: dict, order: dict) -> dict:
+        """The payment is written down before it leaves."""
+        if chain == "dogecoin":
+            for c in options["coins"]:
+                c["raw"] = self.hub.node({"op": "rpc", "chain": chain, "node": 0, "method": "getrawtransaction",
+                                          "params": [c["txid"], 0]})
+        if chain == "zcash":
+            options["branch"] = self.hub.node({"op": "next-branch", "chain": chain, "node": 0})
+        done = {"amount": seen["amount"], "points": [f"{c['txid']}:{c['vout']}" for c in options.get("coins", [])]} | self.vault(
+            {**order, "chain": chain, "to": to, "amount": seen["amount"], **options})
+        one = {"at": int(time.time()), "chain": chain, "to": to.strip(), "amount": done["amount"], "fee": seen["fee"],
+               "txid": done["txid"], "state": "unknown", "points": done["points"]}
+        if order["op"] == "forward":
+            one["swap"] = order["id"]
+        self.sent.insert(0, one)
+        self.spent |= set(one["points"])
+        write_json(self.sent_path, self.sent)
+        one["state"] = self._broadcast(chain, done["raw"])
+        if one["state"] == "refused":
+            self.spent -= set(one["points"])
+            one["points"] = []
+        write_json(self.sent_path, self.sent)
+        return one
 
     def _broadcast(self, chain: str, raw: str) -> str:
         """The same signed payment to both nodes: sending it twice cannot pay twice."""
@@ -529,7 +591,7 @@ class Wallet:
         self.vault({"op": "open", "id": r["id"], "role": r["role"], "terms": r["terms"]})
         folder.mkdir(mode=0o700, exist_ok=True)
         write_json(folder / "swap.json", {"role": r["role"], "terms": r["terms"], "phase": "prepare", "peer": r.get("peer"),
-                                          "plan": r.get("plan"), "createdAt": int(time.time())})
+                                          "plan": r.get("plan"), "payout": self.vault({"op": "payout-of", "id": r["id"]}), "createdAt": int(time.time())})
         self.swaps[r["id"]] = Swap(self, folder)
         return self.swaps[r["id"]].view()
 
@@ -574,6 +636,11 @@ class Wallet:
             return self.prepare(r)[0]
         if op == "send":
             return self.send(r)
+        if op == "check-address":
+            return {"doubt": self.doubt(r["chain"], r["to"])}
+        if op == "payout":  # given before the swap; without an address, the coins stay in this wallet
+            return self.vault({"op": "payout", "password": r["password"], "id": r["id"], "chain": r["chain"], "to": r["to"]}
+                              if r.get("to") else {"op": "no-payout", "id": r["id"]})
         if op == "sent":
             return [{k: v for k, v in one.items() if k != "points"} for one in self.sent[:50]]
         if op == "limits":

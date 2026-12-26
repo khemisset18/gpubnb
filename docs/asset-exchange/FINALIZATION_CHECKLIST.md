@@ -20,4 +20,5 @@
 | 13b | Échange public BTC/ETH dans les deux sens par l'application | haute | réglé sur Signet et Sepolia | fait : `qualification/evidence/2026-12-26-public-app` |
 | 13c | Échange public BTC/SOL dans les deux sens par l'application | haute | réglé sur Signet et Devnet | en cours |
 | 13d | Remboursement public par le gardien, les deux personnes absentes | haute | BTC rendus sans leur ordinateur | en cours |
+| 13e | Recevoir sur une adresse donnée par l'utilisateur | haute | montant exact reçu une seule fois, coupures comprises | fait au laboratoire, huit monnaies |
 | 14 | Essai sur deux ordinateurs | — | — | abandonné par le propriétaire |

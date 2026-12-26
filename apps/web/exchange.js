@@ -139,15 +139,49 @@ function drawBook() {
   $("no-offers").textContent = state.offers.length ? "Aucune offre pour ces monnaies." : "Le carnet est vide. Créez la première offre, elle apparaîtra sur l'autre ordinateur.";
 }
 
+// Where the coins received go in the end. Returns what the server needs, or null if the user goes back.
+function payoutField(chain) {
+  const field = el("input", { id: "payout", maxlength: "120", autocomplete: "off", spellcheck: "false", placeholder: "Laisser vide : votre portefeuille ici" });
+  return { field, node: el("label", { for: "payout" }, `Recevoir les ${ticker(chain)} sur une autre adresse (facultatif)`, field) };
+}
+async function payoutOf(field, chain, button) {
+  const payout = field.value.trim();
+  if (!payout) return {};
+  const check = await run(button, () => post("/api/address", { chain, to: payout }));
+  if (!check) return null;
+  const password = el("input", { type: "password", id: "payout-password", maxlength: "200", autocomplete: "current-password" });
+  const ok = await ask(`Recevoir les ${ticker(chain)} ailleurs ?`, [
+    el("p", {}, "À la fin de l'échange, tout ce que vous recevez partira vers cette adresse :"), el("code", { class: "ex-address" }, payout),
+    el("p", {}, "Comparez-la avec l'original, du début à la fin. Cet envoi ne peut pas être annulé. Il ajoute des frais de réseau. Si l'échange échoue, vos pièces reviennent dans votre portefeuille ici."),
+    check.doubt && el("p", { class: "ex-alert" }, doubtful(chain)),
+    el("label", { for: "payout-password" }, "Votre mot de passe"), password], "Utiliser cette adresse");
+  const typed = password.value;
+  password.value = "";
+  return ok ? { payout, password: typed } : null;
+}
+const doubtful = (chain) => `Cette adresse ${ticker(chain)} n'a jamais servi, et une faute de frappe ne peut pas y être détectée. Si une seule lettre est fausse, les pièces sont perdues. Collez l'adresse, ne la recopiez pas à la main.`;
+
+async function confirmDeal(d, button) {
+  const { field, node } = payoutField(d.want);
+  const ok = await ask("Confirmer cet échange ?", [
+    el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", money(d.giveAmount, d.give)], ["Vous recevez", money(d.wantAmount, d.want)], ["Commission GPUbnb", "0 %"]])),
+    el("p", {}, "Votre dépôt part tout seul après cette confirmation."), node], "Confirmer et déposer");
+  if (!ok) return;
+  const where = await payoutOf(field, d.want, button);
+  if (where) await run(button, () => post("/api/confirm", { id: d.id, ...where }), "Échange confirmé.");
+}
+
 async function accept(o, button) {
+  const { field, node } = payoutField(o.give);
   const plan = el("select", {}, el("option", { value: "rapide" }, `rapide — environ ${isPublic() ? "2 h 30" : "12 minutes"}`), el("option", { value: "normal" }, `normal — environ ${isPublic() ? "5 heures" : "45 minutes"}`));
   const ok = await ask("Accepter cette offre ?", [
     el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", money(o.wantAmount, o.want)], ["Vous recevez", money(o.giveAmount, o.give)], ["Taux", rate(o.giveAmount, o.give, o.wantAmount, o.want)],
       ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(o.want, o.give)]])),
-    el("label", {}, "Si l'autre personne disparaît, vos pièces reviennent après un délai ", plan),
+    el("label", {}, "Si l'autre personne disparaît, vos pièces reviennent après un délai ", plan), node,
     el("p", {}, `L'autre personne doit confirmer. Elle dépose en premier, vous ensuite, automatiquement : laissez cet ordinateur allumé. ${FEE_NOTE}`)], "Accepter l'offre");
   if (!ok) return;
-  if (await run(button, () => post("/api/accept", { digest: o.digest, plan: plan.value }), "Demande envoyée. L'autre personne doit confirmer.")) location.hash = "echanges";
+  const where = await payoutOf(field, o.give, button);
+  if (where && await run(button, () => post("/api/accept", { digest: o.digest, plan: plan.value, ...where }), "Demande envoyée. L'autre personne doit confirmer.")) location.hash = "echanges";
 }
 
 // --- create an offer -------------------------------------------------------------------------
@@ -194,7 +228,7 @@ function drawSwaps() {
     el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", money(d.giveAmount, d.give)], ["Vous recevez", money(d.wantAmount, d.want)], ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(d.give, d.want)],
       ["Remboursement", isPublic() ? "automatique, plusieurs heures après, si l'autre disparaît" : d.plan === "rapide" ? "après environ 30 minutes si l'autre disparaît" : "après environ 1 h 50 si l'autre disparaît"]])),
     el("p", { class: "ex-note" }, `Vous déposez en premier. Laissez cet ordinateur allumé pendant l'échange. ${FEE_NOTE}`),
-    el("div", { class: "ex-actions" }, el("button", { class: "button button-primary", onclick: (e) => run(e.target, () => post("/api/confirm", { id: d.id }), "Échange confirmé.") }, "Confirmer l'échange"),
+    el("div", { class: "ex-actions" }, el("button", { class: "button button-primary", onclick: (e) => confirmDeal(d, e.target) }, "Confirmer l'échange"),
       el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/decline", { id: d.id }), "Demande refusée.") }, "Refuser")))),
   ...waiting.map((d) => { const maker = d.side === "maker"; return el("article", { class: "ex-card ex-swap" },
     el("header", {}, el("h2", {}, `${maker ? money(d.giveAmount, d.give) : money(d.wantAmount, d.want)} contre ${maker ? money(d.wantAmount, d.want) : money(d.giveAmount, d.give)}`), el("span", { class: "when" }, clock(d.at))),
@@ -236,6 +270,11 @@ function steps(s) {
     const r = theirs?.spend && !theirs.spend.refund ? theirs.spend : null;
     list.push(line(Boolean(r && r.confirmations >= theirs.final), Boolean(r || (mine?.deposit && theirs?.deposit)), `Réception de ${money(s.get.amount, s.get.chain)}`, r && `${count(r, theirs.final)} · ${r.txid}`));
   }
+  if (s.payout && !mine?.spend?.refund) {
+    const p = s.payout;
+    list.push(line(p.state === "sent", s.phase === "payout", p.state === "failed" ? "Envoi impossible : les pièces restent dans votre portefeuille ici" : p.state === "unknown" ? "Envoi signé, sans réponse du réseau : regardez l'adresse avant de recommencer" : p.amount ? `Envoi de ${money(p.amount, s.get.chain)} vers votre adresse` : "Envoi vers votre adresse",
+      [p.to, p.txid].filter(Boolean).join(" · ")));
+  }
   return el("ol", {}, ...list);
 }
 function card(s) {
@@ -244,13 +283,13 @@ function card(s) {
   const guard = s.guarded.length === 2 && s.role === "bob" ? "Le gardien peut terminer l'échange à votre place, même si cet ordinateur s'éteint."
     : s.guarded.includes(s.own) ? "Si cet ordinateur s'éteint trop longtemps, le gardien vous rembourse après le délai." : mine?.deposit ? "Laissez cet ordinateur allumé : le gardien n'a pas encore pris le relais." : null;
   const text = s.cancelled && !mine?.deposit ? "Annulation en cours." : s.phase === "prepare" ? "Préparation des frais de réseau."
-    : s.phase === "sweep" ? "Échange terminé, dernières pièces en route vers votre portefeuille." : null;
+    : s.phase === "sweep" ? "Échange terminé, dernières pièces en route vers votre portefeuille." : s.phase === "payout" ? "Échange réussi. Vos pièces partent vers l'adresse que vous avez donnée." : null;
   return el("article", { class: "ex-card ex-swap" },
     el("header", {}, el("h2", {}, `${money(s.give.amount, s.give.chain)} contre ${money(s.get.amount, s.get.chain)}`), el("span", { class: "when" }, `Commencé ${clock(s.createdAt * 1000)}`)),
     steps(s), text && el("p", { class: "ex-note" }, text), guard && s.phase === "run" && el("p", { class: "ex-note" }, guard),
     mine?.deposit && !mine.spend && left !== null && el("p", { class: "ex-note" }, left > 0 ? `Si l'autre personne disparaît, vos pièces reviennent dans ${duration(Math.ceil(left / 60) * 60)} environ.` : "Le délai est passé : remboursement automatique en cours."),
     s.error && el("p", { class: "ex-note wait-text" }, `Attente : ${s.error}`),
-    !mine?.deposit && !s.cancelled && s.phase !== "sweep" && el("div", { class: "ex-actions" }, el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/swap/cancel", { id: s.id }), "Annulation demandée. Vous ne déposerez rien.") }, "Annuler avant mon dépôt")));
+    !mine?.deposit && !s.cancelled && !["sweep", "payout"].includes(s.phase) && el("div", { class: "ex-actions" }, el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/swap/cancel", { id: s.id }), "Annulation demandée. Vous ne déposerez rien.") }, "Annuler avant mon dépôt")));
 }
 
 // --- wallet and networks ---------------------------------------------------------------------
@@ -349,7 +388,7 @@ $("form-send").addEventListener("submit", async (e) => {
   const ok = await ask("Envoyer ces pièces ?", [
     el("dl", { class: "ex-summary" }, ...summary([["Montant", money(quote.amount, chain)], ["À l'adresse", el("code", { class: "ex-address" }, to)], ["Frais de réseau, au plus", money(quote.fee, chain)], ["Commission GPUbnb", "0 %"]])),
     el("p", {}, "Comparez l'adresse avec l'original, du début à la fin. Un envoi ne peut pas être annulé."),
-    quote.doubt && el("p", { class: "ex-alert" }, `Cette adresse ${ticker(chain)} n'a jamais servi, et une faute de frappe ne peut pas y être détectée. Si une seule lettre est fausse, les pièces sont perdues. Collez l'adresse, ne la recopiez pas à la main.`),
+    quote.doubt && el("p", { class: "ex-alert" }, doubtful(chain)),
     el("label", { for: "send-password" }, "Votre mot de passe"), password], "Envoyer");
   const typed = password.value;
   password.value = "";

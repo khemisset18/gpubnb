@@ -2,6 +2,7 @@
 // Two users trade through the same HTTP interface as the page, on real nodes (hub, gateway and both agents running).
 //
 //   node e2e.mjs <hub directory> <port A> <port B> <give> <amount> <want> <amount> [scenario] [link host]
+// E2E_PAYOUT=<port C>: what A and B receive goes on to the wallet of a third user, C.
 // Scenarios: settle (default), refund (B's computer stops answering after A's deposit: see run-e2e.sh), cancel
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -31,6 +32,7 @@ const until = async (what, seconds, test) => {
   }
 };
 const [a, b] = [user(portA, "A"), user(portB, "B")];
+const c = process.env.E2E_PAYOUT ? user(process.env.E2E_PAYOUT, "C") : null;
 // Each user types the password when the page asks for it, also after a power cut. Test value, coins without value.
 const password = "essai-sans-valeur-7";
 const opened = async (u) => {
@@ -41,7 +43,7 @@ const opened = async (u) => {
 };
 const free = (s, chain) => BigInt(s.balances[chain]?.free ?? 0);
 
-for (const u of [a, b]) {
+for (const u of [a, b, c].filter(Boolean)) {
   const s = await u.state();
   if (!s.account) await u.post("/api/account", { name: `Testeur ${u.name}` });
   if (!s.linked) await u.post("/api/link", { code });
@@ -57,11 +59,19 @@ await Promise.all([[a, give], [b, want], ...["ethereum", "solana"].filter((c) =>
 const [a0, b0] = [await a.state(), await b.state()];
 log("funded", String(free(a0, give)), give, String(free(b0, want)), want);
 
+const c0 = c && await until("wallet C", 60, async () => { const s = await c.state(); return s.balances?.[give]?.ok && s.balances?.[want]?.ok && s; });
+const ownC = (s, chain) => BigInt(s.balances[chain].free) + BigInt(s.balances[chain].pending);
+const goesTo = (chain) => (c ? { payout: c0.balances[chain].receive, password } : {});
 const { digest } = await a.post("/api/offer", { give, giveAmount, want, wantAmount, hours: 1 });
 await until("offer seen by B", 20, async () => (await b.state()).offers.some((o) => o.digest === digest && !o.mine));
-const { id } = await b.post("/api/accept", { digest, plan: "rapide" });
+if (c) {
+  const refused = (body) => b.post("/api/accept", { digest, plan: "rapide", ...body }).then(() => { throw new Error("accepted a bad address or password"); }, () => {});
+  await refused({ ...goesTo(give), password: "wrong-password-9" });
+  await refused({ payout: c0.balances[want].receive, password });
+}
+const { id } = await b.post("/api/accept", { digest, plan: "rapide", ...goesTo(give) });
 await until("A is asked", 20, async () => (await a.state()).deals.some((d) => d.id === id && d.status === "TO_CONFIRM"));
-await a.post("/api/confirm", { id });
+await a.post("/api/confirm", { id, ...goesTo(want) });
 await until("both started", 40, async () => (await Promise.all([a, b].map((u) => u.state()))).every((s) => s.swaps.some((x) => x.id === id)));
 log("swap started", id);
 if (scenario === "cancel") {
@@ -88,4 +98,11 @@ const expected = scenario === "refund" ? "refunded" : "settled";
 const change = { A: { [give]: String(free(a1, give) - free(a0, give)), [want]: String(free(a1, want) - free(a0, want)) },
   B: { [give]: String(free(b1, give) - free(b0, give)), [want]: String(free(b1, want) - free(b0, want)) } };
 log(JSON.stringify({ result: done.map((s) => s.state), guarded: done.map((s) => s.guarded), change }));
+if (c && expected === "settled") {
+  await until("C has received both coins", 90, async () => { const s = await c.state(); return [give, want].every((x) => ownC(s, x) > ownC(c0, x)); });
+  const s = await c.state();
+  const got = Object.fromEntries([[want, 0], [give, 1]].map(([x, i]) => [x, { promised: done[i].get.amount, received: String(ownC(s, x) - ownC(c0, x)), signed: done[i].payout.amount, state: done[i].payout.state }]));
+  log(JSON.stringify({ C: got }));
+  if (Object.values(got).some((g) => g.received !== g.signed || g.state !== "sent" || BigInt(g.received) > BigInt(g.promised))) process.exit(1);
+}
 process.exit(done.every((s) => s.state === expected || (expected === "refunded" && s.state === "unexposed")) ? 0 : 1);

@@ -18,13 +18,42 @@ import sol_leg
 SERVERS = {
     "bitcoin": ["https://mempool.space/signet/api", "https://blockstream.info/signet/api"],
     "ethereum": ["https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.gateway.tenderly.co"],
-    "solana": ["https://api.devnet.solana.com", "https://solana-devnet.gateway.tatum.io"],
+    "solana": ["https://api.devnet.solana.com", "https://solana-devnet.api.onfinality.io/public"],
 }
+# Asked when the second server of the chain refuses a call. Never for the first one: two views must stay independent.
+SPARE = {"solana": "https://solana-devnet.gateway.tatum.io"}
 KEEP = 12  # seconds a view may be used again: free servers allow few calls
+
+
+class SameHead:
+    """Two honest Ethereum servers are often one block apart, so that their answers differ most of the time. Both are
+    read at the newest block that both have: the comparison stays exact, hash included. Further apart than LAG, or
+    with one server silent, each answers for itself, and the engine sees that they do not agree."""
+    LAG = 2
+
+    def __init__(self):
+        self.servers, self.at, self.height, self.lock = [], float("-inf"), None, threading.Lock()
+
+    def block(self, number: int):
+        with self.lock:
+            # The engine reads server 0, then server 1: the second one uses the height found for the first.
+            if time.monotonic() - self.at > (3 if number == 0 else 30):
+                try:
+                    heights = [int(ask("eth_blockNumber"), 16) for ask in self.servers]
+                    self.height = min(heights) if max(heights) - min(heights) <= self.LAG else None
+                except Fail:
+                    self.height = None
+                self.at = time.monotonic()
+            height = self.height
+        ask = self.servers[number]
+        return (ask("eth_getBlockByNumber", hex(height), False) if height is not None else None) \
+            or ask("eth_getBlockByNumber", "latest", False)
 
 
 class Checked:
     """JSON-RPC of an account chain. Nothing passes before the server has proved that it is on the test network."""
+
+    head, number, spare = None, 0, None
 
     def __init__(self, node, network: str):
         self.rpc, self.network, self.good, self.lock = node.rpc, network, None, threading.Lock()
@@ -37,7 +66,16 @@ class Checked:
                 require((str(int(found, 16)) if self.method == "eth_chainId" else found) == self.network,
                         "not the test network: refused")
                 self.good = found
-        return self.good if method == self.method else self.rpc(method, *params, **options)
+        if self.head and method == "eth_getBlockByNumber" and params[0] == "latest":
+            return self.head.block(self.number)
+        if method == self.method:
+            return self.good
+        try:
+            return self.rpc(method, *params, **options)
+        except Unreachable:
+            if self.spare is None:
+                raise
+            return self.spare(method, *params, **options)
 
 
 def open_nodes() -> dict[str, list]:
@@ -49,6 +87,13 @@ def open_nodes() -> dict[str, list]:
         if chain in ACCOUNT_CHAINS:
             for node in out[chain]:
                 node.rpc = Checked(node, CONTRACTS[chain]["network"])
+            if chain in SPARE:
+                other = kind({"chain": chain, "kind": "public", "url": SPARE[chain]})
+                out[chain][1].rpc.spare = Checked(other, CONTRACTS[chain]["network"])
+    head = SameHead()
+    for number, node in enumerate(out["ethereum"]):
+        head.servers.append(node.rpc.rpc)
+        node.rpc.head, node.rpc.number = head, number
     return out
 
 
@@ -105,6 +150,8 @@ class Sources:
             require(r["method"] in READ_ONLY, "method not allowed")
             if r["method"] in ("eth_sendRawTransaction", "sendTransaction"):
                 self.forget(chain)
+            if r["method"] == "getMultipleAccounts":  # the engine looks twice in a row
+                return self._keep(("rpc", chain, n, repr(r["params"])), lambda: node.rpc(r["method"], *r["params"]))
             return node.rpc(r["method"], *r["params"])
         raise Fail("not on public networks")
 
@@ -141,4 +188,4 @@ class Sources:
                             "networkId": NETWORK_IDS[chain], "active": True, "problem": None,
                             "contract": CONTRACTS.get(chain, {}).get("address"), "network": CONTRACTS.get(chain, {}).get("network")}
                     for chain in self.nodes}
-        return {"speed": SPEED, "profile": PROFILE, "mode": "TEST", "realFunds": False, "chains": self._keep(("info", ""), load, 40)}
+        return {"speed": SPEED, "profile": PROFILE, "mode": "TEST", "realFunds": False, "chains": self._keep(("info", ""), load, 120)}

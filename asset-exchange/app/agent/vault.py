@@ -150,7 +150,7 @@ class Locked:
         op = r["op"]
         if op == "status":
             return {"state": self.state()}
-        if op in ("create", "unlock", "backup", "password", "send"):
+        if op in ("create", "unlock", "backup", "password", "send", "payout"):
             with self.busy:  # one password at a time: 128 MiB each
                 if op == "create":
                     return self.create(r["password"], r.get("code"))
@@ -159,6 +159,9 @@ class Locked:
                 if op == "send":  # the only payment to somebody else: never without the password
                     require(self.vault is not None, "the vault is locked")
                     return self.vault.send(r)
+                if op == "payout":  # or this one, agreed before the swap: see Vault.forward
+                    require(self.vault is not None, "the vault is locked")
+                    return self.vault.payout(r["id"], r["chain"], r["to"])
                 if op == "backup":
                     return write_code(seed)
                 if op == "password":
@@ -171,8 +174,9 @@ class Locked:
 
 class Vault:
     def __init__(self, root: Path, seed: bytes):
-        self.root, self.seed, self.keys, self.lock = root, seed, {}, threading.Lock()
-        (root / "swaps").mkdir(mode=0o700, exist_ok=True)
+        self.root, self.seed, self.keys, self.lock, self.forwarding = root, seed, {}, threading.Lock(), threading.Lock()
+        for name in ("swaps", "payouts"):
+            (root / name).mkdir(mode=0o700, exist_ok=True)
         forget_keys(root)
         self.memory = memory_directory(root)
         self.memory.mkdir(mode=0o700)
@@ -333,6 +337,39 @@ class Vault:
         txid, raw = self._sign(chain, coins, outputs, r.get("branch"))
         return {"txid": txid, "raw": raw.hex()}
 
+    # What a swap brings can go on to an address of the user, typed with the password before the swap starts.
+    def _payout(self, swap: str) -> Path:
+        require(ID.fullmatch(swap) is not None, "bad swap id")
+        return self.root / "payouts" / f"{swap}.json"
+
+    def payout_of(self, swap: str) -> dict | None:
+        path = self._payout(swap)
+        return json.loads(path.read_text()) if path.exists() else None
+
+    def payout(self, swap: str, chain: str, to: str | None) -> dict:
+        path = self._payout(swap)
+        require(not (self.root / "swaps" / f"{swap}.json").exists(), "too late: this swap has started")
+        if to is None:
+            path.unlink(missing_ok=True)
+            return {}
+        own = self.accounts("wallet-main")[chain] if chain in ACCOUNT_CHAINS else self.spk(chain).hex()
+        require(destination.parse(chain, to).hex() != own, "this is the address of this wallet")
+        write_json(path, {"chain": chain, "to": to.strip()})
+        return {}
+
+    def forward(self, r: dict) -> dict:
+        """Signed once, to that address only, and never for more than the swap brought. Asked again: the same payment."""
+        with self.forwarding:
+            order, record = self.payout_of(r["id"]), self.opened(r["id"])
+            require(order is not None, "no address was given for this swap")
+            if "raw" not in order:
+                terms, leg = record["terms"], "short" if record["role"] == "alice" else "long"
+                require(terms[leg] == order["chain"] and 0 < int(r["amount"]) <= terms[leg + "Amount"], "more than this swap brought")
+                order |= self.send({**r, "chain": order["chain"], "to": order["to"]})
+                order |= {"amount": r["amount"], "points": [f"{c['txid']}:{c['vout']}" for c in r.get("coins", [])]}
+                write_json(self._payout(r["id"]), order)
+            return order
+
     def child(self, chain: str, coin: dict, fee: int) -> dict:
         require(chain in UTXO and 0 < fee <= CHAINS[chain]["fees"][-1] and coin["value"] > 2 * fee, "fee refused")
         txid, raw = self._sign(chain, [coin], [(coin["value"] - fee, self.spk(chain))], None)
@@ -379,6 +416,13 @@ class Vault:
             return self.open(r["id"], r["role"], r["terms"])
         if op == "deposit":
             return self.deposit(r["id"], r["coins"], r.get("branch"))
+        if op == "no-payout":
+            return self.payout(r["id"], "", None)
+        if op == "payout-of":
+            order = self.payout_of(r["id"])
+            return order and {k: order[k] for k in ("chain", "to")}
+        if op == "forward":
+            return self.forward(r)
         if op == "child":
             return self.child(r["chain"], r["coin"], r["fee"])
         if op == "gas":

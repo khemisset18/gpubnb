@@ -199,7 +199,13 @@ export class Exchange {
     return { id, plan, long: offer.giveAsset.chainId, short: offer.wantAsset.chainId, longAmount: offer.giveAmountAtomic, shortAmount: offer.wantAmountAtomic };
   }
 
-  async accept({ digest, plan }) {
+  // Where the coins of this swap go in the end: this wallet, or an address typed by the user with the password.
+  async payout(id, chain, { payout, password }) {
+    const to = String(payout ?? "").trim();
+    await this.askWallet(to ? { op: "payout", id, chain, to, password: String(password ?? "") } : { op: "payout", id });
+  }
+
+  async accept({ digest, plan, ...where }) {
     need(this.account, "Créez d'abord votre compte.");
     const offer = this.offer(digest);
     need(offer, "Cette offre n'est plus disponible.");
@@ -210,18 +216,20 @@ export class Exchange {
     await this.askWallet({ op: "affordable", give: offer.wantAsset.chainId, amount: offer.wantAmountAtomic, get: offer.giveAsset.chainId, getAmount: offer.giveAmountAtomic });
     const id = randomBytes(16).toString("hex");
     const { value: identity } = await this.askWallet({ op: "identity", id });
+    await this.payout(id, offer.giveAsset.chainId, where);
     this.deals[id] = { id, digest, offer, plan, side: "taker", peer: offer.maker, peerName: null, status: "REQUESTED", at: Date.now() };
     this.saveDeals();
     this.send(offer.maker, "TAKE", id, { digest, plan, taker: identity, name: this.account.name });
     return { id };
   }
 
-  async confirm(id) {
+  async confirm({ id, ...where }) {
     const deal = this.deals[id];
     need(deal?.side === "maker" && deal.status === "TO_CONFIRM", "Cette demande n'attend plus de réponse.");
     need(this.offer(deal.digest), "Votre offre n'est plus dans le carnet.");
     const o = deal.offer;
     await this.askWallet({ op: "affordable", give: o.giveAsset.chainId, amount: o.giveAmountAtomic, get: o.wantAsset.chainId, getAmount: o.wantAmountAtomic });
+    await this.payout(id, o.wantAsset.chainId, where);
     const { raw } = await this.askWallet({ op: "make-terms", ...this.swapOf(o, id, deal.plan), taker: deal.taker });
     this.withdraw(deal.digest); // one offer, one swap
     Object.assign(deal, { status: "TERMS_SENT", terms: raw, at: Date.now() });
@@ -366,12 +374,13 @@ export class Exchange {
       case "/api/offer": { const out = await this.publish(body); await this.sync(); return out; }
       case "/api/offer/cancel": this.withdraw(body.digest); await this.sync(); return {};
       case "/api/accept": { const out = await this.accept(body); await this.sync(); return out; }
-      case "/api/confirm": await this.confirm(body.id); await this.sync(); return {};
+      case "/api/confirm": await this.confirm(body); await this.sync(); return {};
       case "/api/decline": this.decline(body.id); await this.sync(); return {};
       case "/api/swap/cancel": return (await this.askWallet({ op: "cancel", id: body.id })).value;
       case "/api/guard": return (await this.askWallet({ op: "guard-state", id: body.id })).value;
       case "/api/faucet": { const v = (await this.askWallet({ op: "faucet", chain: body.chain })).value; this.cache.balances && (this.cache.balances.at = 0); return v; }
       case "/api/quote": return (await this.askWallet({ op: "quote", chain: body.chain, to: String(body.to ?? ""), amount: amountOf(body) })).value;
+      case "/api/address": return (await this.askWallet({ op: "check-address", chain: body.chain, to: String(body.to ?? "") })).value;
       case "/api/send": {
         const value = (await this.askWallet({ op: "send", chain: body.chain, to: String(body.to ?? ""), amount: atomic(body.amount), fee: atomic(body.fee), password: String(body.password ?? "") })).value;
         for (const k of ["balances", "sent"]) if (this.cache[k]) this.cache[k].at = 0;
@@ -427,6 +436,7 @@ export function explain(text) {
   if ((m = /^([a-z-]+): not enough coins/.exec(text))) return `Solde ${short(m[1])} insuffisant, frais de réseau compris.`;
   if ((m = /^([a-z-]+): amount outside/.exec(text))) return `Montant ${short(m[1])} hors des limites de test.`;
   if (/too short for this coin/.test(text)) return "Délai « rapide » trop court pour cette monnaie : choisissez « normal ».";
+  if (/too late: this swap/.test(text)) return "Trop tard pour changer l'adresse : l'échange a commencé.";
   if (/too late to cancel/.test(text)) return "Trop tard pour annuler : votre dépôt est déjà signé. Si l'autre disparaît, il vous revient automatiquement.";
   if (/no faucet/.test(text)) return "Pas de robinet sur les réseaux publics : envoyez des pièces de test à votre adresse.";
   if (/one payment per minute/.test(text)) return "Robinet : une demande par minute et par monnaie.";

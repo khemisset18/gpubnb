@@ -102,7 +102,7 @@ test("offer, acceptance, confirmation: each wallet starts once and only after ag
   await rounds(a, b);
   assert.equal(a.deals[id].status, "TO_CONFIRM");
   assert.ok(!ops(a).includes("start") && !ops(b).includes("start"), "nothing starts before the maker confirms");
-  await a.confirm(id);
+  await a.confirm({ id });
   await rounds(a, b);
   assert.equal(ops(a).filter((o) => o === "start").length, 1);
   assert.equal(ops(b).filter((o) => o === "start").length, 1);
@@ -118,7 +118,7 @@ test("terms refused by the taker's wallet start nothing", async (t) => {
   const { id } = await b.accept({ digest, plan: "rapide" });
   await rounds(a, b);
   b.refuse = "check-terms";
-  await a.confirm(id);
+  await a.confirm({ id });
   await rounds(a, b);
   assert.equal(b.deals[id].status, "REFUSED");
   assert.equal(a.deals[id].status, "DECLINED");
