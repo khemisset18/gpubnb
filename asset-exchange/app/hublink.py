@@ -67,6 +67,8 @@ def learn_speed() -> None:
             return
         except (OSError, ValueError, KeyError, http.client.HTTPException) as error:
             print(f"waiting for PC 1: {error}", file=sys.stderr, flush=True)
+            if os.getppid() != int(os.environ.get("GPUBNB_PARENT", os.getppid())):  # see common.orphan
+                raise SystemExit("started by a program that is gone") from None
             time.sleep(3)
 
 

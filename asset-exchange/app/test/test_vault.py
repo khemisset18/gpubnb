@@ -307,6 +307,39 @@ class VaultTest(unittest.TestCase):
         program.stdout.close()
         self.assertFalse(memory_directory(root).exists())
 
+    def test_a_second_start_leaves_the_open_vault_alone(self):
+        root, command = self.locked("twice").root, [sys.executable, str(APP / "agent" / "vault.py")]
+
+        def wait(op, want):
+            for _ in range(200):
+                try:
+                    if module_ask(root / "vault.sock", {"op": "status"})["state"] == want:
+                        return module_ask(root / "vault.sock", op) if op else None
+                except Fail:
+                    pass
+                time.sleep(0.02)
+            raise AssertionError(f"the vault never became {want}")
+        # The first one belongs to a program that will be killed without any warning.
+        parent = subprocess.Popen([sys.executable, "-c", "import os,subprocess,sys;"
+                                   "subprocess.run(sys.argv[1:], env=os.environ | {'GPUBNB_PARENT': str(os.getpid())})",
+                                   *command, str(root)], stdout=subprocess.DEVNULL)
+        self.addCleanup(parent.kill)
+        wait({"op": "unlock", "password": PASSWORD}, "locked")
+        wait({"op": "wallet"}, "ready")
+        second = subprocess.Popen([*command, str(root)], stdout=subprocess.PIPE)
+        self.addCleanup(second.kill)
+        time.sleep(1)
+        self.assertTrue(memory_directory(root).exists(), "the second one removed the keys of the first one")
+        wait({"op": "wallet"}, "ready")
+        parent.kill()
+        parent.wait()
+        self.assertEqual(second.stdout.readline(), b"ready\n", "the second one takes over once the first one is gone")
+        self.assertFalse(memory_directory(root).exists())
+        wait(None, "locked")
+        second.terminate()
+        second.wait(10)
+        second.stdout.close()
+
     def test_files_are_private(self):
         self.vault.open(SWAP, "alice", terms_for(self.me, self.peer))
         for path in self.root.rglob("*"):

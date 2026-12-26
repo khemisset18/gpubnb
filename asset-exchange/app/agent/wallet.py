@@ -25,7 +25,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import hublink  # noqa: E402  (asks the hub for the speed of the clock before anything else is imported)
 from common import (CHAINS, CONTRACTS, DECIMALS, GAS, GAS_PRICE, MAXIMUM, MINIMUM, PAY_AGAIN, PLANS, PROFILE,  # noqa: E402
-                    SLOW_SHORT, SPEED, TERMS_NETWORK, TICK, Fail, Unreachable, ask, require, serve, write_json)
+                    SLOW_SHORT, SPEED, TERMS_NETWORK, TICK, Fail, Unreachable, alone, ask, leave_with_parent,
+                    require, serve, write_json)
 
 from account_nodes import EthNode, SolNode  # noqa: E402
 from account_terms import ACCOUNT_CHAINS  # noqa: E402
@@ -715,6 +716,8 @@ class Wallet:
 def main():
     os.umask(0o077)
     root = Path(sys.argv[1])
+    held = alone(root / "wallet.lock")  # noqa: F841
+    leave_with_parent()
     while True:  # both programs start together
         try:
             ask(root / "vault" / "vault.sock", {"op": "wallet"})

@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import PROFILE, TICK, Fail, require, serve  # noqa: E402
+from common import PROFILE, TICK, Fail, alone, require, serve  # noqa: E402
 
 import sources  # noqa: E402
 from guardian import FINAL, Courier, Guardian  # noqa: E402
@@ -81,6 +81,7 @@ def main():
     os.umask(0o077)
     root = Path(sys.argv[1])
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    held = alone(root / "watch.lock")  # noqa: F841  one guardian
     watch = Watch(root)
     for number in (signal.SIGTERM, signal.SIGINT):
         signal.signal(number, lambda *_: watch.stop.set())

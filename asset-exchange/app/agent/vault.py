@@ -31,7 +31,7 @@ import threading
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import CHAIN_ID, CHAINS, GAS, GAS_PRICE, Fail, require, serve, write_json  # noqa: E402
+from common import CHAIN_ID, CHAINS, GAS, GAS_PRICE, Fail, alone, leave_with_parent, require, serve, write_json  # noqa: E402
 
 import destination  # noqa: E402
 import lockbox  # noqa: E402
@@ -476,12 +476,13 @@ def _signer_socket(path: Path, reply) -> None:
 def main():
     os.umask(0o077)
     root = Path(sys.argv[1])
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    require(root.stat().st_mode & 0o077 == 0, "the vault directory must be private")
+    held = alone(root / "vault.lock")  # noqa: F841  before Locked(), which removes the keys that a dead vault left
     # A thread waits for the order to stop. An ordinary handler can miss it: a signal that lands just before the main
     # thread goes to sleep in accept() is only looked at after the next request, and the keys stay open until then.
     ends = {signal.SIGTERM, signal.SIGINT, signal.SIGHUP}
     signal.pthread_sigmask(signal.SIG_BLOCK, ends)
-    root.mkdir(mode=0o700, parents=True, exist_ok=True)
-    require(root.stat().st_mode & 0o077 == 0, "the vault directory must be private")
     locked = Locked(root)
 
     def leave():
@@ -491,6 +492,7 @@ def main():
         finally:
             os._exit(0)  # pylint: disable=protected-access
     threading.Thread(target=leave, daemon=True).start()
+    leave_with_parent()
     print("ready", flush=True)
     serve(root / "vault.sock", locked.answer)
 

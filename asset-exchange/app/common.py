@@ -5,6 +5,7 @@ import json
 import os
 import socket
 import sys
+import time
 from decimal import Decimal
 from pathlib import Path
 
@@ -109,6 +110,38 @@ def ask(path, request: dict, timeout=60):
     if "error" in reply:
         raise ERRORS.get(reply.get("type"), Fail)(reply["error"])
     return reply["result"]
+
+
+def orphan() -> bool:
+    """The program that started this one is gone. server.mjs gives its number; nothing is checked without it."""
+    parent = os.environ.get("GPUBNB_PARENT")
+    return parent is not None and os.getppid() != int(parent)
+
+
+def alone(path: Path):
+    """One program at a time on these files: wait for the previous one to end. Keep the result until the end."""
+    import fcntl
+    held = open(path, "w")  # pylint: disable=consider-using-with
+    while True:
+        try:
+            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return held
+        except BlockingIOError:
+            if orphan():
+                raise SystemExit("started by a program that is gone") from None
+            time.sleep(0.2)
+
+
+def leave_with_parent() -> None:
+    """Stop, in the ordinary way, when the program that started this one is gone, killed or not."""
+    import signal
+    import threading
+
+    def look():
+        while not orphan():
+            time.sleep(1)
+        os.kill(os.getpid(), signal.SIGTERM)
+    threading.Thread(target=look, daemon=True).start()
 
 
 def serve(path: Path, answer, stop=None) -> None:

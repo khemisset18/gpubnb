@@ -402,7 +402,7 @@ export class Exchange {
     if (!existsSync(this.path("hub.json"))) this.save("hub.json", this.link);
     const run = (index, args) => {
       if (this.stopping) return;
-      const child = spawn("python3", ["-B", ...args], { cwd: HERE, stdio: ["ignore", "inherit", "inherit"] });
+      const child = spawn("python3", ["-B", ...args], { cwd: HERE, stdio: ["ignore", "inherit", "inherit"], env: { ...process.env, GPUBNB_PARENT: String(process.pid) } });
       this.children[index] = child;
       child.once("exit", () => { if (!this.stopping) setTimeout(() => run(index, args), 1500); }); // same files: it goes on where it was
     };
@@ -505,9 +505,10 @@ if (process.argv[1]?.endsWith("server.mjs")) {
   process.umask(0o077);
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const exchange = new Exchange(directory);
-  exchange.startWallet();
-  createExchangeServer(exchange, Number(port)).listen(Number(port), "127.0.0.1", () => console.log(`ready http://127.0.0.1:${port}/`));
   const loop = async () => { await exchange.sync(); setTimeout(loop, 1500); };
-  loop();
+  const server = createExchangeServer(exchange, Number(port));
+  // The port first: a second start of the same program must not touch the wallet of the first one.
+  server.once("error", (error) => { console.error(error.code === "EADDRINUSE" ? `Déjà démarré, ou port ${port} occupé.` : error); process.exit(1); });
+  server.listen(Number(port), "127.0.0.1", () => { console.log(`ready http://127.0.0.1:${port}/`); exchange.startWallet(); loop(); });
   for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => { exchange.stop(); process.exit(0); });
 }
