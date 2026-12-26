@@ -1,0 +1,13 @@
+ROUND 0 {'alice': ('running', ["funding sent: {'ok': True, 'errors': []}"]), 'bob': ('running', ["Alice's lock is not confirmed on every observer"])} eth 73 reste 700 base 58814 levels []
+ROUND 1 {'alice': ('running', []), 'bob': ('running', ["Alice's lock is not confirmed on every observer"])} eth 98 reste 675 base 2091 levels []
+ROUND 2 {'alice': ('running', []), 'bob': ('running', ["funding sent: {'ok': True, 'errors': []}"])} eth 123 reste 650 base 77 levels []
+ROUND 3 {'alice': ('running', []), 'bob': ('running', [])} eth 148 reste 625 base 7 levels []
+RAISED eth 332 reste 441 [3264802727]
+ROUND 4 {'alice': ('running', ["CLAIM_SHORT level 0: {'ok': True, 'errors': []}"]), 'bob': ('running', [])} eth 357 reste 416 base 24179639726 levels [0]
+ROUND 5 {'alice': ('running', ["CLAIM_SHORT level 1: {'ok': True, 'errors': []}"]), 'bob': ('running', [])} eth 382 reste 391 base 24179639726 levels [0, 1]
+ROUND 6 {'alice': ('running', ["CLAIM_SHORT level 2: {'ok': True, 'errors': []}"]), 'bob': ('running', [])} eth 407 reste 366 base 24179639726 levels [0, 1, 2]
+ROUND 7 {'alice': ('running', []), 'bob': ('running', ["CLAIM_LONG level 0: {'ok': True, 'errors': []}"])} eth 432 reste 341 base 24182951429 levels [0, 1, 2]
+ROUND 8 {'alice': ('running', []), 'bob': ('running', [])} eth 457 reste 316 base 24182951429 levels [0, 1, 2]
+ROUND 9 {'alice': ('running', []), 'bob': ('running', [])} eth 482 reste 291 base 24182951429 levels [0, 1, 2]
+ROUND 10 {'alice': ('settled', []), 'bob': ('settled', [])} eth 507 reste 266 base 24182951429 levels [0, 1, 2]
+{"scenario": "ethereum base fee above the first claim price", "pair": "litecoin:ethereum", "status": "PASS", "outcome": "SETTLED", "long": "claimed", "short": "claimed", "engine": {"alice": "settled", "bob": "settled"}, "rounds": 11, "crashes": [], "baseFeeWei": 3264802727, "claimLevels": [0, 1, 2], "seconds": 209.8}
