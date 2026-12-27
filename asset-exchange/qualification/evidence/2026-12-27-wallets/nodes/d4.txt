@@ -1,0 +1,1 @@
+10:22:59 settle ethereum 0.5 solana 1 exit=0 241s B done settled ethereum:d99/c65 solana:d3/c3  |246s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"ethereum":"-63000057351000","solana":"999984940"},"B":{"ethereum":"499930425724883903","solana":"-2021440"}}}|

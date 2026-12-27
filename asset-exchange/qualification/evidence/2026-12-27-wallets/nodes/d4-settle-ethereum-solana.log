@@ -1,0 +1,60 @@
+12s A /api/faucet: Robinet : une demande par minute et par monnaie.
+12s B /api/faucet: Robinet : une demande par minute et par monnaie.
+18s funded 5000000000000000000 ethereum 50000000000 solana
+26s swap started 6b1a1a2dfb942c00ca285f932c202ecd
+26s A prepare running undefined undefined  
+26s B run running undefined undefined  
+27s A run running undefined undefined  
+27s B run running ethereum:- solana:-  waiting for the guardian before any deposit
+31s A run running ethereum:- solana:-  
+33s a stranger pays for A: 0xb4bc1f1f527a690007ed3ec90a7cb63118257b5d9d655ddbe5402be0470c8555
+36s A run running ethereum:d1 solana:-  
+36s B run running ethereum:d1 solana:-  waiting for the guardian before any deposit
+133s A run running ethereum:d66 solana:-  
+133s B run running ethereum:d66 solana:-  waiting for the guardian before any deposit: 127.0.0.1:8700: received; 127.0.0.1:8701: received
+136s A run running ethereum:d68 solana:-  
+136s B run running ethereum:d68 solana:-  
+137s a stranger pays for B: 22Hj5zeGVeMfWTWKWpvjyPXjf8mwLwogjbRdxJ9bFaQeieBphYbTUZhTHaXepQKFgBne8mqs8oJRbiqtzQUDZxGE
+138s A run running ethereum:d69 solana:-  
+138s B run running ethereum:d70 solana:-  
+140s A run running ethereum:d71 solana:d3/c3  CLAIM_SHORT level 0: {'ok': True, 'errors': []}
+140s B run running ethereum:d71 solana:d3/c3  CLAIM_LONG level 0: {'ok': True, 'errors': []}
+142s A run running ethereum:d73/c1 solana:d3/c3  
+142s B run running ethereum:d73/c1 solana:d3/c3  
+145s A run running ethereum:d74/c1 solana:d3/c3  
+146s B run running ethereum:d75/c1 solana:d3/c3  
+148s A run running ethereum:d76/c1 solana:d3/c3  
+148s B run running ethereum:d77/c1 solana:d3/c3  
+151s A run running ethereum:d78/c1 solana:d3/c3  
+151s B run running ethereum:d78/c1 solana:d3/c3  
+153s A run running ethereum:d79/c1 solana:d3/c3  
+153s B run running ethereum:d79/c1 solana:d3/c3  
+155s A run running ethereum:d80/c1 solana:d3/c3  
+155s B run running ethereum:d81/c1 solana:d3/c3  
+157s A run running ethereum:d82/c1 solana:d3/c3  
+157s B run running ethereum:d83/c1 solana:d3/c3  
+159s B run running ethereum:d84/c1 solana:d3/c3  
+160s A run running ethereum:d84/c1 solana:d3/c3  
+161s A run running ethereum:d85/c1 solana:d3/c3  
+163s B run running ethereum:d85/c1 solana:d3/c3  
+165s A run running ethereum:d87/c1 solana:d3/c3  
+165s B run running ethereum:d87/c1 solana:d3/c3  
+167s A run running ethereum:d89/c1 solana:d3/c3  
+167s B run running ethereum:d89/c1 solana:d3/c3  
+169s A run running ethereum:d90/c1 solana:d3/c3  
+169s B run running ethereum:d91/c1 solana:d3/c3  
+171s A run running ethereum:d92/c1 solana:d3/c3  
+171s B run running ethereum:d92/c1 solana:d3/c3  
+175s A run running ethereum:d94/c1 solana:d3/c3  
+175s B run running ethereum:d94/c1 solana:d3/c3  
+177s A run running ethereum:d96/c1 solana:d3/c3  
+177s B run running ethereum:d96/c1 solana:d3/c3  
+179s A run running ethereum:d98/c1 solana:d3/c3  
+179s B run running ethereum:d98/c1 solana:d3/c3  
+184s A run running ethereum:d99/c1 solana:d3/c3  
+184s B run running ethereum:d99/c1 solana:d3/c3  
+237s A sweep settled ethereum:d99/c65 solana:d3/c3  
+237s B sweep settled ethereum:d99/c65 solana:d3/c3  
+241s A done settled ethereum:d99/c65 solana:d3/c3  
+241s B done settled ethereum:d99/c65 solana:d3/c3  
+246s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"ethereum":"-63000057351000","solana":"999984940"},"B":{"ethereum":"499930425724883903","solana":"-2021440"}}}

@@ -15,6 +15,7 @@
 | LTC → DOGE, DOGE → LTC | des deux côtés | réglés |
 | ETH → LTC, LTC → ETH | des deux côtés | réglés |
 | SOL → LTC, LTC → SOL | des deux côtés | réglés |
+| ETH → SOL | des deux côtés | réglé |
 | LTC → DOGE, pièces reçues renvoyées à un troisième portefeuille | non | réglé, montants vérifiés |
 | LTC → DOGE, l'autre disparaît, dépôt renvoyé à un troisième portefeuille | non | remboursé : 0,499944 LTC reçus sur 0,5, le reste en frais de réseau. Un premier essai n'est pas compté : script arrêté avant la dernière vérification (`r1`) |
 | ETH → LTC payé de l'extérieur, l'autre disparaît | oui | **interrompu** par manque de mémoire |
