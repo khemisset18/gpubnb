@@ -620,13 +620,26 @@ class RentalPreemptionSupervisor:
                 return False
         return True
 
-    def release_after_cleanup(self, session_id: str) -> list[RentalClaimRecord]:
+    def release_after_cleanup(
+        self, session_id: str, *, expected_spec: RentalResourceSpec | None = None,
+    ) -> list[RentalClaimRecord]:
         with self._lock:
             claims = self.claims.load()
             selected = sorted(
                 (claim for claim in claims.values() if claim.session_id == session_id),
                 key=lambda claim: claim.resource_id,
             )
+            if expected_spec is not None and (
+                len(selected) != 1
+                or selected[0].resource_id != expected_spec.resource_id
+                or selected[0].hardware_uuid.casefold() != expected_spec.hardware_uuid.casefold()
+                or selected[0].runtime_generation != expected_spec.runtime_generation
+                or selected[0].holder_id != expected_spec.holder_id
+                or selected[0].lease_id != expected_spec.lease_id
+                or selected[0].fencing_token != expected_spec.fencing_token
+                or session_id != expected_spec.session_id
+            ):
+                raise ExecutionControlError("rental_resource_release_claim_mismatch")
             for claim in selected:
                 with _resource_transition_lock(claim.resource_id):
                     if claim.state == "PREEMPTING":

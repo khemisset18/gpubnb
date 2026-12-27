@@ -1,3 +1,4 @@
+import { COMPUTE_BATCH_CONNECTION } from './compute-batch-contract.js';
 import { BookingStatus, JobStatus, JobType, MachineOperational, ModerationStatus, PaymentStatus, PrismaClient, ResourceAllocationStatus, SessionTerminationReason, WorkspaceSessionStatus } from '@prisma/client';
 import { config } from './config.js';
 import { confirmSettlement, requestSettlement } from './settlement-transactions.js';
@@ -213,7 +214,7 @@ export async function reconcileDevelopmentBookings(db: PrismaClient, now = new D
           nvidiaRuntimeAvailable: true,
         },
       },
-      workspaceSessions: { none: { machineWorkspace: { workspace: { slug: 'developer' } } } },
+      workspaceSessions: { none: { OR: [DEVELOPER_SESSION_FILTER, { connectionType: COMPUTE_BATCH_CONNECTION }] } },
     },
     select: { id: true, buyerId: true, listing: { select: { machineId: true } } },
     take: 50,
@@ -233,7 +234,7 @@ export async function reconcileDevelopmentBookings(db: PrismaClient, now = new D
         where: {
           id: booking.id,
           status: { in: [BookingStatus.FUNDED, BookingStatus.STARTING] },
-          workspaceSessions: { none: DEVELOPER_SESSION_FILTER },
+          workspaceSessions: { none: { OR: [DEVELOPER_SESSION_FILTER, { connectionType: COMPUTE_BATCH_CONNECTION }] } },
         },
         data: { status: BookingStatus.STARTING },
       });
@@ -266,7 +267,7 @@ export async function reconcileDevelopmentBookings(db: PrismaClient, now = new D
       status: { in: TERMINAL_JOB_STATUSES },
       booking: {
         status: { in: [BookingStatus.STARTING, BookingStatus.ACTIVE] },
-        workspaceSessions: { none: DEVELOPER_SESSION_FILTER },
+        workspaceSessions: { none: { OR: [DEVELOPER_SESSION_FILTER, { connectionType: COMPUTE_BATCH_CONNECTION }] } },
       },
     },
     select: { id: true, status: true, bookingId: true, machineId: true, result: true },
@@ -313,7 +314,7 @@ export async function reconcileDevelopmentBookings(db: PrismaClient, now = new D
           where: {
             id: job.bookingId,
             status: BookingStatus.STARTING,
-            workspaceSessions: { none: DEVELOPER_SESSION_FILTER },
+            workspaceSessions: { none: { OR: [DEVELOPER_SESSION_FILTER, { connectionType: COMPUTE_BATCH_CONNECTION }] } },
           },
           data: { status: BookingStatus.ACTIVE },
         })
@@ -321,7 +322,7 @@ export async function reconcileDevelopmentBookings(db: PrismaClient, now = new D
           where: {
             id: job.bookingId,
             status: { in: [BookingStatus.STARTING, BookingStatus.ACTIVE] },
-            workspaceSessions: { none: DEVELOPER_SESSION_FILTER },
+            workspaceSessions: { none: { OR: [DEVELOPER_SESSION_FILTER, { connectionType: COMPUTE_BATCH_CONNECTION }] } },
           },
           data: { status: BookingStatus.DEGRADED },
         });
@@ -365,7 +366,7 @@ export async function findExpiredActiveDeveloperBookings(db: PrismaClient, now: 
       // ever settling a booking that finished its rental normally. Scoped to only a LIVE
       // session, matching every other exclusivity guard in this file (see
       // reconcileDevelopmentBookings above).
-      workspaceSessions: { none: { ...DEVELOPER_SESSION_FILTER, status: { in: ACTIVE_DEVELOPER_SESSION_STATUSES } } },
+      workspaceSessions: { none: { OR: [{ ...DEVELOPER_SESSION_FILTER, status: { in: ACTIVE_DEVELOPER_SESSION_STATUSES } }, { connectionType: COMPUTE_BATCH_CONNECTION }] } },
       // Real gap found live (2026-09-02): this booking's own endsAt is unrelated to how long
       // its GPU_PROOF verification actually takes - a booking reaches ACTIVE via the
       // GPU_DIAGNOSTIC bypass (above) while a separate, slower GPU_PROOF job (the one that
@@ -405,7 +406,7 @@ export async function reconcileExpiredActiveDeveloperBookings(
         where: {
           id: booking.id,
           status: BookingStatus.ACTIVE,
-          workspaceSessions: { none: { ...DEVELOPER_SESSION_FILTER, status: { in: ACTIVE_DEVELOPER_SESSION_STATUSES } } },
+          workspaceSessions: { none: { OR: [{ ...DEVELOPER_SESSION_FILTER, status: { in: ACTIVE_DEVELOPER_SESSION_STATUSES } }, { connectionType: COMPUTE_BATCH_CONNECTION }] } },
           // Re-checked inside the transaction, not just the outer read above: a GPU_PROOF job
           // could be created (ensureComputePreparation) or start progressing in the gap
           // between that read and this write.

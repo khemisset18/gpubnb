@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <script src="i18n.js"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Travail Compute — GPUbnb</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="config.js"></script>
+  <script defer src="compute-batch.js"></script>
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="/">GPUbnb</a></header>
+  <main class="section shell">
+    <h1>Travail Compute</h1>
+    <p id="computeNotice" aria-live="polite">Vérification de la session…</p>
+    <p>Opération autorisée : addition de deux vecteurs entiers. Saisissez des valeurs séparées par des virgules.</p>
+    <button id="computeActivate" type="button" class="button button-primary" disabled>Ouvrir la session Compute</button>
+    <form id="computeForm">
+      <label for="computeA">Vecteur A</label>
+      <textarea id="computeA" required maxlength="48000" placeholder="1, -2, 3"></textarea>
+      <label for="computeB">Vecteur B</label>
+      <textarea id="computeB" required maxlength="48000" placeholder="4, 5, 6"></textarea>
+      <button id="computeRun" type="submit" class="button button-primary" disabled>Lancer le traitement GPU</button>
+    </form>
+    <button id="computeStop" type="button" class="button button-secondary" disabled>Arrêter la session</button>
+    <h2>Résultats et journaux</h2>
+    <div id="computeJobs"></div>
+  </main>
+</body>
+</html>

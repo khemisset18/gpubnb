@@ -21,7 +21,9 @@ from typing import Any, Callable
 from . import __version__
 from ._build_info import BUILD_COMMIT
 from .client import ApiClient, agent_request, heartbeat
+from .compute_batch import MAX_JOB_SECONDS, run_compute_batch, validate_vector_add
 from .gpu_rental_preemption import (
+    NvidiaGpuQuiescenceProbe,
     TRANSIENT_QUIESCENCE_REASONS,
     parse_rental_authority_sessions,
     resolve_session_resources,
@@ -772,6 +774,19 @@ def poll_and_run_diagnostic_once(
         })
 
 
+def compute_batch_deadline(value: object) -> float:
+    if not isinstance(value, str) or len(value) > 40:
+        raise RuntimeError("compute_batch_invalid_deadline")
+    try:
+        # Keep compatibility with Python 3.10, which does not parse a trailing Z.
+        timestamp = datetime.fromisoformat(value[:-1] + "+00:00" if value.endswith("Z") else value)
+        if timestamp.utcoffset() is None:
+            raise ValueError("timezone_required")
+        return timestamp.timestamp()
+    except (ValueError, OverflowError, OSError):
+        raise RuntimeError("compute_batch_invalid_deadline") from None
+
+
 def run_next_job(
     api: ApiClient,
     key: Any,
@@ -789,15 +804,20 @@ def run_next_job(
     lease_token = job.get("leaseToken")
     if not isinstance(attempt_id, str) or not attempt_id or not isinstance(lease_token, str) or len(lease_token) < 32:
         raise RuntimeError("job_lease_credentials_missing")
-    if job.get("type") not in {"GPU_DIAGNOSTIC", "WORKSPACE_PREPARE", "GPU_PROOF"}:
+    batch_job = job.get("type") == "COMPUTE_BATCH"
+    if job.get("type") not in {"GPU_DIAGNOSTIC", "WORKSPACE_PREPARE", "GPU_PROOF", "COMPUTE_BATCH"}:
         update_job(api, key, machine_id, job_id, attempt_id, lease_token, "REJECTED", "unsupported_job_type")
         return
     lease_stop = threading.Event()
     lease_fenced = threading.Event()
+    batch_stopped = threading.Event()
+    batch_cancelled = threading.Event()
 
     def refresh_job_lease() -> None:
         lease_path = f"/agent/jobs/{job_id}/lease"
-        while not lease_stop.wait(10):
+        if batch_job:
+            lease_path = f"/agent/jobs/{job_id}/control"
+        while not (lease_stop.wait(2) if batch_job else lease_stop.wait(10)):
             try:
                 # Short per-attempt timeout: this call sits behind a short-lived server
                 # lease (JOB_RECLAIM_AFTER_SECONDS), so a single hung/slow attempt at the
@@ -805,15 +825,23 @@ def run_next_job(
                 # window on a bad connection. A tighter timeout means more, faster
                 # attempts survive a real transient network blip instead of one attempt
                 # blocking until the lease is already gone.
-                agent_request(api, key, machine_id, lease_path, "POST", {
+                response = agent_request(api, key, machine_id, lease_path, "POST", {
                     "machineId": machine_id,
                     "attemptId": attempt_id,
                     "leaseToken": lease_token,
-                }, timeout=6)
+                }, timeout=2 if batch_job else 6)
+                if batch_job and response.get("cancelRequested") is not False:
+                    if response.get("cancelRequested") is True:
+                        batch_cancelled.set()
+                    batch_stopped.set()
+                    return
             except Exception as exc:
                 if "stale_job_attempt" in str(exc):
                     lease_fenced.set()
                     emit({"event": "job_fenced", "jobId": job_id, "attemptId": attempt_id})
+                    return
+                if batch_job:
+                    batch_stopped.set()
                     return
                 emit({
                     "event": "job_lease_refresh_error",
@@ -839,11 +867,14 @@ def run_next_job(
         # (dev-booking-reconciler.ts); only fall back to local config for a
         # renter-triggered re-run job that predates this parameter.
         image = str(parameters.get("diagnosticImage") or config.get("diagnosticImage") or "")
+    elif batch_job:
+        configured = config.get("computeBatchImage")
+        image = configured if isinstance(configured, str) else ""
     else:
         image = workspace_image(config, workspace_slug)
     lease_thread.start()
     try:
-        if job.get("type") in {"WORKSPACE_PREPARE", "GPU_PROOF"}:
+        if batch_job or job.get("type") in {"WORKSPACE_PREPARE", "GPU_PROOF"}:
             # A rental launch runs only the image the API's admission authority
             # admitted for its session; without that admission nothing is pulled.
             admitted_session = job.get("workspaceSession")
@@ -852,7 +883,91 @@ def run_next_job(
         else:
             update_job(api, key, machine_id, job_id, attempt_id, lease_token, "PREPARING")
             update_job(api, key, machine_id, job_id, attempt_id, lease_token, "RUNNING")
-        if job.get("type") == "GPU_PROOF":
+        if batch_job:
+            session = job.get("workspaceSession")
+            if workspace_slug != "compute" or not isinstance(session, dict) or not isinstance(session.get("id"), str) or not session["id"]:
+                raise RuntimeError("compute_batch_session_missing")
+            if parameters.get("workspaceSlug") != "compute":
+                raise RuntimeError("compute_batch_invalid_workspace")
+            deadline = compute_batch_deadline(parameters.get("deadlineAt"))
+            payload = parameters.get("batch")
+            validate_vector_add(payload)
+
+            def checkpoint() -> None:
+                if lease_fenced.is_set():
+                    raise RuntimeError("stale_job_attempt")
+                if batch_cancelled.is_set():
+                    raise RuntimeError("rental_cancel_requested")
+                if batch_stopped.is_set():
+                    raise RuntimeError("compute_batch_job_control_unavailable")
+                if time.time() >= deadline:
+                    raise RuntimeError("compute_batch_deadline_reached")
+
+            def confirm_job_control() -> None:
+                checkpoint()
+                control = agent_request(api, key, machine_id, f"/agent/jobs/{job_id}/control", "POST", {
+                    "machineId": machine_id, "attemptId": attempt_id, "leaseToken": lease_token,
+                }, timeout=2)
+                if control.get("cancelRequested") is True:
+                    raise RuntimeError("rental_cancel_requested")
+                if control.get("cancelRequested") is not False:
+                    raise RuntimeError("compute_batch_job_control_unavailable")
+                checkpoint()
+
+            def exact_resource() -> Any:
+                checkpoint()
+                raw = agent_request(api, key, machine_id, f"/agent/mining/{machine_id}/rental-authority", timeout=2)
+                authority = parse_rental_authority_sessions(raw)
+                specs = resolve_session_resources(authority, session["id"])
+                if len(specs) != 1:
+                    raise RuntimeError("compute_batch_requires_exactly_one_accelerator")
+                if authority[session["id"]]["status"] != "RUNNING":
+                    raise RuntimeError("compute_batch_work_session_not_running")
+                return specs[0]
+
+            confirm_job_control()
+            if deadline - time.time() <= MAX_JOB_SECONDS:
+                raise RuntimeError("compute_batch_deadline_too_close")
+            resource = exact_resource()
+            probe = NvidiaGpuQuiescenceProbe()
+            update_job(api, key, machine_id, job_id, attempt_id, lease_token, "PREPARING")
+
+            def before_run() -> None:
+                confirm_job_control()
+                if exact_resource() != resource:
+                    raise RuntimeError("compute_batch_resource_authority_changed")
+                # A batch cannot own the workspace-wide mining lifecycle.
+                # Starting/stopping miners and releasing leases remain with
+                # the workspace reconciler, never with an individual job.
+                probe.prove(resource.hardware_uuid)
+                update_job(api, key, machine_id, job_id, attempt_id, lease_token, "RUNNING")
+                confirm_job_control()
+                if deadline - time.time() <= MAX_JOB_SECONDS:
+                    raise RuntimeError("compute_batch_deadline_too_close")
+
+            batch = run_compute_batch(
+                payload, image=image, admitted_image_digest=session["admittedImageDigest"],
+                leased_gpu_uuid=resource.hardware_uuid, before_run=before_run, checkpoint=checkpoint,
+                session_id=session["id"],
+            )
+            try:
+                probe.prove(resource.hardware_uuid)
+            except Exception:
+                raise RuntimeError("compute_batch_cleanup_unverified") from None
+            confirm_job_control()
+            if exact_resource() != resource:
+                raise RuntimeError("compute_batch_resource_authority_changed")
+            result = {
+                "gpuDetected": True,
+                "summary": "compute_batch_complete",
+                "metrics": {
+                    "operation": batch["operation"], "elements": batch["elements"],
+                    "gpuMemoryBytes": batch["gpuMemoryBytes"],
+                    "valuesJson": json.dumps(batch["values"], separators=(",", ":")),
+                    "containerCleaned": batch["containerCleaned"], "gpuQuiescent": True,
+                },
+            }
+        elif job.get("type") == "GPU_PROOF":
             update_job(api, key, machine_id, job_id, attempt_id, lease_token, "PREPARING")
             update_job(api, key, machine_id, job_id, attempt_id, lease_token, "RUNNING")
             if not isinstance(session_value := job.get("workspaceSession"), dict) or not isinstance(session_value.get("id"), str):
@@ -979,6 +1094,7 @@ def run_next_job(
             return
         try:
             cancelled = str(exc) == "rental_cancel_requested"
+            cleanup_uncertain = batch_job and str(exc) == "compute_batch_cleanup_unverified"
             update_job(
                 api,
                 key,
@@ -986,7 +1102,7 @@ def run_next_job(
                 job_id,
                 attempt_id,
                 lease_token,
-                "CANCELLED" if cancelled else "FAILED",
+                "CANCELLED" if cancelled else ("QUARANTINED" if cleanup_uncertain else "FAILED"),
                 str(exc)[:100],
             )
         finally:

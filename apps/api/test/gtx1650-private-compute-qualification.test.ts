@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { decideBooking, decideLaunch, publicReasons, type AcceleratorSubject } from '../src/admission-authority.js';
+import { loadAdmissionRegistry } from '../src/admission-registry.js';
+import { EvidenceStore, fixtureRegistry, writeRegistry } from './admission-fixtures.js';
+
+// This checks the existing admission rules. Synthetic fixtures never ship in the runtime registry.
+const NOW = Date.parse('2026-12-27T19:09:00Z');
+const gpu: AcceleratorSubject = {
+  id: 'fixture-only-gtx1650', vendor: 'NVIDIA', model: 'NVIDIA GeForce GTX 1650',
+  vramMiB: 4096, driverVersion: '610.91', status: 'AVAILABLE', moderationStatus: 'CLEAR',
+};
+const zero = { accelerators: [gpu], quotedLamports: 0n };
+const deny = (result: ReturnType<typeof decideBooking>, reason: string) => {
+  assert.equal(result.allowed, false);
+  assert.ok(publicReasons(result.reasons).includes(reason), result.reasons.join(', '));
+};
+
+test('the shipped registry refuses the exact 30-minute public quote and an unqualified free test', () => {
+  const installed = loadAdmissionRegistry(fileURLToPath(new URL('../admission/registry.json', import.meta.url)));
+  assert.equal(installed.invalid, null);
+  const halfHourQuote = (10_000_000n * 1800n) / 3600n;
+  assert.equal(halfHourQuote, 5_000_000n);
+  deny(decideBooking(installed, 'OPEN', { ...zero, quotedLamports: halfHourQuote }, NOW), 'hardware_not_qualified');
+  deny(decideBooking(installed, 'EXPERIMENTAL', zero, NOW), 'hardware_not_qualified');
+  deny(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug: 'compute' }, NOW), 'hardware_not_qualified');
+});
+
+test('with complete synthetic evidence only, zero-cost Compute can pass while paid or unqualified launches cannot', () => {
+  const evidence = new EvidenceStore();
+  const registry = fixtureRegistry(evidence);
+  // A test fixture, NOT approval for real equipment or a registry to deploy.
+  const exp = registry.profiles.EXPERIMENTAL;
+  Object.assign(exp.hardware[0]!, { vendor: gpu.vendor, model: gpu.model, minVramMiB: 4096 });
+  Object.assign(exp.drivers[0]!, { vendor: gpu.vendor, version: gpu.driverVersion });
+  registry.offer = { mode: 'zero-royalty', combinations: [] };
+  const lab = loadAdmissionRegistry(writeRegistry(registry, evidence));
+  assert.equal(lab.invalid, null);
+  assert.equal(decideBooking(lab, 'EXPERIMENTAL', zero, NOW).allowed, true);
+  const launch = decideLaunch(lab, 'EXPERIMENTAL', { ...zero, workspaceSlug: 'compute' }, NOW);
+  assert.equal(launch.allowed, true);
+  assert.equal(launch.allowed && launch.bound.imageDigest, exp.images[0]!.digest);
+  deny(decideBooking(lab, 'EXPERIMENTAL', { ...zero, quotedLamports: 1n }, NOW), 'profile_disabled_in_zero_royalty_offer');
+  deny(decideBooking(lab, 'EXPERIMENTAL', { ...zero, accelerators: [{ ...gpu, driverVersion: '592.82' }] }, NOW), 'driver_not_qualified');
+  deny(decideLaunch(lab, 'EXPERIMENTAL', { ...zero, workspaceSlug: 'developer' }, NOW), 'engine_not_qualified');
+});

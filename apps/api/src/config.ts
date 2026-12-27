@@ -43,6 +43,13 @@ const schema = z.object({
   // Exists to unblock the private-beta two-machine test protocol (BETA_PRIVATE_TEST_PLAN.md)
   // without weakening the NODE_ENV==='production' guard on DEV_PAYMENT_BYPASS below.
   BETA_TEST_DEV_BYPASS: z.enum(['true', 'false']).default('false'),
+  // Optional public demo: one exact listing, authenticated renters, no escrow, and a pinned Compute image.
+  // Empty by default. Configuration is not admission; the registry still needs independently verified evidence.
+  BETA_FREE_COMPUTE_LISTING_ID: z.string().cuid().optional(),
+  BETA_FREE_COMPUTE_IMAGE_DIGEST: z.string().regex(/^sha256:[a-f0-9]{64}$/).optional(),
+  // Private Devnet qualification only. Production mode can never queue these jobs.
+  STAGING_COMPUTE_MACHINE_ID: z.string().cuid().optional(),
+  STAGING_COMPUTE_IMAGE_DIGEST: z.string().regex(/^sha256:[a-f0-9]{64}$/).optional(),
   DEV_DIAGNOSTIC_IMAGE: z.string().regex(/^ghcr\.io\/[a-z0-9._/-]+@sha256:[a-f0-9]{64}$/).optional(),
   // Clock-skew check on the heartbeat submission's OWN embedded timestamp
   // (agent's Date.now() at signing time vs the server's Date.now() at receipt) -

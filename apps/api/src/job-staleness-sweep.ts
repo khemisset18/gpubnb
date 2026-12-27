@@ -1,6 +1,7 @@
 import {
   BookingStatus,
   JobStatus,
+  JobType,
   MachineOperational,
   ModerationStatus,
   PaymentStatus,
@@ -98,7 +99,7 @@ export async function sweepStaleJobs(
           { status: { in: CLAIMED_STALE_STATUSES }, ...claimedStale },
         ],
       },
-      select: { id: true, status: true, bookingId: true, machineId: true },
+      select: { id: true, type: true, status: true, bookingId: true, machineId: true },
     });
 
     if (staleJobs.length === 0) return EMPTY_RESULT(cutoff);
@@ -139,11 +140,16 @@ export async function sweepStaleJobs(
 
     if (transitioned.length === 0) return EMPTY_RESULT(cutoff);
 
-    const affectedBookingIds = [...new Set(transitioned.map(job => job.bookingId))];
-    const claimedMachineIds = [...new Set(transitioned.filter(job => job.status !== JobStatus.QUEUED).map(job => job.machineId))];
+    // A subtask still in the queue has never owned the GPU. Its timeout
+    // must not change its parent work session, held slot or mining permissions.
+    // Once claimed, an absent cleanup receipt still triggers quarantine.
+    const affectsRental = transitioned.filter(job => job.type !== JobType.COMPUTE_BATCH || job.status !== JobStatus.QUEUED);
+    if (!affectsRental.length) return { ...EMPTY_RESULT(cutoff), jobsTimedOut, jobsFailed };
+    const affectedBookingIds = [...new Set(affectsRental.map(job => job.bookingId))];
+    const claimedMachineIds = [...new Set(affectsRental.filter(job => job.status !== JobStatus.QUEUED).map(job => job.machineId))];
     const claimedMachineIdSet = new Set(claimedMachineIds);
     const unclaimedMachineIds = [...new Set(
-      transitioned
+      affectsRental
         .filter(job => job.status === JobStatus.QUEUED && !claimedMachineIdSet.has(job.machineId))
         .map(job => job.machineId),
     )];

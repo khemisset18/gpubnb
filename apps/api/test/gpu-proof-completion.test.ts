@@ -336,3 +336,29 @@ withPrisma('completeGpuProofJob never mutates a booking that already reached a d
     await seed.cleanup();
   }
 });
+
+withPrisma('a repeated proof report cannot end or shorten a renter session after compatibility changes', async (prisma) => {
+  const seed = await seedBookedMachine(prisma, crypto.randomBytes(6).toString('hex'));
+  try {
+    const first = await completeGpuProofJob(prisma, seed.booking.id, seed.machine.id);
+    assert.ok(first.developerWorkspaceSessionId);
+    const before = await prisma.booking.findUniqueOrThrow({ where: { id: seed.booking.id } });
+    // The independent work environment already exists. The proof callback
+    // must not run the legacy proof-only early-release fallback on this retry.
+    await prisma.machine.update({ where: { id: seed.machine.id }, data: { dockerAvailable: false } });
+    for (const status of [WorkspaceSessionStatus.PREPARING, WorkspaceSessionStatus.STOPPING]) {
+      await prisma.workspaceSession.update({ where: { id: first.developerWorkspaceSessionId }, data: { status } });
+      const outcome = await completeGpuProofJob(prisma, seed.booking.id, seed.machine.id);
+      assert.equal(outcome.preservedRenterSessionId, first.developerWorkspaceSessionId);
+      assert.equal(outcome.changed, false);
+      assert.equal(outcome.machineReleased, false);
+      const after = await prisma.booking.findUniqueOrThrow({ where: { id: seed.booking.id } });
+      assert.equal(after.status, before.status);
+      assert.deepEqual(after.startsAt, before.startsAt);
+      assert.deepEqual(after.endsAt, before.endsAt);
+      assert.equal(await prisma.acceleratorAllocation.count({ where: { bookingId: seed.booking.id, status: ResourceAllocationStatus.RELEASED } }), 0);
+    }
+  } finally {
+    await seed.cleanup();
+  }
+});

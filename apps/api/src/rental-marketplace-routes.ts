@@ -1,3 +1,4 @@
+import { freeComputeBetaForListing } from './free-compute-beta.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { ListingResourceMode, type PrismaClient } from '@prisma/client';
 import type { Redis } from 'ioredis';
@@ -117,6 +118,7 @@ export function registerRentalMarketplaceRoutes(
     if (!listing) return reply.code(404).send({ error: 'listing_unavailable' });
     return {
       ...listing,
+      freeComputeBeta: freeComputeBetaForListing(config, listingId)?.maxMinutes ?? null,
       workspaces: compatibleWorkspaceChoices(listing.machine),
     };
   });
