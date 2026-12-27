@@ -158,6 +158,11 @@ jobs:
       - run: node --check apps/web/agentos.js
       - run: node --check apps/web/publish.js
       - run: node --check apps/web/choose-workspace.js
+      - run: node --test apps/web/choose-workspace-beta.test.js apps/web/compute-batch.test.js apps/web/free-rental.test.js
+      - name: Validate isolated Compute input on CPU
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Werror -fPIE -pie -Wl,-z,relro,-z,now,-z,noexecstack -o "$RUNNER_TEMP/compute-batch" containers/compute-batch/compute_batch.c -ldl
+          sh containers/compute-batch/tests/validate-input.sh "$RUNNER_TEMP/compute-batch"
       - run: node --check apps/web/rental-owner.js
       - run: node --check apps/web/i18n.js
       - name: Check interface translations (12 languages)

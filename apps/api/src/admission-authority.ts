@@ -237,14 +237,36 @@ async function bookingAccelerators(tx: Tx, bookingId: string, listingId: string)
 
 const DECISION_TTL_MS = 10 * 60_000;
 
-export async function admitBooking(tx: Tx, input: { profile: string; buyerId: string; listingId: string; acceleratorIds?: string[]; quotedLamports: bigint; endsAt: Date }, loaded = admissionRegistry(), nowMs = Date.now()): Promise<string> {
+export function assertFreeComputeAdmission(loaded: LoadedAdmissionRegistry, subject: {
+  profile: string; quotedLamports: bigint; accelerators: AcceleratorSubject[]; imageDigest: string;
+}, nowMs: number): void {
+  if (subject.profile !== 'EXPERIMENTAL' || subject.quotedLamports !== 0n || subject.accelerators.length !== 1) {
+    throw new AdmissionDeniedError(['free_compute_scope_mismatch']);
+  }
+  const compute = decideLaunch(loaded, 'EXPERIMENTAL', { ...subject, workspaceSlug: 'compute' }, nowMs);
+  if (!compute.allowed) throw new AdmissionDeniedError(compute.reasons);
+  if (compute.bound.imageDigest !== subject.imageDigest) throw new AdmissionDeniedError(['free_compute_image_mismatch']);
+}
+
+function freeComputeDigest(subject: unknown): string | null {
+  if (!subject || typeof subject !== 'object' || !('freeComputeBeta' in subject)) return null;
+  const beta = subject.freeComputeBeta;
+  if (!beta || typeof beta !== 'object' || !('imageDigest' in beta)
+      || typeof beta.imageDigest !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(beta.imageDigest)) {
+    throw new AdmissionDeniedError(['free_compute_scope_mismatch']);
+  }
+  return beta.imageDigest;
+}
+
+export async function admitBooking(tx: Tx, input: { profile: string; buyerId: string; listingId: string; acceleratorIds?: string[]; quotedLamports: bigint; endsAt: Date; freeComputeBeta?: { imageDigest: string } }, loaded = admissionRegistry(), nowMs = Date.now()): Promise<string> {
   const accelerators = await listingAccelerators(tx, input.listingId, input.acceleratorIds);
   if (input.acceleratorIds?.length && accelerators.length !== new Set(input.acceleratorIds).size) throw new AdmissionDeniedError(['accelerator_not_in_listing_machine']);
   const outcome = decideBooking(loaded, input.profile, { accelerators, quotedLamports: input.quotedLamports }, nowMs);
   if (!outcome.allowed) throw new AdmissionDeniedError(outcome.reasons);
+  if (input.freeComputeBeta) assertFreeComputeAdmission(loaded, { ...input, accelerators, imageDigest: input.freeComputeBeta.imageDigest }, nowMs);
   const decision = await tx.admissionDecision.create({ data: {
     scope: 'BOOKING', profile: input.profile as AdmissionProfileName, buyerId: input.buyerId, listingId: input.listingId,
-    registrySha256: loaded.sha256, subject: { accelerators: accelerators.map(item => item.id).sort(), ...outcome.bound },
+    registrySha256: loaded.sha256, subject: { accelerators: accelerators.map(item => item.id).sort(), ...outcome.bound, ...(input.freeComputeBeta ? {freeComputeBeta: input.freeComputeBeta} : {}) },
     expiresAt: new Date(Math.max(input.endsAt.getTime(), nowMs + DECISION_TTL_MS)),
   } });
   return decision.id;
@@ -253,7 +275,7 @@ export async function admitBooking(tx: Tx, input: { profile: string; buyerId: st
 export async function admitLaunch(tx: Tx, input: { bookingId: string; machineWorkspaceId: string }, loaded = admissionRegistry(), nowMs = Date.now()): Promise<string> {
   const booking = await tx.booking.findUnique({ where: { id: input.bookingId }, select: {
     id: true, buyerId: true, listingId: true, endsAt: true, quotedLamports: true, admissionProfile: true,
-    admissionDecision: { select: { revokedAt: true, expiresAt: true } },
+    admissionDecision: { select: { revokedAt: true, expiresAt: true, subject: true } },
   } });
   if (!booking) throw new AdmissionDeniedError(['booking_not_found']);
   if (!booking.admissionProfile || !booking.admissionDecision) throw new AdmissionDeniedError(['booking_not_admitted']);
@@ -261,6 +283,11 @@ export async function admitLaunch(tx: Tx, input: { bookingId: string; machineWor
   const machineWorkspace = await tx.machineWorkspace.findUnique({ where: { id: input.machineWorkspaceId }, select: { workspace: { select: { slug: true } } } });
   if (!machineWorkspace) throw new AdmissionDeniedError(['workspace_not_found']);
   const accelerators = await bookingAccelerators(tx, booking.id, booking.listingId);
+  const pinnedFreeCompute = freeComputeDigest(booking.admissionDecision.subject);
+  if (pinnedFreeCompute) {
+    if (machineWorkspace.workspace.slug !== 'compute') throw new AdmissionDeniedError(['free_compute_scope_mismatch']);
+    assertFreeComputeAdmission(loaded, { profile: booking.admissionProfile, quotedLamports: booking.quotedLamports, accelerators, imageDigest: pinnedFreeCompute }, nowMs);
+  }
   const outcome = decideLaunch(loaded, booking.admissionProfile, { accelerators, quotedLamports: booking.quotedLamports, workspaceSlug: machineWorkspace.workspace.slug }, nowMs);
   if (!outcome.allowed) throw new AdmissionDeniedError(outcome.reasons);
   const decision = await tx.admissionDecision.create({ data: {
@@ -278,7 +305,7 @@ export async function admitLaunch(tx: Tx, input: { bookingId: string; machineWor
 export async function assertBookingStillAdmitted(tx: Tx, bookingId: string, loaded = admissionRegistry(), nowMs = Date.now()): Promise<void> {
   const booking = await tx.booking.findUnique({ where: { id: bookingId }, select: {
     id: true, listingId: true, quotedLamports: true, admissionProfile: true,
-    admissionDecision: { select: { revokedAt: true } },
+    admissionDecision: { select: { revokedAt: true, subject: true } },
   } });
   if (!booking) throw new AdmissionDeniedError(['booking_not_found']);
   if (!booking.admissionProfile || !booking.admissionDecision) throw new AdmissionDeniedError(['booking_not_admitted']);
@@ -286,6 +313,9 @@ export async function assertBookingStillAdmitted(tx: Tx, bookingId: string, load
   const accelerators = await bookingAccelerators(tx, booking.id, booking.listingId);
   const outcome = decideBooking(loaded, booking.admissionProfile, { accelerators, quotedLamports: booking.quotedLamports }, nowMs);
   if (!outcome.allowed) throw new AdmissionDeniedError(outcome.reasons);
+  const pinnedFreeCompute = freeComputeDigest(booking.admissionDecision.subject);
+  if (pinnedFreeCompute) assertFreeComputeAdmission(loaded, {profile: booking.admissionProfile,
+    quotedLamports: booking.quotedLamports, accelerators, imageDigest: pinnedFreeCompute}, nowMs);
 }
 
 // Revokes every live decision whose subject is no longer admitted by the current

@@ -33,6 +33,16 @@ services:
       # sync:false so a manual toggle in the Render dashboard survives future blueprint syncs.
       - key: BETA_TEST_DEV_BYPASS
         sync: false
+      # Free Compute rental (0 SOL, Devnet): one machine and one image, both also required by
+      # the EXPERIMENTAL admission profile. Set FREE_COMPUTE_PUBLIC_ENABLED to "false" to close it.
+      - key: FREE_COMPUTE_PUBLIC_ENABLED
+        value: "true"
+      - key: STAGING_COMPUTE_ENABLE_LIFECYCLE
+        value: "true"
+      - key: STAGING_COMPUTE_MACHINE_ID
+        value: cmsiggruy0004df0tn669f6bn
+      - key: STAGING_COMPUTE_IMAGE_DIGEST
+        value: sha256:475ae30d8db023f60b976e021451faaaaecfe20bc715d5e2191539b4ba8e0625
       # Coins or pairs of the exchange closed during a problem: "solana", "dogecoin+solana", "all". Empty: nothing closed.
       - key: EXCHANGE_CLOSED
         sync: false

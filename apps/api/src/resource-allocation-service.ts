@@ -84,7 +84,7 @@ function canTransitionAllocation(
     target === ResourceAllocationStatus.RELEASED;
 }
 
-async function allocateInTransaction(
+export async function allocateBookingResourcesInTransaction(
   tx: Prisma.TransactionClient,
   input: AllocateBookingResourcesInput,
 ): Promise<BookingResourceAllocation> {
@@ -264,7 +264,7 @@ export async function allocateBookingResources(
     // behavior of Serializable under real contention, not a bug), so a shallow retry
     // budget here surfaces as a spurious resource_conflict for renters who never actually
     // conflicted with anyone.
-    return await runBookingTransaction(db, (tx) => allocateInTransaction(tx, input), {
+    return await runBookingTransaction(db, (tx) => allocateBookingResourcesInTransaction(tx, input), {
       isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
       maxWait: 5_000,
       timeout: 10_000,

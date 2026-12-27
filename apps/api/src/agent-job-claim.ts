@@ -12,6 +12,7 @@ import {
   jobLeaseExpiresAt,
 } from './job-execution-lease.js';
 import { runBookingTransaction } from './booking-transaction-retry.js';
+import { COMPUTE_BATCH_CONNECTION } from './compute-batch-contract.js';
 
 const ACTIVE_JOB_BOOKINGS: BookingStatus[] = [
   BookingStatus.FUNDED,
@@ -37,6 +38,7 @@ const AGENT_JOB_SELECT = {
   status: true,
   parameters: true,
   workspaceSession: { select: { id: true, admissionDecision: { select: { imageDigest: true, revokedAt: true } } } },
+  computeBatchSession: { select: { id: true, admissionDecision: { select: { imageDigest: true, revokedAt: true } } } },
 } satisfies Prisma.JobSelect;
 
 type ClaimTransaction = Pick<
@@ -49,6 +51,7 @@ export interface AgentJobClaimOptions {
   agentVersion: string | null;
   now?: Date;
   reclaimAfterSeconds: number;
+  stagingComputeDigest?: string | undefined;
 }
 
 async function createAttempt(
@@ -88,7 +91,8 @@ async function grantLease(
   // The agent runs a launch job only with the image digest the admission authority
   // admitted for its session; a revoked or missing admission sends none, and the
   // agent then refuses to start anything.
-  const { workspaceSession, ...rest } = job;
+  const { workspaceSession: legacySession, computeBatchSession, ...rest } = job;
+  const workspaceSession = job.type === JobType.COMPUTE_BATCH ? computeBatchSession : legacySession;
   const admittedImageDigest = workspaceSession?.admissionDecision && !workspaceSession.admissionDecision.revokedAt
     ? workspaceSession.admissionDecision.imageDigest : null;
   return {
@@ -180,6 +184,22 @@ export async function claimNextAgentJobInTransaction(
     where: {
       machineId: options.machineId,
       status: JobStatus.QUEUED,
+      ...(options.stagingComputeDigest ? {
+        OR: [
+          { type: { not: JobType.COMPUTE_BATCH } },
+          { type: JobType.COMPUTE_BATCH,
+            computeBatchSession: {
+              is: { machineId: options.machineId, status: WorkspaceSessionStatus.RUNNING,
+                connectionType: COMPUTE_BATCH_CONNECTION,
+                expiresAt: { gte: new Date(now.getTime() + 40_000) },
+                admissionDecision: { imageDigest: options.stagingComputeDigest, revokedAt: null, expiresAt: { gt: now } },
+              },
+            },
+            booking: { status: BookingStatus.ACTIVE, quotedLamports: 0n,
+              endsAt: { gte: new Date(now.getTime() + 40_000) } },
+          },
+        ],
+      } : { type: { not: JobType.COMPUTE_BATCH } }),
       booking: {
         status: { in: ACTIVE_JOB_BOOKINGS },
         startsAt: { lte: new Date(now.getTime() + PREPARATION_LEAD_MS) },

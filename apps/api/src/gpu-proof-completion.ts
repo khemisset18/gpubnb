@@ -15,7 +15,8 @@ import { runBookingTransaction } from './booking-transaction-retry.js';
 import { ensureCompatibleMachineWorkspace } from './machine-workspace-catalog.js';
 
 export type GpuProofCompletionOutcome = {
-  bookingStatus: typeof BookingStatus.STARTING | typeof BookingStatus.COMPLETED;
+  bookingStatus: BookingStatus;
+  preservedRenterSessionId?: string;
   machineReleased: boolean;
   developerWorkspaceSessionId: string | null;
   developerPreparationQueued: boolean;
@@ -54,14 +55,57 @@ export async function completeGpuProofJob(
   bookingId: string,
   machineId: string,
 ): Promise<GpuProofCompletionOutcome> {
+  const trial = await db.booking.findFirst({
+    where: { id: bookingId, admissionProfile: 'EXPERIMENTAL', quotedLamports: 0n },
+    select: { admissionDecision: { select: { subject: true } } },
+  });
+  const subject = trial?.admissionDecision?.subject;
+  // The zero-quote demo explicitly admits the pinned Compute image only. Never
+  // move it into Developer's activation grace window after the proof completes.
+  const computeOnlyTrial = !!subject && typeof subject === 'object'
+    && !Array.isArray(subject) && Object.hasOwn(subject, 'freeComputeBeta');
   let developerWorkspaceCompatible = null;
-  try {
-    developerWorkspaceCompatible = await ensureCompatibleMachineWorkspace(db, machineId, 'developer');
-  } catch (error) {
-    if (!(error instanceof Error) || error.message !== 'developer_workspace_incompatible') throw error;
+  if (!computeOnlyTrial) {
+    try {
+      developerWorkspaceCompatible = await ensureCompatibleMachineWorkspace(db, machineId, 'developer');
+    } catch (error) {
+      if (!(error instanceof Error) || error.message !== 'developer_workspace_incompatible') throw error;
+    }
   }
 
   return runBookingTransaction(db, async (tx) => {
+    // A work session, unlike the GPU_PROOF container, has its own lifecycle.
+    // The verified proof may arrive again while the session is being prepared,
+    // is in use, or is still awaiting cleanup. Never rewind its clock or release
+    // its allocation through the proof-only completion path.
+    const renterSession = await tx.workspaceSession.findFirst({
+      where: {
+        bookingId, machineId,
+        status: { in: [
+          WorkspaceSessionStatus.RESERVED, WorkspaceSessionStatus.PREPARING,
+          WorkspaceSessionStatus.READY, WorkspaceSessionStatus.RUNNING,
+          WorkspaceSessionStatus.STOP_REQUESTED, WorkspaceSessionStatus.STOPPING,
+          WorkspaceSessionStatus.QUARANTINED,
+        ] },
+        OR: [
+          { job: { is: { type: JobType.WORKSPACE_PREPARE } } },
+          { connectionType: { not: null }, jobId: null },
+        ],
+      },
+      select: { id: true, booking: { select: { status: true } } },
+      orderBy: { id: 'asc' },
+    });
+    if (renterSession) {
+      return {
+        bookingStatus: renterSession.booking.status,
+        preservedRenterSessionId: renterSession.id,
+        machineReleased: false,
+        developerWorkspaceSessionId: null,
+        developerPreparationQueued: false,
+        changed: false,
+      };
+    }
+
     if (developerWorkspaceCompatible) {
       // Keep the booking alive and the GPU locked to it. The activation grace window
       // remains a hard upper bound if the persistent workspace never becomes openable.

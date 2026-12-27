@@ -144,6 +144,7 @@ enum JobType {
   GPU_DIAGNOSTIC
   WORKSPACE_PREPARE
   GPU_PROOF
+  COMPUTE_BATCH
 }
 
 enum JobStatus {
@@ -282,6 +283,8 @@ model User {
   machines Machine[]
   listings GpuListing[]
   bookings Booking[] @relation("BuyerBookings")
+  freeRentalRequestsOwned FreeGpuRentalRequest[] @relation("FreeGpuRentalOwner")
+  freeRentalRequestsMade FreeGpuRentalRequest[] @relation("FreeGpuRentalRenter")
   reviewsWritten Review[] @relation("ReviewsWritten")
   forumTopics ForumTopic[]
   forumPosts ForumPost[]
@@ -444,6 +447,7 @@ model GpuListing {
   title String @db.VarChar(120)
   description String @db.VarChar(3000)
   hourlyLamports BigInt
+  freeRentalEnabled Boolean @default(false)
   status ListingStatus @default(PENDING_GPU_VERIFICATION)
   resourceMode ListingResourceMode @default(FULL_MACHINE)
   minimumAccelerators Int?
@@ -454,6 +458,7 @@ model GpuListing {
   machine Machine @relation(fields: [machineId], references: [id])
   accelerators ListingAccelerator[]
   bookings Booking[]
+  freeRentalRequests FreeGpuRentalRequest[]
   @@index([status, createdAt])
   @@index([machineId, resourceMode, status])
 }
@@ -496,6 +501,7 @@ model Booking {
   machineAllocation MachineAllocation?
   acceleratorAllocations AcceleratorAllocation[]
   payment Payment?
+  freeRentalRequest FreeGpuRentalRequest?
   usageSamples UsageSample[]
   reviews Review[]
   jobs Job[]
@@ -604,6 +610,7 @@ model WorkspaceSession {
   machine Machine @relation(fields: [machineId], references: [id], onDelete: Restrict)
   machineWorkspace MachineWorkspace @relation(fields: [machineWorkspaceId], references: [id], onDelete: Restrict)
   job Job? @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  computeBatchJobs Job[] @relation("ComputeBatchSession")
   metrics WorkspaceMetric[]
   events WorkspaceSessionEvent[]
   agentosRuntimeGrants AgentosRuntimeGrant[]
@@ -674,6 +681,9 @@ model Job {
   logs JobLog[]
   artifacts JobArtifact[]
   workspaceSession WorkspaceSession?
+  computeBatchSessionId String?
+  computeBatchSession WorkspaceSession? @relation("ComputeBatchSession", fields: [computeBatchSessionId], references: [id], onDelete: Restrict)
+  @@index([computeBatchSessionId, status])
   @@index([renterId, createdAt])
   @@index([machineId, status, createdAt])
   @@index([status, leaseExpiresAt])
@@ -1277,4 +1287,34 @@ model AdmissionDecision {
   session WorkspaceSession? @relation("SessionAdmission")
   @@index([revokedAt, expiresAt])
   @@index([bookingId])
+}
+
+enum FreeRentalRequestStatus {
+  PENDING
+  ACCEPTED
+  REFUSED
+}
+
+model FreeGpuRentalRequest {
+  id String @id @default(cuid())
+  listingId String
+  ownerId String
+  renterId String
+  durationMinutes Int
+  requestedAt DateTime @default(now())
+  startsAt DateTime
+  endsAt DateTime
+  expiresAt DateTime
+  startsOnAcceptance Boolean @default(false)
+  status FreeRentalRequestStatus @default(PENDING)
+  decidedAt DateTime?
+  decidedBy String?
+  bookingId String? @unique
+  listing GpuListing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  owner User @relation("FreeGpuRentalOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  renter User @relation("FreeGpuRentalRenter", fields: [renterId], references: [id], onDelete: Restrict)
+  booking Booking? @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  @@index([listingId, status, expiresAt])
+  @@index([ownerId, status, requestedAt])
+  @@index([renterId, requestedAt])
 }

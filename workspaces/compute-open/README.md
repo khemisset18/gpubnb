@@ -31,3 +31,6 @@ Sans GPU, le test passe par llvmpipe et lavapipe : c'est ce que fait la CI (`.gi
 - les notices et la source correspondante livrées avec l'image ;
 - la publication par empreinte, qui relève d'une décision du propriétaire ;
 - un essai sur du matériel réel, avec le firmware admis par le profil firmware.
+
+Pour ne pas confondre le smoke CI (CPU ou rendu logiciel) avec un essai matériel,
+utiliser le [contrôle GPUbnb OS Moby dédié](QUALIFICATION.md).

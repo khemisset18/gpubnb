@@ -1,0 +1,88 @@
+import { admitBooking, admitLaunch, AdmissionDeniedError } from './admission-authority.js';
+import { COMPUTE_BATCH_CONNECTION, computeStagingGate } from './compute-batch-contract.js';
+import { FREE_COMPUTE_ACTIVATION_GRACE_MS, FreeRentalPersistenceError, type AdmitAndAllocateFreeCompute } from './free-rental-request-service.js';
+import { allocateBookingResourcesInTransaction, ResourceAllocationError } from './resource-allocation-service.js';
+
+/**
+ * Qualified adapter for the private free-request transaction. Do not register
+ * it on the live service until the proof/preemption/activation handshake is ready.
+ * This only creates a PREPARING work session and an exact reservation; neither
+ * the booking nor the digest is evidence of physical GPU readiness.
+ */
+export function buildFreeComputeStagingAllocator(
+  config: Parameters<typeof computeStagingGate>[0],
+): AdmitAndAllocateFreeCompute | undefined {
+  const gate = computeStagingGate(config);
+  if (!gate) return undefined;
+  return async (tx, input) => {
+    const now = new Date();
+    const startsAt = new Date(input.startsAtMs);
+    const endsAt = new Date(input.endsAtMs + FREE_COMPUTE_ACTIVATION_GRACE_MS);
+    if (input.quotedLamports !== 0n || startsAt <= now || endsAt <= startsAt
+        || input.endsAtMs - startsAt.getTime() !== input.durationMinutes * 60_000) {
+      throw new FreeRentalPersistenceError('invalid_free_rental_booking');
+    }
+    const listing = await tx.gpuListing.findFirst({
+      where: { id: input.listingId, machineId: gate.machineId, freeRentalEnabled: true, status: 'ACTIVE',
+        resourceMode: 'SELECTED_ACCELERATORS', accelerators: { some: { acceleratorId: input.acceleratorId } },
+        machine: { connectivity: 'ONLINE', moderationStatus: 'CLEAR', lastCudaProbeOk: true,
+          dockerAvailable: true, nvidiaRuntimeAvailable: true, lastHeartbeatAt: { gte: new Date(now.getTime() - 60_000) } } },
+      select: { id: true },
+    });
+    if (!listing) throw new FreeRentalPersistenceError('listing_unavailable');
+    const workspace = await tx.machineWorkspace.findFirst({
+      where: { machineId: gate.machineId, enabledByOwner: true, state: { in: ['READY','LIMITED'] },
+        workspace: { slug: 'compute', release: 'BETA' } },
+      select: { id: true },
+    });
+    if (!workspace) throw new FreeRentalPersistenceError('free_compute_runtime_not_qualified');
+    try {
+      const decision = await admitBooking(tx, { profile: 'EXPERIMENTAL', buyerId: input.renterId,
+        listingId: listing.id, acceleratorIds: [input.acceleratorId], quotedLamports: 0n, endsAt,
+        freeComputeBeta: { imageDigest: gate.digest } });
+      // Reuse the same row lock / exact-resource allocator as paid bookings. This
+      // transient status cannot be observed by a reconciler; it commits as FUNDED
+      // with zero amount and no Payment, escrow, signature or external action.
+      const booking = await tx.booking.create({
+        data: { buyerId: input.renterId, listingId: listing.id, startsAt, endsAt, quotedLamports: 0n,
+          status: 'AWAITING_DEPOSIT', expectedSeconds: input.durationMinutes * 60,
+          admissionProfile: 'EXPERIMENTAL', admissionDecisionId: decision,
+          idempotencyKey: `free-compute-request:${input.requestId}` },
+        select: { id: true },
+      });
+      const allocation = await allocateBookingResourcesInTransaction(tx, {
+        bookingId: booking.id, buyerId: input.renterId, acceleratorIds: [input.acceleratorId],
+      });
+      if (allocation.machineId !== gate.machineId || allocation.acceleratorIds.length !== 1
+          || allocation.acceleratorIds[0] !== input.acceleratorId) {
+        throw new FreeRentalPersistenceError('invalid_free_rental_booking');
+      }
+      await tx.booking.update({ where: { id: booking.id }, data: { status: 'FUNDED' } });
+      const launch = await admitLaunch(tx, { bookingId: booking.id, machineWorkspaceId: workspace.id });
+      const session=await tx.workspaceSession.create({ select:{id:true}, data: {
+        bookingId: booking.id, renterId: input.renterId, machineId: gate.machineId,
+        machineWorkspaceId: workspace.id, admissionDecisionId: launch,
+        status: 'PREPARING', isolationType: 'DOCKER', connectionType: COMPUTE_BATCH_CONNECTION,
+        resourceLimits: { networkAccess: 'NONE', maxRamMiB: 512, maxCpuCores: 1 },
+        preparationStep: 'WAITING_FOR_SEPARATE_GPU_PROOF',
+        preparationRequestedAt: now, expiresAt: endsAt,
+      }});
+      // A checked-out card stays held past the calendar end if the agent goes
+      // away. The exact mining resource is also the persistent admission
+      // guard used by the catalog and allocator, not a TTL-only Redis lock.
+      const resource=await tx.miningResource.updateMany({
+        where:{machineId:gate.machineId,acceleratorId:input.acceleratorId,kind:'GPU',
+          enabled:true,quarantined:false,activeRentalId:null},
+        data:{activeRentalId:session.id},
+      });
+      if(resource.count!==1)throw new FreeRentalPersistenceError('time_slot_unavailable');
+      return {bookingId:booking.id,reservedEndsAtMs:endsAt.getTime()};
+    } catch (error) {
+      if (error instanceof AdmissionDeniedError) throw new FreeRentalPersistenceError('free_compute_runtime_not_qualified');
+      if (error instanceof ResourceAllocationError && error.code === 'resource_conflict') {
+        throw new FreeRentalPersistenceError('time_slot_unavailable');
+      }
+      throw error;
+    }
+  };
+}

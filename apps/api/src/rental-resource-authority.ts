@@ -1,3 +1,4 @@
+import { COMPUTE_BATCH_CONNECTION } from './compute-batch-contract.js';
 import crypto from 'node:crypto';
 import {
   AcceleratorOperationalStatus,
@@ -408,9 +409,13 @@ export async function releaseRentalResourceAuthority(
 ): Promise<{ released: number }> {
   const session = await db.workspaceSession.findFirst({
     where: { id: sessionId, machineId },
-    select: { id: true, status: true, expiresAt: true },
+    select: { id: true, status: true, expiresAt: true, connectionType: true },
   });
   if (!session) throw new Error('rental_session_not_found');
+  // New Compute keeps resources held through a distinct signed, two-phase cleanup.
+  // Never let the historical release route treat a missing Redis lease as proof.
+  if (session.connectionType === COMPUTE_BATCH_CONNECTION) throw new Error('compute_cleanup_ack_required');
+
   const stoppable = session.status === WorkspaceSessionStatus.STOP_REQUESTED
     || session.status === WorkspaceSessionStatus.STOPPING
     || session.expiresAt <= now;

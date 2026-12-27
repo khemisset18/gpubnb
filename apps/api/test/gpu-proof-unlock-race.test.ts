@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BookingStatus, JobStatus, JobType, MachineOperational } from '@prisma/client';
+import { BookingStatus, JobStatus, JobType, MachineOperational, WorkspaceSessionStatus } from '@prisma/client';
 import type { PrismaClient } from '@prisma/client';
+import { COMPUTE_BATCH_CONNECTION } from '../src/compute-batch-contract.js';
 
 // Real bug found live during the private-beta two-machine test: a successful
 // GPU_PROOF/GPU_DIAGNOSTIC job used to move the booking straight to
@@ -203,13 +204,30 @@ test('Test F: a genuinely expired ACTIVE booking with no live Developer session 
     const where = query.args.where as {
       status: BookingStatus;
       endsAt: { lt: Date };
-      workspaceSessions: { none: { machineWorkspace: { workspace: { slug: string } } } };
+      workspaceSessions: { none: { OR: Array<{ machineWorkspace?: unknown; connectionType?: string; status?: { in: WorkspaceSessionStatus[] } }> } };
     };
     assert.equal(where.status, BookingStatus.ACTIVE);
-    assert.equal(where.workspaceSessions.none.machineWorkspace.workspace.slug, 'developer');
+    const protectedSessions = where.workspaceSessions.none.OR;
+    assert.equal(protectedSessions.length, 2);
+    const developer = protectedSessions.find((item) => item.machineWorkspace !== undefined);
+    assert.deepEqual(developer?.machineWorkspace, { workspace: { slug: 'developer' } });
+    assert.ok(developer?.status?.in.includes(WorkspaceSessionStatus.RUNNING));
+    for (const status of [WorkspaceSessionStatus.RESERVED, WorkspaceSessionStatus.STOP_REQUESTED,
+      WorkspaceSessionStatus.STOPPING, WorkspaceSessionStatus.QUARANTINED]) {
+      assert.ok(developer.status.in.includes(status), `expiry must retain the allocation while Developer is ${status}`);
+    }
+    assert.ok(!developer.status.in.includes(WorkspaceSessionStatus.COMPLETED));
+    assert.deepEqual(protectedSessions.find((item) => item.connectionType !== undefined), {
+      connectionType: COMPUTE_BATCH_CONNECTION,
+    });
     const bookingUpdate = calls.find((call) => call.area === 'tx.booking.updateMany');
     assert.ok(bookingUpdate);
     assert.equal((bookingUpdate.args.data as { status: BookingStatus }).status, BookingStatus.COMPLETED);
+    assert.deepEqual(
+      (bookingUpdate.args.where as { workspaceSessions: unknown }).workspaceSessions,
+      where.workspaceSessions,
+      'repeat both session exclusions in the atomic expiry update',
+    );
   } finally {
     config.BETA_TEST_DEV_BYPASS = previousBeta;
     config.ESCROW_PROGRAM_ID = previousEscrow;

@@ -1,3 +1,5 @@
+import { computeStagingGate } from './compute-batch-contract.js';
+import { freeComputeBetaForListing } from './free-compute-beta.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { ListingResourceMode, type PrismaClient } from '@prisma/client';
 import type { Redis } from 'ioredis';
@@ -117,6 +119,11 @@ export function registerRentalMarketplaceRoutes(
     if (!listing) return reply.code(404).send({ error: 'listing_unavailable' });
     return {
       ...listing,
+      freeComputeBeta: freeComputeBetaForListing(config, listingId)?.maxMinutes ?? null,
+      // Free requests are shown only where the server can really accept them.
+      freeRentalRequests: config.STAGING_COMPUTE_ENABLE_LIFECYCLE === 'true'
+        && computeStagingGate(config)?.machineId === listing.machine.id
+        && (await db.gpuListing.count({ where: { id: listingId, freeRentalEnabled: true } })) === 1,
       workspaces: compatibleWorkspaceChoices(listing.machine),
     };
   });

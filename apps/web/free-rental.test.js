@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+const code = readFileSync(new URL('./free-rental.js',import.meta.url),'utf8');
+const makeNode = tag => ({ tag, children:[], textContent:'', value:'', disabled:false, hidden:true, handlers:{},
+  append(...items){ this.children.push(...items); }, replaceChildren(...items){ this.children=items; },
+  addEventListener(event,fn){ this.handlers[event]=fn; } });
+const flat = node => [node, ...node.children.flatMap(flat)];
+const settle = async () => { for (let i=0;i<12;i++) await new Promise(resolve=>setImmediate(resolve)); };
+
+async function page({ data={}, search='?listing=listing1', refuse }={}) {
+  const calls=[];
+  const nodes=Object.fromEntries(['freeMessage','freeSend','freeRequest','freeRequestSection','freeOwnerSection','freeListings',
+    'freeRows','freeDuration','freeStart'].map(id=>['#'+id,makeNode(id)]));
+  const result={ acceptanceAvailable:true, listings:[], requests:[], ...data };
+  runInNewContext(code,{ URLSearchParams, Date, location:{search}, window:{GPUBNB_API_URL:'/api'}, setInterval:()=>1,
+    document:{ querySelector:s=>nodes[s], createElement:makeNode },
+    fetch:async(path,options)=>{
+      calls.push({path,method:options.method,body:options.body&&JSON.parse(options.body)});
+      if (refuse && (options.method!=='GET' || refuse.always)) return {ok:false,status:refuse.status,json:async()=>({error:refuse.error})};
+      return {ok:true,json:async()=>result};
+    } });
+  await settle();
+  const labels=()=>flat(nodes['#freeRows']).map(item=>item.textContent);
+  return { nodes, calls, labels, find:text=>flat(nodes['#freeRows']).concat(flat(nodes['#freeListings'])).find(item=>item.textContent===text) };
+}
+const base={ id:'req1', status:'PENDING', durationMinutes:30, listingTitle:'GTX 1650', renterName:'Satoshi',
+  startsOnAcceptance:true, startsAt:new Date(Date.now()+3e6).toISOString(), expiresAt:new Date(Date.now()+3e6).toISOString(), session:null };
+
+test('a renter asks for a duration without a date, and nothing financial is sent',async()=>{
+  const ui=await page();
+  assert.equal(ui.nodes['#freeRequestSection'].hidden,false);
+  ui.nodes['#freeDuration'].value='30';
+  ui.nodes['#freeRequest'].handlers.submit({preventDefault(){}});
+  await settle();
+  const post=ui.calls.find(call=>call.method==='POST');
+  assert.equal(post.path,'/api/staging/free-rental-listings/listing1/requests');
+  assert.deepEqual(post.body,{durationMinutes:30});
+});
+test('only the owner sees the decision buttons, and accepting posts that decision',async()=>{
+  assert.equal((await page({data:{requests:[{...base,role:'renter'}]}})).find('Accepter'),undefined);
+  const ui=await page({data:{requests:[{...base,role:'owner'}]}});
+  ui.find('Accepter').handlers.click();
+  await settle();
+  const post=ui.calls.find(call=>call.method==='POST');
+  assert.equal(post.path,'/api/staging/free-rental-requests/req1/decision');
+  assert.deepEqual(post.body,{decision:'ACCEPT'});
+});
+test('acceptance stays disabled while the runtime is not qualified',async()=>{
+  const ui=await page({data:{acceptanceAvailable:false,requests:[{...base,role:'owner'}]}});
+  assert.equal(ui.find('Accepter').disabled,true);
+  assert.equal(ui.find('Refuser').disabled,false);
+});
+test('an accepted request leads its renter, not the owner, to the Compute session',async()=>{
+  const accepted={...base,status:'ACCEPTED',session:{id:'s1',status:'READY'}};
+  const renter=await page({data:{requests:[{...accepted,role:'renter'}]}});
+  assert.equal(renter.find('Ouvrir ma session Compute').href,'compute-batch.html?id=s1');
+  const owner=await page({data:{requests:[{...accepted,role:'owner'}]}});
+  assert.equal(owner.find('Ouvrir ma session Compute'),undefined);
+  assert.ok(owner.find('Arrêter la session'));
+});
+test('an owner cannot ask for the own card and can open the listing to free requests',async()=>{
+  const ui=await page({data:{listings:[{id:'listing1',title:'GTX',freeRentalEnabled:false}]}});
+  assert.equal(ui.nodes['#freeRequestSection'].hidden,true);
+  ui.find('Ouvrir aux demandes gratuites').handlers.click();
+  await settle();
+  assert.deepEqual(ui.calls.find(call=>call.method==='PUT').body,{enabled:true});
+});
+test('the reason of a refusal is shown; signed-out visitors get a sign-in link',async()=>{
+  const ui=await page({refuse:{status:409,error:'free_rental_disabled'}});
+  ui.nodes['#freeDuration'].value='30';
+  ui.nodes['#freeRequest'].handlers.submit({preventDefault(){}});
+  await settle();
+  assert.match(ui.nodes['#freeMessage'].textContent,/n’accepte pas les demandes gratuites/);
+  const out=await page({refuse:{always:true,status:401}});
+  assert.equal(out.nodes['#freeMessage'].children[0].href,'auth.html?next=free-rental.html%3Flisting%3Dlisting1');
+});
