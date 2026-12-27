@@ -115,9 +115,11 @@ function alerts() {
 // What a swap costs in network fees, first try, for one side.
 function feesOf(give, get) {
   const [g, r] = [state.limits[give]?.fees, state.limits[get]?.fees];
-  return g && r ? `${money(g.deposit, give)} au dépôt, ${money(r.spend, get)} à la réception` : "indisponibles";
+  if (!g || !r) return "indisponibles";
+  // `extra`: locked on top of the amount, so that the other person receives exactly what the offer says.
+  return `${money(g.deposit, give)} au dépôt${g.extra ? ` et ${money(g.extra, give)} en plus pour que l'autre reçoive le montant exact` : ""}. ${r.extra ? "Vous recevez le montant exact" : `${money(r.spend, get)} à la réception, payés à part`}`;
 }
-const FEE_NOTE = "Si un réseau est encombré, votre portefeuille peut augmenter ces frais pour protéger vos pièces.";
+const FEE_NOTE = "Si un réseau est encombré, votre portefeuille peut augmenter ces frais pour protéger vos pièces. Le montant reçu peut alors baisser un peu.";
 
 // --- order book ------------------------------------------------------------------------------
 function options(select, chains, first) {

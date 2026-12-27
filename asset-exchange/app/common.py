@@ -43,6 +43,7 @@ MINIMUM = {"bitcoin": 2_000_000, "litecoin": 2_000_000, "dogecoin": 50 * COIN, "
            "pearl": 2_000_000, "ethereum": 10**16, "solana": 10**7}
 MAXIMUM = {"bitcoin": 5 * COIN, "litecoin": 100 * COIN, "dogecoin": 50_000 * COIN, "zcash": COIN, "bitcoin-cash": 5 * COIN,
            "pearl": 50 * COIN, "ethereum": 50 * 10**18, "solana": 500 * 10**9}
+EXTRA = {}  # real coins: put in the lock on top of the amount of the offer, see below
 FAUCET = {"bitcoin": COIN // 2, "litecoin": 10 * COIN, "dogecoin": 5_000 * COIN, "zcash": COIN // 10,
           "bitcoin-cash": COIN, "pearl": 5 * COIN, "ethereum": 5 * 10**18, "solana": 50 * 10**9}
 GAS = {"ethereum": 10**17, "solana": 10**7}  # put on the account of a swap for its fees; the rest comes back
@@ -105,6 +106,10 @@ if REAL:
                "ethereum": 5 * 10**14, "solana": 10**7}
     MAXIMUM = {"bitcoin": 20_000, "litecoin": 20_000_000, "dogecoin": 200 * COIN, "bitcoin-cash": 5_000_000, "zcash": 1_200_000, "pearl": 6 * COIN,
                "ethereum": 6 * 10**15, "solana": 16 * 10**7}
+    # The person receives what the offer says. So the one who gives also locks what the network will take from the other for
+    # the claim and for one payment to their own wallet (first level of fees; test_real.py compares). Ethereum and Solana take
+    # these fees from the account of the swap, not from the amount.
+    EXTRA = {"bitcoin": 1_180, "litecoin": 5_600, "dogecoin": 1_260_000, "bitcoin-cash": 10_520, "zcash": 100_000, "pearl": 920}
     MINIMUM, MAXIMUM = ({c: v for c, v in x.items() if c in NETWORK_IDS} for x in (MINIMUM, MAXIMUM))
 
 if PROFILE != "lab":
@@ -117,7 +122,7 @@ if PROFILE != "lab":
         # Only one public server shows the secret of a claim on Pearl: it must never have to be read there (pearl_node.py).
         require(not REAL or t["short"] != "pearl", "pearl: only as the coin of the maker")
         for leg in ("long", "short") if REAL else ():
-            require(MINIMUM[t[leg]] <= t[leg + "Amount"] <= MAXIMUM[t[leg]], f"{t[leg]}: amount outside the limits of real coins")
+            require(MINIMUM[t[leg]] <= t[leg + "Amount"] - EXTRA.get(t[leg], 0) <= MAXIMUM[t[leg]], f"{t[leg]}: amount outside the limits of real coins")
         _laboratory_check({**t, "network": "regtest"})
     swap_engine.check_terms = _check_terms  # before guardian.py, vault.py and wallet.py import it
 

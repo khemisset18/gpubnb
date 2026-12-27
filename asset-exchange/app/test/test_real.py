@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 os.environ.update(GPUBNB_NETWORKS="main-private", GPUBNB_REAL_FUNDS="I-accept-to-lose-them")
@@ -76,8 +77,8 @@ class RealTest(unittest.TestCase):
                     self.assertGreater((t["longLock"] - 1000) * CHAINS[long]["seconds"], left * 3)
 
     def test_the_amounts_are_capped_everywhere_even_in_the_vault(self):
-        for change in ({"longAmount": common.MAXIMUM["litecoin"] + 1}, {"longAmount": common.MINIMUM["litecoin"] - 1},
-                       {"shortAmount": common.MAXIMUM["dogecoin"] + 1}, {"shortAmount": 0}):
+        for change in ({"longAmount": common.MAXIMUM["litecoin"] + common.EXTRA["litecoin"] + 1}, {"longAmount": common.MINIMUM["litecoin"] + common.EXTRA["litecoin"] - 1},
+                       {"shortAmount": common.MAXIMUM["dogecoin"] + common.EXTRA["dogecoin"] + 1}, {"shortAmount": 0}):
             with self.assertRaisesRegex(Fail, "outside the limits"):
                 swap_engine.check_terms(self.terms(**change))
         self.assertIs(vault.check_terms, swap_engine.check_terms)
@@ -98,6 +99,19 @@ class RealTest(unittest.TestCase):
         for chain in COINS:
             self.assertGreater(common.MINIMUM[chain] - CHAINS[chain]["fees"][-1], vault.DUST[chain], chain)
             self.assertLessEqual(CHAINS[chain]["fees"][-1] * 3, common.MINIMUM[chain], chain)
+
+    def test_the_person_receives_what_the_offer_says(self):
+        self.assertEqual(set(common.EXTRA), set(vault.UTXO))
+        for chain in vault.UTXO:
+            self.assertEqual(common.EXTRA[chain], CHAINS[chain]["fees"][0] + vault.network_fee(chain, 1, 2), chain)
+        t = self.terms("bitcoin-cash", "zcash")
+        for leg, chain in (("long", "bitcoin-cash"), ("short", "zcash")):
+            left = t[leg + "Amount"] - CHAINS[chain]["fees"][0] - vault.network_fee(chain, 1, 2)
+            self.assertEqual(left, common.MINIMUM[chain])
+        w = wallets.Wallet.__new__(wallets.Wallet)
+        w.safety, w.coins = unittest.mock.Mock(), lambda c: {"coins": [{"value": 10**6 + vault.network_fee(c, 3, 2) + common.EXTRA[c] - 1}]}
+        with self.assertRaisesRegex(Fail, "not enough coins"):  # the one who gives needs it too
+            w.check_affordable("litecoin", 10**6, "dogecoin")
 
     def test_two_different_companies_answer_for_each_coin(self):
         nodes = sources.open_nodes()

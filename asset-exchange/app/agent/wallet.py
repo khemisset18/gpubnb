@@ -27,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import hublink  # noqa: E402  (asks the hub for the speed of the clock before anything else is imported)
-from common import (CHAINS, CONTRACTS, DECIMALS, GAS, GAS_PRICE, MAXIMUM, MINIMUM, PAY_AGAIN, PLANS, PROFILE, REAL,  # noqa: E402
+from common import (CHAINS, CONTRACTS, DECIMALS, EXTRA, GAS, GAS_PRICE, MAXIMUM, MINIMUM, PAY_AGAIN, PLANS, PROFILE, REAL,  # noqa: E402
                     SLOW_SHORT, SPEED, TERMS_NETWORK, TICK, Fail, Unreachable, alone, ask, leave_with_parent,
                     network_id, require, serve, write_json)
 
@@ -564,7 +564,7 @@ class Swap:
                 "createdAt": d["createdAt"], "endedAt": d.get("endedAt"), "cancelled": bool(d.get("cancelled")), "recovered": bool(d.get("recovered")),
                 "returning": bool(d.get("returning")), "payout": d.get("payout") and {k: d["payout"].get(k) for k in ("to", "state", "txid", "amount")},
                 "peer": d.get("peer"), "give": {"chain": self.terms[own], "amount": str(self.terms[own + "Amount"])},
-                "get": {"chain": self.terms[other], "amount": str(self.terms[other + "Amount"])},
+                "get": {"chain": self.terms[other], "amount": str(self.terms[other + "Amount"] - EXTRA.get(self.terms[other], 0))},
                 "own": own, "legs": self.live.get("legs") or d.get("legs") or {}, "guarded": sorted(d.get("guarded") or {}),
                 "guardians": [{"place": g.place, **{k: (self.watched.get(g.place) or {}).get(k) for k in ("state", "why", "at")}}
                               for g in self.wallet.hub.guards],
@@ -955,7 +955,7 @@ class Wallet:
         are in another wallet, which this program cannot look into."""
         self.safety.require_open(chain, other)
         require(not outside or chain in FROM_OUTSIDE, f"{chain}: cannot be paid from another wallet yet")
-        for c, need in ((chain, (0 if outside else amount) + (GAS[chain] * 2 if chain in GAS else 0 if outside else network_fee(chain, 3, 2))),
+        for c, need in ((chain, (0 if outside else amount + EXTRA.get(chain, 0)) + (GAS[chain] * 2 if chain in GAS else 0 if outside else network_fee(chain, 3, 2))),
                         (other, GAS[other] * 2 if other in GAS else 0)):
             if need:
                 free = self.balance_of(c, self.own["accounts"][c]) if c in GAS else sum(
@@ -980,15 +980,15 @@ class Wallet:
     def _expected(self, r, alice, bob):
         used = {r["long"], r["short"]} & set(ACCOUNT_CHAINS)
         terms = {"version": 1, "network": TERMS_NETWORK, "long": r["long"], "short": r["short"], "feeBps": 0,
-                 "alice": alice["public"], "bob": bob["public"], "longAmount": int(r["longAmount"]),
-                 "shortAmount": int(r["shortAmount"])}
+                 "alice": alice["public"], "bob": bob["public"], "longAmount": int(r["longAmount"]) + EXTRA.get(r["long"], 0),
+                 "shortAmount": int(r["shortAmount"]) + EXTRA.get(r["short"], 0)}
         if used:
             info = CONTRACTS or {c: {"network": i["network"], "address": i["contract"]}
                                  for c, i in self.hub.info()["chains"].items()}
             terms["accounts"] = {p: {c: k["accounts"][c] for c in sorted(used)} for p, k in (("alice", alice), ("bob", bob))}
             terms["contracts"] = {c: info[c] for c in sorted(used)}
         for leg in ("long", "short"):
-            require(MINIMUM[r[leg]] <= terms[leg + "Amount"] <= MAXIMUM[r[leg]], f"{r[leg]}: amount outside the test limits")
+            require(MINIMUM[r[leg]] <= int(r[leg + "Amount"]) <= MAXIMUM[r[leg]], f"{r[leg]}: amount outside the test limits")
         return terms
 
     def present(self, r, number: int) -> None:
@@ -1068,7 +1068,7 @@ class Wallet:
             return {"deposit": str(48_028 * first), "spend": str(48_028 * first)}
         if chain == "solana":
             return {"deposit": str(5_000 + 2_011_440), "spend": "5000"}
-        return {"deposit": str(network_fee(chain, 1, 2)), "spend": str(first)}
+        return {"deposit": str(network_fee(chain, 1, 2)), "spend": str(first)} | ({"extra": str(EXTRA[chain])} if chain in EXTRA else {})
 
     def answer(self, r):
         op = r["op"]
