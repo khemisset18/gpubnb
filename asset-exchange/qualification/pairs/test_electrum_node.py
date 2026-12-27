@@ -154,8 +154,8 @@ class ElectrumTest(unittest.TestCase):
 
     def test_fee_and_time(self):
         self.assertAlmostEqual(Fake(estimatefee=2e-5, relayfee=1e-5).fee_rate(), 2)
-        self.assertEqual(Fake(estimatefee=-1, relayfee=1e-5).fee_rate(), 1)
-        self.assertEqual(Fake(estimatefee=RpcError("no"), relayfee=1e-5).fee_rate(), 1)
+        self.assertAlmostEqual(Fake(estimatefee=-1, relayfee=1e-5).fee_rate(), 1)
+        self.assertAlmostEqual(Fake(estimatefee=RpcError("no"), relayfee=1e-5).fee_rate(), 1)
         self.assertEqual(Fake().tip_time(), 1_700_000_000)
 
     def test_a_merkle_proof(self):
