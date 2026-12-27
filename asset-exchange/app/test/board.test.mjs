@@ -5,7 +5,7 @@ import { mkdtempSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createBoard, LIMITS } from "../board.mjs";
+import { createBoard, LIMITS, readClosed } from "../board.mjs";
 import { writeAsk, writeMessage } from "../messages.mjs";
 import { readBody } from "../hub/gateway.mjs";
 import { generateMakerKey, signCancellation, signOffer } from "../../wallet-agent/p2p-book-signer.mjs";
@@ -146,4 +146,31 @@ test("what has ended leaves the book, and offers of another network are not show
   const u = person("Alice", "off");
   const foreign = u.book.addOffer(signed(a, { network: "regtest" }));
   return assert.rejects(u.accept({ digest: foreign, plan: "normal" }), /autre réseau/);
+});
+
+test("a pair closed by the site: nothing new starts, the other pairs go on, and it opens again", async (t) => {
+  assert.deepEqual(readClosed(" Solana, litecoin+dogecoin;"), ["solana", "dogecoin+litecoin"]);
+  const board = { now: createBoard() };
+  const { url } = await serve(t, board);
+  const [a, b] = [person("Alice", url), person("Bob", url)];
+  const { digest } = await a.publish(wanted);
+  await rounds(a, b);
+  const { id } = await b.accept({ digest, plan: "normal" });
+  await rounds(b, a);
+  const again = (closed) => { board.now = createBoard({ saved: JSON.parse(JSON.stringify(board.now.export())), closed: readClosed(closed) }); return rounds(a, b); };
+  await again("litecoin+dogecoin");
+  await assert.rejects(a.confirm({ id }), /LTC\/DOGE est fermée/);
+  await assert.rejects(a.publish(wanted), /fermée/);
+  const c = person("Carole", url);
+  await rounds(c);
+  await assert.rejects(c.accept({ digest, plan: "normal" }), /fermée/);
+  assert.ok((await a.publish({ ...wanted, want: "bitcoin", wantAmount: "0.0001" })).digest);
+  const k = generateMakerKey();
+  assert.equal(board.now.sync({ ask: ask(k), offers: [signed(k)] }).refused, 1, "an older program cannot add one either");
+  await again("");
+  await a.confirm({ id });
+  await a.sync();
+  await again("all");
+  assert.ok(!b.asked.includes("start"), "agreed, nothing paid yet: it does not start");
+  for (const odd of [null, 7, [null, {}], "all"]) { a.seen.closed = odd; a.needOpen("bitcoin", "solana"); }
 });

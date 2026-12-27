@@ -30,6 +30,8 @@ En test : personne d'indépendant n'a encore vérifié ce programme. Vous pouvez
 
 Monnaies ouvertes : BTC, LTC, DOGE, BCH, ZEC, PRL. ETH et SOL s'ouvriront quand leurs contrats seront installés. Monero est bloqué.
 
+Montants les plus petits : 0,00009 BTC, 0,003 LTC, 15 DOGE, 0,0003 BCH, 0,0012 ZEC, 0,006 PRL, 0,0005 ETH, 0,01 SOL. Plus bas, les frais de réseau pourraient manger les pièces.
+
 Payer avec Trust Wallet : sur le téléphone, scanner le code « Trust Wallet sur le téléphone », puis comparer l'adresse et le montant. Dans Chrome, copier l'adresse et le montant. PRL : bouton « Connecter » avec Keshi ou Oyster dans Chrome.
 
 Sur **chaque** ordinateur :

@@ -7,13 +7,15 @@
 import { randomBytes } from "node:crypto";
 import { createOfferBook } from "../core/src/p2p-offer-book.mjs";
 import { offerDigestHex } from "../core/src/offer.mjs";
+import { isClosed } from "./closed.mjs";
 import { openMessage, readAsk } from "./messages.mjs";
+export { readClosed } from "./closed.mjs";
 
 const HOUR = 3_600_000;
 export const LIMITS = Object.freeze({ offers: 300, live: 10, each: 40, offerBytes: 2500, life: 73 * HOUR, mailBytes: 8000, mailEach: 30, mailAll: 400_000, mailLife: HOUR, waiting: 300 });
 const NAME = /^(mainnet)$/;
 
-export function createBoard({ saved = null, save = () => {}, now = Date.now, limits = LIMITS } = {}) {
+export function createBoard({ saved = null, save = () => {}, now = Date.now, limits = LIMITS, closed = [] } = {}) {
   let { epoch = randomBytes(8).toString("hex"), next = 1, mail = [] } = saved ?? {};
   let book = createOfferBook();
   const fresh = (e) => e.offer.expiryUnixMs > now();
@@ -50,6 +52,7 @@ export function createBoard({ saved = null, save = () => {}, now = Date.now, lim
         const left = env.offer.expiryUnixMs - now();
         if (env.offer.maker !== me || !(left > 0 && left < limits.life) || size(env) > limits.offerBytes || known.size >= limits.offers
           || mine.length >= limits.each || mine.filter((d) => !ended.has(d)).length >= limits.live
+          || isClosed(closed, env.offer.giveAsset.chainId, env.offer.wantAsset.chainId)
           || ![env.offer.giveAsset, env.offer.wantAsset].every((a) => NAME.test(a.networkId))) throw new Error("refused");
         book.addOffer({ offer: env.offer, signature: env.signature });
         known.add(digest);
@@ -88,7 +91,7 @@ export function createBoard({ saved = null, save = () => {}, now = Date.now, lim
     const digest = book.stateDigest();
     if (digest !== before || next !== first || mail.length !== count) save({ ...book.export(), mail, next, epoch });
     if (digest !== before || next !== first) for (const wake of [...waiters.values()]) wake();
-    return { epoch, next, digest, refused, refusedMail, book: body.digest === digest ? null : book.export(),
+    return { epoch, next, digest, closed, refused, refusedMail, book: body.digest === digest ? null : book.export(),
       mail: mail.filter((m) => m.seq > after && m.env.message.to === me).slice(0, 50).map(({ seq, env }) => ({ seq, env })) };
   }
 

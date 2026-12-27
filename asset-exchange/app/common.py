@@ -98,11 +98,11 @@ if REAL:
     GAS = {c: v for c, v in {"ethereum": 15 * 10**14, "solana": 5_000_000}.items() if c in CONTRACTS}
     CHAINS["bitcoin"].update(fees=[400, 1_200, 3_000])
     CHAINS["litecoin"].update(fees=[3_000, 20_000, 100_000])
-    # A few euros and never more, checked by every program that signs. At the prices of 27 December 2026: 5 to 9 euros
-    # of BTC, 1 to 8 of LTC, 2 to 9 of DOGE, 1 to 9 of BCH,
-    # 4 to 9 of ZEC, 3 to 9 of ETH and of SOL, 2 to 8 of PRL.
-    MINIMUM = {"bitcoin": 10_000, "litecoin": 2_000_000, "dogecoin": 50 * COIN, "bitcoin-cash": 500_000, "zcash": 500_000, "pearl": 150_000_000,
-               "ethereum": 2 * 10**15, "solana": 5 * 10**7}
+    # A few euros and never more, checked by every program that signs. At the prices of 27 December 2026, the most is 8 to 9
+    # euros of each coin. The least is three times the dearest fee that may be needed to get the coins back when a network
+    # is crowded: below, they could be lost. On Ethereum and Solana the fees are on the account and not taken from the amount.
+    MINIMUM = {"bitcoin": 9_000, "litecoin": 300_000, "dogecoin": 15 * COIN, "bitcoin-cash": 30_000, "zcash": 120_000, "pearl": 600_000,
+               "ethereum": 5 * 10**14, "solana": 10**7}
     MAXIMUM = {"bitcoin": 20_000, "litecoin": 20_000_000, "dogecoin": 200 * COIN, "bitcoin-cash": 5_000_000, "zcash": 1_200_000, "pearl": 6 * COIN,
                "ethereum": 6 * 10**15, "solana": 16 * 10**7}
     MINIMUM, MAXIMUM = ({c: v for c, v in x.items() if c in NETWORK_IDS} for x in (MINIMUM, MAXIMUM))

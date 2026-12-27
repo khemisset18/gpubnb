@@ -18,6 +18,7 @@ import { freeFeePolicy } from "../../core/src/fee-policy.mjs";
 import { createOfferBook } from "../../core/src/p2p-offer-book.mjs";
 import { REAL_ENVIRONMENT, assertDirectOffer, listDirectPairs } from "../../core/src/exchange-policy.mjs";
 import { generateMakerKey, signCancellation, signOffer } from "../../wallet-agent/p2p-book-signer.mjs";
+import { isClosed } from "../closed.mjs";
 import { openMessage, writeAsk, writeMessage } from "../messages.mjs";
 import { askSocketText, readBody } from "../hub/gateway.mjs";
 import { askLink, LOOPBACK, PIN, saveJson, usable } from "../link.mjs";
@@ -251,12 +252,16 @@ export class Exchange {
     } catch { return false; } finally { this.locking = false; }
   }
 
+  // Closed for everybody while a problem is looked into (closed.mjs). What already runs goes on to its end.
+  needOpen(a, b) { need(!this.boardUrl || !isClosed(this.seen.closed, a, b), `${TICKERS[a]}/${TICKERS[b]} est fermée pour le moment, le temps de régler un problème.`); }
+
   // --- offers --------------------------------------------------------------------------------
   async publish({ give, giveAmount, want, wantAmount, hours, outside }) {
     need(this.account, "Créez d'abord votre compte.");
     need(Object.hasOwn(TICKERS, give) && Object.hasOwn(TICKERS, want) && give !== want, "Choisissez deux monnaies différentes.");
     const [giveAsset, wantAsset] = [asset(give), asset(want)];
     try { assertOpen({ giveAsset, wantAsset }); } catch { throw new Refused(`${TICKERS[give]}/${TICKERS[want]} n'est pas proposée : aucun échange direct assez sûr.`); }
+    this.needOpen(give, want);
     need(!REAL || want !== "pearl", "En argent réel, une offre peut donner des PRL, pas en demander. Pour recevoir des PRL, acceptez une offre qui en donne.");
     const life = Number(hours);
     need(Number.isInteger(life) && life >= 1 && life <= 72, "Durée de l'offre : 1 à 72 heures.");
@@ -316,6 +321,7 @@ export class Exchange {
     need(PLANS.includes(plan), "Choisissez un délai de remboursement.");
     need(!Object.values(this.deals).some((d) => d.digest === digest && ["REQUESTED"].includes(d.status)), "Vous avez déjà demandé cette offre.");
     assertOpen(offer);
+    this.needOpen(offer.giveAsset.chainId, offer.wantAsset.chainId);
     need(!REAL || offer.wantAsset.chainId !== "pearl", "Cette offre demande des PRL : ce sens n'est pas ouvert en argent réel.");
     await this.askWallet({ op: "affordable", give: offer.wantAsset.chainId, amount: offer.wantAmountAtomic, get: offer.giveAsset.chainId, getAmount: offer.giveAmountAtomic, outside: outside === true });
     const id = randomBytes(16).toString("hex");
@@ -332,6 +338,7 @@ export class Exchange {
     need(deal?.side === "maker" && deal.status === "TO_CONFIRM", "Cette demande n'attend plus de réponse.");
     need(this.offer(deal.digest), "Votre offre n'est plus dans le carnet.");
     const o = deal.offer;
+    this.needOpen(o.giveAsset.chainId, o.wantAsset.chainId);
     await this.askWallet({ op: "affordable", give: o.giveAsset.chainId, amount: o.giveAmountAtomic, get: o.wantAsset.chainId, getAmount: o.wantAmountAtomic, outside: outside === true });
     await this.payout(id, o.wantAsset.chainId, o.giveAsset.chainId, where);
     const { raw } = await this.askWallet({ op: "make-terms", ...this.swapOf(o, id, deal.plan), taker: deal.taker });
@@ -380,6 +387,7 @@ export class Exchange {
       JSON.parse(m.body);
       try {
         need(Date.now() - m.at < ANSWER_MS, "réponse trop ancienne");
+        this.needOpen(swap.long, swap.short);
         await this.askWallet(splice({ op: "check-terms", ...swap }, "terms", m.body));
       } catch (error) {
         if (LATER.test(error.message)) throw error;
@@ -413,7 +421,7 @@ export class Exchange {
     if (this.boardUrl) {
       const answer = await this.#askBoard("/sync", { ...this.#mine(), mail: sending, after: this.cursor, epoch: this.seen.epoch, digest: this.seen.digest }, 75_000);
       if (answer.epoch !== this.seen.epoch) { this.cursor = 0; this.save("cursor.json", 0); }
-      this.seen = { epoch: answer.epoch, digest: answer.digest };
+      this.seen = { epoch: answer.epoch, digest: answer.digest, closed: Array.isArray(answer.closed) ? answer.closed.slice(0, 60).map(String) : [] };
       return answer;
     }
     const mine = this.book.export();
@@ -492,7 +500,7 @@ export class Exchange {
     const chains = info.value?.chains ?? {};
     const pairs = directPairs().map(({ a, b, admissible, reason, detail }) => ({ a, b, reason, detail,
       admissible: admissible && Object.hasOwn(chains, a) && Object.hasOwn(chains, b),
-      stopped: (safety.error ? [{ key: "all", code: "watch", kept: false }] : safety.value?.pairs[[a, b].sort().join("+")] ?? [])
+      stopped: [...(this.boardUrl && isClosed(this.seen.closed, a, b) ? [{ key: "closed", code: "closed", kept: false }] : []), ...(safety.error ? [{ key: "all", code: "watch", kept: false }] : safety.value?.pairs[[a, b].sort().join("+")] ?? [])]
         .map(({ key, code, kept }) => ({ key, kept, text: STOPS[code] ?? code })) }));
     const offers = this.book.liveOffers().filter((o) => o.expiryUnixMs > Date.now() && ours(o) && pairs.some((p) => p.admissible
       && [p.a, p.b].includes(o.giveAsset.chainId) && [p.a, p.b].includes(o.wantAsset.chainId)))
@@ -587,7 +595,7 @@ export class Exchange {
 }
 
 // The reasons of safety.py, in the words of the page.
-const STOPS = { paused: "arrêtée par vous.", guardian: "un gardien nécessaire ne répond pas ou n'a plus de pièces pour les frais.", servers: "les deux sources de la blockchain ne sont pas d'accord, ou l'une ne répond pas.",
+const STOPS = { closed: "fermée pour tout le monde, le temps de régler un problème.", paused: "arrêtée par vous.", guardian: "un gardien nécessaire ne répond pas ou n'a plus de pièces pour les frais.", servers: "les deux sources de la blockchain ne sont pas d'accord, ou l'une ne répond pas.",
   old: "pas de bloc récent.", fees: "les frais de réseau sont trop élevés en ce moment.", unseen: "contrôle en cours.", watch: "le contrôle de sécurité a échoué.", networks: "les réseaux ne répondent pas.",
   disk: "le disque est presque plein.", file: "le fichier de sécurité était abîmé.", journal: "un journal d'échange était abîmé.", "swap-file": "un fichier d'échange était abîmé.", vault: "un fichier du coffre était abîmé.",
   reorganised: "la blockchain a remplacé des blocs déjà confirmés.", contract: "le contrat trouvé sur ce réseau n'est pas le nôtre.", lost: "un échange s'est mal terminé." };

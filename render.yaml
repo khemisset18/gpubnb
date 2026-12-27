@@ -33,6 +33,9 @@ services:
       # sync:false so a manual toggle in the Render dashboard survives future blueprint syncs.
       - key: BETA_TEST_DEV_BYPASS
         sync: false
+      # Coins or pairs of the exchange closed during a problem: "solana", "dogecoin+solana", "all". Empty: nothing closed.
+      - key: EXCHANGE_CLOSED
+        sync: false
       - key: DATABASE_URL
         sync: false
       - key: REDIS_URL

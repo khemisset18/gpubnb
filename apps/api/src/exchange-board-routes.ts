@@ -9,7 +9,7 @@ type Board = {
   wait(body: unknown): Promise<{ changed: boolean }>;
   export(): Record<string, unknown>;
 };
-type BoardModule = { createBoard(options: { saved?: unknown; save?: (state: unknown) => void }): Board };
+type BoardModule = { createBoard(options: { saved?: unknown; save?: (state: unknown) => void; closed?: string[] }): Board; readClosed(text: unknown): string[] };
 export type BoardStore = { get(key: string): Promise<string | null>; set(key: string, value: string): Promise<unknown> };
 
 const KEY = 'exchange:board:v1';
@@ -35,11 +35,11 @@ export function registerExchangeBoardRoutes(app: FastifyInstance, store: BoardSt
 
   const open = (): Promise<Board> => {
     opening ??= (async () => {
-      const { createBoard } = await import(pathToFileURL(path.join(directory, 'app/board.mjs')).href) as BoardModule;
+      const { createBoard, readClosed } = await import(pathToFileURL(path.join(directory, 'app/board.mjs')).href) as BoardModule;
       const text = await store.get(KEY);
       let saved: unknown = null;
       try { saved = text ? JSON.parse(text) : null; } catch { app.log.error('exchange_board_unreadable'); }
-      return createBoard({ saved, save });
+      return createBoard({ saved, save, closed: readClosed(process.env.EXCHANGE_CLOSED) });
     })().catch((error: unknown) => { opening = null; throw error; });
     return opening;
   };
