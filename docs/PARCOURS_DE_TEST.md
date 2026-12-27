@@ -1,6 +1,6 @@
 # Tester GPUbnb de A à Z
 
-État au 27 décembre 2026. Paiements en mode test, sans vraie monnaie. PC A : celui avec la carte GTX 1650. PC B : l'autre.
+État au 27 décembre 2026. Paiements de la location en mode test, sans vraie monnaie. L'échange peut se faire en argent réel, en test. PC A : celui avec la carte GTX 1650. PC B : l'autre.
 
 ## 1. Préparer le PC A
 
@@ -24,9 +24,28 @@
 
 GPUbnb ne prend rien et ne doit rien. Les auteurs des mineurs prélèvent leur part sur le minage de la personne qui mine : 1 % pour XMRig, 0,7 à 2 % pour lolMiner, affichés avant l'activation. Décision du propriétaire, 27 décembre 2026 : ces frais sont à la charge des utilisateurs, les mineurs sont gardés.
 
-## 4. Échange
+## 4. Échange, avec deux ordinateurs
 
-Pas sur le site : il faut encore le programme sur le PC, avec des pièces de test. Voir `asset-exchange/WALLET_WINDOWS_GUIDE.md`.
+En test : personne d'indépendant n'a encore vérifié ce programme. Vous pouvez perdre ce que vous envoyez. Quelques euros au plus.
+
+Monnaies ouvertes : BTC, LTC, DOGE, BCH, ZEC, PRL. ETH et SOL s'ouvriront quand leurs contrats seront installés. Monero est bloqué.
+
+Sur **chaque** ordinateur :
+
+1. Installer la dernière version de GPUbnb Host. Il faut aussi Ubuntu (`wsl --install -d Ubuntu`).
+2. Host > Échange > « Argent réel (en test) » > accepter le risque.
+3. Choisir un pseudo et un mot de passe. Noter le code de sauvegarde sur papier : sans lui et sans mot de passe, les pièces sont perdues.
+
+Puis :
+
+4. PC A : onglet « Créer une offre », vérifier, publier. Tout le monde voit cette offre.
+5. PC B : l'offre apparaît dans le carnet. « Accepter ».
+6. PC A : la demande arrive dans « Mes échanges ». Confirmer dans les 60 minutes ; le PC B doit alors rester allumé.
+7. Laisser les deux ordinateurs allumés jusqu'à « terminé » des deux côtés. Si l'autre disparaît, votre dépôt vous revient tout seul après le délai, ordinateur allumé.
+
+Le carnet commun est sur le serveur gratuit du site. Il s'endort quand personne ne s'en sert : la première connexion peut prendre une minute. Un échange commencé n'a plus besoin de lui.
+
+Une offre peut donner des PRL, pas en demander. Pour recevoir des PRL, accepter une offre qui en donne.
 
 ## Vérifié avant de vous donner ce guide
 
