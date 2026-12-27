@@ -4,6 +4,7 @@ mod agent_bridge;
 mod approved_miner_manifest;
 mod boot_switch;
 mod diagnostics;
+mod exchange_bridge;
 mod miner_installer;
 mod miner_paths;
 mod miner_process;
@@ -800,6 +801,37 @@ fn run_setup_action(action_id: String) -> Result<String, String> {
 }
 
 #[cfg(feature = "desktop-runtime")]
+fn exchange_locations(
+    app: &tauri::AppHandle,
+) -> Result<(std::path::PathBuf, std::path::PathBuf), String> {
+    use tauri::Manager;
+    let resources = app
+        .path()
+        .resource_dir()
+        .map_err(|_| "exchange_not_bundled")?;
+    let data = app
+        .path()
+        .app_local_data_dir()
+        .map_err(|_| "exchange_log_unavailable")?;
+    Ok((resources, data.join("exchange.log")))
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn exchange_status(app: tauri::AppHandle) -> Result<exchange_bridge::ExchangeStatus, String> {
+    let (resources, log) = exchange_locations(&app)?;
+    Ok(exchange_bridge::status(&resources, &log))
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn exchange_action(app: tauri::AppHandle, action: String) -> Result<(), String> {
+    let action = exchange_bridge::ExchangeAction::try_from(action.as_str())?;
+    let (resources, log) = exchange_locations(&app)?;
+    exchange_bridge::run(action, &resources, &log).map_err(Into::into)
+}
+
+#[cfg(feature = "desktop-runtime")]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -847,7 +879,9 @@ pub fn run() {
             boot_switch_settings_get,
             boot_switch_settings_save,
             boot_switch_tick,
-            boot_switch_answer
+            boot_switch_answer,
+            exchange_status,
+            exchange_action
         ])
         .run(tauri::generate_context!())
         .expect("failed to run GPUbnb Host");

@@ -10,7 +10,10 @@
       "allow": [
         { "url": "https://gpubnb.com/**" },
         { "url": "https://app.gpubnb.com/**" },
-        { "url": "https://gpubnb.netlify.app/**" }
+        { "url": "https://gpubnb.netlify.app/**" },
+        { "url": "http://127.0.0.1:7411/*" },
+        { "url": "http://127.0.0.1:7421/*" },
+        { "url": "http://127.0.0.1:7422/*" }
       ]
     }
   ]

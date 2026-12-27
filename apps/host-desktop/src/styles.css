@@ -250,3 +250,5 @@ h2 { margin-bottom: 0; font-size: 1.28rem; }
   .currency-selector { margin-top: 14px; }
   .performance-grid { grid-template-columns: 1fr; }
 }
+.exchange-page .actions { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.exchange-log { max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }

@@ -18,6 +18,9 @@
         "type": "embedBootstrapper",
         "silent": true
       }
+    },
+    "resources": {
+      "exchange/": "exchange/"
     }
   }
 }

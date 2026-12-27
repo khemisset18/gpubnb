@@ -10,6 +10,8 @@ on:
       - Cargo.lock
       - rust-toolchain.toml
       - scripts/windows/**
+      - asset-exchange/app/**
+      - asset-exchange/tools/**
       - gpubnb-os/vm-gpu/install/**
       - .github/workflows/host-windows-preflight.yml
   workflow_dispatch:
@@ -22,7 +24,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  exchange-package:
+    name: Exchange package (test mode)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash asset-exchange/tools/stage-host.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: host-exchange
+          path: apps/host-desktop/src-tauri/exchange
+          if-no-files-found: error
+          retention-days: 7
+
   windows-installer:
+    needs: exchange-package
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v6
@@ -79,6 +97,12 @@ jobs:
           if ($decoded.Length -lt 256) { throw 'Decoded bundle icon is unexpectedly small.' }
           [IO.File]::WriteAllBytes($target, $decoded)
           if (-not (Test-Path $target)) { throw 'Windows bundle icon was not generated.' }
+
+      - name: Add the exchange to the installer
+        uses: actions/download-artifact@v6
+        with:
+          name: host-exchange
+          path: apps/host-desktop/src-tauri/exchange
 
       - name: Install locked desktop dependencies
         working-directory: apps/host-desktop

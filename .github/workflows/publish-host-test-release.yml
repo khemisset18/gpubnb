@@ -14,6 +14,8 @@ on:
       - '.github/workflows/publish-host-test-release.yml'
       - 'scripts/verify-windows-release.ps1'
       - 'scripts/windows/**'
+      - 'asset-exchange/app/**'
+      - 'asset-exchange/tools/**'
 
 permissions:
   contents: write
@@ -23,7 +25,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  exchange-package:
+    name: Exchange package (test mode)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash asset-exchange/tools/stage-host.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: host-exchange
+          path: apps/host-desktop/src-tauri/exchange
+          if-no-files-found: error
+          retention-days: 7
+
   build:
+    needs: exchange-package
     name: Build ${{ matrix.label }}
     strategy:
       fail-fast: false
@@ -90,6 +108,13 @@ jobs:
           if (decoded.length < 256) throw new Error('Invalid icon');
           fs.writeFileSync(target, decoded);
           NODE
+
+      - name: Add the exchange to the installer
+        if: runner.os == 'Windows'
+        uses: actions/download-artifact@v6
+        with:
+          name: host-exchange
+          path: apps/host-desktop/src-tauri/exchange
 
       - name: Install locked dependencies
         working-directory: apps/host-desktop
@@ -248,6 +273,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v6
         with:
+          pattern: gpubnb-host-*
           path: release-assets
           merge-multiple: true
 

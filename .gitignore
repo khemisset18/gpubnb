@@ -16,3 +16,4 @@ apps/api/data/
 e2e/.agent-config/
 e2e/.api.pid
 qualification-evidence/
+apps/host-desktop/src-tauri/exchange/

@@ -2,6 +2,7 @@ import './i18n';
 import { invoke } from '@tauri-apps/api/core';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { bindBootSwitchCard, renderBootSwitchCard, startBootSwitch } from './boot-switch-ui';
+import { renderExchangePage, startExchangePage } from './exchange-ui';
 import { completeIntroduction, readOnboardingState } from './onboarding-state';
 import './boot-switch.css';
 import './styles.css';
@@ -113,7 +114,7 @@ type HostStatus = {
 };
 
 type MessageTone = 'info' | 'success' | 'error';
-type AppView = 'host' | 'mining';
+type AppView = 'host' | 'mining' | 'exchange';
 type DisplayCurrency = 'USD' | 'EUR' | 'JPY' | 'GBP' | 'CNY';
 
 const OFFICIAL_ORIGINS = new Set(['https://gpubnb.com', 'https://app.gpubnb.com', 'https://gpubnb.netlify.app']);
@@ -593,7 +594,7 @@ const bindMining = (
 const bindNavigation = (): void => {
   document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((button) => button.addEventListener('click', () => {
     const view = button.dataset.view;
-    if (view !== 'host' && view !== 'mining') return;
+    if (view !== 'host' && view !== 'mining' && view !== 'exchange') return;
     activeView = view;
     void refresh();
   }));
@@ -809,9 +810,10 @@ async function refresh(showLoading = true): Promise<void> {
     const progress = Math.round(Math.min(100, Math.max(0, status.progress)));
     const online = status.lifecycle === 'online';
     const stopped = status.lifecycle === 'emergency_stopped';
-    const sidebar = `<aside class="sidebar"><div class="brand"><span class="brand-mark">G</span><div><strong>GPUbnb Host</strong><small>Location et minage séparés</small></div></div>
+    const sidebar = `<aside class="sidebar"><div class="brand"><span class="brand-mark">G</span><div><strong>GPUbnb Host</strong><small>Location, minage et échange</small></div></div>
       <nav class="app-navigation" aria-label="Sections principales"><button class="${activeView === 'host' ? 'active' : ''}" data-view="host"><span>01</span><div><strong>GPUbnb</strong><small>Préparation et location</small></div></button>
-      <button class="${activeView === 'mining' ? 'active' : ''}" data-view="mining"><span>02</span><div><strong>Minage</strong><small>Cryptos et rendement</small></div></button></nav></aside>`;
+      <button class="${activeView === 'mining' ? 'active' : ''}" data-view="mining"><span>02</span><div><strong>Minage</strong><small>Cryptos et rendement</small></div></button>
+      <button class="${activeView === 'exchange' ? 'active' : ''}" data-view="exchange"><span>03</span><div><strong>Échange</strong><small>Direct, en mode test</small></div></button></nav></aside>`;
     const hostPage = `<section class="content"><header class="topbar"><div><p class="eyebrow">GPUbnb Host</p><h1>${online ? 'Votre machine est disponible.' : 'Préparez cet ordinateur.'}</h1><p class="lead">Cette page gère uniquement la préparation sécurisée et la location GPUbnb.</p></div>
       <div class="status-stack"><span class="status-pill ${status.lifecycle}">${lifecycleLabel(status.lifecycle)}</span><span class="badge">${escapeHtml(status.platform)} · ${escapeHtml(status.architecture)}</span></div></header>
       ${stopped ? '<section class="alert-card danger"><strong>Arrêt d’urgence actif</strong></section>' : ''}
@@ -827,7 +829,7 @@ async function refresh(showLoading = true): Promise<void> {
           ? renderMiningRuntime(coin, mining, installation, miningConfiguration, telemetry, thermalSafety)
           : `<section class="mining-runtime unavailable"><div><p class="eyebrow">${escapeHtml(selectedMiningCoin)}</p><h2>Profil sélectionné</h2></div><div class="mining-controls"><button class="primary" disabled>Démarrer le minage</button></div></section>`;
       })()}<p id="action-status" class="action-status" aria-live="polite"></p></section>`;
-    app.innerHTML = `<main class="layout">${sidebar}${activeView === 'host' ? hostPage : miningPage}</main>`;
+    app.innerHTML = `<main class="layout">${sidebar}${activeView === 'host' ? hostPage : activeView === 'mining' ? miningPage : renderExchangePage()}</main>`;
     bindNavigation();
     bindCatalog();
     if (activeView === 'host') {
@@ -835,6 +837,8 @@ async function refresh(showLoading = true): Promise<void> {
       bindActions(status);
       bindGpuRelease();
       bindBootSwitchCard();
+    } else if (activeView === 'exchange') {
+      startExchangePage();
     } else {
       const coin = MINING_CATALOG.find((entry) => entry.symbol === selectedMiningCoin);
       if (coin?.profileId) bindMining(coin, mining, installation, miningConfiguration);

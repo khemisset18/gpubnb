@@ -52,6 +52,10 @@ try {
         throw 'Installed Host tunnel sidecar is not a valid Windows PE file.'
     }
 
+    foreach ($file in @('exchange\PC1.cmd', 'exchange\programme\node', 'exchange\programme\node-LICENSE', 'exchange\programme\asset-exchange\app\run.sh')) {
+        if (-not (Test-Path (Join-Path $installDirectory $file) -PathType Leaf)) { throw "Published installer does not contain $file." }
+    }
+
     # The desktop app and the tunnel must start on a fresh Windows PC without
     # the Visual C++ Redistributable; the PyInstaller agent carries its own.
     $nativeExecutables = @(Get-ChildItem $installDirectory -Filter '*.exe' -File |
