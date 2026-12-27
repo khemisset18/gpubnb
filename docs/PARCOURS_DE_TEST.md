@@ -20,7 +20,9 @@
 
 ## 3. Minage
 
-« Minage », choisissez la machine et enregistrez un réglage. **Le lancement réel des mineurs n'est pas validé** : 4 Go de mémoire graphique ne suffisent pas pour toutes les monnaies.
+« Minage », choisissez la machine et enregistrez un réglage. Déjà validé sur le matériel du propriétaire (`PERSONAL_MINING_HARDWARE_VALIDATION.md`) : Monero avec XMRig, Alephium avec lolMiner, parts acceptées par le pool.
+
+GPUbnb ne prend rien. Les auteurs des mineurs, si : 1 % pour XMRig, 0,7 à 2 % pour lolMiner, prélevés sur le minage. Contraire à la règle « aucune redevance » : à remplacer ou à retirer.
 
 ## 4. Échange
 
@@ -32,4 +34,4 @@ Pas sur le site : il faut encore le programme sur le PC, avec des pièces de tes
 - Site : API prête, passage des workspaces ouvert (`/ws-health`), téléchargement de l'agent disponible.
 - Fichier de liaison : essayé quatre fois avec un faux agent, dont trois refus où l'ancien réglage est bien revenu.
 
-Pas vérifié : la liaison réelle, la location entre les deux PC, les workspaces, le minage. C'est le but de ce test.
+Pas vérifié : la liaison réelle, la location entre les deux PC et les workspaces sur cette version. C'est le but de ce test.
