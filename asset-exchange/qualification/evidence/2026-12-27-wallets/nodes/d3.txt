@@ -1,0 +1,2 @@
+01:29:16 settle solana 1 litecoin 0.5 exit=0 263s A done settled solana:d3/c3 litecoin:d10/c6  |268s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"solana":"-2021440","litecoin":"49997000"},"B":{"solana":"999984940","litecoin":"0"}}}|
+01:32:52 settle litecoin 0.5 solana 1 exit=0 211s B done settled litecoin:d10/c6 solana:d3/c3  |216s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"litecoin":"0","solana":"999984940"},"B":{"litecoin":"49997000","solana":"-2021440"}}}|

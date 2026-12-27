@@ -16,7 +16,7 @@
 - **Payer directement le contrat de l'échange** depuis un autre portefeuille. BTC, LTC, DOGE, BCH, ZEC et PRL : adresse, montant et code à scanner, envoi ordinaire. ETH : bouton « Payer avec… » et appel du contrat ; le remboursement revient au compte de l'échange. SOL : une transaction à deux signatures, préparée et relue sur l'ordinateur, que Phantom signe et envoie ; le paiement et le dépôt se font ensemble ou pas du tout.
   - L'adresse n'apparaît que si toutes les conditions d'un dépôt sont réunies, gardiens compris, et disparaît dès qu'un paiement est vu.
   - Un autre montant ou un paiement en retard est cherché pendant 14 jours et rendu après le délai. Un paiement en double pendant l'échange peut être pris par l'autre personne : la page le dit.
-- Vrais nœuds d'essai, 27 décembre : LTC contre DOGE payé des deux côtés par un troisième portefeuille, réglé, portefeuilles locaux non débités ; et un échange dont les pièces repartent vers un troisième portefeuille. Preuves : `qualification/evidence/2026-12-27-wallets/nodes/`. ETH contre LTC payé des deux côtés de l'extérieur : réglé dans les deux sens. SOL sur vrais nœuds : à essayer.
+- Vrais nœuds d'essai, 27 décembre : LTC contre DOGE payé des deux côtés par un troisième portefeuille, réglé, portefeuilles locaux non débités ; et un échange dont les pièces repartent vers un troisième portefeuille. Preuves : `qualification/evidence/2026-12-27-wallets/nodes/`. ETH contre LTC payé des deux côtés de l'extérieur : réglé dans les deux sens. SOL contre LTC, de même : réglé dans les deux sens.
 - Un remboursement renvoyé à un troisième portefeuille : réglé côté échange, mais le script d'essai s'est arrêté avant la vérification finale, car ce troisième portefeuille s'était verrouillé. Non compté, à rejouer.
 - Code à scanner fait sur l'ordinateur (`apps/web/exchange-qr.js`) : 318 textes au hasard, 318 identiques à un encodeur indépendant et relus par un lecteur indépendant.
 
@@ -35,11 +35,11 @@ Le commit `cd6170ba` faisait passer les pièces par le portefeuille local avant 
 
 ## Ordre de travail
 
-1. Essai du paiement SOL sur vrais nœuds, et remboursement renvoyé à rejouer. Réception et remboursement directs, sans passage par l'ordinateur, là où c'est possible.
+1. Remboursement renvoyé à rejouer, mauvais montant, ETH contre SOL. Réception et remboursement directs, sans passage par l'ordinateur, là où c'est possible.
 2. Échange et remboursement complets avec adresses extérieures, sur les nœuds d'essai.
 3. Essai avec les vrais Trust Wallet, MetaMask et Phantom, pièces sans valeur.
 4. Fonctionner depuis le site, sans programme local.
-5. Matrice de compatibilité et autres documents.
+5. Matrice et autres documents : premières versions écrites, à compléter avec les essais.
 6. Accès aux vrais réseaux pour les personnes admises par le propriétaire : après les essais sans valeur et avec son accord sur les montants.
 
 ## Constats

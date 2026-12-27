@@ -1,0 +1,42 @@
+30s A /api/faucet: Robinet : une demande par minute et par monnaie.
+39s funded 50000000000 solana 1000000000 litecoin
+47s swap started c88b7931163a6708611a5636e6fd5f85
+47s A prepare running undefined undefined  
+47s B run running undefined undefined  
+48s B run running solana:- litecoin:-  waiting for the guardian before any deposit
+50s A run running undefined undefined  
+53s A run running solana:- litecoin:-  waiting for the guardian before any deposit: 127.0.0.1:8700: received; 127.0.0.1:8701: received
+55s A run running solana:- litecoin:-  
+57s a stranger pays for A: 5BJ28159BPbuTzMUojNEiN8rHu7s93J6CTFxDiVLtuRiXMZWRWfSGQtrKDfKB12jhyNgfvGu7dr8KcuXSPfPwyGs
+58s A run running solana:d3 litecoin:-  
+58s B run running solana:d3 litecoin:-  waiting for the guardian before any deposit
+62s B run running solana:d3 litecoin:-  waiting for the guardian before any deposit: 127.0.0.1:8701: received
+64s B run running solana:d3 litecoin:-  
+72s C pays for B: 50000000 litecoin to rltc1qp9nm7hyjhkt86eldq588uml3yy226g6p8m4a6gsdamzjhdmzta2s9f6wqe: sent, 553 s before the end
+75s A run running solana:d3 litecoin:d0  
+75s B run running solana:d3 litecoin:d0  
+88s B run running solana:d3 litecoin:d1  
+90s A run running solana:d3 litecoin:d1  
+109s A run running solana:d3 litecoin:d2  
+109s B run running solana:d3 litecoin:d2  
+127s A run running solana:d3 litecoin:d3  
+128s B run running solana:d3 litecoin:d3  
+147s A run running solana:d3 litecoin:d4/c0  CLAIM_SHORT level 0: {'ok': True, 'errors': []}
+148s B run running solana:d3 litecoin:d4/c0  CLAIM_LONG level 0: {'ok': True, 'errors': []}
+149s A run running solana:d3/c3 litecoin:d4/c0  
+150s B run running solana:d3/c3 litecoin:d4/c0  
+163s A run running solana:d3/c3 litecoin:d5/c1  
+164s B run running solana:d3/c3 litecoin:d5/c1  
+182s A run running solana:d3/c3 litecoin:d6/c2  
+183s B run running solana:d3/c3 litecoin:d6/c2  
+202s B run running solana:d3/c3 litecoin:d7/c3  
+203s A run running solana:d3/c3 litecoin:d7/c3  
+222s A run running solana:d3/c3 litecoin:d8/c4  
+223s B run running solana:d3/c3 litecoin:d8/c4  
+240s A run running solana:d3/c3 litecoin:d9/c5  
+241s B run running solana:d3/c3 litecoin:d9/c5  
+259s A sweep settled solana:d3/c3 litecoin:d10/c6  
+260s B sweep settled solana:d3/c3 litecoin:d10/c6  
+262s B done settled solana:d3/c3 litecoin:d10/c6  
+263s A done settled solana:d3/c3 litecoin:d10/c6  
+268s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"solana":"-2021440","litecoin":"49997000"},"B":{"solana":"999984940","litecoin":"0"}}}
