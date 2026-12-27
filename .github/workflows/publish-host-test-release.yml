@@ -43,8 +43,6 @@ jobs:
   build:
     needs: exchange-package
     name: Build ${{ matrix.label }}
-    # GitHub does not always have a Mac to give: Windows and Linux are then published without it.
-    continue-on-error: ${{ matrix.bundle == 'dmg' }}
     strategy:
       fail-fast: false
       matrix:
@@ -61,14 +59,8 @@ jobs:
             pattern: '*.deb'
             asset: gpubnb-host-linux-x64.deb
             tauri_config: ''
-          - os: macos-26
-            label: macOS arm64
-            bundle: dmg
-            pattern: '*.dmg'
-            asset: gpubnb-host-macos-arm64.dmg
-            tauri_config: ''
     runs-on: ${{ matrix.os }}
-    steps:
+    steps: &build
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -268,10 +260,29 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Mac: only when started by hand (owner's decision, 27 December 2026). GitHub does not always have one to give, and the
+  # site's server waits for every check of the commit.
+  build-macos:
+    if: github.event_name == 'workflow_dispatch'
+    needs: exchange-package
+    name: Build ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-26
+            label: macOS arm64
+            bundle: dmg
+            pattern: '*.dmg'
+            asset: gpubnb-host-macos-arm64.dmg
+            tauri_config: ''
+    runs-on: ${{ matrix.os }}
+    steps: *build
+
   publish:
     name: Publish immutable test candidate
-    needs: build
-    if: ${{ !cancelled() }} # the files are checked one by one below: Windows and Linux are required
+    needs: [build, build-macos]
+    if: ${{ !cancelled() && needs.build.result == 'success' }} # the files are checked one by one below: Windows and Linux are required
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v6
