@@ -22,7 +22,7 @@
 
 « Minage », choisissez la machine et enregistrez un réglage. Déjà validé sur le matériel du propriétaire (`PERSONAL_MINING_HARDWARE_VALIDATION.md`) : Monero avec XMRig, Alephium avec lolMiner, parts acceptées par le pool.
 
-GPUbnb ne prend rien. Les auteurs des mineurs, si : 1 % pour XMRig, 0,7 à 2 % pour lolMiner, prélevés sur le minage. Contraire à la règle « aucune redevance » : à remplacer ou à retirer.
+GPUbnb ne prend rien et ne doit rien. Les auteurs des mineurs prélèvent leur part sur le minage de la personne qui mine : 1 % pour XMRig, 0,7 à 2 % pour lolMiner, affichés avant l'activation. Décision du propriétaire, 27 décembre 2026 : ces frais sont à la charge des utilisateurs, les mineurs sont gardés.
 
 ## 4. Échange
 
