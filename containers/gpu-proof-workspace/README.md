@@ -16,4 +16,7 @@ fin, chaque valeur calculée par la carte est comparée à celle du processeur (
 
 Essai du 27 décembre 2026, GTX 1650 sous Docker Desktop, options de `gpu_proof_command` : 30 s,
 120 243 itérations, résultat vérifié, 77 °C au plus. Sans carte : `gpu_unavailable`, code 2.
-**L'agent utilise encore l'ancienne image** (`runtime_images.py`) tant que celle-ci n'est pas publiée.
+Image publiée et signée `sha256:e211526c…`, relancée par le code de l'agent : 121 506 itérations.
+
+Cartes : une version pour toutes les cartes NVIDIA que le pilote de la machine accepte ; seule la
+GTX 1650 a été essayée. AMD et Intel ne sont pas pris en charge (l'ancienne image non plus).

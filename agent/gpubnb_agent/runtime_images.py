@@ -13,7 +13,7 @@ DEFAULT_DEVELOPER_IMAGE = (
 )
 DEFAULT_COMPUTE_IMAGE = (
     "ghcr.io/khemisset18/gpu-proof-workspace@sha256:"
-    "8ac92e956dd7f6a0c55ef6f24165165d16d519e995e0847fd6f42a72ce1ea662"
+    "e211526ceffd36ebd975b5bc17b72f80152db43325660053d597eb7ba292846c"
 )
 # Official upstream Jupyter Docker Stacks image (jupyter/docker-stacks project,
 # published at quay.io/jupyter since the project's 2023 migration off Docker Hub).

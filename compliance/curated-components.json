@@ -176,7 +176,7 @@
   {
    "id": "gpu-runtime:nvidia-cuda@12.9.79",
    "name": "NVIDIA CUDA Toolkit / runtime",
-   "version": "12.9.79 (licence carrier); images use CUDA 13.0.1 and 12.x",
+   "version": "12.9.79 (licence carrier); images use CUDA 12.x",
    "category": "gpu-runtime",
    "usage": "in-use",
    "supplier": "NVIDIA Corporation",
@@ -918,7 +918,7 @@
   {
    "id": "workspace-image:compute",
    "name": "compute workspace image",
-   "version": "8ac92e956dd7",
+   "version": "e211526ceffd",
    "category": "workspace-image",
    "usage": "in-use",
    "supplier": "GPUbnb",
@@ -926,7 +926,7 @@
    "spdx": null,
    "sourceUrl": null,
    "licenseUrl": null,
-   "digest": "sha256:8ac92e956dd7f6a0c55ef6f24165165d16d519e995e0847fd6f42a72ce1ea662",
+   "digest": "sha256:e211526ceffd36ebd975b5bc17b72f80152db43325660053d597eb7ba292846c",
    "image": "ghcr.io/khemisset18/gpu-proof-workspace",
    "published": true,
    "contexts": [
@@ -936,22 +936,20 @@
    "rights": {
     "commercialUse": "UNKNOWN",
     "thirdPartyHosting": "UNKNOWN",
-    "rental": "DENIED",
+    "rental": "UNKNOWN",
     "customerWorkloads": "UNKNOWN",
     "binaryDistribution": "UNKNOWN",
     "imageDistribution": "UNKNOWN",
-    "modification": "DENIED",
-    "modifiedRedistribution": "DENIED",
+    "modification": "UNKNOWN",
+    "modifiedRedistribution": "UNKNOWN",
     "remoteAccess": "UNKNOWN",
     "noRoyalty": "UNKNOWN",
     "noExtraContract": "UNKNOWN",
     "noPriorAuthorisation": "UNKNOWN"
    },
-   "evidence": [
-    "nvidia/cuda-runtime-cu12-12.9.79/License.txt"
-   ],
+   "evidence": [],
    "evidenceLevel": "image pin in agent/gpubnb_agent/runtime_images.py; layers not inventoried",
-   "justification": "GPUbnb build FROM nvidia/cuda 13.0.1 (CUDA EULA). The CUDA EULA forbids rental and modification of the SDK, so the image is refused.",
+   "justification": "GPUbnb build on the pinned Debian trixie-slim base with a GPUbnb C program and a hand-written PTX kernel. No NVIDIA file in the image: the host's own driver is opened at run time (checked on 27 December 2026). Stays UNKNOWN until its Debian packages are inventoried.",
    "reviewBy": "2027-06-13",
    "obligations": [],
    "restrictions": {},

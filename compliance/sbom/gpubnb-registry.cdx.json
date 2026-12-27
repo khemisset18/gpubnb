@@ -2,7 +2,7 @@
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
  "version": 1,
- "serialNumber": "urn:uuid:31faac36-b970-5678-8a82-c42d611a4860",
+ "serialNumber": "urn:uuid:b629f7d4-974e-55e2-82a8-f86f6b15f46f",
  "metadata": {
   "timestamp": "2026-12-13T00:00:00Z",
   "component": {
@@ -43759,7 +43759,7 @@
    "type": "application",
    "bom-ref": "gpu-runtime:nvidia-cuda@12.9.79",
    "name": "NVIDIA CUDA Toolkit / runtime",
-   "version": "12.9.79 (licence carrier); images use CUDA 13.0.1 and 12.x",
+   "version": "12.9.79 (licence carrier); images use CUDA 12.x",
    "hashes": [
     {
      "alg": "SHA-256",
@@ -52967,30 +52967,18 @@
    "type": "container",
    "bom-ref": "workspace-image:compute",
    "name": "compute workspace image",
-   "version": "8ac92e956dd7",
-   "purl": "pkg:oci/gpu-proof-workspace@sha256%3A8ac92e956dd7f6a0c55ef6f24165165d16d519e995e0847fd6f42a72ce1ea662",
+   "version": "e211526ceffd",
+   "purl": "pkg:oci/gpu-proof-workspace@sha256%3Ae211526ceffd36ebd975b5bc17b72f80152db43325660053d597eb7ba292846c",
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "8ac92e956dd7f6a0c55ef6f24165165d16d519e995e0847fd6f42a72ce1ea662"
+     "content": "e211526ceffd36ebd975b5bc17b72f80152db43325660053d597eb7ba292846c"
     }
    ],
    "properties": [
     {
      "name": "gpubnb:status",
-     "value": "DENIED"
-    },
-    {
-     "name": "gpubnb:reason",
-     "value": "HOSTING_RESTRICTED:rental"
-    },
-    {
-     "name": "gpubnb:reason",
-     "value": "RIGHT_DENIED:modification"
-    },
-    {
-     "name": "gpubnb:reason",
-     "value": "RIGHT_DENIED:modifiedRedistribution"
+     "value": "UNKNOWN"
     },
     {
      "name": "gpubnb:reason",
@@ -53010,6 +52998,14 @@
     },
     {
      "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
      "value": "RIGHT_UNKNOWN:noExtraContract"
     },
     {
@@ -53023,6 +53019,10 @@
     {
      "name": "gpubnb:reason",
      "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
     },
     {
      "name": "gpubnb:reason",

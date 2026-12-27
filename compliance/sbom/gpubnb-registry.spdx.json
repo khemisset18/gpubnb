@@ -3,7 +3,7 @@
  "dataLicense": "CC0-1.0",
  "SPDXID": "SPDXRef-DOCUMENT",
  "name": "gpubnb-zero-royalty-registry",
- "documentNamespace": "https://github.com/khemisset18/gpubnb/compliance/license-registry/31faac36-b970-5678-8a82-c42d611a4860",
+ "documentNamespace": "https://github.com/khemisset18/gpubnb/compliance/license-registry/b629f7d4-974e-55e2-82a8-f86f6b15f46f",
  "creationInfo": {
   "created": "2026-12-13T00:00:00Z",
   "creators": [
@@ -17372,7 +17372,7 @@
   {
    "SPDXID": "SPDXRef-C1050",
    "name": "NVIDIA CUDA Toolkit / runtime",
-   "versionInfo": "12.9.79 (licence carrier); images use CUDA 13.0.1 and 12.x",
+   "versionInfo": "12.9.79 (licence carrier); images use CUDA 12.x",
    "downloadLocation": "https://pypi.org/project/nvidia-cuda-runtime-cu12/12.9.79/",
    "filesAnalyzed": false,
    "licenseConcluded": "NOASSERTION",
@@ -21984,7 +21984,7 @@
   {
    "SPDXID": "SPDXRef-C1328",
    "name": "compute workspace image",
-   "versionInfo": "8ac92e956dd7",
+   "versionInfo": "e211526ceffd",
    "downloadLocation": "NOASSERTION",
    "filesAnalyzed": false,
    "licenseConcluded": "NOASSERTION",
@@ -21993,10 +21993,10 @@
    "checksums": [
     {
      "algorithm": "SHA256",
-     "checksumValue": "8ac92e956dd7f6a0c55ef6f24165165d16d519e995e0847fd6f42a72ce1ea662"
+     "checksumValue": "e211526ceffd36ebd975b5bc17b72f80152db43325660053d597eb7ba292846c"
     }
    ],
-   "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (HOSTING_RESTRICTED:rental, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution, RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
+   "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
    "SPDXID": "SPDXRef-C1329",
