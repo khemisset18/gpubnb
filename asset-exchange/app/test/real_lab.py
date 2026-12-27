@@ -26,12 +26,14 @@ import urllib.request
 from decimal import Decimal
 from pathlib import Path
 
+os.environ.setdefault("GPUBNB_BOARD", "off")  # never the shared book of the site
 os.environ.update(GPUBNB_NETWORKS="main-private", GPUBNB_REAL_FUNDS="I-accept-to-lose-them", PYTHONDONTWRITEBYTECODE="1")
 APP = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(APP), str(APP / "agent")]
 from common import CHAINS, COIN, Fail, RpcError, require  # noqa: E402
 import destination  # noqa: E402
 import account_lab  # noqa: E402
+account_lab.CHAIN_ID = 1  # the private Ethereum bears the number of the real one: this is what the real mode signs for
 from lab_nodes import Daemon, EphemeralKey, Pair, free_port, require_isolation  # noqa: E402
 from segwit_v0 import dsha  # noqa: E402
 

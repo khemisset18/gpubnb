@@ -29,7 +29,7 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm run check
-          node --test app/test/app.test.mjs app/test/wallets.test.mjs app/test/qr.test.mjs
+          node --test app/test/app.test.mjs app/test/board.test.mjs app/test/wallets.test.mjs app/test/qr.test.mjs
           node --check ../apps/web/exchange.js
           node --check ../apps/web/exchange-wallets.js
           node --check ../apps/web/exchange-qr.js

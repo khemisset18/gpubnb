@@ -145,12 +145,13 @@ accept_risk() { # written once, by the user's own answer: here, or in the window
   fi
   export GPUBNB_NETWORKS=main-private GPUBNB_REAL_FUNDS=I-accept-to-lose-them
 }
-essai() { # <essai|reel>: both people of a swap on this PC, one page each
-  local two="$HOME_DIR/$1" u port
+essai() { # essai: both people of a swap on this PC, one page each. reel: one person, and the book shared by everybody
+  local two="$HOME_DIR/$1" u port first=7421; local -a people=("a 7421" "b 7422")
+  [ "$1" = reel ] && { people=("a $PAGE"); first=$PAGE; }
   if [ "$1" = reel ]; then accept_risk; else export GPUBNB_NETWORKS=public-test; fi
   need_tools; find_node
-  if [ -n "$(pids)$(hub_pid)" ]; then echo "Déjà démarré."; PAGE=7421 open_page; exit 0; fi
-  install_code; mkdir -p "$two/hub" "$two/a" "$two/b"
+  if [ -n "$(pids)$(hub_pid)" ]; then echo "Déjà démarré."; PAGE=$first open_page; exit 0; fi
+  install_code; mkdir -p "$two/hub" "$two/a"
   : > "$LOGS/gardien.log"; : > "$LOGS/carnet.log"
   python3 "$APP/hub/watch.py" "$two/hub" >> "$LOGS/gardien.log" 2>&1 &
   wait_for "$LOGS/gardien.log" 40 || { echo "Le gardien n'a pas démarré :"; tail -n 5 "$LOGS/gardien.log"; stop_all; exit 1; }
@@ -161,13 +162,14 @@ essai() { # <essai|reel>: both people of a swap on this PC, one page each
   fi
   "$NODE" "$APP/hub/gateway.mjs" "$two/hub" 7420 >> "$LOGS/carnet.log" 2>&1 &
   wait_for "$LOGS/carnet.log" 20 || { echo "Le carnet n'a pas démarré :"; tail -n 5 "$LOGS/carnet.log"; stop_all; exit 1; }
-  for u in "a 7421" "b 7422"; do
-    port=${u#* }; u=${u% *}
+  for u in "${people[@]}"; do
+    port=${u#* }; u=${u% *}; mkdir -p "$two/$u"
     link_file "$two/hub" 7420 "$two/$u/hub.json"
     : > "$LOGS/personne-$u.log"
     "$NODE" "$APP/agent/server.mjs" "$two/$u" "$port" >> "$LOGS/personne-$u.log" 2>&1 &
     wait_for "$LOGS/personne-$u.log" 20 || { echo "La page n'a pas démarré :"; tail -n 5 "$LOGS/personne-$u.log"; stop_all; exit 1; }
   done
+  if [ "$1" = reel ]; then echo "Carnet d'offres commun, sur Internet : l'autre personne démarre la même chose sur son ordinateur."; stay; fi
   echo; echo "Première personne : http://127.0.0.1:7421/"; echo "Deuxième personne : http://127.0.0.1:7422/"
   PAGE=7422 open_page; PAGE=7421; stay
 }

@@ -33,3 +33,15 @@ export function openMessage(envelope) {
     "MESSAGE_SIGNATURE", "message not signed by its author");
   return message;
 }
+
+// Who asks the shared book, and when: so that nobody reads the messages of somebody else, nor adds offers in their name.
+const ASK_DOMAIN = "GPUBNB:ASSET-EXCHANGE:P2P-ASK:v1";
+const askBytes = ({ me, at }) => Buffer.concat([Buffer.from(`${ASK_DOMAIN}\n`), canonicalBytes({ me, at })]);
+export const writeAsk = (me, signingKeyPem, at = Date.now()) => ({ me, at, signature: sign(null, askBytes({ me, at }), createPrivateKey(signingKeyPem)).toString("hex") });
+export function readAsk(ask, now = Date.now()) {
+  invariant(ask && AUTHOR.test(ask.me) && Number.isSafeInteger(ask.at) && /^[0-9a-f]{128}$/.test(ask.signature ?? ""), "ASK_FIELDS", "invalid request");
+  invariant(Math.abs(now - ask.at) < 5 * 60_000, "ASK_CLOCK", "clock");
+  const key = createPublicKey({ key: Buffer.from(ED25519_SPKI_DER_PREFIX_HEX + ask.me.slice(P2P_MAKER_PREFIX.length), "hex"), format: "der", type: "spki" });
+  invariant(verify(null, askBytes(ask), key, Buffer.from(ask.signature, "hex")), "ASK_SIGNATURE", "not signed by its author");
+  return ask.me;
+}

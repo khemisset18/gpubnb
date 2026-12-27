@@ -47,6 +47,9 @@ COPY --from=build /app/api/prisma ./prisma
 COPY apps/api/admission ./admission
 COPY apps/api/THIRD-PARTY-NOTICES.txt apps/api/THIRD-PARTY-NOTICES.rust.txt ./
 COPY apps/web /app/web
+# Shared order book of the exchange: signature checks and rules only, no key and no coin.
+COPY asset-exchange/app/board.mjs asset-exchange/app/messages.mjs /asset-exchange/app/
+COPY asset-exchange/core/src /asset-exchange/core/src
 
 RUN mkdir -p /app/api/data/artifacts \
     && chown -R app:app /app/api/data

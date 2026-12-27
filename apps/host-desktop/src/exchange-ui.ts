@@ -41,7 +41,7 @@ const body = (status: ExchangeStatus): string => {
   const pages = PAGES.filter(([port]) => status.openPages.includes(port))
     .map(([port, label]) => `<button class="primary large" data-exchange-page="${port}">${label}</button>`).join('');
   return `<section class="explanation"><h2>${running ? 'L’échange est démarré.' : 'L’échange est arrêté.'}</h2>
-    <p>${running ? 'Un échange en cours continue même si vous fermez GPUbnb Host. Laissez le PC allumé.' : 'Essayez seul, avec deux personnes sur ce PC, ou avec un deuxième ordinateur.'}</p>
+    <p>${running ? 'Un échange en cours continue même si vous fermez GPUbnb Host. Laissez le PC allumé.' : 'Avec l’argent réel, le carnet d’offres est commun à tout le monde sur Internet. Sinon, essayez avec des pièces sans valeur, seul ou avec un deuxième ordinateur.'}</p>
     <div class="actions">${running ? `${pages}<button class="secondary large" data-exchange-action="stop">Arrêter l’échange</button>`
     : `<button class="primary large" data-exchange-action="start">Démarrer sur ce PC</button>
       <button class="secondary large" data-exchange-warning>Argent réel (en test)</button>
@@ -49,7 +49,7 @@ const body = (status: ExchangeStatus): string => {
       <button class="secondary large" data-exchange-action="second_computer">Deux ordinateurs : je suis le PC 2</button>`}
       ${running ? '' : '<button class="secondary large" data-exchange-action="check">Diagnostic</button>'}</div>
     ${running ? '' : `<section id="exchange-warning" class="alert-card danger" hidden><strong>Argent réel, en test</strong>
-      <p>Vous pouvez perdre tout ce que vous envoyez. N’envoyez que quelques euros. GPUbnb ne peut pas annuler un paiement ni vous rembourser.</p>
+      <p>Vous échangez avec des personnes que GPUbnb ne connaît pas. Vous pouvez perdre tout ce que vous envoyez. N’envoyez que quelques euros. GPUbnb ne peut pas annuler un paiement ni vous rembourser.</p>
       <button class="primary large" data-exchange-action="start_real">J’accepte le risque et je démarre</button></section>`}
     ${status.log.trim() ? `<h3>Messages du programme</h3><pre class="exchange-log" translate="no" data-i18n-skip>${escapeHtml(status.log.trim())}</pre>` : ''}</section>`;
 };

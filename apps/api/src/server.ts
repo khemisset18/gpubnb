@@ -31,6 +31,7 @@ import { publicClientError } from './http-errors.js';
 import { enterQuarantine } from './quarantine-service.js';
 import { FilesystemArtifactStorage, RoutedArtifactStorage, S3ArtifactStorage, verifyArtifactBytes } from './artifact-storage.js';
 import { createRedisCapabilityReadiness } from './redis-capability-readiness.js';
+import { registerExchangeBoardRoutes } from './exchange-board-routes.js';
 const app=Fastify({logger:{redact:['req.headers.authorization','req.headers.cookie','req.headers.x-agent-signature','res.headers.set-cookie']},trustProxy:config.TRUST_PROXY==='true',bodyLimit:config.MAX_BODY_BYTES,requestIdHeader:'x-request-id'}); const db=new PrismaClient(); const redis=new Redis(config.REDIS_URL,{maxRetriesPerRequest:2,enableReadyCheck:true});
 const verifyRedisReadiness=createRedisCapabilityReadiness(redis);
 app.addHook('preParsing',(request,_reply,payload,done)=>{const chunks:Buffer[]=[];const capture=new Transform({transform(chunk:Buffer,_encoding,callback){chunks.push(Buffer.from(chunk));callback(null,chunk);}});capture.once('end',()=>{request.rawBody=Buffer.concat(chunks);});done(null,payload.pipe(capture));});
@@ -39,6 +40,7 @@ await app.register(cookie); await app.register(helmet,{contentSecurityPolicy:{di
 app.addHook('onRequest',async(req,reply)=>{reply.header('cache-control','no-store');reply.header('x-request-id',req.id);if(!assertTrustedOrigin(req,reply,config.PUBLIC_APP_DOMAIN))return reply;});
 const admission=admissionRegistry();if(admission.invalid)app.log.warn({reason:admission.invalid,registrySha256:admission.sha256},'admission_registry_untrusted_all_admissions_denied');else app.log.info({registrySha256:admission.sha256},'admission_registry_loaded');registerAdmissionGuard(app,db,async request=>(await peekSession(request,redis))?.userId??null);registerDeviceAuthorizationRoutes(app, db, redis);
 registerAgentosRoutes(app, db, redis);
+registerExchangeBoardRoutes(app, redis);
 app.setErrorHandler((err,req,reply)=>{if(err instanceof AdmissionDeniedError){req.log.warn({reasons:err.reasons},'admission_denied');return reply.code(403).send({error:'admission_denied',reasons:publicReasons(err.reasons)})}if(err instanceof ZodError)return reply.code(400).send({error:'invalid_request',issues:err.issues.map(x=>({path:x.path.join('.'),message:x.message}))});const clientError=publicClientError(err);if(clientError){req.log.warn({err},'client_request_error');return reply.code(clientError.statusCode).send({error:clientError.code});}req.log.error(err);return reply.code(500).send({error:'internal_error'});});
 app.get('/health',async()=>({ok:true,cluster:config.SOLANA_CLUSTER,mainnetEnabled:config.ALLOW_MAINNET==='true',escrowConfigured:config.ESCROW_PROGRAM_ID!=='NOT_DEPLOYED_YET'}));
 app.get('/ready',async(req,reply)=>{try{await db.$queryRaw`SELECT 1`;await redis.ping();await verifyRedisReadiness();return {ok:true}}catch(err){req.log.error(err);return reply.code(503).send({ok:false})}});

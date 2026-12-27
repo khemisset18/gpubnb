@@ -79,6 +79,7 @@
 
     <section id="view-locked" hidden>
       <h1>Portefeuille verrouillé</h1>
+      <p id="asked" class="ex-alert" role="status" hidden></p>
       <form id="form-unlock" class="ex-card">
         <label for="password">Mot de passe</label>
         <input id="password" type="password" maxlength="200" autocomplete="current-password" required>
@@ -90,6 +91,7 @@
     <section id="view-carnet" hidden>
       <h1>Carnet d'offres</h1>
       <p class="ex-lead">Une monnaie contre une autre, directement, sans intermédiaire. Commission GPUbnb : <b>0 %</b>.</p>
+      <p id="shared-book" class="ex-note" hidden>Carnet commun : tout le monde voit ces offres et peut les accepter. GPUbnb ne connaît pas ces personnes. Pour répondre aux demandes, gardez votre ordinateur allumé et l'échange démarré.</p>
       <div class="ex-filters">
         <label>Je veux recevoir <select id="filter-get"></select></label>
         <label>Je donne <select id="filter-give"></select></label>

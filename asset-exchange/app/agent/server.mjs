@@ -18,9 +18,9 @@ import { freeFeePolicy } from "../../core/src/fee-policy.mjs";
 import { createOfferBook } from "../../core/src/p2p-offer-book.mjs";
 import { REAL_ENVIRONMENT, assertDirectOffer, listDirectPairs } from "../../core/src/exchange-policy.mjs";
 import { generateMakerKey, signCancellation, signOffer } from "../../wallet-agent/p2p-book-signer.mjs";
-import { openMessage, writeMessage } from "../messages.mjs";
+import { openMessage, writeAsk, writeMessage } from "../messages.mjs";
 import { askSocketText, readBody } from "../hub/gateway.mjs";
-import { askLink, PIN, saveJson, usable } from "../link.mjs";
+import { askLink, LOOPBACK, PIN, saveJson, usable } from "../link.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB = join(HERE, "../../../apps/web");
@@ -51,6 +51,14 @@ function assertOpen(offer) {
 const onTrialNames = (p) => p.admissible && TRIALS.has([p.a, p.b].sort().join(":"));
 export const PLANS = Object.freeze(["rapide", "normal"]);
 const ANSWER_MS = 5 * 60_000;
+// The book shared by everybody (board.mjs), for real coins. "off": the book of this computer only, for private trials.
+const BOARD = process.env.GPUBNB_BOARD ?? "https://gpubnb.onrender.com/exchange/board";
+const boardUrl = (text) => {
+  if (text === "off") return null;
+  const u = new URL(text);
+  if (u.protocol !== "https:" && !(u.protocol === "http:" && LOOPBACK.includes(u.hostname))) throw new Error("the shared book must be reached through https");
+  return u.href.replace(/\/$/, "");
+};
 // Nobody touched the page for so long, and nothing needs a signature: the keys are forgotten.
 const LOCK_MS = Number(process.env.GPUBNB_LOCK_MINUTES ?? 15) * 60_000;
 
@@ -92,12 +100,15 @@ export function readLink(code) {
   return links.length > 1 ? { ...links[0], guardians: links.slice(1) } : links[0];
 }
 
+// An offer of another network has the same names of coins: it is neither shown nor accepted.
+const ours = (offer) => [offer.giveAsset, offer.wantAsset].every((a) => Object.hasOwn(TICKERS, a.chainId) && assetKey(a) === assetKey(asset(a.chainId)));
+
 // The terms travel as JSON text written by Python: amounts of ETH are larger than what JavaScript numbers hold. They are
 // passed on untouched, as text, and only ever interpreted by the wallet.
 const splice = (request, name, rawJson) => `${JSON.stringify(request).slice(0, -1)},"${name}":${rawJson}}`;
 
 export class Exchange {
-  constructor(directory, { wallet = null, hub = null, vault = null } = {}) {
+  constructor(directory, { wallet = null, hub = null, vault = null, board = REAL ? BOARD : "off" } = {}) {
     this.dir = directory;
     this.path = (name) => join(directory, name);
     // A damaged file is put aside, never thrown away: this program must start, or no swap could be finished.
@@ -115,8 +126,9 @@ export class Exchange {
     this.deals = read("deals.json", {});
     this.outbox = read("outbox.json", []);
     this.cursor = read("cursor.json", 0);
-    this.book = createOfferBook();
-    this.book.merge(read("book.json", {}));
+    this.#tidy(read("book.json", {}));
+    this.boardUrl = boardUrl(board);
+    this.seen = read("board.json", {}); // of the shared book: which one, and what we have of it
     this.link = read("hub.json", null);
     this.hubState = { ok: false, problem: this.link ? "connexion en cours" : "non relié" };
     this.askWallet = wallet ?? ((r) => this.#socket("wallet.sock", r));
@@ -143,6 +155,25 @@ export class Exchange {
     if (status === 401) throw new Refused("Code de liaison refusé.");
     const value = JSON.parse(text);
     if (value.error) throw new Error(value.error);
+    return value;
+  }
+
+  // Offers that ended yesterday are forgotten, with their cancellations.
+  #tidy(all) {
+    const kept = (all.offers ?? []).filter((e) => e?.offer?.expiryUnixMs > Date.now() - 86_400_000);
+    const known = new Set(kept.map((e) => offerDigestHex(e.offer)));
+    this.book = createOfferBook();
+    this.book.merge({ offers: kept, cancellations: (all.cancellations ?? []).filter((e) => known.has(e?.cancel?.offerDigest)) });
+    this.tidied = Date.now();
+  }
+
+  async #askBoard(path, body, timeout) {
+    const r = await fetch(this.boardUrl + path, { method: "POST", redirect: "error", signal: AbortSignal.timeout(timeout), headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...body, ask: writeAsk(this.account.maker, this.account.signingKeyPem) }) })
+      .catch(() => { throw new Refused("Le carnet commun ne répond pas. Il se réveille en une minute environ."); });
+    const value = await r.json().catch(() => ({}));
+    if (value.error === "clock") throw new Refused("L'horloge de cet ordinateur n'est pas à l'heure. Réglez-la, puis réessayez.");
+    if (!r.ok) throw new Refused(`Le carnet commun ne répond pas (${r.status}).`);
     return value;
   }
 
@@ -234,6 +265,10 @@ export class Exchange {
     const offer = createUnsignedOffer({ offerId: `offer-${randomBytes(12).toString("hex")}`, deploymentId: "ae-test-01", maker: this.account.maker,
       giveAsset, giveAmountAtomic, wantAsset, wantAmountAtomic, expiryUnixMs: Date.now() + life * 3_600_000,
       nonce: randomBytes(16).toString("hex"), policyEpoch: 0, feePolicy: freeFeePolicy(assetKey(giveAsset)) });
+    if (this.boardUrl) {
+      const mine = this.#mine();
+      need(mine.offers.length < 40 && mine.offers.length - mine.cancellations.length < 10, "Vous avez déjà trop d'offres dans le carnet commun. Attendez que les anciennes se terminent.");
+    }
     const digest = this.book.addOffer(signOffer(offer, this.account.signingKeyPem));
     this.save("book.json", this.book.export());
     return { digest };
@@ -277,6 +312,7 @@ export class Exchange {
     const offer = this.offer(digest);
     need(offer, "Cette offre n'est plus disponible.");
     need(offer.maker !== this.account.maker, "C'est votre propre offre.");
+    need(ours(offer), "Cette offre est pour un autre réseau.");
     need(PLANS.includes(plan), "Choisissez un délai de remboursement.");
     need(!Object.values(this.deals).some((d) => d.digest === digest && ["REQUESTED"].includes(d.status)), "Vous avez déjà demandé cette offre.");
     assertOpen(offer);
@@ -365,16 +401,47 @@ export class Exchange {
     }
   }
 
+  // Our own offers that have not ended, and their cancellations.
+  #mine() {
+    const { offers, cancellations } = this.book.export();
+    const mine = offers.filter((e) => e.offer.maker === this.account.maker && e.offer.expiryUnixMs > Date.now());
+    const known = new Set(mine.map((e) => offerDigestHex(e.offer)));
+    return { offers: mine, cancellations: cancellations.filter((e) => known.has(e.cancel.offerDigest)) };
+  }
+
+  async #exchangeWithBook(sending) {
+    if (this.boardUrl) {
+      const answer = await this.#askBoard("/sync", { ...this.#mine(), mail: sending, after: this.cursor, epoch: this.seen.epoch, digest: this.seen.digest }, 75_000);
+      if (answer.epoch !== this.seen.epoch) { this.cursor = 0; this.save("cursor.json", 0); }
+      this.seen = { epoch: answer.epoch, digest: answer.digest };
+      return answer;
+    }
+    const mine = this.book.export();
+    return this.askHub("/sync", { digest: this.book.stateDigest(), offers: mine.offers.filter((e) => e.offer.maker === this.account.maker),
+      cancellations: mine.cancellations.filter((e) => e.cancel.maker === this.account.maker), mail: sending, after: this.cursor, me: this.account.maker });
+  }
+
+  // Until the next look at the book: the shared one answers as soon as something is new.
+  async pause() {
+    const rest = (ms) => new Promise((r) => { setTimeout(r, ms); });
+    if (!this.boardUrl || !this.account || !this.link) return rest(1500);
+    if (!this.hubState.ok) return rest(5000);
+    await rest(1500);
+    if (this.again || this.outbox.length) return undefined;
+    return this.#askBoard("/wait", { after: this.cursor, epoch: this.seen.epoch, digest: this.seen.digest }, 40_000).then(() => {}, () => rest(5000));
+  }
+
   async sync() {
+    this.again = this.busy;
     if (!this.account || !this.link || this.busy) return;
     this.busy = true;
     try {
-      const mine = this.book.export();
-      const sending = [...this.outbox];
-      const answer = await this.askHub("/sync", { digest: this.book.stateDigest(), offers: mine.offers.filter((e) => e.offer.maker === this.account.maker),
-        cancellations: mine.cancellations.filter((e) => e.cancel.maker === this.account.maker), mail: sending, after: this.cursor, me: this.account.maker });
+      const sending = this.outbox.slice(0, 50);
+      const answer = await this.#exchangeWithBook(sending);
       if (sending.length) { this.outbox = this.outbox.filter((e) => !sending.includes(e)); this.save("outbox.json", this.outbox); }
       if (answer.book) { this.book.merge(answer.book); this.save("book.json", this.book.export()); }
+      if (Date.now() - this.tidied > 3_600_000) this.#tidy(this.book.export());
+      if (this.boardUrl) this.save("board.json", this.seen); // after the book: a stop in between asks for it again
       for (const { seq, env } of answer.mail) {
         try { await this.receive(env); } catch (error) {
           if (LATER.test(error.message)) throw error; // try the same message again later
@@ -408,7 +475,8 @@ export class Exchange {
   }
 
   async state() {
-    const base = { mode: REAL ? "REAL" : "TEST", realFunds: REAL, platformFeeBps: 0, tickers: TICKERS, now: Date.now(), profile: PROFILE, linked: Boolean(this.link), hub: this.hubState,
+    const base = { mode: REAL ? "REAL" : "TEST", realFunds: REAL, platformFeeBps: 0, tickers: TICKERS, now: Date.now(), profile: PROFILE, linked: Boolean(this.link), hub: this.hubState, sharedBook: Boolean(this.boardUrl),
+      asked: Object.values(this.deals).filter((d) => d.status === "TO_CONFIRM").length,
       account: this.account && { name: this.account.name, id: this.account.maker.slice(8, 20) } };
     if (!this.account || !this.link) return base;
     base.vault = await this.askVault({ op: "status" }).then((v) => v.state, () => "starting");
@@ -426,7 +494,7 @@ export class Exchange {
       admissible: admissible && Object.hasOwn(chains, a) && Object.hasOwn(chains, b),
       stopped: (safety.error ? [{ key: "all", code: "watch", kept: false }] : safety.value?.pairs[[a, b].sort().join("+")] ?? [])
         .map(({ key, code, kept }) => ({ key, kept, text: STOPS[code] ?? code })) }));
-    const offers = this.book.liveOffers().filter((o) => o.expiryUnixMs > Date.now() && pairs.some((p) => p.admissible
+    const offers = this.book.liveOffers().filter((o) => o.expiryUnixMs > Date.now() && ours(o) && pairs.some((p) => p.admissible
       && [p.a, p.b].includes(o.giveAsset.chainId) && [p.a, p.b].includes(o.wantAsset.chainId)))
       .map((o) => ({ digest: offerDigestHex(o), mine: o.maker === this.account.maker, maker: o.maker.slice(8, 20), give: o.giveAsset.chainId,
         giveAmount: o.giveAmountAtomic, want: o.wantAsset.chainId, wantAmount: o.wantAmountAtomic, expires: o.expiryUnixMs }));
@@ -613,7 +681,7 @@ if (process.argv[1]?.endsWith("server.mjs")) {
   process.umask(0o077);
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const exchange = new Exchange(directory);
-  const loop = async () => { await exchange.sync(); await exchange.lockWhenIdle(); setTimeout(loop, 1500); };
+  const loop = async () => { await exchange.sync(); await exchange.lockWhenIdle(); await exchange.pause(); setImmediate(loop); };
   const server = createExchangeServer(exchange, Number(port));
   // The port first: a second start of the same program must not touch the wallet of the first one.
   server.once("error", (error) => { console.error(error.code === "EADDRINUSE" ? `Déjà démarré, ou port ${port} occupé.` : error); process.exit(1); });

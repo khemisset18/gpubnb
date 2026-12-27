@@ -2,6 +2,7 @@
 // Shows only what the program of this computer reports (/api/state); it never holds a key and never invents a balance.
 "use strict";
 const $ = (id) => document.getElementById(id);
+const pageTitle = document.title;
 const VIEWS = ["carnet", "creer", "echanges", "portefeuille", "reseaux"];
 const NAMES = { bitcoin: "Bitcoin", litecoin: "Litecoin", dogecoin: "Dogecoin", zcash: "Zcash", "bitcoin-cash": "Bitcoin Cash", pearl: "Pearl", ethereum: "Ethereum", solana: "Solana", monero: "Monero" };
 let state = null;
@@ -141,6 +142,7 @@ function drawBook() {
     el("td", {}, o.mine ? "Vous" : o.maker), el("td", {}, `dans ${duration((o.expires - Date.now()) / 1000)}`),
     el("td", {}, o.mine ? el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/offer/cancel", { digest: o.digest }), "Offre retirée du carnet.") }, "Retirer")
       : el("button", { class: "button button-primary", onclick: (e) => accept(o, e.target) }, "Accepter")))));
+  $("shared-book").hidden = !state.sharedBook;
   $("no-offers").hidden = list.length > 0;
   $("no-offers").textContent = state.offers.length ? "Aucune offre pour ces monnaies." : "Le carnet est vide. Créez la première offre, les autres personnes la verront aussitôt.";
 }
@@ -464,6 +466,9 @@ function draw() {
   $("view-absent").hidden = state !== null || failures === 0;
   $("view-setup").hidden = !state || (linked && !create);
   $("view-locked").hidden = !linked || state.vault !== "locked";
+  $("asked").hidden = !state?.asked;
+  $("asked").textContent = state?.asked ? "Quelqu'un veut votre offre. Ouvrez votre portefeuille pour répondre." : "";
+  document.title = `${state?.asked ? `(${state.asked}) ` : ""}${pageTitle}`;
   $("form-create").hidden = !create;
   $("old-wallet").hidden = state?.vault !== "unprotected";
   $("restore-part").hidden = state?.vault === "unprotected";
