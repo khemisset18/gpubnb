@@ -65,7 +65,6 @@ jobs:
             'gpubnb-host-windows-x64.exe',
             'gpubnb-host-windows-x64-portable.zip',
             'gpubnb-host-linux-x64.deb',
-            'gpubnb-host-macos-arm64.dmg',
             'SHA256SUMS.txt'
           )
           foreach ($name in $required) {
@@ -82,8 +81,7 @@ jobs:
           $expectedFiles = @(
             'gpubnb-host-windows-x64.exe',
             'gpubnb-host-windows-x64-portable.zip',
-            'gpubnb-host-linux-x64.deb',
-            'gpubnb-host-macos-arm64.dmg'
+            'gpubnb-host-linux-x64.deb'
           )
           foreach ($file in $expectedFiles) {
             $line = $sumLines | Where-Object { $_ -match ("\s+" + [regex]::Escape($file) + '$') } | Select-Object -First 1
@@ -151,7 +149,6 @@ jobs:
             'gpubnb-host-windows-x64.exe',
             'gpubnb-host-windows-x64-portable.zip',
             'gpubnb-host-linux-x64.deb',
-            'gpubnb-host-macos-arm64.dmg',
             'SHA256SUMS.txt'
           )
           $assetNames = @($alias.assets | ForEach-Object { $_.name })
@@ -191,7 +188,6 @@ jobs:
             'gpubnb-host-windows-x64.exe',
             'gpubnb-host-windows-x64-portable.zip',
             'gpubnb-host-linux-x64.deb',
-            'gpubnb-host-macos-arm64.dmg',
             'SHA256SUMS.txt'
           )
           $assetNames = @($alias.assets | ForEach-Object { $_.name })
