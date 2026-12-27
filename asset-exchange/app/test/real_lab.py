@@ -67,7 +67,7 @@ if {accounts!r}:
     import time, account_nodes, light_lab
     from account_nodes import EthNode, JsonRpc
     GAS = {{"ethereum": 15 * 10**14, "solana": 5_000_000}}
-    LEAST, MOST = {{"ethereum": 2 * 10**15, "solana": 5 * 10**7}}, {{"ethereum": 6 * 10**15, "solana": 16 * 10**7}}
+    LEAST, MOST = {{"ethereum": 5 * 10**14, "solana": 10**7}}, {{"ethereum": 6 * 10**15, "solana": 16 * 10**7}}
     PORTS, was = {{}}, JsonRpc.__init__
     for c, it in {accounts!r}.items():
         common.CONTRACTS[c], common.NETWORK_IDS[c] = {{"network": it["network"], "address": it["contract"]}}, "mainnet"
