@@ -1655,5 +1655,19 @@
  "Windows 64 bits": "Windows 64 бит",
  "Workspace préparé": "Workspace подготовлен",
  "Workspaces autorisés (sans exécution ni paiement)": "Разрешённые Workspaces (без выполнения и оплаты)",
- "Workspaces sécurisés sur des machines distribuées.": "Защищённые Workspaces на распределённых машинах."
+ "Workspaces sécurisés sur des machines distribuées.": "Защищённые Workspaces на распределённых машинах.",
+ "Trois services, un seul site.": "Три сервиса, один сайт.",
+ "En test sur Devnet": "Тестируется в Devnet",
+ "Louez un GPU vérifié, ou proposez le vôtre.": "Арендуйте проверенный GPU или предложите свой.",
+ "Voir les GPU": "Посмотреть GPU",
+ "Expérimental": "Экспериментально",
+ "Votre machine mine quand personne ne la loue. La location passe toujours en premier.": "Ваш компьютер майнит, когда его никто не арендует. Аренда всегда в приоритете.",
+ "En test, fonds sans valeur": "Тестируется, средства без ценности",
+ "Échange": "Обмен",
+ "Échangez des cryptomonnaies directement avec une autre personne, sans commission GPUbnb.": "Обменивайте криптовалюты напрямую с другим человеком, без комиссии GPUbnb.",
+ "Ouvrir l’échange": "Открыть обмен",
+ "Location": "Аренда",
+ "Autres pages": "Другие страницы",
+ "L’échange n’est pas encore ouvert au public. Il est en test, avec des fonds sans valeur.": "Обмен пока не открыт для всех. Он тестируется со средствами без ценности.",
+ "Vous testez déjà avec nous ?": "Уже тестируете вместе с нами?"
 }

@@ -21,14 +21,12 @@
       <span class="brand-mark">G</span><span>GPUbnb</span>
     </a>
     <nav aria-label="Navigation principale">
-      <a href="#market">Marketplace</a>
+      <a href="#market">Location</a>
+      <a href="mining.html">Minage</a>
+      <a href="exchange.html">Échange</a>
+      <a href="publish.html">Publier un GPU</a>
       <a href="workspaces.html">Espaces de travail</a>
       <a href="agentos.html">AgentOS</a>
-      <a href="publish.html">Publier un GPU</a>
-      <a href="demandes.html">Demandes</a>
-      <a href="propositions.html">Propositions</a>
-      <a href="#security">Sécurité</a>
-      <a href="#reliability">Fiabilité</a>
     </nav>
     <div class="header-actions">
       <a class="dashboard-link" href="dashboard.html">Tableau de bord</a>
@@ -76,6 +74,30 @@
     <section class="status-strip shell" aria-live="polite">
       <div><span class="status-dot"></span><b id="apiStatus">API en vérification…</b></div>
       <span id="networkWarning">Réseau configuré par le serveur.</span>
+    </section>
+
+    <section id="services" class="section shell" aria-labelledby="servicesTitle">
+      <div class="section-heading"><div><h2 id="servicesTitle">Trois services, un seul site.</h2></div></div>
+      <div class="services-grid">
+        <article class="service-card">
+          <span class="service-state">En test sur Devnet</span>
+          <h3>Location</h3>
+          <p>Louez un GPU vérifié, ou proposez le vôtre.</p>
+          <a class="button button-primary" href="#market">Voir les GPU</a>
+        </article>
+        <article class="service-card">
+          <span class="service-state">Expérimental</span>
+          <h3>Minage</h3>
+          <p>Votre machine mine quand personne ne la loue. La location passe toujours en premier.</p>
+          <a class="button button-secondary" href="mining.html">Configurer le minage</a>
+        </article>
+        <article class="service-card">
+          <span class="service-state">En test, fonds sans valeur</span>
+          <h3>Échange</h3>
+          <p>Échangez des cryptomonnaies directement avec une autre personne, sans commission GPUbnb.</p>
+          <a class="button button-secondary" href="exchange.html">Ouvrir l’échange</a>
+        </article>
+      </div>
     </section>
 
     <section id="market" class="section shell">
@@ -130,6 +152,7 @@
   </main>
 
   <footer>
+    <nav class="shell footer-links" aria-label="Autres pages"><a href="demandes.html">Demandes</a><a href="propositions.html">Propositions</a><a href="#security">Sécurité</a><a href="#reliability">Fiabilité</a></nav>
     <div class="shell footer-inner"><a class="brand" href="#top"><span class="brand-mark">G</span><span>GPUbnb</span></a><p>Marketplace pseudonyme de location GPU sur Solana.</p><span>Devnet · Mainnet désactivé</span></div>
   </footer>
 </body>

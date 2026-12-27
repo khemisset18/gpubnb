@@ -1655,5 +1655,19 @@
  "Windows 64 bits": "Windows 64-बिट",
  "Workspace préparé": "Workspace तैयार",
  "Workspaces autorisés (sans exécution ni paiement)": "अनुमत Workspaces (बिना निष्पादन या भुगतान के)",
- "Workspaces sécurisés sur des machines distribuées.": "वितरित मशीनों पर सुरक्षित Workspaces।"
+ "Workspaces sécurisés sur des machines distribuées.": "वितरित मशीनों पर सुरक्षित Workspaces।",
+ "Trois services, un seul site.": "तीन सेवाएँ, एक ही साइट।",
+ "En test sur Devnet": "Devnet पर परीक्षण में",
+ "Louez un GPU vérifié, ou proposez le vôtre.": "सत्यापित GPU किराए पर लें, या अपना GPU दें।",
+ "Voir les GPU": "GPU देखें",
+ "Expérimental": "प्रायोगिक",
+ "Votre machine mine quand personne ne la loue. La location passe toujours en premier.": "जब कोई आपकी मशीन किराए पर नहीं लेता, तब वह माइनिंग करती है। किराया हमेशा पहले आता है।",
+ "En test, fonds sans valeur": "परीक्षण में, धनराशि का कोई मूल्य नहीं",
+ "Échange": "एक्सचेंज",
+ "Échangez des cryptomonnaies directement avec une autre personne, sans commission GPUbnb.": "GPUbnb कमीशन के बिना, किसी दूसरे व्यक्ति से सीधे क्रिप्टोकरेंसी बदलें।",
+ "Ouvrir l’échange": "एक्सचेंज खोलें",
+ "Location": "किराया",
+ "Autres pages": "अन्य पृष्ठ",
+ "L’échange n’est pas encore ouvert au public. Il est en test, avec des fonds sans valeur.": "एक्सचेंज अभी आम लोगों के लिए खुला नहीं है। इसका परीक्षण बिना मूल्य वाली धनराशि से हो रहा है।",
+ "Vous testez déjà avec nous ?": "क्या आप पहले से हमारे साथ परीक्षण कर रहे हैं?"
 }

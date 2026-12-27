@@ -1655,5 +1655,19 @@
  "Windows 64 bits": "Windows 64 بت",
  "Workspace préparé": "تم إعداد الـ Workspace",
  "Workspaces autorisés (sans exécution ni paiement)": "الـ Workspaces المصرَّح بها (دون تنفيذ أو دفع)",
- "Workspaces sécurisés sur des machines distribuées.": "Workspaces آمنة على أجهزة موزَّعة."
+ "Workspaces sécurisés sur des machines distribuées.": "Workspaces آمنة على أجهزة موزَّعة.",
+ "Trois services, un seul site.": "ثلاث خدمات في موقع واحد.",
+ "En test sur Devnet": "قيد الاختبار على Devnet",
+ "Louez un GPU vérifié, ou proposez le vôtre.": "استأجر وحدة GPU تم التحقق منها، أو اعرض وحدتك.",
+ "Voir les GPU": "عرض وحدات GPU",
+ "Expérimental": "تجريبي",
+ "Votre machine mine quand personne ne la loue. La location passe toujours en premier.": "يعمل جهازك في التعدين عندما لا يستأجره أحد. التأجير له الأولوية دائمًا.",
+ "En test, fonds sans valeur": "قيد الاختبار، أموال بلا قيمة",
+ "Échange": "التبادل",
+ "Échangez des cryptomonnaies directement avec une autre personne, sans commission GPUbnb.": "بادل العملات المشفرة مباشرة مع شخص آخر، دون عمولة من GPUbnb.",
+ "Ouvrir l’échange": "فتح التبادل",
+ "Location": "التأجير",
+ "Autres pages": "صفحات أخرى",
+ "L’échange n’est pas encore ouvert au public. Il est en test, avec des fonds sans valeur.": "التبادل غير مفتوح للجمهور بعد. وهو قيد الاختبار بأموال بلا قيمة.",
+ "Vous testez déjà avec nous ?": "هل تختبر معنا بالفعل؟"
 }

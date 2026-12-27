@@ -1655,5 +1655,19 @@
  "Windows 64 bits": "Windows 64 bit",
  "Workspace préparé": "Workspace preparato",
  "Workspaces autorisés (sans exécution ni paiement)": "Workspaces autorizzati (senza esecuzione né pagamento)",
- "Workspaces sécurisés sur des machines distribuées.": "Workspaces sicuri su macchine distribuite."
+ "Workspaces sécurisés sur des machines distribuées.": "Workspaces sicuri su macchine distribuite.",
+ "Trois services, un seul site.": "Tre servizi, un solo sito.",
+ "En test sur Devnet": "In prova su Devnet",
+ "Louez un GPU vérifié, ou proposez le vôtre.": "Noleggia una GPU verificata o offri la tua.",
+ "Voir les GPU": "Vedi le GPU",
+ "Expérimental": "Sperimentale",
+ "Votre machine mine quand personne ne la loue. La location passe toujours en premier.": "La tua macchina mina quando nessuno la noleggia. Il noleggio ha sempre la precedenza.",
+ "En test, fonds sans valeur": "In prova, fondi senza valore",
+ "Échange": "Scambio",
+ "Échangez des cryptomonnaies directement avec une autre personne, sans commission GPUbnb.": "Scambia criptovalute direttamente con un'altra persona, senza commissioni GPUbnb.",
+ "Ouvrir l’échange": "Apri lo scambio",
+ "Location": "Noleggio",
+ "Autres pages": "Altre pagine",
+ "L’échange n’est pas encore ouvert au public. Il est en test, avec des fonds sans valeur.": "Lo scambio non è ancora aperto al pubblico. È in prova, con fondi senza valore.",
+ "Vous testez déjà avec nous ?": "Stai già testando con noi?"
 }

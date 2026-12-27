@@ -100,7 +100,7 @@ const summary = (rows) => rows.filter(Boolean).flatMap(([k, v]) => [el("dt", {},
 function alerts() {
   const list = [];
   if (flash && flash.until > Date.now()) list.push([flash.text, flash.kind]);
-  if (failures > 2) list.push(["L'échange ne répond plus sur cet ordinateur. Vos échanges en cours sont enregistrés : relancez DEMARRER.", "bad"]);
+  if (state && failures > 2) list.push(["L'échange ne répond plus sur cet ordinateur. Vos échanges en cours sont enregistrés : relancez DEMARRER.", "bad"]);
   else if (state?.linked && state.hub && !state.hub.ok) list.push([`Le carnet d'offres ne répond pas. Rien n'est perdu : tout reprend dès son retour. (${state.hub.problem})`, ""]);
   else if (state?.walletProblem) list.push([state.walletProblem, ""]);
   // Closed for every pair: said once at the top. Closed for one pair: said next to that pair.

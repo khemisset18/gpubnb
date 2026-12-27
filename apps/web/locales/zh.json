@@ -1655,5 +1655,19 @@
  "Windows 64 bits": "Windows 64 位",
  "Workspace préparé": "Workspace 已准备就绪",
  "Workspaces autorisés (sans exécution ni paiement)": "已授权的 Workspaces（不含执行或付款）",
- "Workspaces sécurisés sur des machines distribuées.": "分布式机器上的安全 Workspaces。"
+ "Workspaces sécurisés sur des machines distribuées.": "分布式机器上的安全 Workspaces。",
+ "Trois services, un seul site.": "三项服务，一个网站。",
+ "En test sur Devnet": "在 Devnet 上测试中",
+ "Louez un GPU vérifié, ou proposez le vôtre.": "租用经过验证的 GPU，或出租您自己的 GPU。",
+ "Voir les GPU": "查看 GPU",
+ "Expérimental": "实验性",
+ "Votre machine mine quand personne ne la loue. La location passe toujours en premier.": "无人租用时，您的机器会挖矿。租用始终优先。",
+ "En test, fonds sans valeur": "测试中，资金无价值",
+ "Échange": "兑换",
+ "Échangez des cryptomonnaies directement avec une autre personne, sans commission GPUbnb.": "直接与另一个人兑换加密货币，GPUbnb 不收佣金。",
+ "Ouvrir l’échange": "打开兑换",
+ "Location": "租用",
+ "Autres pages": "其他页面",
+ "L’échange n’est pas encore ouvert au public. Il est en test, avec des fonds sans valeur.": "兑换功能尚未向公众开放。目前正在使用无价值的资金进行测试。",
+ "Vous testez déjà avec nous ?": "您已经在参与测试了吗？"
 }
