@@ -169,7 +169,7 @@ function listWallets() {
       : el("p", {}, "Aucun portefeuille trouvé dans ce navigateur. Installez-en un, puis rechargez cette page."),
     missing.length && el("details", { open: !found.length }, el("summary", {}, "Pas encore installés"), el("ul", { class: "ex-wallets" }, ...missing.map(([name, link, coins]) =>
       el("li", {}, el("span", {}, el("b", {}, name), el("small", {}, coins)), el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Site officiel"))))) || "",
-    el("p", { class: "ex-note" }, "BTC, LTC, DOGE, ZEC, BCH et PRL : aucune connexion pour l'instant. Collez l'adresse de votre portefeuille au moment de l'échange."));
+    el("p", { class: "ex-note" }, "BTC, LTC, DOGE, ZEC, BCH et PRL : pas de connexion à faire. Au moment de payer, la page donne une adresse, un montant et un code à scanner. Pour recevoir, collez l'adresse de votre portefeuille."));
 }
 async function connect(w, button) {
   button.disabled = true;
