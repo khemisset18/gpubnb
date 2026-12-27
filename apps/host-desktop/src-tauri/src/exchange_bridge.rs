@@ -1,6 +1,7 @@
 //! The direct exchange, shipped with the Host and run unchanged inside Ubuntu (WSL): its key
-//! protections only exist on Linux. TEST MODE only, coins without value. The interface can ask
-//! for the fixed actions below and nothing else; no key, password or link code passes here.
+//! protections only exist on Linux. Coins without value, except `StartReal`: real coins, in test,
+//! asked for by a button that shows the risk first. The interface can ask for the fixed actions
+//! below and nothing else; no key, password or link code passes here.
 use serde::Serialize;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
@@ -30,6 +31,7 @@ pub struct ExchangeStatus {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ExchangeAction {
     Start,
+    StartReal,
     Stop,
     Check,
     FirstComputer,
@@ -42,6 +44,7 @@ impl TryFrom<&str> for ExchangeAction {
     fn try_from(value: &str) -> Result<Self, Self::Error> {
         match value {
             "start" => Ok(Self::Start),
+            "start_real" => Ok(Self::StartReal),
             "stop" => Ok(Self::Stop),
             "check" => Ok(Self::Check),
             "first_computer" => Ok(Self::FirstComputer),
@@ -56,6 +59,7 @@ impl ExchangeAction {
     const fn script_mode(self) -> Option<&'static str> {
         match self {
             Self::Start => Some("essai"),
+            Self::StartReal => Some("reel"),
             Self::Stop => Some("stop"),
             Self::Check => Some("check"),
             Self::FirstComputer | Self::SecondComputer => None,
@@ -66,7 +70,7 @@ impl ExchangeAction {
         match self {
             Self::FirstComputer => Some("PC1.cmd"),
             Self::SecondComputer => Some("PC2.cmd"),
-            Self::Start | Self::Stop | Self::Check => None,
+            Self::Start | Self::StartReal | Self::Stop | Self::Check => None,
         }
     }
 }
@@ -181,10 +185,17 @@ pub fn run(action: ExchangeAction, resources: &Path, log: &Path) -> Result<(), &
     }
     let output = File::create(log).map_err(|_| "exchange_log_unavailable")?;
     let errors = output.try_clone().map_err(|_| "exchange_log_unavailable")?;
-    background("wsl.exe")
+    let mut command = background("wsl.exe");
+    command
         .args(["-d", DISTRIBUTION, "--cd"])
         .arg(application(resources))
-        .args(["-e", "bash", "./run.sh", mode])
+        .arg("-e");
+    if action == ExchangeAction::StartReal {
+        // The user has just accepted the risk in the window of the Host; run.sh writes it down.
+        command.args(["env", "GPUBNB_ACCEPT=OUI"]);
+    }
+    command
+        .args(["bash", "./run.sh", mode])
         .stdout(output)
         .stderr(errors)
         .spawn()
@@ -199,7 +210,19 @@ mod tests {
     #[test]
     fn only_fixed_actions_are_accepted() {
         assert_eq!(ExchangeAction::try_from("start"), Ok(ExchangeAction::Start));
-        for refused in ["", "essai", "start; rm -rf /", "shell", "START", "pc1"] {
+        assert_eq!(
+            ExchangeAction::try_from("start_real"),
+            Ok(ExchangeAction::StartReal)
+        );
+        for refused in [
+            "",
+            "essai",
+            "reel",
+            "start; rm -rf /",
+            "shell",
+            "START",
+            "pc1",
+        ] {
             assert_eq!(
                 ExchangeAction::try_from(refused),
                 Err("unknown_exchange_action")
@@ -211,6 +234,7 @@ mod tests {
     fn every_action_is_either_a_script_mode_or_a_window() {
         for action in [
             ExchangeAction::Start,
+            ExchangeAction::StartReal,
             ExchangeAction::Stop,
             ExchangeAction::Check,
             ExchangeAction::FirstComputer,

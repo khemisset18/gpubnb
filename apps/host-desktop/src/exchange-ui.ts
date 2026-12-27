@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { openUrl } from '@tauri-apps/plugin-opener';
 
-// The direct exchange, in test mode. The native side runs the program shipped with the Host inside
+// The direct exchange: test coins, or real ones after a warning (still in test, not audited). The native side runs the program shipped with the Host inside
 // Ubuntu (WSL); its pages open in the browser, where the wallet extensions are.
 
 type ExchangeStatus = { bundled: boolean; ubuntuInstalled: boolean; openPages: number[]; log: string };
@@ -30,7 +30,7 @@ const problem = (error: unknown): string => {
 
 export const renderExchangePage = (): string => `<section class="content exchange-page"><header class="topbar"><div><p class="eyebrow">Échange direct</p><h1>Échangez sans intermédiaire.</h1>
   <p class="lead">Deux personnes s’échangent des cryptomonnaies directement. GPUbnb ne garde jamais les fonds et ne prend aucune commission.</p></div></header>
-  <section class="alert-card danger"><strong>Mode test : n’envoyez jamais de vraies pièces ici.</strong></section>
+  <section class="alert-card danger"><strong>L’échange est en test. Il n’a pas encore été vérifié par un expert indépendant.</strong></section>
   <div id="exchange-root"><p>Chargement…</p></div><p id="exchange-message" class="action-status" aria-live="polite"></p></section>`;
 
 const body = (status: ExchangeStatus): string => {
@@ -44,9 +44,13 @@ const body = (status: ExchangeStatus): string => {
     <p>${running ? 'Un échange en cours continue même si vous fermez GPUbnb Host. Laissez le PC allumé.' : 'Essayez seul, avec deux personnes sur ce PC, ou avec un deuxième ordinateur.'}</p>
     <div class="actions">${running ? `${pages}<button class="secondary large" data-exchange-action="stop">Arrêter l’échange</button>`
     : `<button class="primary large" data-exchange-action="start">Démarrer sur ce PC</button>
+      <button class="secondary large" data-exchange-warning>Argent réel (en test)</button>
       <button class="secondary large" data-exchange-action="first_computer">Deux ordinateurs : je suis le PC 1</button>
       <button class="secondary large" data-exchange-action="second_computer">Deux ordinateurs : je suis le PC 2</button>`}
       ${running ? '' : '<button class="secondary large" data-exchange-action="check">Diagnostic</button>'}</div>
+    ${running ? '' : `<section id="exchange-warning" class="alert-card danger" hidden><strong>Argent réel, en test</strong>
+      <p>Vous pouvez perdre tout ce que vous envoyez. N’envoyez que quelques euros. GPUbnb ne peut pas annuler un paiement ni vous rembourser.</p>
+      <button class="primary large" data-exchange-action="start_real">J’accepte le risque et je démarre</button></section>`}
     ${status.log.trim() ? `<h3>Messages du programme</h3><pre class="exchange-log" translate="no" data-i18n-skip>${escapeHtml(status.log.trim())}</pre>` : ''}</section>`;
 };
 
@@ -58,6 +62,10 @@ const message = (text: string, tone: 'info' | 'error' = 'info'): void => {
 };
 
 const bind = (): void => {
+  document.querySelector('[data-exchange-warning]')?.addEventListener('click', () => {
+    const warning = document.querySelector<HTMLElement>('#exchange-warning');
+    if (warning) warning.hidden = false;
+  });
   document.querySelectorAll<HTMLButtonElement>('[data-exchange-page]').forEach((button) => button.addEventListener('click', () => {
     void openUrl(`http://127.0.0.1:${Number(button.dataset.exchangePage)}/`).catch(() => message('Le navigateur n’a pas pu s’ouvrir automatiquement.', 'error'));
   }));

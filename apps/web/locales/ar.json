@@ -1,4 +1,9 @@
 {
+ "L’échange est en test. Il n’a pas encore été vérifié par un expert indépendant.": "التبادل قيد الاختبار، ولم يفحصه خبير مستقل بعد.",
+ "Argent réel (en test)": "أموال حقيقية (قيد الاختبار)",
+ "Argent réel, en test": "أموال حقيقية، قيد الاختبار",
+ "Vous pouvez perdre tout ce que vous envoyez. N’envoyez que quelques euros. GPUbnb ne peut pas annuler un paiement ni vous rembourser.": "قد تخسر كل ما ترسله. أرسل بضعة يوروهات فقط. لا يمكن لـ GPUbnb إلغاء دفعة أو ردّ أموالك.",
+ "J’accepte le risque et je démarre": "أقبل المخاطرة وأبدأ",
  "— {11}/jour": "— {11}/يوم",
  "— {4}/jour": "— {4}/يوم",
  "— SOL": "— SOL",
@@ -1675,7 +1680,6 @@
  "Échange direct": "تبادل مباشر",
  "Échangez sans intermédiaire.": "بادِل دون وسيط.",
  "Deux personnes s’échangent des cryptomonnaies directement. GPUbnb ne garde jamais les fonds et ne prend aucune commission.": "يتبادل شخصان العملات المشفرة مباشرة. لا يحتفظ GPUbnb بالأموال أبدًا ولا يأخذ أي عمولة.",
- "Mode test : n’envoyez jamais de vraies pièces ici.": "وضع الاختبار: لا ترسل عملات حقيقية إلى هنا أبدًا.",
  "Ouvrir la page de la première personne": "افتح صفحة الشخص الأول",
  "Ouvrir la page de la deuxième personne": "افتح صفحة الشخص الثاني",
  "Ouvrir la page de l’échange": "افتح صفحة التبادل",

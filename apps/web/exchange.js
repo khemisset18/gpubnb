@@ -1,4 +1,4 @@
-// GPUbnb direct exchange page. TEST MODE, coins without value.
+// GPUbnb direct exchange page. Coins without value, unless the program of this computer was opened for real ones.
 // Shows only what the program of this computer reports (/api/state); it never holds a key and never invents a balance.
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -27,7 +27,8 @@ function put(id, key, build) {
   $(id).replaceChildren(...build());
 }
 
-const isPublic = () => state?.profile === "public-test";
+const isPublic = () => state?.profile !== undefined && state.profile !== "lab"; // blocks come at their real pace
+const isReal = () => state?.realFunds === true;
 const ticker = (c) => state?.tickers?.[c] ?? c;
 const decimals = (c) => state?.limits?.[c]?.decimals ?? { ethereum: 18, solana: 9 }[c] ?? 8;
 function units(atomic, chain, most = 8) {
@@ -155,7 +156,7 @@ const fillWith = (field, chain) => outside.getSessions().filter((s) => s.chain =
 function drawOutside() {
   const list = outside.getSessions();
   put("outside", list, () => list.map((s) => el("div", { class: "ex-outside" }, el("p", {}, el("b", {}, s.name), ` — ${ticker(s.chain)} `,
-    el("span", { class: s.ready ? "ok-text" : "wait-text" }, !s.address ? "compte déconnecté" : s.ready ? `connecté, réseau de test ${s.expected}` : `mauvais réseau : choisissez ${s.expected}`)),
+    el("span", { class: s.ready ? "ok-text" : "wait-text" }, !s.address ? "compte déconnecté" : s.ready ? `connecté, réseau ${isReal() ? "réel" : "de test"} ${s.expected}` : `mauvais réseau : choisissez ${s.expected}`)),
   s.address && el("code", { class: "ex-address" }, s.address),
   el("div", { class: "ex-actions" }, s.address && !s.ready && s.chain === "ethereum" && el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => outside.useTestNetwork(s.key)) }, `Passer sur ${s.expected}`),
     el("button", { class: "button button-secondary", onclick: () => outside.disconnectWallet(s.key) }, "Déconnecter")))));
@@ -243,7 +244,7 @@ function payBox(s) {
   const copy = (text, label) => el("button", { type: "button", class: "button button-secondary", onclick: (e) => navigator.clipboard.writeText(text).then(() => { e.target.textContent = "Copié"; }, () => say("Copie impossible : sélectionnez le texte.", "bad")) }, label);
   return el("div", { class: "ex-pay" }, el("h2", {}, `À vous de payer : ${amount} ${ticker(s.pay.chain)}`), GPUbnbQr.svg(s.pay.to), el("code", { class: "ex-address" }, s.pay.to),
     el("div", { class: "ex-actions" }, copy(s.pay.to, "Copier l'adresse"), copy(amount, "Copier le montant")),
-    el("p", { class: "ex-alert" }, `Envoyez exactement ce montant, une seule fois, avant ${clock(s.pay.before * 1000)}. Les frais du réseau s'ajoutent dans votre portefeuille. Un paiement en double peut être perdu. ${isPublic() ? "Pièces de test seulement." : "Réseau d'essai privé : jamais de vraies pièces."}`),
+    el("p", { class: "ex-alert" }, `Envoyez exactement ce montant, une seule fois, avant ${clock(s.pay.before * 1000)}. Les frais du réseau s'ajoutent dans votre portefeuille. Un paiement en double peut être perdu. ${isReal() ? "ARGENT RÉEL : un envoi ne peut pas être annulé." : isPublic() ? "Pièces de test seulement." : "Réseau d'essai privé : jamais de vraies pièces."}`),
     el("p", { class: "ex-note" }, "C'est l'adresse du contrat de l'échange, elle ne sert qu'une fois. Elle disparaît d'ici dès que votre paiement est vu."));
 }
 const doubtful = (chain) => `Cette adresse ${ticker(chain)} n'a jamais servi, et une faute de frappe ne peut pas y être détectée. Si une seule lettre est fausse, les pièces sont perdues. Collez l'adresse, ne la recopiez pas à la main.`;
@@ -310,6 +311,7 @@ async function reopen(reason, button) {
 function why(a, b) {
   const p = state.pairs.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a));
   if (!p) return "Choisissez deux monnaies différentes.";
+  if (p.reason === "NOT_READY_ON_REAL_NETWORK") return "Pas encore prête pour de l'argent réel.";
   if (p.reason === "HELD_RISK_OF_LOSS") return "Suspendue : une personne absente trop longtemps pourrait perdre ses pièces.";
   if (p.admissible && p.stopped?.length) return `Arrêtée par sécurité : ${causes(p.stopped)}. Les échanges en cours continuent.`;
   if (p.reason === "NO_DIRECT_PROTOCOL") return "Aucun échange direct assez sûr n'existe entre ces deux monnaies.";
@@ -393,7 +395,7 @@ function card(s) {
   const states = s.guardians ?? [];
   const active = states.filter((g) => g.state === "active").length;
   const guardLine = { active: "suivi actif", received: "dossier reçu, mais pas suivi en ce moment", over: "échange terminé pour lui", unknown: "état inconnu" };
-  const why = /no coins for the network fee/.test(states.map((g) => g.why).join()) ? "Le gardien n'a plus de pièces de test pour payer les frais de réseau : envoyez-lui-en, son adresse est dans la fenêtre de démarrage."
+  const why = /no coins for the network fee/.test(states.map((g) => g.why).join()) ? "Le gardien n'a plus de pièces pour payer les frais de réseau : envoyez-lui-en, son adresse est dans la fenêtre de démarrage."
     : /new link code/.test(states.map((g) => g.why).join()) ? "Ce portefeuille ne sait pas qui est le gardien : arrêtez puis relancez l'échange." : "";
   const waits = s.phase === "run" && !mine?.deposit && active < states.length && states.some((g) => g.state) && "Aucun dépôt ne part de chez vous tant que chaque gardien n'a pas confirmé qu'il suit cet échange.";
   const risk = s.phase === "run" && mine?.deposit && !mine.spend && (s.role === "bob"
@@ -430,7 +432,7 @@ function drawWallet() {
 }
 function drawNetworks() {
   const list = inOrder(state.networks ?? {});
-  $("network-lead").textContent = isPublic() ? "Réseaux publics de test. Votre ordinateur interroge lui-même deux services indépendants par monnaie." : state.speed ? `Réseaux privés du PC 1. Le temps y passe ${state.speed} fois plus vite que sur les vrais, pour que vos essais durent quelques minutes.` : "Lecture de l'état des réseaux…";
+  $("network-lead").textContent = isReal() ? "Réseaux réels. Votre ordinateur interroge lui-même deux services indépendants par monnaie." : isPublic() ? "Réseaux publics de test. Votre ordinateur interroge lui-même deux services indépendants par monnaie." : state.speed ? `Réseaux privés du PC 1. Le temps y passe ${state.speed} fois plus vite que sur les vrais, pour que vos essais durent quelques minutes.` : "Lecture de l'état des réseaux…";
   const node = (n) => (n ? el("td", { class: n.ok ? null : "bad-text" }, n.ok ? `bloc ${n.height.toLocaleString("fr-FR")}` : "ne répond pas", el("br"), el("small", {}, n.software)) : el("td", {}, "—"));
   put("networks", list, () => list.map(([c, n]) => { const good = n.nodes.every((x) => x.ok) && !n.problem;
     return el("tr", {}, el("td", {}, el("b", {}, ticker(c)), ` ${NAMES[c]}`), el("td", { class: good ? "ok-text" : "bad-text" }, good ? (n.active ? "en marche" : "prêt, au repos") : (n.problem ?? "un nœud est arrêté")), node(n.nodes[0]), node(n.nodes[1])); }));
@@ -458,7 +460,14 @@ function draw() {
   for (const v of VIEWS) $(`view-${v}`).hidden = !ready || v !== here;
   for (const a of $("tabs").querySelectorAll("a")) { if (a.hash === `#${here}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
   $("who").textContent = state?.account ? `${state.account.name} · ${state.account.id}` : "";
-  if (isPublic()) {
+  document.body.classList.toggle("ex-real", isReal());
+  if (isReal()) {
+    $("mode-name").textContent = "EN TEST — ARGENT RÉEL";
+    $("mode-text").textContent = "Pas encore vérifié par un expert indépendant : vous pouvez tout perdre. Quelques euros au plus, et seulement ce que vous acceptez de perdre.";
+    $("wallet-title").textContent = "Portefeuille de cet ordinateur";
+    $("wallet-lead").textContent = "Ces pièces sont réelles. N'y laissez que le nécessaire pour un essai, et gardez le code de sauvegarde sur papier.";
+    $("outside-text").textContent = "Trust Wallet, Phantom, MetaMask… Ils servent à payer un échange, à recevoir et à être remboursé. Argent réel : vérifiez chaque adresse et chaque montant. GPUbnb ne demande jamais votre phrase secrète.";
+  } else if (isPublic()) {
     $("mode-text").textContent = "Réseaux publics de test. N'envoyez jamais de vraies pièces ici.";
     $("wallet-lead").textContent = "Ces pièces n'ont aucune valeur. Pour en recevoir, envoyez des pièces de test à l'adresse affichée.";
   }
@@ -470,7 +479,7 @@ async function refresh() {
   try {
     const response = await fetch("/api/state", { cache: "no-store" });
     const value = await response.json();
-    if (!response.ok || value.mode !== "TEST" || value.realFunds !== false) throw new Error("no local program");
+    if (!response.ok || value.mode !== (value.realFunds === true ? "REAL" : "TEST") || typeof value.realFunds !== "boolean") throw new Error("no local program");
     state = value;
     failures = 0;
   } catch { failures += 1; }
@@ -497,7 +506,7 @@ $("flip").addEventListener("click", () => {
 const take = (...ids) => ids.map((id) => { const v = $(id).value; $(id).value = ""; return v; });
 const same = (a, b) => { if (a !== b) throw new Error("Les deux mots de passe sont différents."); };
 async function showCode(code) {
-  await ask("Code de sauvegarde", [el("code", {}, code), el("p", {}, "Recopiez-le sur papier, jamais en photo. Il ouvre le portefeuille sans le mot de passe. Il ne protège que des pièces de test.")]);
+  await ask("Code de sauvegarde", [el("code", {}, code), el("p", {}, "Recopiez-le sur papier, jamais en photo. Il ouvre le portefeuille sans le mot de passe."), isReal() ? null : el("p", {}, "Il ne protège que des pièces de test.")]);
   $("dialog-body").replaceChildren();
 }
 $("form-create").addEventListener("submit", async (e) => {

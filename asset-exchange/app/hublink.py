@@ -50,7 +50,7 @@ class Hub:
     def __init__(self, path: Path):
         self.config, self.lock, self.last = json.loads(Path(path).read_text()), threading.Lock(), (0, None)
         self.sources = None
-        if os.environ.get("GPUBNB_NETWORKS") == "public-test":  # the chains are read from here, not through the hub
+        if os.environ.get("GPUBNB_NETWORKS", "lab") != "lab":  # the chains are read from here, not through the hub
             from sources import Sources  # pylint: disable=import-outside-toplevel
             self.sources = Sources()
         # The guardian of the hub, then others that run by themselves. Every one of them must look after a swap.

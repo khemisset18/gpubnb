@@ -1,4 +1,9 @@
 {
+ "L’échange est en test. Il n’a pas encore été vérifié par un expert indépendant.": "교환 기능은 테스트 중입니다. 아직 독립 전문가의 검증을 받지 않았습니다.",
+ "Argent réel (en test)": "실제 돈 (테스트 중)",
+ "Argent réel, en test": "실제 돈, 테스트 중",
+ "Vous pouvez perdre tout ce que vous envoyez. N’envoyez que quelques euros. GPUbnb ne peut pas annuler un paiement ni vous rembourser.": "보낸 금액을 모두 잃을 수 있습니다. 몇 유로만 보내세요. GPUbnb는 결제를 취소하거나 환불해 드릴 수 없습니다.",
+ "J’accepte le risque et je démarre": "위험을 감수하고 시작합니다",
  "— {11}/jour": "— {11}/일",
  "— {4}/jour": "— {4}/일",
  "— SOL": "— SOL",
@@ -1675,7 +1680,6 @@
  "Échange direct": "직접 교환",
  "Échangez sans intermédiaire.": "중개인 없이 교환하세요.",
  "Deux personnes s’échangent des cryptomonnaies directement. GPUbnb ne garde jamais les fonds et ne prend aucune commission.": "두 사람이 암호화폐를 직접 교환합니다. GPUbnb는 자금을 보관하지 않으며 수수료를 받지 않습니다.",
- "Mode test : n’envoyez jamais de vraies pièces ici.": "테스트 모드: 실제 코인을 절대 여기로 보내지 마세요.",
  "Ouvrir la page de la première personne": "첫 번째 사람의 페이지 열기",
  "Ouvrir la page de la deuxième personne": "두 번째 사람의 페이지 열기",
  "Ouvrir la page de l’échange": "교환 페이지 열기",

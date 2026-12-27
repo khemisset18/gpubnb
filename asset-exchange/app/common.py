@@ -1,4 +1,5 @@
-"""Shared by the hub (nodes) and the agent (wallet): paths, simulated time, limits. TEST MODE, coins without value."""
+"""Shared by the hub (nodes) and the agent (wallet): paths, simulated time, limits. Coins without value, except in the
+profile "main-private", which is closed unless its owner opens it (see REAL)."""
 from __future__ import annotations
 
 import json
@@ -9,12 +10,17 @@ import time
 from decimal import Decimal
 from pathlib import Path
 
-# Which networks. "lab": private ones on one computer. "public-test": Signet, Sepolia, Devnet. There is no third value:
-# a main network cannot be chosen here, and every node checks the identity of its network by itself.
+# Which networks. "lab": private ones on one computer. "public-test": Signet, Sepolia, Devnet. "main-private": the real
+# networks, IN TEST: before any independent audit, a few euros that the user accepts to lose. That one needs a second
+# setting, written when the user has accepted (run.sh), is never the default, and no offer or message can choose it. Every node checks the identity of its network.
 PROFILE = os.environ.get("GPUBNB_NETWORKS", "lab")
-if PROFILE not in ("lab", "public-test"):
-    raise SystemExit("GPUBNB_NETWORKS: lab or public-test")
-if PROFILE == "public-test":
+if PROFILE not in ("lab", "public-test", "main-private"):
+    raise SystemExit("GPUBNB_NETWORKS: lab, public-test or main-private")
+REAL = PROFILE == "main-private"
+if REAL and os.environ.get("GPUBNB_REAL_FUNDS") != "I-accept-to-lose-them":
+    raise SystemExit("main-private: real coins, not audited. GPUBNB_REAL_FUNDS must say that you accept to lose them")
+MODE = {"mode": "REAL" if REAL else "TEST", "realFunds": REAL}
+if PROFILE != "lab":
     os.environ["LAB_SOLANA_SECONDS"] = "1"
 # One real second stands for SPEED seconds of every blockchain. Must be set before lab_nodes is imported, and be the
 # same on every computer: the agent asks the hub.
@@ -51,9 +57,10 @@ PLANS = {"rapide": 12, "normal": 45}
 # The order of the two refunds must hold even if the short chain is this many times slower than its nominal pace.
 SLOW_SHORT = {}  # default: 4/3
 
-if PROFILE == "public-test":
+if PROFILE != "lab":
     import swap_engine
 
+if PROFILE == "public-test":
     TICK, TERMS_NETWORK, CHAIN_ID, GAS_PRICE, PAY_AGAIN = 20, "public-test", 11155111, 30 * 10**9, 900
     PLANS = {"rapide": 150, "normal": 300}
     SLOW_SHORT = {"bitcoin": 3}  # measured on Signet on 21 and 25 December
@@ -69,12 +76,31 @@ if PROFILE == "public-test":
     MAXIMUM = {"bitcoin": 10**6, "ethereum": 10**17, "solana": 10**9}
     GAS = {"ethereum": 10**16, "solana": 5_000_000}
     FAUCET = {}
+
+if REAL:
+    TICK, TERMS_NETWORK, CHAIN_ID, PAY_AGAIN = 20, "main-private", 1, 900
+    PLANS = {"rapide": 150, "normal": 300}
+    # Pure luck of the blocks then breaks the order of the two refunds less than once in a million swaps (worst direction,
+    # Bitcoin against Bitcoin Cash, shortest plan; computed from two Poisson processes).
+    NETWORK_IDS = {c: "mainnet" for c in ("bitcoin", "litecoin", "dogecoin", "bitcoin-cash")}
+    SLOW_SHORT = {c: 2 for c in NETWORK_IDS}
+    CONTRACTS, GAS, FAUCET = {}, {}, {}
+    CHAINS["bitcoin"].update(fees=[400, 1_200, 3_000])
+    CHAINS["litecoin"].update(fees=[3_000, 20_000, 100_000])
+    # A few euros and never more, checked by every program that signs. At the prices of 27 December 2026: 5 to 9 euros
+    # of BTC, 1 to 8 of LTC, 2 to 9 of DOGE, 1 to 9 of BCH.
+    MINIMUM = {"bitcoin": 10_000, "litecoin": 2_000_000, "dogecoin": 50 * COIN, "bitcoin-cash": 500_000}
+    MAXIMUM = {"bitcoin": 20_000, "litecoin": 20_000_000, "dogecoin": 200 * COIN, "bitcoin-cash": 5_000_000}
+
+if PROFILE != "lab":
     _laboratory_check = swap_engine.check_terms
 
     def _check_terms(t: dict) -> None:
         """The rules of the engine, for these networks and contracts only."""
         require(t["network"] == TERMS_NETWORK and {t["long"], t["short"]} <= set(NETWORK_IDS)
-                and all(c == CONTRACTS.get(n) for n, c in (t.get("contracts") or {}).items()), "public test terms only")
+                and all(c == CONTRACTS.get(n) for n, c in (t.get("contracts") or {}).items()), f"terms of {PROFILE} only")
+        for leg in ("long", "short") if REAL else ():
+            require(MINIMUM[t[leg]] <= t[leg + "Amount"] <= MAXIMUM[t[leg]], f"{t[leg]}: amount outside the limits of real coins")
         _laboratory_check({**t, "network": "regtest"})
     swap_engine.check_terms = _check_terms  # before guardian.py, vault.py and wallet.py import it
 

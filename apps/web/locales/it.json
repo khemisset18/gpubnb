@@ -1,4 +1,9 @@
 {
+ "L’échange est en test. Il n’a pas encore été vérifié par un expert indépendant.": "Lo scambio è in prova. Non è ancora stato verificato da un esperto indipendente.",
+ "Argent réel (en test)": "Denaro reale (in prova)",
+ "Argent réel, en test": "Denaro reale, in prova",
+ "Vous pouvez perdre tout ce que vous envoyez. N’envoyez que quelques euros. GPUbnb ne peut pas annuler un paiement ni vous rembourser.": "Puoi perdere tutto ciò che invii. Invia solo pochi euro. GPUbnb non può annullare un pagamento né rimborsarti.",
+ "J’accepte le risque et je démarre": "Accetto il rischio e avvio",
  "— {11}/jour": "— {11}/giorno",
  "— {4}/jour": "— {4}/giorno",
  "— SOL": "— SOL",
@@ -1675,7 +1680,6 @@
  "Échange direct": "Scambio diretto",
  "Échangez sans intermédiaire.": "Scambia senza intermediari.",
  "Deux personnes s’échangent des cryptomonnaies directement. GPUbnb ne garde jamais les fonds et ne prend aucune commission.": "Due persone si scambiano criptovalute direttamente. GPUbnb non custodisce mai i fondi e non prende commissioni.",
- "Mode test : n’envoyez jamais de vraies pièces ici.": "Modalità di prova: non inviare mai monete vere qui.",
  "Ouvrir la page de la première personne": "Apri la pagina della prima persona",
  "Ouvrir la page de la deuxième personne": "Apri la pagina della seconda persona",
  "Ouvrir la page de l’échange": "Apri la pagina dello scambio",

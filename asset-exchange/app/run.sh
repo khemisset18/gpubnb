@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Everything behind the Windows buttons. TEST MODE, coins without value.
+# Everything behind the Windows buttons. Coins without value, except with "reel".
 #   run.sh essai: two people on this PC, public test networks (Signet, Sepolia, Devnet)
+#   run.sh reel: the same two people, REAL networks and REAL coins, in test. Asks once to accept the risk
 #   run.sh pc1                         laboratory on this PC only: private networks, one person
 #   run.sh pc1 labo|public <address>   first of two computers: its book, its guardian, and with "labo" the private networks
 #   run.sh pc2 labo|public <address>   second one: its own guardian too. The link is encrypted (link.mjs)
@@ -133,17 +134,30 @@ pc1_ready() { # <address for the other computer, or nothing>
   [ -z "$1" ] || show_code pc2 "$1" "CODE POUR LE PC 2, à coller dans sa fenêtre noire :"
   start_agent; stay
 }
-essai() { # both people of a swap on this PC, one page each, through the public test networks
-  export GPUBNB_NETWORKS=public-test
-  local two="$HOME_DIR/essai" u port
+accept_risk() { # written once, by the user's own answer: here, or in the window of GPUbnb Host (GPUBNB_ACCEPT)
+  local file=$HOME_DIR/reel/accepte answer=${GPUBNB_ACCEPT:-}
+  if [ ! -f "$file" ]; then
+    echo "EN TEST, ARGENT RÉEL. Ce programme n'a pas encore été vérifié par un expert indépendant."
+    echo "Vous pouvez perdre tout ce que vous y mettez. Quelques euros au plus."
+    [ -n "$answer" ] || { echo "Pour accepter, tapez OUI puis Entrée :"; read -r answer || true; }
+    [ "$answer" = OUI ] || { echo "Rien n'a été démarré."; exit 1; }
+    mkdir -p "$HOME_DIR/reel"; date '+%Y-%m-%d %H:%M:%S' > "$file"
+  fi
+  export GPUBNB_NETWORKS=main-private GPUBNB_REAL_FUNDS=I-accept-to-lose-them
+}
+essai() { # <essai|reel>: both people of a swap on this PC, one page each
+  local two="$HOME_DIR/$1" u port
+  if [ "$1" = reel ]; then accept_risk; else export GPUBNB_NETWORKS=public-test; fi
   need_tools; find_node
   if [ -n "$(pids)$(hub_pid)" ]; then echo "Déjà démarré."; PAGE=7421 open_page; exit 0; fi
   install_code; mkdir -p "$two/hub" "$two/a" "$two/b"
   : > "$LOGS/gardien.log"; : > "$LOGS/carnet.log"
   python3 "$APP/hub/watch.py" "$two/hub" >> "$LOGS/gardien.log" 2>&1 &
   wait_for "$LOGS/gardien.log" 40 || { echo "Le gardien n'a pas démarré :"; tail -n 5 "$LOGS/gardien.log"; stop_all; exit 1; }
-  echo "Le gardien paie lui-même les frais ETH et SOL. Envoyez-lui des pièces de test (0,02 ETH et 0,05 SOL suffisent)."
-  echo "Sans elles, aucun dépôt ETH ou SOL ne part :"; grep '^fees' "$LOGS/gardien.log" | sed 's/^fees /  /'
+  if grep -q '^fees' "$LOGS/gardien.log"; then
+    echo "Le gardien paie lui-même les frais ETH et SOL. Envoyez-lui des pièces de test (0,02 ETH et 0,05 SOL suffisent)."
+    echo "Sans elles, aucun dépôt ETH ou SOL ne part :"; grep '^fees' "$LOGS/gardien.log" | sed 's/^fees /  /'
+  fi
   "$NODE" "$APP/hub/gateway.mjs" "$two/hub" 7420 >> "$LOGS/carnet.log" 2>&1 &
   wait_for "$LOGS/carnet.log" 20 || { echo "Le carnet n'a pas démarré :"; tail -n 5 "$LOGS/carnet.log"; stop_all; exit 1; }
   for u in "a 7421" "b 7422"; do
@@ -174,7 +188,7 @@ check() {
 case ${1:-} in
   pc1) [ $# = 1 ] || [ $# = 3 ] || { echo "pc1 labo|public <adresse>"; exit 2; }; shift; pc1 "$@";;
   pc2) [ $# = 3 ] || { echo "pc2 labo|public <adresse>"; exit 2; }; shift; pc2 "$@";;
-  essai) essai;; stop) stop_all;; check) check;;
+  essai|reel) essai "$1";; stop) stop_all;; check) check;;
   files) list "$SRC";;
-  *) sed -n 2,5p "${BASH_SOURCE[0]}"; exit 2;;
+  *) sed -n 2,6p "${BASH_SOURCE[0]}"; exit 2;;
 esac

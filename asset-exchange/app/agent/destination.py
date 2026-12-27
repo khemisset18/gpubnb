@@ -3,14 +3,14 @@
     parse(chain, text) -> output script of a coin chain, or account of Ethereum (20 bytes) or Solana (32 bytes)
     show(chain, raw)   -> the address of a script or account, given in hexadecimal
 
-Test networks only: an address of a real network is refused. For Bitcoin and Litecoin, only the addresses that name
+Only the addresses of the networks of this profile: a real one is refused on a test network, and the other way round. For Bitcoin and Litecoin, only the addresses that name
 their network (tb1..., rltc1...): on test networks the older ones are written the same way for several coins."""
 from __future__ import annotations
 
 import hashlib
 import re
 
-from common import PROFILE, require
+from common import PROFILE, REAL, require
 
 import eth_leg
 import sol_leg
@@ -21,6 +21,9 @@ SEGWIT = {"bitcoin": "bcrt", "litecoin": "rltc", "pearl": "rprl"} if PROFILE == 
 VERSIONS = {"pearl": (1,)}  # others: 0 and 1
 BASE58 = {"dogecoin": (b"\x6f", b"\xc4"), "zcash": (b"\x1d\x25", b"\x1c\xba")} if PROFILE == "lab" else {}  # key, script
 CASH = {"bitcoin-cash": "bchreg"} if PROFILE == "lab" else {}
+if REAL:
+    SEGWIT = {"bitcoin": "bc", "litecoin": "ltc"}
+    BASE58, CASH = {"dogecoin": (b"\x1e", b"\x16")}, {"bitcoin-cash": "bitcoincash"}
 ACCOUNTS = ("ethereum", "solana")
 WRONG_NETWORK, TYPING = "bad address: not of this network", "bad address: typing error"
 

@@ -16,7 +16,7 @@ import { createUnsignedOffer, offerDigestHex } from "../../core/src/offer.mjs";
 import { assetKey, createAssetIdentity } from "../../core/src/asset.mjs";
 import { freeFeePolicy } from "../../core/src/fee-policy.mjs";
 import { createOfferBook } from "../../core/src/p2p-offer-book.mjs";
-import { assertDirectOffer, listDirectPairs } from "../../core/src/exchange-policy.mjs";
+import { REAL_ENVIRONMENT, assertDirectOffer, listDirectPairs } from "../../core/src/exchange-policy.mjs";
 import { generateMakerKey, signCancellation, signOffer } from "../../wallet-agent/p2p-book-signer.mjs";
 import { openMessage, writeMessage } from "../messages.mjs";
 import { askSocketText, readBody } from "../hub/gateway.mjs";
@@ -32,10 +32,12 @@ const LOCALE = /^\/locales\/[a-z]{2}\.json$/;
 export const TICKERS = Object.freeze({ bitcoin: "BTC", litecoin: "LTC", dogecoin: "DOGE", zcash: "ZEC", "bitcoin-cash": "BCH",
   pearl: "PRL", ethereum: "ETH", solana: "SOL", monero: "XMR" });
 const DECIMALS = { ethereum: 18, solana: 9 };
-// Same two profiles as common.py; anything else stops the program there.
-export const PUBLIC = process.env.GPUBNB_NETWORKS === "public-test";
-const NETWORKS = PUBLIC ? { bitcoin: "signet", ethereum: "sepolia", solana: "devnet" } : { pearl: "simnet", ethereum: "private", solana: "localnet" };
-const ENVIRONMENT = { environment: PUBLIC ? "PUBLIC_TEST" : "LABORATORY" };
+// Same profiles as common.py; anything else stops the program there.
+export const PROFILE = process.env.GPUBNB_NETWORKS ?? "lab";
+export const PUBLIC = PROFILE === "public-test";
+export const REAL = PROFILE === "main-private"; // real coins of the owner: common.py also asks for a second setting
+const NETWORKS = REAL ? Object.fromEntries(["bitcoin", "litecoin", "dogecoin", "bitcoin-cash"].map((c) => [c, "mainnet"])) : PUBLIC ? { bitcoin: "signet", ethereum: "sepolia", solana: "devnet" } : { pearl: "simnet", ethereum: "private", solana: "localnet" };
+const ENVIRONMENT = { environment: REAL ? REAL_ENVIRONMENT : PUBLIC ? "PUBLIC_TEST" : "LABORATORY" };
 // Qualification only: a pair tested in the laboratory may be tried once on public test networks, before the policy opens
 // it. "bitcoin:ethereum bitcoin:solana". Never a held pair, never one without a protocol.
 const TRIALS = new Set(PUBLIC ? (process.env.GPUBNB_TRIAL ?? "").split(" ").filter(Boolean).map((x) => x.split(":").sort().join(":")) : []);
@@ -166,7 +168,7 @@ export class Exchange {
     this.link = link;
     try {
       const { result } = await this.askHub("/node", { op: "info" }, 8000);
-      need((result?.profile ?? "lab") === (PUBLIC ? "public-test" : "lab"), "Ce code de liaison est celui d'autres réseaux.");
+      need((result?.profile ?? "lab") === PROFILE, "Ce code de liaison est celui d'autres réseaux.");
     } catch (error) {
       this.link = previous;
       throw error instanceof Refused ? error : new Refused(`Carnet d'offres injoignable à l'adresse ${link.host}.`);
@@ -404,7 +406,7 @@ export class Exchange {
   }
 
   async state() {
-    const base = { mode: "TEST", realFunds: false, platformFeeBps: 0, tickers: TICKERS, now: Date.now(), profile: PUBLIC ? "public-test" : "lab", linked: Boolean(this.link), hub: this.hubState,
+    const base = { mode: REAL ? "REAL" : "TEST", realFunds: REAL, platformFeeBps: 0, tickers: TICKERS, now: Date.now(), profile: PROFILE, linked: Boolean(this.link), hub: this.hubState,
       account: this.account && { name: this.account.name, id: this.account.maker.slice(8, 20) } };
     if (!this.account || !this.link) return base;
     base.vault = await this.askVault({ op: "status" }).then((v) => v.state, () => "starting");
@@ -524,13 +526,13 @@ export function explain(text) {
   const short = (c) => TICKERS[c] ?? c;
   let m;
   if ((m = /^([a-z-]+): not enough coins/.exec(text))) return `Solde ${short(m[1])} insuffisant, frais de réseau compris.`;
-  if ((m = /^([a-z-]+): amount outside/.exec(text))) return `Montant ${short(m[1])} hors des limites de test.`;
+  if ((m = /^([a-z-]+): amount outside/.exec(text))) return `Montant ${short(m[1])} hors des limites de l'essai.`;
   if (/too short for this coin/.test(text)) return "Délai « rapide » trop court pour cette monnaie : choisissez « normal ».";
   if (/too late: this swap/.test(text)) return "Trop tard pour changer l'adresse : l'échange a commencé.";
   if (/not the moment to pay/.test(text)) return "Ce n'est pas le moment de payer cet échange. Rien n'a été demandé à votre portefeuille.";
   if (/cannot be paid from another wallet yet/.test(text)) return "Cette monnaie ne peut pas encore être payée depuis un autre portefeuille.";
   if (/too late to cancel/.test(text)) return "Trop tard pour annuler : votre dépôt est déjà signé. Si l'autre disparaît, il vous revient automatiquement.";
-  if (/no faucet/.test(text)) return "Pas de robinet sur les réseaux publics : envoyez des pièces de test à votre adresse.";
+  if (/no faucet/.test(text)) return "Pas de robinet sur les réseaux publics : envoyez des pièces à votre adresse.";
   if (/one payment per minute/.test(text)) return "Robinet : une demande par minute et par monnaie.";
   if (/^suspended for safety/.test(text)) return `Paire suspendue par sécurité : ${stopped(text)} Rien n'est engagé. Vos échanges en cours continuent.`;
   if (/too many wrong passwords/.test(text)) return "Trop de mots de passe faux. Attendez une minute.";
@@ -540,7 +542,7 @@ export function explain(text) {
   if (/password too weak/.test(text)) return "Mot de passe trop simple : 10 caractères au moins, et variés.";
   if (/this is the address of this wallet/.test(text)) return "C'est l'adresse de votre propre portefeuille.";
   if (/bad address: typing error/.test(text)) return "Adresse incorrecte : il y a une faute de frappe. Copiez-la de nouveau.";
-  if (/bad address: not of this network/.test(text)) return "Cette adresse n'est pas sur ce réseau de test. Rien n'a été envoyé.";
+  if (/bad address: not of this network/.test(text)) return "Cette adresse n'est pas sur ce réseau. Rien n'a été envoyé.";
   if (/bad address: nobody/.test(text)) return "Personne ne possède cette adresse : les pièces seraient perdues.";
   if (/bad address/.test(text)) return "Adresse incorrecte pour cette monnaie.";
   if (/amount too small|remainder would be too small/.test(text)) return "Montant refusé par ce réseau : trop petit, ou il laisserait trop peu. Changez-le ou envoyez tout.";

@@ -1,4 +1,4 @@
-"""Public test networks read directly by the program that needs them: the wallet of each user, and the guardian.
+"""Public networks read directly by the program that needs them: the wallet of each user, and the guardian.
 
 Two servers of different companies for each chain. Answers the same questions as hub/nodes.py, so that nothing else in
 the application changes. No server of GPUbnb is between a user and the blockchains: that one only has the order book
@@ -8,11 +8,12 @@ from __future__ import annotations
 import threading
 import time
 
-from common import CONTRACTS, NETWORK_IDS, PROFILE, READ_ONLY, SPEED, Fail, Unreachable, require
+from common import CONTRACTS, MODE, NETWORK_IDS, PROFILE, READ_ONLY, REAL, SPEED, Fail, Unreachable, require
 
 from agent.safety import fee_now
 from account_nodes import EthNode, SolNode
 from account_terms import ACCOUNT_CHAINS
+from electrum_node import ElectrumNode
 from esplora_node import EsploraNode
 import sol_leg
 
@@ -23,6 +24,14 @@ SERVERS = {
 }
 # Asked when the second server of the chain refuses a call. Never for the first one: two views must stay independent.
 SPARE = {"solana": "https://solana-devnet.gateway.tatum.io"}
+if REAL:  # two companies for each coin; the certificate of each server is checked
+    SERVERS = {
+        "bitcoin": ["ssl://bitcoin.stackwallet.com:50002", "ssl://btc-electrum.cakewallet.com:50002"],
+        "litecoin": ["ssl://litecoin.stackwallet.com:20063", "ssl://ltc-electrum.cakewallet.com:50002"],
+        "dogecoin": ["ssl://dogecoin.stackwallet.com:50022", "ssl://electrum1.cipig.net:20060"],
+        "bitcoin-cash": ["ssl://bch.imaginary.cash:50002", "ssl://bch.loping.net:50002"],
+    }
+    SPARE = {}
 KEEP = 12  # seconds a view may be used again: free servers allow few calls
 
 
@@ -65,7 +74,7 @@ class Checked:
             if self.good is None:
                 found = self.rpc(self.method)
                 require((str(int(found, 16)) if self.method == "eth_chainId" else found) == self.network,
-                        "not the test network: refused")
+                        f"not the network of {PROFILE}: refused")
                 self.good = found
         if self.head and method == "eth_getBlockByNumber" and params[0] == "latest":
             return self.head.block(self.number)
@@ -80,11 +89,12 @@ class Checked:
 
 
 def open_nodes() -> dict[str, list]:
-    require(PROFILE == "public-test", "public servers are only for the public test networks")
+    require(PROFILE != "lab", "public servers are not for the laboratory")
     out = {}
     for chain, urls in SERVERS.items():
-        kind = {"ethereum": EthNode, "solana": SolNode}.get(chain, EsploraNode)
-        out[chain] = [kind({"chain": chain, "kind": "esplora" if kind is EsploraNode else "public", "url": u}) for u in urls]
+        kind = {"ethereum": EthNode, "solana": SolNode}.get(chain, ElectrumNode if REAL else EsploraNode)
+        name = {EsploraNode: "esplora", ElectrumNode: "electrum"}.get(kind, "public")
+        out[chain] = [kind({"chain": chain, "kind": name, "url": u}) for u in urls]
         if chain in ACCOUNT_CHAINS:
             for node in out[chain]:
                 node.rpc = Checked(node, CONTRACTS[chain]["network"])
@@ -92,7 +102,7 @@ def open_nodes() -> dict[str, list]:
                 other = kind({"chain": chain, "kind": "public", "url": SPARE[chain]})
                 out[chain][1].rpc.spare = Checked(other, CONTRACTS[chain]["network"])
     head = SameHead()
-    for number, node in enumerate(out["ethereum"]):
+    for number, node in enumerate(out.get("ethereum", ())):
         head.servers.append(node.rpc.rpc)
         node.rpc.head, node.rpc.number = head, number
     return out
@@ -197,4 +207,4 @@ class Sources:
                             "networkId": NETWORK_IDS[chain], "active": True, "problem": None,
                             "contract": CONTRACTS.get(chain, {}).get("address"), "network": CONTRACTS.get(chain, {}).get("network")}
                     for chain in self.nodes}
-        return {"speed": SPEED, "profile": PROFILE, "mode": "TEST", "realFunds": False, "chains": self._keep(("info", ""), load, 120)}
+        return {"speed": SPEED, "profile": PROFILE, **MODE, "chains": self._keep(("info", ""), load, 120)}

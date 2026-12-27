@@ -31,7 +31,7 @@ if Path(sys.argv[0]).name == "watch.py" and len(sys.argv) == 3:  # the speed of 
             s.connect(sys.argv[2])
             s.sendall(b'{"op": "info"}\n')
             os.environ["LAB_SOLANA_SECONDS"] = str(json.loads(s.makefile("rb").readline())["result"]["speed"])
-from common import CHAINS, FAUCET, PROFILE, TICK, Fail, alone, ask, require, serve  # noqa: E402
+from common import CHAINS, FAUCET, MODE, PROFILE, TICK, Fail, alone, ask, require, serve  # noqa: E402
 
 import sources  # noqa: E402
 import destination  # noqa: E402
@@ -67,7 +67,7 @@ class Watch:
 
     def answer(self, r: dict):
         if r["op"] == "info":
-            return {"speed": 1, "profile": PROFILE, "mode": "TEST", "realFunds": False, "watching": len(self.guards),
+            return {"speed": 1, "profile": PROFILE, **MODE, "watching": len(self.guards),
                     "chains": {}, "courier": self.courier.addresses, "guardian": self.keeper.public,
                     "unreadable": len(self.broken), "trouble": self.said()}
         require(NAME.fullmatch(r.get("id") or "") is not None, "bad name")
@@ -198,7 +198,7 @@ def main():
     root = Path(sys.argv[1])
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     held = alone(root / "watch.lock")  # noqa: F841  one guardian
-    require(PROFILE == "public-test" or len(sys.argv) == 3, "laboratory: the socket of nodes.py is needed")
+    require(PROFILE != "lab" or len(sys.argv) == 3, "laboratory: the socket of nodes.py is needed")
     question = asker(Path(sys.argv[2])) if PROFILE == "lab" else None
     watch = Watch(root, laboratory(question) if PROFILE == "lab" else None)
     if PROFILE == "lab":
@@ -209,7 +209,8 @@ def main():
         signal.signal(number, lambda *_: watch.stop.set())
     watch.look_around()
     threading.Thread(target=serve, args=(root / "hub.sock", watch.answer), daemon=True).start()
-    for chain, address in watch.courier.addresses.items():
+    for chain in sorted(set(watch.courier.addresses) & set(watch.nodes)):
+        address = watch.courier.addresses[chain]
         print("fees", chain, destination.show(chain, address), flush=True)
     print("ready", flush=True)
     while not watch.stop.wait(TICK):

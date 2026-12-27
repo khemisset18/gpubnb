@@ -1,4 +1,9 @@
 {
+ "L’échange est en test. Il n’a pas encore été vérifié par un expert indépendant.": "交換機能はテスト中です。独立した専門家による確認はまだ受けていません。",
+ "Argent réel (en test)": "実際のお金（テスト中）",
+ "Argent réel, en test": "実際のお金、テスト中",
+ "Vous pouvez perdre tout ce que vous envoyez. N’envoyez que quelques euros. GPUbnb ne peut pas annuler un paiement ni vous rembourser.": "送ったものをすべて失う可能性があります。数ユーロだけを送ってください。GPUbnb は支払いの取り消しも返金もできません。",
+ "J’accepte le risque et je démarre": "リスクを承知して開始する",
  "— {11}/jour": "— {11}/日",
  "— {4}/jour": "— {4}/日",
  "— SOL": "— SOL",
@@ -1675,7 +1680,6 @@
  "Échange direct": "直接交換",
  "Échangez sans intermédiaire.": "仲介者なしで交換。",
  "Deux personnes s’échangent des cryptomonnaies directement. GPUbnb ne garde jamais les fonds et ne prend aucune commission.": "2人が暗号資産を直接交換します。GPUbnbは資金を預からず、手数料も取りません。",
- "Mode test : n’envoyez jamais de vraies pièces ici.": "テストモード：本物のコインを絶対に送らないでください。",
  "Ouvrir la page de la première personne": "1人目のページを開く",
  "Ouvrir la page de la deuxième personne": "2人目のページを開く",
  "Ouvrir la page de l’échange": "交換ページを開く",

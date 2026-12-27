@@ -12,20 +12,25 @@ export const ROUTING_POLICIES = Object.freeze({
 });
 export const DEFAULT_ROUTING_POLICY = ROUTING_POLICIES.DIRECT_ONLY;
 
-// Test environments only. A pair is offered in one of them when it was run there against real nodes.
-// Mainnet is absent on purpose: the commercial decision is NO-GO.
+// Test environments. A pair is offered in one of them when it was run there against real nodes.
 export const TEST_ENVIRONMENTS = Object.freeze(["LABORATORY", "PUBLIC_TEST"]);
 
-// The networks an offer may name in each environment. Real-money networks are in none of them.
+// Owner decision of 2026-12-27: real networks, for the owner alone, a few euros, before any audit. It is not a test
+// environment and never a default: a caller must name it. The commercial decision stays NO-GO.
+export const REAL_ENVIRONMENT = "MAIN_PRIVATE";
+const REAL_CHAINS = Object.freeze(["bitcoin", "litecoin", "dogecoin", "bitcoin-cash"]);
+
+// The networks an offer may name in each environment. Real-money networks are in none of the test ones.
 const NETWORKS = Object.freeze({
   LABORATORY: Object.freeze(["regtest", "simnet", "fakechain", "private", "localnet"]),
-  PUBLIC_TEST: Object.freeze(["signet", "testnet", "testnet2", "testnet4", "stagenet", "chipnet", "sepolia", "devnet"])
+  PUBLIC_TEST: Object.freeze(["signet", "testnet", "testnet2", "testnet4", "stagenet", "chipnet", "sepolia", "devnet"]),
+  MAIN_PRIVATE: Object.freeze(["mainnet"])
 });
 
 const LAB_RANK = PAIR_STATUSES.indexOf("LAB_TESTED");
 
 function requireEnvironment(environment) {
-  invariant(TEST_ENVIRONMENTS.includes(environment), "PAIR_ENVIRONMENT", "unknown test environment");
+  invariant(TEST_ENVIRONMENTS.includes(environment) || environment === REAL_ENVIRONMENT, "PAIR_ENVIRONMENT", "unknown test environment");
 }
 
 export function requireRoutingPolicy(policy) {
@@ -44,6 +49,9 @@ export function directPairAdmission(chainA, chainB, { environment = "LABORATORY"
   if (p.hold) return refuse("HELD_RISK_OF_LOSS", p.hold);
   if (environment === "PUBLIC_TEST" && p.publicTest !== true) {
     return refuse("NOT_TESTED_ON_PUBLIC_NETWORK", "not run on public test networks");
+  }
+  if (environment === REAL_ENVIRONMENT && !(REAL_CHAINS.includes(p.a) && REAL_CHAINS.includes(p.b))) {
+    return refuse("NOT_READY_ON_REAL_NETWORK", "no reader, server or contract for the real network of this coin yet");
   }
   return Object.freeze({ admissible: true, reason: null, detail: null });
 }

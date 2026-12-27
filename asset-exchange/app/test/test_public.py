@@ -83,7 +83,7 @@ class PublicTest(unittest.TestCase):
                 swap_engine.check_terms(good | change)
 
     def test_no_main_network_profile_exists(self):
-        for value in ("mainnet", "main", "", "public"):
+        for value in ("mainnet", "main", "", "public", "main-private"):  # the last one also needs the consent of the user
             done = subprocess.run([sys.executable, "-B", "-c", "import common"], cwd=APP, capture_output=True, timeout=20,
                                   env=os.environ | {"GPUBNB_NETWORKS": value})
             self.assertNotEqual(done.returncode, 0, value)
@@ -98,7 +98,7 @@ class PublicTest(unittest.TestCase):
         node = Main()
         checked = sources.Checked(node, CONTRACTS["ethereum"]["network"])
         for method in ("eth_getBalance", "eth_sendRawTransaction", "eth_chainId"):
-            with self.assertRaisesRegex(Fail, "not the test network"):
+            with self.assertRaisesRegex(Fail, "not the network of public-test"):
                 checked(method, "x")
         self.assertEqual(set(node.sent), {"eth_chainId"})
 
@@ -113,7 +113,7 @@ class PublicTest(unittest.TestCase):
         second.rpc.spare.rpc = lambda method, *_a: CONTRACTS["solana"]["network"] if method == "getGenesisHash" else 7
         self.assertEqual(second.rpc("getBalance", "x"), 7)
         second.rpc.spare.good, second.rpc.spare.rpc = None, lambda *_a: "another network"
-        with self.assertRaisesRegex(Fail, "not the test network"):
+        with self.assertRaisesRegex(Fail, "not the network of public-test"):
             second.rpc("getBalance", "x")
         second.rpc.spare.rpc = off
         with self.assertRaises(Unreachable):

@@ -54,8 +54,9 @@ jobs:
           python3 test/test_wallet.py
           python3 test/test_safety.py
           env -u LAB_SOLANA_SECONDS python3 test/test_public.py
+          env -u LAB_SOLANA_SECONDS python3 test/test_real.py
           node --test test/start.test.mjs
       - name: Swap engine and readers of public networks
         working-directory: asset-exchange/qualification/pairs
         run: |
-          for f in test_steady_dns test_esplora_node test_guardian test_swap_engine; do env -u LAB_SOLANA_SECONDS python3 "$f.py" || exit 1; done
+          for f in test_steady_dns test_esplora_node test_electrum_node test_guardian test_swap_engine; do env -u LAB_SOLANA_SECONDS python3 "$f.py" || exit 1; done

@@ -1,4 +1,9 @@
 {
+ "L’échange est en test. Il n’a pas encore été vérifié par un expert indépendant.": "兑换功能正在测试中，尚未经过独立专家审查。",
+ "Argent réel (en test)": "真实资金（测试中）",
+ "Argent réel, en test": "真实资金，测试中",
+ "Vous pouvez perdre tout ce que vous envoyez. N’envoyez que quelques euros. GPUbnb ne peut pas annuler un paiement ni vous rembourser.": "您可能会损失所发送的全部资金。请只发送几欧元。GPUbnb 无法撤销付款，也无法向您退款。",
+ "J’accepte le risque et je démarre": "我接受风险并启动",
  "— {11}/jour": "— {11}/天",
  "— {4}/jour": "— {4}/天",
  "— SOL": "— SOL",
@@ -1675,7 +1680,6 @@
  "Échange direct": "直接兑换",
  "Échangez sans intermédiaire.": "无需中间人即可兑换。",
  "Deux personnes s’échangent des cryptomonnaies directement. GPUbnb ne garde jamais les fonds et ne prend aucune commission.": "两个人直接兑换加密货币。GPUbnb 从不保管资金，也不收取佣金。",
- "Mode test : n’envoyez jamais de vraies pièces ici.": "测试模式：切勿向此处发送真实的币。",
  "Ouvrir la page de la première personne": "打开第一个人的页面",
  "Ouvrir la page de la deuxième personne": "打开第二个人的页面",
  "Ouvrir la page de l’échange": "打开兑换页面",

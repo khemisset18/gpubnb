@@ -53,7 +53,7 @@ from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from common import (CHAIN_ID, CHAINS, GAS, GAS_PRICE, Fail, alone, leave_with_parent, network_id, require, serve,  # noqa: E402
+from common import (CHAIN_ID, CHAINS, GAS, GAS_PRICE, REAL, Fail, alone, leave_with_parent, network_id, require, serve,  # noqa: E402
                     write_json)
 
 import destination  # noqa: E402
@@ -72,6 +72,8 @@ from watching import proof_digest  # noqa: E402
 
 UTXO = ("bitcoin", "litecoin", "dogecoin", "zcash", "bitcoin-cash", "pearl")
 RATE = {"bitcoin": 2, "litecoin": 10, "dogecoin": 1_000, "bitcoin-cash": 2, "pearl": 2}  # atomic units per byte
+if REAL:
+    RATE["bitcoin"] = 3
 MAX_INPUTS = 60
 GWEI = 10**9
 ID = re.compile(r"[0-9a-f]{32}")

@@ -1,4 +1,9 @@
 {
+ "L’échange est en test. Il n’a pas encore été vérifié par un expert indépendant.": "The exchange is in testing. It has not been checked by an independent expert yet.",
+ "Argent réel (en test)": "Real money (in testing)",
+ "Argent réel, en test": "Real money, in testing",
+ "Vous pouvez perdre tout ce que vous envoyez. N’envoyez que quelques euros. GPUbnb ne peut pas annuler un paiement ni vous rembourser.": "You can lose everything you send. Send only a few euros. GPUbnb cannot cancel a payment or refund you.",
+ "J’accepte le risque et je démarre": "I accept the risk and start",
  "— {11}/jour": "— {11}/day",
  "— {4}/jour": "— {4}/day",
  "— SOL": "— SOL",
@@ -1675,7 +1680,6 @@
  "Échange direct": "Direct exchange",
  "Échangez sans intermédiaire.": "Swap without a middleman.",
  "Deux personnes s’échangent des cryptomonnaies directement. GPUbnb ne garde jamais les fonds et ne prend aucune commission.": "Two people swap cryptocurrencies directly. GPUbnb never holds the funds and takes no commission.",
- "Mode test : n’envoyez jamais de vraies pièces ici.": "Test mode: never send real coins here.",
  "Ouvrir la page de la première personne": "Open the first person's page",
  "Ouvrir la page de la deuxième personne": "Open the second person's page",
  "Ouvrir la page de l’échange": "Open the exchange page",

@@ -1,4 +1,9 @@
 {
+ "L’échange est en test. Il n’a pas encore été vérifié par un expert indépendant.": "एक्सचेंज अभी परीक्षण में है। किसी स्वतंत्र विशेषज्ञ ने अभी तक इसकी जाँच नहीं की है।",
+ "Argent réel (en test)": "असली पैसा (परीक्षण में)",
+ "Argent réel, en test": "असली पैसा, परीक्षण में",
+ "Vous pouvez perdre tout ce que vous envoyez. N’envoyez que quelques euros. GPUbnb ne peut pas annuler un paiement ni vous rembourser.": "आप जो भी भेजेंगे, वह सब खो सकते हैं। केवल कुछ यूरो भेजें। GPUbnb किसी भुगतान को रद्द या वापस नहीं कर सकता।",
+ "J’accepte le risque et je démarre": "मैं जोखिम स्वीकार करता हूँ और शुरू करता हूँ",
  "— {11}/jour": "— {11}/दिन",
  "— {4}/jour": "— {4}/दिन",
  "— SOL": "— SOL",
@@ -1675,7 +1680,6 @@
  "Échange direct": "सीधा एक्सचेंज",
  "Échangez sans intermédiaire.": "बिना बिचौलिए के एक्सचेंज करें।",
  "Deux personnes s’échangent des cryptomonnaies directement. GPUbnb ne garde jamais les fonds et ne prend aucune commission.": "दो लोग सीधे क्रिप्टोकरेंसी का आदान-प्रदान करते हैं। GPUbnb कभी धन नहीं रखता और कोई कमीशन नहीं लेता।",
- "Mode test : n’envoyez jamais de vraies pièces ici.": "परीक्षण मोड: यहाँ कभी असली कॉइन न भेजें।",
  "Ouvrir la page de la première personne": "पहले व्यक्ति का पेज खोलें",
  "Ouvrir la page de la deuxième personne": "दूसरे व्यक्ति का पेज खोलें",
  "Ouvrir la page de l’échange": "एक्सचेंज पेज खोलें",
