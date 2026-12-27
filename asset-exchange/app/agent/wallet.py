@@ -27,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import hublink  # noqa: E402  (asks the hub for the speed of the clock before anything else is imported)
-from common import (CHAINS, CONTRACTS, DECIMALS, GAS, GAS_PRICE, MAXIMUM, MINIMUM, PAY_AGAIN, PLANS, PROFILE,  # noqa: E402
+from common import (CHAINS, CONTRACTS, DECIMALS, GAS, GAS_PRICE, MAXIMUM, MINIMUM, PAY_AGAIN, PLANS, PROFILE, REAL,  # noqa: E402
                     SLOW_SHORT, SPEED, TERMS_NETWORK, TICK, Fail, Unreachable, alone, ask, leave_with_parent,
                     network_id, require, serve, write_json)
 
@@ -94,7 +94,8 @@ def account_node(chain, number, wallet):
 
 ASK_GUARDIANS = 20 if PROFILE == "lab" else 120  # seconds between two questions while a swap runs
 LANDS_WITHIN, KNOWN_FOR = 300, 86_400  # seconds: a Solana payment not in a block by then never will be; servers forget old ones
-FROM_OUTSIDE = set(UTXO) | {"ethereum", "solana"}  # coins whose contract any other wallet can pay
+# Coins whose contract any other wallet can pay. Real Zcash wallets use formats that zcash_node.py does not read.
+FROM_OUTSIDE = (set(UTXO) | {"ethereum", "solana"}) - ({"zcash"} if REAL else set())
 LATE_DAYS = 14  # days during which a payment that came too late, twice or with a wrong amount is still given back
 PAYOUT_PATIENCE = 900  # seconds; then what a swap brought stays in this wallet
 

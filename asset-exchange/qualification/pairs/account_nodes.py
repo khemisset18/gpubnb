@@ -90,6 +90,8 @@ class AccountNode:
 
 
 class EthNode(AccountNode):
+    LOGS = 1400  # blocks in one question: free servers refuse more than 1500
+
     def block(self, tag) -> dict | None:
         return self.rpc("eth_getBlockByNumber", tag if isinstance(tag, str) else hex(tag), False)
 
@@ -121,10 +123,12 @@ class EthNode(AccountNode):
         for _ in range(5):  # several calls: start again if the chain moved under them
             head, final = self.block("latest"), self.block("finalized")
             tip = int(head["number"], 16)
-            logs = self.rpc("eth_getLogs", {
-                "fromBlock": hex(min(since, tip)), "toBlock": hex(tip), "address": "0x" + lock["contract"],
-                "topics": [["0x" + x for x in (eth_leg.LOCKUP_EVENT, eth_leg.CLAIM_EVENT, eth_leg.REFUND_EVENT)],
-                           "0x" + lock["hash"]]})
+            logs = []
+            for first in range(min(since, tip), tip + 1, self.LOGS):
+                logs += self.rpc("eth_getLogs", {
+                    "fromBlock": hex(first), "toBlock": hex(min(tip, first + self.LOGS - 1)), "address": "0x" + lock["contract"],
+                    "topics": [["0x" + x for x in (eth_leg.LOCKUP_EVENT, eth_leg.CLAIM_EVENT, eth_leg.REFUND_EVENT)],
+                               "0x" + lock["hash"]]})
             called = {h: self.rpc("eth_getTransactionByHash", h) for h in {x["transactionHash"] for x in logs}}
             still = int(self.rpc("eth_call", {"to": "0x" + lock["contract"],
                                               "data": "0xeb84e7f2" + eth_leg.swap_id(lock).hex()}, hex(tip)), 16) \

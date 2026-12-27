@@ -36,7 +36,7 @@ const DECIMALS = { ethereum: 18, solana: 9 };
 export const PROFILE = process.env.GPUBNB_NETWORKS ?? "lab";
 export const PUBLIC = PROFILE === "public-test";
 export const REAL = PROFILE === "main-private"; // real coins of the owner: common.py also asks for a second setting
-const NETWORKS = REAL ? Object.fromEntries(["bitcoin", "litecoin", "dogecoin", "bitcoin-cash"].map((c) => [c, "mainnet"])) : PUBLIC ? { bitcoin: "signet", ethereum: "sepolia", solana: "devnet" } : { pearl: "simnet", ethereum: "private", solana: "localnet" };
+const NETWORKS = REAL ? Object.fromEntries(["bitcoin", "litecoin", "dogecoin", "bitcoin-cash", "zcash", "pearl", "ethereum", "solana"].map((c) => [c, "mainnet"])) : PUBLIC ? { bitcoin: "signet", ethereum: "sepolia", solana: "devnet" } : { pearl: "simnet", ethereum: "private", solana: "localnet" };
 const ENVIRONMENT = { environment: REAL ? REAL_ENVIRONMENT : PUBLIC ? "PUBLIC_TEST" : "LABORATORY" };
 // Qualification only: a pair tested in the laboratory may be tried once on public test networks, before the policy opens
 // it. "bitcoin:ethereum bitcoin:solana". Never a held pair, never one without a protocol.
@@ -226,6 +226,7 @@ export class Exchange {
     need(Object.hasOwn(TICKERS, give) && Object.hasOwn(TICKERS, want) && give !== want, "Choisissez deux monnaies différentes.");
     const [giveAsset, wantAsset] = [asset(give), asset(want)];
     try { assertOpen({ giveAsset, wantAsset }); } catch { throw new Refused(`${TICKERS[give]}/${TICKERS[want]} n'est pas proposée : aucun échange direct assez sûr.`); }
+    need(!REAL || want !== "pearl", "En argent réel, une offre peut donner des PRL, pas en demander. Pour recevoir des PRL, acceptez une offre qui en donne.");
     const life = Number(hours);
     need(Number.isInteger(life) && life >= 1 && life <= 72, "Durée de l'offre : 1 à 72 heures.");
     const [giveAmountAtomic, wantAmountAtomic] = [toAtomic(giveAmount, give), toAtomic(wantAmount, want)];
@@ -279,6 +280,7 @@ export class Exchange {
     need(PLANS.includes(plan), "Choisissez un délai de remboursement.");
     need(!Object.values(this.deals).some((d) => d.digest === digest && ["REQUESTED"].includes(d.status)), "Vous avez déjà demandé cette offre.");
     assertOpen(offer);
+    need(!REAL || offer.wantAsset.chainId !== "pearl", "Cette offre demande des PRL : ce sens n'est pas ouvert en argent réel.");
     await this.askWallet({ op: "affordable", give: offer.wantAsset.chainId, amount: offer.wantAmountAtomic, get: offer.giveAsset.chainId, getAmount: offer.giveAmountAtomic, outside: outside === true });
     const id = randomBytes(16).toString("hex");
     const { value: identity } = await this.askWallet({ op: "identity", id });

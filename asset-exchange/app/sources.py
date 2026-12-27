@@ -16,6 +16,8 @@ from account_terms import ACCOUNT_CHAINS
 from electrum_node import ElectrumNode
 from esplora_node import EsploraNode
 import sol_leg
+from pearl_node import PearlNode
+from zcash_node import ZcashNode
 
 SERVERS = {
     "bitcoin": ["https://mempool.space/signet/api", "https://blockstream.info/signet/api"],
@@ -30,8 +32,13 @@ if REAL:  # two companies for each coin; the certificate of each server is check
         "litecoin": ["ssl://litecoin.stackwallet.com:20063", "ssl://ltc-electrum.cakewallet.com:50002"],
         "dogecoin": ["ssl://dogecoin.stackwallet.com:50022", "ssl://electrum1.cipig.net:20060"],
         "bitcoin-cash": ["ssl://bch.imaginary.cash:50002", "ssl://bch.loping.net:50002"],
+        "zcash": ["https://zec.rocks:443", "https://us.zec.stardust.rest:443"],
+        "pearl": ["https://pearlchain.live", "https://blockbook.pearlresearch.ai"],
+        "ethereum": ["https://ethereum-rpc.publicnode.com", "https://mainnet.gateway.tenderly.co"],
+        "solana": ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com"],
     }
-    SPARE = {}
+    SERVERS = {c: urls for c, urls in SERVERS.items() if c in NETWORK_IDS}
+    SPARE = {"solana": "https://solana-mainnet.gateway.tatum.io"}
 KEEP = 12  # seconds a view may be used again: free servers allow few calls
 
 
@@ -92,8 +99,8 @@ def open_nodes() -> dict[str, list]:
     require(PROFILE != "lab", "public servers are not for the laboratory")
     out = {}
     for chain, urls in SERVERS.items():
-        kind = {"ethereum": EthNode, "solana": SolNode}.get(chain, ElectrumNode if REAL else EsploraNode)
-        name = {EsploraNode: "esplora", ElectrumNode: "electrum"}.get(kind, "public")
+        kind = {"ethereum": EthNode, "solana": SolNode, "zcash": ZcashNode, "pearl": PearlNode}.get(chain, ElectrumNode if REAL else EsploraNode)
+        name = {EsploraNode: "esplora", ElectrumNode: "electrum", ZcashNode: "light", PearlNode: "blockbook"}.get(kind, "public")
         out[chain] = [kind({"chain": chain, "kind": name, "url": u}) for u in urls]
         if chain in ACCOUNT_CHAINS:
             for node in out[chain]:
@@ -148,6 +155,8 @@ class Sources:
             view = self._keep(("scan", chain, n, r["spk"], r["since"]), lambda: node.scan(bytes.fromhex(r["spk"]), r["since"]))
             return view | {"outputs": [[*p, o] for p, o in view["outputs"].items()],
                            "spends": [[*p, s | {"pushes": [x.hex() for x in s["pushes"]]}] for p, s in view["spends"].items()]}
+        if op == "next-branch":
+            return self._keep(("next-branch", chain, n), node.next_branch, 60)
         if op == "hash-at":
             return node.block_hash(r["height"])
         if op == "fee-now":

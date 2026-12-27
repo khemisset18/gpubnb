@@ -82,15 +82,30 @@ if REAL:
     PLANS = {"rapide": 150, "normal": 300}
     # Pure luck of the blocks then breaks the order of the two refunds less than once in a million swaps (worst direction,
     # Bitcoin against Bitcoin Cash, shortest plan; computed from two Poisson processes).
-    NETWORK_IDS = {c: "mainnet" for c in ("bitcoin", "litecoin", "dogecoin", "bitcoin-cash")}
+    NETWORK_IDS = {c: "mainnet" for c in ("bitcoin", "litecoin", "dogecoin", "bitcoin-cash", "zcash", "pearl")}
     SLOW_SHORT = {c: 2 for c in NETWORK_IDS}
     CONTRACTS, GAS, FAUCET = {}, {}, {}
+    # Ethereum and Solana open once our contracts are on their real networks. This file is written by
+    # tools/real_contracts.py; every wallet still compares the contract byte for byte before a deposit (account_nodes.py).
+    _known = {"ethereum": "1", "solana": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d"}
+    _installed = Path(__file__).resolve().parent / "real-contracts.json"
+    for _chain, _at in (json.loads(_installed.read_text()) if _installed.exists() else {}).items():
+        require(_at["network"] == _known[_chain], f"{_chain}: a contract of another network")
+        CONTRACTS[_chain], NETWORK_IDS[_chain] = {"network": _at["network"], "address": _at["address"]}, "mainnet"
+    GAS_PRICE = 3 * 10**9
+    CHAINS["ethereum"].update(fees=[5 * 10**8, 3 * 10**9])  # 27 December 2026: 0.05 gwei
+    CHAINS["solana"].update(margin=600, slack=30, bumpAfter=30)
+    GAS = {c: v for c, v in {"ethereum": 15 * 10**14, "solana": 5_000_000}.items() if c in CONTRACTS}
     CHAINS["bitcoin"].update(fees=[400, 1_200, 3_000])
     CHAINS["litecoin"].update(fees=[3_000, 20_000, 100_000])
     # A few euros and never more, checked by every program that signs. At the prices of 27 December 2026: 5 to 9 euros
-    # of BTC, 1 to 8 of LTC, 2 to 9 of DOGE, 1 to 9 of BCH.
-    MINIMUM = {"bitcoin": 10_000, "litecoin": 2_000_000, "dogecoin": 50 * COIN, "bitcoin-cash": 500_000}
-    MAXIMUM = {"bitcoin": 20_000, "litecoin": 20_000_000, "dogecoin": 200 * COIN, "bitcoin-cash": 5_000_000}
+    # of BTC, 1 to 8 of LTC, 2 to 9 of DOGE, 1 to 9 of BCH,
+    # 4 to 9 of ZEC, 3 to 9 of ETH and of SOL, 2 to 8 of PRL.
+    MINIMUM = {"bitcoin": 10_000, "litecoin": 2_000_000, "dogecoin": 50 * COIN, "bitcoin-cash": 500_000, "zcash": 500_000, "pearl": 150_000_000,
+               "ethereum": 2 * 10**15, "solana": 5 * 10**7}
+    MAXIMUM = {"bitcoin": 20_000, "litecoin": 20_000_000, "dogecoin": 200 * COIN, "bitcoin-cash": 5_000_000, "zcash": 1_200_000, "pearl": 6 * COIN,
+               "ethereum": 6 * 10**15, "solana": 16 * 10**7}
+    MINIMUM, MAXIMUM = ({c: v for c, v in x.items() if c in NETWORK_IDS} for x in (MINIMUM, MAXIMUM))
 
 if PROFILE != "lab":
     _laboratory_check = swap_engine.check_terms
@@ -99,6 +114,8 @@ if PROFILE != "lab":
         """The rules of the engine, for these networks and contracts only."""
         require(t["network"] == TERMS_NETWORK and {t["long"], t["short"]} <= set(NETWORK_IDS)
                 and all(c == CONTRACTS.get(n) for n, c in (t.get("contracts") or {}).items()), f"terms of {PROFILE} only")
+        # Only one public server shows the secret of a claim on Pearl: it must never have to be read there (pearl_node.py).
+        require(not REAL or t["short"] != "pearl", "pearl: only as the coin of the maker")
         for leg in ("long", "short") if REAL else ():
             require(MINIMUM[t[leg]] <= t[leg + "Amount"] <= MAXIMUM[t[leg]], f"{t[leg]}: amount outside the limits of real coins")
         _laboratory_check({**t, "network": "regtest"})

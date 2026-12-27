@@ -22,8 +22,8 @@ VERSIONS = {"pearl": (1,)}  # others: 0 and 1
 BASE58 = {"dogecoin": (b"\x6f", b"\xc4"), "zcash": (b"\x1d\x25", b"\x1c\xba")} if PROFILE == "lab" else {}  # key, script
 CASH = {"bitcoin-cash": "bchreg"} if PROFILE == "lab" else {}
 if REAL:
-    SEGWIT = {"bitcoin": "bc", "litecoin": "ltc"}
-    BASE58, CASH = {"dogecoin": (b"\x1e", b"\x16")}, {"bitcoin-cash": "bitcoincash"}
+    SEGWIT = {"bitcoin": "bc", "litecoin": "ltc", "pearl": "prl"}
+    BASE58, CASH = {"dogecoin": (b"\x1e", b"\x16"), "zcash": (b"\x1c\xb8", b"\x1c\xbd")}, {"bitcoin-cash": "bitcoincash"}
 ACCOUNTS = ("ethereum", "solana")
 WRONG_NETWORK, TYPING = "bad address: not of this network", "bad address: typing error"
 

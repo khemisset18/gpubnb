@@ -1,10 +1,12 @@
-// Outside wallets (MetaMask, Trust Wallet, Phantom, Rabby...) for the exchange page. TEST NETWORKS ONLY.
+// Outside wallets (MetaMask, Trust Wallet, Phantom, Rabby...) for the exchange page. Test networks, unless the program of
+// this computer was opened for real coins: the page then says so before any wallet is connected (useRealNetworks).
 // Finds them with the public standards: EIP-6963 for Ethereum, Wallet Standard for Solana. It never asks for a recovery
 // phrase or a key, keeps nothing on disk, and signs nothing by itself: the wallet shows and confirms every request.
 // A wallet names itself, and any extension can take the name of another: a name is shown, never trusted.
 (function (root) {
   "use strict";
-  const NETWORKS = { ethereum: { id: "0xaa36a7", name: "Sepolia" }, solana: { id: "solana:devnet", name: "Devnet" } };
+  const TEST = { ethereum: { id: "0xaa36a7", name: "Sepolia" }, solana: { id: "solana:devnet", name: "Devnet" } };
+  const REAL = { ethereum: { id: "0x1", name: "Ethereum" }, solana: { id: "solana:mainnet", name: "Solana" } };
   // What this file can do, not what was tried with a real wallet. 1 connection, 2 address, 3 ordinary payment, 4 swap signature, 5 settlement and refund, 6 recovery.
   const LEVELS = { ethereum: 4, solana: 4 };
   const WORDS = { 4001: "Vous avez refusé dans le portefeuille.", 4100: "Le portefeuille n'a pas autorisé cette page.",
@@ -39,7 +41,7 @@
     need(zeros + body.length === 32, "Adresse Solana incorrecte.");
     return [...Array(zeros).fill(0), ...body];
   }
-  // One ordinary transfer and nothing else, unsigned: payer, receiver, System program. `recent` is a block of the test
+  // One ordinary transfer and nothing else, unsigned: payer, receiver, System program. `recent` is a block of the right
   // network, so the same bytes are worth nothing on another network.
   function solanaTransfer(from, to, amount, recent) {
     need(from !== to && amount < 2n ** 64n, "Montant ou adresse incorrects.");
@@ -65,6 +67,13 @@
   }
 
   function create(target, changed = () => {}) {
+    let NETWORKS = TEST;
+    const useRealNetworks = (on) => { // never under a wallet that is already connected
+      const wanted = on === true ? REAL : TEST;
+      if (wanted === NETWORKS) return;
+      need(sessions.size === 0, "Déconnectez d'abord vos portefeuilles.");
+      NETWORKS = wanted;
+    };
     const found = new Map(); // key -> { key, chain, name, icon, provider | wallet }
     const sessions = new Map(); // key -> session
     const add = (entry) => { if (!found.has(entry.key) && found.size < 40) { found.set(entry.key, entry); changed(); } };
@@ -164,7 +173,7 @@
       return view(session);
     }
 
-    // An ordinary payment on the test network. `turn` is the number shown to the user with the summary they accepted.
+    // An ordinary payment. `turn` is the number shown to the user with the summary they accepted.
     const paying = new Set();
     async function sendPayment(key, { to, amount, turn, recent, data, deposit }) {
       const session = open(key);
@@ -175,7 +184,7 @@
         try { return await told(work, true); } catch (error) { error.unsure = !SURE.has(error.code); throw error; }
       };
       if (session.chain === "solana") {
-        need(goodNetwork(session), "Choisissez le réseau Devnet dans le portefeuille.");
+        need(goodNetwork(session), `Choisissez le réseau ${NETWORKS.solana.name} dans le portefeuille.`);
         const { wallet } = found.get(key);
         const send = wallet.features["solana:signAndSendTransaction"]?.signAndSendTransaction;
         need(typeof send === "function", "Ce portefeuille ne sait pas envoyer depuis cette page. Copiez l'adresse.");
@@ -196,7 +205,7 @@
         const p = found.get(key).provider;
         // Asked again now: an event may be late.
         const [network, accounts] = await told(() => Promise.all([p.request({ method: "eth_chainId" }), p.request({ method: "eth_accounts" })]));
-        need(String(network).toLowerCase() === NETWORKS.ethereum.id, "Mauvais réseau : seul Sepolia est accepté.");
+        need(String(network).toLowerCase() === NETWORKS.ethereum.id, `Mauvais réseau : seul ${NETWORKS.ethereum.name} est accepté.`);
         need(String(accounts?.[0]).toLowerCase() === session.address?.toLowerCase() && session.turn === turn, "Le compte a changé. Vérifiez de nouveau avant d'envoyer.");
         const id = await signed(() => p.request({ method: "eth_sendTransaction", params: [{ from: session.address, to, value: `0x${amount.toString(16)}`, chainId: NETWORKS.ethereum.id, ...(data && { data }) }] }));
         if (!/^0x[0-9a-f]{64}$/i.test(id)) throw Object.assign(new WalletError("Réponse illisible. Regardez l'historique du portefeuille avant de recommencer."), { unsure: true });
@@ -204,7 +213,7 @@
       } finally { paying.delete(key); }
     }
 
-    return { detectWallets, connectWallet, disconnectWallet, getSessions, getBalance, useTestNetwork, sendPayment };
+    return { detectWallets, connectWallet, disconnectWallet, getSessions, getBalance, useTestNetwork, useRealNetworks, sendPayment };
   }
-  root.GPUbnbWallets = { create, WalletError, NETWORKS, LEVELS };
+  root.GPUbnbWallets = { create, WalletError, NETWORKS: TEST, LEVELS };
 })(globalThis);

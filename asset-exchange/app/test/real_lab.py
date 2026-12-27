@@ -31,23 +31,34 @@ APP = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(APP), str(APP / "agent")]
 from common import CHAINS, COIN, Fail, RpcError, require  # noqa: E402
 import destination  # noqa: E402
-from lab_nodes import Daemon, Pair, free_port, require_isolation  # noqa: E402
+from lab_nodes import Daemon, EphemeralKey, Pair, free_port, require_isolation  # noqa: E402
 from segwit_v0 import dsha  # noqa: E402
 
 GATE, PAGES = 7600, {"a": 7611, "b": 7612, "c": 7613}
-GIFT = {"bitcoin": COIN // 100, "litecoin": COIN, "dogecoin": 1000 * COIN, "bitcoin-cash": COIN // 5}
+GIFT = {"bitcoin": COIN // 100, "litecoin": COIN, "dogecoin": 1000 * COIN, "bitcoin-cash": COIN // 5, "zcash": COIN // 50, "pearl": 10 * COIN}
 
 
-def shim(nodes: dict, ports: dict) -> str:
+def shim(nodes: dict, ports: dict, light: dict, pearl: dict) -> str:
     """What the trial changes. Never part of the application."""
-    genesis = {c: {0: pair.first.block_hash(0)} for c, pair in nodes.items()}
+    genesis = {c: {0: pair.first.block_hash(0)} for c, pair in nodes.items() if c not in ("zcash", "pearl")}
     return f"""import sys
-sys.path[:0] = [{str(APP)!r}, {str(APP / 'agent')!r}]
+sys.path[:0] = [{str(APP)!r}, {str(APP / 'agent')!r}, {str(APP / 'test')!r}]
 import common
 common.TICK = 2
 import electrum_node, sources
 electrum_node.CHECKPOINTS.update({genesis!r})
 sources.SERVERS = {{c: ["ssl://127.0.0.1:%d" % p for p in ports] for c, ports in {ports!r}.items()}}
+if {light!r}:
+    import light_lab, lightwalletd
+    light_lab.NODES.update({light!r})
+    lightwalletd.LightNode.call = light_lab.call
+    sources.SERVERS["zcash"] = ["https://" + x for x in light_lab.NODES]
+if {pearl!r}:
+    import pearl_lab, pearl_node
+    pearl_lab.NODES.update({pearl!r})
+    pearl_node.PearlNode.ask = pearl_lab.ask
+    sources.SERVERS["pearl"] = list(pearl_lab.NODES)
+    pearl_node.GENESIS = {next(iter(pearl.values()), {}).get("genesis")!r}
 sources.KEEP = 1
 from agent import safety
 import safety as other
@@ -186,6 +197,9 @@ def miner(pair: Pair, chain: str, root: Path, lock, stop):
 
 
 def give(pair: Pair, chain: str, text: str, value: int) -> None:
+    if chain in ("zcash", "pearl"):
+        pair.first.send(pair.first.coinbase_spend([(value, destination.parse(chain, text))])[1])
+        return
     decoded = pair.first.rpc("decodescript", destination.parse(chain, text).hex())
     pair.first.rpc("sendtoaddress", decoded.get("address") or decoded["addresses"][0], str(Decimal(value) / COIN))
 
@@ -220,19 +234,27 @@ def main():
                    check=True, capture_output=True)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(root / "cert.pem", root / "key.pem")
-    config, pairs, ports, threads, children = json.loads(Path(config).read_text()), {}, {}, [], []
+    config, pairs, ports, light, pearl, threads, children = json.loads(Path(config).read_text()), {}, {}, {}, {}, [], []
     try:
         for chain in chains:
-            nodes = [Daemon(kind, path, root / f"{chain}{i}").start() for i, (kind, path, *_) in enumerate(config[chain])]
+            extra = {"miner_key": EphemeralKey(root, "miner")} if chain in ("zcash", "pearl") else {}
+            nodes = [Daemon(kind, path, root / f"{chain}{i}", activations=(more or [None])[0], **extra).start()
+                     for i, (kind, path, *more) in enumerate(config[chain])]
             pairs[chain] = pair = Pair(*nodes)
             pair.link()
             want = 440 if chain == "litecoin" else 130
             while pair.first.height() < want:
                 pair.mine(min(50, want - pair.first.height()))
-            ports[chain] = [Electrum(n).listen(context) for n in nodes]
+            if chain == "zcash":
+                light.update({f"127.0.0.{i + 1}:1": n.spec for i, n in enumerate(nodes)})
+            elif chain == "pearl":
+                first = nodes[0].rpc("getblockhash", 0)
+                pearl.update({u: n.spec | {"genesis": first} for u, n in zip(("https://pearlchain.live", "https://blockbook.pearlresearch.ai"), nodes)})
+            else:
+                ports[chain] = [Electrum(n).listen(context) for n in nodes]
             threads.append(threading.Thread(target=miner, args=(pair, chain, root, threading.Lock(), stop), daemon=True))
         (root / "shim").mkdir()
-        (root / "shim" / "sitecustomize.py").write_text(shim(pairs, ports))
+        (root / "shim" / "sitecustomize.py").write_text(shim(pairs, ports, light, pearl))
         env = os.environ | {"PYTHONPATH": str(root / "shim"), "SSL_CERT_FILE": str(root / "cert.pem"), "GPUBNB_GATE": str(GATE),
                             "HUB": str(root / "hub"), **{k.upper(): str(root / k) for k in PAGES}, **{"P" + k.upper(): str(p) for k, p in PAGES.items()}}
 

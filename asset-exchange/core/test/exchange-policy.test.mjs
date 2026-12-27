@@ -81,7 +81,8 @@ test("each environment offers only the pairs run there, free of any commission",
 test("the private real environment is no test environment, and opens only the coins that are ready", () => {
   assert.ok(!TEST_ENVIRONMENTS.includes(REAL_ENVIRONMENT));
   const open = listDirectPairs({ environment: REAL_ENVIRONMENT }).filter((p) => p.admissible).map((p) => [p.a, p.b].sort().join("/")).sort();
-  assert.deepEqual(open, ["bitcoin-cash/dogecoin", "bitcoin-cash/litecoin", "bitcoin/bitcoin-cash", "bitcoin/dogecoin", "bitcoin/litecoin", "dogecoin/litecoin"].map((x) => x.split("/").sort().join("/")).sort());
+  const ready = ["bitcoin", "bitcoin-cash", "dogecoin", "ethereum", "litecoin", "pearl", "solana", "zcash"];
+  assert.deepEqual(open, ready.flatMap((a, i) => ready.slice(i + 1).map((b) => [a, b].sort().join("/"))).sort());
   assert.equal(directPairAdmission("bitcoin", "monero", { environment: REAL_ENVIRONMENT }).reason, "HELD_RISK_OF_LOSS");
   const real = { giveAsset: asset("litecoin", "mainnet"), wantAsset: asset("dogecoin", "mainnet") };
   assertDirectOffer(real, { environment: REAL_ENVIRONMENT });

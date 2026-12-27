@@ -167,3 +167,15 @@ test("Solana: the half-signed deposit is read again before the wallet sees it", 
   for (const bad of ["", "x", null, 5]) await assert.rejects(pay(bad), /illisible/);
   assert.equal(calls.length, 1);
 });
+test("real networks: chosen by the program of this computer, never under a connected wallet, and then Sepolia is refused", async () => {
+  const t = page(); const p = install(t, evm({ eth_chainId: "0x1" })) ?? null; const w = create(t); w.useRealNetworks("yes"); w.detectWallets();
+  assert.equal((await w.connectWallet(KEY)).ready, false, "only true opens them");
+  assert.throws(() => w.useRealNetworks(true), /Déconnectez/);
+  await w.disconnectWallet(KEY); w.useRealNetworks(true);
+  const s = await w.connectWallet(KEY);
+  assert.deepEqual([s.ready, s.expected], [true, "Ethereum"]);
+  await w.sendPayment(KEY, { to: YOU, amount: 5n, turn: s.turn });
+  assert.ok(p === null || p.calls.at(-1).params[0].chainId === "0x1");
+  await w.disconnectWallet(KEY); w.useRealNetworks(false);
+  assert.equal((await w.connectWallet(KEY)).ready, false);
+});

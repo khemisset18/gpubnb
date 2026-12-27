@@ -150,6 +150,14 @@ const outside = GPUbnbWallets.create(window, () => { if (state) { drawOutside();
 // Official pages only. What each one can do here is what this program can do with it, not what the wallet can do elsewhere.
 const KNOWN = [["Trust Wallet", "https://trustwallet.com/browser-extension", "ETH et SOL"], ["Phantom", "https://phantom.com/download", "SOL et ETH"], ["MetaMask", "https://metamask.io/download", "ETH"],
   ["Rabby Wallet", "https://rabby.io", "ETH"], ["Coinbase Wallet", "https://www.coinbase.com/wallet/downloads", "ETH"], ["Solflare", "https://www.solflare.com/download", "SOL"], ["Backpack", "https://backpack.app/download", "SOL"]];
+// No Pearl wallet can be connected to a page: they pay, receive and are refunded by address. None was tried here with real coins.
+const PEARL = [["Pearl Desktop", "https://github.com/pearl-research-labs/pearl/releases/tag/pearl-wallet-v3.0.0", "Officiel. Windows, Mac, Linux. Des utilisateurs Windows signalent une synchronisation bloquée"],
+  ["Pearl web", "https://compute.pearlresearch.ai/wallet", "Officiel. Dans le navigateur, avec un compte"],
+  ["Pearl Hub", "https://apps.apple.com/app/id6777132941", "iPhone, iPad, Mac"],
+  ["Pearlet", "https://pearlet.io", "Android et iPhone. Très récent"],
+  ["Pearl Wallet", "https://pearlchain.live/wallet", "Communauté. Chrome, Firefox et Android. La version Android prend 0,5 % par envoi"],
+  ["PearlWallet de PearlBridge", "https://github.com/PearlBridgeXYZ/pearlwallet", "Expérimental. Navigateur. Un don de 1 PRL ou plus par envoi est activé au départ : coupez-le dans ses réglages"],
+  ["Bron Wallet", "https://bron.org", "Téléphone et ordinateur. Après 14 jours : 10 000 $ atteints une fois, ou une invitation"]];
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const fillWith = (field, chain) => outside.getSessions().filter((s) => s.chain === chain && s.address).map((s) =>
   el("button", { type: "button", class: "button button-secondary ex-small", onclick: () => { field.value = s.address; } }, `Utiliser ${s.name}, ${short(s.address)}`));
@@ -169,7 +177,9 @@ function listWallets() {
       w.connected ? el("span", { class: "ok-text" }, "connecté") : el("button", { type: "button", class: "button button-primary ex-small", onclick: (e) => connect(w, e.target) }, "Connecter"))))
       : el("p", {}, "Aucun portefeuille trouvé dans ce navigateur. Installez-en un, puis rechargez cette page."),
     missing.length && el("details", { open: !found.length }, el("summary", {}, "Pas encore installés"), el("ul", { class: "ex-wallets" }, ...missing.map(([name, link, coins]) =>
-      el("li", {}, el("span", {}, el("b", {}, name), el("small", {}, coins)), el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Site officiel"))))) || "",
+      el("li", {}, el("span", {}, el("b", {}, name), el("small", {}, coins)), el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Ouvrir le site"))))) || "",
+    el("details", {}, el("summary", {}, "Portefeuilles pour le PRL (Pearl)"), el("p", { class: "ex-note" }, "Ils marchent par copie de l'adresse, sans connexion. GPUbnb ne les a pas essayés et n'est lié à aucun. Essayez d'abord avec une toute petite somme."),
+      el("ul", { class: "ex-wallets" }, ...PEARL.map(([name, link, about]) => el("li", {}, el("span", {}, el("b", {}, name), el("small", {}, about)), el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Ouvrir le site"))))),
     el("p", { class: "ex-note" }, "BTC, LTC, DOGE, ZEC, BCH et PRL : pas de connexion à faire. Au moment de payer, la page donne une adresse, un montant et un code à scanner. Pour recevoir, collez l'adresse de votre portefeuille."));
 }
 async function connect(w, button) {
@@ -211,7 +221,7 @@ async function payoutOf(list, button) {
 // Pay from the wallet of this computer, or straight from another one to the contract of the swap.
 function payFrom(chain) {
   const list = el("select", { id: "pay-from" }, el("option", { value: "here" }, "Mon portefeuille ici"));
-  list.append(el("option", { value: "outside" }, `Un autre portefeuille (${{ ethereum: "Trust Wallet, MetaMask, Phantom", solana: "Phantom, Trust Wallet, Solflare" }[chain] ?? "Trust Wallet, Ledger"}…)`));
+  list.append(el("option", { value: "outside" }, `Un autre portefeuille (${{ ethereum: "Trust Wallet, MetaMask, Phantom", solana: "Phantom, Trust Wallet, Solflare", pearl: "Pearl Desktop, Pearl Hub, Pearlet" }[chain] ?? "Trust Wallet, Ledger"}…)`));
   return { list, node: el("label", { for: "pay-from" }, `Payer les ${ticker(chain)} avec`, list), outside: () => list.value === "outside" };
 }
 const asked = new Set(); // swaps whose payment was given to a wallet: never offered twice by this page
@@ -480,6 +490,7 @@ async function refresh() {
     const response = await fetch("/api/state", { cache: "no-store" });
     const value = await response.json();
     if (!response.ok || value.mode !== (value.realFunds === true ? "REAL" : "TEST") || typeof value.realFunds !== "boolean") throw new Error("no local program");
+    outside.useRealNetworks(value.realFunds);
     state = value;
     failures = 0;
   } catch { failures += 1; }

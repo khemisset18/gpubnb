@@ -18,7 +18,8 @@ export const TEST_ENVIRONMENTS = Object.freeze(["LABORATORY", "PUBLIC_TEST"]);
 // Owner decision of 2026-12-27: real networks, for the owner alone, a few euros, before any audit. It is not a test
 // environment and never a default: a caller must name it. The commercial decision stays NO-GO.
 export const REAL_ENVIRONMENT = "MAIN_PRIVATE";
-const REAL_CHAINS = Object.freeze(["bitcoin", "litecoin", "dogecoin", "bitcoin-cash"]);
+// Ethereum and Solana also need our contract on their real network: until then their programs do not open them (common.py).
+const REAL_CHAINS = Object.freeze(["bitcoin", "litecoin", "dogecoin", "bitcoin-cash", "zcash", "pearl", "ethereum", "solana"]);
 
 // The networks an offer may name in each environment. Real-money networks are in none of the test ones.
 const NETWORKS = Object.freeze({

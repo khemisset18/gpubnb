@@ -20,15 +20,17 @@ import vault  # noqa: E402
 import wallet as wallets  # noqa: E402
 from watch import Watch  # noqa: E402
 
-COINS = ("bitcoin", "litecoin", "dogecoin", "bitcoin-cash")
+COINS = ("bitcoin", "litecoin", "dogecoin", "bitcoin-cash", "zcash", "pearl")
 # Published examples: BIP 173, BIP 350, the CashAddr specification, and well known addresses. None belongs to us.
 GOOD = {"bitcoin": ["bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4", "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4",
                     "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0"],
         "bitcoin-cash": ["bitcoincash:qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6a", "qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6a",
                          "bitcoincash:ppm2qsznhks23z7629mms6s4cwef74vcwvn0h829pq"],
-        "dogecoin": ["DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L"], "litecoin": []}
+        "dogecoin": ["DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L"], "litecoin": [], "zcash": ["t1Hsc1LR8yKnbbe3twRp88p6vFfC5t7DLbs"],
+        "pearl": ["prl1puv0gqv4x0wd0ylwz086y3sqrg4a6umza9r08aecehjrmdqq7mctsmqaqsh"]}
 TEST_ONES = {"bitcoin": "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx", "litecoin": "rltc1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx",
-             "bitcoin-cash": "bchtest:qpm2qsznhks23z7629mms6s4cwef74vcwvqcw003ap", "dogecoin": "nXgWFW8ndGrdwPWgsCVkFdcQNwzZYuGUqR"}
+             "bitcoin-cash": "bchtest:qpm2qsznhks23z7629mms6s4cwef74vcwvqcw003ap", "dogecoin": "nXgWFW8ndGrdwPWgsCVkFdcQNwzZYuGUqR", "zcash": "tmGqwWtL7RsbxikDSN26gsbicxVr2xJNe86",
+        "pearl": "rprl1puv0gqv4x0wd0ylwz086y3sqrg4a6umza9r08aecehjrmdqq7mctsmqaqsh"}
 
 
 class RealTest(unittest.TestCase):
@@ -67,7 +69,7 @@ class RealTest(unittest.TestCase):
     def test_every_direction_and_plan_gives_safe_terms(self):
         for long in COINS:
             for short in COINS:
-                for plan in common.PLANS if long != short else ():
+                for plan in common.PLANS if long != short and short != "pearl" else ():
                     t = self.terms(long, short, plan)
                     swap_engine.check_terms(t)
                     left = (t["shortLock"] - 2000) * CHAINS[short]["seconds"]
@@ -82,10 +84,15 @@ class RealTest(unittest.TestCase):
         self.assertIs(wallets.check_terms, swap_engine.check_terms)
 
     def test_terms_of_another_network_or_coin_are_refused(self):
-        for change in ({"network": "regtest"}, {"network": "public-test"}, {"network": "mainnet"}, {"feeBps": 1}, {"long": "zcash"},
+        for change in ({"network": "regtest"}, {"network": "public-test"}, {"network": "mainnet"}, {"feeBps": 1}, {"long": "monero"}, {"short": "pearl"},
                        {"long": "monero"}, {"short": "ethereum"}):
             with self.assertRaises((Fail, KeyError), msg=str(change)):
                 swap_engine.check_terms(self.terms() | change)
+
+    def test_the_secret_is_never_read_on_pearl(self):
+        swap_engine.check_terms(self.terms("pearl", "litecoin"))
+        with self.assertRaisesRegex(Fail, "coin of the maker"):
+            swap_engine.check_terms(self.terms("litecoin", "pearl"))
 
     def test_the_smallest_amount_survives_the_dearest_fee(self):
         for chain in COINS:
@@ -96,9 +103,9 @@ class RealTest(unittest.TestCase):
         nodes = sources.open_nodes()
         self.assertEqual(set(nodes), set(COINS))
         for chain, (first, second) in nodes.items():
-            owner = [".".join(n.host.split(".")[-2:]) for n in (first, second)]
+            owner = [".".join(n.spec["url"].split("/")[2].split(":")[0].split(".")[-2:]) for n in (first, second)]
             self.assertNotEqual(*owner, chain)
-            self.assertTrue(all(n.spec["url"].startswith("ssl://") for n in (first, second)))
+            self.assertTrue(all(n.spec["url"].startswith(("ssl://", "https://")) for n in (first, second)))
 
     def test_addresses_of_real_networks_only(self):
         for chain, addresses in GOOD.items():
@@ -115,7 +122,7 @@ class RealTest(unittest.TestCase):
                         destination.parse(other, text)
 
     def test_the_wallet_shows_addresses_it_reads_back(self):
-        start = {"bitcoin": "bc1q", "litecoin": "ltc1q", "dogecoin": "D", "bitcoin-cash": "bitcoincash:q"}
+        start = {"bitcoin": "bc1q", "litecoin": "ltc1q", "dogecoin": "D", "bitcoin-cash": "bitcoincash:q", "zcash": "t1", "pearl": "prl1p"}
         for chain in COINS:
             spk = vault.own_spk(chain, vault.CoinKey(7).public)
             text = destination.show(chain, spk.hex())
@@ -137,8 +144,28 @@ class RealTest(unittest.TestCase):
             found.look_at_chain(chain, ask, lambda _n: None)
             self.assertIn("fees", found.live[chain], chain)
 
-    def test_no_faucet_and_no_account_chain(self):
-        self.assertEqual((common.FAUCET, common.GAS, common.CONTRACTS), ({}, {}, {}))
+    def test_ethereum_and_solana_stay_shut_without_a_contract(self):
+        self.assertEqual(common.FAUCET, {})
+        for chain in ("ethereum", "solana"):
+            known = chain in common.CONTRACTS
+            self.assertEqual([chain in x for x in (common.GAS, common.MINIMUM, common.NETWORK_IDS, sources.SERVERS)], [known] * 4, chain)
+
+    def test_a_contract_of_another_network_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for name in ("common.py",):
+                (Path(directory) / "app").mkdir()
+                (Path(directory) / "app" / name).write_text((APP / name).read_text())
+            (Path(directory) / "qualification").symlink_to(APP.parent / "qualification")
+            for network, good in (("1", True), ("11155111", False)):
+                (Path(directory) / "app" / "real-contracts.json").write_text(
+                    '{"ethereum": {"network": "%s", "address": "%s"}}' % (network, "ab" * 20))
+                done = subprocess.run([sys.executable, "-B", "-c", "import common; print(sorted(common.GAS), common.CONTRACTS)"],
+                                      cwd=Path(directory) / "app", capture_output=True, text=True, timeout=20, env=os.environ)
+                self.assertEqual((done.returncode == 0, "['ethereum']" in done.stdout), (good, good), done.stderr[-300:])
+
+    def test_zcash_is_never_paid_from_another_wallet(self):
+        self.assertNotIn("zcash", wallets.FROM_OUTSIDE)
+        self.assertIn("litecoin", wallets.FROM_OUTSIDE)
 
 
 if __name__ == "__main__":
