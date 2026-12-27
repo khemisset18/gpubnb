@@ -1,0 +1,28 @@
+# Reprise : location gratuite GTX 1650 (état au 27/12/2026, 22:45 UTC)
+
+## Fait
+- PR #453 fusionnée (`f48d60fb`). Site, serveur et base en ligne ; location gratuite activée par `render.yaml`.
+- Image `compute-batch` publiée et rejouée sur la GTX 1650 ; registre EXPERIMENTAL rempli, payant fermé.
+- Host `host-v0.2.0-beta.95` publié et vérifié par la CI (sha256 `dd783d93…5545`).
+- Trois scénarios réussis sur la vraie carte, deux comptes sur le même PC
+  (`free-compute-physical-run-20261227.md`).
+
+## Pas fait
+- **Le Host du PC 1 n'est pas mis à jour.** Il parle encore à l'ancien serveur privé Stage 3.
+- L'annonce n'est pas ouverte aux demandes gratuites : personne ne peut encore demander la carte.
+- Aucune location depuis le PC 2.
+
+## Reprendre, dans cet ordre
+1. Propriétaire devant le PC 1, aucun jeu ni minage. Depuis PowerShell 7, sans administrateur :
+   `scripts/qualification/update-pc1-host-compute.ps1 -Tag host-v0.2.0-beta.95 -Commit f48d60fb4ac33b4038a33ae474605e03182bea25`
+   Accepter la fenêtre Windows. Le script sauvegarde d'abord et annule si elle est refusée.
+2. Vérifier dans `C:\ProgramData\GPUbnb\agent.log` les battements de cœur vers le serveur public.
+3. Suspendre le service Render `gpubnb-stage3-private` : il partage la base du site avec un
+   ancien code, et pourrait lancer ses diagnostics sur une location s'il est réveillé.
+4. PC 1, compte propriétaire : `free-rental.html`, ouvrir l'annonce aux demandes.
+5. PC 2, compte locataire : demander 5 min puis 30 min, calculer, recharger la page, arrêter.
+6. Contrôler que la carte est libérée et que le minage peut reprendre (reprise manuelle).
+
+## Ensuite
+- Ménage des anciens essais Stage 3/4 demandé par le propriétaire : lui montrer la liste
+  exacte avant toute suppression (sauvegardes, certificats et travaux en cours s'y mêlent).
