@@ -1,0 +1,5 @@
+seed 363856932
+75s funded [{"zcash":"20000000","bitcoin-cash":"200000000"},{"zcash":"20000000","bitcoin-cash":"200000000"}]
+608s A zcash:bitcoin-cash settled/settled 523s
+608s A bitcoin-cash:zcash settled/settled 523s
+613s {"swaps":2,"settled":2,"refunded":0,"unexposed":0,"kills":0,"refusals":0,"failures":[],"first":[{"zcash":"20000000","bitcoin-cash":"200000000"},{"zcash":"20000000","bitcoin-cash":"200000000"}],"last":[{"zcash":"19900000","bitcoin-cash":"199989480"},{"zcash":"19900000","bitcoin-cash":"199989480"}]}

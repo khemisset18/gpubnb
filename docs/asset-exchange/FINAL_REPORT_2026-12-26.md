@@ -47,7 +47,7 @@ Preuves : `asset-exchange/qualification/evidence/2026-12-26-final/`.
 | Défauts mis exprès dans le moteur | `7dff8651` | 16 sur 16 détectés |
 | Protections de l'application cassées exprès | `9e15ada0` | 43 sur 43 détectées |
 | `npm test` ; coffre, portefeuille, arrêt automatique, réseaux publics | `008ad4cc` | 384 sur 384 ; 26, 26, 20 et 12, sans échec |
-| Application : 56 sens, deux personnes, deux gardiens, soldes contrôlés | `6ed196c9` | en cours |
+| Application : 56 sens, deux personnes, deux gardiens, soldes contrôlés | `6ed196c9` | 56 sens réglés sur 56 ; soldes finaux contrôlés pour 54 (DOGE/BCH : lot coupé avant le contrôle). À refaire sur la version finale |
 | Pannes dans l'application | | en cours |
 | Endurance de 30 minutes (2 h à l'origine, réduite à la demande du propriétaire) | | en cours |
 | Secrets (gitleaks), Zero Royalty et licences | | aucun secret ; 52 sur 52 |
