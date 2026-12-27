@@ -43,6 +43,8 @@ jobs:
   build:
     needs: exchange-package
     name: Build ${{ matrix.label }}
+    # GitHub does not always have a Mac to give: Windows and Linux are then published without it.
+    continue-on-error: ${{ matrix.bundle == 'dmg' }}
     strategy:
       fail-fast: false
       matrix:
@@ -59,7 +61,12 @@ jobs:
             pattern: '*.deb'
             asset: gpubnb-host-linux-x64.deb
             tauri_config: ''
-          # macOS: left out on the owner's decision of 27 December 2026 (Windows first); GitHub had no Mac to give.
+          - os: macos-26
+            label: macOS arm64
+            bundle: dmg
+            pattern: '*.dmg'
+            asset: gpubnb-host-macos-arm64.dmg
+            tauri_config: ''
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
@@ -264,6 +271,7 @@ jobs:
   publish:
     name: Publish immutable test candidate
     needs: build
+    if: ${{ !cancelled() }} # the files are checked one by one below: Windows and Linux are required
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v6
@@ -280,8 +288,10 @@ jobs:
           test -s release-assets/gpubnb-host-windows-x64.exe
           test -s release-assets/gpubnb-host-windows-x64-portable.zip
           test -s release-assets/gpubnb-host-linux-x64.deb
+          EXPECTED=3
+          if [ -e release-assets/gpubnb-host-macos-arm64.dmg ]; then test -s release-assets/gpubnb-host-macos-arm64.dmg; EXPECTED=4; fi
           (cd release-assets && cat ./*.sha256 | sort -k2 > SHA256SUMS.txt)
-          test "$(wc -l < release-assets/SHA256SUMS.txt)" -eq 3
+          test "$(wc -l < release-assets/SHA256SUMS.txt)" -eq "$EXPECTED"
           (cd release-assets && sha256sum --check SHA256SUMS.txt)
           VERSION_TAG="host-v0.2.0-beta.${GITHUB_RUN_NUMBER}"
           if gh release view "$VERSION_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then

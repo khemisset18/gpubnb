@@ -83,6 +83,9 @@ jobs:
             'gpubnb-host-windows-x64-portable.zip',
             'gpubnb-host-linux-x64.deb'
           )
+          # The Mac file is optional, but never published unchecked.
+          $mac = 'gpubnb-host-macos-arm64.dmg'
+          if ((Test-Path (Join-Path 'published-release' $mac)) -or ($sumLines -match [regex]::Escape($mac))) { $expectedFiles += $mac }
           foreach ($file in $expectedFiles) {
             $line = $sumLines | Where-Object { $_ -match ("\s+" + [regex]::Escape($file) + '$') } | Select-Object -First 1
             if (-not $line) { throw "SHA256SUMS.txt does not contain $file" }
