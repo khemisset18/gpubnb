@@ -57,4 +57,4 @@ RUN mkdir -p /app/api/data/artifacts \
 USER app
 EXPOSE 10000
 
-CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist/server.js"]
+CMD ["sh", "-c", "node dist/wait-for-database.js ./node_modules/.bin/prisma migrate deploy && node dist/server.js"]
