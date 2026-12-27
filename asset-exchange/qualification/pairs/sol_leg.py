@@ -115,6 +115,23 @@ def build(raw_lock: bytes, action: str, payer: bytes, blockhash: bytes, price: i
                            (COMPUTE, [], b"\3" + struct.pack("<Q", price)), call], blockhash)
 
 
+def paid_by_another(raw_lock: bytes, payer: bytes, blockhash: bytes, price: int) -> bytes:
+    """Message with two signers: another wallet, which gives the amount and pays the fee, and the refunder, which makes the
+    deposit. Both happen or neither does. A second one is refused by the program, transfer included."""
+    lock = parse(raw_lock)
+    if lock["chain"] != "solana" or len(payer) != 32 or not on_curve(payer):
+        raise ValueError("not a Solana lock, or not a wallet")
+    program, account, refunder = bytes.fromhex(lock["contract"]), swap_account(lock), bytes.fromhex(lock["refunder"])
+    if payer in (refunder, account, SYSTEM, program, COMPUTE):
+        raise ValueError("the payer must be another wallet")
+    keys = [payer, refunder, account, COMPUTE, SYSTEM, program]
+    data = b"\0" + bytes.fromhex(lock["hash"] + lock["claimer"]) + struct.pack("<Qq", lock["amount"], lock["lock"])
+    calls = [(3, [], b"\2" + struct.pack("<I", UNITS)), (3, [], b"\3" + struct.pack("<Q", price)),
+             (4, [0, 1], struct.pack("<IQ", 2, lock["amount"])), (5, [1, 2, 4], data)]
+    return bytes([2, 0, 3, len(keys)]) + b"".join(keys) + blockhash + bytes([len(calls)]) + b"".join(
+        bytes([program_at, len(accounts), *accounts, len(body)]) + body for program_at, accounts, body in calls)
+
+
 def fee(price: int) -> int:
     return BASE_FEE + -(-price * UNITS // 1_000_000)
 

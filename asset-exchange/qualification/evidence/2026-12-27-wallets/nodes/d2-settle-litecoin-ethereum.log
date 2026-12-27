@@ -1,0 +1,68 @@
+2s funded 49997000 litecoin 5499931763388203719 ethereum
+11s swap started cf6a48d29a68ecc982c1cca1f3588e8a
+11s A prepare running undefined undefined  
+11s B run running undefined undefined  
+12s A run running undefined undefined  
+12s B run running litecoin:- ethereum:-  waiting for the guardian before any deposit
+17s A run running litecoin:- ethereum:-  observers disagree or are missing: no new exposure
+24s A run running litecoin:- ethereum:-  
+33s C pays for A: 50000000 litecoin to rltc1qjnxs97qcuv662a0dl7ce99cnv3l43ne9u7gv3je3wgmh8vcde2ps3ch7ql: sent, 615 s before the end
+37s A run running litecoin:d0 ethereum:-  
+37s B run running litecoin:d0 ethereum:-  waiting for the guardian before any deposit
+54s A run running litecoin:d1 ethereum:-  
+54s B run running litecoin:d1 ethereum:-  waiting for the guardian before any deposit
+73s B run running litecoin:d2 ethereum:-  waiting for the guardian before any deposit
+76s A run running litecoin:d2 ethereum:-  
+92s A run running litecoin:d3 ethereum:-  
+94s B run running litecoin:d3 ethereum:-  waiting for the guardian before any deposit
+113s A run running litecoin:d4 ethereum:-  
+115s B run running litecoin:d4 ethereum:-  waiting for the guardian before any deposit: 127.0.0.1:8600: received; 127.0.0.1:8601: received
+117s B run running litecoin:d4 ethereum:-  
+122s a stranger pays for B: 0x31c3f86b49809183184a1a6f4cc1af7de9042e4321a1b7a671a9c3b607d1d9fc
+123s B run running litecoin:d4 ethereum:-  observers disagree or are missing: no new exposure
+127s A run running litecoin:d4 ethereum:d1  
+129s B run running litecoin:d4 ethereum:d1  
+132s A run running litecoin:d5 ethereum:d1  
+134s B run running litecoin:d5 ethereum:d1  
+149s B run running litecoin:d6 ethereum:d1  
+150s A run running litecoin:d6 ethereum:d1  
+170s B run running litecoin:d7 ethereum:d1  
+171s A run running litecoin:d7 ethereum:d1  
+188s B run running litecoin:d8 ethereum:d1  
+190s A run running litecoin:d8 ethereum:d1  
+205s A run running litecoin:d9 ethereum:d1  
+210s B run running litecoin:d9 ethereum:d1  
+219s B run running litecoin:d9 ethereum:d65  
+222s A run running litecoin:d9 ethereum:d66  CLAIM_SHORT level 0: {'ok': True, 'errors': []}
+225s B run running litecoin:d10/c0 ethereum:d68/c1  CLAIM_LONG level 0: {'ok': True, 'errors': []}
+226s A run running litecoin:d10/c0 ethereum:d70/c1  
+230s B run running litecoin:d10/c0 ethereum:d72/c1  
+234s A run running litecoin:d10/c0 ethereum:d74/c1  
+238s B run running litecoin:d10/c0 ethereum:d76/c1  
+239s A run running litecoin:d10/c0 ethereum:d78/c1  
+242s B run running litecoin:d10/c0 ethereum:d80/c1  
+247s A run running litecoin:d11/c1 ethereum:d81/c1  
+248s B run running litecoin:d11/c1 ethereum:d84/c1  
+253s A run running litecoin:d11/c1 ethereum:d87/c1  
+253s B run running litecoin:d11/c1 ethereum:d87/c1  
+259s A run running litecoin:d11/c1 ethereum:d90/c1  
+259s B run running litecoin:d11/c1 ethereum:d91/c1  
+265s A run running litecoin:d12/c2 ethereum:d95/c1  
+268s B run running litecoin:d12/c2 ethereum:d97/c1  
+269s A run running litecoin:d12/c2 ethereum:d99/c1  
+276s B run running litecoin:d12/c2 ethereum:d99/c1  
+281s B run running litecoin:d13/c3 ethereum:d99/c1  
+282s A run running litecoin:d13/c3 ethereum:d99/c1  
+302s B run running litecoin:d14/c4 ethereum:d99/c1  
+304s A run running litecoin:d14/c4 ethereum:d99/c1  
+318s B run running litecoin:d15/c5 ethereum:d99/c65  
+323s A run running litecoin:d15/c5 ethereum:d99/c66  
+325s B run running litecoin:d15/c5 ethereum:d99/c69  
+328s A run running litecoin:d15/c5 ethereum:d99/c71  
+333s B run running litecoin:d15/c5 ethereum:d99/c73  
+335s A run running litecoin:d15/c5 ethereum:d99/c76  
+336s B sweep settled litecoin:d16/c6 ethereum:d99/c77  
+340s B done settled litecoin:d16/c6 ethereum:d99/c77  
+341s A sweep settled litecoin:d16/c6 ethereum:d99/c80  
+345s A done settled litecoin:d16/c6 ethereum:d99/c80  
+350s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"litecoin":"0","ethereum":"499804428199328987"},"B":{"litecoin":"49997000","ethereum":"-63000000147000"}}}

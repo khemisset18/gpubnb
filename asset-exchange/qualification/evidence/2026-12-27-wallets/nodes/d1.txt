@@ -1,0 +1,2 @@
+00:40:39 settle litecoin 0.5 dogecoin 300 exit=0 347s A done settled litecoin:d13/c6 dogecoin:d20/c14  |352s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"litecoin":"0","dogecoin":"29999000000"},"B":{"litecoin":"49997000","dogecoin":"0"}}}|
+00:45:21 settle dogecoin 300 litecoin 0.5 exit=0 275s B done settled dogecoin:d32/c13 litecoin:d10/c6  |280s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"dogecoin":"0","litecoin":"49997000"},"B":{"dogecoin":"29999000000","litecoin":"0"}}}|

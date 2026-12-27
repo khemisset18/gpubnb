@@ -7,16 +7,17 @@
 - `apps/web/exchange-wallets.js` : connecteur commun. Ethereum par EIP-6963 et EIP-1193, Solana par Wallet Standard. Connexion, déconnexion, compte, réseau, solde ETH, envoi ordinaire ETH sur Sepolia et SOL sur Devnet. Plusieurs portefeuilles à la fois, chacun avec sa session.
 - Un changement de compte ou de réseau annule ce qui était préparé. Mainnet est refusé. Deux clics font un seul envoi. Le texte d'un portefeuille n'est jamais montré.
 - Une réponse peu claire du portefeuille compte comme un envoi peut-être parti : la page ne propose pas de payer de nouveau.
-- 11 essais avec des portefeuilles **simulés** : `asset-exchange/app/test/wallets.test.mjs`.
+- 12 essais avec des portefeuilles **simulés** : `asset-exchange/app/test/wallets.test.mjs`.
 
 - Page : bouton « Connecter mon portefeuille » (onglet Portefeuille), liste des portefeuilles trouvés, liens officiels des autres, déconnexion, passage sur le réseau de test. Au moment d'un échange, un bouton remplit l'adresse de réception ETH ou SOL.
 - Essai dans Chrome avec un portefeuille **simulé**, en taille ordinateur et téléphone : `qualification/evidence/2026-12-27-wallets/`.
 
 - **Être remboursé sur son portefeuille.** Une adresse de retour, donnée avec le mot de passe avant l'échange, reçoit le dépôt s'il est remboursé. Le coffre ne signe ce renvoi qu'une fois, vers cette adresse seulement, jamais pour plus que le dépôt.
-- **Payer directement le contrat de l'échange** depuis un autre portefeuille. BTC, LTC, DOGE, BCH, ZEC et PRL : adresse, montant et code à scanner, envoi ordinaire. ETH : bouton « Payer avec… » et appel du contrat ; le remboursement revient au compte de l'échange. SOL : pas encore.
+- **Payer directement le contrat de l'échange** depuis un autre portefeuille. BTC, LTC, DOGE, BCH, ZEC et PRL : adresse, montant et code à scanner, envoi ordinaire. ETH : bouton « Payer avec… » et appel du contrat ; le remboursement revient au compte de l'échange. SOL : une transaction à deux signatures, préparée et relue sur l'ordinateur, que Phantom signe et envoie ; le paiement et le dépôt se font ensemble ou pas du tout.
   - L'adresse n'apparaît que si toutes les conditions d'un dépôt sont réunies, gardiens compris, et disparaît dès qu'un paiement est vu.
   - Un autre montant ou un paiement en retard est cherché pendant 14 jours et rendu après le délai. Un paiement en double pendant l'échange peut être pris par l'autre personne : la page le dit.
-- Vrais nœuds d'essai, 27 décembre : LTC contre DOGE payé des deux côtés par un troisième portefeuille, réglé, portefeuilles locaux non débités ; et un échange dont les pièces repartent vers un troisième portefeuille. Preuves : `qualification/evidence/2026-12-27-wallets/nodes/`. ETH sur vrais nœuds : essai en cours.
+- Vrais nœuds d'essai, 27 décembre : LTC contre DOGE payé des deux côtés par un troisième portefeuille, réglé, portefeuilles locaux non débités ; et un échange dont les pièces repartent vers un troisième portefeuille. Preuves : `qualification/evidence/2026-12-27-wallets/nodes/`. ETH contre LTC payé des deux côtés de l'extérieur : réglé dans les deux sens. SOL sur vrais nœuds : à essayer.
+- Un remboursement renvoyé à un troisième portefeuille : réglé côté échange, mais le script d'essai s'est arrêté avant la vérification finale, car ce troisième portefeuille s'était verrouillé. Non compté, à rejouer.
 - Code à scanner fait sur l'ordinateur (`apps/web/exchange-qr.js`) : 318 textes au hasard, 318 identiques à un encodeur indépendant et relus par un lecteur indépendant.
 
 ## Erreur corrigée
@@ -27,14 +28,14 @@ Le commit `cd6170ba` faisait passer les pièces par le portefeuille local avant 
 
 - Aucun vrai portefeuille essayé. Retour d'un remboursement : essayé sur le coffre et le portefeuille, **pas encore sur de vrais nœuds**.
 - Les pièces reçues ou remboursées passent encore par une adresse de l'ordinateur avant de repartir vers l'adresse donnée par l'utilisateur.
-- ETH : les frais du remboursement doivent déjà être dans le portefeuille local.
+- ETH et SOL : les frais du remboursement doivent déjà être dans le portefeuille local.
 - La page a toujours besoin du programme local.
 - Recevoir ETH ou SOL demande d'avoir d'abord un peu de cette monnaie pour les frais de réseau.
 - Les réseaux publics de test du programme sont BTC, ETH et SOL. LTC et DOGE n'ont que le réseau privé d'essai : le paiement LTC et DOGE depuis Trust Wallet ne peut donc pas encore être essayé sans valeur.
 
 ## Ordre de travail
 
-1. SOL : paiement du programme depuis Phantom. Réception et remboursement directs, sans passage par l'ordinateur, là où c'est possible.
+1. Essai du paiement SOL sur vrais nœuds, et remboursement renvoyé à rejouer. Réception et remboursement directs, sans passage par l'ordinateur, là où c'est possible.
 2. Échange et remboursement complets avec adresses extérieures, sur les nœuds d'essai.
 3. Essai avec les vrais Trust Wallet, MetaMask et Phantom, pièces sans valeur.
 4. Fonctionner depuis le site, sans programme local.

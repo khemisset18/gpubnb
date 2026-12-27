@@ -210,32 +210,35 @@ async function payoutOf(list, button) {
 // Pay from the wallet of this computer, or straight from another one to the contract of the swap.
 function payFrom(chain) {
   const list = el("select", { id: "pay-from" }, el("option", { value: "here" }, "Mon portefeuille ici"));
-  if (chain !== "solana") list.append(el("option", { value: "outside" }, `Un autre portefeuille (${chain === "ethereum" ? "Trust Wallet, MetaMask, Phantom" : "Trust Wallet, Ledger"}…)`));
+  list.append(el("option", { value: "outside" }, `Un autre portefeuille (${{ ethereum: "Trust Wallet, MetaMask, Phantom", solana: "Phantom, Trust Wallet, Solflare" }[chain] ?? "Trust Wallet, Ledger"}…)`));
   return { list, node: el("label", { for: "pay-from" }, `Payer les ${ticker(chain)} avec`, list), outside: () => list.value === "outside" };
 }
 const asked = new Set(); // swaps whose payment was given to a wallet: never offered twice by this page
-function payBoxEthereum(s) {
-  const amount = money(s.pay.amount, "ethereum", 18);
-  const ready = outside.getSessions().filter((x) => x.chain === "ethereum" && x.address);
+function payBoxConnected(s) {
+  const amount = money(s.pay.amount, s.pay.chain, 18);
+  const ready = outside.getSessions().filter((x) => x.chain === s.pay.chain && x.address);
   const pay = async (x, button) => {
     const ok = await ask("Payer cet échange ?", [el("dl", { class: "ex-summary" }, ...summary([["Portefeuille", `${x.name}, ${short(x.address)}`], ["Montant", amount], ["Réseau", x.expected], ["Contrat de l'échange", el("code", { class: "ex-address" }, s.pay.to)], ["Commission GPUbnb", "0 %"]])),
       el("p", {}, "Votre portefeuille va vous montrer la même adresse et le même montant. S'ils sont différents, refusez.")], "Ouvrir mon portefeuille");
     if (!ok || asked.has(s.id)) return;
     asked.add(s.id);
     await run(button, async () => {
-      try { return await outside.sendPayment(x.key, { to: s.pay.to, amount: BigInt(s.pay.amount), data: s.pay.data, turn: x.turn }); } catch (error) { if (!error.unsure) asked.delete(s.id); throw error; }
+      try {
+        const deposit = s.pay.chain === "solana" ? (await post("/api/pay-solana", { id: s.id, payer: x.address })).transaction : undefined;
+        return await outside.sendPayment(x.key, { to: s.pay.to, amount: BigInt(s.pay.amount), data: s.pay.data, deposit, turn: x.turn });
+      } catch (error) { if (!error.unsure) asked.delete(s.id); throw error; }
     }, "Paiement envoyé. L'échange continue dès que le réseau le confirme.");
     shown.delete("running");
   };
   return el("div", { class: "ex-pay" }, el("h2", {}, `À vous de payer : ${amount}`),
     asked.has(s.id) ? el("p", { class: "wait-text" }, "Demande donnée à votre portefeuille. Attente du réseau : ne payez pas une deuxième fois.")
       : el("div", { class: "ex-actions" }, ...(ready.length ? ready.map((x) => (x.ready ? el("button", { class: "button button-primary", onclick: (e) => pay(x, e.target) }, `Payer avec ${x.name}`)
-        : el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => outside.useTestNetwork(x.key)) }, `${x.name} : passer sur ${x.expected}`)))
+        : s.pay.chain === "solana" ? el("p", { class: "wait-text" }, `${x.name} : choisissez ${x.expected} dans le portefeuille.`) : el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => outside.useTestNetwork(x.key)) }, `${x.name} : passer sur ${x.expected}`)))
         : [el("button", { class: "button button-primary", onclick: () => $("connect").click() }, "Connecter mon portefeuille")])),
     el("p", { class: "ex-alert" }, `À payer avant ${clock(s.pay.before * 1000)}, avec ce bouton seulement. Un envoi ordinaire vers le contrat ne marche pas.`));
 }
 function payBox(s) {
-  if (s.pay.chain === "ethereum") return payBoxEthereum(s);
+  if (["ethereum", "solana"].includes(s.pay.chain)) return payBoxConnected(s);
   const amount = units(s.pay.amount, s.pay.chain, 18).replace(/\u202f/g, "");
   const copy = (text, label) => el("button", { type: "button", class: "button button-secondary", onclick: (e) => navigator.clipboard.writeText(text).then(() => { e.target.textContent = "Copié"; }, () => say("Copie impossible : sélectionnez le texte.", "bad")) }, label);
   return el("div", { class: "ex-pay" }, el("h2", {}, `À vous de payer : ${amount} ${ticker(s.pay.chain)}`), GPUbnbQr.svg(s.pay.to), el("code", { class: "ex-address" }, s.pay.to),

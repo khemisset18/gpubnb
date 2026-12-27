@@ -1,0 +1,2 @@
+00:28:35 settle litecoin 0.5 dogecoin 300 exit=0 396s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"litecoin":"-50002600","dogecoin":"0"},"B":{"litecoin":"49997000","dogecoin":"-30000260000"}}}|397s {"C":{"dogecoin":{"promised":"30000000000","received":"29998740000","signed":"29998740000","state":"sent"},"litecoin":{"promised":"50000000","received":"49994400","signed":"49994400","state":"sent"}}}|
+01:07:19 absent-b litecoin 0.5 dogecoin 300 exit=1 |Node.js v24.22.3|

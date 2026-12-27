@@ -13,6 +13,7 @@ no guardian: if she disappears, they wait for her. Refunds and claims never wait
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import math
@@ -31,6 +32,7 @@ from common import (CHAINS, CONTRACTS, DECIMALS, GAS, GAS_PRICE, MAXIMUM, MINIMU
                     network_id, require, serve, write_json)
 
 import eth_leg  # noqa: E402
+import sol_leg  # noqa: E402
 from account_nodes import EthNode, SolNode  # noqa: E402
 from account_terms import ACCOUNT_CHAINS  # noqa: E402
 from guardian import prepare  # noqa: E402
@@ -92,7 +94,7 @@ def account_node(chain, number, wallet):
 
 ASK_GUARDIANS = 20 if PROFILE == "lab" else 120  # seconds between two questions while a swap runs
 LANDS_WITHIN, KNOWN_FOR = 300, 86_400  # seconds: a Solana payment not in a block by then never will be; servers forget old ones
-FROM_OUTSIDE = set(UTXO) | {"ethereum"}  # coins whose contract any other wallet can pay
+FROM_OUTSIDE = set(UTXO) | {"ethereum", "solana"}  # coins whose contract any other wallet can pay
 LATE_DAYS = 14  # days during which a payment that came too late, twice or with a wrong amount is still given back
 PAYOUT_PATIENCE = 900  # seconds; then what a swap brought stays in this wallet
 
@@ -355,7 +357,9 @@ class Swap:
         if engine.payable and state["state"] == "running":
             side = engine.side[engine.own]
             to, call = side.spk.hex(), {}
-            if side.chain == "ethereum":
+            if side.chain == "solana":  # no address to send to: see outside_deposit
+                to = self.terms["contracts"]["solana"]["address"]
+            elif side.chain == "ethereum":
                 to, call = self.terms["contracts"]["ethereum"]["address"], {"data": "0x" + eth_leg.deposit_data(side.script).hex()}
             self.live["pay"] = {"chain": side.chain, "amount": str(side.amount), "to": destination.show(side.chain, to),
                                 "before": int(engine.pay_before()), **call}
@@ -510,6 +514,22 @@ class Swap:
             order["state"] = "failed"
         self.save()
         return late or order.get("state") in ("sent", "failed")
+
+    def outside_deposit(self, payer: str) -> dict:
+        """Solana: one transaction for the wallet of the user to sign and send, with our signature already in it. It takes the
+        exact amount from that wallet and makes the deposit, both or neither, within about a minute. Never made when a
+        deposit would not be safe."""
+        source = destination.parse("solana", payer)
+        with self.lock:
+            require(self.engine is not None and self.live.get("pay") and self.terms[self.legs()[0]] == "solana"
+                    and time.time() - self.live["at"] < 4 * TICK + 10, "not the moment to pay this swap")
+            side, signer = self.engine.side[self.legs()[0]], self.engine.signer
+            price = side.cfg["fees"][0]
+            blockhash = sol_leg.unb58(side.nodes[0].rpc("getLatestBlockhash", {"commitment": "confirmed"})["value"]["blockhash"])
+            sig = signer.sign_account(chain="solana", lock=side.script, action="lock-from", blockhash=blockhash.hex(), price=price,
+                                      preimage=b"", payer=source.hex())
+            message = sol_leg.paid_by_another(side.script, source, blockhash, price)
+        return {"transaction": base64.b64encode(b"\2" + bytes(64) + sig + message).decode()}
 
     def _deposited(self) -> bool:
         return any(leg["deposit"] for name, leg in (self.live.get("legs") or {}).items() if name == self.legs()[0])
@@ -1073,6 +1093,8 @@ class Wallet:
             return self.check_terms_of_maker(r)
         if op == "start":
             return self.start(r)
+        if op == "outside-deposit":
+            return self.swaps[r["id"]].outside_deposit(r["payer"])
         if op == "swaps":
             return sorted((s.view() for s in self.swaps.values()), key=lambda s: -s["createdAt"])
         if op == "cancel":

@@ -1,0 +1,110 @@
+2s funded 949997400 litecoin 469999740000 dogecoin
+57s swap started a2a088e07a51c8227db7499411c44e66
+57s A run running undefined undefined  
+57s B run running litecoin:- dogecoin:-  waiting for the guardian before any deposit
+60s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+62s A run running litecoin:d0 dogecoin:-  
+77s A run running litecoin:d1 dogecoin:-  
+98s A run running litecoin:d2 dogecoin:-  
+116s A run running litecoin:d3 dogecoin:-  
+132s A run running litecoin:d4 dogecoin:-  
+154s A run running litecoin:d5 dogecoin:-  
+174s A run running litecoin:d6 dogecoin:-  
+194s A run running litecoin:d7 dogecoin:-  
+209s A run running litecoin:d8 dogecoin:-  
+228s A run running litecoin:d9 dogecoin:-  
+245s A run running litecoin:d10 dogecoin:-  
+265s A run running litecoin:d11 dogecoin:-  
+287s A run running litecoin:d12 dogecoin:-  
+304s A run running litecoin:d13 dogecoin:-  
+320s A run running litecoin:d14 dogecoin:-  
+340s A run running litecoin:d15 dogecoin:-  
+359s A run running litecoin:d16 dogecoin:-  
+379s A run running litecoin:d17 dogecoin:-  
+400s A run running litecoin:d18 dogecoin:-  
+415s A run running litecoin:d19 dogecoin:-  
+439s A run running litecoin:d20 dogecoin:-  
+456s A run running litecoin:d21 dogecoin:-  
+474s A run running litecoin:d22 dogecoin:-  
+499s A run running litecoin:d23 dogecoin:-  
+509s A run running litecoin:d24 dogecoin:-  
+533s A run running litecoin:d25 dogecoin:-  
+560s A run running litecoin:d26 dogecoin:-  
+570s A run running litecoin:d27 dogecoin:-  
+595s A run running litecoin:d28 dogecoin:-  
+607s A run running litecoin:d29 dogecoin:-  
+633s A run running litecoin:d30 dogecoin:-  
+648s A run running litecoin:d31 dogecoin:-  
+662s A run running litecoin:d32 dogecoin:-  
+693s A run running litecoin:d33 dogecoin:-  
+706s A run running litecoin:d34 dogecoin:-  
+721s A run running litecoin:d35 dogecoin:-  
+747s A run running litecoin:d36 dogecoin:-  
+763s A run running litecoin:d37 dogecoin:-  
+777s A run running litecoin:d38 dogecoin:-  
+808s A run running litecoin:d39 dogecoin:-  
+827s A run running litecoin:d40 dogecoin:-  
+851s A run running litecoin:d42 dogecoin:-  
+868s A run running litecoin:d43 dogecoin:-  
+888s A run running litecoin:d44 dogecoin:-  
+917s A run running litecoin:d45 dogecoin:-  
+937s A run running litecoin:d46 dogecoin:-  
+954s A run running litecoin:d47 dogecoin:-  
+980s A run running litecoin:d49 dogecoin:-  
+1017s A run running litecoin:d51 dogecoin:-  
+1050s A run running litecoin:d52 dogecoin:-  
+1065s A run running litecoin:d53 dogecoin:-  
+1075s A run running litecoin:d54 dogecoin:-  
+1101s A run running litecoin:d55 dogecoin:-  
+1110s A run running litecoin:d56 dogecoin:-  
+1134s A run running litecoin:d57 dogecoin:-  
+1156s A run running litecoin:d58 dogecoin:-  
+1173s A run running litecoin:d59 dogecoin:-  
+1193s A run running litecoin:d60 dogecoin:-  
+1203s A run running litecoin:d61 dogecoin:-  
+1226s A run running litecoin:d62 dogecoin:-  
+1246s A run running litecoin:d63 dogecoin:-  
+1267s A run running litecoin:d64 dogecoin:-  
+1289s A run running litecoin:d65 dogecoin:-  
+1301s A run running litecoin:d66 dogecoin:-  
+1324s A run running litecoin:d67 dogecoin:-  
+1336s A run running litecoin:d68 dogecoin:-  
+1389s A run running litecoin:d70 dogecoin:-  
+1418s A run running litecoin:d72 dogecoin:-  
+1459s A run running litecoin:d74 dogecoin:-  
+1491s A run running litecoin:d76 dogecoin:-  
+1524s A run running litecoin:d77 dogecoin:-  
+1559s A run running litecoin:d79 dogecoin:-  
+1597s A run running litecoin:d81 dogecoin:-  
+1631s A run running litecoin:d83 dogecoin:-  
+1672s A run running litecoin:d85 dogecoin:-  
+1711s A run running litecoin:d87 dogecoin:-  
+1750s A run running litecoin:d89 dogecoin:-  
+1790s A run running litecoin:d91 dogecoin:-  
+1826s A run running litecoin:d93 dogecoin:-  
+1859s A run running litecoin:d95 dogecoin:-  
+1899s A run running litecoin:d97 dogecoin:-  
+1939s A run running litecoin:d99 dogecoin:-  
+2091s A run running litecoin:d99/r0 dogecoin:-  REFUND_LONG level 0: {'ok': True, 'errors': []}
+2102s B run running undefined undefined  
+2126s A run running litecoin:d99/r1 dogecoin:-  
+2139s B sweep unexposed litecoin:d99/r2 dogecoin:-  waiting for the guardian before any deposit
+2141s B done unexposed litecoin:d99/r2 dogecoin:-  waiting for the guardian before any deposit
+2157s A run running litecoin:d99/r3 dogecoin:-  
+2185s A run running litecoin:d99/r5 dogecoin:-  
+2212s A sweep refunded litecoin:d99/r6 dogecoin:-  
+2215s A payout refunded litecoin:d99/r6 dogecoin:-  
+2226s A done refunded litecoin:d99/r6 dogecoin:-  
+2231s {"result":["refunded","unexposed"],"guarded":[["long"],[]],"change":{"A":{"litecoin":"-900000400","dogecoin":"0"},"B":{"litecoin":"0","dogecoin":"0"}}}
+file://~/durcir-labo/r1/code/asset-exchange/app/test/e2e.mjs:64
+const ownC = (s, chain) => BigInt(s.balances[chain].free) + BigInt(s.balances[chain].pending);
+                                            ^
+
+TypeError: Cannot read properties of undefined (reading 'litecoin')
+    at ownC (file://~/durcir-labo/r1/code/asset-exchange/app/test/e2e.mjs:64:45)
+    at file://~/durcir-labo/r1/code/asset-exchange/app/test/e2e.mjs:111:106
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async until (file://~/durcir-labo/r1/code/asset-exchange/app/test/e2e.mjs:30:21)
+    at async file://~/durcir-labo/r1/code/asset-exchange/app/test/e2e.mjs:111:13
+
+Node.js v24.22.3

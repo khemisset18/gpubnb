@@ -413,9 +413,29 @@ class PaidFromOutside(unittest.TestCase):
         w.own, w.balance_of = {"accounts": {"ethereum": "22" * 20, "solana": "33" * 32}}, lambda *_: 2 * module.GAS["ethereum"]
         w.check_affordable("litecoin", 10**8, "dogecoin", True)
         w.check_affordable("ethereum", 10**18, "dogecoin", True)  # only the fees must be here
-        for chain, outside in (("litecoin", False), ("ethereum", False), ("solana", True)):
+        for chain, outside in (("litecoin", False), ("ethereum", False), ("solana", False)):
             with self.subTest(chain), self.assertRaises(module.Fail):
                 w.check_affordable(chain, 10**18, "dogecoin", outside)
+
+    def test_the_solana_deposit_is_paid_by_another_wallet_and_signed_only_for_this_swap(self):
+        import sol_leg
+        import signer_service
+        with tempfile.TemporaryDirectory() as directory:
+            ours, payer = (signer_service.SolanaKey(Path(directory) / n, create=True) for n in "ab")
+            lock = {"chain": "solana", "network": "n", "contract": "04" * 32, "hash": "01" * 32, "claimer": "02" * 32, "refunder": ours.public.hex(), "lock": 77, "amount": 5}
+            rule = {"network": "n", "contract": "04" * 32, "maxLock": 5, "maxFee": 9}
+            ask = {"chain": "solana", "lock": "", "action": "lock-from", "price": 7, "preimage": "", "blockhash": "06" * 32, "payer": payer.public.hex()}
+            with mock.patch.object(signer_service, "parse", lambda _: lock), mock.patch.object(sol_leg, "parse", lambda _: lock):
+                sign = lambda **more: signer_service.sign_account(ask | more, vault.CoinKey(5), ours, rule)  # noqa: E731
+                self.assertEqual(len(bytes.fromhex(sign()["sig"])), 64)
+                self.assertIn("refused", sign(price=10))
+                for bad in (ours.public.hex(), "00" * 32, "04" * 32, "aa" * 31):
+                    with self.assertRaises(ValueError, msg=bad):
+                        sign(payer=bad)
+                lock["amount"] = 6
+                self.assertIn("refused", sign())
+                lock["amount"], lock["refunder"] = 5, payer.public.hex()
+                self.assertIn("refused", sign())
 
     def test_the_ethereum_call_refunds_the_account_of_the_swap_and_not_the_payer(self):
         import eth_leg

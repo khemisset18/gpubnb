@@ -6,7 +6,7 @@
   "use strict";
   const NETWORKS = { ethereum: { id: "0xaa36a7", name: "Sepolia" }, solana: { id: "solana:devnet", name: "Devnet" } };
   // What this file can do, not what was tried with a real wallet. 1 connection, 2 address, 3 ordinary payment, 4 swap signature, 5 settlement and refund, 6 recovery.
-  const LEVELS = { ethereum: 4, solana: 3 };
+  const LEVELS = { ethereum: 4, solana: 4 };
   const WORDS = { 4001: "Vous avez refusé dans le portefeuille.", 4100: "Le portefeuille n'a pas autorisé cette page.",
     4200: "Ce portefeuille ne sait pas le faire.", 4900: "Le portefeuille est déconnecté.", "-32002": "Une demande attend déjà dans le portefeuille : ouvrez-le." };
   const EVM = /^0x[0-9a-fA-F]{40}$/;
@@ -45,6 +45,23 @@
     need(from !== to && amount < 2n ** 64n, "Montant ou adresse incorrects.");
     const number = Array.from({ length: 8 }, (_, i) => Number((amount >> BigInt(8 * i)) & 255n));
     return new Uint8Array([1, ...Array(64).fill(0), 1, 0, 1, 3, ...bytes32(from), ...bytes32(to), ...Array(32).fill(0), ...bytes32(recent), 1, 2, 2, 0, 1, 12, 2, 0, 0, 0, ...number]);
+  }
+
+  // The deposit of a swap, prepared and half signed by the program of this computer. Read again here: this wallet is the
+  // payer, exactly the amount on the screen leaves it, and there is nothing else in it that takes coins from it.
+  function solanaDeposit(text, from, amount) {
+    need(typeof text === "string" && /^[A-Za-z0-9+/]{400,900}={0,2}$/.test(text), "Dépôt illisible.");
+    const b = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+    const at = 129; // two signatures, the first one empty
+    const same = (start, list) => list.every((x, i) => b[start + i] === x);
+    const calls = at + 4 + 6 * 32 + 32;
+    const transfer = calls + 1 + 8 + 12;
+    const number = Array.from({ length: 8 }, (_, i) => Number((amount >> BigInt(8 * i)) & 255n));
+    need(b[0] === 2 && b.slice(1, 65).every((x) => x === 0) && same(at, [2, 0, 3, 6]) && same(at + 4, bytes32(from)) && same(at + 4 + 128, Array(32).fill(0))
+      && same(at + 4 + 96, bytes32("ComputeBudget111111111111111111111111111111")) && same(calls, [4, 3, 0, 5, 2]) && same(calls + 9, [3, 0, 9, 3])
+      && same(transfer, [4, 2, 0, 1, 12, 2, 0, 0, 0, ...number]) && same(transfer + 17, [5, 3, 1, 2, 4, 81, 0]) && b.length === transfer + 17 + 6 + 81,
+    "Ce dépôt n'est pas celui de l'écran. Rien n'a été demandé à votre portefeuille.");
+    return b;
   }
 
   function create(target, changed = () => {}) {
@@ -149,7 +166,7 @@
 
     // An ordinary payment on the test network. `turn` is the number shown to the user with the summary they accepted.
     const paying = new Set();
-    async function sendPayment(key, { to, amount, turn, recent, data }) {
+    async function sendPayment(key, { to, amount, turn, recent, data, deposit }) {
       const session = open(key);
       need(session.turn === turn, "Le compte ou le réseau a changé. Vérifiez de nouveau avant d'envoyer.");
       need(typeof amount === "bigint" && amount > 0n, "Montant incorrect.");
@@ -164,7 +181,7 @@
         need(typeof send === "function", "Ce portefeuille ne sait pas envoyer depuis cette page. Copiez l'adresse.");
         const account = wallet.accounts?.find?.((a) => a.address === session.address);
         need(account, "Le compte a changé. Vérifiez de nouveau avant d'envoyer.");
-        const transaction = solanaTransfer(session.address, to, amount, recent);
+        const transaction = deposit === undefined ? solanaTransfer(session.address, to, amount, recent) : solanaDeposit(deposit, session.address, amount);
         paying.add(key);
         try {
           const [done] = await signed(() => send({ account, transaction, chain: NETWORKS.solana.id }));

@@ -350,7 +350,7 @@ class Vault:
         own = scripts(terms)["long" if record["role"] == "alice" else "short"]
 
         def reply(request):
-            if request.get("op") == "sign_account" and request.get("action") == "lock" and request["lock"] != own.hex():
+            if request.get("op") == "sign_account" and request.get("action") in ("lock", "lock-from") and request["lock"] != own.hex():
                 return {"refused": "not the deposit of this swap"}
             return signer_service.answer(request, key, policy, solana)
         # The engine's own client expects the bare answer of signer_service, not the envelope of common.serve().

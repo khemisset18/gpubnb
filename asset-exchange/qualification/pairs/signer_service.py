@@ -96,13 +96,13 @@ def sign_account(request: dict, key, solana: SolanaKey | None, rule: dict) -> di
     own = accounts(key, solana).get(chain)
     if lock["chain"] != chain or lock["network"] != rule["network"] or lock["contract"] != rule["contract"]:
         return {"refused": "network or contract not in the signer policy"}
-    if action not in ("lock", "claim", "refund"):
+    if action not in ("lock", "claim", "refund") and not (action == "lock-from" and chain == "solana"):
         return {"refused": "unknown action"}
     if own is None or lock["claimer" if action == "claim" else "refunder"] != own:
         return {"refused": f"this signer does not hold the {action} address"}
     if type(price) is not int or not 0 < price <= rule["maxFee"]:
         return {"refused": "fee outside the signer policy"}
-    if action == "lock" and lock["amount"] > rule["maxLock"]:
+    if action in ("lock", "lock-from") and lock["amount"] > rule["maxLock"]:
         return {"refused": "amount above the signer policy"}
     if chain == "ethereum":
         if type(request["nonce"]) is not int or request["nonce"] < 0:
@@ -111,6 +111,8 @@ def sign_account(request: dict, key, solana: SolanaKey | None, rule: dict) -> di
     blockhash = bytes.fromhex(request["blockhash"])
     if len(blockhash) != 32:
         return {"refused": "invalid blockhash"}
+    if action == "lock-from":  # the coins come from the wallet named here, which signs the same message
+        return {"sig": solana.sign(sol_leg.paid_by_another(raw, bytes.fromhex(request["payer"]), blockhash, price)).hex()}
     return {"sig": solana.sign(sol_leg.build(raw, action, solana.public, blockhash, price, preimage)).hex()}
 
 

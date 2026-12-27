@@ -93,8 +93,9 @@ const paid = {};
 async function payFor(name, { pay }) { // what a person does with the address on the screen, and only once
   if (!pay || paid[name]) return;
   paid[name] = pay;
-  if (pay.chain === "ethereum") {
-    const { stdout } = await promisify(execFile)("python3", [new URL("pay_contract.py", import.meta.url).pathname, hub, pay.to, pay.data, pay.amount]);
+  if (["ethereum", "solana"].includes(pay.chain)) {
+    const how = pay.chain === "solana" ? ["solana", `http://127.0.0.1:${name === "A" ? portA : portB}`, id] : [pay.to, pay.data, pay.amount];
+    const { stdout } = await promisify(execFile)("python3", [new URL("pay_contract.py", import.meta.url).pathname, hub, ...how]);
     log(`a stranger pays for ${name}: ${stdout.trim()}`);
     return;
   }
@@ -128,14 +129,14 @@ if (process.env.E2E_WRONG) { // both are over without a swap: twice the amount, 
   if (back > 2n * BigInt(paid.A.amount) || back * 100n < 198n * BigInt(paid.A.amount)) process.exit(1);
 }
 if (c && !outside && expected === "settled") {
-  await until("C has received both coins", 90, async () => { const s = await c.state(); return [give, want].every((x) => ownC(s, x) > ownC(c0, x)); });
+  await until("C has received both coins", 120, async () => { const s = await opened(c); return s.balances?.[give]?.ok && s.balances?.[want]?.ok && [give, want].every((x) => ownC(s, x) > ownC(c0, x)); });
   const s = await c.state();
   const got = Object.fromEntries([[want, 0], [give, 1]].map(([x, i]) => [x, { promised: done[i].get.amount, received: String(ownC(s, x) - ownC(c0, x)), signed: done[i].payout.amount, state: done[i].payout.state }]));
   log(JSON.stringify({ C: got }));
   if (Object.values(got).some((g) => g.received !== g.signed || g.state !== "sent" || BigInt(g.received) > BigInt(g.promised))) process.exit(1);
 }
 if (c && !outside && expected === "refunded") { // the deposit of A came back, then went on to its return address
-  const s = await until("C has received the refund", 90, async () => { const v = await c.state(); return ownC(v, give) > ownC(c0, give) && v; });
+  const s = await until("C has received the refund", 120, async () => { const v = await opened(c); if (!v.balances?.[give]?.ok) return false; return ownC(v, give) > ownC(c0, give) && v; });
   const got = { received: String(ownC(s, give) - ownC(c0, give)), signed: done[0].payout.amount, state: done[0].payout.state, returning: done[0].returning, deposited: done[0].give.amount };
   log(JSON.stringify({ C: got }));
   if (got.received !== got.signed || got.state !== "sent" || !got.returning || BigInt(got.received) > BigInt(got.deposited)) process.exit(1);

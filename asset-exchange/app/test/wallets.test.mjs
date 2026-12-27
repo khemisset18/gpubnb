@@ -146,3 +146,24 @@ test("Solana: one transfer to the exact receiver, on Devnet only", async () => {
   await assert.rejects(main.w.sendPayment(m.key, { to, amount: 1n, turn: m.turn, recent }), /Devnet/);
   assert.equal(main.calls.length, 0);
 });
+test("Solana: the half-signed deposit is read again before the wallet sees it", async () => {
+  const from = "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi";
+  const { w, calls } = solana({ address: from });
+  const s = await w.connectWallet("solana:Phantom");
+  // Made by sol_leg.paid_by_another for 258 lamports.
+  const deposit = "AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHAgADBgEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQMGRm/lIRcy/+ytunLDm+e8jOW7xfcSayxDmzpAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBAMABQJg6gAAAwAJA+gDAAAAAAAABAIAAQwCAAAAAgEAAAAAAAAFAwECBFEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIBAAAAAAAATQAAAAAAAAA=";
+  const pay = (text, amount = 258n) => w.sendPayment(s.key, { amount, turn: s.turn, deposit: text });
+  await pay(deposit);
+  assert.equal(Buffer.from(calls[0].transaction).toString("base64"), deposit);
+  await assert.rejects(pay(deposit, 257n), /écran/);
+  const raw = Buffer.from(deposit, "base64");
+  const calldata = 129 + 4 + 192 + 32;
+  // payer, System program, number of instructions, both programs called, accounts and amount of the transfer
+  for (const at of [0, 1, 129, 131, 133, 261, calldata, calldata + 1, calldata + 21, calldata + 23, calldata + 24, calldata + 26, calldata + 30, calldata + 37, calldata + 38, calldata + 40]) {
+    const other = Buffer.from(raw); other[at] ^= 1;
+    await assert.rejects(pay(other.toString("base64")), /écran/, String(at));
+  }
+  await assert.rejects(pay(Buffer.concat([raw, Buffer.from([0])]).toString("base64")), /écran/);
+  for (const bad of ["", "x", null, 5]) await assert.rejects(pay(bad), /illisible/);
+  assert.equal(calls.length, 1);
+});

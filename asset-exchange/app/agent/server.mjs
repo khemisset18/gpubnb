@@ -446,6 +446,7 @@ export class Exchange {
       case "/api/confirm": await this.confirm(body); await this.sync(); return {};
       case "/api/decline": this.decline(body.id); await this.sync(); return {};
       case "/api/swap/cancel": return (await this.askWallet({ op: "cancel", id: body.id })).value;
+      case "/api/pay-solana": return (await this.askWallet({ op: "outside-deposit", id: number(body.id), payer: String(body.payer ?? "") })).value;
       case "/api/guard": return (await this.askWallet({ op: "guard-state", id: body.id })).value;
       case "/api/faucet": { const v = (await this.askWallet({ op: "faucet", chain: body.chain })).value; this.cache.balances && (this.cache.balances.at = 0); return v; }
       case "/api/quote": return (await this.askWallet({ op: "quote", chain: body.chain, to: String(body.to ?? ""), amount: amountOf(body) })).value;
@@ -526,7 +527,8 @@ export function explain(text) {
   if ((m = /^([a-z-]+): amount outside/.exec(text))) return `Montant ${short(m[1])} hors des limites de test.`;
   if (/too short for this coin/.test(text)) return "Délai « rapide » trop court pour cette monnaie : choisissez « normal ».";
   if (/too late: this swap/.test(text)) return "Trop tard pour changer l'adresse : l'échange a commencé.";
-  if (/cannot be paid from another wallet yet/.test(text)) return "ETH et SOL : le paiement depuis un autre portefeuille n'est pas encore possible.";
+  if (/not the moment to pay/.test(text)) return "Ce n'est pas le moment de payer cet échange. Rien n'a été demandé à votre portefeuille.";
+  if (/cannot be paid from another wallet yet/.test(text)) return "Cette monnaie ne peut pas encore être payée depuis un autre portefeuille.";
   if (/too late to cancel/.test(text)) return "Trop tard pour annuler : votre dépôt est déjà signé. Si l'autre disparaît, il vous revient automatiquement.";
   if (/no faucet/.test(text)) return "Pas de robinet sur les réseaux publics : envoyez des pièces de test à votre adresse.";
   if (/one payment per minute/.test(text)) return "Robinet : une demande par minute et par monnaie.";

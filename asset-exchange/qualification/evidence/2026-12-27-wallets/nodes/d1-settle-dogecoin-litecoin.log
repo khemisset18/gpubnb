@@ -1,0 +1,66 @@
+2s funded 29999000000 dogecoin 49997000 litecoin
+15s swap started e57856fae91b07ff80ca85a43df24967
+15s A run running undefined undefined  
+15s B run running dogecoin:- litecoin:-  waiting for the guardian before any deposit
+16s A run running dogecoin:- litecoin:-  
+25s C pays for A: 30000000000 dogecoin to 2N4Mj6D3j5cU9e68cjiHEM5RhsU5xKGLQgG: sent, 570 s before the end
+26s B run running dogecoin:d0 litecoin:-  waiting for the guardian before any deposit
+31s A run running dogecoin:d0 litecoin:-  
+34s A run running dogecoin:d1 litecoin:-  
+35s B run running dogecoin:d1 litecoin:-  waiting for the guardian before any deposit
+42s B run running dogecoin:d2 litecoin:-  waiting for the guardian before any deposit
+43s A run running dogecoin:d2 litecoin:-  
+51s A run running dogecoin:d3 litecoin:-  
+51s B run running dogecoin:d3 litecoin:-  waiting for the guardian before any deposit
+57s B run running dogecoin:d4 litecoin:-  waiting for the guardian before any deposit
+58s A run running dogecoin:d4 litecoin:-  
+64s A run running dogecoin:d5 litecoin:-  
+65s B run running dogecoin:d5 litecoin:-  waiting for the guardian before any deposit
+73s A run running dogecoin:d6 litecoin:-  
+76s B run running dogecoin:d6 litecoin:-  waiting for the guardian before any deposit: 127.0.0.1:8500: received; 127.0.0.1:8501: received
+80s B run running dogecoin:d7 litecoin:-  waiting for the guardian before any deposit
+81s A run running dogecoin:d7 litecoin:-  
+84s B run running dogecoin:d7 litecoin:-  
+94s C pays for B: 50000000 litecoin to rltc1qujfzc2ce57f4za7p03kqf3vz0mp8mmzdgannsvtqegmrt4hf7hxqu20z8u: sent, 531 s before the end
+95s A run running dogecoin:d8 litecoin:-  
+96s B run running dogecoin:d8 litecoin:-  
+100s A run running dogecoin:d9 litecoin:d0  
+101s B run running dogecoin:d9 litecoin:d0  
+105s A run running dogecoin:d10 litecoin:d0  
+105s B run running dogecoin:d10 litecoin:d1  
+111s B run running dogecoin:d11 litecoin:d1  
+112s A run running dogecoin:d11 litecoin:d1  
+129s A run running dogecoin:d13 litecoin:d2  
+130s B run running dogecoin:d13 litecoin:d2  
+135s A run running dogecoin:d14 litecoin:d2  
+135s B run running dogecoin:d14 litecoin:d2  
+141s A run running dogecoin:d15 litecoin:d2  
+141s B run running dogecoin:d15 litecoin:d2  
+147s A run running dogecoin:d15 litecoin:d3  
+149s B run running dogecoin:d15 litecoin:d3  
+156s A run running dogecoin:d17 litecoin:d3  
+157s B run running dogecoin:d17 litecoin:d3  
+162s A run running dogecoin:d17 litecoin:d4  
+167s B run running dogecoin:d18 litecoin:d4  
+177s A run running dogecoin:d19 litecoin:d4/c0  CLAIM_SHORT level 0: {'ok': True, 'errors': []}
+188s A run running dogecoin:d21/c2 litecoin:d5/c1  
+189s B run running dogecoin:d21/c2 litecoin:d5/c1  CLAIM_LONG level 0: {'ok': True, 'errors': []}
+196s B run running dogecoin:d22/c3 litecoin:d5/c1  
+197s A run running dogecoin:d22/c3 litecoin:d5/c1  
+206s A run running dogecoin:d23/c4 litecoin:d6/c2  
+206s B run running dogecoin:d23/c4 litecoin:d6/c2  
+212s A run running dogecoin:d24/c5 litecoin:d6/c2  
+213s B run running dogecoin:d24/c5 litecoin:d6/c2  
+221s A run running dogecoin:d25/c6 litecoin:d7/c3  
+222s B run running dogecoin:d25/c6 litecoin:d7/c3  
+227s B run running dogecoin:d26/c7 litecoin:d7/c3  
+228s A run running dogecoin:d26/c7 litecoin:d7/c3  
+237s B run running dogecoin:d27/c8 litecoin:d8/c4  
+238s A run running dogecoin:d27/c8 litecoin:d8/c4  
+253s A run running dogecoin:d30/c11 litecoin:d8/c4  
+253s B run running dogecoin:d29/c10 litecoin:d8/c4  
+263s A run running dogecoin:d31/c12 litecoin:d9/c5  
+263s B run running dogecoin:d31/c12 litecoin:d9/c5  
+275s A done settled dogecoin:d32/c13 litecoin:d10/c6  
+275s B done settled dogecoin:d32/c13 litecoin:d10/c6  
+280s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"dogecoin":"0","litecoin":"49997000"},"B":{"dogecoin":"29999000000","litecoin":"0"}}}
