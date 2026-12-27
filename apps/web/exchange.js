@@ -150,7 +150,7 @@ function drawBook() {
 // --- outside wallets -------------------------------------------------------------------------
 const outside = GPUbnbWallets.create(window, () => { if (state) { drawOutside(); if (state.swaps) drawSwaps(); } if ($("wallet-list")) listWallets(); });
 // Official pages only. What each one can do here is what this program can do with it, not what the wallet can do elsewhere.
-const KNOWN = [["Trust Wallet", "https://trustwallet.com/browser-extension", "ETH et SOL"], ["Phantom", "https://phantom.com/download", "SOL et ETH"], ["MetaMask", "https://metamask.io/download", "ETH"],
+const KNOWN = [["Trust Wallet", "https://trustwallet.com/browser-extension", "ETH et SOL avec le bouton. BTC, LTC, DOGE, BCH, ZEC : code à scanner avec le téléphone"], ["Phantom", "https://phantom.com/download", "SOL et ETH"], ["MetaMask", "https://metamask.io/download", "ETH"],
   ["Rabby Wallet", "https://rabby.io", "ETH"], ["Coinbase Wallet", "https://www.coinbase.com/wallet/downloads", "ETH"], ["Solflare", "https://www.solflare.com/download", "SOL"], ["Backpack", "https://backpack.app/download", "SOL"]];
 // Keshi and Oyster can be connected (exchange-wallets.js, from their public code); the others pay, receive and are refunded
 // by address. None was tried here with real coins.
@@ -244,16 +244,27 @@ async function payWith(s, x, button) {
   shown.delete("running");
 }
 const asked = new Set(); // swaps whose payment was given to a wallet: never offered twice by this page
+// What the Trust Wallet app of a phone opens when it reads the code: coin, address, amount, and for Ethereum the call of the
+// contract. Real networks only: the app has no other. The user compares and confirms on the phone.
+const TRUST_COINS = { bitcoin: 0, litecoin: 2, dogecoin: 3, ethereum: 60, zcash: 133, "bitcoin-cash": 145 };
+function trustLink({ chain, to, amount, data }) {
+  if (!isReal() || !Object.hasOwn(TRUST_COINS, chain)) return null;
+  const plain = units(amount, chain, 18).replace(/[^\d,]/g, "").replace(",", ".");
+  return `https://link.trustwallet.com/send?asset=c${TRUST_COINS[chain]}&address=${encodeURIComponent(to)}&amount=${plain}${data ? `&data=${data}` : ""}`;
+}
+const byPhone = (s) => { const link = trustLink(s.pay); return link && el("div", { class: "ex-phone" }, el("h3", {}, "Trust Wallet sur le téléphone"), GPUbnbQr.svg(link),
+  el("p", { class: "ex-note" }, "Scannez ce code avec l'appareil photo du téléphone ou avec Trust Wallet. L'adresse et le montant se remplissent tout seuls : comparez-les avec cet écran avant de confirmer. S'il en manque un, n'envoyez pas et utilisez l'autre code.")); };
 function payBoxConnected(s) {
   const amount = money(s.pay.amount, s.pay.chain, 18);
   const ready = outside.getSessions().filter((x) => x.chain === s.pay.chain && x.address);
   const pay = (x, button) => payWith(s, x, button);
+  const phone = !asked.has(s.id) && s.pay.chain === "ethereum" && byPhone(s);
   return el("div", { class: "ex-pay" }, el("h2", {}, `À vous de payer : ${amount}`),
     asked.has(s.id) ? el("p", { class: "wait-text" }, "Demande donnée à votre portefeuille. Attente du réseau : ne payez pas une deuxième fois.")
       : el("div", { class: "ex-actions" }, ...(ready.length ? ready.map((x) => (x.ready ? el("button", { class: "button button-primary", onclick: (e) => pay(x, e.target) }, `Payer avec ${x.name}`)
         : s.pay.chain === "solana" ? el("p", { class: "wait-text" }, `${x.name} : choisissez ${x.expected} dans le portefeuille.`) : el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => outside.useTestNetwork(x.key)) }, `${x.name} : passer sur ${x.expected}`)))
-        : [el("button", { class: "button button-primary", onclick: () => $("connect").click() }, "Connecter mon portefeuille")])),
-    el("p", { class: "ex-alert" }, `À payer avant ${clock(s.pay.before * 1000)}, avec ce bouton seulement. Un envoi ordinaire vers le contrat ne marche pas.`));
+        : [el("button", { class: "button button-primary", onclick: () => $("connect").click() }, "Connecter mon portefeuille")])), phone,
+    el("p", { class: "ex-alert" }, `À payer avant ${clock(s.pay.before * 1000)}, avec ce bouton${phone ? " ou ce code" : ""} seulement, une seule fois. Un envoi ordinaire vers le contrat ne marche pas.`));
 }
 function payBox(s) {
   if (["ethereum", "solana"].includes(s.pay.chain)) return payBoxConnected(s);
@@ -262,7 +273,7 @@ function payBox(s) {
   const connected = outside.getSessions().filter((x) => x.chain === s.pay.chain && x.ready);
   if (asked.has(s.id)) return el("div", { class: "ex-pay" }, el("p", { class: "wait-text" }, "Demande donnée à votre portefeuille. Attente du réseau : ne payez pas une deuxième fois."));
   return el("div", { class: "ex-pay" }, el("h2", {}, `À vous de payer : ${amount} ${ticker(s.pay.chain)}`),
-    connected.length > 0 && el("div", { class: "ex-actions" }, ...connected.map((x) => el("button", { class: "button button-primary", onclick: (e) => payWith(s, x, e.target) }, `Payer avec ${x.name}`))), GPUbnbQr.svg(s.pay.to), el("code", { class: "ex-address" }, s.pay.to),
+    connected.length > 0 && el("div", { class: "ex-actions" }, ...connected.map((x) => el("button", { class: "button button-primary", onclick: (e) => payWith(s, x, e.target) }, `Payer avec ${x.name}`))), byPhone(s), el("h3", {}, "Avec un autre portefeuille, ou l'extension Chrome"), GPUbnbQr.svg(s.pay.to), el("code", { class: "ex-address" }, s.pay.to),
     el("div", { class: "ex-actions" }, copy(s.pay.to, "Copier l'adresse"), copy(amount, "Copier le montant")),
     el("p", { class: "ex-alert" }, `Envoyez exactement ce montant, une seule fois, avant ${clock(s.pay.before * 1000)}. Les frais du réseau s'ajoutent dans votre portefeuille. Un paiement en double peut être perdu. ${isReal() ? "ARGENT RÉEL : un envoi ne peut pas être annulé." : isPublic() ? "Pièces de test seulement." : "Réseau d'essai privé : jamais de vraies pièces."}`),
     el("p", { class: "ex-note" }, "C'est l'adresse du contrat de l'échange, elle ne sert qu'une fois. Elle disparaît d'ici dès que votre paiement est vu."));
