@@ -1,0 +1,2 @@
+14:20:42 settle zcash 0.05 bitcoin-cash 0.5 exit=0 606s B done settled zcash:d99/c99 bitcoin-cash:d9/c6  |611s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"zcash":"0","bitcoin-cash":"49990000"},"B":{"zcash":"4960000","bitcoin-cash":"0"}}}|
+14:38:57 settle bitcoin-cash 0.5 zcash 0.05 exit=143 1074s A run running bitcoin-cash:- zcash:-  observers disagree or are missing: no new exposure|1082s A run running bitcoin-cash:- zcash:-  too late to lock safely|

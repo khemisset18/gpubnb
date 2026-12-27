@@ -100,6 +100,7 @@ async function payFor(name, { pay }) { // what a person does with the address on
     return;
   }
   const amount = (BigInt(pay.amount) * (process.env.E2E_WRONG === name ? 2n : 1n)).toString();
+  await until("wallet C open", 120, async () => (await opened(c)).balances?.[pay.chain]?.ok); // it locks itself when nobody uses it
   const quote = await c.post("/api/quote", { chain: pay.chain, to: pay.to, amount: amount.padStart(9, "0").replace(/(\d{8})$/, ".$1") });
   const r = await c.post("/api/send", { ...quote, chain: pay.chain, to: pay.to, order: randomBytes(16).toString("hex"), password });
   log(`C pays for ${name}: ${amount} ${pay.chain} to ${pay.to}: ${r.state}, ${pay.before - Date.now() / 1000 | 0} s before the end`);
