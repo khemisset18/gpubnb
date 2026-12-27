@@ -385,6 +385,9 @@ class Hub:
         chain, node = self._node(r)
         if op == "height":
             return node.height()
+        if op == "waiting":  # somebody waits for a time-lock that no guardian knows about
+            chain.needed = time.monotonic()
+            return True
         if op == "scan":
             view = node.scan(bytes.fromhex(r["spk"]), r["since"])
             view["outputs"] = [[*p, o] for p, o in view["outputs"].items()]

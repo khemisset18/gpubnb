@@ -1,0 +1,7 @@
+23s funded 1000000000 litecoin 500000000000 dogecoin
+31s swap started ed237e066f4aa7e0ddf05fe8be4127c3
+31s A run running undefined undefined  
+31s B run running litecoin:- dogecoin:-  waiting for the guardian before any deposit
+32s A run running litecoin:- dogecoin:-  
+33s C pays for A: 100000000 litecoin to rltc1qzfqv5jdzqe4mmm549q7094a8ecevc6wq8aejqquvtundyhs909ks95mqfu: sent, 590 s before the end
+34s A run running litecoin:- dogecoin:-  another amount was received: it comes back after the delay

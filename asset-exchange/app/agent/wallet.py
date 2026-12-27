@@ -282,6 +282,8 @@ class Swap:
         if clear and self.data.get("onContract") and not self._swept():
             clear = False
         old = time.time() - self.data["endedAt"] > LATE_DAYS * 86_400
+        if not clear:
+            self._blocks_wanted([chain])
         self.save(phase="done" if clear and old else "late", shown=not (clear and old), onContract=not clear)
 
     def _gas_ready(self) -> bool:
@@ -318,6 +320,12 @@ class Swap:
         self._open_engine_files(fresh=False)
         self.wallet.safety.latch(safety.ALL, "journal", why)
 
+    def _blocks_wanted(self, chains) -> None:
+        """The private lab only makes blocks for swaps it knows from a guardian. A payment of another amount has none: without
+        this the time-lock would never end there. Real chains never stop."""
+        for chain in chains if PROFILE == "lab" else ():
+            self.wallet.hub.node({"op": "waiting", "chain": chain, "node": 0})
+
     def _engine(self):
         secret = None
         if self.role == "alice":  # it comes from the seed each time: whoever reads it could take her deposit
@@ -349,6 +357,8 @@ class Swap:
             shown = engine.journal.last("SHOWN") is not None
             if shown and not self.data.get("shown"):  # written down before anybody can see the address
                 self.save(shown=True)
+            if shown and state["state"] == "running":
+                self._blocks_wanted(self.terms[leg] for leg in ("long", "short"))
         except BaseException:
             engine.close()
             self.engine = None  # start again from the files, exactly like after a power cut

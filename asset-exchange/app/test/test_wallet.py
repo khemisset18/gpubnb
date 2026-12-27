@@ -394,6 +394,8 @@ class PaidFromOutside(unittest.TestCase):
         s.data = {"role": "bob", "phase": "done", "shown": True, "endedAt": time.time(), "terms": {"long": "litecoin", "short": "dogecoin"}}
         s.save = lambda **more: s.data.update(more)
         s._engine = lambda: Fake(_look=lambda: None, give_back=lambda: clear.pop(0), close=lambda: looks.append(1))
+        asked = []
+        s.wallet = Fake(hub=Fake(node=asked.append))
         s.step()
         self.assertEqual((s.data["phase"], s.data["onContract"], len(looks)), ("late", True, 1))
         s.step()
@@ -406,6 +408,7 @@ class PaidFromOutside(unittest.TestCase):
         self.assertEqual((s.data["phase"], s.data["shown"]), ("done", False))
         s.step()
         self.assertEqual(s.data["phase"], "done")
+        self.assertEqual([r["chain"] for r in asked], ["dogecoin"], "only while something is left on the contract")
 
     def test_only_coins_with_an_ordinary_address_can_be_paid_from_outside(self):
         w = module.Wallet.__new__(module.Wallet)
@@ -416,6 +419,16 @@ class PaidFromOutside(unittest.TestCase):
         for chain, outside in (("litecoin", False), ("ethereum", False), ("solana", False)):
             with self.subTest(chain), self.assertRaises(module.Fail):
                 w.check_affordable(chain, 10**18, "dogecoin", outside)
+
+    def test_only_the_private_lab_is_asked_to_keep_making_blocks(self):
+        swap, asked = module.Swap.__new__(module.Swap), []
+        swap.wallet = Fake(hub=Fake(node=asked.append))
+        with mock.patch.object(module, "PROFILE", "public-test"):
+            swap._blocks_wanted(["litecoin"])
+        self.assertEqual(asked, [])
+        with mock.patch.object(module, "PROFILE", "lab"):
+            swap._blocks_wanted(["litecoin", "dogecoin"])
+        self.assertEqual([(r["op"], r["chain"]) for r in asked], [("waiting", "litecoin"), ("waiting", "dogecoin")])
 
     def test_the_solana_deposit_is_paid_by_another_wallet_and_signed_only_for_this_swap(self):
         import sol_leg
