@@ -30,6 +30,8 @@ En test : personne d'indépendant n'a encore vérifié ce programme. Vous pouvez
 
 Monnaies ouvertes : BTC, LTC, DOGE, BCH, ZEC, PRL. ETH et SOL s'ouvriront quand leurs contrats seront installés. Monero est bloqué.
 
+Payer avec Trust Wallet : sur le téléphone, scanner le code « Trust Wallet sur le téléphone », puis comparer l'adresse et le montant. Dans Chrome, copier l'adresse et le montant. PRL : bouton « Connecter » avec Keshi ou Oyster dans Chrome.
+
 Sur **chaque** ordinateur :
 
 1. Installer la dernière version de GPUbnb Host. Il faut aussi Ubuntu (`wsl --install -d Ubuntu`).
