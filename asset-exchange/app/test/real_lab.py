@@ -73,7 +73,7 @@ if {accounts!r}:
         sources.SERVERS[c] = ["https://%s%d.trial" % (c, i) for i in range(2)]
         PORTS.update(zip(sources.SERVERS[c], it["ports"]))
     sources.SPARE.clear()
-    JsonRpc.__init__ = lambda self, spec: was(self, {{"rpcPort": PORTS[spec["url"]]}})
+    JsonRpc.__init__ = lambda self, spec: was(self, {{"rpcPort": PORTS[spec["url"]]}} if "url" in spec else spec)
     # Private blocks are dated twelve seconds apart whatever the real pace: the hour they were first seen instead.
     EthNode.tip_time = lambda self: light_lab.SEEN.setdefault(self.block("latest")["hash"], int(time.time()))
 sources.KEEP = 1
@@ -229,12 +229,19 @@ def give(pair: Pair, chain: str, text: str, value: int) -> None:
 
 def helper(pairs, root, stop):
     """Gives coins without value to each wallet that has none, once."""
-    given = set()
+    given, waiting = set(), []
     for line in (root / "hub.log").read_text().splitlines():  # the guardian pays the network fees of what it sends
         if line.startswith("fees "):
             _, chain, text = line.split()
-            give(pairs[chain], chain, text, {"ethereum": 5 * 10**15, "solana": 5 * 10**7}[chain])
+            waiting.append((chain, text, {"ethereum": 5 * 10**15, "solana": 5 * 10**7}[chain]))
     while not stop.wait(1):
+        for one in list(waiting):
+            chain, text, value = one
+            try:
+                give(pairs[chain], chain, text, value)
+                waiting.remove(one)
+            except Fail as error:  # asked again a second later
+                print("gift", chain, str(error)[:200], flush=True)
         for who, port in PAGES.items():
             try:
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/state", timeout=20) as r:
@@ -245,7 +252,7 @@ def helper(pairs, root, stop):
                 if b.get("ok") and (who, chain) not in given:
                     require(state["mode"] == "REAL" and state["realFunds"] is True, "the page must say that coins are real")
                     given.add((who, chain))
-                    give(pairs[chain], chain, b["receive"], GIFT[chain])
+                    waiting.append((chain, b["receive"], GIFT[chain]))
 
 
 def main():
