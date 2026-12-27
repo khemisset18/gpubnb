@@ -15,10 +15,10 @@
 | LTC → DOGE, DOGE → LTC | des deux côtés | réglés |
 | ETH → LTC, LTC → ETH | des deux côtés | réglés |
 | SOL → LTC, LTC → SOL | des deux côtés | réglés |
-| ETH → SOL | des deux côtés | réglé |
+| ETH → SOL, SOL → ETH | des deux côtés | réglés |
 | LTC → DOGE, pièces reçues renvoyées à un troisième portefeuille | non | réglé, montants vérifiés |
 | LTC → DOGE, l'autre disparaît, dépôt renvoyé à un troisième portefeuille | non | remboursé : 0,499944 LTC reçus sur 0,5, le reste en frais de réseau. Un premier essai n'est pas compté : script arrêté avant la dernière vérification (`r1`) |
-| ETH → LTC payé de l'extérieur, l'autre disparaît | oui | **interrompu** par manque de mémoire |
+| ETH → LTC payé de l'extérieur, l'autre disparaît | oui | **interrompu** deux fois par manque de mémoire, pas encore prouvé |
 | Mauvais montant (le double) | oui | **pas encore prouvé.** Premier essai coupé par manque de mémoire ; second arrêté par le script, qui attendait 25 minutes alors que le délai en demande 37. Vu : le montant est reconnu comme faux. Le retour des pièces n'est pas vérifié |
 
 Preuves : `qualification/evidence/2026-12-27-wallets/nodes/`.
