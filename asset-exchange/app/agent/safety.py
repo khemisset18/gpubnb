@@ -37,7 +37,7 @@ class Safety:
     def __init__(self, path: Path, clock=time.monotonic):
         self.path, self.clock, self.lock = path, clock, threading.RLock()
         self.live, self.seen, self.deep = {}, {}, {}  # key -> {code: why}; chain -> last look; chain -> (height, hash)
-        self.kept = {"latched": {}, "paused": {}}
+        self.kept, self.fees = {"latched": {}, "paused": {}}, []  # fees: where each guardian wants its network fees
         if path.exists():
             try:
                 kept = json.loads(path.read_text())
@@ -97,7 +97,8 @@ class Safety:
 
     def view(self, chains) -> dict:
         chains = sorted(chains)
-        return {"pairs": {pair(a, b): self.reasons(a, b) for i, a in enumerate(chains) for b in chains[i + 1:]}}
+        return {"pairs": {pair(a, b): self.reasons(a, b) for i, a in enumerate(chains) for b in chains[i + 1:]},
+                "fees": self.fees}
 
     # --- looks -------------------------------------------------------------------------------
     def look_at_chain(self, chain: str, ask, too_old) -> None:
@@ -139,15 +140,19 @@ class Safety:
 
     def look_at_guardians(self, guards, needed: int, chains) -> None:
         """A first look, not a proof: the signed receipt asked just before a deposit is the real protection."""
-        off, poor = [], {}
+        off, poor, fees = [], {}, []
         for guard in guards:
             try:
                 info = guard.ask({"op": "info"})
                 require(info.get("guardian") == guard.public, "another guardian answers there")
+                for chain, one in (info.get("fees") or {}).items():
+                    require(chain in ("ethereum", "solana") and len(one["address"]) < 64, "unknown fee address")
+                    fees.append({"guardian": guard.public, "chain": chain, "address": one["address"], "enough": one["enough"] is True})
                 for chain, problem in (info.get("trouble") or {}).items():
                     poor[chain] = f"{guard.place}: {problem}"
-            except (Fail, AttributeError, TypeError, ValueError) as error:
+            except (Fail, AttributeError, KeyError, TypeError, ValueError) as error:
                 off.append(f"{guard.place}: {error}")
+        self.fees = fees
         why = "; ".join(off) or (f"{len(guards)} guardian(s), {needed} needed" if len(guards) < needed else None)
         self.set(ALL, "guardian", why)
         for chain in chains:

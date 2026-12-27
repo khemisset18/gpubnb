@@ -106,7 +106,7 @@ def ethereum(root: Path) -> None:
         require(price <= DEAREST, "ethereum: the network is dear now, try later")
         require(int(node.rpc("eth_getBalance", own, "latest"), 16) >= total, "ethereum: not enough coins on the address of the installation")
         nonce = int(node.rpc("eth_getTransactionCount", own, "latest"), 16)
-        tx = [1, nonce, TIP, price, gas, b"", 0, bytes.fromhex(eth_leg.artifact()["bytecode"].removeprefix("0x")), []]
+        tx = [int(NETWORKS["ethereum"]), nonce, TIP, price, gas, b"", 0, bytes.fromhex(eth_leg.artifact()["bytecode"].removeprefix("0x")), []]
         txid, raw = eth_leg.signed(tx, key.sign(eth_leg.digest(tx))[:-1], key.public)
         sent.write_text(json.dumps({"txid": txid, "raw": raw.hex()}))  # before it leaves: started again, it is the same payment
     done = json.loads(sent.read_text())

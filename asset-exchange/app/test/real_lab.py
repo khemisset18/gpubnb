@@ -31,16 +31,18 @@ APP = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(APP), str(APP / "agent")]
 from common import CHAINS, COIN, Fail, RpcError, require  # noqa: E402
 import destination  # noqa: E402
+import account_lab  # noqa: E402
 from lab_nodes import Daemon, EphemeralKey, Pair, free_port, require_isolation  # noqa: E402
 from segwit_v0 import dsha  # noqa: E402
 
 GATE, PAGES = 7600, {"a": 7611, "b": 7612, "c": 7613}
-GIFT = {"bitcoin": COIN // 100, "litecoin": COIN, "dogecoin": 1000 * COIN, "bitcoin-cash": COIN // 5, "zcash": COIN // 50, "pearl": 10 * COIN}
+GIFT = {"bitcoin": COIN // 100, "litecoin": COIN, "dogecoin": 1000 * COIN, "bitcoin-cash": COIN // 5, "zcash": COIN // 50, "pearl": 10 * COIN,
+        "ethereum": 3 * 10**16, "solana": 3 * 10**8}
 
 
-def shim(nodes: dict, ports: dict, light: dict, pearl: dict) -> str:
+def shim(nodes: dict, ports: dict, light: dict, pearl: dict, accounts: dict) -> str:
     """What the trial changes. Never part of the application."""
-    genesis = {c: {0: pair.first.block_hash(0)} for c, pair in nodes.items() if c not in ("zcash", "pearl")}
+    genesis = {c: {0: pair.first.block_hash(0)} for c, pair in nodes.items() if c in ports}
     return f"""import sys
 sys.path[:0] = [{str(APP)!r}, {str(APP / 'agent')!r}, {str(APP / 'test')!r}]
 import common
@@ -59,6 +61,21 @@ if {pearl!r}:
     pearl_node.PearlNode.ask = pearl_lab.ask
     sources.SERVERS["pearl"] = list(pearl_lab.NODES)
     pearl_node.GENESIS = {next(iter(pearl.values()), {}).get("genesis")!r}
+if {accounts!r}:
+    import time, account_nodes, light_lab
+    from account_nodes import EthNode, JsonRpc
+    GAS = {{"ethereum": 15 * 10**14, "solana": 5_000_000}}
+    LEAST, MOST = {{"ethereum": 2 * 10**15, "solana": 5 * 10**7}}, {{"ethereum": 6 * 10**15, "solana": 16 * 10**7}}
+    PORTS, was = {{}}, JsonRpc.__init__
+    for c, it in {accounts!r}.items():
+        common.CONTRACTS[c], common.NETWORK_IDS[c] = {{"network": it["network"], "address": it["contract"]}}, "mainnet"
+        common.GAS[c], common.MINIMUM[c], common.MAXIMUM[c] = GAS[c], LEAST[c], MOST[c]
+        sources.SERVERS[c] = ["https://%s%d.trial" % (c, i) for i in range(2)]
+        PORTS.update(zip(sources.SERVERS[c], it["ports"]))
+    sources.SPARE.clear()
+    JsonRpc.__init__ = lambda self, spec: was(self, {{"rpcPort": PORTS[spec["url"]]}})
+    # Private blocks are dated twelve seconds apart whatever the real pace: the hour they were first seen instead.
+    EthNode.tip_time = lambda self: light_lab.SEEN.setdefault(self.block("latest")["hash"], int(time.time()))
 sources.KEEP = 1
 from agent import safety
 import safety as other
@@ -197,6 +214,12 @@ def miner(pair: Pair, chain: str, root: Path, lock, stop):
 
 
 def give(pair: Pair, chain: str, text: str, value: int) -> None:
+    if chain == "ethereum":
+        pair._pay(destination.parse(chain, text), value)  # pylint: disable=protected-access
+        return
+    if chain == "solana":
+        pair.give(destination.parse(chain, text).hex(), value)
+        return
     if chain in ("zcash", "pearl"):
         pair.first.send(pair.first.coinbase_spend([(value, destination.parse(chain, text))])[1])
         return
@@ -207,6 +230,10 @@ def give(pair: Pair, chain: str, text: str, value: int) -> None:
 def helper(pairs, root, stop):
     """Gives coins without value to each wallet that has none, once."""
     given = set()
+    for line in (root / "hub.log").read_text().splitlines():  # the guardian pays the network fees of what it sends
+        if line.startswith("fees "):
+            _, chain, text = line.split()
+            give(pairs[chain], chain, text, {"ethereum": 5 * 10**15, "solana": 5 * 10**7}[chain])
     while not stop.wait(1):
         for who, port in PAGES.items():
             try:
@@ -234,10 +261,19 @@ def main():
                    check=True, capture_output=True)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(root / "cert.pem", root / "key.pem")
-    config, pairs, ports, light, pearl, threads, children = json.loads(Path(config).read_text()), {}, {}, {}, {}, [], []
+    config, pairs, ports, light, pearl, accounts, threads, children = json.loads(Path(config).read_text()), {}, {}, {}, {}, {}, [], []
     try:
         for chain in chains:
-            extra = {"miner_key": EphemeralKey(root, "miner")} if chain in ("zcash", "pearl") else {}
+            if chain in account_lab.PAIRS:
+                pairs[chain] = pair = account_lab.PAIRS[chain](config[chain], root)
+                if chain == "ethereum":
+                    pair.mine(70)
+                    pair.contract = pair.deploy()
+                    threads.append(threading.Thread(target=miner, args=(pair, chain, root, threading.Lock(), stop), daemon=True))
+                accounts[chain] = {"network": pair.network if chain == "solana" else str(account_lab.CHAIN_ID), "contract": pair.contract,
+                                   "ports": [n.spec["rpcPort"] for n in pair.nodes]}
+                continue
+            extra = {"miner_key": EphemeralKey(root, f"miner-{chain}")} if chain in ("zcash", "pearl") else {}
             nodes = [Daemon(kind, path, root / f"{chain}{i}", activations=(more or [None])[0], **extra).start()
                      for i, (kind, path, *more) in enumerate(config[chain])]
             pairs[chain] = pair = Pair(*nodes)
@@ -254,7 +290,7 @@ def main():
                 ports[chain] = [Electrum(n).listen(context) for n in nodes]
             threads.append(threading.Thread(target=miner, args=(pair, chain, root, threading.Lock(), stop), daemon=True))
         (root / "shim").mkdir()
-        (root / "shim" / "sitecustomize.py").write_text(shim(pairs, ports, light, pearl))
+        (root / "shim" / "sitecustomize.py").write_text(shim(pairs, ports, light, pearl, accounts))
         env = os.environ | {"PYTHONPATH": str(root / "shim"), "SSL_CERT_FILE": str(root / "cert.pem"), "GPUBNB_GATE": str(GATE),
                             "HUB": str(root / "hub"), **{k.upper(): str(root / k) for k in PAGES}, **{"P" + k.upper(): str(p) for k, p in PAGES.items()}}
 

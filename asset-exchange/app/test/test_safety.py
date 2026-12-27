@@ -169,6 +169,20 @@ class Stop(unittest.TestCase):
             self.s.look_at_guardians(guards, needed, CHAINS)
             self.assertEqual((self.codes(), self.codes("litecoin", "dogecoin")), (codes, others))
 
+    def test_where_the_guardian_wants_its_fees(self):
+        self.look()
+
+        def told(fees):
+            info = {"guardian": "aa", "fees": fees}
+            self.s.look_at_guardians([Fake(ask=lambda _r: info, public="aa", place="one")], 1, CHAINS)
+            return self.s.view(["bitcoin", "litecoin"])["fees"]
+        self.assertEqual(told({"ethereum": {"address": "0xab", "enough": False}}),
+                         [{"guardian": "aa", "chain": "ethereum", "address": "0xab", "enough": False}])
+        self.assertEqual(told({}), [])
+        for bad in ({"bitcoin": {"address": "x", "enough": True}}, {"solana": {"address": "x" * 64, "enough": True}}, {"solana": {}}):
+            self.assertEqual(told(bad), [])
+            self.assertEqual(self.codes(), {"guardian"})
+
     def test_a_full_disk(self):
         self.look()
         with mock.patch.object(safety.shutil, "disk_usage", lambda _p: Fake(free=safety.ROOM - 1)):

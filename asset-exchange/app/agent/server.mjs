@@ -435,7 +435,8 @@ export class Exchange {
       want: d.offer.wantAsset.chainId, wantAmount: d.offer.wantAmountAtomic }));
     return { ...base, networks: chains, speed: info.value?.speed ?? null, networksProblem: info.error, balances: balances.value ?? {}, walletProblem: balances.error ?? swaps.error,
       limits: limits.value ?? {}, pairs, offers, deals, swaps: swaps.value ?? [], sent: sent.value ?? [], damaged: this.damaged,
-      guardians: [this.link, ...(this.link.guardians ?? [])].map((x) => ({ id: x.guardian, place: `${x.host}:${x.port}`, encrypted: Boolean(x.pin) })) };
+      guardians: [this.link, ...(this.link.guardians ?? [])].map((x) => ({ id: x.guardian, place: `${x.host}:${x.port}`, encrypted: Boolean(x.pin),
+        fees: (safety.value?.fees ?? []).filter((f) => f.guardian === x.guardian).map(({ chain, address, enough }) => ({ chain, address, enough })) })) };
   }
 
   async act(path, body) {

@@ -450,6 +450,7 @@ function drawNetworks() {
 
 function drawGuardians() {
   put("guardians", state.guardians, () => state.guardians.map((g, i) => el("li", {}, `Gardien ${i + 1} : ${g.place} — ${g.encrypted ? "autre ordinateur, liaison chiffrée" : "cet ordinateur"} · ${g.id.slice(0, 12)}`,
+    ...(g.fees ?? []).map((f) => el("p", { class: f.enough ? "ex-note" : "ex-alert" }, f.enough ? `Frais de réseau ${ticker(f.chain)} : il a ce qu'il faut. ` : `Il lui manque des ${ticker(f.chain)} pour payer les frais de réseau : tant qu'il n'en a pas, aucun échange en ${ticker(f.chain)} ne peut commencer. ${f.chain === "ethereum" ? "0,003 ETH" : "0,02 SOL"} suffisent. Il ne peut pas vous les rendre. `, el("code", { class: "ex-address" }, f.address))),
     i > 0 && el("button", { class: "button button-secondary ex-small", onclick: (e) => run(e.target, () => post("/api/guardian/remove", { guardian: g.id }), "Gardien retiré.") }, "Retirer"))));
   $("one-guardian").hidden = state.guardians.length > 1;
 }

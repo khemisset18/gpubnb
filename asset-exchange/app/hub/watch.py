@@ -69,7 +69,10 @@ class Watch:
         if r["op"] == "info":
             return {"speed": 1, "profile": PROFILE, **MODE, "watching": len(self.guards),
                     "chains": {}, "courier": self.courier.addresses, "guardian": self.keeper.public,
-                    "unreadable": len(self.broken), "trouble": self.said()}
+                    "unreadable": len(self.broken), "trouble": self.said(),
+                    # who wants Ethereum or Solana swaps sends the network fees there: the page must be able to say where
+                    "fees": {c: {"address": destination.show(c, a), "enough": "no coins" not in self.said().get(c, "")}
+                             for c, a in self.courier.addresses.items() if c in self.nodes}}
         require(NAME.fullmatch(r.get("id") or "") is not None, "bad name")
         folder = self.root / "guards" / r["id"]
         if r["op"] == "guard":
