@@ -60,3 +60,17 @@ un GPU physique avant activation. Cette unité ne change pas le registre Zero Ro
 Aucune modification de la configuration ou du PC hôte n'est nécessaire pour
 exécuter les tests. La suspension de minage réel et le cycle multi-PC
 restent non validés.
+
+## Client d'attestation candidat
+
+Le helper dormant `agent/gpubnb_agent/compute_readiness.py` accepte
+uniquement une image officielle locale `computeBatchImage`, avec le même
+digest admis par le serveur. Il demande l’autorité, détient la revendication
+persistée exacte, exécute seulement `vector-add-i32` avec `[1]` et `[2]` sous
+l’échéance reçue, puis exige `[3]`, trois buffers de 4 octets et le retrait
+du conteneur. Il vérifie de nouveau le bail exact et la quiescence physique,
+puis signe `POST /agent/compute/:machineId/sessions/:sessionId/ready`. Cet
+envoi n’est pas une mise à disposition côté agent : seul le serveur peut
+l’autoriser. Un échec conserve la revendication ; aucun démarrage de mineur
+ni effacement de bail. Le test transporte la vraie requête signée vers un
+transport simulé ; aucun GPU ni serveur public n’a été utilisé.

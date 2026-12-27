@@ -1,3 +1,6 @@
+import { recordComputeAgentReady, recordComputeCleanupEvidence } from '../src/compute-agent-readiness.js';
+import { releaseRentalResourceAuthority } from '../src/rental-resource-authority.js';
+import type { Redis } from 'ioredis';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import test from 'node:test';
@@ -54,23 +57,54 @@ test('acceptance and exact allocation are atomic at 0 SOL; activation waits for 
     assert.equal(booking.acceleratorAllocations[0]!.acceleratorId,s.accelerator.id);
     assert.equal(booking.acceleratorAllocations[0]!.status,'CONFIRMED');
     const session=booking.workspaceSessions[0]!;
+    const hardwareUuid='GPU-12345678-9abc-4def-b012-123456789abc';
+    const resource=await db.miningResource.findUniqueOrThrow({where:{acceleratorId:s.accelerator.id}});
+    await db.accelerator.update({where:{id:s.accelerator.id},data:{hardwareUuid}});
+    const receipt={resourceId:resource.id,hardwareUuid,holderId:`rental:${session.id}`,leaseId:'gpubnb-lease-test',
+      fencingToken:'1',imageDigest:gate.digest,gpuQuiescent:true as const,
+      proofResult:{operation:'vector-add-i32' as const,values:[3] as [3],gpuMemoryBytes:12 as const,containerCleaned:true as const}};
+    let live={leaseId:receipt.leaseId,holderId:receipt.holderId,idempotencyKey:'request-fixture',fencingToken:'1'};
+    const redis={async hgetall(){return live;},async pttl(){return 30_000;},async eval(){throw new Error('unexpected_redis_write');}};
+
     assert.equal(session.status,'PREPARING');
     // No physical READY evidence. This verifies the actual API function refuses.
-    const rejected=await activateStagingComputeWork(db,gate,session.id,s.renter.id,new Date(start+1000));
+    const rejected=await activateStagingComputeWork(db,gate,session.id,s.renter.id,redis,new Date(start+1000));
     assert.deepEqual(rejected,{error:'compute_work_not_ready'});
-    // Explicit synthetic readiness in PostgreSQL for transition coverage only.
-    await db.workspaceSession.update({where:{id:session.id},data:{status:'READY',preparationStep:'COMPUTE_BATCH_READY'}});
+    // Synthetic proof reports & Redis state; same server transition as signed production adapter.
+    assert.equal(await recordComputeAgentReady(db,redis,gate,session.id,{...receipt,fencingToken:'2'}),false);
+    assert.equal(await recordComputeAgentReady(db,redis,gate,session.id,{...receipt,hardwareUuid:'GPU-12345678-9abc-4def-b012-123456789aaa'}),false);
+    assert.equal(await recordComputeAgentReady(db,redis,gate,session.id,receipt),true);
+    assert.equal(await recordComputeAgentReady(db,redis,gate,session.id,receipt),true);
+    await assert.rejects(releaseRentalResourceAuthority(db,redis as unknown as Redis,s.machine.id,session.id,[receipt]), /compute_cleanup_ack_required/);
+    live={...live,fencingToken:'2'};
+    assert.deepEqual(await activateStagingComputeWork(db,gate,session.id,s.renter.id,redis,new Date(start+1000)),{error:'compute_lease_unavailable'});
+    live={...live,fencingToken:'1'};
     await db.machine.update({where:{id:s.machine.id},data:{lastHeartbeatAt:new Date(start+121_000)}});
-    const late=await activateStagingComputeWork(db,gate,session.id,s.renter.id,new Date(start+121_000));
+    const late=await activateStagingComputeWork(db,gate,session.id,s.renter.id,redis,new Date(start+121_000));
     assert.deepEqual(late,{error:'compute_full_duration_unavailable'});
     await db.machine.update({where:{id:s.machine.id},data:{lastHeartbeatAt:new Date(now)}});
-    const ready=await activateStagingComputeWork(db,gate,session.id,s.renter.id,new Date(start+1000));
+    const ready=await activateStagingComputeWork(db,gate,session.id,s.renter.id,redis,new Date(start+1000));
     assert.ok('startedAt' in ready);
     assert.equal(ready.status,'RUNNING');
     assert.equal(ready.expiresAt.getTime(),end+1000);
-    const reconnect=await activateStagingComputeWork(db,gate,session.id,s.renter.id,new Date(start+2000));
+    const reconnect=await activateStagingComputeWork(db,gate,session.id,s.renter.id,redis,new Date(start+2000));
     assert.deepEqual(reconnect,ready);
     assert.equal(await db.payment.count({where:{bookingId:booking.id}}),0);
+    const cleanup={sessionId:session.id,resourceId:receipt.resourceId,holderId:receipt.holderId,
+      leaseId:receipt.leaseId,fencingToken:receipt.fencingToken,runtimeAbsent:true as const,
+      sessionStorageAbsent:true as const,gpuQuiescent:true as const};
+    assert.equal(await recordComputeCleanupEvidence(db,redis,gate,session.id,cleanup),false);
+    await db.workspaceSession.update({where:{id:session.id},data:{status:'STOP_REQUESTED'}});
+    const queued=await db.job.create({data:{bookingId:booking.id,renterId:s.renter.id,machineId:s.machine.id,
+      type:'COMPUTE_BATCH',computeBatchSessionId:session.id,parameters:{}}});
+    try{
+      assert.equal(await recordComputeCleanupEvidence(db,redis,gate,session.id,cleanup),false);
+      await db.job.update({where:{id:queued.id},data:{status:'CANCELLED'}});
+      assert.equal(await recordComputeCleanupEvidence(db,redis,gate,session.id,cleanup),true);
+      assert.equal((await db.workspaceSession.findUniqueOrThrow({where:{id:session.id}})).status,'STOPPING');
+      assert.equal(await db.acceleratorAllocation.count({where:{bookingId:booking.id,status:'ACTIVE'}}),1);
+    }finally{ await db.job.delete({where:{id:queued.id}}); }
+
   }finally{
     await db.freeGpuRentalRequest.deleteMany({where:{listingId:s.listing.id}});
     await s.cleanup();

@@ -1,3 +1,5 @@
+import { assertCurrentComputeReadyFence } from './compute-agent-readiness.js';
+import type { ResourceLeaseRedis } from './resource-lease.js';
 import { Prisma, type PrismaClient } from '@prisma/client';
 import { assertBookingStillAdmitted } from './admission-authority.js';
 import { runBookingTransaction } from './booking-transaction-retry.js';
@@ -6,7 +8,7 @@ import { COMPUTE_BATCH_CONNECTION, computeStagingGate } from './compute-batch-co
 type Gate = NonNullable<ReturnType<typeof computeStagingGate>>;
 
 export async function activateStagingComputeWork(
-  db: Pick<PrismaClient, '$transaction'>, gate: Gate, sessionId: string, renterId: string, now = new Date(),
+  db: Pick<PrismaClient, '$transaction'>, gate: Gate, sessionId: string, renterId: string, redis: ResourceLeaseRedis, now = new Date(),
 ) {
   return runBookingTransaction(db, async tx => {
     const row = await tx.workspaceSession.findFirst({
@@ -17,7 +19,7 @@ export async function activateStagingComputeWork(
           revokedAt: null, expiresAt: { gt: now } },
         booking: { buyerId: renterId, quotedLamports: 0n, escrowAddress: null, depositSignature: null,
           admissionProfile: 'EXPERIMENTAL' } },
-      select: { id: true, bookingId: true, status: true, preparationStep: true,
+      select: { id: true, bookingId: true, status: true, preparationStep: true, connectionMetadata: true,
         startedAt: true, expiresAt: true, booking: { select: {
           status: true, startsAt: true, endsAt: true, expectedSeconds: true, workspaceActivatedAt: true,
         }} },
@@ -32,6 +34,12 @@ export async function activateStagingComputeWork(
     if (row.status !== 'READY' || row.preparationStep !== 'COMPUTE_BATCH_READY'
         || row.booking.status !== 'FUNDED' || row.booking.workspaceActivatedAt
         || row.booking.startsAt > now) return { error: 'compute_work_not_ready' } as const;
+    const meta = row.connectionMetadata;
+    if (!meta || typeof meta !== 'object' || Array.isArray(meta)
+        || typeof meta.computeResourceId !== 'string' || typeof meta.leaseBinding !== 'string'
+        || !await assertCurrentComputeReadyFence(redis, row.id, meta.computeResourceId, meta.leaseBinding)) {
+      return { error: 'compute_lease_unavailable' } as const;
+    }
     const duration = row.booking.expectedSeconds;
     const expiresAt = new Date(now.getTime() + duration * 1000);
     if (!Number.isInteger(duration) || duration % 60 !== 0 || duration < 300 || duration > 96_000

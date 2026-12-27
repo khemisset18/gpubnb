@@ -54,6 +54,12 @@ def _run_controlled(cmd: list[str], encoded: str, checkpoint: Callable[[], None]
                 process.kill()
 
 
+def validate_compute_image_binding(image: str, admitted_image_digest: str) -> None:
+    match = _IMAGE.fullmatch(image)
+    if not match or admitted_image_digest != "sha256:" + match[1]:
+        raise ValueError("compute_batch_image_not_admitted")
+
+
 def run_compute_batch(
     payload: object, *, image: str, admitted_image_digest: str, leased_gpu_uuid: str,
     before_run: Callable[[], None] | None = None,
@@ -62,9 +68,7 @@ def run_compute_batch(
 ) -> dict[str, Any]:
     """Run one approved operation; caller owns admission, lease and deadlines."""
     a, b = validate_vector_add(payload)
-    match = _IMAGE.fullmatch(image)
-    if not match or admitted_image_digest != "sha256:" + match[1]:
-        raise ValueError("compute_batch_image_not_admitted")
+    validate_compute_image_binding(image, admitted_image_digest)
     if not _GPU.fullmatch(leased_gpu_uuid):
         raise ValueError("compute_batch_invalid_gpu")
     labels = ["--label", compute_session_label(session_id)] if session_id is not None else []

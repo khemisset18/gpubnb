@@ -1,3 +1,4 @@
+import type { ResourceLeaseRedis } from './resource-lease.js';
 import { activateStagingComputeWork } from './compute-work-activation.js';
 import { Prisma, type PrismaClient } from '@prisma/client';
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
@@ -12,7 +13,7 @@ const liveJob = ['QUEUED','ASSIGNED','DOWNLOADING','PREPARING','RUNNING','UPLOAD
 const route = '/workspace-sessions/:id/compute-batches';
 const ids = z.object({ id: z.string().cuid() });
 
-export function registerComputeBatchRoutes(app: FastifyInstance, db: PrismaClient, identify: Identify, gate: Gate) {
+export function registerComputeBatchRoutes(app: FastifyInstance, db: PrismaClient, identify: Identify, gate: Gate, redis?: ResourceLeaseRedis) {
   // This route consumes a separate already-active work session; it does not
   // create a READY session or interpret a proof-only rental as real access.
   app.post(route, { bodyLimit: 80_000, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request, reply) => {
@@ -64,7 +65,8 @@ export function registerComputeBatchRoutes(app: FastifyInstance, db: PrismaClien
     const user = await identify(request,reply);
     if (!user) return;
     const {id} = ids.parse(request.params);
-    const result = await activateStagingComputeWork(db,gate,id,user.userId);
+    if(!redis) return reply.code(503).send({error:'compute_lease_unavailable'});
+    const result = await activateStagingComputeWork(db,gate,id,user.userId,redis);
     if ('error' in result) return reply.code(409).send(result);
     return result;
   });

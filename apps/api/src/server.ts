@@ -1,3 +1,4 @@
+import { registerComputeAgentReadiness } from './compute-agent-readiness.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { acceptsComputeBatchResult, COMPUTE_BATCH_CONNECTION, computeStagingGate } from './compute-batch-contract.js';
 import { registerComputeBatchRoutes } from './compute-batch-routes.js';
@@ -48,7 +49,8 @@ const admission=admissionRegistry();if(admission.invalid)app.log.warn({reason:ad
 const computeStage=computeStagingGate(config);
 if(computeStage){
  const stageSession=(request:FastifyRequest,reply:FastifyReply)=>requireSession(request,reply,redis);
- registerComputeBatchRoutes(app,db,stageSession,computeStage);
+ registerComputeBatchRoutes(app,db,stageSession,computeStage,redis);
+ registerComputeAgentReadiness(app,db,redis,computeStage,authenticatedAgentWithBody);
  // A real acceptance may be enabled only with a qualified atomic allocator for
  // the new work runtime. The old diagnostic-only fixture is not such an adapter.
  registerFreeRentalRequestRoutes(app,db,stageSession,computeStage.machineId);

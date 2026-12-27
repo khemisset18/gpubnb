@@ -120,6 +120,20 @@ class ComputeRentalLifecycle:
             self.preemption.mark_rental_active(spec)
         return spec
 
+    def verify_preparation_claim(self, authority_payload: dict[str, Any], session_id: str) -> RentalResourceSpec:
+        """Re-prove readiness conditions without replacing or releasing a claim."""
+        spec = _exact_resource(authority_payload, session_id, "PREPARING")
+        with _resource_transition_lock(spec.resource_id):
+            claims = self.preemption.claims_for_session(session_id)
+            if len(claims) != 1:
+                raise RuntimeError("compute_rental_claim_missing_or_ambiguous")
+            _require_exact_claim(claims[0], spec)
+            if claims[0].state != "RENTAL_ACTIVE":
+                raise RuntimeError("compute_rental_claim_not_active")
+            self._require_runtime_absent(session_id)
+            self.preemption.probe.prove(spec.hardware_uuid)
+        return spec
+
     def prove_stopped(self, authority_payload: dict[str, Any], session_id: str) -> ComputeCleanupEvidence:
         """Prove cleanup with the persisted claim still holding the GPU."""
         spec = _exact_resource(authority_payload, session_id, "STOPPING")
