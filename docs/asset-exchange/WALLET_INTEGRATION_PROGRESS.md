@@ -38,7 +38,7 @@ Le commit `cd6170ba` faisait passer les pièces par le portefeuille local avant 
 1. Les huit monnaies ont été payées de l'extérieur sur les nœuds d'essai. Réception et remboursement directs, sans passage par l'ordinateur, là où c'est possible.
 2. Échange et remboursement complets avec adresses extérieures, sur les nœuds d'essai.
 3. Essai avec les vrais Trust Wallet, MetaMask et Phantom, pièces sans valeur.
-4. Fonctionner depuis le site, sans programme local.
+4. Fonctionner depuis le site, sans programme local : plan et prototype dans `BROWSER_ONLY_PLAN.md`, rien d'utilisable.
 5. Matrice et autres documents : premières versions écrites, à compléter avec les essais.
 6. Accès aux vrais réseaux pour les personnes admises par le propriétaire : après les essais sans valeur et avec son accord sur les montants.
 
