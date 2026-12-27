@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { decideBooking, decideLaunch, publicReasons, type AcceleratorSubject } from '../src/admission-authority.js';
@@ -17,14 +18,26 @@ const deny = (result: ReturnType<typeof decideBooking>, reason: string) => {
   assert.ok(publicReasons(result.reasons).includes(reason), result.reasons.join(', '));
 };
 
-test('the shipped registry refuses the exact 30-minute public quote and an unqualified free test', () => {
+test('the shipped registry allows only the free experiment on the exact card, driver and image that were run', () => {
   const installed = loadAdmissionRegistry(fileURLToPath(new URL('../admission/registry.json', import.meta.url)));
   assert.equal(installed.invalid, null);
   const halfHourQuote = (10_000_000n * 1800n) / 3600n;
   assert.equal(halfHourQuote, 5_000_000n);
+  // Paid rentals stay closed under every profile.
   deny(decideBooking(installed, 'OPEN', { ...zero, quotedLamports: halfHourQuote }, NOW), 'hardware_not_qualified');
-  deny(decideBooking(installed, 'EXPERIMENTAL', zero, NOW), 'hardware_not_qualified');
-  deny(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug: 'compute' }, NOW), 'hardware_not_qualified');
+  deny(decideBooking(installed, 'OPEN', zero, NOW), 'hardware_not_qualified');
+  deny(decideBooking(installed, 'LICENSED', zero, NOW), 'hardware_not_qualified');
+  assert.equal(decideBooking(installed, 'EXPERIMENTAL', { ...zero, quotedLamports: 1n }, NOW).allowed, false);
+  // The free experiment is admitted, and bound to the image the server is configured with.
+  assert.equal(decideBooking(installed, 'EXPERIMENTAL', zero, NOW).allowed, true);
+  const launch = decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug: 'compute' }, NOW);
+  assert.equal(launch.allowed, true);
+  const render = readFileSync(fileURLToPath(new URL('../../../render.yaml', import.meta.url)), 'utf8');
+  const configured = /STAGING_COMPUTE_IMAGE_DIGEST\s+value: (sha256:[a-f0-9]{64})/.exec(render)?.[1];
+  assert.equal(launch.allowed && launch.bound.imageDigest, configured);
+  deny(decideBooking(installed, 'EXPERIMENTAL', { ...zero, accelerators: [{ ...gpu, driverVersion: '611.00' }] }, NOW), 'driver_not_qualified');
+  deny(decideBooking(installed, 'EXPERIMENTAL', { ...zero, accelerators: [{ ...gpu, model: 'NVIDIA GeForce GTX 1660' }] }, NOW), 'hardware_not_qualified');
+  deny(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug: 'developer' }, NOW), 'engine_not_qualified');
 });
 
 test('with complete synthetic evidence only, zero-cost Compute can pass while paid or unqualified launches cannot', () => {

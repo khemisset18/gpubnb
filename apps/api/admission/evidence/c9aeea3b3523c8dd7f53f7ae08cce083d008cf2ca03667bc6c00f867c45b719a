@@ -1,0 +1,11 @@
+Licence report, image ghcr.io/khemisset18/compute-batch@sha256:475ae30d8db023f60b976e021451faaaaecfe20bc715d5e2191539b4ba8e0625
+Built from containers/compute-batch at 0405136ce7ac8bae1f919df267796d414b566a3d by .github/workflows/compute-batch-image.yml.
+
+Content: debian:trixie-slim (packages under their own free licences) and one program
+compiled from compute_batch.c, written for GPUbnb. No NVIDIA software is in the image:
+the driver library is the one already installed on the host, injected at start.
+
+Not established here: the right to offer third parties the use of the NVIDIA GeForce
+driver, or of Docker Desktop, on the host. This report therefore supports a free,
+non-commercial experiment only. It is not a Zero Royalty approval and must not be
+cited for the OPEN or LICENSED profile, or for the commercial offer.

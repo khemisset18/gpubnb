@@ -50,10 +50,11 @@ mineur ne tournait : la suspension du minage n'est testée qu'avec des processus
 
 ## Ce qui reste
 
-- Publier l'image (étiquette `compute-batch-image-v*`), la rejouer par son empreinte exacte
-  sur la GTX 1650, puis remplir le profil **EXPERIMENTAL** du registre avec ces preuves.
-  OPEN reste vide : la location payante demeure NO-GO.
-- Épingler cette empreinte dans l'agent, publier le Host et régler le serveur.
+- Fait le 27/12 à 22:13 UTC : image publiée (`sha256:475ae30d8db023f60b976e021451faaaaecfe20bc715d5e2191539b4ba8e0625`) et rejouée 6 fois sur la GTX 1650,
+  résultats exacts. Le registre n'ouvre que le profil **EXPERIMENTAL**, pour cette carte, le
+  pilote 610.91 et cette image. Une mise à jour du pilote refermera la location jusqu'à un
+  nouvel essai. OPEN reste vide : la location payante demeure NO-GO.
+- Installer le nouveau Host, le relier au serveur public et faire l'essai depuis le PC 2.
 - Compute ne fait que l'addition de vecteurs. Ce n'est pas un espace de travail complet.
 - Droits d'usage du pilote GeForce et de Docker Desktop pour des tiers : non établis ici.
 - La reprise automatique du minage reste désactivée.

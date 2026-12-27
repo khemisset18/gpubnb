@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-27T22:13:29+00:00",
+ "image": "ghcr.io/khemisset18/compute-batch@sha256:475ae30d8db023f60b976e021451faaaaecfe20bc715d5e2191539b4ba8e0625",
+ "sourceCommit": "0405136ce7ac8bae1f919df267796d414b566a3d",
+ "gpu": "NVIDIA GeForce GTX 1650",
+ "driver": "610.91",
+ "vramMiB": 4096,
+ "operation": "vector-add-i32",
+ "runs": [
+  {
+   "elements": 1,
+   "gpuMemoryBytes": 12,
+   "verified": true,
+   "containerCleaned": true,
+   "seconds": 4.33
+  },
+  {
+   "elements": 4,
+   "gpuMemoryBytes": 48,
+   "verified": true,
+   "containerCleaned": true,
+   "seconds": 2.75
+  },
+  {
+   "elements": 256,
+   "gpuMemoryBytes": 3072,
+   "verified": true,
+   "containerCleaned": true,
+   "seconds": 2.82
+  },
+  {
+   "elements": 4096,
+   "gpuMemoryBytes": 49152,
+   "verified": true,
+   "containerCleaned": true,
+   "seconds": 2.28
+  },
+  {
+   "elements": 4096,
+   "gpuMemoryBytes": 49152,
+   "verified": true,
+   "containerCleaned": true,
+   "seconds": 2.97
+  },
+  {
+   "elements": 4096,
+   "gpuMemoryBytes": 49152,
+   "verified": true,
+   "containerCleaned": true,
+   "seconds": 2.99
+  }
+ ]
+}

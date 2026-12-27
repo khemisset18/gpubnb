@@ -3,7 +3,72 @@
   "profiles": {
     "OPEN": { "commercial": true, "hardware": [], "drivers": [], "engines": [], "images": [] },
     "LICENSED": { "commercial": true, "hardware": [], "drivers": [], "engines": [], "images": [] },
-    "EXPERIMENTAL": { "commercial": false, "hardware": [], "drivers": [], "engines": [], "images": [] }
+    "EXPERIMENTAL": {
+      "commercial": false,
+      "hardware": [
+        {
+          "id": "gtx1650-4g",
+          "vendor": "NVIDIA",
+          "model": "NVIDIA GeForce GTX 1650",
+          "minVramMiB": 4096,
+          "evidence": {
+            "sha256": "3c9611ecd02479c4845b9f2f3445b965a572ba8b87fba4299fbeebf53a70896d",
+            "uri": "Local run of the published image on the owner computer, 2026-12-27; see docs/qualification/free-compute-physical-run-20261227.md"
+          }
+        }
+      ],
+      "drivers": [
+        {
+          "id": "nvidia-610.91",
+          "vendor": "NVIDIA",
+          "version": "610.91",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "evidence": {
+            "sha256": "3c9611ecd02479c4845b9f2f3445b965a572ba8b87fba4299fbeebf53a70896d",
+            "uri": "Local run of the published image on the owner computer, 2026-12-27; see docs/qualification/free-compute-physical-run-20261227.md"
+          }
+        }
+      ],
+      "engines": [
+        {
+          "id": "compute-batch-v1",
+          "workspace": "compute",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "3c9611ecd02479c4845b9f2f3445b965a572ba8b87fba4299fbeebf53a70896d",
+            "uri": "Local run of the published image on the owner computer, 2026-12-27; see docs/qualification/free-compute-physical-run-20261227.md"
+          }
+        }
+      ],
+      "images": [
+        {
+          "id": "compute-batch-image-v1",
+          "workspace": "compute",
+          "engine": "compute-batch-v1",
+          "digest": "sha256:475ae30d8db023f60b976e021451faaaaecfe20bc715d5e2191539b4ba8e0625",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "c9aeea3b3523c8dd7f53f7ae08cce083d008cf2ca03667bc6c00f867c45b719a",
+              "uri": "Licence report written for this image, 2026-12-27"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "3c9611ecd02479c4845b9f2f3445b965a572ba8b87fba4299fbeebf53a70896d",
+            "uri": "Local run of the published image on the owner computer, 2026-12-27; see docs/qualification/free-compute-physical-run-20261227.md"
+          }
+        }
+      ]
+    }
   },
   "revocations": [],
   "offer": { "mode": "zero-royalty", "combinations": [] }
