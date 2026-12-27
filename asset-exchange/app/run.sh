@@ -155,7 +155,8 @@ essai() { # <essai|reel>: both people of a swap on this PC, one page each
   python3 "$APP/hub/watch.py" "$two/hub" >> "$LOGS/gardien.log" 2>&1 &
   wait_for "$LOGS/gardien.log" 40 || { echo "Le gardien n'a pas démarré :"; tail -n 5 "$LOGS/gardien.log"; stop_all; exit 1; }
   if grep -q '^fees' "$LOGS/gardien.log"; then
-    echo "Le gardien paie lui-même les frais ETH et SOL. Envoyez-lui des pièces de test (0,02 ETH et 0,05 SOL suffisent)."
+    if [ "$1" = reel ]; then echo "Le gardien paie lui-même les frais ETH et SOL, avec de VRAIES pièces (0,003 ETH et 0,02 SOL suffisent). Il ne les rend pas."
+    else echo "Le gardien paie lui-même les frais ETH et SOL. Envoyez-lui des pièces de test (0,02 ETH et 0,05 SOL suffisent)."; fi
     echo "Sans elles, aucun dépôt ETH ou SOL ne part :"; grep '^fees' "$LOGS/gardien.log" | sed 's/^fees /  /'
   fi
   "$NODE" "$APP/hub/gateway.mjs" "$two/hub" 7420 >> "$LOGS/carnet.log" 2>&1 &
