@@ -1,0 +1,35 @@
+# Tester GPUbnb de A à Z
+
+État au 27 décembre 2026. Paiements en mode test, sans vraie monnaie. PC A : celui avec la carte GTX 1650. PC B : l'autre.
+
+## 1. Préparer le PC A
+
+1. Démarrez Docker Desktop et attendez qu'il soit prêt.
+2. Sur https://gpubnb.netlify.app, connectez-vous avec le compte propriétaire.
+3. Ouvrez « Mes machines » et créez un code de liaison.
+4. Dans le dossier « GPUbnb - relier ce PC » du bureau, double-cliquez sur RELIER-CE-PC, acceptez la demande de Windows et collez le code.
+5. Attendez une à deux minutes. « Mes machines » doit montrer la GTX 1650 en ligne.
+
+## 2. Louer
+
+1. PC A : « Publier un GPU », choisissez la GTX 1650, publiez.
+2. PC B : connectez-vous avec un **autre** compte et réservez pour une courte durée, tout de suite.
+3. La réservation doit passer toute seule à payée (mode test), puis la preuve GPU se lance.
+4. PC B : « Ouvrir mon espace », puis dans le terminal : `nvidia-smi`. La GTX 1650 doit apparaître.
+5. Arrêtez la location. L'annonce doit redevenir disponible.
+
+## 3. Minage
+
+« Minage », choisissez la machine et enregistrez un réglage. **Le lancement réel des mineurs n'est pas validé** : 4 Go de mémoire graphique ne suffisent pas pour toutes les monnaies.
+
+## 4. Échange
+
+Pas sur le site : il faut encore le programme sur le PC, avec des pièces de test. Voir `asset-exchange/WALLET_WINDOWS_GUIDE.md`.
+
+## Vérifié avant de vous donner ce guide
+
+- PC A : Docker, carte NVIDIA, runtime et agent 0.6.6 répondent (`gpubnb-agent diagnose`).
+- Site : API prête, passage des workspaces ouvert (`/ws-health`), téléchargement de l'agent disponible.
+- Fichier de liaison : essayé quatre fois avec un faux agent, dont trois refus où l'ancien réglage est bien revenu.
+
+Pas vérifié : la liaison réelle, la location entre les deux PC, les workspaces, le minage. C'est le but de ce test.
