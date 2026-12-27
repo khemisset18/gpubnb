@@ -1,4 +1,6 @@
-import { recordComputeAgentReady, recordComputeCleanupEvidence } from '../src/compute-agent-readiness.js';
+import Fastify from 'fastify';
+import { registerStagingComputeAssignments } from '../src/compute-work-assignments.js';
+import { confirmComputeLocalRelease, recordComputeAgentReady, recordComputeCleanupEvidence } from '../src/compute-agent-readiness.js';
 import { releaseRentalResourceAuthority } from '../src/rental-resource-authority.js';
 import type { Redis } from 'ioredis';
 import assert from 'node:assert/strict';
@@ -57,14 +59,35 @@ test('acceptance and exact allocation are atomic at 0 SOL; activation waits for 
     assert.equal(booking.acceleratorAllocations[0]!.acceleratorId,s.accelerator.id);
     assert.equal(booking.acceleratorAllocations[0]!.status,'CONFIRMED');
     const session=booking.workspaceSessions[0]!;
+    const api=Fastify();
+    const assignmentPath=`/agent/compute/${s.machine.id}/assignments`;
+    const signedPaths:string[]=[];
+    registerStagingComputeAssignments(api,db,gate,async(machine,method,path,headers,raw)=>{
+      signedPaths.push(`${machine}|${method}|${path}|${raw?.length}`);
+      return headers['x-test-agent']==='verified-fixture';
+    });
+    try {
+      assert.equal((await api.inject(assignmentPath)).statusCode,401);
+      const assigned=await api.inject({method:'GET',url:assignmentPath,headers:{'x-test-agent':'verified-fixture'}});
+      assert.equal(assigned.statusCode,200,assigned.body);
+      assert.deepEqual(assigned.json().assignments,[{sessionId:session.id,phase:'PREPARING',
+        admittedImageDigest:gate.digest,deadlineMs:booking.endsAt.getTime()}]);
+      assert.equal(signedPaths[1],`${s.machine.id}|GET|${assignmentPath}|0`);
+    } finally {await api.close();}
+
     const hardwareUuid='GPU-12345678-9abc-4def-b012-123456789abc';
     const resource=await db.miningResource.findUniqueOrThrow({where:{acceleratorId:s.accelerator.id}});
+    assert.equal(resource.activeRentalId,session.id);
     await db.accelerator.update({where:{id:s.accelerator.id},data:{hardwareUuid}});
     const receipt={resourceId:resource.id,hardwareUuid,holderId:`rental:${session.id}`,leaseId:'gpubnb-lease-test',
       fencingToken:'1',imageDigest:gate.digest,gpuQuiescent:true as const,
       proofResult:{operation:'vector-add-i32' as const,values:[3] as [3],gpuMemoryBytes:12 as const,containerCleaned:true as const}};
     let live={leaseId:receipt.leaseId,holderId:receipt.holderId,idempotencyKey:'request-fixture',fencingToken:'1'};
-    const redis={async hgetall(){return live;},async pttl(){return 30_000;},async eval(){throw new Error('unexpected_redis_write');}};
+    let releases=0;
+    const redis={async hgetall(){return live;},async pttl(){return releases? -2:30_000;},async eval(){
+      releases++;
+      return releases===1?[1,'0']:[0,'MISSING'];
+    }};
 
     assert.equal(session.status,'PREPARING');
     // No physical READY evidence. This verifies the actual API function refuses.
@@ -103,6 +126,17 @@ test('acceptance and exact allocation are atomic at 0 SOL; activation waits for 
       assert.equal(await recordComputeCleanupEvidence(db,redis,gate,session.id,cleanup),true);
       assert.equal((await db.workspaceSession.findUniqueOrThrow({where:{id:session.id}})).status,'STOPPING');
       assert.equal(await db.acceleratorAllocation.count({where:{bookingId:booking.id,status:'ACTIVE'}}),1);
+      const confirmation={...cleanup,localClaimReleased:true as const};
+      assert.deepEqual(await confirmComputeLocalRelease(db,redis,gate,session.id,{...confirmation,fencingToken:'2'}),{accepted:false});
+      assert.equal(releases,0);
+      assert.deepEqual(await confirmComputeLocalRelease(db,redis,gate,session.id,confirmation),
+        {accepted:true,sessionId:session.id,resourceReleased:true});
+      assert.equal((await db.booking.findUniqueOrThrow({where:{id:booking.id}})).status,'COMPLETED');
+      assert.equal(await db.acceleratorAllocation.count({where:{bookingId:booking.id,status:'RELEASED'}}),1);
+      assert.equal((await db.miningResource.findUniqueOrThrow({where:{id:resource.id}})).activeRentalId,null);
+      assert.deepEqual(await confirmComputeLocalRelease(db,redis,gate,session.id,confirmation),
+        {accepted:true,sessionId:session.id,resourceReleased:true});
+
     }finally{ await db.job.delete({where:{id:queued.id}}); }
 
   }finally{

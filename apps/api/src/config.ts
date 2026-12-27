@@ -48,6 +48,7 @@ const schema = z.object({
   BETA_FREE_COMPUTE_LISTING_ID: z.string().cuid().optional(),
   BETA_FREE_COMPUTE_IMAGE_DIGEST: z.string().regex(/^sha256:[a-f0-9]{64}$/).optional(),
   // Private Devnet qualification only. Production mode can never queue these jobs.
+  STAGING_COMPUTE_ENABLE_LIFECYCLE: z.enum(['true','false']).default('false'),
   STAGING_COMPUTE_MACHINE_ID: z.string().cuid().optional(),
   STAGING_COMPUTE_IMAGE_DIGEST: z.string().regex(/^sha256:[a-f0-9]{64}$/).optional(),
   DEV_DIAGNOSTIC_IMAGE: z.string().regex(/^ghcr\.io\/[a-z0-9._/-]+@sha256:[a-f0-9]{64}$/).optional(),

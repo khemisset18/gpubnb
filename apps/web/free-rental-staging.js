@@ -20,7 +20,16 @@ async function call(path, method = 'GET', data) {
   const response = await fetch(base + path, { ...request, credentials:'include', cache:'no-store' });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    throw new Error(body.error || (response.status === 401 ? 'Connectez-vous à GPUbnb.' : 'Parcours de préproduction indisponible.'));
+    const details = {
+      free_compute_runtime_not_qualified:'Le matériel, le pilote ou l’image Compute n’est pas qualifié. Aucune réservation créée.',
+      time_slot_unavailable:'Le GPU est déjà réservé sur ce créneau.',
+      request_not_pending:'Cette demande a déjà été traitée.',
+      request_expired:'Ce créneau ne peut plus être accepté. Crée une autre demande.',
+      free_rental_disabled:'Le propriétaire n’accepte pas les demandes gratuites sur cette annonce.',
+      invalid_free_rental_request:'Choisis un début valide et une durée entière entre 5 et 1 600 minutes.',
+      listing_unavailable:'Cette annonce n’est plus disponible.',
+    };
+    throw new Error(details[body.error] || (response.status === 401 ? 'Connectez-vous à GPUbnb.' : 'Le serveur n’a pas accepté la demande.'));
   }
   return response.json();
 }

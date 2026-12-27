@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { assertBookingStillAdmitted, AdmissionDeniedError } from './admission-authority.js';
 import { runBookingTransaction } from './booking-transaction-retry.js';
 import { COMPUTE_BATCH_CONNECTION, computeStagingGate } from './compute-batch-contract.js';
-import { readResourceLease, type ResourceLeaseRedis, type ResourceLeaseSnapshot } from './resource-lease.js';
+import { readResourceLease, releaseResourceLease, type ResourceLeaseRedis, type ResourceLeaseSnapshot } from './resource-lease.js';
 
 type Gate = NonNullable<ReturnType<typeof computeStagingGate>>;
 const safeId = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9:._-]{7,191}$/);
@@ -54,7 +54,7 @@ export async function recordComputeAgentReady(
     const allocation = await tx.acceleratorAllocation.findMany({
       where: { bookingId: row.bookingId, status: 'CONFIRMED', endsAt: { gt: now },
         accelerator: { machineId: gate.machineId, moderationStatus: 'CLEAR',
-          miningResource: { id: receipt.resourceId, machineId: gate.machineId, kind: 'GPU', enabled: true, quarantined: false } } },
+          miningResource: { id: receipt.resourceId, machineId: gate.machineId, kind: 'GPU', enabled: true, quarantined: false, activeRentalId: sessionId } } },
       select: { accelerator: { select: { hardwareUuid: true } } }, take:2,
     });
     if (allocation.length !== 1 || allocation[0]!.accelerator.hardwareUuid.toLowerCase() !== receipt.hardwareUuid.toLowerCase()) return false;
@@ -70,7 +70,10 @@ export async function recordComputeAgentReady(
       data:{status:'READY',preparationStep:'COMPUTE_BATCH_READY',readyAt:now,preparationCompletedAt:now,
         preparationProgress:100,connectionMetadata:{computeResourceId:receipt.resourceId,leaseBinding}},
     });
-    return changed.count === 1;
+    if(changed.count!==1)return false;
+    await tx.miningResource.updateMany({where:{id:receipt.resourceId,activeRentalId:sessionId},
+      data:{runtimeState:'RENTAL_BLOCKED'}});
+    return true;
   }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxAttempts: 6 });
 }
 
@@ -110,6 +113,20 @@ export function registerComputeAgentReadiness(
     }
     return {accepted:true,sessionId,resourceReleased:false};
   });
+  app.post('/agent/compute/:machineId/sessions/:sessionId/release-confirmed', {
+    bodyLimit:4096, config:{rateLimit:{max:20,timeWindow:'1 minute'}},
+  }, async(request,reply)=>{
+    const {machineId,sessionId}=z.object({machineId:z.string().cuid(),sessionId:z.string().cuid()}).parse(request.params);
+    const path=`/agent/compute/${machineId}/sessions/${sessionId}/release-confirmed`;
+    if(machineId!==gate.machineId||!await authenticate(machineId,'POST',path,request.headers,request.rawBody)){
+      return reply.code(401).send({error:'invalid_agent_request'});
+    }
+    const body=computeReleaseConfirmation.safeParse(request.body);
+    if(!body.success)return reply.code(400).send({error:'invalid_compute_release_confirmation'});
+    const result=await confirmComputeLocalRelease(db,redis,gate,sessionId,body.data);
+    if(!result.accepted)return reply.code(409).send({error:'compute_release_not_accepted'});
+    return result;
+  });
 }
 
 export const computeCleanupReceipt = z.object({
@@ -145,4 +162,50 @@ export async function recordComputeCleanupEvidence(
     });
     return updated.count===1;
   },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable,maxAttempts:6});
+}
+
+export const computeReleaseConfirmation=computeCleanupReceipt.extend({localClaimReleased:z.literal(true)});
+type ReleaseConfirmation=z.infer<typeof computeReleaseConfirmation>;
+
+export async function confirmComputeLocalRelease(
+  db:Pick<PrismaClient,'$transaction'>,redis:ResourceLeaseRedis,gate:Gate,sessionId:string,receipt:ReleaseConfirmation,
+){
+  if(receipt.sessionId!==sessionId||receipt.holderId!==`rental:${sessionId}`)return {accepted:false} as const;
+  const accepted=await runBookingTransaction(db,async tx=>{
+    const row=await tx.workspaceSession.findFirst({
+      where:{id:sessionId,machineId:gate.machineId,connectionType:COMPUTE_BATCH_CONNECTION,status:{in:['STOPPING','COMPLETED']}},
+      select:{id:true,bookingId:true,status:true,connectionMetadata:true},
+    });
+    const metadata=row?.connectionMetadata;
+    if(!row||!metadata||typeof metadata!=='object'||Array.isArray(metadata)
+        ||metadata.computeResourceId!==receipt.resourceId||metadata.leaseBinding!==binding(receipt)
+        ||metadata.computeCleanupEvidenceAccepted!==true)return false;
+    if(row.status==='COMPLETED')return metadata.computeLocalReleaseConfirmed===true;
+    if(!await assertCurrentComputeReadyFence(redis,sessionId,receipt.resourceId,binding(receipt)))return false;
+    if(await tx.job.count({where:{computeBatchSessionId:row.id,status:{in:[
+      'QUEUED','ASSIGNED','DOWNLOADING','PREPARING','RUNNING','UPLOADING_RESULTS','CANCEL_REQUESTED',
+    ]}}}))return false;
+    const now=new Date();
+    const update=await tx.booking.updateMany({where:{id:row.bookingId,quotedLamports:0n,escrowAddress:null,
+      depositSignature:null,status:{in:['FUNDED','ACTIVE','DEGRADED']}},data:{status:'COMPLETED'}});
+    if(update.count!==1)return false;
+    const cleared=await tx.miningResource.updateMany({where:{id:receipt.resourceId,activeRentalId:sessionId,
+      machineId:gate.machineId,quarantined:false},data:{activeRentalId:null,runtimeState:'STOPPED'}});
+    if(cleared.count!==1)throw new Error('compute_rental_resource_conflict');
+    await tx.workspaceSession.update({where:{id:row.id},data:{status:'COMPLETED',endedAt:now,
+      preparationStep:'COMPUTE_LOCAL_RELEASE_CONFIRMED',connectionMetadata:{...metadata,computeLocalReleaseConfirmed:true}}});
+    return true;
+  },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable,maxAttempts:6});
+  if(!accepted)return {accepted:false} as const;
+
+  // PostgreSQL has durable, authenticated confirmation of a clean local release.
+  // Delete only the OLD redis lease by CAS AFTER committing, never a new holder.
+  // A dropped reply is retryable. If Redis loses this lease first, no evidence is
+  // fabricated: this branch is reachable only after the above committed receipt.
+  try{
+    const released=await releaseResourceLease(redis,receipt);
+    return {accepted:true,sessionId,resourceReleased:released.accepted||released.reason==='MISSING'} as const;
+  }catch{
+    return {accepted:true,sessionId,resourceReleased:false} as const;
+  }
 }

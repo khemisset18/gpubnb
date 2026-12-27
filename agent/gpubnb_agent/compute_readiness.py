@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 import time
-from typing import Any
+from typing import Any, Callable
 
 from .client import ApiClient, agent_request
 from .compute_batch import MAX_JOB_SECONDS, run_compute_batch, validate_compute_image_binding
@@ -28,6 +28,7 @@ def attest_compute_readiness(
     admitted_image_digest: str,
     deadline_ms: int,
     lifecycle: ComputeRentalLifecycle | None = None,
+    stopping: Callable[[], bool] | None = None,
 ) -> dict[str, Any]:
     """Hold the exact card, test 1+2 on CUDA, attest after verified cleanup."""
     if not isinstance(machine_id, str) or not _MACHINE_ID.fullmatch(machine_id):
@@ -45,6 +46,8 @@ def attest_compute_readiness(
     monotonic_deadline = time.monotonic() + (deadline - time.time())
 
     def checkpoint(reserve_seconds: float = 0) -> None:
+        if stopping is not None and stopping():
+            raise RuntimeError("compute_readiness_agent_stopping")
         if min(deadline - time.time(), monotonic_deadline - time.monotonic()) <= reserve_seconds:
             raise RuntimeError("compute_readiness_deadline_reached")
 

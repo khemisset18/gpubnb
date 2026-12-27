@@ -1,3 +1,5 @@
+import { buildFreeComputeStagingAllocator } from './free-compute-staging-allocation.js';
+import { reconcileStagingComputeStops, registerStagingComputeAssignments } from './compute-work-assignments.js';
 import { registerComputeAgentReadiness } from './compute-agent-readiness.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { acceptsComputeBatchResult, COMPUTE_BATCH_CONNECTION, computeStagingGate } from './compute-batch-contract.js';
@@ -51,9 +53,12 @@ if(computeStage){
  const stageSession=(request:FastifyRequest,reply:FastifyReply)=>requireSession(request,reply,redis);
  registerComputeBatchRoutes(app,db,stageSession,computeStage,redis);
  registerComputeAgentReadiness(app,db,redis,computeStage,authenticatedAgentWithBody);
- // A real acceptance may be enabled only with a qualified atomic allocator for
- // the new work runtime. The old diagnostic-only fixture is not such an adapter.
- registerFreeRentalRequestRoutes(app,db,stageSession,computeStage.machineId);
+ // Never present the diagnostic-only path as a real allocation. This opt-in
+ // is non-production and still requires independent admission for the exact image.
+ const lifecycle=config.STAGING_COMPUTE_ENABLE_LIFECYCLE==='true';
+ if(lifecycle) registerStagingComputeAssignments(app,db,computeStage,authenticatedAgentWithBody);
+ registerFreeRentalRequestRoutes(app,db,stageSession,computeStage.machineId,
+   lifecycle?buildFreeComputeStagingAllocator(config):undefined);
 }
 registerAgentosRoutes(app, db, redis);
 registerExchangeBoardRoutes(app, redis);
@@ -294,7 +299,7 @@ app.post('/bookings/:id/confirm-deposit',async(req,reply)=>{const s=await requir
 app.post('/bookings/:id/cancel',async(req,reply)=>{const s=await requireSession(req,reply,redis);if(!s)return;const {id}=z.object({id:z.string().cuid()}).parse(req.params);const updated=await db.booking.updateMany({where:{id,buyerId:s.userId,status:BookingStatus.AWAITING_DEPOSIT},data:{status:BookingStatus.CANCELLED}});if(updated.count!==1)return reply.code(409).send({error:'cancel_not_allowed'});return {ok:true,status:'CANCELLED'};});
 
 app.get('/bookings/:id/settlement-preview',async(req,reply)=>{const s=await requireSession(req,reply,redis);if(!s)return;const {id}=z.object({id:z.string().cuid()}).parse(req.params);const b=await db.booking.findFirst({where:{id,OR:[{buyerId:s.userId},{listing:{ownerId:s.userId}}]},include:{payment:true}});if(!b||!b.payment)return reply.code(404).send({error:'not_found'});const x=calculateSettlement(b.payment.grossLamports,b.validSeconds,b.expectedSeconds,config.COMMISSION_BPS);return Object.fromEntries(Object.entries(x).map(([k,v])=>[k,typeof v==='bigint'?v.toString():v]))});
-app.post('/internal/sweep-offline',{config:{rateLimit:{max:30,timeWindow:'1 minute'}}},async(req,reply)=>{if(!constantTimeToken(req.headers.authorization?.replace(/^Bearer\s+/i,''),config.INTERNAL_SERVICE_TOKEN))return reply.code(401).send({error:'unauthorized'});const offline=await sweepOfflineMachines(db,new Date(),config.HEARTBEAT_OFFLINE_SECONDS);const staleJobs=await sweepStaleJobs(db,new Date(),config.JOB_STALE_AFTER_SECONDS);req.log.info({offline:{...offline,cutoff:offline.cutoff.toISOString()},staleJobs:{...staleJobs,cutoff:staleJobs.cutoff.toISOString()}},'offline_sweep_completed');return {offline:{...offline,cutoff:offline.cutoff.toISOString()},staleJobs:{...staleJobs,cutoff:staleJobs.cutoff.toISOString()}}});
+app.post('/internal/sweep-offline',{config:{rateLimit:{max:30,timeWindow:'1 minute'}}},async(req,reply)=>{if(!constantTimeToken(req.headers.authorization?.replace(/^Bearer\s+/i,''),config.INTERNAL_SERVICE_TOKEN))return reply.code(401).send({error:'unauthorized'});if(computeStage&&config.STAGING_COMPUTE_ENABLE_LIFECYCLE==='true')await reconcileStagingComputeStops(db,computeStage);const offline=await sweepOfflineMachines(db,new Date(),config.HEARTBEAT_OFFLINE_SECONDS);const staleJobs=await sweepStaleJobs(db,new Date(),config.JOB_STALE_AFTER_SECONDS);req.log.info({offline:{...offline,cutoff:offline.cutoff.toISOString()},staleJobs:{...staleJobs,cutoff:staleJobs.cutoff.toISOString()}},'offline_sweep_completed');return {offline:{...offline,cutoff:offline.cutoff.toISOString()},staleJobs:{...staleJobs,cutoff:staleJobs.cutoff.toISOString()}}});
 const settlementJson=(s:{[k:string]:unknown})=>Object.fromEntries(Object.entries(s).map(([k,v])=>[k,typeof v==='bigint'?v.toString():v]));
 app.post('/internal/bookings/:id/settlement/request',{config:{rateLimit:{max:30,timeWindow:'1 minute'}}},async(req,reply)=>{if(!constantTimeToken(req.headers.authorization?.replace(/^Bearer\s+/i,''),config.INTERNAL_SERVICE_TOKEN))return reply.code(401).send({error:'unauthorized'});const {id}=z.object({id:z.string().cuid()}).parse(req.params);try{const result=await requestSettlement(db,id);return {...result,settlement:settlementJson(result.settlement)}}catch(e){req.log.warn({err:e,bookingId:id},'settlement_request_failed');return reply.code(409).send({error:e instanceof Error?e.message:'settlement_request_failed'})}});
 app.post('/internal/bookings/:id/settlement/confirm',{config:{rateLimit:{max:30,timeWindow:'1 minute'}}},async(req,reply)=>{if(!constantTimeToken(req.headers.authorization?.replace(/^Bearer\s+/i,''),config.INTERNAL_SERVICE_TOKEN))return reply.code(401).send({error:'unauthorized'});const {id}=z.object({id:z.string().cuid()}).parse(req.params);const {signature}=z.object({signature:z.string().min(32).max(128)}).parse(req.body);try{const result=await confirmSettlement(db,id,signature);return {...result,settlement:settlementJson(result.settlement)}}catch(e){req.log.warn({err:e,bookingId:id},'settlement_confirm_failed');return reply.code(409).send({error:e instanceof Error?e.message:'settlement_confirm_failed'})}});

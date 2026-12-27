@@ -25,8 +25,18 @@ async function request(path, data) {
   const response = await fetch(base + path, { ...opts, credentials:'include', cache:'no-store' });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    throw new Error(({401:'Connectez-vous à GPUbnb.',404:'Session Compute introuvable.',409:'Session indisponible ou traitement déjà en cours.'})[response.status]
-      || `Demande impossible (${body.error || response.status}).`);
+    const details = {
+      compute_session_unavailable:'La session n’est plus disponible pour ce compte ou son admission a expiré.',
+      compute_work_not_ready:'L’agent n’a pas encore confirmé que le GPU est prêt.',
+      compute_lease_unavailable:'Le serveur ne peut plus confirmer le bail du GPU. Aucun traitement ne démarre.',
+      compute_full_duration_unavailable:'Il ne reste plus assez de temps pour la durée entière. Choisis un nouveau créneau.',
+      compute_batch_already_pending:'Un traitement est déjà en cours. Attends son résultat.',
+      compute_allocation_unavailable:'La carte réservée ne peut pas être vérifiée.',
+      invalid_compute_batch:'Le traitement n’accepte que deux vecteurs entiers valides de même longueur.',
+    };
+    throw new Error(details[body.error]
+      || ({401:'Connectez-vous à GPUbnb.',403:'Cette session n’est pas admise.',404:'Session Compute introuvable.'})[response.status]
+      || `Le serveur n’a pas accepté la demande (HTTP ${response.status}).`);
   }
   return response.json();
 }

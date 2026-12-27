@@ -127,7 +127,7 @@ test('generic compute start and metrics routes cannot bypass the Developer billi
   assert.equal(guards.length, 2);
 });
 
-test('the dev-bypass diagnostic reconciler never touches a booking with a real Developer session', async () => {
+test('the dev-bypass diagnostic reconciler never queues diagnostics for a Developer or Compute work session', async () => {
   const source = await readFile(new URL('../src/dev-booking-reconciler.ts', import.meta.url), 'utf8');
   const start = source.indexOf('const readyBookings = betaTestDevBypassActive() ? [] : await db.booking.findMany({');
   assert.ok(start >= 0);
@@ -135,8 +135,12 @@ test('the dev-bypass diagnostic reconciler never touches a booking with a real D
   const body = source.slice(start, end).replace(/\s+/g, '');
 
   assert.match(
+    source.replace(/\s+/g, ''),
+    /constDEVELOPER_SESSION_FILTER=\{machineWorkspace:\{workspace:\{slug:'developer'\}\},?\}asconst;/,
+  );
+  assert.match(
     body,
-    /workspaceSessions:\{none:\{machineWorkspace:\{workspace:\{slug:'developer'\}\}\}\}/,
-    'without this exclusion, this dev-test shortcut would run an unrelated GPU_DIAGNOSTIC job and mark a real Developer rental booking COMPLETED/DEGRADED out from under the renter',
+    /workspaceSessions:\{none:\{OR:\[DEVELOPER_SESSION_FILTER,\{connectionType:COMPUTE_BATCH_CONNECTION\}\]\}\}/,
+    'without this exclusion, this dev-test shortcut would run an unrelated GPU_DIAGNOSTIC job and mark a real Developer or Compute rental booking COMPLETED/DEGRADED out from under the renter',
   );
 });

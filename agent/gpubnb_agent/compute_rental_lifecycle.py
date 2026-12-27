@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import re
 import subprocess
+import threading
 from dataclasses import dataclass
 from typing import Any, Callable
 
@@ -27,6 +28,10 @@ _LABEL = "io.gpubnb.compute.session"
 _UUID = re.compile(r"GPU-[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 _SESSION = re.compile(r"[A-Za-z0-9_-]{1,128}")
 DockerRun = Callable[[list[str]], subprocess.CompletedProcess[str]]
+# The existing Host dispatches one Docker job at a time. Share a local
+# barrier between COMPUTE_BATCH and Compute preparation/cleanup, including
+# between the HTTP fallback and QUIC wake path through run_next_job.
+COMPUTE_RUNTIME_LOCK = threading.Lock()
 
 
 def compute_session_label(session_id: str) -> str:
@@ -134,6 +139,21 @@ class ComputeRentalLifecycle:
             self.preemption.probe.prove(spec.hardware_uuid)
         return spec
 
+    def verify_active_claim(self, authority_payload: dict[str, Any], session_id: str,
+                            phase: str) -> RentalResourceSpec:
+        """Check steady-state authority without disturbing an active GPU job."""
+        if phase not in {"READY", "RUNNING"}:
+            raise RuntimeError("compute_rental_wrong_phase")
+        spec = _exact_resource(authority_payload, session_id, phase)
+        with _resource_transition_lock(spec.resource_id):
+            claims = self.preemption.claims_for_session(session_id)
+            if len(claims) != 1:
+                raise RuntimeError("compute_rental_claim_missing_or_ambiguous")
+            _require_exact_claim(claims[0], spec)
+            if claims[0].state != "RENTAL_ACTIVE":
+                raise RuntimeError("compute_rental_claim_not_active")
+        return spec
+
     def prove_stopped(self, authority_payload: dict[str, Any], session_id: str) -> ComputeCleanupEvidence:
         """Prove cleanup with the persisted claim still holding the GPU."""
         spec = _exact_resource(authority_payload, session_id, "STOPPING")
@@ -151,6 +171,20 @@ class ComputeRentalLifecycle:
                 holder_id=spec.holder_id, lease_id=spec.lease_id, fencing_token=spec.fencing_token,
                 runtime_absent=True, session_storage_absent=True, gpu_quiescent=True,
             )
+
+    def verify_local_release(self, authority_payload: dict[str, Any], session_id: str,
+                             evidence: ComputeCleanupEvidence) -> None:
+        """Check a previously persisted release, never infer it from absence."""
+        spec = _exact_resource(authority_payload, session_id, "STOPPING")
+        if ((evidence.session_id, evidence.resource_id, evidence.holder_id, evidence.lease_id, evidence.fencing_token)
+                != (session_id, spec.resource_id, spec.holder_id, spec.lease_id, spec.fencing_token)):
+            raise RuntimeError("compute_rental_cleanup_receipt_mismatch")
+        with _resource_transition_lock(spec.resource_id):
+            if (self.preemption.claims_for_session(session_id)
+                    or spec.resource_id in self.preemption.claims.load()):
+                raise RuntimeError("compute_rental_local_release_not_proven")
+            self._require_runtime_absent(session_id)
+            self.preemption.probe.prove(spec.hardware_uuid)
 
     def release_after_server_ack(self, authority_payload: dict[str, Any], session_id: str,
                                  accepted_evidence: ComputeCleanupEvidence) -> ComputeCleanupEvidence:

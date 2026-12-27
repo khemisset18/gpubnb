@@ -8,6 +8,7 @@ from unittest.mock import Mock, patch
 
 from gpubnb_agent.cli import run_next_job
 from gpubnb_agent.compute_batch import _run_controlled
+from gpubnb_agent.gpu_rental_preemption import parse_rental_authority_sessions, resolve_session_resources
 
 IMAGE = "ghcr.io/khemisset18/compute-batch@sha256:" + "a" * 64
 GPU = "GPU-12345678-2222-3333-4444-555555555555"
@@ -17,7 +18,7 @@ RESULT = {"operation": "vector-add-i32", "elements": 2, "values": [5, -6], "gpuM
 
 
 class BatchJobFlowTests(unittest.TestCase):
-    def drive(self, *, session=None, config=None, cancelled=False, blocked=None, after_probe=None, deadline_seconds=90):
+    def drive(self, *, session=None, config=None, cancelled=False, blocked=None, after_probe=None, deadline_seconds=90, missing_claim=False):
         job = {
             "id": "job_test", "type": "COMPUTE_BATCH", "attemptId": "attempt_test", "leaseToken": "a" * 43,
             "parameters": {
@@ -65,13 +66,24 @@ class BatchJobFlowTests(unittest.TestCase):
             checkpoint()
             return RESULT
 
+        def verify(raw, sid, phase):
+            if missing_claim:
+                raise RuntimeError("compute_rental_claim_missing_or_ambiguous")
+            authority = parse_rental_authority_sessions(raw)
+            self.assertEqual(authority[sid]["status"], phase)
+            return resolve_session_resources(authority, sid)[0]
+
         with patch("gpubnb_agent.cli.agent_request", side_effect=request), patch(
             "gpubnb_agent.cli.NvidiaGpuQuiescenceProbe",
-        ) as probe, patch("gpubnb_agent.cli.run_compute_batch", side_effect=runner) as run:
+        ) as probe, patch("gpubnb_agent.cli.run_compute_batch", side_effect=runner) as run, patch(
+            "gpubnb_agent.cli.ComputeRentalLifecycle",
+        ) as lifecycle:
+            lifecycle.return_value.verify_active_claim.side_effect = verify
             if after_probe:
                 probe.return_value.prove.side_effect = after_probe
             run_next_job(Mock(), object(), "machine_test",
-                         config if config is not None else {"computeBatchImage": IMAGE}, event_sink=lambda _: None)
+                         config if config is not None else {"computeBatchImage": IMAGE, "computeLifecycleEnabled": True},
+                         event_sink=lambda _: None)
         return reports, run, probe.return_value.prove
 
     def test_batch_uses_separate_image_and_lease_and_reports_only_after_cleanup(self):
@@ -88,7 +100,9 @@ class BatchJobFlowTests(unittest.TestCase):
     def test_invalid_claim_expired_or_cancelled_job_never_calls_docker(self):
         for kwargs, status, code in (
             ({"session": {"id": SESSION}}, "FAILED", "workspace_image_admission_missing"),
-            ({"config": {}}, "FAILED", "workspace_image_not_admitted"),
+            ({"config": {}}, "FAILED", "compute_batch_lifecycle_disabled"),
+            ({"config": {"computeLifecycleEnabled": True}}, "FAILED", "workspace_image_not_admitted"),
+            ({"missing_claim": True}, "FAILED", "compute_rental_claim_missing_or_ambiguous"),
             ({"blocked": "rental_gpu_resource_quarantined"}, "FAILED", "rental_gpu_resource_quarantined"),
             ({"cancelled": True}, "CANCELLED", "rental_cancel_requested"),
             ({"deadline_seconds": 10}, "FAILED", "compute_batch_deadline_too_close"),

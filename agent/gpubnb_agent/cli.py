@@ -21,7 +21,9 @@ from typing import Any, Callable
 from . import __version__
 from ._build_info import BUILD_COMMIT
 from .client import ApiClient, agent_request, heartbeat
+from .compute_assignment_poll import POLL_INTERVAL_SECONDS, poll_compute_assignments
 from .compute_batch import MAX_JOB_SECONDS, run_compute_batch, validate_vector_add
+from .compute_rental_lifecycle import COMPUTE_RUNTIME_LOCK, ComputeRentalLifecycle
 from .gpu_rental_preemption import (
     NvidiaGpuQuiescenceProbe,
     TRANSIENT_QUIESCENCE_REASONS,
@@ -474,6 +476,19 @@ def heartbeat_loop(
     developer_image = workspace_image(config, "developer")
     job_thread: threading.Thread | None = None
     diagnostic_thread: threading.Thread | None = None
+    compute_stop = threading.Event()
+
+    def compute_stopping() -> bool:
+        return compute_stop.is_set() or (stop_event is not None and stop_event.is_set())
+
+    def supervise_compute() -> None:
+        while not compute_stopping():
+            try:
+                poll_compute_assignments(client(config), key, machine_id, config, emit, stopping=compute_stopping)
+            except Exception as exc:
+                emit({"event": "compute_assignment_poll_error", "type": type(exc).__name__})
+            if compute_stop.wait(POLL_INTERVAL_SECONDS):
+                return
 
     def gateway_error(exc: Exception) -> None:
         message = str(exc)[:300]
@@ -585,6 +600,8 @@ def heartbeat_loop(
     except Exception as exc:  # the switch must never stop heartbeats
         emit({"event": "boot_switch_error", "type": type(exc).__name__, "message": str(exc)[:300]})
     try:
+        if config.get("computeLifecycleEnabled") is True:
+            threading.Thread(target=supervise_compute, name="gpubnb-compute-lifecycle", daemon=True).start()
         while stop_event is None or not stop_event.is_set():
             try:
                 boot_report = None
@@ -627,6 +644,7 @@ def heartbeat_loop(
         print("Agent arrêté.")
         return 0
     finally:
+        compute_stop.set()
         emit({
             "event": "diagnostic_loop_stopped",
             "machineId": machine_id,
@@ -873,7 +891,14 @@ def run_next_job(
     else:
         image = workspace_image(config, workspace_slug)
     lease_thread.start()
+    compute_runtime_held = False
     try:
+        if batch_job:
+            if config.get("computeLifecycleEnabled") is not True:
+                raise RuntimeError("compute_batch_lifecycle_disabled")
+            if not COMPUTE_RUNTIME_LOCK.acquire(blocking=False):
+                raise RuntimeError("compute_batch_lifecycle_busy")
+            compute_runtime_held = True
         if batch_job or job.get("type") in {"WORKSPACE_PREPARE", "GPU_PROOF"}:
             # A rental launch runs only the image the API's admission authority
             # admitted for its session; without that admission nothing is pulled.
@@ -914,16 +939,12 @@ def run_next_job(
                     raise RuntimeError("compute_batch_job_control_unavailable")
                 checkpoint()
 
+            lifecycle = ComputeRentalLifecycle()
+
             def exact_resource() -> Any:
                 checkpoint()
                 raw = agent_request(api, key, machine_id, f"/agent/mining/{machine_id}/rental-authority", timeout=2)
-                authority = parse_rental_authority_sessions(raw)
-                specs = resolve_session_resources(authority, session["id"])
-                if len(specs) != 1:
-                    raise RuntimeError("compute_batch_requires_exactly_one_accelerator")
-                if authority[session["id"]]["status"] != "RUNNING":
-                    raise RuntimeError("compute_batch_work_session_not_running")
-                return specs[0]
+                return lifecycle.verify_active_claim(raw, session["id"], "RUNNING")
 
             confirm_job_control()
             if deadline - time.time() <= MAX_JOB_SECONDS:
@@ -1108,6 +1129,8 @@ def run_next_job(
         finally:
             emit({"event": "job_failed", "jobId": job_id, "attemptId": attempt_id, "message": str(exc)[:300]})
     finally:
+        if compute_runtime_held:
+            COMPUTE_RUNTIME_LOCK.release()
         lease_stop.set()
         lease_thread.join(timeout=2)
 

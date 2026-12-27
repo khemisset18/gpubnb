@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { BookingStatus, JobStatus, JobType, MachineOperational, ModerationStatus, PaymentStatus, SessionTerminationReason, WorkspaceSessionStatus } from '@prisma/client';
 import type { PrismaClient } from '@prisma/client';
+import { COMPUTE_BATCH_CONNECTION } from '../src/compute-batch-contract.js';
 
 process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL ??= 'postgresql://test:test@localhost:5432/test';
@@ -195,17 +196,17 @@ test('a stale diagnostic result cannot close a booking after a Developer session
   assert.equal(result.completed, 0);
   const jobQuery = calls.find(call => call.area === 'job.findMany');
   assert.ok(jobQuery);
-  const queryBooking = (jobQuery.args.where as {
-    booking: { workspaceSessions: { none: { machineWorkspace: { workspace: { slug: string } } } } };
-  }).booking;
-  assert.equal(queryBooking.workspaceSessions.none.machineWorkspace.workspace.slug, 'developer');
+  const queryBooking = (jobQuery.args.where as { booking: { workspaceSessions: unknown } }).booking;
+  const protectedSessions = { none: { OR: [
+    { machineWorkspace: { workspace: { slug: 'developer' } } },
+    { connectionType: COMPUTE_BATCH_CONNECTION },
+  ] } };
+  assert.deepEqual(queryBooking.workspaceSessions, protectedSessions);
 
   const bookingUpdate = calls.find(call => call.area === 'tx.booking.updateMany');
   assert.ok(bookingUpdate);
-  const atomicWhere = bookingUpdate.args.where as {
-    workspaceSessions: { none: { machineWorkspace: { workspace: { slug: string } } } };
-  };
-  assert.equal(atomicWhere.workspaceSessions.none.machineWorkspace.workspace.slug, 'developer');
+  const atomicWhere = bookingUpdate.args.where as { workspaceSessions: unknown };
+  assert.deepEqual(atomicWhere.workspaceSessions, protectedSessions, 'write must protect both work sessions after a race');
   assert.equal(calls.some(call => call.area === 'tx.machine.update'), false);
 });
 

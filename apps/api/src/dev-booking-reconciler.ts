@@ -20,6 +20,16 @@ const ACTIVE_DEVELOPER_SESSION_STATUSES: WorkspaceSessionStatus[] = [
   WorkspaceSessionStatus.RUNNING,
 ];
 
+// The legacy expiry sweep must not release an allocation while a renter's
+// runtime is still reserved, stopping, or quarantined pending cleanup proof.
+const HELD_DEVELOPER_SESSION_STATUSES: WorkspaceSessionStatus[] = [
+  WorkspaceSessionStatus.RESERVED,
+  ...ACTIVE_DEVELOPER_SESSION_STATUSES,
+  WorkspaceSessionStatus.STOP_REQUESTED,
+  WorkspaceSessionStatus.STOPPING,
+  WorkspaceSessionStatus.QUARANTINED,
+];
+
 const ACTIVE_WORKSPACE_PREPARE_JOB_STATUSES: JobStatus[] = [
   JobStatus.QUEUED,
   JobStatus.ASSIGNED,
@@ -366,7 +376,7 @@ export async function findExpiredActiveDeveloperBookings(db: PrismaClient, now: 
       // ever settling a booking that finished its rental normally. Scoped to only a LIVE
       // session, matching every other exclusivity guard in this file (see
       // reconcileDevelopmentBookings above).
-      workspaceSessions: { none: { OR: [{ ...DEVELOPER_SESSION_FILTER, status: { in: ACTIVE_DEVELOPER_SESSION_STATUSES } }, { connectionType: COMPUTE_BATCH_CONNECTION }] } },
+      workspaceSessions: { none: { OR: [{ ...DEVELOPER_SESSION_FILTER, status: { in: HELD_DEVELOPER_SESSION_STATUSES } }, { connectionType: COMPUTE_BATCH_CONNECTION }] } },
       // Real gap found live (2026-09-02): this booking's own endsAt is unrelated to how long
       // its GPU_PROOF verification actually takes - a booking reaches ACTIVE via the
       // GPU_DIAGNOSTIC bypass (above) while a separate, slower GPU_PROOF job (the one that
@@ -406,7 +416,7 @@ export async function reconcileExpiredActiveDeveloperBookings(
         where: {
           id: booking.id,
           status: BookingStatus.ACTIVE,
-          workspaceSessions: { none: { OR: [{ ...DEVELOPER_SESSION_FILTER, status: { in: ACTIVE_DEVELOPER_SESSION_STATUSES } }, { connectionType: COMPUTE_BATCH_CONNECTION }] } },
+          workspaceSessions: { none: { OR: [{ ...DEVELOPER_SESSION_FILTER, status: { in: HELD_DEVELOPER_SESSION_STATUSES } }, { connectionType: COMPUTE_BATCH_CONNECTION }] } },
           // Re-checked inside the transaction, not just the outer read above: a GPU_PROOF job
           // could be created (ensureComputePreparation) or start progressing in the gap
           // between that read and this write.

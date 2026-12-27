@@ -26,9 +26,15 @@ async function routeBody(): Promise<string> {
   return source.slice(route, routeEnd);
 }
 
-test('diagnostic_cleanup_unverified and gpu_proof_cleanup_unverified are both classified as cleanup-unverified', async () => {
+test('all three workspace cleanup-unverified codes are explicitly classified', async () => {
   const source = await readFile(new URL('../src/server.ts', import.meta.url), 'utf8');
-  assert.ok(source.includes("const CLEANUP_UNVERIFIED_ERROR_CODES=new Set(['diagnostic_cleanup_unverified','gpu_proof_cleanup_unverified']);"));
+  const definition = /const CLEANUP_UNVERIFIED_ERROR_CODES\s*=\s*new Set\(\[([\s\S]*?)\]\);/.exec(source);
+  assert.ok(definition, 'the job state API must keep an explicit cleanup error allowlist');
+  const entries = Array.from(definition[1]!.matchAll(/['"]([a-z_]+)['"]/g), (match) => match[1]).sort();
+  assert.deepEqual(entries, [
+    'compute_batch_cleanup_unverified', 'diagnostic_cleanup_unverified', 'gpu_proof_cleanup_unverified',
+  ]);
+  assert.match(await routeBody(), /cleanupUnverified=terminal&&!!body\.errorCode&&CLEANUP_UNVERIFIED_ERROR_CODES\.has\(body\.errorCode\)/);
 });
 
 test('a cleanup-unverified terminal report quarantines the machine (via the shared enterQuarantine helper) and marks it UNAVAILABLE', async () => {
@@ -66,7 +72,7 @@ test('quarantine is applied idempotently: guarded on moderationStatus already CL
 test('an unrelated errorCode never triggers automatic quarantine', async () => {
   const body = await routeBody();
   // The whole block is gated behind `if(cleanupUnverified)`, and cleanupUnverified is only
-  // true for the two known codes (asserted above) - any other errorCode (diagnostic_timeout,
+  // true for the three known codes (asserted above) - any other errorCode (diagnostic_timeout,
   // diagnostic_image_pull_failed, etc.) evaluates cleanupUnverified to false and the block
   // (including the enterQuarantine call) is skipped entirely.
   assert.ok(body.includes('if(cleanupUnverified){'));

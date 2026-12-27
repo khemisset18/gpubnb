@@ -74,3 +74,36 @@ envoi n’est pas une mise à disposition côté agent : seul le serveur peut
 l’autoriser. Un échec conserve la revendication ; aucun démarrage de mineur
 ni effacement de bail. Le test transporte la vraie requête signée vers un
 transport simulé ; aucun GPU ni serveur public n’a été utilisé.
+
+## Boucle agent derrière double opt-in
+
+La boucle de l'agent ne pollue pas la flotte existante : elle ne fait les
+requêtes Compute que si `computeLifecycleEnabled` vaut le booléen `true`
+en configuration locale **et** sous réserve des affectations renvoyées par
+le serveur pour cette machine. Elle tourne à part des heartbeats. Le poll
+`GET /agent/compute/:machineId/assignments` signe chaque demande et n'accepte
+que PREPARING, READY, RUNNING ou STOPPING, avec digest et échéance explicites.
+PREPARING lance l’attestation candidate ; READY/RUNNING rafraîchit l’autorité
+exacte sans sonder le GPU en service ni répéter la preuve. Le job Compute
+exige maintenant lui aussi cet opt-in et une revendication locale active
+correspondant à la ressource et au jeton serveur.
+
+STOPPING attend que le verrou d’exécution local soit libre : aucun batch du
+même processus ne peut démarrer entre la preuve et l’accusé. La fermeture
+du dispatcher et l’annulation des baux en cours demeurent obligatoires
+côté serveur. `POST …/cleanup` transporte la preuve. Seul l’accusé HTTPS
+exact `{accepted:true,sessionId,resourceReleased:false}` peut déclencher
+un nouvel examen avant le retrait local. Le journal JSON est remplacé
+atomiquement et synchronisé : le signal `POST …/release-confirmed` n’est
+émis qu’après retrait local réussi et écriture durable. Un signal sans
+réponse peut être réessayé même si l’assignation a disparu ; le serveur
+vérifie toujours le jeton et doit refuser tout bail différent. Seul
+`{accepted:true,sessionId,resourceReleased:true}` retire le reçu du journal.
+Si une panne sépare le retrait du claim de l’écriture de sa confirmation
+durable, l’agent ne déduit pas le succès de l’absence de claim et la
+réservation reste en attente de réconciliation. Aucun mineur n’est repris
+automatiquement par ces traitements.
+
+Le prototype ne prouve toujours aucun résultat physique. Ne pas activer
+sur un Host réel ou exposer au public sans les qualifications matérielles,
+licences, contrôles et preuves de bout en bout.

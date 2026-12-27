@@ -59,7 +59,7 @@ export function buildFreeComputeStagingAllocator(
       }
       await tx.booking.update({ where: { id: booking.id }, data: { status: 'FUNDED' } });
       const launch = await admitLaunch(tx, { bookingId: booking.id, machineWorkspaceId: workspace.id });
-      await tx.workspaceSession.create({ data: {
+      const session=await tx.workspaceSession.create({ select:{id:true}, data: {
         bookingId: booking.id, renterId: input.renterId, machineId: gate.machineId,
         machineWorkspaceId: workspace.id, admissionDecisionId: launch,
         status: 'PREPARING', isolationType: 'DOCKER', connectionType: COMPUTE_BATCH_CONNECTION,
@@ -67,6 +67,15 @@ export function buildFreeComputeStagingAllocator(
         preparationStep: 'WAITING_FOR_SEPARATE_GPU_PROOF',
         preparationRequestedAt: now, expiresAt: endsAt,
       }});
+      // A checked-out card stays held past the calendar end if the agent goes
+      // away. The exact mining resource is also the persistent admission
+      // guard used by the catalog and allocator, not a TTL-only Redis lock.
+      const resource=await tx.miningResource.updateMany({
+        where:{machineId:gate.machineId,acceleratorId:input.acceleratorId,kind:'GPU',
+          enabled:true,quarantined:false,activeRentalId:null},
+        data:{activeRentalId:session.id},
+      });
+      if(resource.count!==1)throw new FreeRentalPersistenceError('time_slot_unavailable');
       return {bookingId:booking.id,reservedEndsAtMs:endsAt.getTime()};
     } catch (error) {
       if (error instanceof AdmissionDeniedError) throw new FreeRentalPersistenceError('free_compute_runtime_not_qualified');

@@ -22,6 +22,8 @@ test('API defaults, example environment and agent refresh loop preserve the same
   assert.match(config, /JOB_RECLAIM_AFTER_SECONDS:\s*z\.coerce\.number\(\)\.int\(\)\.min\(30\)\.max\(300\)\.default\(90\)/);
   assert.match(envExample, /^JOB_RECLAIM_AFTER_SECONDS=90$/m);
   assert.doesNotMatch(envExample, /^JOB_RECLAIM_AFTER_SECONDS=45$/m);
-  assert.match(agentCli, /lease_stop\.wait\(10\)/);
-  assert.match(agentCli, /timeout=6\)/);
+  const refresh = /    def refresh_job_lease\(\) -> None:[\s\S]*?(?=\n    lease_thread =)/.exec(agentCli);
+  assert.ok(refresh, 'the lease safety timings must be asserted in the real refresh loop');
+  assert.match(refresh[0], /lease_stop\.wait\(2\) if batch_job else lease_stop\.wait\(10\)/);
+  assert.match(refresh[0], /agent_request\([\s\S]*?timeout=2 if batch_job else 6\)/);
 });
