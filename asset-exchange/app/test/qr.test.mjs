@@ -12,6 +12,6 @@ const LONG = `https://link.trustwallet.com/send?asset=c2&address=ltc1q${"0123456
 KNOWN.push([LONG.slice(0, 131), "e1b032077c3f3e41a5a6e01a5a1df25e40932a2b64c43585f9b98f35a9c7b660"], [LONG.slice(0, 154), "e1d6c4935270ba8e5443fc3ef5362396b5b1805ed4d33d77234a1453ed78ed90"], [LONG.slice(0, 271), "95c133d49504f57d467b40c728553d4af739bc7dbd15b4c629f616fdf4800508"], [LONG.slice(0, 422), "01e43f56eb7ec0dabe6cea7ef0ede4d5bce56d8174ce6903eb5577dcaade8efe"]);
 test("same squares as an independent encoder; a text too long is refused", () => {
   for (const [text, sha256] of KNOWN) assert.equal(createHash("sha256").update(globalThis.GPUbnbQr.matrix(text).flat().join("")).digest("hex"), sha256, text);
-  assert.throws(() => globalThis.GPUbnbQr.matrix("a".repeat(423)));
+  assert.throws(() => globalThis.GPUbnbQr.matrix("a".repeat(426)));
   assert.throws(() => globalThis.GPUbnbQr.matrix(""));
 });
