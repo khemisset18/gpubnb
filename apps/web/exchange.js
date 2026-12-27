@@ -152,8 +152,11 @@ const outside = GPUbnbWallets.create(window, () => { if (state) { drawOutside();
 // Official pages only. What each one can do here is what this program can do with it, not what the wallet can do elsewhere.
 const KNOWN = [["Trust Wallet", "https://trustwallet.com/browser-extension", "ETH et SOL"], ["Phantom", "https://phantom.com/download", "SOL et ETH"], ["MetaMask", "https://metamask.io/download", "ETH"],
   ["Rabby Wallet", "https://rabby.io", "ETH"], ["Coinbase Wallet", "https://www.coinbase.com/wallet/downloads", "ETH"], ["Solflare", "https://www.solflare.com/download", "SOL"], ["Backpack", "https://backpack.app/download", "SOL"]];
-// No Pearl wallet can be connected to a page: they pay, receive and are refunded by address. None was tried here with real coins.
-const PEARL = [["Pearl Desktop", "https://github.com/pearl-research-labs/pearl/releases/tag/pearl-wallet-v3.0.0", "Officiel. Windows, Mac, Linux. Des utilisateurs Windows signalent une synchronisation bloquée"],
+// Keshi and Oyster can be connected (exchange-wallets.js, from their public code); the others pay, receive and are refunded
+// by address. None was tried here with real coins.
+const PEARL = [["Keshi", "https://chromewebstore.google.com/detail/mmjkdbdkgikbhbgcmpaaahhjhmdknpnb", "Bouton Connecter. Chrome. Code public, envoi sans commission"],
+  ["Oyster", "https://chromewebstore.google.com/detail/oyster/phkleoeejaahbafhlhokhlfhphjoiimi", "Bouton Connecter. Chrome. Code public, très récent"],
+  ["Pearl Desktop", "https://github.com/pearl-research-labs/pearl/releases/tag/pearl-wallet-v3.0.0", "Officiel. Windows, Mac, Linux. Des utilisateurs Windows signalent une synchronisation bloquée"],
   ["Pearl web", "https://compute.pearlresearch.ai/wallet", "Officiel. Dans le navigateur, avec un compte"],
   ["Pearl Hub", "https://apps.apple.com/app/id6777132941", "iPhone, iPad, Mac"],
   ["Pearlet", "https://pearlet.io", "Android et iPhone. Très récent"],
@@ -175,14 +178,14 @@ function listWallets() {
   const found = outside.detectWallets();
   const missing = KNOWN.filter(([name]) => !found.some((w) => w.name.toLowerCase().startsWith(name.toLowerCase().split(" ")[0])));
   $("wallet-list").replaceChildren(
-    found.length ? el("ul", { class: "ex-wallets" }, ...found.map((w) => el("li", {}, w.icon && el("img", { src: w.icon, alt: "", width: 28, height: 28 }), el("span", {}, el("b", {}, w.name), el("small", {}, `${ticker(w.chain)} — recevoir et être remboursé`)),
+    found.length ? el("ul", { class: "ex-wallets" }, ...found.map((w) => el("li", {}, w.icon && el("img", { src: w.icon, alt: "", width: 28, height: 28 }), el("span", {}, el("b", {}, w.name), el("small", {}, `${ticker(w.chain)} — payer, recevoir et être remboursé`)),
       w.connected ? el("span", { class: "ok-text" }, "connecté") : el("button", { type: "button", class: "button button-primary ex-small", onclick: (e) => connect(w, e.target) }, "Connecter"))))
       : el("p", {}, "Aucun portefeuille trouvé dans ce navigateur. Installez-en un, puis rechargez cette page."),
     missing.length && el("details", { open: !found.length }, el("summary", {}, "Pas encore installés"), el("ul", { class: "ex-wallets" }, ...missing.map(([name, link, coins]) =>
       el("li", {}, el("span", {}, el("b", {}, name), el("small", {}, coins)), el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Ouvrir le site"))))) || "",
-    el("details", {}, el("summary", {}, "Portefeuilles pour le PRL (Pearl)"), el("p", { class: "ex-note" }, "Ils marchent par copie de l'adresse, sans connexion. GPUbnb ne les a pas essayés et n'est lié à aucun. Essayez d'abord avec une toute petite somme."),
+    el("details", {}, el("summary", {}, "Portefeuilles pour le PRL (Pearl)"), el("p", { class: "ex-note" }, "Keshi et Oyster se connectent à cette page, en argent réel seulement. Les autres marchent par copie de l'adresse. GPUbnb ne les a pas essayés et n'est lié à aucun. Essayez d'abord avec une toute petite somme."),
       el("ul", { class: "ex-wallets" }, ...PEARL.map(([name, link, about]) => el("li", {}, el("span", {}, el("b", {}, name), el("small", {}, about)), el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Ouvrir le site"))))),
-    el("p", { class: "ex-note" }, "BTC, LTC, DOGE, ZEC, BCH et PRL : pas de connexion à faire. Au moment de payer, la page donne une adresse, un montant et un code à scanner. Pour recevoir, collez l'adresse de votre portefeuille."));
+    el("p", { class: "ex-note" }, "BTC, LTC, DOGE, ZEC et BCH (Trust Wallet, Ledger…) : pas de connexion à faire. Au moment de payer, la page donne une adresse, un montant et un code à scanner. Pour recevoir, collez l'adresse de votre portefeuille."));
 }
 async function connect(w, button) {
   button.disabled = true;
@@ -223,26 +226,28 @@ async function payoutOf(list, button) {
 // Pay from the wallet of this computer, or straight from another one to the contract of the swap.
 function payFrom(chain) {
   const list = el("select", { id: "pay-from" }, el("option", { value: "here" }, "Mon portefeuille ici"));
-  list.append(el("option", { value: "outside" }, `Un autre portefeuille (${{ ethereum: "Trust Wallet, MetaMask, Phantom", solana: "Phantom, Trust Wallet, Solflare", pearl: "Pearl Desktop, Pearl Hub, Pearlet" }[chain] ?? "Trust Wallet, Ledger"}…)`));
+  list.append(el("option", { value: "outside" }, `Un autre portefeuille (${{ ethereum: "Trust Wallet, MetaMask, Phantom", solana: "Phantom, Trust Wallet, Solflare", pearl: "Keshi, Oyster, Pearl Desktop" }[chain] ?? "Trust Wallet, Ledger"}…)`));
   return { list, node: el("label", { for: "pay-from" }, `Payer les ${ticker(chain)} avec`, list), outside: () => list.value === "outside" };
+}
+async function payWith(s, x, button) {
+  const amount = money(s.pay.amount, s.pay.chain, 18);
+  const ok = await ask("Payer cet échange ?", [el("dl", { class: "ex-summary" }, ...summary([["Portefeuille", `${x.name}, ${short(x.address)}`], ["Montant", amount], ["Réseau", x.expected], ["Contrat de l'échange", el("code", { class: "ex-address" }, s.pay.to)], ["Commission GPUbnb", "0 %"]])),
+    el("p", {}, "Votre portefeuille va vous montrer la même adresse et le même montant. S'ils sont différents, refusez.")], "Ouvrir mon portefeuille");
+  if (!ok || asked.has(s.id)) return;
+  asked.add(s.id);
+  await run(button, async () => {
+    try {
+      const deposit = s.pay.chain === "solana" ? (await post("/api/pay-solana", { id: s.id, payer: x.address })).transaction : undefined;
+      return await outside.sendPayment(x.key, { to: s.pay.to, amount: BigInt(s.pay.amount), data: s.pay.data, deposit, turn: x.turn });
+    } catch (error) { if (!error.unsure) asked.delete(s.id); throw error; }
+  }, "Paiement envoyé. L'échange continue dès que le réseau le confirme.");
+  shown.delete("running");
 }
 const asked = new Set(); // swaps whose payment was given to a wallet: never offered twice by this page
 function payBoxConnected(s) {
   const amount = money(s.pay.amount, s.pay.chain, 18);
   const ready = outside.getSessions().filter((x) => x.chain === s.pay.chain && x.address);
-  const pay = async (x, button) => {
-    const ok = await ask("Payer cet échange ?", [el("dl", { class: "ex-summary" }, ...summary([["Portefeuille", `${x.name}, ${short(x.address)}`], ["Montant", amount], ["Réseau", x.expected], ["Contrat de l'échange", el("code", { class: "ex-address" }, s.pay.to)], ["Commission GPUbnb", "0 %"]])),
-      el("p", {}, "Votre portefeuille va vous montrer la même adresse et le même montant. S'ils sont différents, refusez.")], "Ouvrir mon portefeuille");
-    if (!ok || asked.has(s.id)) return;
-    asked.add(s.id);
-    await run(button, async () => {
-      try {
-        const deposit = s.pay.chain === "solana" ? (await post("/api/pay-solana", { id: s.id, payer: x.address })).transaction : undefined;
-        return await outside.sendPayment(x.key, { to: s.pay.to, amount: BigInt(s.pay.amount), data: s.pay.data, deposit, turn: x.turn });
-      } catch (error) { if (!error.unsure) asked.delete(s.id); throw error; }
-    }, "Paiement envoyé. L'échange continue dès que le réseau le confirme.");
-    shown.delete("running");
-  };
+  const pay = (x, button) => payWith(s, x, button);
   return el("div", { class: "ex-pay" }, el("h2", {}, `À vous de payer : ${amount}`),
     asked.has(s.id) ? el("p", { class: "wait-text" }, "Demande donnée à votre portefeuille. Attente du réseau : ne payez pas une deuxième fois.")
       : el("div", { class: "ex-actions" }, ...(ready.length ? ready.map((x) => (x.ready ? el("button", { class: "button button-primary", onclick: (e) => pay(x, e.target) }, `Payer avec ${x.name}`)
@@ -254,7 +259,10 @@ function payBox(s) {
   if (["ethereum", "solana"].includes(s.pay.chain)) return payBoxConnected(s);
   const amount = units(s.pay.amount, s.pay.chain, 18).replace(/\u202f/g, "");
   const copy = (text, label) => el("button", { type: "button", class: "button button-secondary", onclick: (e) => navigator.clipboard.writeText(text).then(() => { e.target.textContent = "Copié"; }, () => say("Copie impossible : sélectionnez le texte.", "bad")) }, label);
-  return el("div", { class: "ex-pay" }, el("h2", {}, `À vous de payer : ${amount} ${ticker(s.pay.chain)}`), GPUbnbQr.svg(s.pay.to), el("code", { class: "ex-address" }, s.pay.to),
+  const connected = outside.getSessions().filter((x) => x.chain === s.pay.chain && x.ready);
+  if (asked.has(s.id)) return el("div", { class: "ex-pay" }, el("p", { class: "wait-text" }, "Demande donnée à votre portefeuille. Attente du réseau : ne payez pas une deuxième fois."));
+  return el("div", { class: "ex-pay" }, el("h2", {}, `À vous de payer : ${amount} ${ticker(s.pay.chain)}`),
+    connected.length > 0 && el("div", { class: "ex-actions" }, ...connected.map((x) => el("button", { class: "button button-primary", onclick: (e) => payWith(s, x, e.target) }, `Payer avec ${x.name}`))), GPUbnbQr.svg(s.pay.to), el("code", { class: "ex-address" }, s.pay.to),
     el("div", { class: "ex-actions" }, copy(s.pay.to, "Copier l'adresse"), copy(amount, "Copier le montant")),
     el("p", { class: "ex-alert" }, `Envoyez exactement ce montant, une seule fois, avant ${clock(s.pay.before * 1000)}. Les frais du réseau s'ajoutent dans votre portefeuille. Un paiement en double peut être perdu. ${isReal() ? "ARGENT RÉEL : un envoi ne peut pas être annulé." : isPublic() ? "Pièces de test seulement." : "Réseau d'essai privé : jamais de vraies pièces."}`),
     el("p", { class: "ex-note" }, "C'est l'adresse du contrat de l'échange, elle ne sert qu'une fois. Elle disparaît d'ici dès que votre paiement est vu."));

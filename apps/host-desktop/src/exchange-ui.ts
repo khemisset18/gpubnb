@@ -67,7 +67,7 @@ const bind = (): void => {
     if (warning) warning.hidden = false;
   });
   document.querySelectorAll<HTMLButtonElement>('[data-exchange-page]').forEach((button) => button.addEventListener('click', () => {
-    void openUrl(`http://127.0.0.1:${Number(button.dataset.exchangePage)}/`).catch(() => message('Le navigateur n’a pas pu s’ouvrir automatiquement.', 'error'));
+    void openUrl(`http://localhost:${Number(button.dataset.exchangePage)}/`).catch(() => message('Le navigateur n’a pas pu s’ouvrir automatiquement.', 'error'));
   }));
   document.querySelectorAll<HTMLButtonElement>('[data-exchange-action]').forEach((button) => button.addEventListener('click', () => {
     document.querySelectorAll<HTMLButtonElement>('[data-exchange-action]').forEach((other) => { other.disabled = true; });

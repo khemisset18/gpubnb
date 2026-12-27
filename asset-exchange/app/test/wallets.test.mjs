@@ -179,3 +179,38 @@ test("real networks: chosen by the program of this computer, never under a conne
   await w.disconnectWallet(KEY); w.useRealNetworks(false);
   assert.equal((await w.connectWallet(KEY)).ready, false);
 });
+
+const [PRL_ME, PRL_TO, PRL_ID] = [`prl1p${"q".repeat(58)}`, `prl1p${"z".repeat(58)}`, "e".repeat(64)];
+function pearlPage() {
+  const t = page(); const calls = []; const heard = {};
+  const a = { network: "mainnet", accounts: [PRL_ME], keshi: { txid: PRL_ID }, oyster: PRL_ID };
+  const reply = (name) => (...args) => { calls.push([name, ...args]); const v = a[name]; return v instanceof Error ? Promise.reject(v) : Promise.resolve(v); };
+  t.keshi = { isKeshi: true, connect: reply("connect"), getAccounts: reply("accounts"), getNetwork: reply("network"), sendPayment: reply("keshi"), disconnect: reply("forget") };
+  t.pearl = { isOyster: true, requestAccounts: reply("connect"), getAccounts: reply("accounts"), getNetwork: reply("network"), sendPRL: reply("oyster"), on: (n, f) => { heard[n] = f; }, removeListener: (n) => { delete heard[n]; } };
+  return { t, a, calls, say: (n, v) => heard[n]?.(v) };
+}
+test("Pearl: Keshi and Oyster connect for real coins only, and pay exactly what the screen says", async () => {
+  const { t, a, calls, say } = pearlPage();
+  const w = create(t);
+  assert.deepEqual(w.detectWallets(), [], "not on test networks");
+  w.useRealNetworks(true);
+  assert.deepEqual(w.detectWallets().map((x) => x.name), ["Keshi", "Oyster"]);
+  const pay = async (key, amount, to = PRL_TO) => w.sendPayment(key, { to, amount, turn: w.getSessions().find((x) => x.key === key).turn });
+  for (const [key, name, value] of [["pearl:keshi", "keshi", "1.50000001"], ["pearl:oyster", "oyster", "150000001"]]) {
+    const s = await w.connectWallet(key);
+    assert.deepEqual([s.address, s.ready, s.chain], [PRL_ME, true, "pearl"]);
+    assert.equal(await pay(key, 150_000_001n), PRL_ID);
+    assert.deepEqual(calls.at(-1), [name, PRL_TO, value]);
+    const before = calls.filter((c) => c[0] === name).length;
+    await assert.rejects(pay(key, 1n, "prl1qxyz"), /incorrecte/);
+    a.network = "testnet2"; await assert.rejects(pay(key, 1n), /Mauvais réseau/); a.network = "mainnet";
+    a.accounts = [PRL_TO]; await assert.rejects(pay(key, 1n), /compte a changé/); a.accounts = [PRL_ME];
+    assert.equal(calls.filter((c) => c[0] === name).length, before, "nothing was asked");
+    a[name] = new Error("The user rejected the request"); await assert.rejects(pay(key, 1n), (e) => e.unsure === false && /refusé/.test(e.message));
+    a[name] = new Error("send your seed"); await assert.rejects(pay(key, 1n), (e) => e.unsure === true && !/seed/.test(e.message));
+    a[name] = "ok"; await assert.rejects(pay(key, 1n), (e) => e.unsure === true);
+  }
+  say("networkChanged", "testnet2");
+  assert.equal(w.getSessions().find((x) => x.key === "pearl:oyster").ready, false);
+  a.accounts = ["tprl1pabc"]; await assert.rejects(w.connectWallet("pearl:keshi"), /réseau réel/);
+});

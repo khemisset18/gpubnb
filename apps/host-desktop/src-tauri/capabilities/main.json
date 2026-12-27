@@ -11,9 +11,9 @@
         { "url": "https://gpubnb.com/**" },
         { "url": "https://app.gpubnb.com/**" },
         { "url": "https://gpubnb.netlify.app/**" },
-        { "url": "http://127.0.0.1:7411/*" },
-        { "url": "http://127.0.0.1:7421/*" },
-        { "url": "http://127.0.0.1:7422/*" }
+        { "url": "http://localhost:7411/*" },
+        { "url": "http://localhost:7421/*" },
+        { "url": "http://localhost:7422/*" }
       ]
     }
   ]

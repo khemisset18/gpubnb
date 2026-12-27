@@ -54,7 +54,7 @@ stop_all() {
   echo "Un programme refuse de s'arrêter. Redémarrez Windows : rien ne sera perdu."
 }
 wait_for() { for _ in $(seq "$2"); do grep -q '^ready' "$1" 2> /dev/null && return 0; grep -q Traceback "$1" 2> /dev/null && return 1; sleep 1; done; return 1; }
-open_page() { [ -n "${GPUBNB_NO_BROWSER:-}" ] || (cd /mnt/c && cmd.exe /c start "" "http://127.0.0.1:$PAGE/") > /dev/null 2>&1; }
+open_page() { [ -n "${GPUBNB_NO_BROWSER:-}" ] || (cd /mnt/c && cmd.exe /c start "" "http://localhost:$PAGE/") > /dev/null 2>&1; }
 link_file() { # <hub directory> <port> <file>: who the guardian is, for a new wallet or one of an earlier version
   grep -q '"guardian"' "$3" 2> /dev/null || printf '{"host":"127.0.0.1","port":%s,"token":"%s","guardian":"%s"}' "$2" "$(cat "$1/token")" "$(cat "$1/guardian.pub")" > "$3"
 }
@@ -72,7 +72,7 @@ start_agent() {
 }
 stay() {
   trap 'stop_all; exit 0' INT TERM HUP
-  echo; echo "Page de l'échange : http://127.0.0.1:$PAGE/"
+  echo; echo "Page de l'échange : http://localhost:$PAGE/"
   echo "LAISSEZ CETTE FENÊTRE OUVERTE. Pour arrêter : ARRETER, ou Ctrl+C ici."
   open_page
   while sleep 5; do [ -n "$(pids)" ] || { echo "Arrêté."; exit 0; }; done
@@ -170,7 +170,7 @@ essai() { # essai: both people of a swap on this PC, one page each. reel: one pe
     wait_for "$LOGS/personne-$u.log" 20 || { echo "La page n'a pas démarré :"; tail -n 5 "$LOGS/personne-$u.log"; stop_all; exit 1; }
   done
   if [ "$1" = reel ]; then echo "Carnet d'offres commun, sur Internet : l'autre personne démarre la même chose sur son ordinateur."; stay; fi
-  echo; echo "Première personne : http://127.0.0.1:7421/"; echo "Deuxième personne : http://127.0.0.1:7422/"
+  echo; echo "Première personne : http://localhost:7421/"; echo "Deuxième personne : http://localhost:7422/"
   PAGE=7422 open_page; PAGE=7421; stay
 }
 check() {

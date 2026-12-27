@@ -1,17 +1,19 @@
 // Outside wallets (MetaMask, Trust Wallet, Phantom, Rabby...) for the exchange page. Test networks, unless the program of
 // this computer was opened for real coins: the page then says so before any wallet is connected (useRealNetworks).
-// Finds them with the public standards: EIP-6963 for Ethereum, Wallet Standard for Solana. It never asks for a recovery
+// Finds them with the public standards: EIP-6963 for Ethereum, Wallet Standard for Solana. Pearl has no standard: two wallets
+// with public code are known by the object they put in the page (Keshi: window.keshi, Oyster: window.pearl), real coins only. It never asks for a recovery
 // phrase or a key, keeps nothing on disk, and signs nothing by itself: the wallet shows and confirms every request.
 // A wallet names itself, and any extension can take the name of another: a name is shown, never trusted.
 (function (root) {
   "use strict";
   const TEST = { ethereum: { id: "0xaa36a7", name: "Sepolia" }, solana: { id: "solana:devnet", name: "Devnet" } };
-  const REAL = { ethereum: { id: "0x1", name: "Ethereum" }, solana: { id: "solana:mainnet", name: "Solana" } };
+  const REAL = { ethereum: { id: "0x1", name: "Ethereum" }, solana: { id: "solana:mainnet", name: "Solana" }, pearl: { id: "mainnet", name: "Pearl" } };
   // What this file can do, not what was tried with a real wallet. 1 connection, 2 address, 3 ordinary payment, 4 swap signature, 5 settlement and refund, 6 recovery.
-  const LEVELS = { ethereum: 4, solana: 4 };
+  const LEVELS = { ethereum: 4, solana: 4, pearl: 3 };
   const WORDS = { 4001: "Vous avez refusé dans le portefeuille.", 4100: "Le portefeuille n'a pas autorisé cette page.",
     4200: "Ce portefeuille ne sait pas le faire.", 4900: "Le portefeuille est déconnecté.", "-32002": "Une demande attend déjà dans le portefeuille : ouvrez-le." };
   const EVM = /^0x[0-9a-fA-F]{40}$/;
+  const PRL = /^prl1p[02-9ac-hj-np-z]{58}$/;
   const SOL = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
   // The only contract call ever asked for: lock(hash, claimer, refunder, time) of the swap contract. No approval, no token.
   const DEPOSIT = /^0x799f212b[0-9a-f]{256}$/;
@@ -26,7 +28,7 @@
   async function told(work, payment) { // a wallet's own text is never shown: it could say anything
     try { return await work(); } catch (error) {
       if (error instanceof WalletError) throw error;
-      const code = WORDS[error?.code] ? error.code : /reject|denied|cancel/i.test(String(error?.message)) ? 4001 : 0;
+      const code = WORDS[error?.code] ? error.code : /reject|denied|cancel/i.test(String(error?.message)) ? 4001 : /connect first|only after you click|invalid payment/i.test(String(error?.message)) ? 4100 : 0;
       throw Object.assign(new WalletError(WORDS[code] ?? (payment ? "Réponse peu claire. Regardez l'historique du portefeuille avant de recommencer." : "Le portefeuille n'a pas répondu correctement.")), { code });
     }
   }
@@ -93,10 +95,22 @@
     };
     target.addEventListener("wallet-standard:register-wallet", (event) => { if (typeof event.detail === "function") event.detail({ register }); });
 
+    // The same few questions for both Pearl wallets. Amounts are in the smallest unit (8 decimals).
+    const decimal = (v) => `${v / 100_000_000n}.${String(v % 100_000_000n).padStart(8, "0")}`;
+    function findPearl() {
+      const { keshi, pearl } = target;
+      if (keshi?.isKeshi && typeof keshi.sendPayment === "function") add({ key: "pearl:keshi", chain: "pearl", name: "Keshi", icon: null, talk: {
+        connect: () => keshi.connect(), accounts: () => keshi.getAccounts(), network: () => keshi.getNetwork(), pay: (to, amount) => keshi.sendPayment(to, decimal(amount)), forget: () => keshi.disconnect?.() } });
+      if (pearl?.isOyster && typeof pearl.sendPRL === "function") add({ key: "pearl:oyster", chain: "pearl", name: "Oyster", icon: null, talk: {
+        connect: () => pearl.requestAccounts(), accounts: () => pearl.getAccounts(), network: () => pearl.getNetwork(), pay: (to, amount) => pearl.sendPRL(to, String(amount)),
+        on: (name, act) => { pearl.on?.(name, act); return () => pearl.removeListener?.(name, act); } } });
+    }
+
     function detectWallets() {
+      if (NETWORKS.pearl) findPearl();
       target.dispatchEvent(new target.Event("eip6963:requestProvider"));
       target.dispatchEvent(new target.CustomEvent("wallet-standard:app-ready", { detail: { register } }));
-      return [...found.values()].map(({ key, chain, name, icon }) => ({ key, chain, name, icon, connected: sessions.has(key) }));
+      return [...found.values()].filter((w) => NETWORKS[w.chain]).map(({ key, chain, name, icon }) => ({ key, chain, name, icon, connected: sessions.has(key) }));
     }
 
     // Each change of account or network gives a new number: what was prepared with the old one is refused.
@@ -122,6 +136,14 @@
         on("accountsChanged", (list) => moved(session, { address: EVM.test(list?.[0]) ? list[0] : null }));
         on("chainChanged", (id) => moved(session, { network: String(id).toLowerCase() }));
         on("disconnect", () => moved(session, { network: null }));
+      } else if (entry.chain === "pearl") {
+        need(NETWORKS.pearl, "Le PRL ne se connecte qu'en argent réel.");
+        const { talk } = entry;
+        await told(() => talk.connect());
+        const accounts = await told(() => talk.accounts());
+        need(PRL.test(accounts?.[0]), "Le portefeuille n'a donné aucune adresse Pearl du réseau réel.");
+        Object.assign(session, { address: accounts[0], network: String(await told(() => talk.network())) });
+        if (talk.on) session.off.push(talk.on("accountsChanged", (list) => moved(session, { address: PRL.test(list?.[0]) ? list[0] : null })), talk.on("networkChanged", (id) => moved(session, { network: String(id) })));
       } else {
         const f = entry.wallet.features;
         const { accounts } = await told(() => f["standard:connect"].connect());
@@ -146,6 +168,7 @@
       const entry = found.get(key);
       // Best effort: not every wallet can forget a page by itself.
       if (entry.chain === "ethereum") entry.provider.request({ method: "wallet_revokePermissions", params: [{ eth_accounts: {} }] })?.catch?.(() => {});
+      else if (entry.chain === "pearl") Promise.resolve().then(() => entry.talk.forget?.()).catch(() => {});
       else entry.wallet.features["standard:disconnect"]?.disconnect?.()?.catch?.(() => {});
     }
 
@@ -196,6 +219,20 @@
           const [done] = await signed(() => send({ account, transaction, chain: NETWORKS.solana.id }));
           if (done?.signature?.length !== 64) throw Object.assign(new WalletError("Réponse illisible. Regardez l'historique du portefeuille avant de recommencer."), { unsure: true });
           return Array.from(done.signature, (x) => x.toString(16).padStart(2, "0")).join("");
+        } finally { paying.delete(key); }
+      }
+      if (session.chain === "pearl") {
+        need(PRL.test(to), "Adresse Pearl incorrecte.");
+        paying.add(key);
+        try {
+          const { talk } = found.get(key);
+          const [network, accounts] = await told(() => Promise.all([talk.network(), talk.accounts()])); // asked again now: Keshi announces no change
+          need(network === NETWORKS.pearl.id, "Mauvais réseau : choisissez le réseau réel (mainnet) dans le portefeuille.");
+          need(accounts?.[0] === session.address && session.turn === turn, "Le compte a changé. Reconnectez ce portefeuille.");
+          const done = await signed(() => talk.pay(to, amount));
+          const id = typeof done === "string" ? done : done?.txid;
+          if (!/^[0-9a-f]{64}$/i.test(id)) throw Object.assign(new WalletError("Réponse illisible. Regardez l'historique du portefeuille avant de recommencer."), { unsure: true });
+          return id;
         } finally { paying.delete(key); }
       }
       need(EVM.test(to), "Adresse Ethereum incorrecte.");
