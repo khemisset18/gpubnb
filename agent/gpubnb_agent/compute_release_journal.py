@@ -41,6 +41,15 @@ class ComputeReleaseJournal:
             raise RuntimeError("compute_release_journal_full")
         self._save(records)
 
+    def supersede(self, receipt: ComputeReleaseRecord) -> None:
+        """Replace evidence taken under an expired lease, never a done release."""
+        records = self._load()
+        existing = records.get(receipt.evidence.session_id)
+        if existing is None or existing.local_claim_released or receipt.local_claim_released:
+            raise RuntimeError("compute_release_journal_conflict")
+        records[receipt.evidence.session_id] = receipt
+        self._save(records)
+
     def remove(self, receipt: ComputeReleaseRecord) -> None:
         records = self._load()
         if records.get(receipt.evidence.session_id) != receipt or not receipt.local_claim_released:

@@ -40,7 +40,7 @@ export function setFreeRentalOptIn(db: Db, input: {listingId: string; actorId: s
 
 export function persistFreeRentalRequest(db: Db, input: {
   listingId: string; renterId: string; durationMinutes: number;
-  startsAtMs: number; expiresAtMs: number; nowMs: number;
+  startsAtMs: number; expiresAtMs: number; nowMs: number; startsOnAcceptance?: boolean;
 }) {
   return runBookingTransaction(db, async tx => {
     const listing = await tx.gpuListing.findUnique({where: {id: input.listingId}, select: listingSelect});
@@ -53,7 +53,7 @@ export function persistFreeRentalRequest(db: Db, input: {
       listingId: request.listingId, ownerId: request.ownerId, renterId: request.renterId,
       durationMinutes: request.durationMinutes, requestedAt: new Date(request.requestedAtMs),
       startsAt: new Date(request.startsAtMs), endsAt: new Date(request.endsAtMs),
-      expiresAt: new Date(request.expiresAtMs),
+      expiresAt: new Date(request.expiresAtMs), startsOnAcceptance: input.startsOnAcceptance === true,
     }});
   }, transaction);
 }
@@ -78,7 +78,12 @@ export type AdmitAndAllocateFreeCompute = (tx: Prisma.TransactionClient, input: 
 
 // Private Compute may reserve a bounded grace period before the first access.
 // The renter still gets exactly the requested duration, not this extra time.
-export const FREE_COMPUTE_ACTIVATION_GRACE_MS = 120_000;
+// Two minutes were not enough for the agent to prepare the card and for a person to
+// come back to the page. An unopened session is stopped at the end of this period.
+export const FREE_COMPUTE_ACTIVATION_GRACE_MS = 15 * 60_000;
+// Start of an immediate request after its acceptance: long enough for the transaction
+// (and its serializable retries) to commit before the slot begins.
+const IMMEDIATE_START_DELAY_MS = 10_000;
 
 export function persistFreeRentalDecision(db: Db, input: {
   requestId: string; actorId: string; decision: 'ACCEPT' | 'REFUSE'; nowMs: number;
@@ -89,7 +94,15 @@ export function persistFreeRentalDecision(db: Db, input: {
       SELECT "id" FROM "FreeGpuRentalRequest" WHERE "id" = ${input.requestId} AND "ownerId" = ${input.actorId} FOR UPDATE
     `;
     if (locked.length !== 1) throw new FreeRentalPersistenceError('request_not_found');
-    const row = await tx.freeGpuRentalRequest.findUniqueOrThrow({where: {id: input.requestId}});
+    let row = await tx.freeGpuRentalRequest.findUniqueOrThrow({where: {id: input.requestId}});
+    // Rolled back with the rest of the transaction when the acceptance is refused.
+    if (input.decision === 'ACCEPT' && row.startsOnAcceptance && row.status === 'PENDING'
+        && input.nowMs < row.expiresAt.getTime()) {
+      const startsAt = new Date(Math.max(input.nowMs, Date.now()) + IMMEDIATE_START_DELAY_MS);
+      row = await tx.freeGpuRentalRequest.update({where: {id: row.id}, data: {
+        startsAt, expiresAt: startsAt, endsAt: new Date(startsAt.getTime() + row.durationMinutes * 60_000),
+      }});
+    }
     // Serialize opt-ins and free acceptances for the same listing. Existing
     // paid/existing listings on the same GPU must still go through the database
     // resource exclusion constraints in the adapter.

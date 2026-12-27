@@ -1,0 +1,260 @@
+// Physical end-to-end run of the free Compute rental, on this computer's real GPU.
+// Not part of CI: it needs an idle NVIDIA card, Docker, and a disposable PostgreSQL
+// and Redis on localhost. The real API (src/server.ts) and the real agent (python -m
+// gpubnb_agent) run as processes and talk over HTTPS; two accounts use only the HTTP
+// routes of the web pages. The installed GPUbnb Host and the public site are untouched.
+//
+//   DATABASE_URL=… REDIS_URL=… npx tsx test/physical/free-compute-two-accounts.ts <workdir> [stop] [outage] [expiry] [serve]
+//
+// <workdir>/tls must hold key.pem and cert.pem for localhost, and the image must exist
+// locally as ghcr.io/khemisset18/compute-batch.
+import assert from 'node:assert/strict';
+import { execFile, execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
+import { createWriteStream, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { request as httpRequest } from 'node:http';
+import { createServer } from 'node:https';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { PrismaClient } from '@prisma/client';
+import { Redis } from 'ioredis';
+import { createExactGpuListing } from '../../src/rental-listing-service.js';
+
+const [workdir, ...names] = process.argv.slice(2);
+if (!workdir) throw new Error('workdir required');
+if (new URL(process.env.DATABASE_URL!).hostname !== 'localhost') throw new Error('disposable local database required');
+const scenarios = names.length ? names : ['stop', 'outage', 'expiry'];
+const apiDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const agentDir = join(apiDir, '..', '..', 'agent');
+const repository = 'ghcr.io/khemisset18/compute-batch';
+const API_PORT = 38_410, TLS_PORT = 38_443;
+const base = `https://localhost:${TLS_PORT}`;
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'; // This script only; the agent verifies the certificate.
+const started = Date.now();
+const say = (text: string) => console.log(`[${((Date.now() - started) / 1000).toFixed(1).padStart(6)}s] ${text}`);
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+async function until<T>(label: string, seconds: number, probe: () => Promise<T | null | undefined | false>): Promise<T> {
+  const deadline = Date.now() + seconds * 1000;
+  while (Date.now() < deadline) { const value = await probe(); if (value) return value; await sleep(1000); }
+  throw new Error(`timeout: ${label}`);
+}
+
+const digest = execFileSync('docker', ['image', 'ls', '--digests', '--no-trunc', '--format', '{{.Digest}}', repository], { encoding: 'utf8' }).trim().split(/\s+/)[0]!;
+const [gpuName, gpuDriver, gpuUuid] = execFileSync('nvidia-smi', ['--query-gpu=name,driver_version,uuid', '--format=csv,noheader'], { encoding: 'utf8' }).trim().split(/\s*,\s*/);
+
+// Same registry format and checks as production, for this exact card, driver and image.
+const admission = join(workdir, 'admission');
+mkdirSync(join(admission, 'evidence'), { recursive: true });
+const note = Buffer.from(`local physical run: ${gpuName} ${gpuDriver} ${digest}\n`);
+const evidence = { sha256: createHash('sha256').update(note).digest('hex'), uri: 'local:physical-run' };
+writeFileSync(join(admission, 'evidence', evidence.sha256), note);
+const empty = (commercial: boolean) => ({ commercial, hardware: [], drivers: [], engines: [], images: [] });
+writeFileSync(join(admission, 'registry.json'), JSON.stringify({ schema: 1, revocations: [], profiles: {
+  OPEN: empty(true), LICENSED: empty(true), EXPERIMENTAL: { commercial: false,
+    hardware: [{ id: 'hw', vendor: 'NVIDIA', model: gpuName, minVramMiB: 1024, evidence }],
+    drivers: [{ id: 'drv', vendor: 'NVIDIA', version: gpuDriver, hardware: ['hw'], evidence }],
+    engines: [{ id: 'engine', workspace: 'compute', version: '1', hardware: ['hw'], drivers: ['drv'], evidence }],
+    images: [{ id: 'image', workspace: 'compute', engine: 'engine', digest, evidence, licences: { policy: 'open', report: evidence, grants: [] } }] },
+} }));
+
+const db = new PrismaClient();
+const redis = new Redis(process.env.REDIS_URL!);
+await redis.flushall();
+const secret = randomBytes(32).toString('hex');
+const children: ChildProcess[] = [];
+let agent: ChildProcess | null = null;
+const configDir = join(workdir, 'agent-config');
+rmSync(configDir, { recursive: true, force: true });
+mkdirSync(configDir, { recursive: true });
+const agentEnv = { ...process.env, GPUBNB_CONFIG_DIR: configDir, PYTHONPATH: agentDir, PYTHONIOENCODING: 'utf-8' };
+const agentLog = join(workdir, 'agent.log'), apiLog = join(workdir, 'api.log');
+// Asynchronous: the HTTPS proxy the agent talks to lives in this same process.
+const python = (args: string[], tolerate = false) => new Promise<void>((resolve, reject) => execFile('python', ['-m', 'gpubnb_agent', ...args],
+  { cwd: agentDir, env: agentEnv, encoding: 'utf8' }, (error, stdout) => (error && !tolerate ? reject(new Error(`${args[0]}: ${stdout.slice(-600)} ${error.message}`)) : resolve())));
+
+function startApi(machineId?: string) {
+  const child = spawn(process.execPath, ['--import', 'tsx', 'src/server.ts'], { cwd: apiDir, stdio: ['ignore', 'pipe', 'pipe'], env: {
+    ...process.env, NODE_ENV: 'development', PORT: String(API_PORT), API_BIND_HOST: '127.0.0.1', SESSION_SECRET: secret,
+    INTERNAL_SERVICE_TOKEN: randomBytes(24).toString('hex'), PLATFORM_WALLET: '11111111111111111111111111111111',
+    SOLANA_CLUSTER: 'devnet', ALLOW_MAINNET: 'false', ESCROW_PROGRAM_ID: 'NOT_DEPLOYED_YET', BETA_TEST_DEV_BYPASS: 'true',
+    ADMISSION_REGISTRY_PATH: join(admission, 'registry.json'), HEARTBEAT_OFFLINE_SECONDS: '300',
+    ...(machineId ? { STAGING_COMPUTE_ENABLE_LIFECYCLE: 'true', STAGING_COMPUTE_MACHINE_ID: machineId, STAGING_COMPUTE_IMAGE_DIGEST: digest } : {}),
+  } });
+  const log = createWriteStream(apiLog, { flags: 'a' });
+  child.stdout!.pipe(log); child.stderr!.pipe(log);
+  children.push(child);
+  return child;
+}
+const healthy = () => until('API health', 90, async () => (await fetch(`${base}/health`).catch(() => null))?.ok);
+function startAgent() {
+  agent = spawn('python', ['-m', 'gpubnb_agent', '_run'], { cwd: agentDir, env: agentEnv, stdio: ['ignore', 'pipe', 'pipe'] });
+  const log = createWriteStream(agentLog, { flags: 'a' });
+  agent.stdout!.pipe(log); agent.stderr!.pipe(log);
+}
+async function killAgent() {
+  const child = agent!;
+  agent = null;
+  child.kill('SIGKILL');
+  await new Promise(resolve => child.once('exit', resolve));
+  rmSync(join(configDir, 'agent.pid'), { force: true });
+}
+const proxy = createServer({ key: readFileSync(join(workdir, 'tls/key.pem')), cert: readFileSync(join(workdir, 'tls/cert.pem')) }, (req, res) => {
+  const forward = httpRequest({ host: '127.0.0.1', port: API_PORT, method: req.method, path: req.url, headers: req.headers }, answer => {
+    res.writeHead(answer.statusCode!, answer.headers); answer.pipe(res);
+  });
+  forward.on('error', () => { res.writeHead(502); res.end(); });
+  req.pipe(forward);
+});
+
+async function account(name: string, canHost: boolean) {
+  const wallet = `${name}_${randomBytes(5).toString('hex')}`;
+  const user = await db.user.create({ data: { wallet, pseudonym: wallet, canHost } });
+  const token = randomBytes(32).toString('base64url'), now = new Date().toISOString();
+  await redis.set(`session:${createHmac('sha256', secret).update(token).digest('hex')}`, JSON.stringify({ userId: user.id, wallet, createdAt: now, lastSeenAt: now }), 'EX', 7200);
+  const call = async (method: string, path: string, body?: unknown, expected = [200, 201, 202]) => {
+    const response = await fetch(base + path, { method, headers: { cookie: `gpubnb_session=${token}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    const text = await response.text();
+    assert.ok(expected.includes(response.status), `${method} ${path} -> ${response.status} ${text.slice(0, 300)}`);
+    return text ? JSON.parse(text) : null;
+  };
+  return { user, call, token };
+}
+type Account = Awaited<ReturnType<typeof account>>;
+
+let failed = false;
+try {
+  await new Promise<void>(resolve => proxy.listen(TLS_PORT, '127.0.0.1', resolve));
+  const first = startApi();
+  await healthy();
+  const owner = await account('owner', true), renter = await account('renter', false);
+
+  // The agent links and reports exactly as an installed Host does.
+  writeFileSync(join(configDir, 'config.json'), JSON.stringify({}));
+  await python(['setup', '--api-url', base], true); // Exits 1 until the machine is linked.
+  const patch = (values: object) => {
+    const path = join(configDir, 'config.json');
+    writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, 'utf8')), ...values }));
+  };
+  patch({ apiUrl: base, caFile: join(workdir, 'tls/cert.pem'), intervalSeconds: 5, computeLifecycleEnabled: true, computeBatchImage: `${repository}@${digest}` });
+  const { code } = await owner.call('POST', '/machines/link-code', {});
+  await python(['link', code]);
+  const machine = await db.machine.findFirstOrThrow({ where: { ownerId: owner.user.id } });
+  first.kill();
+  await new Promise(resolve => first.once('exit', resolve));
+  startApi(machine.id);
+  await healthy();
+  startAgent();
+  const accelerator = await until('GPU reported by the agent', 90, () => db.accelerator.findFirst({ where: { machineId: machine.id } }));
+  say(`agent linked, reports ${accelerator.model} driver ${accelerator.driverVersion}`);
+  assert.equal(accelerator.hardwareUuid.toLowerCase(), gpuUuid!.toLowerCase());
+  // The separate GPU diagnostic already passed on this machine; it is not what is tested here.
+  await db.machine.update({ where: { id: machine.id }, data: { lastCudaProbeOk: true, verifiedAt: new Date() } });
+  await db.accelerator.update({ where: { id: accelerator.id }, data: { isolationVerified: true, verifiedAt: new Date() } });
+  const listing = await until('listing published', 60, () => createExactGpuListing(db, { ownerId: owner.user.id, machineId: machine.id, acceleratorId: accelerator.id,
+    title: 'GTX 1650 - essai local', description: 'Essai physique local de la location gratuite', hourlySol: 0.01, now: new Date(), heartbeatStaleAfterSeconds: 300 })
+    .catch(error => { say(`publication: ${error.message} ${JSON.stringify(error.details ?? {})}`); return null; }));
+
+  const card = () => db.miningResource.findFirstOrThrow({ where: { machineId: machine.id, kind: 'GPU' }, select: { activeRentalId: true, quarantined: true } });
+  const phase = async (id: string) => (await db.workspaceSession.findUniqueOrThrow({ where: { id } })).status;
+  async function rent(): Promise<string> {
+    await renter.call('POST', `/staging/free-rental-listings/${listing.id}/requests`, { durationMinutes: 5 });
+    const { requests } = await owner.call('GET', '/staging/free-rental-requests');
+    const pending = requests.find((row: { status: string }) => row.status === 'PENDING');
+    await owner.call('POST', `/staging/free-rental-requests/${pending.id}/decision`, { decision: 'ACCEPT' });
+    const mine = (await renter.call('GET', '/staging/free-rental-requests')).requests.find((row: { id: string }) => row.id === pending.id);
+    const id = mine.session.id as string;
+    say('  request accepted, session created');
+    await until('GPU proven ready by the agent', 120, async () => await phase(id) === 'READY');
+    say('  READY (proof computed on the card)');
+    const session = await until('slot open', 30, () => renter.call('POST', `/workspace-sessions/${id}/compute-activate`, {}, [200, 409]).then(value => value.status === 'RUNNING' && value));
+    assert.equal(Date.parse(session.expiresAt) - Date.parse(session.startedAt), 300_000);
+    say('  RUNNING, full five minutes granted');
+    return id;
+  }
+  async function compute(id: string, who: Account = renter) {
+    const a = Array.from({ length: 4096 }, () => Math.floor(Math.random() * 2e6) - 1e6), b = a.map(() => Math.floor(Math.random() * 2e6) - 1e6);
+    const job = await who.call('POST', `/workspace-sessions/${id}/compute-batches`, { operation: 'vector-add-i32', a, b });
+    const done = await until('GPU result', 90, async () => (await who.call('GET', `/workspace-sessions/${id}/compute-batches`)).jobs
+      .find((row: { id: string; status: string }) => row.id === job.id && ['COMPLETED', 'FAILED', 'QUARANTINED', 'CANCELLED', 'TIMED_OUT'].includes(row.status)));
+    assert.equal(done.status, 'COMPLETED', JSON.stringify(done).slice(0, 400));
+    assert.deepEqual(JSON.parse(done.result.metrics.valuesJson), a.map((value, index) => value + b[index]!));
+    say(`  4096 additions computed on the GPU and verified (${done.result.metrics.gpuMemoryBytes} bytes of GPU buffers)`);
+  }
+  async function released(id: string) {
+    await until('verified release', 120, async () => await phase(id) === 'COMPLETED');
+    const state = await card();
+    assert.deepEqual(state, { activeRentalId: null, quarantined: false });
+    assert.equal((await db.machine.findUniqueOrThrow({ where: { id: machine.id } })).moderationStatus, 'CLEAR');
+    const label = createHash('sha256').update(id).digest('hex');
+    assert.equal(execFileSync('docker', ['ps', '-aq', '--filter', `label=io.gpubnb.compute.session=${label}`], { encoding: 'utf8' }).trim(), '');
+    say('  cleaned, card released');
+  }
+
+  // Refusals first: closed listing, and an owner renting the own card.
+  await renter.call('POST', `/staging/free-rental-listings/${listing.id}/requests`, { durationMinutes: 5 }, [409]);
+  await owner.call('PUT', `/staging/free-rental-listings/${listing.id}/opt-in`, { enabled: true });
+  await owner.call('POST', `/staging/free-rental-listings/${listing.id}/requests`, { durationMinutes: 5 }, [409]);
+  await renter.call('POST', `/staging/free-rental-listings/${listing.id}/requests`, { durationMinutes: 4 }, [400]);
+  await renter.call('POST', `/staging/free-rental-listings/${listing.id}/requests`, { durationMinutes: 1601 }, [400]);
+  assert.equal((await renter.call('GET', `/rental/listings/${listing.id}/workspaces`)).freeRentalRequests, true);
+
+  if (scenarios.includes('stop')) {
+    say('SCENARIO renter stops early');
+    const id = await rent();
+    await compute(id);
+    await owner.call('POST', `/workspace-sessions/${id}/compute-batches`, { operation: 'vector-add-i32', a: [1], b: [2] }, [409]);
+    await renter.call('POST', `/workspace-sessions/${id}/stop`, {});
+    await released(id);
+  }
+  if (scenarios.includes('outage')) {
+    say('SCENARIO agent killed for 45 s, then owner stops; same card rented again');
+    const id = await rent();
+    await killAgent();
+    say('  agent killed');
+    await sleep(45_000);
+    startAgent();
+    say('  agent restarted');
+    await sleep(15_000);
+    await compute(id);
+    await owner.call('POST', `/workspace-sessions/${id}/stop`, {});
+    await released(id);
+  }
+  if (scenarios.includes('expiry')) {
+    say('SCENARIO normal expiry after five minutes');
+    const id = await rent();
+    await compute(id);
+    const { expiresAt } = await db.workspaceSession.findUniqueOrThrow({ where: { id } });
+    const left = (seconds: number) => sleep(Math.max(0, expiresAt.getTime() - seconds * 1000 - Date.now()));
+    await left(100);
+    await compute(id);
+    // No calculation may start in the last 40 seconds: it could outlive the session.
+    await left(30);
+    assert.equal(await phase(id), 'RUNNING');
+    await renter.call('POST', `/workspace-sessions/${id}/compute-batches`, { operation: 'vector-add-i32', a: [1], b: [2] }, [409]);
+    say('  late calculation refused, session still open');
+    await released(id);
+    const { endedAt } = await db.workspaceSession.findUniqueOrThrow({ where: { id } });
+    assert.ok(endedAt! >= expiresAt, 'the session must not end before its full duration');
+  }
+  assert.equal(await db.payment.count({ where: { booking: { listingId: listing.id } } }), 0);
+  assert.equal(await db.booking.count({ where: { listingId: listing.id, OR: [{ quotedLamports: { not: 0 } }, { depositSignature: { not: null } }] } }), 0);
+  say('PASS: no payment, no deposit, every scenario released the card');
+  if (scenarios.includes('serve')) {
+    writeFileSync(join(workdir, 'serve.json'), JSON.stringify({ listing: listing.id, owner: owner.token, renter: renter.token, api: `http://localhost:${API_PORT}` }));
+    say('serving');
+    await sleep(30 * 60_000);
+  }
+} catch (error) {
+  failed = true;
+  console.error(error);
+  const sessions = await db.workspaceSession.findMany({ orderBy: { createdAt: 'desc' }, take: 2, select: { id: true, status: true, preparationStep: true, connectionMetadata: true } });
+  console.error(JSON.stringify(sessions));
+} finally {
+  if (agent) await killAgent();
+  for (const child of children) child.kill();
+  proxy.close();
+  await redis.quit();
+  await db.$disconnect();
+  process.exit(failed ? 1 : 0);
+}

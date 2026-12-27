@@ -10,17 +10,21 @@
   <script defer src="compute-batch.js"></script>
 </head>
 <body>
-  <header class="site-header"><a class="brand" href="/">GPUbnb</a></header>
+  <header class="site-header">
+    <a class="brand" href="/"><span class="brand-mark">G</span><span>GPUbnb</span></a>
+    <a class="button button-secondary" href="free-rental.html">Mes locations gratuites</a>
+  </header>
   <main class="section shell">
     <h1>Travail Compute</h1>
     <p id="computeNotice" aria-live="polite">Vérification de la session…</p>
-    <p>Opération autorisée : addition de deux vecteurs entiers. Saisissez des valeurs séparées par des virgules.</p>
+    <p>Le calcul tourne sur la carte louée. Opération disponible pour l’instant : l’addition de deux listes de nombres entiers, séparés par des virgules.</p>
+    <p>Le temps loué ne commence qu’au clic sur « Ouvrir la session Compute ».</p>
     <button id="computeActivate" type="button" class="button button-primary" disabled>Ouvrir la session Compute</button>
     <form id="computeForm">
-      <label for="computeA">Vecteur A</label>
-      <textarea id="computeA" required maxlength="48000" placeholder="1, -2, 3"></textarea>
-      <label for="computeB">Vecteur B</label>
-      <textarea id="computeB" required maxlength="48000" placeholder="4, 5, 6"></textarea>
+      <label for="computeA">Liste A</label>
+      <textarea id="computeA" required maxlength="48000">1, 2, 3, 4</textarea>
+      <label for="computeB">Liste B</label>
+      <textarea id="computeB" required maxlength="48000">10, 20, 30, 40</textarea>
       <button id="computeRun" type="submit" class="button button-primary" disabled>Lancer le traitement GPU</button>
     </form>
     <button id="computeStop" type="button" class="button button-secondary" disabled>Arrêter la session</button>

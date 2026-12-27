@@ -18,13 +18,16 @@ export const computeBatchMetrics = z.object({
 
 type Gate = {
   NODE_ENV: string; SOLANA_CLUSTER: string; ALLOW_MAINNET: string; ESCROW_PROGRAM_ID: string;
+  FREE_COMPUTE_PUBLIC_ENABLED?: string | undefined;
   STAGING_COMPUTE_MACHINE_ID?: string | undefined; STAGING_COMPUTE_IMAGE_DIGEST?: string | undefined;
 };
 export function computeStagingGate(config: Gate) {
   const machineId = config.STAGING_COMPUTE_MACHINE_ID;
   const digest = config.STAGING_COMPUTE_IMAGE_DIGEST;
+  const environment = ['development', 'test'].includes(config.NODE_ENV)
+    || (config.NODE_ENV === 'production' && config.FREE_COMPUTE_PUBLIC_ENABLED === 'true');
   if (!machineId || !digest || !/^sha256:[a-f0-9]{64}$/.test(digest)
-      || !['development', 'test'].includes(config.NODE_ENV) || config.SOLANA_CLUSTER !== 'devnet'
+      || !environment || config.SOLANA_CLUSTER !== 'devnet'
       || config.ALLOW_MAINNET !== 'false' || config.ESCROW_PROGRAM_ID !== 'NOT_DEPLOYED_YET') return null;
   return { machineId, digest };
 }

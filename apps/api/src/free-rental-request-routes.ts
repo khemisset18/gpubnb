@@ -2,6 +2,8 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import { FREE_RENTAL_MAX_MINUTES, FREE_RENTAL_MIN_MINUTES, FreeRentalRequestError } from './free-rental-request.js';
+import { COMPUTE_BATCH_CONNECTION } from './compute-batch-contract.js';
+import { ensureCompatibleMachineWorkspace } from './machine-workspace-catalog.js';
 import {
   FreeRentalPersistenceError, persistFreeRentalDecision, persistFreeRentalRequest, setFreeRentalOptIn,
   type AdmitAndAllocateFreeCompute,
@@ -10,6 +12,8 @@ import {
 type Identify = (request: FastifyRequest, reply: FastifyReply) => Promise<{ userId: string } | null | undefined>;
 const ids = z.object({ id: z.string().cuid() });
 const rateLimit = { max: 10, timeWindow: '1 minute' } as const;
+// How long the owner may take to accept a request that starts on acceptance.
+const IMMEDIATE_REQUEST_TTL_MS = 60 * 60_000;
 
 export function registerFreeRentalRequestRoutes(app: FastifyInstance, db: PrismaClient, identify: Identify,
     machineId: string, qualifiedAllocator?: AdmitAndAllocateFreeCompute) {
@@ -25,6 +29,18 @@ export function registerFreeRentalRequestRoutes(app: FastifyInstance, db: Prisma
     const { enabled } = z.object({enabled:z.boolean()}).strict().parse(request.body);
     const listing = await db.gpuListing.findFirst({where:{id,machineId,ownerId:user.userId},select:{id:true}});
     if (!listing) return reply.code(404).send({error:'listing_unavailable'});
+    if (enabled) {
+      // The owner's opt-in is also the owner's authorisation of the Compute Workspace.
+      try {
+        const workspace = await ensureCompatibleMachineWorkspace(db,machineId,'compute');
+        await db.machineWorkspace.update({where:{id:workspace.id},data:{enabledByOwner:true}});
+      } catch (error) {
+        if (error instanceof Error && error.message === 'compute_workspace_incompatible') {
+          return reply.code(409).send({error:'free_compute_runtime_not_qualified'});
+        }
+        throw error;
+      }
+    }
     try { return await setFreeRentalOptIn(db,{listingId:id,actorId:user.userId,enabled}); }
     catch (error) { return failure(reply,error); }
   });
@@ -33,16 +49,17 @@ export function registerFreeRentalRequestRoutes(app: FastifyInstance, db: Prisma
     if (!user) return;
     const { id } = ids.parse(request.params);
     const payload = z.object({ durationMinutes:z.number().int().min(FREE_RENTAL_MIN_MINUTES).max(FREE_RENTAL_MAX_MINUTES),
-      startsAt:z.string().datetime() }).strict().safeParse(request.body);
+      startsAt:z.string().datetime().optional() }).strict().safeParse(request.body);
     if (!payload.success) return reply.code(400).send({error:'invalid_free_rental_request'});
     const listing = await db.gpuListing.findFirst({where:{id,machineId},select:{id:true}});
     if (!listing) return reply.code(404).send({error:'listing_unavailable'});
-    const nowMs = Date.now(), startsAtMs = Date.parse(payload.data.startsAt);
+    const nowMs = Date.now(), startsOnAcceptance = payload.data.startsAt === undefined;
+    const startsAtMs = payload.data.startsAt === undefined ? nowMs+IMMEDIATE_REQUEST_TTL_MS : Date.parse(payload.data.startsAt);
     // Requests should not live indefinitely. They also cannot be approved at or after their start.
     const expiresAtMs = Math.min(nowMs+86_400_000,startsAtMs);
     try {
       return reply.code(201).send(await persistFreeRentalRequest(db,{
-        listingId:id,renterId:user.userId,startsAtMs,expiresAtMs,nowMs,durationMinutes:payload.data.durationMinutes,
+        listingId:id,renterId:user.userId,startsAtMs,expiresAtMs,nowMs,startsOnAcceptance,durationMinutes:payload.data.durationMinutes,
       }));
     } catch (error) { return failure(reply,error); }
   });
@@ -52,9 +69,18 @@ export function registerFreeRentalRequestRoutes(app: FastifyInstance, db: Prisma
     const rows = await db.freeGpuRentalRequest.findMany({
       where:{listing:{machineId},OR:[{renterId:user.userId},{ownerId:user.userId}]},
       orderBy:{requestedAt:'desc'},take:60,
-      select:{id:true,renterId:true,ownerId:true,listingId:true,status:true,durationMinutes:true,startsAt:true,expiresAt:true,bookingId:true},
+      select:{id:true,renterId:true,ownerId:true,listingId:true,status:true,durationMinutes:true,startsAt:true,expiresAt:true,startsOnAcceptance:true,bookingId:true,
+        listing:{select:{title:true}},renter:{select:{pseudonym:true}},
+        booking:{select:{workspaceSessions:{where:{connectionType:COMPUTE_BATCH_CONNECTION},select:{id:true,status:true},take:1}}}},
     });
-    return { acceptanceAvailable:!!qualifiedAllocator, requests:rows.map(({ownerId,renterId,...row})=>({...row,role:ownerId===user.userId?'owner':'renter'})) };
+    const listings = await db.gpuListing.findMany({
+      where:{machineId,ownerId:user.userId,status:'ACTIVE',resourceMode:'SELECTED_ACCELERATORS'},
+      select:{id:true,title:true,freeRentalEnabled:true},take:20,
+    });
+    return { acceptanceAvailable:!!qualifiedAllocator, listings,
+      requests:rows.map(({ownerId,renterId:_renter,listing,renter,booking,...row})=>({...row,
+        role:ownerId===user.userId?'owner':'renter',listingTitle:listing.title,renterName:renter.pseudonym,
+        session:booking?.workspaceSessions[0]??null})) };
   });
   app.post('/staging/free-rental-requests/:id/decision', {config:{rateLimit}}, async(request,reply)=>{
     const user = await identify(request,reply);

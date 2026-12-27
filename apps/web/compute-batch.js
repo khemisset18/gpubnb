@@ -13,6 +13,18 @@ let session = null;
 let poll = null;
 const terminal = new Set(['COMPLETED','FAILED','CANCELLED','TIMED_OUT','QUARANTINED']);
 
+const sessionLabel = {
+  PREPARING:'Le GPU se prépare sur l’ordinateur du propriétaire (environ une minute)…',
+  READY:'Le GPU est prêt. Ouvrez la session pour démarrer votre temps.',
+  STOP_REQUESTED:'Arrêt demandé : nettoyage du GPU en cours…', STOPPING:'Nettoyage du GPU en cours…',
+  COMPLETED:'Session terminée. Le GPU a été nettoyé et libéré.',
+  QUARANTINED:'Session fermée, mais le nettoyage n’a pas été confirmé.',
+};
+const jobLabel = {
+  QUEUED:'en attente de l’ordinateur hôte', ASSIGNED:'reçu par l’ordinateur hôte', PREPARING:'préparation', RUNNING:'calcul en cours',
+  COMPLETED:'terminé', FAILED:'échec', CANCELLED:'annulé', CANCEL_REQUESTED:'annulation', TIMED_OUT:'temps dépassé',
+};
+
 function parseVector(input) {
   const values = input.split(',').map(part => part.trim());
   if (!values.length || values.length > 4096 || values.some(part => !/^-?\d{1,7}$/.test(part)
@@ -29,8 +41,8 @@ async function request(path, data) {
       compute_session_unavailable:'La session n’est plus disponible pour ce compte ou son admission a expiré.',
       compute_work_not_ready:'L’agent n’a pas encore confirmé que le GPU est prêt.',
       compute_lease_unavailable:'Le serveur ne peut plus confirmer le bail du GPU. Aucun traitement ne démarre.',
-      compute_full_duration_unavailable:'Il ne reste plus assez de temps pour la durée entière. Choisis un nouveau créneau.',
-      compute_batch_already_pending:'Un traitement est déjà en cours. Attends son résultat.',
+      compute_full_duration_unavailable:'Il ne reste plus assez de temps pour la durée entière. Demandez un nouveau créneau.',
+      compute_batch_already_pending:'Un traitement est déjà en cours. Attendez son résultat.',
       compute_allocation_unavailable:'La carte réservée ne peut pas être vérifiée.',
       invalid_compute_batch:'Le traitement n’accepte que deux vecteurs entiers valides de même longueur.',
     };
@@ -56,10 +68,10 @@ function render(header) {
   stop.disabled = sending || terminal.has(session.status) || ['STOPPING','STOP_REQUESTED'].includes(session.status);
   notice.textContent = session.status === 'RUNNING'
     ? `Session active · ${Math.floor(seconds / 60)} min ${seconds % 60} s restantes.`
-    : `État de la session : ${session.status}.`;
+    : sessionLabel[session.status] || `État de la session : ${session.status}.`;
   jobs.replaceChildren(...header.jobs.map(job => {
     const item = element('article', '');
-    item.append(element('h3', `Traitement : ${job.status}`));
+    item.append(element('h3', `Traitement : ${jobLabel[job.status] || job.status}`));
     const metrics = job.result?.metrics;
     if (job.status === 'COMPLETED' && metrics?.containerCleaned === true && metrics?.gpuQuiescent === true) {
       item.append(element('p', `${metrics.elements} résultats · ${metrics.gpuMemoryBytes} octets de buffers GPU.`),

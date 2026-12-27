@@ -47,7 +47,11 @@ const schema = z.object({
   // Empty by default. Configuration is not admission; the registry still needs independently verified evidence.
   BETA_FREE_COMPUTE_LISTING_ID: z.string().cuid().optional(),
   BETA_FREE_COMPUTE_IMAGE_DIGEST: z.string().regex(/^sha256:[a-f0-9]{64}$/).optional(),
-  // Private Devnet qualification only. Production mode can never queue these jobs.
+  // Free Compute rental between two accounts, for one exact machine and one pinned image.
+  // Refused in production unless FREE_COMPUTE_PUBLIC_ENABLED is also set; always 0 SOL,
+  // Devnet without escrow. Configuration is not admission: the registry must still
+  // qualify the exact card, driver and image.
+  FREE_COMPUTE_PUBLIC_ENABLED: z.enum(['true','false']).default('false'),
   STAGING_COMPUTE_ENABLE_LIFECYCLE: z.enum(['true','false']).default('false'),
   STAGING_COMPUTE_MACHINE_ID: z.string().cuid().optional(),
   STAGING_COMPUTE_IMAGE_DIGEST: z.string().regex(/^sha256:[a-f0-9]{64}$/).optional(),

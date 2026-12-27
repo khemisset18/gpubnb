@@ -88,7 +88,13 @@ def poll_compute_assignments(
 
     def advance_stop(sid: str) -> None:
         record = journal.get(sid) if secure_ack else None
-        if record is None:
+        refenced = False
+        if record is None or not record.local_claim_released:
+            # With a journalled release and no claim left, refence() would take
+            # the card again: only a claim that still exists may move forward.
+            if record is None or coordinator.preemption.claims_for_session(sid):
+                refenced = coordinator.refence(authority_snapshot(), sid, "STOPPING") is True
+        if record is None or refenced:
             receipt = coordinator.prove_stopped(authority_snapshot(), sid)
             if stopping():
                 return
@@ -100,8 +106,11 @@ def poll_compute_assignments(
                     or ack != {"accepted": True, "sessionId": sid, "resourceReleased": False}
                     or ack.get("accepted") is not True or ack.get("resourceReleased") is not False):
                 return
-            record = ComputeReleaseRecord(receipt, local_claim_released=False)
-            journal.put(record)
+            previous, record = record, ComputeReleaseRecord(receipt, local_claim_released=False)
+            if previous is None:
+                journal.put(record)
+            else:
+                journal.supersede(record)
         if not record.local_claim_released:
             if stopping():
                 return
@@ -127,7 +136,13 @@ def poll_compute_assignments(
             if phase in {"READY", "RUNNING"}:
                 # The server's existing rental authority extends only its exact
                 # lease; do not preempt or sample a GPU running a renter job.
-                coordinator.verify_active_claim(authority_snapshot(), sid, phase)
+                snapshot = authority_snapshot()
+                if COMPUTE_RUNTIME_LOCK.acquire(blocking=False):
+                    try:
+                        coordinator.refence(snapshot, sid, phase)
+                    finally:
+                        COMPUTE_RUNTIME_LOCK.release()
+                coordinator.verify_active_claim(snapshot, sid, phase)
                 continue
             if not COMPUTE_RUNTIME_LOCK.acquire(blocking=False):
                 # Stop is persisted server-side, prevents new claims, and
@@ -136,6 +151,7 @@ def poll_compute_assignments(
                 continue
             try:
                 if phase == "PREPARING":
+                    coordinator.refence(authority_snapshot(), sid, phase)
                     attest_compute_readiness(
                         api, key, machine_id, sid, config, admitted_image_digest=assignment.digest,
                         deadline_ms=deadline, lifecycle=coordinator, stopping=stopping,

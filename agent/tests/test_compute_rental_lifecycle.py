@@ -137,3 +137,52 @@ class ComputeRentalLifecycleTest(unittest.TestCase):
         with self.assertRaisesRegex(ExecutionControlError, "rental_gpu_compute_processes_present"):
             self.lifecycle.prove_stopped(authority("STOPPING"), SESSION)
         self.assertEqual(len(self.lifecycle.preemption.claims_for_session(SESSION)), 1)
+
+    def test_refence_follows_the_same_session_after_a_lost_lease(self):
+        self.lifecycle.hold_for_session(authority(), SESSION)
+        self.lifecycle = self.restart()
+        # Unchanged lease: nothing to do, and no probe on a card in service.
+        self.probe.calls.clear()
+        self.assertFalse(self.lifecycle.refence(authority("RUNNING"), SESSION, "RUNNING"))
+        self.assertEqual(self.probe.calls, [])
+        self.assertTrue(self.lifecycle.refence(authority("RUNNING", 12), SESSION, "RUNNING"))
+        self.assertEqual(self.probe.calls, [CARD_A])
+        self.lifecycle.verify_active_claim(authority("RUNNING", 12), SESSION, "RUNNING")
+        receipt = self.lifecycle.prove_stopped(authority("STOPPING", 12), SESSION)
+        self.assertEqual(receipt.fencing_token, "12")
+        # The other card keeps mining and the miner of this one is not restarted.
+        self.assertEqual(self.runtime_store.load()[RESOURCE_B].state, "MINING")
+        self.assertEqual(self.runtime_store.load()[RESOURCE_A].state, "STOPPED")
+
+    def test_refence_never_goes_back_changes_card_or_ignores_a_live_runtime(self):
+        self.lifecycle.hold_for_session(authority(), SESSION)
+        self.assertFalse(self.lifecycle.refence(authority("RUNNING", 8), SESSION, "RUNNING"))
+        self.assertFalse(self.lifecycle.refence(authority("RUNNING", 12, CARD_B), SESSION, "RUNNING"))
+        self.out = {"ps": (0, "existing")}
+        with self.assertRaisesRegex(RuntimeError, "compute_rental_runtime_not_proven_absent"):
+            self.lifecycle.refence(authority("RUNNING", 12), SESSION, "RUNNING")
+        self.assertEqual(self.lifecycle.preemption.claims_for_session(SESSION)[0].fencing_token, "9")
+
+    def test_refence_resumes_after_a_busy_card(self):
+        self.lifecycle.hold_for_session(authority(), SESSION)
+        self.probe.fail_for.add(CARD_A)
+        with self.assertRaises(ExecutionControlError):
+            self.lifecycle.refence(authority("RUNNING", 12), SESSION, "RUNNING")
+        with self.assertRaisesRegex(RuntimeError, "compute_rental_claim_not_active"):
+            self.lifecycle.verify_active_claim(authority("RUNNING", 12), SESSION, "RUNNING")
+        self.probe.fail_for.clear()
+        self.assertTrue(self.lifecycle.refence(authority("RUNNING", 12), SESSION, "RUNNING"))
+        self.lifecycle.verify_active_claim(authority("RUNNING", 12), SESSION, "RUNNING")
+
+    def test_session_stopped_before_the_card_was_held_can_prove_its_cleanup(self):
+        self.assertFalse(self.lifecycle.refence(authority("RUNNING"), SESSION, "RUNNING"))
+        self.assertTrue(self.lifecycle.refence(authority("STOPPING"), SESSION, "STOPPING"))
+        self.assertTrue(self.lifecycle.prove_stopped(authority("STOPPING"), SESSION).gpu_quiescent)
+
+    def test_released_card_is_verified_under_a_renewed_but_never_an_older_lease(self):
+        self.lifecycle.hold_for_session(authority(), SESSION)
+        receipt = self.lifecycle.prove_stopped(authority("STOPPING"), SESSION)
+        self.lifecycle.release_after_server_ack(authority("STOPPING"), SESSION, receipt)
+        self.lifecycle.verify_local_release(authority("STOPPING", 12), SESSION, receipt)
+        with self.assertRaisesRegex(RuntimeError, "compute_rental_cleanup_receipt_mismatch"):
+            self.lifecycle.verify_local_release(authority("STOPPING", 8), SESSION, receipt)

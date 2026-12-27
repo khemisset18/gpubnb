@@ -102,8 +102,8 @@ test('acceptance and exact allocation are atomic at 0 SOL; activation waits for 
     live={...live,fencingToken:'2'};
     assert.deepEqual(await activateStagingComputeWork(db,gate,session.id,s.renter.id,redis,new Date(start+1000)),{error:'compute_lease_unavailable'});
     live={...live,fencingToken:'1'};
-    await db.machine.update({where:{id:s.machine.id},data:{lastHeartbeatAt:new Date(start+121_000)}});
-    const late=await activateStagingComputeWork(db,gate,session.id,s.renter.id,redis,new Date(start+121_000));
+    await db.machine.update({where:{id:s.machine.id},data:{lastHeartbeatAt:new Date(start+FREE_COMPUTE_ACTIVATION_GRACE_MS+1000)}});
+    const late=await activateStagingComputeWork(db,gate,session.id,s.renter.id,redis,new Date(start+FREE_COMPUTE_ACTIVATION_GRACE_MS+1000));
     assert.deepEqual(late,{error:'compute_full_duration_unavailable'});
     await db.machine.update({where:{id:s.machine.id},data:{lastHeartbeatAt:new Date(now)}});
     const ready=await activateStagingComputeWork(db,gate,session.id,s.renter.id,redis,new Date(start+1000));

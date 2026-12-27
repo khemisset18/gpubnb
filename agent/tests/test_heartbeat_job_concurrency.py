@@ -27,22 +27,29 @@ class HeartbeatJobConcurrencyTests(unittest.TestCase):
         release_job = threading.Event()
         release_gateway = threading.Event()
         heartbeat_count = 0
-        job_count = 0
+        active = 0
+        most_active = 0
+        lock = threading.Lock()
 
         def fake_heartbeat(*_args):
             nonlocal heartbeat_count
             heartbeat_count += 1
-            if heartbeat_count >= 2:
+            # Several heartbeats pass while the first job is still held.
+            if heartbeat_count >= 5:
                 self.assertTrue(job_started.wait(1), "the job worker should start after the first heartbeat")
                 stop.stopped = True
                 release_job.set()
             return {"ok": True}
 
         def fake_run_next_job(*_args, **_kwargs):
-            nonlocal job_count
-            job_count += 1
+            nonlocal active, most_active
+            with lock:
+                active += 1
+                most_active = max(most_active, active)
             job_started.set()
             release_job.wait(1)
+            with lock:
+                active -= 1
 
         with tempfile.TemporaryDirectory() as directory, \
              patch("gpubnb_agent.cli.load_config", return_value={"machineId": "machine-1", "intervalSeconds": 5}), \
@@ -58,8 +65,9 @@ class HeartbeatJobConcurrencyTests(unittest.TestCase):
             heartbeat_loop(stop_event=stop)  # type: ignore[arg-type]
             release_gateway.set()
 
-        self.assertGreaterEqual(heartbeat_count, 2, "heartbeats must continue while a job is still running")
-        self.assertEqual(job_count, 1, "only one job worker may run at a time")
+        self.assertGreaterEqual(heartbeat_count, 5, "heartbeats must continue while a job is still running")
+        # A second job may follow the first one; it must never overlap it.
+        self.assertEqual(most_active, 1, "only one job worker may run at a time")
 
 
 if __name__ == "__main__":

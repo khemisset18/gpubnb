@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <script src="i18n.js"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Location gratuite — GPUbnb</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="config.js"></script>
+  <script defer src="free-rental.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/"><span class="brand-mark">G</span><span>GPUbnb</span></a>
+    <a class="button button-secondary" href="bookings.html">Mes réservations</a>
+  </header>
+  <main class="section shell">
+    <h1>Location gratuite</h1>
+    <p>0 SOL : ni dépôt, ni transaction, ni signature de paiement. Le locataire demande une durée, le propriétaire accepte ou refuse.</p>
+    <div id="freeMessage" class="status-strip" aria-live="polite">Vérification de votre compte…</div>
+    <section id="freeRequestSection" hidden>
+      <h2>Demander la carte</h2>
+      <form id="freeRequest">
+        <label for="freeDuration">Durée en minutes (5 à 1 600)</label>
+        <input id="freeDuration" required type="number" step="1" min="5" max="1600" value="30">
+        <label for="freeStart">Début (laissez vide pour commencer dès que le propriétaire accepte)</label>
+        <input id="freeStart" type="datetime-local">
+        <button id="freeSend" class="button button-primary" disabled>Envoyer la demande gratuite</button>
+      </form>
+    </section>
+    <section id="freeOwnerSection" hidden>
+      <h2>Mes annonces</h2>
+      <div id="freeListings"></div>
+    </section>
+    <h2>Mes demandes</h2>
+    <div id="freeRows"></div>
+  </main>
+</body>
+</html>

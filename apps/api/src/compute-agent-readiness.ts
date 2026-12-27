@@ -26,10 +26,10 @@ function binding(lease: Pick<ResourceLeaseSnapshot,'resourceId'|'holderId'|'leas
 }
 
 export async function assertCurrentComputeReadyFence(
-  redis: ResourceLeaseRedis, sessionId: string, resourceId: string, savedBinding: string,
+  redis: ResourceLeaseRedis, sessionId: string, resourceId: string, savedBinding: string, minimumTtlMs = 3000,
 ) {
   const lease = await readResourceLease(redis, resourceId);
-  return !!lease && lease.ttlMs > 3000 && lease.holderId === `rental:${sessionId}` && binding(lease) === savedBinding;
+  return !!lease && lease.ttlMs > minimumTtlMs && lease.holderId === `rental:${sessionId}` && binding(lease) === savedBinding;
 }
 
 export async function recordComputeAgentReady(
@@ -146,9 +146,14 @@ export async function recordComputeCleanupEvidence(
         status:{in:['STOP_REQUESTED','STOPPING']}},
       select:{id:true,connectionMetadata:true},
     });
-    const metadata=row?.connectionMetadata;
-    if(!row||!metadata||typeof metadata!=='object'||Array.isArray(metadata)
-        ||metadata.computeResourceId!==receipt.resourceId||metadata.leaseBinding!==binding(receipt)) return false;
+    if(!row)return false;
+    // The proof is bound to the lease this session holds NOW (checked below), which
+    // may be newer than the READY one after an agent outage, or the first one if the
+    // session was stopped before READY. The card must be the one held for it.
+    const saved=row.connectionMetadata;
+    const metadata=saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};
+    if(metadata.computeResourceId!==undefined&&metadata.computeResourceId!==receipt.resourceId)return false;
+    if(await tx.miningResource.count({where:{id:receipt.resourceId,machineId:gate.machineId,activeRentalId:sessionId}})!==1)return false;
     // A runtime start may have been queued before dispatch closed. Do not
     // approve cleanup until every job is terminal (including cancellation).
     const alive=await tx.job.count({where:{computeBatchSessionId:row.id,status:{in:[
@@ -158,7 +163,8 @@ export async function recordComputeCleanupEvidence(
     const updated=await tx.workspaceSession.updateMany({
       where:{id:row.id,status:{in:['STOP_REQUESTED','STOPPING']}},
       data:{status:'STOPPING',preparationStep:'COMPUTE_CLEANUP_EVIDENCE_RECEIVED',
-        connectionMetadata:{...metadata,computeCleanupEvidenceAccepted:true}},
+        connectionMetadata:{...metadata,computeResourceId:receipt.resourceId,leaseBinding:binding(receipt),
+          computeCleanupEvidenceAccepted:true}},
     });
     return updated.count===1;
   },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable,maxAttempts:6});
@@ -181,7 +187,10 @@ export async function confirmComputeLocalRelease(
         ||metadata.computeResourceId!==receipt.resourceId||metadata.leaseBinding!==binding(receipt)
         ||metadata.computeCleanupEvidenceAccepted!==true)return false;
     if(row.status==='COMPLETED')return metadata.computeLocalReleaseConfirmed===true;
-    if(!await assertCurrentComputeReadyFence(redis,sessionId,receipt.resourceId,binding(receipt)))return false;
+    // The accepted evidence is already bound to this exact receipt. The lease may
+    // have expired or been renewed for this same session meanwhile; anyone else's refuses.
+    const lease=await readResourceLease(redis,receipt.resourceId);
+    if(lease&&lease.holderId!==`rental:${sessionId}`)return false;
     if(await tx.job.count({where:{computeBatchSessionId:row.id,status:{in:[
       'QUEUED','ASSIGNED','DOWNLOADING','PREPARING','RUNNING','UPLOADING_RESULTS','CANCEL_REQUESTED',
     ]}}}))return false;

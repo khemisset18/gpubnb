@@ -154,3 +154,18 @@ class ComputeAssignmentPollTest(unittest.TestCase):
         self.poll()
         self.assertFalse(any(path in (CONFIRM, CLEANUP) for path, *_ in self.records))
         self.assertEqual(self.journal.get(SESSION), ComputeReleaseRecord(RECEIPT, False))
+
+    def test_evidence_of_an_expired_lease_is_replaced_before_release(self):
+        old = ComputeCleanupEvidence(
+            SESSION, "resource_gpu_1", f"rental:{SESSION}", "lease_fixture_00", "8", True, True, True)
+        self.journal.put(ComputeReleaseRecord(old, False))
+        self.lifecycle.refence.return_value = True
+        self.poll()
+        self.assertEqual(sum(path == CLEANUP for path, *_ in self.records), 1)
+        self.assertIsNone(self.journal.get(SESSION))
+
+    def test_released_claim_is_never_taken_again_for_a_journalled_session(self):
+        self.lifecycle.preemption.claims_for_session.return_value = []
+        self.journal.put(ComputeReleaseRecord(RECEIPT, False))
+        self.poll()
+        self.lifecycle.refence.assert_not_called()

@@ -125,6 +125,47 @@ class ComputeRentalLifecycle:
             self.preemption.mark_rental_active(spec)
         return spec
 
+    def refence(self, authority_payload: dict[str, Any], session_id: str, phase: str) -> bool:
+        """Carry the local claim over to the lease the server holds now.
+
+        The server lease lasts 30 seconds. After a longer outage (agent restart,
+        sleep, network), the same session gets a new lease with a higher fence,
+        and the persisted claim no longer matches. The card stayed reserved for
+        this session in PostgreSQL the whole time, so the claim may follow, but
+        only for the same session, card and holder, only forward, and only after
+        proving again that nothing of this session runs and the card is idle.
+
+        A session stopped before the agent ever held the card has no claim; it is
+        held now, through the normal preemption, so its cleanup can be proven.
+        The caller must not ask for this while a release is journalled.
+        Returns True when the claim changed.
+        """
+        spec = _exact_resource(authority_payload, session_id, phase)
+        with _resource_transition_lock(spec.resource_id):
+            claims = self.preemption.claims_for_session(session_id)
+            if len(claims) > 1:
+                raise RuntimeError("compute_rental_claim_missing_or_ambiguous")
+            if not claims:
+                if phase != "STOPPING" or spec.resource_id in self.preemption.claims.load():
+                    return False
+                self._require_runtime_absent(session_id)
+            else:
+                claim = claims[0]
+                if ((claim.resource_id, claim.hardware_uuid.casefold(), claim.holder_id)
+                        != (spec.resource_id, spec.hardware_uuid.casefold(), spec.holder_id)
+                        or claim.state == "QUARANTINED"
+                        or claim.runtime_generation > spec.runtime_generation):
+                    return False
+                if claim.runtime_generation == spec.runtime_generation:
+                    if claim.lease_id != spec.lease_id or claim.state == "RENTAL_ACTIVE":
+                        return False
+                self._require_runtime_absent(session_id)
+                # Crash marker: a retry resumes this exact fenced transition.
+                self.preemption._write_claim(spec, "PREEMPTING")
+            self.preemption.preempt_for_rental(spec)
+            self.preemption.mark_rental_active(spec)
+        return True
+
     def verify_preparation_claim(self, authority_payload: dict[str, Any], session_id: str) -> RentalResourceSpec:
         """Re-prove readiness conditions without replacing or releasing a claim."""
         spec = _exact_resource(authority_payload, session_id, "PREPARING")
@@ -176,8 +217,12 @@ class ComputeRentalLifecycle:
                              evidence: ComputeCleanupEvidence) -> None:
         """Check a previously persisted release, never infer it from absence."""
         spec = _exact_resource(authority_payload, session_id, "STOPPING")
-        if ((evidence.session_id, evidence.resource_id, evidence.holder_id, evidence.lease_id, evidence.fencing_token)
-                != (session_id, spec.resource_id, spec.holder_id, spec.lease_id, spec.fencing_token)):
+        # The lease may have been renewed under a higher fence for this same
+        # session while the confirmation was in flight; it can never go back.
+        same_fence = (evidence.lease_id, evidence.fencing_token) == (spec.lease_id, spec.fencing_token)
+        if ((evidence.session_id, evidence.resource_id, evidence.holder_id)
+                != (session_id, spec.resource_id, spec.holder_id)
+                or not (same_fence or int(evidence.fencing_token) < spec.runtime_generation)):
             raise RuntimeError("compute_rental_cleanup_receipt_mismatch")
         with _resource_transition_lock(spec.resource_id):
             if (self.preemption.claims_for_session(session_id)
