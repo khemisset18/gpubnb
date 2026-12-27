@@ -32,7 +32,7 @@ Monnaies ouvertes : BTC, LTC, DOGE, BCH, ZEC, PRL. ETH et SOL s'ouvriront quand 
 
 Montants les plus petits : 0,00009 BTC, 0,003 LTC, 15 DOGE, 0,0003 BCH, 0,0012 ZEC, 0,006 PRL, 0,0005 ETH, 0,01 SOL. Plus bas, les frais de réseau pourraient manger les pièces.
 
-Celui qui reçoit a le montant exact de l'offre : celui qui donne ajoute les frais de réception (0,0000118 BTC, 0,000056 LTC, 0,0126 DOGE, 0,0001052 BCH, 0,001 ZEC, 0,0000092 PRL). Si un réseau est encombré, le montant reçu peut baisser un peu.
+Celui qui reçoit a le montant exact de l'offre : celui qui donne ajoute les frais de réception (0,0000118 BTC, 0,000226 LTC, 0,1026 DOGE, 0,0001052 BCH, 0,001 ZEC, 0,0002052 PRL). Si un réseau est encombré, le montant reçu peut baisser un peu.
 
 Payer avec Trust Wallet : sur le téléphone, scanner le code « Trust Wallet sur le téléphone », puis comparer l'adresse et le montant. Dans Chrome, copier l'adresse et le montant. PRL : bouton « Connecter » avec Keshi ou Oyster dans Chrome.
 

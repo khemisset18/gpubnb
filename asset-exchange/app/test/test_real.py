@@ -103,7 +103,9 @@ class RealTest(unittest.TestCase):
     def test_the_person_receives_what_the_offer_says(self):
         self.assertEqual(set(common.EXTRA), set(vault.UTXO))
         for chain in vault.UTXO:
-            self.assertEqual(common.EXTRA[chain], CHAINS[chain]["fees"][0] + vault.network_fee(chain, 1, 2), chain)
+            self.assertEqual(common.EXTRA[chain], CHAINS[chain]["fees"][chain in ("litecoin", "dogecoin", "pearl")] + vault.network_fee(chain, 1, 2), chain)
+        for chain, cfg in ((c, CHAINS[c]) for c in vault.UTXO if CHAINS[c]["bump"] != "none"):  # the dearest fee comes in time
+            self.assertLess((len(cfg["fees"]) - 1) * cfg.get("bumpAfter", swap_engine.BUMP_AFTER), swap_engine.claim_margin(chain) + 1, chain)
         t = self.terms("bitcoin-cash", "zcash")
         for leg, chain in (("long", "bitcoin-cash"), ("short", "zcash")):
             left = t[leg + "Amount"] - CHAINS[chain]["fees"][0] - vault.network_fee(chain, 1, 2)

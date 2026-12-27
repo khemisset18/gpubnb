@@ -97,8 +97,9 @@ if REAL:
     CHAINS["ethereum"].update(fees=[5 * 10**8, 3 * 10**9])  # 27 December 2026: 0.05 gwei
     CHAINS["solana"].update(margin=600, slack=30, bumpAfter=30)
     GAS = {c: v for c, v in {"ethereum": 15 * 10**14, "solana": 5_000_000}.items() if c in CONTRACTS}
-    CHAINS["bitcoin"].update(fees=[400, 1_200, 3_000])
+    CHAINS["bitcoin"].update(fees=[400, 1_200, 3_000], margin=5)  # margin: the dearest fee is reached before the time-lock
     CHAINS["litecoin"].update(fees=[3_000, 20_000, 100_000])
+    CHAINS["dogecoin"].update(fees=[1_000_000, 10_000_000, COIN, 5 * COIN])  # two quick blocks must not cost a whole DOGE
     # A few euros and never more, checked by every program that signs. At the prices of 27 December 2026, the most is 8 to 9
     # euros of each coin. The least is three times the dearest fee that may be needed to get the coins back when a network
     # is crowded: below, they could be lost. On Ethereum and Solana the fees are on the account and not taken from the amount.
@@ -107,9 +108,10 @@ if REAL:
     MAXIMUM = {"bitcoin": 20_000, "litecoin": 20_000_000, "dogecoin": 200 * COIN, "bitcoin-cash": 5_000_000, "zcash": 1_200_000, "pearl": 6 * COIN,
                "ethereum": 6 * 10**15, "solana": 16 * 10**7}
     # The person receives what the offer says. So the one who gives also locks what the network will take from the other for
-    # the claim and for one payment to their own wallet (first level of fees; test_real.py compares). Ethereum and Solana take
+    # the claim and for one payment to their own wallet (test_real.py compares): the first level of fees, or the second one
+    # where it costs a few cents at most. Ethereum and Solana take
     # these fees from the account of the swap, not from the amount.
-    EXTRA = {"bitcoin": 1_180, "litecoin": 5_600, "dogecoin": 1_260_000, "bitcoin-cash": 10_520, "zcash": 100_000, "pearl": 920}
+    EXTRA = {"bitcoin": 1_180, "litecoin": 22_600, "dogecoin": 10_260_000, "bitcoin-cash": 10_520, "zcash": 100_000, "pearl": 20_520}
     MINIMUM, MAXIMUM = ({c: v for c, v in x.items() if c in NETWORK_IDS} for x in (MINIMUM, MAXIMUM))
 
 if PROFILE != "lab":
