@@ -1,0 +1,1 @@
+02:11:28 absent-b litecoin 0.5 dogecoin 300 exit=0 2218s {"result":["refunded","unexposed"],"guarded":[["long"],[]],"change":{"A":{"litecoin":"-950003000","dogecoin":"0"},"B":{"litecoin":"0","dogecoin":"0"}}}|2222s {"C":{"received":"49994400","signed":"49994400","state":"sent","returning":true,"deposited":"50000000"}}|

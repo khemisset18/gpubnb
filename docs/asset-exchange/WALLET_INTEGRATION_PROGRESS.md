@@ -17,7 +17,7 @@
   - L'adresse n'apparaît que si toutes les conditions d'un dépôt sont réunies, gardiens compris, et disparaît dès qu'un paiement est vu.
   - Un autre montant ou un paiement en retard est cherché pendant 14 jours et rendu après le délai. Un paiement en double pendant l'échange peut être pris par l'autre personne : la page le dit.
 - Vrais nœuds d'essai, 27 décembre : LTC contre DOGE payé des deux côtés par un troisième portefeuille, réglé, portefeuilles locaux non débités ; et un échange dont les pièces repartent vers un troisième portefeuille. Preuves : `qualification/evidence/2026-12-27-wallets/nodes/`. ETH contre LTC payé des deux côtés de l'extérieur : réglé dans les deux sens. SOL contre LTC, de même : réglé dans les deux sens.
-- Un remboursement renvoyé à un troisième portefeuille : réglé côté échange, mais le script d'essai s'est arrêté avant la vérification finale, car ce troisième portefeuille s'était verrouillé. Non compté, à rejouer.
+- Un remboursement renvoyé à un troisième portefeuille : vérifié jusqu'au montant reçu. Un premier essai n'est pas compté : ce troisième portefeuille s'était verrouillé avant la vérification finale.
 - Code à scanner fait sur l'ordinateur (`apps/web/exchange-qr.js`) : 318 textes au hasard, 318 identiques à un encodeur indépendant et relus par un lecteur indépendant.
 
 ## Erreur corrigée
@@ -26,7 +26,7 @@ Le commit `cd6170ba` faisait passer les pièces par le portefeuille local avant 
 
 ## Limites actuelles
 
-- Aucun vrai portefeuille essayé. Retour d'un remboursement : essayé sur le coffre et le portefeuille, **pas encore sur de vrais nœuds**.
+- Aucun vrai portefeuille essayé. Retour d'un remboursement : essayé sur de vrais nœuds avec LTC seulement.
 - Les pièces reçues ou remboursées passent encore par une adresse de l'ordinateur avant de repartir vers l'adresse donnée par l'utilisateur.
 - ETH et SOL : les frais du remboursement doivent déjà être dans le portefeuille local.
 - La page a toujours besoin du programme local.
@@ -35,7 +35,7 @@ Le commit `cd6170ba` faisait passer les pièces par le portefeuille local avant 
 
 ## Ordre de travail
 
-1. Remboursement renvoyé à rejouer, mauvais montant, ETH contre SOL. Réception et remboursement directs, sans passage par l'ordinateur, là où c'est possible.
+1. Mauvais montant, remboursement payé en ETH de l'extérieur, ETH contre SOL. Réception et remboursement directs, sans passage par l'ordinateur, là où c'est possible.
 2. Échange et remboursement complets avec adresses extérieures, sur les nœuds d'essai.
 3. Essai avec les vrais Trust Wallet, MetaMask et Phantom, pièces sans valeur.
 4. Fonctionner depuis le site, sans programme local.
