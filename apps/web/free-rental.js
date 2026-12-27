@@ -9,6 +9,8 @@ const endpoint = '/staging/free-rental-requests';
 const listingEndpoint = value => `/staging/free-rental-listings/${encodeURIComponent(value)}`;
 let busy = false;
 let stopped = false;
+// Requests this page has seen waiting: only those open by themselves once ready.
+const awaited = new Set();
 
 const errors = {
   free_compute_runtime_not_qualified:'Ce GPU, son pilote ou l’image Compute n’est pas qualifié. Aucune réservation créée.',
@@ -73,8 +75,8 @@ function requestRow(req, acceptanceAvailable) {
   }
   const live = req.session && ['PREPARING','READY','RUNNING'].includes(req.session.status);
   if (live && req.role === 'renter') {
-    const open = node('a', 'Ouvrir ma session Compute', 'button button-primary');
-    open.href = `compute-batch.html?id=${encodeURIComponent(req.session.id)}`;
+    const open = node('a', 'Ouvrir mon espace', 'button button-primary');
+    open.href = sessionUrl(req.session.id);
     row.append(open);
   }
   if (live) {
@@ -92,6 +94,19 @@ function listingRow(listing) {
     () => call(`${listingEndpoint(listing.id)}/opt-in`, 'PUT', { enabled }), 'Préférence enregistrée.', enabled));
   return row;
 }
+const sessionUrl = id => `compute-batch.html?id=${encodeURIComponent(id)}`;
+function openWhenReady(requests) {
+  for (const req of requests) {
+    if (req.role !== 'renter') continue;
+    const status = req.session?.status;
+    if (status === 'READY' && awaited.delete(req.id)) {
+      stopped = true;
+      location.assign(sessionUrl(req.session.id));
+      return;
+    }
+    if (req.status === 'PENDING' || status === 'PREPARING') awaited.add(req.id);
+  }
+}
 function render(result) {
   const own = result.listings.some(listing => listing.id === listingId);
   find('freeRequestSection').hidden = !listingId || own;
@@ -100,6 +115,7 @@ function render(result) {
   find('freeRows').replaceChildren(...(result.requests.length
     ? result.requests.map(req => requestRow(req, result.acceptanceAvailable)) : [node('p', 'Aucune demande.')]));
   send.disabled = busy;
+  openWhenReady(result.requests);
 }
 function problem(error) {
   if (error.status === 401) {
@@ -136,7 +152,7 @@ find('freeRequest').addEventListener('submit', event => {
   void run(() => call(`${listingEndpoint(listingId)}/requests`, 'POST', {
     durationMinutes:Number(find('freeDuration').value),
     ...(start ? { startsAt:new Date(start).toISOString() } : {}),
-  }), 'Demande envoyée. Gardez cette page ouverte : elle se met à jour dès que le propriétaire répond.');
+  }), 'Demande envoyée. Gardez cette page ouverte : votre espace s’ouvrira tout seul quand il sera prêt.');
 });
 // Both sides wait on each other; the page follows without a manual reload.
 setInterval(() => { if (!busy && !stopped && !document.hidden) refresh().catch(() => {}); }, 5000);

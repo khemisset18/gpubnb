@@ -12,10 +12,11 @@ const settle = async () => { for (let i=0;i<12;i++) await new Promise(resolve=>s
 
 async function page({ data={}, search='?listing=listing1', refuse }={}) {
   const calls=[];
+  const opened=[]; let tick;
   const nodes=Object.fromEntries(['freeMessage','freeSend','freeRequest','freeRequestSection','freeOwnerSection','freeListings',
     'freeRows','freeDuration','freeStart'].map(id=>['#'+id,makeNode(id)]));
   const result={ acceptanceAvailable:true, listings:[], requests:[], ...data };
-  runInNewContext(code,{ URLSearchParams, Date, location:{search}, window:{GPUBNB_API_URL:'/api'}, setInterval:()=>1,
+  runInNewContext(code,{ URLSearchParams, Date, location:{search,assign:url=>opened.push(url)}, window:{GPUBNB_API_URL:'/api'}, setInterval:fn=>{ tick=fn; return 1; },
     document:{ querySelector:s=>nodes[s], createElement:makeNode },
     fetch:async(path,options)=>{
       calls.push({path,method:options.method,body:options.body&&JSON.parse(options.body)});
@@ -24,7 +25,7 @@ async function page({ data={}, search='?listing=listing1', refuse }={}) {
     } });
   await settle();
   const labels=()=>flat(nodes['#freeRows']).map(item=>item.textContent);
-  return { nodes, calls, labels, find:text=>flat(nodes['#freeRows']).concat(flat(nodes['#freeListings'])).find(item=>item.textContent===text) };
+  return { nodes, calls, labels, opened, result, tick:async()=>{ tick(); await settle(); }, find:text=>flat(nodes['#freeRows']).concat(flat(nodes['#freeListings'])).find(item=>item.textContent===text) };
 }
 const base={ id:'req1', status:'PENDING', durationMinutes:30, listingTitle:'GTX 1650', renterName:'Satoshi',
   startsOnAcceptance:true, startsAt:new Date(Date.now()+3e6).toISOString(), expiresAt:new Date(Date.now()+3e6).toISOString(), session:null };
@@ -56,9 +57,9 @@ test('acceptance stays disabled while the runtime is not qualified',async()=>{
 test('an accepted request leads its renter, not the owner, to the Compute session',async()=>{
   const accepted={...base,status:'ACCEPTED',session:{id:'s1',status:'READY'}};
   const renter=await page({data:{requests:[{...accepted,role:'renter'}]}});
-  assert.equal(renter.find('Ouvrir ma session Compute').href,'compute-batch.html?id=s1');
+  assert.equal(renter.find('Ouvrir mon espace').href,'compute-batch.html?id=s1');
   const owner=await page({data:{requests:[{...accepted,role:'owner'}]}});
-  assert.equal(owner.find('Ouvrir ma session Compute'),undefined);
+  assert.equal(owner.find('Ouvrir mon espace'),undefined);
   assert.ok(owner.find('Arrêter la session'));
 });
 test('an owner cannot ask for the own card and can open the listing to free requests',async()=>{
@@ -76,4 +77,21 @@ test('the reason of a refusal is shown; signed-out visitors get a sign-in link',
   assert.match(ui.nodes['#freeMessage'].textContent,/n’accepte pas les demandes gratuites/);
   const out=await page({refuse:{always:true,status:401}});
   assert.equal(out.nodes['#freeMessage'].children[0].href,'auth.html?next=free-rental.html%3Flisting%3Dlisting1');
+});
+
+test('the space opens by itself once, only for the renter who was waiting for it',async()=>{
+  const at=(role,status)=>[{...base,role,status:'ACCEPTED',session:{id:'s1',status}}];
+  const renter=await page({data:{requests:[{...base,role:'renter'}]}});
+  renter.result.requests=at('renter','PREPARING');
+  await renter.tick();
+  assert.deepEqual(renter.opened,[]);
+  renter.result.requests=at('renter','READY');
+  await renter.tick();
+  await renter.tick();
+  assert.deepEqual(renter.opened,['compute-batch.html?id=s1']);
+  const owner=await page({data:{requests:at('owner','PREPARING')}});
+  owner.result.requests=at('owner','READY');
+  await owner.tick();
+  assert.deepEqual(owner.opened,[]);
+  assert.deepEqual((await page({data:{requests:at('renter','READY')}})).opened,[]);
 });

@@ -26,3 +26,12 @@
 ## Ensuite
 - Ménage des anciens essais Stage 3/4 demandé par le propriétaire : lui montrer la liste
   exacte avant toute suppression (sauvegardes, certificats et travaux en cours s'y mêlent).
+
+## Suite du 28/12/2026 (heure de Paris)
+- Étapes 1 à 4 faites : Host beta.95 installé, `gpubnb-stage3-private` suspendu, annonce ouverte.
+- Première demande depuis un second compte : bloquée par `rental_resource_fence_stale`. Le PC 1 gardait
+  la génération 92 donnée par l'ancien serveur ; le compteur du serveur public repartait de 1.
+  Corrigé à la main, après sauvegarde : enregistrement `STOPPED` retiré de `gpu-resource-runtime-v1.json`,
+  sans location ni minage actifs. L'agent a ensuite préparé la carte tout seul (session `READY`).
+- Tout Host qui change de serveur peut rencontrer ce blocage : il faudra un traitement prévu dans l'agent.
+- Écran du locataire refait : l'espace s'ouvre seul quand il est prêt, avec un seul bouton pour démarrer.

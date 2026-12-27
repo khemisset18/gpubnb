@@ -13,7 +13,7 @@ function makeNode(){
   };
 }
 async function harness({jobs=[],status='RUNNING'}={}){
-  const nodes=Object.fromEntries(['computeNotice','computeRun','computeStop','computeActivate','computeJobs','computeForm','computeA','computeB'].map(id=>[id,makeNode()]));
+  const nodes=Object.fromEntries(['computeNotice','computeRun','computeStop','computeActivate','computeJobs','computeForm','computeA','computeB','computeTitle','computeReady','computeWork','computeResults','computeEnd'].map(id=>[id,makeNode()]));
   const calls=[];
   const data={session:{status,expiresAt:new Date(Date.now()+300_000).toISOString()},jobs};
   runInNewContext(code,{
@@ -60,4 +60,15 @@ test('opening a ready Compute session calls only its distinct activation endpoin
   const posts=ready.calls.filter(c=>c.opts.method==='POST');
   assert.equal(posts.length,1);
   assert.match(posts[0].path,/\/workspace-sessions\/session\/compute-activate$/);
+});
+
+test('each state shows one clear title and only its own controls',async()=>{
+  const shown=async status=>{
+    const {nodes}=await harness({status});
+    return [nodes.computeTitle.textContent,...['computeReady','computeWork','computeEnd'].filter(id=>!nodes[id].hidden)];
+  };
+  assert.deepEqual(await shown('PREPARING'),['Votre espace se prépare','computeEnd']);
+  assert.deepEqual(await shown('READY'),['Votre espace est prêt','computeReady','computeEnd']);
+  assert.deepEqual(await shown('RUNNING'),['Votre location est en cours','computeWork','computeEnd']);
+  assert.deepEqual(await shown('COMPLETED'),['Location terminée']);
 });
