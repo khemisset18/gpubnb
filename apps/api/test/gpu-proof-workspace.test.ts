@@ -5,10 +5,14 @@ import test from 'node:test';
 
 const root = path.resolve(process.cwd(), '../..');
 
-test('GPU Proof uses an immutable fixed CUDA workload', async () => {
+test('GPU Proof uses an immutable fixed workload that ships no NVIDIA software', async () => {
   const dockerfile = await readFile(path.join(root, 'containers/gpu-proof-workspace/Dockerfile'), 'utf8');
-  const source = await readFile(path.join(root, 'containers/gpu-proof-workspace/gpu_proof.cu'), 'utf8');
-  assert.match(dockerfile, /FROM nvidia\/cuda:[^\s]+@sha256:[a-f0-9]{64}/);
+  const source = await readFile(path.join(root, 'containers/gpu-proof-workspace/gpu_proof.c'), 'utf8');
+  const bases = dockerfile.match(/^FROM .*$/gm) ?? [];
+  assert.equal(bases.length, 2);
+  for (const base of bases) assert.match(base, /^FROM debian:[^\s]+@sha256:[a-f0-9]{64}/);
+  assert.doesNotMatch(source, /#include\s*<cu|nvcc/);
+  assert.match(source, /gpu_result_mismatch/);
   assert.match(dockerfile, /USER 65532:65532/);
   assert.match(dockerfile, /ENTRYPOINT \["\/usr\/local\/bin\/gpu-proof"\]/);
   assert.match(source, /duration < 30 \|\| duration > 600/);

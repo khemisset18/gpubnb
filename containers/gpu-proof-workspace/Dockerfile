@@ -1,12 +1,14 @@
 # syntax=docker/dockerfile:1.7
-FROM nvidia/cuda:13.0.1-devel-ubuntu24.04@sha256:7d2f6a8c2071d911524f95061a0db363e24d27aa51ec831fcccf9e76eb72bc92 AS build
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS build
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends gcc libc6-dev
 WORKDIR /src
-COPY gpu_proof.cu .
-RUN nvcc -O2 --use_fast_math -Xcompiler=-fPIE \
-    -Xlinker=-z -Xlinker=relro -Xlinker=-z -Xlinker=now -Xlinker=-z -Xlinker=noexecstack \
-    -o /gpu-proof gpu_proof.cu
+COPY gpu_proof.c .
+RUN gcc -std=c11 -O2 -Wall -Wextra -Werror -fPIE -pie -Wl,-z,relro,-z,now,-z,noexecstack \
+    -o /gpu-proof gpu_proof.c -ldl -lm
 
-FROM nvidia/cuda:13.0.1-runtime-ubuntu24.04@sha256:c3fde347d52d578c84fd644bc177bc7ec333feaf11550d990da4084d7612e4c7
+# No NVIDIA software in this image: the host's own driver is injected by the container runtime.
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility
 COPY --from=build --chown=65532:65532 /gpu-proof /usr/local/bin/gpu-proof
 USER 65532:65532
 WORKDIR /tmp
