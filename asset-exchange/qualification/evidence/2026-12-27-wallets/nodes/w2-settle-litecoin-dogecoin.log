@@ -1,0 +1,54 @@
+23s funded 1000000000 litecoin 500000000000 dogecoin
+32s swap started 76cb594a02498997735bad91c58d0abf
+32s A run running undefined undefined  
+32s B run running litecoin:- dogecoin:-  waiting for the guardian before any deposit
+33s A run running litecoin:- dogecoin:-  
+34s C pays for A: 100000000 litecoin to rltc1qhuzqmldu7wevtdz4h36cr83l8z94tzdyrz9gndag4s7qrs56sc7qca4s9p: sent, 591 s before the end
+35s A run running litecoin:- dogecoin:-  another amount was received: it comes back after the delay
+256s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+258s A run running litecoin:- dogecoin:-  another amount was received: it comes back after the delay
+361s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+363s A run running litecoin:- dogecoin:-  another amount was received: it comes back after the delay
+457s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+459s A run running litecoin:- dogecoin:-  another amount was received: it comes back after the delay
+625s A run running litecoin:- dogecoin:-  too late to lock safely
+885s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+887s A run running litecoin:- dogecoin:-  too late to lock safely
+915s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+917s A run running litecoin:- dogecoin:-  too late to lock safely
+1006s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+1008s A run running litecoin:- dogecoin:-  too late to lock safely
+1020s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+1022s A run running litecoin:- dogecoin:-  too late to lock safely
+1230s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+1234s A run running litecoin:- dogecoin:-  too late to lock safely
+1329s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+1331s A run running litecoin:- dogecoin:-  too late to lock safely
+1359s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+1361s A run running litecoin:- dogecoin:-  too late to lock safely
+1472s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+1474s A run running litecoin:- dogecoin:-  too late to lock safely
+1482s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+1484s A run running litecoin:- dogecoin:-  too late to lock safely
+1494s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+1496s A run running litecoin:- dogecoin:-  too late to lock safely
+1629s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+1631s A run running litecoin:- dogecoin:-  too late to lock safely
+1643s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+1647s A run running litecoin:- dogecoin:-  too late to lock safely
+1659s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+1661s A run running litecoin:- dogecoin:-  too late to lock safely
+1748s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+1752s A run running litecoin:- dogecoin:-  too late to lock safely
+1782s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+1784s A run running litecoin:- dogecoin:-  too late to lock safely
+1898s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+1902s A run running litecoin:- dogecoin:-  too late to lock safely
+1989s A run running litecoin:- dogecoin:-  observers disagree or are missing: no new exposure
+1993s A run running litecoin:- dogecoin:-  too late to lock safely
+2045s A sweep unexposed litecoin:- dogecoin:-  too late to lock safely
+2045s B sweep unexposed litecoin:- dogecoin:-  waiting for the guardian before any deposit
+2050s A done unexposed litecoin:- dogecoin:-  too late to lock safely
+2050s B done unexposed litecoin:- dogecoin:-  waiting for the guardian before any deposit
+2056s {"result":["unexposed","unexposed"],"guarded":[[],[]],"change":{"A":{"litecoin":"0","dogecoin":"0"},"B":{"litecoin":"0","dogecoin":"0"}}}
+2065s {"paid":"100000000","back":"99997000"}

@@ -14,12 +14,13 @@ Revue interne, faite par l'auteur du code. **Ce n'est pas un audit.**
 | Appel Ethereum détourné | un seul appel accepté : `lock` du contrat, quatre mots. Aucune autorisation de jeton | `wallets.test.mjs` |
 | Transaction Solana détournée | relue octet par octet : payeur, montant, programmes, comptes | `wallets.test.mjs` |
 | Paiement au mauvais moment | adresse montrée seulement si gardiens, confirmations et délais sont bons | `test_wallet.py` |
-| Autre montant, ou paiement en retard | cherché pendant 14 jours et rendu après le délai | `test_wallet.py` ; vrais nœuds : à faire |
+| Autre montant, ou paiement en retard | cherché pendant 14 jours et rendu après le délai | `test_wallet.py` ; vrais nœuds : double du montant en LTC rendu. Paiement en retard : à faire |
 | Texte d'un portefeuille malveillant | jamais montré ; nom nettoyé, icône en image locale seulement | `wallets.test.mjs` |
 | Adresse envoyée à un service pour le code à scanner | code fait sur l'ordinateur | `qr.test.mjs` |
 
 ## Risques qui restent
 
+- **Un mauvais montant n'est suivi par aucun gardien** : seul l'ordinateur du payeur peut le rendre. Il doit être rallumé après le délai, dans les 14 jours.
 - **Paiement en double** vers un contrat BTC, LTC, DOGE, BCH, ZEC ou PRL : l'autre personne peut prendre les deux. Le programme ne peut que prévenir.
 - **Montant trop grand** payé par la personne qui dépose en second : l'autre peut prendre le tout.
 - **Paiement très en retard**, après la disparition de l'adresse : il revient, sauf si l'autre personne le prend avant. La page donne l'heure limite.
