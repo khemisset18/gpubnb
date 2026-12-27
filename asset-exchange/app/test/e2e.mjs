@@ -116,7 +116,7 @@ const done = await until("both done", Number(process.env.E2E_SECONDS ?? (scenari
   if (outside) for (const [i, s] of swaps.entries()) if (s) await payFor("AB"[i], s);
   return swaps.every((s) => s?.phase === "done") && swaps;
 });
-await sleep(5000);
+await sleep(12_000); // the page keeps a balance for a few seconds
 // A vault may have closed, or a wallet be starting again: wait for real balances, never read them as zero.
 const settledState = (u) => until(`balances of ${u.name}`, 120, async () => { const s = await opened(u); return [give, want].every((x) => s.balances?.[x]?.ok) && s; });
 const [a1, b1] = [await settledState(a), await settledState(b)];
@@ -125,6 +125,8 @@ const change = { A: { [give]: String(free(a1, give) - free(a0, give)), [want]: S
   B: { [give]: String(free(b1, give) - free(b0, give)), [want]: String(free(b1, want) - free(b0, want)) } };
 log(JSON.stringify({ result: done.map((s) => s.state), guarded: done.map((s) => s.guarded), change }));
 if (outside && Object.keys(paid).length !== (scenario === "refund" || process.env.E2E_WRONG ? 1 : 2)) process.exit(1);
+if (outside && scenario === "refund" && done[0].state === "refunded") // what the stranger paid is now in the wallet of A
+  await until("the refund is in the wallet of A", 120, async () => (free(await settledState(a), give) - free(a0, give)) * 100n >= 99n * BigInt(paid.A.amount));
 if (process.env.E2E_WRONG) { // both are over without a swap: twice the amount, less one fee, comes back to A
   const back = await until("the wrong amount is back", 600, async () => { const v = free(await settledState(a), give) - free(a0, give); return v > 0n && v; });
   log(JSON.stringify({ paid: String(2n * BigInt(paid.A.amount)), back: String(back) }));

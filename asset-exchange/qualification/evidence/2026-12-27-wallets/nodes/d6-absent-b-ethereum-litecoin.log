@@ -1,55 +1,42 @@
 6s A /api/faucet: Robinet : une demande par minute et par monnaie.
 22s funded 5000000000000000000 ethereum 1000000000 litecoin
-32s swap started 42b4e9a7ef9d7d1c1a488d829a75020a
-32s A prepare running undefined undefined  
-32s B run running undefined undefined  
-33s A run running undefined undefined  
-33s B run running ethereum:- litecoin:-  waiting for the guardian before any deposit
-35s A run running ethereum:- litecoin:-  waiting for the guardian before any deposit: 127.0.0.1:8700: received; 127.0.0.1:8701: received
-37s A run running ethereum:- litecoin:-  
-38s a stranger pays for A: 0xaef5ed08c0fa413810ac1d7a02eacdeb231ca6209f08b5eebfd59c4fd41c1a9c
-41s A run running ethereum:d1 litecoin:-  
-41s B run running ethereum:d1 litecoin:-  waiting for the guardian before any deposit
-136s A run running ethereum:d65 litecoin:-  
-138s A run running ethereum:d66 litecoin:-  
-141s A run running ethereum:d67 litecoin:-  
-142s A run running ethereum:d69 litecoin:-  
-145s A run running ethereum:d70 litecoin:-  
-146s A run running ethereum:d71 litecoin:-  
-149s A run running ethereum:d72 litecoin:-  
-150s A run running ethereum:d74 litecoin:-  
-152s A run running ethereum:d75 litecoin:-  
-154s A run running ethereum:d77 litecoin:-  
-157s A run running ethereum:d78 litecoin:-  
-158s A run running ethereum:d80 litecoin:-  
-161s A run running ethereum:d81 litecoin:-  
-162s A run running ethereum:d82 litecoin:-  
-165s A run running ethereum:d84 litecoin:-  
-166s A run running ethereum:d85 litecoin:-  
-169s A run running ethereum:d86 litecoin:-  
-170s A run running ethereum:d87 litecoin:-  
-173s A run running ethereum:d89 litecoin:-  
-174s A run running ethereum:d90 litecoin:-  
-177s A run running ethereum:d92 litecoin:-  
-178s A run running ethereum:d93 litecoin:-  
-180s A run running ethereum:d95 litecoin:-  
-182s A run running ethereum:d96 litecoin:-  
-185s A run running ethereum:d97 litecoin:-  
-186s A run running ethereum:d98 litecoin:-  
-189s A run running ethereum:d99 litecoin:-  
-2010s A run running ethereum:d99 litecoin:-  REFUND_LONG level 0: {'ok': True, 'errors': []}
-2012s A run running ethereum:d99/r1 litecoin:-  
-2016s B sweep unexposed ethereum:d99/r1 litecoin:-  waiting for the guardian before any deposit
-2018s B done unexposed ethereum:d99/r1 litecoin:-  waiting for the guardian before any deposit
-2108s A sweep refunded ethereum:d99/r65 litecoin:-  
-2110s A done refunded ethereum:d99/r65 litecoin:-  
-file://~/durcir-labo/d6/code/asset-exchange/app/test/e2e.mjs:50
-const free = (s, chain) => BigInt(s.balances[chain]?.free ?? 0);
-                                            ^
-
-TypeError: Cannot read properties of undefined (reading 'ethereum')
-    at free (file://~/durcir-labo/d6/code/asset-exchange/app/test/e2e.mjs:50:45)
-    at file://~/durcir-labo/d6/code/asset-exchange/app/test/e2e.mjs:122:38
-    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-
-Node.js v24.22.3
+31s swap started ea24509bf70d783729c1cd8a5a921506
+31s A run running undefined undefined  
+31s B run running ethereum:- litecoin:-  waiting for the guardian before any deposit
+32s A run running ethereum:- litecoin:-  waiting for the guardian before any deposit: 127.0.0.1:8700: received; 127.0.0.1:8701: received
+34s A run running ethereum:- litecoin:-  
+35s a stranger pays for A: 0x047edf3c8fb0426df9b2cac1e602d8b132ee780fb906616a539c8d99244836fb
+36s A run running ethereum:d1 litecoin:-  
+133s A run running ethereum:d66 litecoin:-  
+135s A run running ethereum:d67 litecoin:-  
+137s A run running ethereum:d68 litecoin:-  
+139s A run running ethereum:d69 litecoin:-  
+141s A run running ethereum:d71 litecoin:-  
+143s A run running ethereum:d72 litecoin:-  
+145s A run running ethereum:d73 litecoin:-  
+147s A run running ethereum:d74 litecoin:-  
+149s A run running ethereum:d76 litecoin:-  
+151s A run running ethereum:d78 litecoin:-  
+153s A run running ethereum:d79 litecoin:-  
+155s A run running ethereum:d80 litecoin:-  
+157s A run running ethereum:d82 litecoin:-  
+159s A run running ethereum:d83 litecoin:-  
+161s A run running ethereum:d84 litecoin:-  
+163s A run running ethereum:d85 litecoin:-  
+165s A run running ethereum:d87 litecoin:-  
+167s A run running ethereum:d88 litecoin:-  
+169s A run running ethereum:d89 litecoin:-  
+171s A run running ethereum:d91 litecoin:-  
+173s A run running ethereum:d93 litecoin:-  
+175s A run running ethereum:d94 litecoin:-  
+177s A run running ethereum:d95 litecoin:-  
+179s A run running ethereum:d96 litecoin:-  
+181s A run running ethereum:d98 litecoin:-  
+183s A run running ethereum:d99 litecoin:-  
+2009s A run running ethereum:d99 litecoin:-  REFUND_LONG level 0: {'ok': True, 'errors': []}
+2011s A run running ethereum:d99/r1 litecoin:-  
+2015s B sweep unexposed ethereum:d99/r1 litecoin:-  waiting for the guardian before any deposit
+2017s B done unexposed ethereum:d99/r1 litecoin:-  waiting for the guardian before any deposit
+2107s A sweep refunded ethereum:d99/r66 litecoin:-  
+2111s A done refunded ethereum:d99/r66 litecoin:-  
+2116s {"result":["refunded","unexposed"],"guarded":[["long"],[]],"change":{"A":{"ethereum":"-100021000057372000","litecoin":"0"},"B":{"ethereum":"-63000074907000","litecoin":"0"}}}

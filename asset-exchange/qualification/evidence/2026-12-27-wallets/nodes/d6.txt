@@ -1,1 +1,2 @@
 12:09:43 absent-b ethereum 0.5 litecoin 0.5 exit=1 |Node.js v24.22.3|
+14:07:41 absent-b ethereum 0.5 litecoin 0.5 exit=0 2111s A done refunded ethereum:d99/r66 litecoin:-  |2116s {"result":["refunded","unexposed"],"guarded":[["long"],[]],"change":{"A":{"ethereum":"-100021000057372000","litecoin":"0"},"B":{"ethereum":"-63000074907000","litecoin":"0"}}}|

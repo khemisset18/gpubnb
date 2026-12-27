@@ -1,0 +1,8 @@
+Trial d6, absent-b, ETH -> LTC, deposit of 0.5 ETH paid by a stranger. Read from a copy of the lab's Ethereum data after its end (block 1488).
+The line "change" of the trial says -0.100021 ETH for A: read from a display kept 4 seconds, before the sweep of block 1484.
+
+block 1417  0xe953312b88 (swap account of A) -> 0x118dff55af (contract)         0 ETH                 call 0x36504721 (refund)
+block 1422  0xd0889123af                     -> 0xec20464ed2 (balance after: 4.999936999925094 ETH)   0.099958 ETH
+block 1484  0xe953312b88 (swap account of A) -> 0xe96abc6b6e (wallet of A)      0.599951600599776 ETH
+Final balance of the swap account of A: 0
+Final balance of the wallet of A: 5.499930600542403 ETH, 5 before the swap: +0.49993 ETH, the 0.5 paid less network fees.

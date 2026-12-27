@@ -18,7 +18,7 @@
 | ETH → SOL, SOL → ETH | des deux côtés | réglés |
 | LTC → DOGE, pièces reçues renvoyées à un troisième portefeuille | non | réglé, montants vérifiés |
 | LTC → DOGE, l'autre disparaît, dépôt renvoyé à un troisième portefeuille | non | remboursé : 0,499944 LTC reçus sur 0,5, le reste en frais de réseau. Un premier essai n'est pas compté : script arrêté avant la dernière vérification (`r1`) |
-| ETH → LTC payé de l'extérieur, l'autre disparaît | oui | le contrat a remboursé (65 confirmations) et l'autre n'a rien déposé, mais **les soldes finaux n'ont pas été comparés** : script arrêté juste avant. Non compté, à refaire. Coupé deux fois avant cela par manque de mémoire |
+| ETH → LTC payé de l'extérieur, l'autre disparaît | oui | remboursé : 0,49993 ETH de plus sur le compte de l'échange du payeur, pour 0,5 payé. Solde final lu directement sur la chaîne d'essai (`d6-solde-final-sur-la-chaine.txt`), car le script l'avait lu quelques secondes trop tôt. Trois essais avant celui-ci ne sont pas comptés |
 | LTC → DOGE, mauvais montant (le double) | oui | rendu : 1 LTC payé, 0,99997 LTC revenu après le délai sur le compte de l'échange du payeur, rien déposé en face (`w2`). Trois essais avant celui-ci ne sont pas comptés : premier coupé par manque de mémoire ; deuxième arrêté par le script, qui attendait 25 minutes alors que le délai en demande 37 ; troisième sans fin possible : le réseau d'essai ne fabriquait plus de blocs, car il n'en fait que pour un échange suivi par un gardien, et un mauvais montant n'en a pas (`w2-blocs-arretes.log`). Les vrais réseaux ne s'arrêtent pas. |
 
 Preuves : `qualification/evidence/2026-12-27-wallets/nodes/`.
