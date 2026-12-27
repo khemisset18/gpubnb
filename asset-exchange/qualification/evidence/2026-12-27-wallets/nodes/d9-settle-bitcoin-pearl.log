@@ -1,0 +1,52 @@
+64s funded 50000000 bitcoin 500000000 pearl
+74s swap started bf2b195eedb839a9cac88d4551be0850
+74s A run running undefined undefined  
+74s B run running bitcoin:- pearl:-  waiting for the guardian before any deposit
+75s A run running bitcoin:- pearl:-  
+76s C pays for A: 5000000 bitcoin to bcrt1q7tnptladuk9xguqxdw0knv52fqzf08szgc47xhplgw2wwrejlzgssgaa7t: sent, 580 s before the end
+77s A run running bitcoin:d0 pearl:-  
+77s B run running bitcoin:d0 pearl:-  waiting for the guardian before any deposit
+119s A run running bitcoin:d1 pearl:-  
+119s B run running bitcoin:d1 pearl:-  waiting for the guardian before any deposit
+180s A run running bitcoin:d2 pearl:-  
+182s B run running bitcoin:d2 pearl:-  
+183s C pays for B: 100000000 pearl to rprl1pgk3c3k00l9rvuv6nkrsul5nmsx6t7grlczhzu4czzej3k3m8q9ys7nhkqk: sent, 464 s before the end
+184s A run running bitcoin:d2 pearl:d0  
+186s B run running bitcoin:d2 pearl:d0  
+194s B run running bitcoin:d2 pearl:d1  
+196s A run running bitcoin:d2 pearl:d1  
+214s A run running bitcoin:d2 pearl:d2  
+214s B run running bitcoin:d2 pearl:d2  
+234s A run running bitcoin:d2 pearl:d3  
+234s B run running bitcoin:d2 pearl:d3  
+242s A run running bitcoin:d3 pearl:d3  
+242s B run running bitcoin:d3 pearl:d3  
+252s A run running bitcoin:d3 pearl:d4/c0  CLAIM_SHORT level 0: {'ok': True, 'errors': []}
+252s B run running bitcoin:d3/c0 pearl:d4/c0  CLAIM_LONG level 0: {'ok': True, 'errors': []}
+254s A run running bitcoin:d3/c0 pearl:d4/c0  
+254s B run running bitcoin:d3/c0 pearl:d4/c0  
+272s A run running bitcoin:d3/c0 pearl:d5/c1  
+272s B run running bitcoin:d3/c0 pearl:d5/c1  
+292s A run running bitcoin:d3/c0 pearl:d6/c2  
+292s B run running bitcoin:d3/c0 pearl:d6/c2  
+300s A run running bitcoin:d4/c1 pearl:d6/c2  
+300s B run running bitcoin:d4/c1 pearl:d6/c2  
+310s A run running bitcoin:d4/c1 pearl:d7/c3  
+310s B run running bitcoin:d4/c1 pearl:d7/c3  
+331s A run running bitcoin:d4/c1 pearl:d8/c4  
+331s B run running bitcoin:d4/c1 pearl:d8/c4  
+351s A run running bitcoin:d4/c1 pearl:d9/c5  
+351s B run running bitcoin:d4/c1 pearl:d9/c5  
+361s A run running bitcoin:d5/c2 pearl:d9/c5  
+361s B run running bitcoin:d5/c2 pearl:d9/c5  
+369s A run running bitcoin:d5/c2 pearl:d10/c6  
+369s B run running bitcoin:d5/c2 pearl:d10/c6  
+389s A run running bitcoin:d5/c2 pearl:d11/c7  
+389s B run running bitcoin:d5/c2 pearl:d11/c7  
+407s A run running bitcoin:d5/c2 pearl:d12/c8  
+407s B run running bitcoin:d5/c2 pearl:d12/c8  
+422s A sweep settled bitcoin:d6/c3 pearl:d12/c8  
+422s B sweep settled bitcoin:d6/c3 pearl:d12/c8  
+424s A done settled bitcoin:d6/c3 pearl:d12/c8  
+424s B done settled bitcoin:d6/c3 pearl:d12/c8  
+436s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"bitcoin":"0","pearl":"99999600"},"B":{"bitcoin":"4999700","pearl":"0"}}}

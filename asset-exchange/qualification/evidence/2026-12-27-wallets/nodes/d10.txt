@@ -1,0 +1,1 @@
+15:03:45 settle bitcoin-cash 0.5 zcash 0.05 exit=0 606s B done settled bitcoin-cash:d9/c6 zcash:d99/c99  |618s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"bitcoin-cash":"0","zcash":"4960000"},"B":{"bitcoin-cash":"49990000","zcash":"0"}}}|

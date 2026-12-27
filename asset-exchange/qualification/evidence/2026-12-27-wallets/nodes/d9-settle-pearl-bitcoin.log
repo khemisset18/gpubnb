@@ -1,0 +1,58 @@
+0s funded 99999600 pearl 4999700 bitcoin
+9s swap started 9ad7a5384eaf971c8532d668a1fce2a9
+9s A run running pearl:- bitcoin:-  
+9s B run running pearl:- bitcoin:-  waiting for the guardian before any deposit
+10s C pays for A: 100000000 pearl to rprl1p6ymd98jen24tn4hgvglhj56uht3c86pcgy57kyc9vcu2e634uq9qttwds4: sent, 417 s before the end
+11s B run running pearl:d0 bitcoin:-  waiting for the guardian before any deposit
+13s A run running pearl:d0 bitcoin:-  
+31s A run running pearl:d1 bitcoin:-  
+31s B run running pearl:d1 bitcoin:-  waiting for the guardian before any deposit
+49s A run running pearl:d2 bitcoin:-  
+49s B run running pearl:d2 bitcoin:-  waiting for the guardian before any deposit
+69s A run running pearl:d3 bitcoin:-  
+70s B run running pearl:d3 bitcoin:-  waiting for the guardian before any deposit
+88s A run running pearl:d4 bitcoin:-  
+88s B run running pearl:d4 bitcoin:-  waiting for the guardian before any deposit: 127.0.0.1:8700: received; 127.0.0.1:8701: received
+90s B run running pearl:d4 bitcoin:-  
+90s C pays for B: 5000000 bitcoin to bcrt1q6satm604rkvgv8hv4jcspsy6wcqdr6q2gnesnl3yrhs3sv0nf7tshwe9j3: sent, 358 s before the end
+91s A run running pearl:d4 bitcoin:d0  
+91s B run running pearl:d4 bitcoin:d0  
+105s A run running pearl:d4 bitcoin:d1  
+105s B run running pearl:d4 bitcoin:d1  
+109s A run running pearl:d5 bitcoin:d1  
+109s B run running pearl:d5 bitcoin:d1  
+127s A run running pearl:d6 bitcoin:d1  
+127s B run running pearl:d6 bitcoin:d1  
+148s A run running pearl:d7 bitcoin:d1  
+148s B run running pearl:d7 bitcoin:d1  
+164s B run running pearl:d7 bitcoin:d2  
+166s A run running pearl:d8 bitcoin:d2/c0  CLAIM_SHORT level 0: {'ok': True, 'errors': []}
+166s B run running pearl:d8/c0 bitcoin:d2/c0  CLAIM_LONG level 0: {'ok': True, 'errors': []}
+168s A run running pearl:d8/c0 bitcoin:d2/c0  
+168s B run running pearl:d8/c0 bitcoin:d2/c0  
+186s A run running pearl:d9/c1 bitcoin:d2/c0  
+186s B run running pearl:d9/c1 bitcoin:d2/c0  
+204s B run running pearl:d10/c2 bitcoin:d2/c0  
+206s A run running pearl:d10/c2 bitcoin:d2/c0  
+224s A run running pearl:d11/c3 bitcoin:d2/c0  
+224s B run running pearl:d11/c3 bitcoin:d3/c1  
+226s A run running pearl:d11/c3 bitcoin:d3/c1  
+244s A run running pearl:d12/c4 bitcoin:d3/c1  
+244s B run running pearl:d12/c4 bitcoin:d3/c1  
+263s A run running pearl:d13/c5 bitcoin:d3/c1  
+263s B run running pearl:d13/c5 bitcoin:d3/c1  
+283s A run running pearl:d14/c6 bitcoin:d3/c1  
+283s B run running pearl:d14/c6 bitcoin:d3/c1  
+285s A run running pearl:d14/c6 bitcoin:d4/c2  
+285s B run running pearl:d14/c6 bitcoin:d4/c2  
+301s A run running pearl:d15/c7 bitcoin:d4/c2  
+301s B run running pearl:d15/c7 bitcoin:d4/c2  
+321s A run running pearl:d16/c8 bitcoin:d4/c2  
+321s B run running pearl:d16/c8 bitcoin:d4/c2  
+341s A run running pearl:d17/c9 bitcoin:d4/c2  
+341s B run running pearl:d17/c9 bitcoin:d4/c2  
+345s A sweep settled pearl:d17/c9 bitcoin:d5/c3  
+345s B sweep settled pearl:d17/c9 bitcoin:d5/c3  
+347s A done settled pearl:d17/c9 bitcoin:d5/c3  
+347s B done settled pearl:d17/c9 bitcoin:d5/c3  
+359s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"pearl":"0","bitcoin":"4999700"},"B":{"pearl":"99999600","bitcoin":"0"}}}

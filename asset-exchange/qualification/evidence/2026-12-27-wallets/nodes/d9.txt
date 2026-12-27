@@ -1,0 +1,2 @@
+14:47:20 settle bitcoin 0.05 pearl 1 exit=0 424s B done settled bitcoin:d6/c3 pearl:d12/c8  |436s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"bitcoin":"0","pearl":"99999600"},"B":{"bitcoin":"4999700","pearl":"0"}}}|
+14:53:19 settle pearl 1 bitcoin 0.05 exit=0 347s B done settled pearl:d17/c9 bitcoin:d5/c3  |359s {"result":["settled","settled"],"guarded":[["long","short"],["long","short"]],"change":{"A":{"pearl":"0","bitcoin":"4999700"},"B":{"pearl":"99999600","bitcoin":"0"}}}|

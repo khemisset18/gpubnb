@@ -35,7 +35,7 @@ Le commit `cd6170ba` faisait passer les pièces par le portefeuille local avant 
 
 ## Ordre de travail
 
-1. BTC, BCH, ZEC et PRL payés de l'extérieur. Réception et remboursement directs, sans passage par l'ordinateur, là où c'est possible.
+1. Les huit monnaies ont été payées de l'extérieur sur les nœuds d'essai. Réception et remboursement directs, sans passage par l'ordinateur, là où c'est possible.
 2. Échange et remboursement complets avec adresses extérieures, sur les nœuds d'essai.
 3. Essai avec les vrais Trust Wallet, MetaMask et Phantom, pièces sans valeur.
 4. Fonctionner depuis le site, sans programme local.
