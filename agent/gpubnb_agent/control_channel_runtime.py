@@ -285,8 +285,11 @@ def install(cli_module: Any) -> None:
             candidate.stop()
         return winner
 
-    def heartbeat_with_control(api: Any, key: Any, machine_id: str) -> dict[str, Any]:
-        result = original_heartbeat(api, key, machine_id)
+    def heartbeat_with_control(
+        api: Any, key: Any, machine_id: str, boot_switch: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        # The service loop always passes the optional boot-switch report.
+        result = original_heartbeat(api, key, machine_id, boot_switch)
         runtime = ensure_runtime(api, key, machine_id)
         if runtime is not None:
             runtime.refresh_assignment_if_due()
