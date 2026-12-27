@@ -1,0 +1,17 @@
+23s funded 1000000000 litecoin 500000000000 dogecoin
+32s swap started 2a67f4986a61ce9aafa5fe00da8f74cd
+32s A run running undefined undefined  
+32s B run running litecoin:- dogecoin:-  waiting for the guardian before any deposit
+33s A run running litecoin:- dogecoin:-  
+34s C pays for A: 100000000 litecoin to rltc1q83r75retrgxm5vp5cq0yjjt2vkh5urvxv7geee09lldlwgp07jkq93uvrf: sent, 591 s before the end
+35s A run running litecoin:- dogecoin:-  another amount was received: it comes back after the delay
+file://~/durcir-labo/w1/code/asset-exchange/app/test/e2e.mjs:36
+    if (Date.now() > end) throw new Error(`timeout: ${what}`);
+                                ^
+
+Error: timeout: both done
+    at until (file://~/durcir-labo/w1/code/asset-exchange/app/test/e2e.mjs:36:33)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file://~/durcir-labo/w1/code/asset-exchange/app/test/e2e.mjs:107:14
+
+Node.js v24.22.3

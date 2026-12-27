@@ -104,7 +104,7 @@ async function payFor(name, { pay }) { // what a person does with the address on
   const r = await c.post("/api/send", { ...quote, chain: pay.chain, to: pay.to, order: randomBytes(16).toString("hex"), password });
   log(`C pays for ${name}: ${amount} ${pay.chain} to ${pay.to}: ${r.state}, ${pay.before - Date.now() / 1000 | 0} s before the end`);
 }
-const done = await until("both done", Number(process.env.E2E_SECONDS ?? (scenario === "refund" ? 3300 : 1500)), async () => {
+const done = await until("both done", Number(process.env.E2E_SECONDS ?? (scenario === "refund" || process.env.E2E_WRONG ? 3300 : 1500)), async () => {
   const swaps = await Promise.all([a, b].map(async (u) => (await opened(u).catch(() => ({}))).swaps?.find((x) => x.id === id))); // one of the computers may be off
   swaps.forEach((s, i) => {
     if (!s) return;
