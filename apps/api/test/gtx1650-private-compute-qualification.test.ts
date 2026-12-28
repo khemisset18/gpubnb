@@ -45,7 +45,7 @@ test('the shipped registry allows only the free experiment on the exact card, dr
   // The five spaces of the free-software image that was read and run: only for free too.
   for (const workspaceSlug of ['data', 'ai', 'video', 'audio', 'security-lab']) {
     const space = decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug }, NOW);
-    assert.equal(space.allowed && space.bound.imageDigest, 'sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483');
+    assert.equal(space.allowed && space.bound.imageDigest, 'sha256:1dd16037ab350299e05713e2056f381871ca8816d24f64f5fe9e0f8ab23462f1');
     assert.equal(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, quotedLamports: 1n, workspaceSlug }, NOW).allowed, false);
     assert.equal(decideLaunch(installed, 'OPEN', { ...zero, workspaceSlug }, NOW).allowed, false);
   }

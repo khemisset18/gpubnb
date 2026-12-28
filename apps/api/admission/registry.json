@@ -85,7 +85,7 @@
             "nvidia-610.91"
           ],
           "evidence": {
-            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
             "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
           }
         },
@@ -100,7 +100,7 @@
             "nvidia-610.91"
           ],
           "evidence": {
-            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
             "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
           }
         },
@@ -115,7 +115,7 @@
             "nvidia-610.91"
           ],
           "evidence": {
-            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
             "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
           }
         },
@@ -130,7 +130,7 @@
             "nvidia-610.91"
           ],
           "evidence": {
-            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
             "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
           }
         },
@@ -145,7 +145,7 @@
             "nvidia-610.91"
           ],
           "evidence": {
-            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
             "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
           }
         }
@@ -191,17 +191,17 @@
           "id": "studio-ai-image-v1",
           "workspace": "ai",
           "engine": "studio-ai-v1",
-          "digest": "sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483",
+          "digest": "sha256:1dd16037ab350299e05713e2056f381871ca8816d24f64f5fe9e0f8ab23462f1",
           "licences": {
             "policy": "evaluation",
             "report": {
-              "sha256": "9cd823d3f5aa70dbdcd87e6a0d0fa098d7514765b9871d590bb1e68390360674",
+              "sha256": "dabfccd00957a1ab5f432155975c67073407d623bf6827ccfd716b4881647ec5",
               "uri": "Licence report written for this image, 2026-12-28"
             },
             "grants": []
           },
           "evidence": {
-            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
             "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
           }
         },
@@ -209,17 +209,17 @@
           "id": "studio-audio-image-v1",
           "workspace": "audio",
           "engine": "studio-audio-v1",
-          "digest": "sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483",
+          "digest": "sha256:1dd16037ab350299e05713e2056f381871ca8816d24f64f5fe9e0f8ab23462f1",
           "licences": {
             "policy": "evaluation",
             "report": {
-              "sha256": "9cd823d3f5aa70dbdcd87e6a0d0fa098d7514765b9871d590bb1e68390360674",
+              "sha256": "dabfccd00957a1ab5f432155975c67073407d623bf6827ccfd716b4881647ec5",
               "uri": "Licence report written for this image, 2026-12-28"
             },
             "grants": []
           },
           "evidence": {
-            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
             "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
           }
         },
@@ -227,17 +227,17 @@
           "id": "studio-data-image-v1",
           "workspace": "data",
           "engine": "studio-data-v1",
-          "digest": "sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483",
+          "digest": "sha256:1dd16037ab350299e05713e2056f381871ca8816d24f64f5fe9e0f8ab23462f1",
           "licences": {
             "policy": "evaluation",
             "report": {
-              "sha256": "9cd823d3f5aa70dbdcd87e6a0d0fa098d7514765b9871d590bb1e68390360674",
+              "sha256": "dabfccd00957a1ab5f432155975c67073407d623bf6827ccfd716b4881647ec5",
               "uri": "Licence report written for this image, 2026-12-28"
             },
             "grants": []
           },
           "evidence": {
-            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
             "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
           }
         },
@@ -245,17 +245,17 @@
           "id": "studio-security-lab-image-v1",
           "workspace": "security-lab",
           "engine": "studio-security-lab-v1",
-          "digest": "sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483",
+          "digest": "sha256:1dd16037ab350299e05713e2056f381871ca8816d24f64f5fe9e0f8ab23462f1",
           "licences": {
             "policy": "evaluation",
             "report": {
-              "sha256": "9cd823d3f5aa70dbdcd87e6a0d0fa098d7514765b9871d590bb1e68390360674",
+              "sha256": "dabfccd00957a1ab5f432155975c67073407d623bf6827ccfd716b4881647ec5",
               "uri": "Licence report written for this image, 2026-12-28"
             },
             "grants": []
           },
           "evidence": {
-            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
             "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
           }
         },
@@ -263,17 +263,17 @@
           "id": "studio-video-image-v1",
           "workspace": "video",
           "engine": "studio-video-v1",
-          "digest": "sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483",
+          "digest": "sha256:1dd16037ab350299e05713e2056f381871ca8816d24f64f5fe9e0f8ab23462f1",
           "licences": {
             "policy": "evaluation",
             "report": {
-              "sha256": "9cd823d3f5aa70dbdcd87e6a0d0fa098d7514765b9871d590bb1e68390360674",
+              "sha256": "dabfccd00957a1ab5f432155975c67073407d623bf6827ccfd716b4881647ec5",
               "uri": "Licence report written for this image, 2026-12-28"
             },
             "grants": []
           },
           "evidence": {
-            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
             "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
           }
         }

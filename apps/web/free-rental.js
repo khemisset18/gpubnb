@@ -62,7 +62,7 @@ const spaceNote = {
   ai:'Entraînez une petite IA sur la carte graphique, avec un exemple prêt à lancer.',
   data:'Python pour analyser des données et dessiner des graphiques. Utilise le processeur.',
   video:'Montage et conversion par commandes, en VP9 et AV1 (pas de MP4 H.264). Utilise le processeur.',
-  audio:'Réglage du volume et conversion de sons en Opus, FLAC ou WAV. Utilise le processeur. Pour écouter le résultat, téléchargez-le (clic droit, puis « Download »).',
+  audio:'Réglage du volume et conversion de sons en Opus, FLAC ou WAV. Utilise le processeur.',
   'security-lab':'Analyse de trafic, de fichiers et de programmes que vous apportez. Utilise le processeur.',
   compute:'Un calcul de vérification sur la carte graphique, sans programme à écrire.',
 };
