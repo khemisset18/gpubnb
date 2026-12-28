@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Espace Gaming GPUbnb</title>
+<style>html,body,#ecran{margin:0;width:100%;height:100%;background:#101820;overflow:hidden}
+#etat{position:fixed;inset:auto 0 0;padding:8px 14px;font:15px sans-serif;color:#f2f5f7;background:#101820cc}</style></head>
+<body><div id="ecran"></div><div id="etat" role="status">Connexion à l'espace…</div>
+<script type="module">
+import RFB from './core/rfb.js';
+const etat=document.getElementById('etat');
+const adresse=new URL('websockify',location.href);adresse.protocol=location.protocol==='https:'?'wss:':'ws:';
+let rfb;
+function connecter(){
+  rfb=new RFB(document.getElementById('ecran'),adresse.href);
+  rfb.scaleViewport=true;rfb.qualityLevel=5;rfb.compressionLevel=2;rfb.focusOnClick=true;
+  rfb.addEventListener('connect',()=>{etat.hidden=true;rfb.focus();});
+  rfb.addEventListener('disconnect',()=>{etat.hidden=false;etat.textContent='Connexion perdue, nouvel essai…';setTimeout(connecter,2000);});
+}
+connecter();
+</script></body></html>
