@@ -23,11 +23,23 @@ export function isTrustedBrowserOrigin(origin: string, domain: string): boolean 
   return false;
 }
 
+// A rented space is shown by this server, not by the site: its page may ask for the direct link, and nothing else.
+// Every other write stays refused, because what a space shows comes from somebody else's computer.
+export function isDirectLinkFromItsOwnPage(req: Pick<FastifyRequest, 'method' | 'url' | 'headers'>, origin: string): boolean {
+  if (req.method !== 'POST' || !/^\/workspace-gateway\/[A-Za-z0-9_-]{1,64}\/gpubnb-direct$/.test(req.url)) return false;
+  if (req.headers['sec-fetch-site'] !== 'same-origin') return false;
+  try {
+    const url = new URL(origin);
+    return url.protocol === 'https:' && url.host.toLowerCase() === String(req.headers.host ?? '').toLowerCase();
+  } catch { return false; }
+}
+
 export function assertTrustedOrigin(req: FastifyRequest, reply: FastifyReply, domain: string): boolean {
   if (!['POST','PUT','PATCH','DELETE'].includes(req.method)) return true;
   const origin = req.headers.origin;
   if (!origin) return true; // non-browser clients rely on SameSite cookies and signatures
   if (isTrustedBrowserOrigin(origin, domain)) return true;
+  if (isDirectLinkFromItsOwnPage(req, origin)) return true;
   reply.code(403).send({error:'untrusted_origin'}); return false;
 }
 
