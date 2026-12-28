@@ -60,4 +60,32 @@ encore notés. La mémoire de la carte affichée par `nvidia-smi` reste à 0 Mo 
 La première acceptation avait échoué (HTTP 500) : la carte était restée retenue par une location Audio arrêtée pendant sa
 préparation. Corrigé par la PR #459 ; la carte s'est ensuite libérée seule.
 
-Pas encore prouvé : connexion à Steam, vrai jeu Steam, manette, nettoyage à la fin de cette session, durée d'une heure.
+### Suite et fin de la session
+
+| Heure (UTC) | Fait |
+|---|---|
+| 17:55 | Steam se referme seul après sa mise à jour (« already running »). Le locataire clique une seconde fois. |
+| 17:59 | Fenêtre de connexion de Steam ouverte, puis compte du locataire connecté par lui-même. |
+| 18:12:05 | Canal du son saturé (256 paquets en attente) pendant un gros téléchargement : les quatre canaux se ferment. |
+| 18:13:24 | La page se reconnecte ; écran, image et souris reviennent. |
+| 18:14 | Téléchargement de Counter-Strike 2 : 466 Mo sur 6,4 Go. Jamais terminé, jamais lancé. |
+| 18:17:52 | Arrêt demandé par le locataire. |
+| 18:18:28 | Nettoyage prouvé par le Host ; session `COMPLETED`, raison `USER_STOP`. |
+
+Après l'arrêt, sur le PC 1 : aucun conteneur, volume ni réseau de la session ; aucune location ne tient la carte. Sur le
+serveur : carte `STOPPED`, sans location, sans quarantaine ; annonce de nouveau « Disponible ». Le fichier disque de Docker,
+lui, ne rétrécit pas tout seul : il restait 7,8 Go libres sur C: contre 15 Go avant la session.
+
+### Ce qui n'allait pas
+
+- **Fluidité** : 17 048 images envoyées en 25 min 32 s, soit **environ 11 par seconde en moyenne**, bureau immobile compris,
+  contre 20 à 30 en local. Les premiers envois par le serveur relais ont pris de 0,4 à 1,3 seconde.
+- **Vulkan dans Steam** : `vkCreateInstance failed with error -9`, `VK_KHR_surface` absent. Les jeux qui l'exigent ne
+  démarreront pas.
+- **Place** : 9,2 Go utilisés dans l'espace, pour une limite d'environ 10 Go. Trop peu pour un gros jeu.
+- Quatre bureaux virtuels au lieu d'un, et aucun bouton « Ouvrir Steam ».
+
+### Pas encore prouvé
+
+Un vrai jeu Steam lancé, une manette, un jeu Windows, une session d'une heure entière. Les images par seconde affichées sur
+le PC 2 n'ont pas été relevées.
