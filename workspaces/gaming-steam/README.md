@@ -13,5 +13,6 @@ Mesuré le 28 décembre 2026 sur le PC 1 (Windows, Docker Desktop) :
   sont joignables sans ce garde ;
 - Steam se télécharge depuis Valve ; sa protection interne demande les espaces de noms utilisateur (`seccomp.json`, le
   profil de Docker plus huit appels système).
+- Steam s'installe (3,3 Go, environ 9 minutes mesurées) et affiche sa fenêtre de connexion, avec un code QR.
 
-Pas encore fait : fenêtre de connexion de Steam, vrai jeu Steam, son, manette, souris de jeu, liaison avec le Host et le site.
+Pas encore fait : connexion d'un compte, vrai jeu Steam, son, manette, souris de jeu, liaison avec le Host et le site.
