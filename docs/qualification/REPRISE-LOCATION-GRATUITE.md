@@ -1,0 +1,43 @@
+# Reprise : location gratuite GTX 1650 (état au 27/12/2026, 22:45 UTC)
+
+## Fait
+- PR #453 fusionnée (`f48d60fb`). Site, serveur et base en ligne ; location gratuite activée par `render.yaml`.
+- Image `compute-batch` publiée et rejouée sur la GTX 1650 ; registre EXPERIMENTAL rempli, payant fermé.
+- Host `host-v0.2.0-beta.95` publié et vérifié par la CI (sha256 `dd783d93…5545`).
+- Trois scénarios réussis sur la vraie carte, deux comptes sur le même PC
+  (`free-compute-physical-run-20261227.md`).
+
+## Pas fait
+- **Le Host du PC 1 n'est pas mis à jour.** Il parle encore à l'ancien serveur privé Stage 3.
+- L'annonce n'est pas ouverte aux demandes gratuites : personne ne peut encore demander la carte.
+- Aucune location depuis le PC 2.
+
+## Reprendre, dans cet ordre
+1. Propriétaire devant le PC 1, aucun jeu ni minage. Depuis PowerShell 7, sans administrateur :
+   `scripts/qualification/update-pc1-host-compute.ps1 -Tag host-v0.2.0-beta.95 -Commit f48d60fb4ac33b4038a33ae474605e03182bea25`
+   Accepter la fenêtre Windows. Le script sauvegarde d'abord et annule si elle est refusée.
+2. Vérifier dans `C:\ProgramData\GPUbnb\agent.log` les battements de cœur vers le serveur public.
+3. Suspendre le service Render `gpubnb-stage3-private` : il partage la base du site avec un
+   ancien code, et pourrait lancer ses diagnostics sur une location s'il est réveillé.
+4. PC 1, compte propriétaire : `free-rental.html`, ouvrir l'annonce aux demandes.
+5. PC 2, compte locataire : demander 5 min puis 30 min, calculer, recharger la page, arrêter.
+6. Contrôler que la carte est libérée et que le minage peut reprendre (reprise manuelle).
+
+## Ensuite
+- Ménage des anciens essais Stage 3/4 demandé par le propriétaire : lui montrer la liste
+  exacte avant toute suppression (sauvegardes, certificats et travaux en cours s'y mêlent).
+
+## Suite du 28/12/2026 (heure de Paris)
+- Étapes 1 à 4 faites : Host beta.95 installé, `gpubnb-stage3-private` suspendu, annonce ouverte.
+- Première demande depuis un second compte : bloquée par `rental_resource_fence_stale`. Le PC 1 gardait
+  la génération 92 donnée par l'ancien serveur ; le compteur du serveur public repartait de 1.
+  Corrigé à la main, après sauvegarde : enregistrement `STOPPED` retiré de `gpu-resource-runtime-v1.json`,
+  sans location ni minage actifs. L'agent a ensuite préparé la carte tout seul (session `READY`).
+- Tout Host qui change de serveur peut rencontrer ce blocage : il faudra un traitement prévu dans l'agent.
+- Écran du locataire refait : l'espace s'ouvre seul quand il est prêt, avec un seul bouton pour démarrer.
+- Le parcours simple d'avant est rétabli, à 0 SOL : choisir la carte, se connecter avec Solana (signature d'un
+  texte, aucune transaction), louer, l'espace s'ouvre seul. L'ouverture de l'annonce vaut accord du propriétaire
+  jusqu'à 60 min ; au-delà ou pour plus tard, il décide. Admission, bail et carte exacte restent contrôlés.
+- Le bouton « Choisir cet espace » menait au parcours payant, fermé (registre OPEN vide) : une annonce
+  gratuite n'y passe plus.
+- L'ancien espace Developer (VS Code) n'est pas rouvert : son image n'est pas au registre d'admission.

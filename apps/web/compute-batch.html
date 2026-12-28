@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <script src="i18n.js"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Travail Compute — GPUbnb</title>
+  <title>Votre espace — GPUbnb</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="config.js"></script>
   <script defer src="compute-batch.js"></script>
@@ -15,21 +15,30 @@
     <a class="button button-secondary" href="free-rental.html">Mes locations gratuites</a>
   </header>
   <main class="section shell">
-    <h1>Travail Compute</h1>
-    <p id="computeNotice" aria-live="polite">Vérification de la session…</p>
-    <p>Le calcul tourne sur la carte louée. Opération disponible pour l’instant : l’addition de deux listes de nombres entiers, séparés par des virgules.</p>
-    <p>Le temps loué ne commence qu’au clic sur « Ouvrir la session Compute ».</p>
-    <button id="computeActivate" type="button" class="button button-primary" disabled>Ouvrir la session Compute</button>
-    <form id="computeForm">
-      <label for="computeA">Liste A</label>
-      <textarea id="computeA" required maxlength="48000">1, 2, 3, 4</textarea>
-      <label for="computeB">Liste B</label>
-      <textarea id="computeB" required maxlength="48000">10, 20, 30, 40</textarea>
-      <button id="computeRun" type="submit" class="button button-primary" disabled>Lancer le traitement GPU</button>
-    </form>
-    <button id="computeStop" type="button" class="button button-secondary" disabled>Arrêter la session</button>
-    <h2>Résultats et journaux</h2>
-    <div id="computeJobs"></div>
+    <h1 id="computeTitle">Votre espace</h1>
+    <p id="computeNotice" class="status-strip" aria-live="polite">Vérification de la session…</p>
+    <section id="computeReady" hidden>
+      <p>La carte graphique est réservée pour vous. Votre temps commence quand vous cliquez.</p>
+      <button id="computeActivate" type="button" class="button button-primary" disabled>Démarrer ma location</button>
+    </section>
+    <section id="computeWork" hidden>
+      <h2>Faire travailler la carte</h2>
+      <p>La carte additionne deux listes de nombres. Un exemple est déjà rempli : cliquez simplement sur le bouton.</p>
+      <form id="computeForm" style="display:grid;gap:12px;max-width:640px">
+        <label for="computeA">Première liste (nombres entiers séparés par des virgules)</label>
+        <textarea id="computeA" rows="3" style="font-size:18px;padding:12px" required maxlength="48000">1, 2, 3, 4</textarea>
+        <label for="computeB">Deuxième liste (autant de nombres que la première)</label>
+        <textarea id="computeB" rows="3" style="font-size:18px;padding:12px" required maxlength="48000">10, 20, 30, 40</textarea>
+        <button id="computeRun" type="submit" class="button button-primary" disabled>Lancer le calcul</button>
+      </form>
+    </section>
+    <section id="computeResults" style="margin-top:32px" hidden>
+      <h2>Résultats</h2>
+      <div id="computeJobs"></div>
+    </section>
+    <section id="computeEnd" style="margin-top:32px" hidden>
+      <button id="computeStop" type="button" class="button button-secondary" disabled>Arrêter la location</button>
+    </section>
   </main>
 </body>
 </html>

@@ -8,7 +8,7 @@ import { confirmComputeLocalRelease, recordComputeAgentReady, recordComputeClean
 import { computeStagingGate } from '../src/compute-batch-contract.js';
 import { reconcileStagingComputeStops, registerStagingComputeAssignments } from '../src/compute-work-assignments.js';
 import { buildFreeComputeStagingAllocator } from '../src/free-compute-staging-allocation.js';
-import { registerFreeRentalRequestRoutes } from '../src/free-rental-request-routes.js';
+import { AUTOMATIC_ACCEPTANCE_MAX_MINUTES, registerFreeRentalRequestRoutes } from '../src/free-rental-request-routes.js';
 import { FREE_COMPUTE_ACTIVATION_GRACE_MS } from '../src/free-rental-request-service.js';
 import { fixtureRegistry, loaded, seed } from './admission-fixtures.js';
 
@@ -46,8 +46,11 @@ async function open() {
   async function accept(durationMinutes = 5) {
     const asked = await call('POST', `/staging/free-rental-listings/${s.listing.id}/requests`, s.renter.id, { durationMinutes });
     assert.equal(asked.status, 201, JSON.stringify(asked.body));
-    const decided = await call('POST', `/staging/free-rental-requests/${asked.body.id}/decision`, s.host.id, { decision: 'ACCEPT' });
-    assert.equal(decided.status, 200, JSON.stringify(decided.body));
+    // Short requests that start now need no click from the owner; longer ones do.
+    assert.equal(asked.body.status, durationMinutes <= AUTOMATIC_ACCEPTANCE_MAX_MINUTES ? 'ACCEPTED' : 'PENDING');
+    const decided = asked.body.status === 'ACCEPTED' ? asked
+      : await call('POST', `/staging/free-rental-requests/${asked.body.id}/decision`, s.host.id, { decision: 'ACCEPT' });
+    assert.ok(decided.status < 300, JSON.stringify(decided.body));
     return db.workspaceSession.findFirstOrThrow({ where: { bookingId: decided.body.bookingId }, include: { booking: true } });
   }
   const hold = (sessionId: string, fencingToken: string) => {
@@ -80,8 +83,13 @@ test('a request without a date starts at the acceptance, with its full duration 
   assert.equal(renter.body.requests[0].role, 'renter');
   assert.deepEqual(renter.body.listings, []);
   assert.deepEqual((await c.call('GET', '/staging/free-rental-requests', c.s.other.id)).body.requests, []);
-  // The card is taken: a second acceptance is refused and its request stays pending, unmoved.
-  const second = await c.call('POST', `/staging/free-rental-listings/${c.s.listing.id}/requests`, c.s.other.id, { durationMinutes: 5 });
+  // The card is taken: a second immediate request is refused at once and leaves nothing behind.
+  const late = await c.call('POST', `/staging/free-rental-listings/${c.s.listing.id}/requests`, c.s.other.id, { durationMinutes: 5 });
+  assert.deepEqual(late, { status: 409, body: { error: 'time_slot_unavailable' } });
+  assert.equal(await c.db.freeGpuRentalRequest.count({ where: { renterId: c.s.other.id } }), 0);
+  // A long one waits for the owner; refusing its acceptance leaves it pending, unmoved.
+  const second = await c.call('POST', `/staging/free-rental-listings/${c.s.listing.id}/requests`, c.s.other.id, { durationMinutes: 61 });
+  assert.equal(second.body.status, 'PENDING');
   const refused = await c.call('POST', `/staging/free-rental-requests/${second.body.id}/decision`, c.s.host.id, { decision: 'ACCEPT' });
   assert.deepEqual(refused, { status: 409, body: { error: 'time_slot_unavailable' } });
   const untouched = await c.db.freeGpuRentalRequest.findUniqueOrThrow({ where: { id: second.body.id } });

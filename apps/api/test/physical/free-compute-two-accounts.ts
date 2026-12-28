@@ -159,10 +159,8 @@ try {
   const phase = async (id: string) => (await db.workspaceSession.findUniqueOrThrow({ where: { id } })).status;
   async function rent(): Promise<string> {
     await renter.call('POST', `/staging/free-rental-listings/${listing.id}/requests`, { durationMinutes: 5 });
-    const { requests } = await owner.call('GET', '/staging/free-rental-requests');
-    const pending = requests.find((row: { status: string }) => row.status === 'PENDING');
-    await owner.call('POST', `/staging/free-rental-requests/${pending.id}/decision`, { decision: 'ACCEPT' });
-    const mine = (await renter.call('GET', '/staging/free-rental-requests')).requests.find((row: { id: string }) => row.id === pending.id);
+    const mine = (await renter.call('GET', '/staging/free-rental-requests')).requests[0];
+    assert.equal(mine.status, 'ACCEPTED');
     const id = mine.session.id as string;
     say('  request accepted, session created');
     await until('GPU proven ready by the agent', 120, async () => await phase(id) === 'READY');

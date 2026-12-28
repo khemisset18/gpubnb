@@ -7,6 +7,8 @@ const run = document.querySelector('#computeRun');
 const stop = document.querySelector('#computeStop');
 const activate = document.querySelector('#computeActivate');
 const jobs = document.querySelector('#computeJobs');
+const title = document.querySelector('#computeTitle');
+const section = id => document.querySelector('#' + id);
 let updating = false;
 let sending = false;
 let session = null;
@@ -15,10 +17,14 @@ const terminal = new Set(['COMPLETED','FAILED','CANCELLED','TIMED_OUT','QUARANTI
 
 const sessionLabel = {
   PREPARING:'Le GPU se prépare sur l’ordinateur du propriétaire (environ une minute)…',
-  READY:'Le GPU est prêt. Ouvrez la session pour démarrer votre temps.',
+  READY:'Tout est prêt. Cliquez sur « Démarrer ma location ».',
   STOP_REQUESTED:'Arrêt demandé : nettoyage du GPU en cours…', STOPPING:'Nettoyage du GPU en cours…',
   COMPLETED:'Session terminée. Le GPU a été nettoyé et libéré.',
   QUARANTINED:'Session fermée, mais le nettoyage n’a pas été confirmé.',
+};
+const titleLabel = {
+  PREPARING:'Votre espace se prépare', READY:'Votre espace est prêt', RUNNING:'Votre location est en cours',
+  STOP_REQUESTED:'Votre location se termine', STOPPING:'Votre location se termine', COMPLETED:'Location terminée',
 };
 const jobLabel = {
   QUEUED:'en attente de l’ordinateur hôte', ASSIGNED:'reçu par l’ordinateur hôte', PREPARING:'préparation', RUNNING:'calcul en cours',
@@ -66,12 +72,17 @@ function render(header) {
   activate.disabled = sending || session.status !== 'READY';
   run.disabled = sending || pending || session.status !== 'RUNNING' || seconds < 40;
   stop.disabled = sending || terminal.has(session.status) || ['STOPPING','STOP_REQUESTED'].includes(session.status);
+  title.textContent = titleLabel[session.status] || 'Votre espace';
+  section('computeReady').hidden = session.status !== 'READY';
+  section('computeWork').hidden = session.status !== 'RUNNING';
+  section('computeResults').hidden = !header.jobs.length;
+  section('computeEnd').hidden = terminal.has(session.status);
   notice.textContent = session.status === 'RUNNING'
-    ? `Session active · ${Math.floor(seconds / 60)} min ${seconds % 60} s restantes.`
+    ? `Temps restant : ${Math.floor(seconds / 60)} min ${seconds % 60} s.`
     : sessionLabel[session.status] || `État de la session : ${session.status}.`;
   jobs.replaceChildren(...header.jobs.map(job => {
     const item = element('article', '');
-    item.append(element('h3', `Traitement : ${jobLabel[job.status] || job.status}`));
+    item.append(element('h3', `Calcul : ${jobLabel[job.status] || job.status}`));
     const metrics = job.result?.metrics;
     if (job.status === 'COMPLETED' && metrics?.containerCleaned === true && metrics?.gpuQuiescent === true) {
       item.append(element('p', `${metrics.elements} résultats · ${metrics.gpuMemoryBytes} octets de buffers GPU.`),
@@ -132,7 +143,7 @@ activate.addEventListener('click',async () => {
 });
 
 stop.addEventListener('click',async () => {
-  if (sending || stop.disabled || !path || !confirm('Arrêter cette session Compute ?')) return;
+  if (sending || stop.disabled || !path || !confirm('Arrêter cette location ?')) return;
   sending = true;
   stop.disabled = true;
   run.disabled = true;
