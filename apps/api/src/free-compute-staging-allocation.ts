@@ -103,8 +103,11 @@ export function buildFreeComputeStagingAllocator(
       return {bookingId:booking.id,reservedEndsAtMs:endsAt.getTime()};
     } catch (error) {
       if (error instanceof AdmissionDeniedError) throw new FreeRentalPersistenceError('free_compute_runtime_not_qualified');
-      if (error instanceof ResourceAllocationError && error.code === 'resource_conflict') {
+      if (error instanceof ResourceAllocationError && ['resource_conflict', 'accelerator_not_rentable'].includes(error.code)) {
         throw new FreeRentalPersistenceError('time_slot_unavailable');
+      }
+      if (error instanceof ResourceAllocationError && ['listing_not_available', 'machine_not_online'].includes(error.code)) {
+        throw new FreeRentalPersistenceError('listing_unavailable');
       }
       throw error;
     }

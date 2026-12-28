@@ -42,7 +42,7 @@ async function signInWithSolana() {
 
 const errors = {
   free_compute_runtime_not_qualified:'Ce GPU, son pilote ou l’image Compute n’est pas qualifié. Aucune réservation créée.',
-  time_slot_unavailable:'La carte est déjà louée en ce moment. Réessayez un peu plus tard.',
+  time_slot_unavailable:'La carte est déjà louée, ou pas encore libérée. Réessayez dans une minute.',
   request_not_pending:'Cette demande a déjà été traitée.',
   request_expired:'Cette demande a expiré. Le locataire doit en créer une autre.',
   free_rental_disabled:'Le propriétaire n’accepte pas les demandes gratuites sur cette annonce.',

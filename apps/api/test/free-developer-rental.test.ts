@@ -124,6 +124,27 @@ test('the card comes back only after the session has really ended', { skip }, ()
   assert.equal((await c.ask()).body.status, 'ACCEPTED');
 }));
 
+test('a space stopped while it was being prepared gives the card back once its cleanup is proven', { skip }, () => rental(async c => {
+  const { body } = await c.decide((await c.ask('developer')).body.id);
+  const { id, job } = await c.session(body.bookingId);
+  const lease = (leaseExpiresAt: Date) => c.db.job.update({ where: { id: job!.id }, data: { status: 'CANCEL_REQUESTED', leaseExpiresAt } });
+  await lease(new Date(Date.now() - 1000));
+  assert.equal(await c.release(), 0, 'the session is still live');
+  await c.db.workspaceSession.update({ where: { id }, data: { status: 'TIMED_OUT' } });
+  assert.equal(await c.release(), 0, 'no cleanup proven');
+  // Whoever asks meanwhile is told why, instead of a server error.
+  const refused = await c.ask('developer');
+  assert.equal(refused.status, 409);
+  assert.equal(refused.body.error, 'time_slot_unavailable');
+  await c.db.workspaceSessionEvent.create({ data: { sessionId: id, actorType: 'AGENT', actorId: c.s.machine.id, action: 'INTERACTIVE_CONNECTION_NEVER_ESTABLISHED' } });
+  await lease(new Date(Date.now() + 60_000));
+  assert.equal(await c.release(), 0, 'the agent may still be working');
+  await lease(new Date(Date.now() - 1000));
+  assert.equal(await c.release(), 1);
+  assert.equal(await c.holder(), null);
+  assert.equal((await c.session(body.bookingId)).job!.status, 'CANCELLED');
+}));
+
 test('an unproven cleanup keeps the card held until the owner has cleared the machine', { skip }, () => rental(async c => {
   const { body } = await c.decide((await c.ask('developer')).body.id);
   const { id } = await c.session(body.bookingId);
