@@ -1,0 +1,89 @@
+{
+ "date": "2026-12-28",
+ "image": "ghcr.io/khemisset18/gpubnb-studio@sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483",
+ "sourceCommit": "92a00ddbc62614dd8339c56f5260949e26663f4f",
+ "gpu": "NVIDIA GeForce GTX 1650",
+ "driver": "610.91",
+ "vramMiB": 4096,
+ "script": "apps/api/test/physical/free-compute-two-accounts.ts developer (SPACES=ai,data ; video,audio ; security-lab,developer)",
+ "scope": "local API, database and agent on the owner computer; two test accounts; not over the Internet",
+ "notes": [
+  "three separate runs, all ended with PASS",
+  "the ai and data runs came before the preview fix of the gateway: the instructions panel was still blank there",
+  "a Compute rental with 4096 verified additions followed in each run; the developer image d0030e51 was run again in the third"
+ ],
+ "refusedRequests429": 0,
+ "runs": [
+  {
+   "space": "ai",
+   "rental": "first, accepted by the owner",
+   "exampleResult": "training finished in 10.1 s on NVIDIA GeForce GTX 1650",
+   "leasedGpuVisible": true,
+   "internetBlocked": true,
+   "copilotFiles": 0,
+   "browserSecondsToWorkbench": 11,
+   "instructionsShownInScreenshot": false,
+   "exampleStartedByItself": true,
+   "grantedSeconds": 300,
+   "containersAndVolumesErased": true,
+   "cardReleased": true
+  },
+  {
+   "space": "data",
+   "rental": "same renter, automatic",
+   "exampleResult": "resultat.png written",
+   "leasedGpuVisible": false,
+   "internetBlocked": true,
+   "copilotFiles": 0,
+   "browserSecondsToWorkbench": 14,
+   "instructionsShownInScreenshot": false,
+   "exampleStartedByItself": true,
+   "grantedSeconds": 300,
+   "containersAndVolumesErased": true,
+   "cardReleased": true
+  },
+  {
+   "space": "video",
+   "rental": "first, accepted by the owner",
+   "exampleResult": "resultat-av1.webm: av1 640x360, 48 frames",
+   "leasedGpuVisible": false,
+   "internetBlocked": true,
+   "copilotFiles": 0,
+   "browserSecondsToWorkbench": 16,
+   "instructionsShownInScreenshot": true,
+   "exampleStartedByItself": true,
+   "grantedSeconds": 300,
+   "containersAndVolumesErased": true,
+   "cardReleased": true
+  },
+  {
+   "space": "audio",
+   "rental": "same renter, automatic",
+   "exampleResult": "resultat.opus and resultat.flac written",
+   "leasedGpuVisible": false,
+   "internetBlocked": true,
+   "copilotFiles": 0,
+   "browserSecondsToWorkbench": 16,
+   "instructionsShownInScreenshot": true,
+   "exampleStartedByItself": true,
+   "grantedSeconds": 300,
+   "containersAndVolumesErased": true,
+   "cardReleased": true
+  },
+  {
+   "space": "security-lab",
+   "rental": "first, accepted by the owner",
+   "exampleResult": "tshark, yara and radare2 answered",
+   "leasedGpuVisible": false,
+   "internetBlocked": true,
+   "copilotFiles": 0,
+   "browserSecondsToWorkbench": 17,
+   "instructionsShownInScreenshot": true,
+   "exampleStartedByItself": true,
+   "grantedSeconds": 300,
+   "containersAndVolumesErased": true,
+   "cardReleased": true
+  }
+ ],
+ "payments": 0
+}

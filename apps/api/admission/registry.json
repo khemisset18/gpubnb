@@ -1,8 +1,20 @@
 {
   "schema": 1,
   "profiles": {
-    "OPEN": { "commercial": true, "hardware": [], "drivers": [], "engines": [], "images": [] },
-    "LICENSED": { "commercial": true, "hardware": [], "drivers": [], "engines": [], "images": [] },
+    "OPEN": {
+      "commercial": true,
+      "hardware": [],
+      "drivers": [],
+      "engines": [],
+      "images": []
+    },
+    "LICENSED": {
+      "commercial": true,
+      "hardware": [],
+      "drivers": [],
+      "engines": [],
+      "images": []
+    },
     "EXPERIMENTAL": {
       "commercial": false,
       "hardware": [
@@ -61,6 +73,81 @@
             "sha256": "46fd1dceb957c91cc049ce70ed78f26465d0fbab98481f96dfe89fa4d637980f",
             "uri": "Local run of the published image on the owner computer, 2026-12-28; two VS Code rentals and one calculation"
           }
+        },
+        {
+          "id": "studio-ai-v1",
+          "workspace": "ai",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
+          }
+        },
+        {
+          "id": "studio-audio-v1",
+          "workspace": "audio",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
+          }
+        },
+        {
+          "id": "studio-data-v1",
+          "workspace": "data",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
+          }
+        },
+        {
+          "id": "studio-security-lab-v1",
+          "workspace": "security-lab",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
+          }
+        },
+        {
+          "id": "studio-video-v1",
+          "workspace": "video",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
+          }
         }
       ],
       "images": [
@@ -98,6 +185,96 @@
           "evidence": {
             "sha256": "46fd1dceb957c91cc049ce70ed78f26465d0fbab98481f96dfe89fa4d637980f",
             "uri": "Local run of the published image on the owner computer, 2026-12-28; two VS Code rentals and one calculation"
+          }
+        },
+        {
+          "id": "studio-ai-image-v1",
+          "workspace": "ai",
+          "engine": "studio-ai-v1",
+          "digest": "sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "9cd823d3f5aa70dbdcd87e6a0d0fa098d7514765b9871d590bb1e68390360674",
+              "uri": "Licence report written for this image, 2026-12-28"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
+          }
+        },
+        {
+          "id": "studio-audio-image-v1",
+          "workspace": "audio",
+          "engine": "studio-audio-v1",
+          "digest": "sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "9cd823d3f5aa70dbdcd87e6a0d0fa098d7514765b9871d590bb1e68390360674",
+              "uri": "Licence report written for this image, 2026-12-28"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
+          }
+        },
+        {
+          "id": "studio-data-image-v1",
+          "workspace": "data",
+          "engine": "studio-data-v1",
+          "digest": "sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "9cd823d3f5aa70dbdcd87e6a0d0fa098d7514765b9871d590bb1e68390360674",
+              "uri": "Licence report written for this image, 2026-12-28"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
+          }
+        },
+        {
+          "id": "studio-security-lab-image-v1",
+          "workspace": "security-lab",
+          "engine": "studio-security-lab-v1",
+          "digest": "sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "9cd823d3f5aa70dbdcd87e6a0d0fa098d7514765b9871d590bb1e68390360674",
+              "uri": "Licence report written for this image, 2026-12-28"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
+          }
+        },
+        {
+          "id": "studio-video-image-v1",
+          "workspace": "video",
+          "engine": "studio-video-v1",
+          "digest": "sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "9cd823d3f5aa70dbdcd87e6a0d0fa098d7514765b9871d590bb1e68390360674",
+              "uri": "Licence report written for this image, 2026-12-28"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "8655c968056890ff57804dd09973827baa2d9e8aeb42f3ff518188b973683479",
+            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
           }
         }
       ]
