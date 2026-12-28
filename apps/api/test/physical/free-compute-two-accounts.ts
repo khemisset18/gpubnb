@@ -7,7 +7,7 @@
 //   DATABASE_URL=… REDIS_URL=… npx tsx test/physical/free-compute-two-accounts.ts <workdir> [stop] [outage] [expiry] [developer] [serve]
 //
 // developer also needs DEVELOPER_IMAGE=ghcr.io/khemisset18/gpubnb-developer@sha256:… (pulled)
-// and STUDIO_IMAGE=ghcr.io/khemisset18/gpubnb-studio@sha256:… (every other work space),
+// and STUDIO_IMAGE=ghcr.io/khemisset18/gpubnb-studio@sha256:… (every other work space; SPACES=ai,video to run only some),
 // and Chrome (CHROME_BIN). An installed Host removes the VS Code containers it does not know:
 // the agent of this run therefore names its own differently.
 //
@@ -240,7 +240,7 @@ try {
   }
   if (scenarios.includes('developer')) {
     // The first rental needs the owner's click; the second is automatic.
-    for (const [index, space] of ['developer', 'developer', ...studioSpaces].entries()) {
+    for (const [index, space] of (process.env.SPACES?.split(',') ?? ['developer', 'developer', ...studioSpaces]).entries()) {
       const automatic = index > 0;
       say(`SCENARIO ${space}, ${automatic ? 'same renter again' : 'first time'}`);
       const asked = await renter.call('POST', `/staging/free-rental-listings/${listing.id}/requests`, { durationMinutes: 5, space });
