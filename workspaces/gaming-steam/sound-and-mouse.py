@@ -9,7 +9,7 @@ RECORD = ("parec", "--device=jeu.monitor", "--format=s16le", f"--rate={RATE}", f
 LOW_DELAY, SET_BITRATE, BITRATE = 2051, 4002, 96000
 MAX_WAITING = 16384  # on a slow link, skip sound rather than fall behind the picture
 MAX_STEP = 400
-SCREENS = {b"720": "1280x720", b"900": "1600x900", b"1080": "1920x1080"}
+SCREENS = {b"720": "1280x720", b"1080": "1920x1080"}
 
 
 class Sound:

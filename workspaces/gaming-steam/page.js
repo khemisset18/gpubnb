@@ -155,5 +155,6 @@ element('son').addEventListener('click', () => {
   element('son').textContent = 'Couper le son'; screen.focus();
 });
 
+window.espacePret = true; // index.html loads the page again when this never comes
 connect(); requestAnimationFrame(frame);
 if (window.VideoDecoder) watch(); else say('Ce navigateur ne sait pas lire la vidéo. Utilisez Chrome, Edge ou Firefox à jour.');
