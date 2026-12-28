@@ -1,5 +1,5 @@
 """How many kbit/s of picture the link can take, learned from how late each picture is shown."""
-LEAST, MOST, START = 400, 6000, 1500
+LEAST, MOST, START = 400, 12000, 1500
 STEP_SECONDS = 0.5
 
 
@@ -20,5 +20,5 @@ class Flow:
         if self.late > 0.12:  # pictures wait on the link: less at once, and let it empty
             self.kbit = max(LEAST, int(self.kbit * (0.6 if self.late > 0.35 else 0.8)))
         elif self.late < 0.06:
-            self.kbit = min(MOST, self.kbit + 100)
+            self.kbit = min(MOST, self.kbit + max(100, self.kbit // 12))
         return self.kbit

@@ -32,7 +32,7 @@ from .host_tunnel import HostTunnelSupervisor
 from .mining_guard import ProcessInspector, WindowsProcessInspector, miner_install_root, stop_all_miners_and_verify
 from .runner import DATA_HOME_TMPFS, DEVELOPER_HOME_TMPFS, MOBILE_HOME_TMPFS, gpu_passthrough_flags
 from .storage import load_config, load_key
-from . import gaming_space, studio_space
+from . import direct_link, gaming_space, studio_space
 from .runtime_images import assert_admitted_image, workspace_image
 from .workspace_disk_guard import WorkspaceDiskGuard
 
@@ -157,6 +157,7 @@ class Runtime:
     volume_name: str
     network_name: str
     port: int
+    workspace_slug: str = "developer"
 
 
 def _session_suffix(session_id: str) -> str:
@@ -212,6 +213,7 @@ class GatewaySupervisor:
         self._last_error_reported_at = 0.0
         self._http_slots = threading.BoundedSemaphore(HTTP_RELAY_MAX_CONCURRENCY)
         self.host_tunnels = HostTunnelSupervisor(api, key, machine_id, config)
+        self.direct_links = direct_link.DirectLinks(lambda text: self._report_error(RuntimeError(text)))
         self._docker_runner: DockerRunner = docker_runner or _real_docker
         self.disk_guard = WorkspaceDiskGuard(self._docker, on_error=self._report_error)
         self._process_inspector: ProcessInspector = process_inspector or WindowsProcessInspector()
@@ -590,7 +592,7 @@ class GatewaySupervisor:
                 raise error
             self._cleanup_names(container, volume)
             raise RuntimeError("developer_workspace_health_timeout")
-        runtime = Runtime(session_id, container, proxy, volume, internal_network, port)
+        runtime = Runtime(session_id, container, proxy, volume, internal_network, port, workspace_slug)
         self.runtimes[session_id] = runtime
         return runtime
 
@@ -602,7 +604,7 @@ class GatewaySupervisor:
             port = self._discover_port(proxy)
             if port is not None and self._health_check(port):
                 runtime = Runtime(
-                    session_id, container, proxy, volume, internal_network, port
+                    session_id, container, proxy, volume, internal_network, port, workspace_slug
                 )
                 self.runtimes[session_id] = runtime
                 return runtime
@@ -643,8 +645,18 @@ class GatewaySupervisor:
                 except Exception:
                     pass
 
+    def _direct_link(self, runtime: Runtime, method: str, body: bytes) -> tuple[int, dict[str, str], bytes] | None:
+        """Answers the page of a Gaming space that asks for a link without the relay; None: not offered here."""
+        if runtime.workspace_slug != gaming_space.GAMING_SLUG or not direct_link.available(self.config):
+            return None
+        reply = b'{"offered":true}'
+        if method == "POST":
+            reply = self.direct_links.answer(runtime.session_id, runtime.port, body)
+        return 200, {"Content-Type": "application/json", "Cache-Control": "no-store"}, reply
+
     def _stop_runtime(self, session_id: str) -> bool:
         self.host_tunnels.stop(session_id)
+        self.direct_links.stop(session_id)
         self._close_session_channels(session_id)
         self.usage_last_report.pop(session_id, None)
         self.start_failures.pop(session_id, None)
@@ -1081,6 +1093,7 @@ class GatewaySupervisor:
                 self._last_error_signature = None
                 time.sleep(0.05)
         self.host_tunnels.stop_all()
+        self.direct_links.stop_all()
 
 
 def run_workspace_gateway_forever(

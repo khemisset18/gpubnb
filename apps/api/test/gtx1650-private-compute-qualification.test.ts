@@ -51,7 +51,7 @@ test('the shipped registry allows only the free experiment on the exact card, dr
   }
   // Gaming: only the published image that was read and run, and only for free.
   const gaming = decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug: 'gaming' }, NOW);
-  assert.equal(gaming.allowed && gaming.bound.imageDigest, 'sha256:fd33315530a958acc44ce300e865a2af5845c4fae9e9246e16d186dd5ff32971');
+  assert.equal(gaming.allowed && gaming.bound.imageDigest, 'sha256:cfc75ec0908861bcc2014d7a5e0d95d0d4c03d4c779e18d9b60b124a5f1d18b1');
   assert.equal(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, quotedLamports: 1n, workspaceSlug: 'gaming' }, NOW).allowed, false);
   assert.equal(decideLaunch(installed, 'OPEN', { ...zero, workspaceSlug: 'gaming' }, NOW).allowed, false);
   for (const workspaceSlug of ['api', 'mobile', 'creator', 'cad', 'cloud-desktop', 'vm-gpu']) {

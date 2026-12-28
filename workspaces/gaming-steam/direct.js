@@ -1,0 +1,51 @@
+// Direct link to the owner's computer, without the GPUbnb relay: same channels, far less delay.
+// Both sides learn the other's Internet address, so it opens only when the owner offers it and the renter accepts.
+const STUN = [{ urls: 'stun:stun.cloudflare.com:3478' }];
+const ADDRESS = new URL('gpubnb-direct', location.href);
+
+export async function offered() {
+  if (!window.RTCPeerConnection) return false;
+  try { return (await (await fetch(ADDRESS, { cache: 'no-store' })).json()).offered === true; } catch { return false; }
+}
+
+function gathered(peer) {
+  return new Promise(done => {
+    const check = () => { if (peer.iceGatheringState === 'complete') done(); };
+    peer.addEventListener('icegatheringstatechange', check); setTimeout(done, 4000); check();
+  });
+}
+
+// Resolves with a function that opens a channel by name; calls onLost once when the link ends.
+export async function openDirect(onLost) {
+  const peer = new RTCPeerConnection({ iceServers: STUN });
+  let lost = false, connected = false;
+  const lose = () => { if (lost) return; lost = true; peer.close(); if (connected) onLost(); };
+  try {
+    peer.createDataChannel('essai').onerror = () => {}; // an offer needs one channel; the owner's side closes it
+    await peer.setLocalDescription(await peer.createOffer());
+    await gathered(peer);
+    const reply = await fetch(ADDRESS, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sdp: peer.localDescription.sdp }) });
+    if (!reply.ok) throw new Error(`direct ${reply.status}`);
+    await peer.setRemoteDescription(await reply.json());
+    await new Promise((done, fail) => {
+      const check = () => { if (peer.connectionState === 'connected') done(); else if (['failed', 'closed'].includes(peer.connectionState)) fail(new Error('direct')); };
+      peer.addEventListener('connectionstatechange', check); setTimeout(() => fail(new Error('direct')), 15000); check();
+    });
+  } catch (error) { lose(); throw error; }
+  connected = true;
+  let resting;
+  peer.addEventListener('connectionstatechange', () => {
+    clearTimeout(resting);
+    if (['failed', 'closed'].includes(peer.connectionState)) lose();
+    else if (peer.connectionState === 'disconnected') resting = setTimeout(lose, 5000);
+  });
+  // A channel that ends without this page closing it means that the link is ending: no need to wait for more.
+  const open = name => {
+    const one = peer.createDataChannel(name), close = one.close.bind(one);
+    let wanted = false;
+    one.close = () => { wanted = true; close(); };
+    one.addEventListener('close', () => { if (!wanted) lose(); });
+    return one;
+  };
+  return { open, get usable() { return !lost && peer.connectionState === 'connected'; } };
+}

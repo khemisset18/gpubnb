@@ -27,6 +27,7 @@ from typing import Any
 
 import websocket
 
+from . import direct_link
 from . import workspace_gateway as legacy
 from .client import KeptConnectionLost, signed_headers
 
@@ -245,21 +246,26 @@ class GatewaySupervisor(legacy.GatewaySupervisor):
                 for k, v in (item.get("headers") or {}).items()
                 if str(k).lower() not in {"host", "cookie", "authorization"}
             }
-            req = legacy.urllib.request.Request(
-                f"http://127.0.0.1:{runtime.port}{path}",
-                data=body if body else None,
-                method=str(item.get("method") or "GET"),
-                headers=headers,
-            )
-            try:
-                response = legacy._RELAY_OPENER.open(req, timeout=25)
-                status = response.status
-                response_headers = dict(response.headers.items())
-                data = self._read_relay_body(response)
-            except legacy.urllib.error.HTTPError as exc:
-                status = exc.code
-                response_headers = dict(exc.headers.items())
-                data = self._read_relay_body(exc)
+            method = str(item.get("method") or "GET")
+            direct = self._direct_link(runtime, method, body) if path == direct_link.PATH else None
+            if direct is not None:
+                status, response_headers, data = direct
+            else:
+                req = legacy.urllib.request.Request(
+                    f"http://127.0.0.1:{runtime.port}{path}",
+                    data=body if body else None,
+                    method=method,
+                    headers=headers,
+                )
+                try:
+                    response = legacy._RELAY_OPENER.open(req, timeout=25)
+                    status = response.status
+                    response_headers = dict(response.headers.items())
+                    data = self._read_relay_body(response)
+                except legacy.urllib.error.HTTPError as exc:
+                    status = exc.code
+                    response_headers = dict(exc.headers.items())
+                    data = self._read_relay_body(exc)
             payload = {
                 "machineId": self.machine_id,
                 "id": request_id,

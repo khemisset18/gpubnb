@@ -1,6 +1,6 @@
-Licence report, image ghcr.io/khemisset18/gpubnb-gaming@sha256:fd33315530a958acc44ce300e865a2af5845c4fae9e9246e16d186dd5ff32971
-Built from workspaces/gaming-steam at 5a8b5a5b0d4535a834c499f20f65a9d8b7f3a822 by .github/workflows/workspace-gaming-image.yml
-(run 52319569145), whose scan step for HIGH and CRITICAL vulnerabilities passed.
+Licence report, image ghcr.io/khemisset18/gpubnb-gaming@sha256:cfc75ec0908861bcc2014d7a5e0d95d0d4c03d4c779e18d9b60b124a5f1d18b1
+Built from workspaces/gaming-steam at 991a16ef9b4b9023fd240653e669ce7b36e51fa7 by .github/workflows/workspace-gaming-image.yml
+(run 52371271608), whose scan step for HIGH and CRITICAL vulnerabilities passed.
 
 Content, read in the published image on 2026-12-28:
 - Ubuntu 24.04.5: 591 packages (amd64 and i386), none from multiverse, restricted, non-free or contrib.
@@ -10,6 +10,7 @@ Content, read in the published image on 2026-12-28:
   The picture is VP8 and the sound Opus.
 - MP3 libraries are present as dependencies of GStreamer: LAME, mpg123 and TwoLAME (LGPL). The MP3 licensing
   programme ended in 2017 when its patents expired. libavutil is present, without any codec.
+- gpubnb-game-box, direct.js: own code. They add no package.
 - No NVIDIA file, no Steam file and no commercial game. The only related file is the installer script
   gpubnb-install-steam: the renter starts it, downloads Steam from Valve, signs in with their own account and
   accepts Valve's terms, which allow personal, non-commercial use.

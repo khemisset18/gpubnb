@@ -4,7 +4,7 @@ set -eu
 export DISPLAY=:1 XDG_RUNTIME_DIR=/tmp/run
 mkdir -p "$XDG_RUNTIME_DIR" /tmp/.X11-unix; chmod 700 "$XDG_RUNTIME_DIR"
 Xvnc :1 -geometry "${GPUBNB_SCREEN:-1280x720}" -depth 24 -SecurityTypes None -localhost -AlwaysShared \
-  -FrameRate "${GPUBNB_FPS:-30}" -nolisten tcp >/tmp/xvnc.log 2>&1 &
+  -FrameRate "${GPUBNB_FPS:-60}" -nolisten tcp >/tmp/xvnc.log 2>&1 &
 for _ in $(seq 50); do xdpyinfo >/dev/null 2>&1 && break; sleep 0.1; done
 xdpyinfo >/dev/null
 if [ "${1:-}" = --check ]; then

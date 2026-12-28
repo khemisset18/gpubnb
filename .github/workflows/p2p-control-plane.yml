@@ -11,6 +11,9 @@ on:
       - 'services/control-gateway/src/lib.rs'
       - 'agent/gpubnb_agent/p2p_connectivity.py'
       - 'agent/gpubnb_agent/p2p_direct_quic.py'
+      - 'agent/gpubnb_agent/direct_link.py'
+      - 'agent/requirements-direct.txt'
+      - 'agent/tests/test_direct_link.py'
       - 'agent/gpubnb_agent/host_tunnel.py'
       - 'agent/tests/test_p2p_connectivity.py'
       - 'agent/tests/test_p2p_direct_quic.py'
@@ -120,12 +123,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install ./agent pytest==8.4.2 ruff==0.12.12
+          python -m pip install --no-deps -r agent/requirements-direct.txt
       - name: Compile Agent
         run: python -m compileall -q agent/gpubnb_agent agent/tools
       - name: Complete Agent unittest suite
         run: python -m unittest discover -s agent/tests -v
       - name: Direct QUIC and candidate tests
-        run: python -m pytest -q agent/tests/test_p2p_connectivity.py agent/tests/test_p2p_direct_quic.py
+        run: python -m pytest -q agent/tests/test_p2p_connectivity.py agent/tests/test_p2p_direct_quic.py agent/tests/test_direct_link.py
       - name: Strict P2P Python lint
         run: ruff check agent/gpubnb_agent/p2p_connectivity.py agent/gpubnb_agent/p2p_direct_quic.py agent/gpubnb_agent/host_tunnel.py agent/tests/test_p2p_connectivity.py agent/tests/test_p2p_direct_quic.py agent/tools/p2p_direct_qualify.py
 

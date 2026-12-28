@@ -1,6 +1,7 @@
 import RFB from './core/rfb.js';
 import { WindowsNativeGamepadBridge } from './gamepad.js';
 import { PacketReader } from './packets.js';
+import { offered, openDirect } from './direct.js';
 
 const element = id => document.getElementById(id);
 const status = element('etat');
@@ -13,6 +14,11 @@ function link(name) {
   url.searchParams.set('token', name);
   return url.href;
 }
+// Every channel takes the direct link when there is one, the GPUbnb relay otherwise.
+let direct = null;
+const channel = name => (direct?.usable ? direct.open(name) : new WebSocket(link(name)));
+const isOpen = one => one?.readyState === WebSocket.OPEN || one?.readyState === 'open';
+const isOver = one => !one || one.readyState === 'closing' || one.readyState === 'closed' || one.readyState > WebSocket.OPEN;
 let hiding;
 function say(text, seconds) {
   clearTimeout(hiding); status.textContent = text; status.hidden = !text;
@@ -26,7 +32,7 @@ RFB.messages.enableContinuousUpdates = () => {};
 let screen;
 function connect() {
   screen?._sock?.off?.('close');
-  const own = screen = new RFB(element('ecran'), link('ecran'));
+  const own = screen = new RFB(element('ecran'), channel('ecran'));
   screen.scaleViewport = true; screen.background = 'transparent';
   screen.addEventListener('connect', () => { screen.focus(); openMouse(); });
   screen.addEventListener('disconnect', () => {
@@ -38,8 +44,8 @@ function connect() {
 
 // Picture: VP8, a royalty-free format.
 const picture = element('image'), canvas = picture.getContext('2d', { alpha: false, desynchronized: true });
-let video, frames = 0;
-function sendVideo(kind, value) { if (video?.readyState === WebSocket.OPEN) video.send(encoder.encode(`${kind} ${value}\n`)); }
+let video, stopVideo = () => {}, frames = 0;
+function sendVideo(kind, value) { if (isOpen(video)) video.send(encoder.encode(`${kind} ${value}\n`)); }
 function watch() {
   let ready = false, shown = 0;
   const decoder = new VideoDecoder({ error: () => video.close(), output: frame => {
@@ -60,17 +66,22 @@ function watch() {
     ready = true;
     if (decoder.state === 'configured') decoder.decode(new EncodedVideoChunk({ type: whole ? 'key' : 'delta', timestamp: number, data: packet.subarray(5) }));
   }, 4);
-  const socket = video = new WebSocket(link('image')); socket.binaryType = 'arraybuffer';
+  const socket = video = channel('image'); socket.binaryType = 'arraybuffer';
   socket.onopen = () => applyFlow();
   socket.onmessage = event => reader.push(new Uint8Array(event.data));
-  socket.onclose = () => { if (decoder.state !== 'closed') decoder.close(); say('Image perdue, nouvel essai…'); setTimeout(watch, 2000); };
+  stopVideo = () => { socket.onclose = null; socket.close(); if (decoder.state !== 'closed') decoder.close(); };
+  socket.onclose = () => {
+    if (decoder.state !== 'closed') decoder.close();
+    if (socket !== video) return;
+    say('Image perdue, nouvel essai…'); setTimeout(() => { if (socket === video) watch(); }, 2000);
+  };
 }
 
 // Game mouse: relative movement while the pointer is captured.
 let mouse;
 function openMouse() {
-  if (mouse && mouse.readyState <= WebSocket.OPEN) return;
-  mouse = new WebSocket(link('souris')); mouse.binaryType = 'arraybuffer';
+  if (!isOver(mouse)) return;
+  mouse = channel('souris'); mouse.binaryType = 'arraybuffer';
   mouse.onmessage = event => {
     for (const line of new TextDecoder().decode(event.data).split('\n')) {
       if (line.startsWith('p ')) delay = Math.round(performance.now() - Number(line.slice(2)));
@@ -79,7 +90,7 @@ function openMouse() {
 }
 const encoder = new TextEncoder();
 function sendMouse(kind, first, second) {
-  if (mouse?.readyState !== WebSocket.OPEN || mouse.bufferedAmount > 4096) return false;
+  if (!isOpen(mouse) || mouse.bufferedAmount > 4096) return false;
   mouse.send(encoder.encode(`${kind} ${Math.round(first)} ${Math.round(second)}\n`)); return true;
 }
 const capture = element('capture');
@@ -104,12 +115,12 @@ const quality = element('qualite');
 function applyFlow() { sendVideo('b', quality.value === 'auto' ? 0 : Number(quality.value)); }
 quality.addEventListener('change', () => { applyFlow(); screen.focus(); });
 element('taille').addEventListener('change', event => {
-  if (mouse?.readyState === WebSocket.OPEN) mouse.send(encoder.encode(`r ${event.target.value}\n`));
+  if (isOpen(mouse)) mouse.send(encoder.encode(`r ${event.target.value}\n`));
   screen.focus();
 });
 setInterval(() => {
-  const connected = mouse?.readyState === WebSocket.OPEN;
-  element('mesure').textContent = `${Math.round(frames / 2)} images/s · ${connected && delay !== null ? `${delay} ms` : '…'}`;
+  const connected = isOpen(mouse);
+  element('mesure').textContent = `${Math.round(frames / 2)} images/s · ${connected && delay !== null ? `${delay} ms` : '…'}${direct?.usable ? ' · direct' : ''}`;
   frames = 0;
   if (!connected) { openMouse(); return; }
   mouse.send(encoder.encode(`p ${Math.round(performance.now())}\n`));
@@ -148,11 +159,28 @@ element('son').addEventListener('click', () => {
   let time = 0;
   const reader = new PacketReader(packet => {
     if (decoder.state === 'configured') decoder.decode(new EncodedAudioChunk({ type: 'key', timestamp: time, data: packet })); time += 20000; });
-  const socket = new WebSocket(link('son')); socket.binaryType = 'arraybuffer';
+  const socket = channel('son'); socket.binaryType = 'arraybuffer';
   socket.onmessage = event => reader.push(new Uint8Array(event.data));
   socket.onclose = () => { if (!stopped) element('son').click(); };
   audio = { stop() { stopped = true; socket.close(); decoder.close(); context.close(); } };
   element('son').textContent = 'Couper le son'; screen.focus();
+});
+
+// Direct link: moves every channel to it, and back to the relay when it ends.
+function move() {
+  stopVideo(); watch(); mouse?.close(); mouse = null;
+  if (audio) { element('son').click(); element('son').click(); }
+  const old = screen; connect(); old.disconnect();
+}
+const directly = element('direct');
+offered().then(yes => { directly.hidden = !yes; });
+directly.addEventListener('click', async () => {
+  directly.disabled = true; say('Ouverture de la liaison directe…');
+  try {
+    direct = await openDirect(() => { direct = null; directly.hidden = false; directly.disabled = false; say('Liaison directe terminée, retour au relais GPUbnb.', 6); move(); });
+    directly.hidden = true; say('Liaison directe activée.', 4); move();
+  } catch { directly.disabled = false; say('Liaison directe impossible ici. Le relais GPUbnb continue.', 6); }
+  screen.focus();
 });
 
 window.espacePret = true; // index.html loads the page again when this never comes

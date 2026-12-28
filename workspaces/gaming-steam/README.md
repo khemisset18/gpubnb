@@ -8,6 +8,8 @@ Ces règles ne disent rien des ordinateurs loués ; l'accord de Valve reste une 
 |---|---|
 | Dessin | carte louée, OpenGL par Mesa `d3d12` ; Vulkan 1.2 par Mesa `dzn`, trop limité pour DXVK récent |
 | Image | VP8 (libre de redevance), `picture.py` ; `gpubnb_flow.py` suit le débit de la connexion |
+| Liaison directe | WebRTC sans le relais, `direct.js` et `agent/gpubnb_agent/direct_link.py` ; relais si elle manque ou casse |
+| Jeux de Steam | `gpubnb-game-box.py` montre le pilote de la carte, en lecture seule, dans la boîte où Steam lance un jeu |
 | Son | Opus, `sound-and-mouse.py` |
 | Clavier, souris du bureau | noVNC, sans son image |
 | Souris de jeu, manette | mouvements relatifs, `page.js` et `gamepad.js` |
@@ -25,3 +27,20 @@ local, 1280×720, jeu libre Extreme Tux Racer :
 Pas encore vérifié : depuis un autre PC par Internet, vraie manette, vrai jeu Steam, jeux Windows. Steam affiche un
 avertissement « direct rendering » : son programme 32 bits dessine avec le processeur. Le tout premier lancement 3D d'un
 espace est parfois refusé ; le bouton du jeu libre réessaie. Carte refusée si l'ordinateur a plusieurs cartes NVIDIA.
+
+## Liaison directe
+
+Éteinte par défaut. Le propriétaire l'autorise avec `"gamingDirectLink": true` dans la configuration du Host ; le locataire
+clique ensuite sur « Liaison directe ». Chacun peut alors voir l'adresse Internet de l'autre. L'offre et la réponse passent
+par le relais, qui sait déjà qui est le locataire ; les adresses privées du propriétaire (box, Docker, VPN) sont refusées
+dans l'offre et retirées de la réponse, sauf celle du PC lui-même, utile entre deux PC de la même maison. Un serveur STUN
+public (Cloudflare) indique à chacun son adresse. `aiortc` (BSD) est installé sans PyAV, donc sans FFmpeg ni x264.
+
+Mesuré le 28 décembre 2026, tout sur le PC 1 (page, jeu et vidéo sur le même ordinateur, donc sans le vrai Internet),
+1280×720, pendant une course du jeu libre : 53 à 60 images/s, retard de 4 à 7 ms en liaison directe ; en 1920×1080, 40 à
+45 images/s fabriquées. Liaison coupée exprès : l'image et le son reviennent par le relais en moins de 2 secondes. Location complète avec l'image publiée et un navigateur
+sans carte graphique : 16 à 26 images/s par le relais, 23 à 49 en direct.
+
+Vulkan dans la boîte des jeux de Steam : `vkCreateInstance` échouait (-9), car `libd3d12.so` et le pilote n'y étaient pas ;
+avec `gpubnb-game-box.py`, `vkcube` dessine sur la GTX 1650. Vulkan reste limité à 1.2 : les jeux Windows passent par OpenGL
+(`PROTON_USE_WINED3D=1`). Aucun vrai jeu Steam n'a encore été vérifié.

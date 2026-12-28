@@ -22,7 +22,7 @@ import { request as httpRequest } from 'node:http';
 import { createServer } from 'node:https';
 import { connect } from 'node:net';
 import { Transform } from 'node:stream';
-import { dirname, join } from 'node:path';
+import { dirname, join, delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PrismaClient } from '@prisma/client';
 import { Redis } from 'ioredis';
@@ -85,7 +85,7 @@ let agent: ChildProcess | null = null;
 const configDir = join(workdir, 'agent-config');
 rmSync(configDir, { recursive: true, force: true });
 mkdirSync(configDir, { recursive: true });
-const agentEnv = { ...process.env, GPUBNB_CONFIG_DIR: configDir, PYTHONPATH: agentDir, PYTHONIOENCODING: 'utf-8' };
+const agentEnv = { ...process.env, GPUBNB_CONFIG_DIR: configDir, PYTHONPATH: [agentDir, process.env.DIRECT_LINK_LIB].filter(Boolean).join(delimiter), PYTHONIOENCODING: 'utf-8' };
 const agentLog = join(workdir, 'agent.log'), apiLog = join(workdir, 'api.log');
 // Asynchronous: the HTTPS proxy the agent talks to lives in this same process.
 const python = (args: string[], tolerate = false) => new Promise<void>((resolve, reject) => execFile('python', ['-m', 'gpubnb_agent', ...args],
@@ -182,7 +182,7 @@ try {
     const path = join(configDir, 'config.json');
     writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, 'utf8')), ...values }));
   };
-  patch({ apiUrl: base, caFile: join(workdir, 'tls/cert.pem'), intervalSeconds: 5, computeLifecycleEnabled: true, computeBatchImage: `${repository}@${digest}`,
+  patch({ apiUrl: base, caFile: join(workdir, 'tls/cert.pem'), intervalSeconds: 5, computeLifecycleEnabled: true, computeBatchImage: `${repository}@${digest}`, gamingDirectLink: Boolean(process.env.DIRECT_LINK_LIB),
     ...(developerImage ? { workspaceImages: { developer: developerImage, ...Object.fromEntries(studioSpaces.map(space => [space, studioImage])), ...(gamingImage ? { gaming: gamingImage } : {}) } } : {}) });
   const { code } = await owner.call('POST', '/machines/link-code', {});
   await python(['link', code]);
@@ -270,6 +270,14 @@ try {
     const seen: string[] = [];
     for (let turn = 0; turn < 8; turn++) { await sleep(2100); seen.push(await measure()); }
     say(`  game running: ${seen.join(' | ')}`);
+    if (process.env.DIRECT_LINK_LIB) { // folder with agent/requirements-direct.txt: the owner allows it, the renter accepts it
+      await page("document.querySelector('#direct').click()");
+      await until('direct link', 40, async () => /direct$/.test(await measure()));
+      const direct: string[] = [];
+      for (let turn = 0; turn < 8; turn++) { await sleep(2100); direct.push(await measure()); }
+      say(`  direct link: ${direct.join(' | ')}`);
+      assert.ok(direct.every(text => /direct$/.test(text)), 'the direct link did not hold');
+    }
     say(`  sound: ${await page("document.querySelector('#son').textContent")}`);
     writeFileSync(join(workdir, `space-${index}-gaming.png`), Buffer.from((await ask('Page.captureScreenshot')).data as string, 'base64'));
     assert.ok(seen.some(text => Number.parseInt(text, 10) > 0), 'no picture reached the browser');
