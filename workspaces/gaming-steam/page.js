@@ -1,6 +1,6 @@
 import RFB from './core/rfb.js';
 import { WindowsNativeGamepadBridge } from './gamepad.js';
-import { OggOpusReader } from './ogg-opus.js';
+import { PacketReader } from './packets.js';
 
 const element = id => document.getElementById(id);
 const status = element('etat');
@@ -86,7 +86,7 @@ element('son').addEventListener('click', () => {
   } });
   decoder.configure({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2 });
   let time = 0;
-  const reader = new OggOpusReader(packet => {
+  const reader = new PacketReader(packet => {
     if (decoder.state === 'configured') decoder.decode(new EncodedAudioChunk({ type: 'key', timestamp: time, data: packet })); time += 20000; });
   const socket = new WebSocket(link('son')); socket.binaryType = 'arraybuffer';
   socket.onmessage = event => reader.push(new Uint8Array(event.data));

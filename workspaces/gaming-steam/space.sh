@@ -10,7 +10,7 @@ xdpyinfo >/dev/null
 xset s off -dpms || true
 openbox >/tmp/openbox.log 2>&1 &
 pulseaudio --daemonize=yes --exit-idle-time=-1 -n --load="module-native-protocol-unix" \
-  --load="module-null-sink sink_name=jeu" >/tmp/pulse.log 2>&1 || true
+  --load="module-null-sink sink_name=jeu rate=48000" >/tmp/pulse.log 2>&1 || true
 keep() { while true; do "$@" >>"/tmp/$(basename "$1").log" 2>&1 || true; sleep 1; done; }
 keep gpubnb-sound-and-mouse &
 keep gpubnb-launcher &

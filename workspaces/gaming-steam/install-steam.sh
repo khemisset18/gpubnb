@@ -9,6 +9,4 @@ if [ ! -x "$dir/usr/bin/steam" ]; then
   mkdir -p "$dir"; dpkg-deb -x "$deb" "$dir"; rm -f "$deb"
 fi
 echo "Ouverture de Steam. La première fois, il se met à jour : cela prend plusieurs minutes."
-# Only 32-bit programs load this: see steam32-driver.c.
-export LD_PRELOAD="/opt/gpubnb/steam32-driver.so${LD_PRELOAD:+:$LD_PRELOAD}"
 exec "$dir/usr/bin/steam" "$@"
