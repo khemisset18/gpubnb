@@ -162,6 +162,7 @@ test('each other work space prepares its own admitted image, needs the owner onc
     const asked = (await c.ask(space)).body;
     assert.equal(asked.status, index ? 'ACCEPTED' : 'PENDING', `${space} ${JSON.stringify(asked)}`);
     const { body } = index ? { body: asked } : await c.decide(asked.id);
+    assert.equal(body.status, 'ACCEPTED', `${space} ${JSON.stringify(body)}`);
     const row = await c.session(body.bookingId);
     assert.deepEqual(row.job!.parameters, { workspaceSlug: space, timeoutSeconds: 1200 });
     assert.equal(row.admissionDecision!.imageDigest, image.digest);

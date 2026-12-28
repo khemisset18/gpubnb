@@ -6700,6 +6700,30 @@
    ]
   },
   {
+   "id": "download:https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "build"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
    "id": "download:https://files.pythonhosted.org/packages/3a/cf/a6ddb755d7f38cd69ca1dd8d7720963cd2f9ff0b15ec9e5ae175910add51/lief-0.12.3-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
    "status": "UNKNOWN",
    "digest": null,
@@ -7787,6 +7811,29 @@
    "id": "workspace-image:developer",
    "status": "UNKNOWN",
    "digest": "sha256:bd99f5f169a83adc649e73c3b52d1685548b209eb071ad251baa2f87e1fa8bc4",
+   "contexts": [
+    "workspace-image"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none"
+   ]
+  },
+  {
+   "id": "workspace-image:developer-free",
+   "status": "UNKNOWN",
+   "digest": "sha256:d0030e51ed51cf763f821f5d0c8ca6a3a73ff4c9010d2f5a350318a07f3a4181",
    "contexts": [
     "workspace-image"
    ],

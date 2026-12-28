@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { FREE_EDITOR_SPACES } from '../src/free-rental-request-service.js';
 
 // WorkspaceSession.bookingId used to be @unique on its own, so the first session ever
 // created for a booking - typically the automatic compute session
@@ -68,8 +69,11 @@ test('the Developer workspace status and access routes never return an unrelated
     const body = source.slice(start, end).replace(/\s+/g, '');
     assert.match(
       body,
-      /machineWorkspace:\{workspace:\{slug:'developer'\}\}/,
-      `the ${name} route must scope its lookup to the Developer workspace slug`,
+      /where:\{bookingId,renterId:session\.userId,\.\.\.editorSurface\}/,
+      `the ${name} route must scope its lookup to the booking's editor space`,
     );
   }
+  // Developer, or the one editor space of a free rental: never the compute session.
+  assert.match(source, /const editorSurface = \{ OR: \[\s*\{ machineWorkspace: \{ workspace: \{ slug: 'developer' \} \} \},\s*\{ machineWorkspace: \{ workspace: \{ slug: \{ in: \[\.\.\.FREE_EDITOR_SPACES\] \} \} \}, booking: \{ freeRentalRequest: \{ isNot: null \} \} \},\s*\] \}/);
+  assert.ok(!(FREE_EDITOR_SPACES as readonly string[]).includes('compute'));
 });

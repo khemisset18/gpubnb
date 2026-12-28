@@ -31,6 +31,7 @@ jobs:
           - { workspace: mobile-open-tools, dockerfile: workspaces/mobile/Dockerfile.open-tools, context: workspaces/mobile }
           - { workspace: security-lab, dockerfile: workspaces/security-lab/Dockerfile, context: workspaces/security-lab }
           - { workspace: compute-open, dockerfile: workspaces/compute-open/Dockerfile, context: . }
+          - { workspace: studio, dockerfile: workspaces/studio/Dockerfile, context: workspaces/studio }
     steps:
       - uses: actions/checkout@v6
         with:

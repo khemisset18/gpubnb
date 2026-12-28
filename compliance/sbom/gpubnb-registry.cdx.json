@@ -2,7 +2,7 @@
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
  "version": 1,
- "serialNumber": "urn:uuid:afd8ec55-2bab-5ed0-8264-1aaa9665ab7a",
+ "serialNumber": "urn:uuid:56a6a680-4490-51a3-8efe-1fb7816acee2",
  "metadata": {
   "timestamp": "2026-12-13T00:00:00Z",
   "component": {
@@ -42396,6 +42396,77 @@
   },
   {
    "type": "application",
+   "bom-ref": "download:https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz",
+   "name": "https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz",
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNPINNED"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "build"
+    }
+   ]
+  },
+  {
+   "type": "application",
    "bom-ref": "download:https://files.pythonhosted.org/packages/3a/cf/a6ddb755d7f38cd69ca1dd8d7720963cd2f9ff0b15ec9e5ae175910add51/lief-0.12.3-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
    "name": "https://files.pythonhosted.org/packages/3a/cf/a6ddb755d7f38cd69ca1dd8d7720963cd2f9ff0b15ec9e5ae175910add51/lief-0.12.3-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
    "properties": [
@@ -53274,6 +53345,81 @@
     {
      "alg": "SHA-256",
      "content": "bd99f5f169a83adc649e73c3b52d1685548b209eb071ad251baa2f87e1fa8bc4"
+    }
+   ],
+   "properties": [
+    {
+     "name": "gpubnb:status",
+     "value": "UNKNOWN"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:binaryDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:commercialUse"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:customerWorkloads"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:imageDistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modification"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:modifiedRedistribution"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noExtraContract"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noPriorAuthorisation"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:noRoyalty"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:remoteAccess"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:rental"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "RIGHT_UNKNOWN:thirdPartyHosting"
+    },
+    {
+     "name": "gpubnb:reason",
+     "value": "UNKNOWN_LICENSE:none"
+    },
+    {
+     "name": "gpubnb:context",
+     "value": "workspace-image"
+    }
+   ]
+  },
+  {
+   "type": "container",
+   "bom-ref": "workspace-image:developer-free",
+   "name": "developer workspace image without Copilot",
+   "version": "d0030e51ed51",
+   "purl": "pkg:oci/gpubnb-developer@sha256%3Ad0030e51ed51cf763f821f5d0c8ca6a3a73ff4c9010d2f5a350318a07f3a4181",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "d0030e51ed51cf763f821f5d0c8ca6a3a73ff4c9010d2f5a350318a07f3a4181"
     }
    ],
    "properties": [

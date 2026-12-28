@@ -23,6 +23,7 @@ jobs:
         run: docker build --pull=false --tag gpubnb-studio:candidate workspaces/studio
       - name: Prove every space that needs no graphics card, under the rental's own limits
         run: |
+          python3 -m pip install --quiet ./agent
           cd agent
           python3 - <<'PY'
           import subprocess

@@ -131,7 +131,7 @@ export function persistFreeRentalDecision(db: Db, input: {
       const allocated = await admitAndAllocate(tx, {requestId: row.id, listingId: row.listingId, renterId: row.renterId,
         acceleratorId, startsAtMs: decision.startsAtMs, endsAtMs: decision.endsAtMs,
         durationMinutes: row.durationMinutes, quotedLamports: 0n,
-        workspaceSlug: row.workspaceSlug === 'developer' ? 'developer' : 'compute'});
+        workspaceSlug: row.workspaceSlug as FreeRentalSpace}); // The database only accepts known spaces.
       bookingId = typeof allocated === 'string' ? allocated : allocated.bookingId;
       const reservedEndsAtMs = typeof allocated === 'string' ? decision.endsAtMs : allocated.reservedEndsAtMs;
       if (!Number.isSafeInteger(reservedEndsAtMs) || reservedEndsAtMs < decision.endsAtMs

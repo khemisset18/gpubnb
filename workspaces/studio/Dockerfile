@@ -3,8 +3,7 @@
 #  - no CUDA toolkit, cuDNN or PyTorch CUDA build (NVIDIA's licences are not free):
 #    tinygrad (MIT) writes PTX itself and only needs the owner's display driver;
 #  - ffmpeg is built with royalty-free codecs only (VP8/VP9, AV1, Opus, Vorbis, FLAC).
-ARG BASE=ghcr.io/khemisset18/gpubnb-developer@sha256:d0030e51ed51cf763f821f5d0c8ca6a3a73ff4c9010d2f5a350318a07f3a4181
-FROM ${BASE} AS ffmpeg
+FROM ghcr.io/khemisset18/gpubnb-developer@sha256:d0030e51ed51cf763f821f5d0c8ca6a3a73ff4c9010d2f5a350318a07f3a4181 AS ffmpeg
 USER root
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     nasm pkg-config xz-utils libvpx-dev libsvtav1enc-dev libdav1d-dev libopus-dev libvorbis-dev zlib1g-dev
@@ -21,7 +20,7 @@ RUN curl -fsSL https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz -o /tmp/ffmpeg.ta
     --enable-bsf=vp9_superframe,vp9_superframe_split,av1_frame_merge,av1_metadata,extract_extradata,null \
  && make -j4 && make install && install -m 644 COPYING.LGPLv2.1 /opt/ffmpeg/COPYING.LGPLv2.1
 
-FROM ${BASE}
+FROM ghcr.io/khemisset18/gpubnb-developer@sha256:d0030e51ed51cf763f821f5d0c8ca6a3a73ff4c9010d2f5a350318a07f3a4181
 USER root
 COPY requirements.txt /tmp/requirements.txt
 RUN echo "wireshark-common wireshark-common/install-setuid boolean false" | debconf-set-selections \

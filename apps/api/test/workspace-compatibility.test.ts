@@ -19,24 +19,31 @@ test('vm-gpu Workspace needs virtualisation, not Docker, CUDA or a measured VRAM
 
 // GPU-tier profiles (mission requirement: the engine must produce different
 // results for different real-world VRAM tiers, not a single hardcoded answer).
-// The "low" tier below is not a synthetic number: it is this exact development
+// The "real" machine below is not a synthetic number: it is this exact development
 // machine's real, measured GPU during this project (NVIDIA GeForce GTX 1650,
 // 4096 MiB total VRAM, driver 592.82, confirmed live via nvidia-smi).
-const lowTierRealMachine={ramTotalMiB:12_353_652/1024,diskTotalMiB:500_000,vramMiB:4096,cudaVersion:'13.1',dockerAvailable:true,nvidiaRuntimeAvailable:true,operatingSystem:'Windows',virtualizationAvailable:true};
-// Below AI's recommended tier on two axes (VRAM 16GB, RAM 32GB) but above its
-// minimum on both (8GB, 16GB) - the engine scores each recommended-but-not-met
+const realMachine={ramTotalMiB:12_353_652/1024,diskTotalMiB:500_000,vramMiB:4096,cudaVersion:'13.1',dockerAvailable:true,nvidiaRuntimeAvailable:true,operatingSystem:'Windows',virtualizationAvailable:true};
+const lowTierMachine={...realMachine,vramMiB:2048};
+// Below AI's recommended tier on two axes (VRAM 8GB, RAM 16GB) but above its
+// minimum on both (3GB, 8GB) - the engine scores each recommended-but-not-met
 // axis as a partial penalty, not a hard failure.
-const midTierMachine={...capable,vramMiB:10240,ramTotalMiB:20480};
+const midTierMachine={...capable,vramMiB:6144,ramTotalMiB:12288};
 const highTierMachine={...capable,vramMiB:24576};
 
-test('a real low-VRAM machine (this session\'s own 4GB GTX 1650) is incompatible with AI Workspace (needs 8GB minimum)',()=>{
-  const result=analyzeWorkspace(lowTierRealMachine,workspaceManifest('ai')!);
+test('the real 4GB GTX 1650 machine can run every free-software space, AI included',()=>{
+  for(const slug of ['developer','ai','data','video','audio','security-lab']){
+    assert.ok(['READY','LIMITED'].includes(analyzeWorkspace(realMachine,workspaceManifest(slug)!).state),slug);
+  }
+});
+
+test('a 2GB card is incompatible with AI Workspace (needs 3GB minimum)',()=>{
+  const result=analyzeWorkspace(lowTierMachine,workspaceManifest('ai')!);
   assert.equal(result.state,'INCOMPATIBLE');
   assert.ok(result.missing.some(x=>x.includes('VRAM')));
 });
 
 test('the same real low-VRAM machine is compatible with Compute Workspace (no VRAM requirement)',()=>{
-  const result=analyzeWorkspace(lowTierRealMachine,workspaceManifest('compute')!);
+  const result=analyzeWorkspace(realMachine,workspaceManifest('compute')!);
   assert.notEqual(result.state,'INCOMPATIBLE');
 });
 
@@ -57,7 +64,7 @@ test('a high-tier 24GB card is READY for every GPU-requiring workspace in the ca
 });
 
 test('the engine produces a strictly different verdict across the three tiers for the same workspace',()=>{
-  const low=analyzeWorkspace(lowTierRealMachine,workspaceManifest('ai')!).state;
+  const low=analyzeWorkspace(lowTierMachine,workspaceManifest('ai')!).state;
   const mid=analyzeWorkspace(midTierMachine,workspaceManifest('ai')!).state;
   const high=analyzeWorkspace(highTierMachine,workspaceManifest('ai')!).state;
   assert.equal(low,'INCOMPATIBLE');
