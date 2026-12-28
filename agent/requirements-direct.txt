@@ -1,0 +1,9 @@
+# Direct link of the Gaming space. Install with --no-deps: aiortc also asks for PyAV, a codec bundle
+# (FFmpeg, x264) that a data link never uses and that GPUbnb does not ship.
+aiortc==1.18.0
+aioice==0.15.1
+dnspython==2.9.2
+google-crc32c==1.9.1
+ifaddr==0.2.0
+pyee==16.1.2
+pylibsrtp==1.2.0

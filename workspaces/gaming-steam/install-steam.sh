@@ -9,4 +9,7 @@ if [ ! -x "$dir/usr/bin/steam" ]; then
   mkdir -p "$dir"; dpkg-deb -x "$deb" "$dir"; rm -f "$deb"
 fi
 echo "Ouverture de Steam. La première fois, il se met à jour : cela prend plusieurs minutes."
-exec "$dir/usr/bin/steam" "$@"
+# Steam closes itself after its first update: open it once more, so that the renter has nothing to press.
+fresh=; [ -e "$HOME/.local/share/Steam/steamrt64" ] || fresh=1
+"$dir/usr/bin/steam" "$@" || true
+if [ -n "$fresh" ] && ! pgrep -x steamwebhelper >/dev/null; then sleep 3; "$dir/usr/bin/steam" "$@"; fi

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """The first window of the Gaming space: two buttons and what the renter must know."""
 import os
+import shutil
 import subprocess
 import tkinter as tk
 from tkinter import messagebox
 
 BACKGROUND, TEXT, ACCENT = "#101820", "#f2f5f7", "#2bb673"
+SPACE_MB = 10 * 1024  # the owner's computer stops the space beyond
 NOTICE = (
     "Steam est un logiciel de Valve, pas de GPUbnb.\n\n"
     "• Il sera téléchargé depuis le site officiel de Valve.\n"
@@ -21,18 +23,28 @@ def start(*command: str) -> None:
     subprocess.Popen(command, start_new_session=True, cwd=os.environ["HOME"])
 
 
-def play() -> None:
-    """The very first 3D window of a space is sometimes refused: ask a second time."""
-    def again() -> None:
-        if game.poll() not in (None, 0):
-            start("/usr/games/etr")
-
+def play(tries: int = 8) -> None:
+    """This game's library is refused its 3D window about every second time: ask again until it opens."""
     game = subprocess.Popen(["/usr/games/etr"], start_new_session=True, cwd=os.environ["HOME"])
-    root.after(4000, again)
+
+    def again(checks: int) -> None:
+        if game.poll() is None:
+            if checks:
+                root.after(500, again, checks - 1)
+        elif game.returncode != 0 and tries > 1:
+            play(tries - 1)
+
+    root.after(500, again, 10)
+
+
+def steam_installed() -> bool:
+    return os.path.exists(os.path.expanduser("~/steam-valve/usr/bin/steam"))
 
 
 def install_steam() -> None:
-    if messagebox.askyesno("Installer Steam", NOTICE):
+    if steam_installed():
+        start("gpubnb-install-steam")
+    elif messagebox.askyesno("Installer Steam", NOTICE):
         start("xterm", "-T", "Installation de Steam", "-fa", "DejaVu Sans Mono", "-fs", "11", "-geometry", "90x14+40+440",
               "-e", "bash", "-c", "gpubnb-install-steam || { echo; echo \"L'installation a échoué.\"; read -r _; }")
 
@@ -44,7 +56,22 @@ root.geometry("+40+40")
 tk.Label(root, text="Espace Gaming", font=("DejaVu Sans", 24, "bold"), fg=TEXT, bg=BACKGROUND).pack(anchor="w")
 tk.Label(root, text="Installez Steam avec votre compte, ou essayez d'abord le jeu libre.", font=("DejaVu Sans", 12),
          fg=TEXT, bg=BACKGROUND).pack(anchor="w", pady=(4, 18))
+buttons = []
 for label, action in (("Installer Steam", install_steam), ("Jouer au jeu d'essai (gratuit)", play)):
-    tk.Button(root, text=label, command=action, font=("DejaVu Sans", 14, "bold"), bg=ACCENT, fg="#06130c",
-              activebackground="#58d39a", relief="flat", padx=18, pady=10, width=28).pack(anchor="w", pady=5)
+    buttons.append(tk.Button(root, text=label, command=action, font=("DejaVu Sans", 14, "bold"), bg=ACCENT, fg="#06130c",
+              activebackground="#58d39a", relief="flat", padx=18, pady=10, width=28))
+    buttons[-1].pack(anchor="w", pady=5)
+space = tk.Label(root, font=("DejaVu Sans", 11), fg=TEXT, bg=BACKGROUND)
+space.pack(anchor="w", pady=(10, 0))
+
+
+def refresh() -> None:
+    buttons[0].configure(text="Ouvrir Steam" if steam_installed() else "Installer Steam")
+    used = int(subprocess.run(["du", "-sm", os.environ["HOME"]], capture_output=True, text=True, check=False).stdout.split()[0] or 0)
+    free = min(shutil.disk_usage(os.environ["HOME"]).free // 2**20, max(0, SPACE_MB - used))
+    space.configure(text=f"Place libre pour vos jeux : {free / 1024:.1f} Go. Choisissez un jeu plus petit.")
+    root.after(20000, refresh)
+
+
+refresh()
 root.mainloop()

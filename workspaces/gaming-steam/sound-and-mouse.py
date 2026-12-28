@@ -7,6 +7,7 @@ RATE, CHANNELS, FRAME = 48000, 2, 960  # 20 ms
 FRAME_BYTES = FRAME * CHANNELS * 2
 RECORD = ("parec", "--device=jeu.monitor", "--format=s16le", f"--rate={RATE}", f"--channels={CHANNELS}", "--latency-msec=20")
 LOW_DELAY, SET_BITRATE, BITRATE = 2051, 4002, 96000
+SILENCE, SILENT_FRAMES = bytes(FRAME_BYTES), 25  # after half a second without any sound, send nothing
 MAX_WAITING = 16384  # on a slow link, skip sound rather than fall behind the picture
 MAX_STEP = 400
 SCREENS = {b"720": "1280x720", b"1080": "1920x1080"}
@@ -41,9 +42,11 @@ class Sound:
 
     async def record(self) -> None:
         recorder = await asyncio.create_subprocess_exec(*RECORD, stdout=asyncio.subprocess.PIPE)
+        silent = 0
         while True:
             samples = await recorder.stdout.readexactly(FRAME_BYTES)
-            if not self.listeners:
+            silent = silent + 1 if samples == SILENCE else 0
+            if not self.listeners or silent > SILENT_FRAMES:
                 continue
             size = self.opus.opus_encode(self.encoder, samples, FRAME, self.packet, len(self.packet))
             if size <= 0:

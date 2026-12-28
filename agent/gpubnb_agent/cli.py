@@ -225,6 +225,8 @@ def command_api_health(_: argparse.Namespace) -> int:
 
 
 def command_runtime_check(_: argparse.Namespace) -> int:
+    from . import direct_link
+
     codecs.lookup("idna")
     addresses = socket.getaddrinfo("localhost", 443, type=socket.SOCK_STREAM)
     ssl.create_default_context()
@@ -232,6 +234,7 @@ def command_runtime_check(_: argparse.Namespace) -> int:
         "idnaCodec": True,
         "dnsResolution": bool(addresses),
         "tlsContext": True,
+        "directLink": direct_link.ready(),
     })
     return 0
 
