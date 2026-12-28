@@ -32,6 +32,11 @@ RUN echo "wireshark-common wireshark-common/install-setuid boolean false" | debc
     radare2 tshark yara \
  && pip3 install --no-cache-dir --no-deps --require-hashes --break-system-packages -r /tmp/requirements.txt \
  && rm -rf /var/lib/apt/lists/* /root/.cache /tmp/requirements.txt
+# Every opening sends the list of the editor's modules to the renter, and the instructions
+# page loaded 26 MB of Mermaid diagrams. These modules have no use in these spaces.
+RUN cd /usr/lib/code-server/lib/vscode/extensions \
+ && rm -r mermaid-markdown-features ms-vscode.js-debug ms-vscode.js-debug-companion ms-vscode.vscode-js-profile-table \
+    debug-auto-launch debug-server-ready github github-authentication microsoft-authentication
 COPY --from=ffmpeg /opt/ffmpeg/bin/ /usr/local/bin/
 COPY --from=ffmpeg /opt/ffmpeg/COPYING.LGPLv2.1 /usr/local/share/doc/ffmpeg/
 COPY --chmod=755 space.sh /usr/local/bin/gpubnb-space

@@ -32,9 +32,12 @@ from . import workspace_gateway as legacy
 WS_OUTBOUND_QUEUE_MAX_ITEMS = 256
 WS_OUTBOUND_QUEUE_MAX_BYTES = 12 * 1024 * 1024
 WS_FRAME_BATCH_MAX_ITEMS = 32
-WS_FRAME_BATCH_MAX_BASE64_BYTES = 8 * 1024 * 1024
+# One request must fit in the client's 12 s timeout on a slow home upload link.
+WS_FRAME_BATCH_MAX_BASE64_BYTES = 1024 * 1024
 WS_FRAME_BATCH_COALESCE_SECONDS = 0.004
 WS_QUEUE_PUT_TIMEOUT_SECONDS = 2.0
+# A full queue only pauses the editor; the channel is given up when nothing leaves for this long.
+WS_OUTBOUND_STALL_SECONDS = 60.0
 WS_SENDER_JOIN_TIMEOUT_SECONDS = 15.0
 CONTROL_BURST_PAUSE_SECONDS = 0.005
 NEXT_BATCH_MAX_ITEMS = 64
@@ -479,8 +482,10 @@ class GatewaySupervisor(legacy.GatewaySupervisor):
                 "binary": False,
             }
 
+        last_sent = time.monotonic()
+
         def sender() -> None:
-            nonlocal first_batch
+            nonlocal first_batch, last_sent
             pending: object | None = None
             try:
                 while not self.stop_event.is_set():
@@ -519,6 +524,7 @@ class GatewaySupervisor(legacy.GatewaySupervisor):
                         batch.append(make_close())
                     started = time.monotonic()
                     self._post_ws_frames(batch)
+                    last_sent = time.monotonic()
                     if first_batch:
                         self._trace(
                             "ws_first_upstream_batch",
@@ -579,17 +585,24 @@ class GatewaySupervisor(legacy.GatewaySupervisor):
                         channel_id=channel_id,
                         detail=f"opcode={opcode}:len={len(raw)}",
                     )
-                try:
-                    outbound.put_frame(
-                        raw,
-                        opcode == websocket.ABNF.OPCODE_BINARY,
-                        timeout=WS_QUEUE_PUT_TIMEOUT_SECONDS,
-                    )
-                except queue.Full as exc:
-                    raise RuntimeError(
-                        f"ws_outbound_backpressure:channel={channel_id[:8]}:"
-                        f"queued={outbound.qsize()}:bytes={outbound.queued_bytes()}"
-                    ) from exc
+                while True:
+                    try:
+                        outbound.put_frame(
+                            raw,
+                            opcode == websocket.ABNF.OPCODE_BINARY,
+                            timeout=WS_QUEUE_PUT_TIMEOUT_SECONDS,
+                        )
+                        break
+                    except queue.Full as exc:
+                        # The upload link is slower than the editor: stop reading it, so that
+                        # TCP slows it down, instead of cutting the renter off.
+                        if self.stop_event.is_set() or sender_failed.is_set() or (
+                            time.monotonic() - last_sent > WS_OUTBOUND_STALL_SECONDS
+                        ):
+                            raise RuntimeError(
+                                f"ws_outbound_backpressure:channel={channel_id[:8]}:"
+                                f"queued={outbound.qsize()}:bytes={outbound.queued_bytes()}"
+                            ) from exc
         except Exception as exc:
             self._report_error(exc)
         finally:

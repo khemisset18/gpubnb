@@ -7,7 +7,8 @@
 //   DATABASE_URL=… REDIS_URL=… npx tsx test/physical/free-compute-two-accounts.ts <workdir> [stop] [outage] [expiry] [developer] [serve]
 //
 // developer also needs DEVELOPER_IMAGE=ghcr.io/khemisset18/gpubnb-developer@sha256:… (pulled)
-// and STUDIO_IMAGE=ghcr.io/khemisset18/gpubnb-studio@sha256:… (every other work space; SPACES=ai,video to run only some),
+// and STUDIO_IMAGE=ghcr.io/khemisset18/gpubnb-studio@sha256:… (every other work space; SPACES=ai,video to run only some;
+// UPLOAD_KBIT=4000 to give the agent a home upload link),
 // and Chrome (CHROME_BIN). An installed Host removes the VS Code containers it does not know:
 // the agent of this run therefore names its own differently.
 //
@@ -20,6 +21,7 @@ import { createWriteStream, mkdirSync, readFileSync, rmSync, writeFileSync } fro
 import { request as httpRequest } from 'node:http';
 import { createServer } from 'node:https';
 import { connect } from 'node:net';
+import { Transform } from 'node:stream';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PrismaClient } from '@prisma/client';
@@ -120,12 +122,19 @@ async function killAgent() {
   await new Promise(resolve => child.once('exit', resolve));
   rmSync(join(configDir, 'agent.pid'), { force: true });
 }
+const uploadKbit = Number(process.env.UPLOAD_KBIT ?? 0);
+let linkFreeAt = 0;
 const proxy = createServer({ key: readFileSync(join(workdir, 'tls/key.pem')), cert: readFileSync(join(workdir, 'tls/cert.pem')) }, (req, res) => {
   const forward = httpRequest({ host: '127.0.0.1', port: API_PORT, method: req.method, path: req.url, headers: req.headers }, answer => {
     res.writeHead(answer.statusCode!, answer.headers); answer.pipe(res);
   });
   forward.on('error', () => { res.writeHead(502); res.end(); });
-  req.pipe(forward);
+  if (!uploadKbit || !req.url!.startsWith('/agent/')) { req.pipe(forward); return; }
+  // The owner's home upload link: one line shared by every request of the agent.
+  req.pipe(new Transform({ highWaterMark: 16_384, transform(chunk: Buffer, _encoding, done) {
+    linkFreeAt = Math.max(linkFreeAt, Date.now()) + chunk.length * 8 / uploadKbit;
+    setTimeout(() => done(null, chunk), linkFreeAt - Date.now());
+  } })).pipe(forward);
 });
 proxy.on('upgrade', (req, socket, head) => {
   const upstream = connect(API_PORT, '127.0.0.1', () => {

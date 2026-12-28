@@ -24,7 +24,8 @@ from . import workspace_gateway as legacy
 from . import workspace_gateway_v2 as transport
 
 MAX_BROWSER_FRAME_BASE64_BYTES = ((legacy.WS_MAX_FRAME_BYTES + 2) // 3) * 4
-WS_BACKPRESSURE_RETRY_DELAYS_SECONDS = (0.05, 0.1, 0.2, 0.4, 0.8, 1.6)
+# About a minute in all: a renter on a slow connection needs time to take a burst.
+WS_BACKPRESSURE_RETRY_DELAYS_SECONDS = (0.05, 0.1, 0.2, 0.4, 0.8, 1.6) + (2.0,) * 28
 
 
 class GatewaySupervisor(transport.GatewaySupervisor):

@@ -13,9 +13,9 @@ def volume(nom):
 
 
 ffmpeg("-f", "lavfi", "-i", "sine=frequency=440:duration=5:sample_rate=48000", "-af", "volume=0.05", "-c:a", "pcm_s16le", "avant.wav")
-for nom, codec in (("resultat.opus", "libopus"), ("resultat.flac", "flac")):
+for nom, codec in (("resultat.ogg", "libopus"), ("resultat.flac", "flac")):
     ffmpeg("-i", "avant.wav", "-af", "loudnorm=I=-16:LRA=11:TP=-1.5", "-ar", "48000", "-c:a", codec, nom)
-avant, apres = volume("avant.wav"), volume("resultat.opus")
+avant, apres = volume("avant.wav"), volume("resultat.ogg")
 print(f"Volume moyen : {avant:.1f} dB avant, {apres:.1f} dB après")
-print("Fichiers enregistrés : resultat.opus et resultat.flac")
+print("Fichiers enregistrés : resultat.ogg et resultat.flac")
 assert apres > avant + 10
