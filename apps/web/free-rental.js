@@ -12,9 +12,36 @@ let stopped = false;
 // Requests this page has seen waiting: only those open by themselves once ready.
 const awaited = new Set();
 
+const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+function encode58(bytes) {
+  let value = 0n, out = '';
+  for (const byte of bytes) value = value * 256n + BigInt(byte);
+  while (value) { out = ALPHABET[Number(value % 58n)] + out; value /= 58n; }
+  for (const byte of bytes) { if (byte) break; out = '1' + out; }
+  return out;
+}
+// Signs a sign-in text only: no transaction, no amount, nothing to pay.
+async function signInWithSolana() {
+  const provider = window.phantom?.solana || window.solana || window.trustwallet?.solana;
+  if (!provider?.signMessage) {
+    throw new Error('Aucun portefeuille Solana trouvé dans ce navigateur. Installez Phantom, ou utilisez l’autre connexion.');
+  }
+  try {
+    await provider.connect();
+    const wallet = provider.publicKey.toString();
+    const nonce = await call('/auth/nonce', 'POST', { wallet });
+    const signed = await provider.signMessage(new TextEncoder().encode(nonce.message), 'utf8');
+    await call('/auth/verify', 'POST', { wallet, message:nonce.message, signature:encode58(signed.signature || signed) });
+  } catch (error) {
+    if (error.status === 429) throw new Error('Trop d’essais de connexion. Attendez 15 minutes, puis recommencez.');
+    if (error.status) throw new Error('Le serveur n’a pas accepté la connexion Solana. Recommencez.');
+    throw new Error('Connexion annulée dans le portefeuille. Recommencez et acceptez les deux fenêtres.');
+  }
+}
+
 const errors = {
   free_compute_runtime_not_qualified:'Ce GPU, son pilote ou l’image Compute n’est pas qualifié. Aucune réservation créée.',
-  time_slot_unavailable:'Le GPU est déjà réservé sur ce créneau.',
+  time_slot_unavailable:'La carte est déjà louée en ce moment. Réessayez un peu plus tard.',
   request_not_pending:'Cette demande a déjà été traitée.',
   request_expired:'Cette demande a expiré. Le locataire doit en créer une autre.',
   free_rental_disabled:'Le propriétaire n’accepte pas les demandes gratuites sur cette annonce.',
@@ -88,9 +115,9 @@ function requestRow(req, acceptanceAvailable) {
 function listingRow(listing) {
   const row = node('article', undefined, 'card');
   row.append(node('h3', listing.title), node('p', listing.freeRentalEnabled
-    ? 'Les demandes gratuites sont ouvertes.' : 'Les demandes gratuites sont fermées.'));
+    ? 'Ouverte : toute personne connectée peut louer votre carte jusqu’à 60 minutes, sans vous demander. Au-delà, ou pour plus tard, vous décidez.' : 'Fermée : personne ne peut louer votre carte gratuitement.'));
   const enabled = !listing.freeRentalEnabled;
-  row.append(button(enabled ? 'Ouvrir aux demandes gratuites' : 'Fermer les demandes gratuites',
+  row.append(button(enabled ? 'Ouvrir à la location gratuite' : 'Fermer la location gratuite',
     () => call(`${listingEndpoint(listing.id)}/opt-in`, 'PUT', { enabled }), 'Préférence enregistrée.', enabled));
   return row;
 }
@@ -120,10 +147,24 @@ function render(result) {
 function problem(error) {
   if (error.status === 401) {
     stopped = true;
-    message.textContent = 'Connectez-vous pour demander ou accepter une location gratuite. ';
-    const link = node('a', 'Se connecter');
+    message.textContent = 'Connectez-vous pour louer la carte gratuitement. ';
+    const wallet = node('button', 'Se connecter avec Solana', 'button button-primary');
+    wallet.type = 'button';
+    wallet.addEventListener('click', async () => {
+      wallet.disabled = true;
+      try {
+        await signInWithSolana();
+        stopped = false;
+        await run();
+      } catch (failed) {
+        wallet.disabled = false;
+        detail.textContent = failed.message;
+      }
+    });
+    const detail = node('p', '');
+    const link = node('a', 'Autre connexion (Google ou e-mail)', 'button button-secondary');
     link.href = 'auth.html?next=' + encodeURIComponent('free-rental.html' + (listingId ? `?listing=${listingId}` : ''));
-    message.append(link);
+    message.append(wallet, link, detail);
   } else if (error.status === 404 && !error.known) {
     stopped = true;
     message.textContent = 'La location gratuite n’est pas ouverte sur ce serveur.';
@@ -152,7 +193,7 @@ find('freeRequest').addEventListener('submit', event => {
   void run(() => call(`${listingEndpoint(listingId)}/requests`, 'POST', {
     durationMinutes:Number(find('freeDuration').value),
     ...(start ? { startsAt:new Date(start).toISOString() } : {}),
-  }), 'Demande envoyée. Gardez cette page ouverte : votre espace s’ouvrira tout seul quand il sera prêt.');
+  }), 'C’est noté. Gardez cette page ouverte : votre espace s’ouvrira tout seul quand il sera prêt (environ une minute).');
 });
 // Both sides wait on each other; the page follows without a manual reload.
 setInterval(() => { if (!busy && !stopped && !document.hidden) refresh().catch(() => {}); }, 5000);

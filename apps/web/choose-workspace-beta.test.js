@@ -79,3 +79,13 @@ test('details are browse-only and respect both the 4 Go cap and the actual GPU',
   assert.equal(explore({minimum:{}},4096),true);
   assert.equal(explore({},4096),false);
 });
+test('a card open to free rental goes straight to its page, never to the closed paid path',async()=>{
+  const opened=[];
+  const node={append(){},replaceChildren(){},focus(){}};
+  runInNewContext(app,{window:{GPUBNB_API_URL:'/api'},URLSearchParams,setTimeout,
+    location:{search:'?listing=listing1',replace:url=>opened.push(url)},
+    document:{querySelector:()=>node,createElement:()=>node},
+    fetch:async()=>({ok:true,status:200,json:async()=>({id:'listing1',freeRentalRequests:true})})});
+  await new Promise(resolve=>setTimeout(resolve,20));
+  assert.deepEqual(opened,['free-rental.html?listing=listing1']);
+});

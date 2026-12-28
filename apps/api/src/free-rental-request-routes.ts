@@ -14,6 +14,9 @@ const ids = z.object({ id: z.string().cuid() });
 const rateLimit = { max: 10, timeWindow: '1 minute' } as const;
 // How long the owner may take to accept a request that starts on acceptance.
 const IMMEDIATE_REQUEST_TTL_MS = 60 * 60_000;
+// Opening the listing is the owner's standing consent for short rentals that start now.
+// Longer or scheduled ones hold the card away from its owner, who still decides on them.
+export const AUTOMATIC_ACCEPTANCE_MAX_MINUTES = 60;
 
 export function registerFreeRentalRequestRoutes(app: FastifyInstance, db: PrismaClient, identify: Identify,
     machineId: string, qualifiedAllocator?: AdmitAndAllocateFreeCompute) {
@@ -57,11 +60,24 @@ export function registerFreeRentalRequestRoutes(app: FastifyInstance, db: Prisma
     const startsAtMs = payload.data.startsAt === undefined ? nowMs+IMMEDIATE_REQUEST_TTL_MS : Date.parse(payload.data.startsAt);
     // Requests should not live indefinitely. They also cannot be approved at or after their start.
     const expiresAtMs = Math.min(nowMs+86_400_000,startsAtMs);
+    let created;
     try {
-      return reply.code(201).send(await persistFreeRentalRequest(db,{
+      created = await persistFreeRentalRequest(db,{
         listingId:id,renterId:user.userId,startsAtMs,expiresAtMs,nowMs,startsOnAcceptance,durationMinutes:payload.data.durationMinutes,
-      }));
+      });
     } catch (error) { return failure(reply,error); }
+    if (!qualifiedAllocator || !startsOnAcceptance || created.durationMinutes > AUTOMATIC_ACCEPTANCE_MAX_MINUTES) {
+      return reply.code(201).send(created);
+    }
+    // Same transaction, admission and exact allocation as an owner's click.
+    try {
+      return reply.code(201).send(await persistFreeRentalDecision(db,{
+        requestId:created.id,actorId:created.ownerId,decision:'ACCEPT',nowMs:Date.now()},qualifiedAllocator));
+    } catch (error) {
+      // The renter is told now; nothing may start later without them.
+      await db.freeGpuRentalRequest.deleteMany({where:{id:created.id,status:'PENDING'}});
+      return failure(reply,error);
+    }
   });
   app.get('/staging/free-rental-requests', async(request,reply)=>{
     const user = await identify(request,reply);

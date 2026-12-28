@@ -10,16 +10,18 @@ const makeNode = tag => ({ tag, children:[], textContent:'', value:'', disabled:
 const flat = node => [node, ...node.children.flatMap(flat)];
 const settle = async () => { for (let i=0;i<12;i++) await new Promise(resolve=>setImmediate(resolve)); };
 
-async function page({ data={}, search='?listing=listing1', refuse }={}) {
+async function page({ data={}, search='?listing=listing1', refuse, wallet }={}) {
   const calls=[];
   const opened=[]; let tick;
   const nodes=Object.fromEntries(['freeMessage','freeSend','freeRequest','freeRequestSection','freeOwnerSection','freeListings',
     'freeRows','freeDuration','freeStart'].map(id=>['#'+id,makeNode(id)]));
   const result={ acceptanceAvailable:true, listings:[], requests:[], ...data };
-  runInNewContext(code,{ URLSearchParams, Date, location:{search,assign:url=>opened.push(url)}, window:{GPUBNB_API_URL:'/api'}, setInterval:fn=>{ tick=fn; return 1; },
+  runInNewContext(code,{ URLSearchParams, Date, location:{search,assign:url=>opened.push(url)}, TextEncoder, window:{GPUBNB_API_URL:'/api',phantom:wallet&&{solana:wallet}}, setInterval:fn=>{ tick=fn; return 1; },
     document:{ querySelector:s=>nodes[s], createElement:makeNode },
     fetch:async(path,options)=>{
       calls.push({path,method:options.method,body:options.body&&JSON.parse(options.body)});
+      if (path.endsWith('/auth/nonce')) return {ok:true,json:async()=>({message:'sign-in text'})};
+      if (path.endsWith('/auth/verify')) { refuse=null; return {ok:true,json:async()=>({ok:true})}; }
       if (refuse && (options.method!=='GET' || refuse.always)) return {ok:false,status:refuse.status,json:async()=>({error:refuse.error})};
       return {ok:true,json:async()=>result};
     } });
@@ -65,7 +67,7 @@ test('an accepted request leads its renter, not the owner, to the Compute sessio
 test('an owner cannot ask for the own card and can open the listing to free requests',async()=>{
   const ui=await page({data:{listings:[{id:'listing1',title:'GTX',freeRentalEnabled:false}]}});
   assert.equal(ui.nodes['#freeRequestSection'].hidden,true);
-  ui.find('Ouvrir aux demandes gratuites').handlers.click();
+  ui.find('Ouvrir à la location gratuite').handlers.click();
   await settle();
   assert.deepEqual(ui.calls.find(call=>call.method==='PUT').body,{enabled:true});
 });
@@ -76,7 +78,7 @@ test('the reason of a refusal is shown; signed-out visitors get a sign-in link',
   await settle();
   assert.match(ui.nodes['#freeMessage'].textContent,/n’accepte pas les demandes gratuites/);
   const out=await page({refuse:{always:true,status:401}});
-  assert.equal(out.nodes['#freeMessage'].children[0].href,'auth.html?next=free-rental.html%3Flisting%3Dlisting1');
+  assert.equal(out.nodes['#freeMessage'].children[1].href,'auth.html?next=free-rental.html%3Flisting%3Dlisting1');
 });
 
 test('the space opens by itself once, only for the renter who was waiting for it',async()=>{
@@ -94,4 +96,20 @@ test('the space opens by itself once, only for the renter who was waiting for it
   await owner.tick();
   assert.deepEqual(owner.opened,[]);
   assert.deepEqual((await page({data:{requests:at('renter','READY')}})).opened,[]);
+});
+
+test('a visitor signs in with Solana on the page, by a text and never a transaction',async()=>{
+  const signed=[];
+  const wallet={ connect:async()=>{}, publicKey:{toString:()=>'WalletAddress'},
+    signMessage:async bytes=>{ signed.push(new TextDecoder().decode(bytes)); return {signature:new Uint8Array([0,1,2])}; } };
+  const ui=await page({wallet,refuse:{always:true,status:401}});
+  const button=ui.nodes['#freeMessage'].children[0];
+  assert.equal(button.textContent,'Se connecter avec Solana');
+  await button.handlers.click();
+  await settle();
+  assert.deepEqual(signed,['sign-in text']);
+  const verify=ui.calls.find(call=>call.path==='/api/auth/verify');
+  assert.deepEqual(verify.body,{wallet:'WalletAddress',message:'sign-in text',signature:'15T'});
+  assert.equal(ui.nodes['#freeMessage'].textContent,'Compte connecté.');
+  assert.equal(ui.nodes['#freeSend'].disabled,false);
 });

@@ -35,3 +35,9 @@
   sans location ni minage actifs. L'agent a ensuite préparé la carte tout seul (session `READY`).
 - Tout Host qui change de serveur peut rencontrer ce blocage : il faudra un traitement prévu dans l'agent.
 - Écran du locataire refait : l'espace s'ouvre seul quand il est prêt, avec un seul bouton pour démarrer.
+- Le parcours simple d'avant est rétabli, à 0 SOL : choisir la carte, se connecter avec Solana (signature d'un
+  texte, aucune transaction), louer, l'espace s'ouvre seul. L'ouverture de l'annonce vaut accord du propriétaire
+  jusqu'à 60 min ; au-delà ou pour plus tard, il décide. Admission, bail et carte exacte restent contrôlés.
+- Le bouton « Choisir cet espace » menait au parcours payant, fermé (registre OPEN vide) : une annonce
+  gratuite n'y passe plus.
+- L'ancien espace Developer (VS Code) n'est pas rouvert : son image n'est pas au registre d'admission.
