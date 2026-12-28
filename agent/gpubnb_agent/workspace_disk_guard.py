@@ -11,6 +11,7 @@ import os
 import shutil
 import threading
 import time
+from pathlib import Path
 from typing import Any, Callable
 
 GIB = 1024 ** 3
@@ -29,12 +30,35 @@ def host_free_bytes() -> int:
     return shutil.disk_usage(root).free
 
 
-def storage_limit(config: dict[str, Any], workspace_slug: str, host_free: Callable[[], int] = host_free_bytes) -> int:
+def docker_disk_bytes(users: Path = Path("C:/Users")) -> int:
+    """The file that holds Docker's disk on Windows; 0 unless there is exactly one."""
+    try:
+        files = list(users.glob("*/AppData/Local/Docker/wsl/disk/docker_data.vhdx"))
+        return files[0].stat().st_size if len(files) == 1 else 0
+    except OSError:
+        return 0
+
+
+def reusable_bytes(docker: Callable[..., Any], image: str, disk_bytes: Callable[[], int] = docker_disk_bytes) -> int:
+    """Room left by erased games inside Docker's disk: Windows still counts it as used, the next game can take it."""
+    size = disk_bytes()
+    if size <= 0:
+        return 0
+    try:
+        result = docker(["run", "--rm", "--network=none", "--read-only", "--cap-drop=ALL",
+                         "--security-opt=no-new-privileges", "--entrypoint", "df", image, "-Pk", "/"], timeout=30)
+        return max(0, size - parse_df_used_bytes(result.stdout))
+    except Exception:
+        return 0
+
+
+def storage_limit(config: dict[str, Any], workspace_slug: str, host_free: Callable[[], int] = host_free_bytes,
+                  reusable: Callable[[], int] = lambda: 0) -> int:
     """How much a space may write: 10 GiB, or for games what the owner chose and the disk really has."""
     chosen = config.get(GAMING_SETTING)
     if workspace_slug != "gaming" or type(chosen) is not int or not 10 < chosen <= GAMING_MAX_GIB:
         return MAX_GROWTH_BYTES
-    return max(MAX_GROWTH_BYTES, min(chosen * GIB, host_free() - GAMING_RESERVE_BYTES))
+    return max(MAX_GROWTH_BYTES, min(chosen * GIB, host_free() + reusable() - GAMING_RESERVE_BYTES))
 
 
 def parse_df_used_bytes(output: str) -> int:
