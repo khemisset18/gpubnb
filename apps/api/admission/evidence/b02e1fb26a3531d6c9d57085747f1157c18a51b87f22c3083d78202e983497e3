@@ -1,0 +1,21 @@
+Licence report, image ghcr.io/khemisset18/gpubnb-gaming@sha256:fd33315530a958acc44ce300e865a2af5845c4fae9e9246e16d186dd5ff32971
+Built from workspaces/gaming-steam at 5a8b5a5b0d4535a834c499f20f65a9d8b7f3a822 by .github/workflows/workspace-gaming-image.yml
+(run 52319569145), whose scan step for HIGH and CRITICAL vulnerabilities passed.
+
+Content, read in the published image on 2026-12-28:
+- Ubuntu 24.04.5: 591 packages (amd64 and i386), none from multiverse, restricted, non-free or contrib.
+  Every package has its copyright file.
+- Mesa Vulkan driver dzn (MIT), built from source by the Dockerfile.
+- No H.264, H.265 or AAC codec library: libavcodec, x264, x265, libde265, openh264 and fdk-aac are absent.
+  The picture is VP8 and the sound Opus.
+- MP3 libraries are present as dependencies of GStreamer: LAME, mpg123 and TwoLAME (LGPL). The MP3 licensing
+  programme ended in 2017 when its patents expired. libavutil is present, without any codec.
+- No NVIDIA file, no Steam file and no commercial game. The only related file is the installer script
+  gpubnb-install-steam: the renter starts it, downloads Steam from Valve, signs in with their own account and
+  accepts Valve's terms, which allow personal, non-commercial use.
+
+Not established here: the declared licences were not compared with the source of each package, no patent search
+was made, Valve's terms do not mention rented computers and Valve was not asked, and the right to offer third
+parties the use of the NVIDIA GeForce driver, or of Docker Desktop, on the host was not reviewed. This report
+therefore supports a free, non-commercial experiment only. It is not a Zero Royalty approval and must not be
+cited for the OPEN or LICENSED profile, or for the commercial offer.

@@ -6,9 +6,9 @@ import {
 } from './free-rental-request.js';
 
 type Db = Pick<PrismaClient, '$transaction'>;
-export const FREE_RENTAL_SPACES = ['compute', 'developer', 'data', 'ai', 'video', 'audio', 'security-lab'] as const;
-// Spaces that open in VS Code and run the renter's own programs.
-export const FREE_EDITOR_SPACES = ['developer', 'data', 'ai', 'video', 'audio', 'security-lab'] as const;
+export const FREE_RENTAL_SPACES = ['compute', 'developer', 'data', 'ai', 'video', 'audio', 'security-lab', 'gaming'] as const;
+// Spaces that open in the browser and run the renter's own programs.
+export const FREE_EDITOR_SPACES = ['developer', 'data', 'ai', 'video', 'audio', 'security-lab', 'gaming'] as const;
 export type FreeRentalSpace = typeof FREE_RENTAL_SPACES[number];
 const transaction = {isolationLevel: Prisma.TransactionIsolationLevel.Serializable} as const;
 const listingSelect = {

@@ -1,0 +1,98 @@
+# nixpkgs attribute	name	workspaces	command	kind	description
+supertuxkart	SuperTuxKart	gaming	supertuxkart	window	Course de karts libre, seul ou à plusieurs.
+supertux	SuperTux	gaming	supertux2	window	Jeu de plateforme libre.
+luanti	Luanti (Minetest)	gaming	luanti	window	Monde en blocs à construire et à explorer.
+xonotic	Xonotic	gaming	xonotic	window	Jeu de tir rapide et libre.
+openttd	OpenTTD	gaming	openttd	window	Construisez un réseau de transport.
+warzone2100	Warzone 2100	gaming	warzone2100	window	Stratégie en temps réel et en 3D.
+hedgewars	Hedgewars	gaming	hedgewars	window	Combats de hérissons au tour par tour.
+extremetuxracer	Extreme Tux Racer	gaming	etr	window	Descente de pistes enneigées avec Tux.
+heroic	Heroic Games Launcher	gaming	heroic	window	Lanceur libre pour vos jeux Epic Games et GOG, avec vos comptes.
+lutris	Lutris	gaming	lutris	window	Gestionnaire libre de jeux.
+minigalaxy	Minigalaxy	gaming	minigalaxy	window	Client libre pour vos jeux GOG.
+wineWowPackages.stable	Wine	gaming	wine	terminal	Lance des programmes Windows.
+dxvk	DXVK	gaming	-	component	Traduit DirectX 8 à 11 vers Vulkan 1.3.
+vkd3d-proton	VKD3D-Proton	gaming	-	component	Traduit DirectX 12 vers Vulkan.
+steam	Steam	gaming	-	window	Boutique et lanceur de jeux de Valve.
+vulkan-tools	Outils Vulkan	gaming,compute	vulkaninfo	terminal	Vérifie Vulkan sur la carte.
+ollama	Ollama	ai	ollama	terminal	Fait tourner des modèles de langage.
+llama-cpp	llama.cpp	ai	llama-cli	terminal	Moteur léger de modèles de langage.
+comfyui	ComfyUI	ai	comfyui	server	Création d'images par étapes reliées.
+python3Packages.torch	PyTorch	ai	-	python	Bibliothèque d'intelligence artificielle.
+python3Packages.tensorflow	TensorFlow	ai	-	python	Bibliothèque d'intelligence artificielle.
+python3Packages.tinygrad	tinygrad	ai	-	python	Petite bibliothèque d'intelligence artificielle.
+python3Packages.transformers	Transformers	ai	-	python	Modèles de texte, d'image et de son.
+python3Packages.onnxruntime	ONNX Runtime	ai	-	python	Exécute des modèles au format ONNX.
+jupyter	JupyterLab	ai,data,developer,api	jupyter-lab	server	Carnets de code dans le navigateur.
+git	Git	developer	git	terminal	Suivi des versions de votre code.
+python3	Python	developer,data	python3	terminal	Langage de programmation.
+nodejs	Node.js	developer,api	node	terminal	JavaScript hors du navigateur.
+rustc	Rust	developer	rustc	terminal	Compilateur Rust.
+cargo	Cargo	developer	cargo	terminal	Outil de projets Rust.
+openjdk	OpenJDK (Java)	developer,mobile	java	terminal	Environnement Java libre.
+gcc	GCC	developer	gcc	terminal	Compilateur C et C++.
+cmake	CMake	developer	cmake	terminal	Construit des projets C et C++.
+go	Go	developer	go	terminal	Langage de programmation Go.
+php	PHP	developer,api	php	terminal	Langage de programmation PHP.
+code-server	code-server	developer	code-server	server	VS Code dans le navigateur.
+kdePackages.kdenlive	Kdenlive	video	kdenlive	window	Montage vidéo complet.
+shotcut	Shotcut	video	shotcut	window	Montage vidéo simple.
+openshot-qt	OpenShot	video	openshot-qt	window	Montage vidéo pour débuter.
+natron	Natron	video	Natron	window	Effets et composition vidéo.
+handbrake	HandBrake	video	ghb	window	Conversion de vidéos.
+ffmpeg	FFmpeg	video,audio	ffmpeg	terminal	Conversion de sons et de vidéos.
+blender	Blender	creator,video	blender	window	Création et animation 3D.
+gimp	GIMP	creator	gimp	window	Retouche d'images.
+krita	Krita	creator	krita	window	Dessin et peinture numérique.
+inkscape	Inkscape	creator	inkscape	window	Dessin vectoriel.
+darktable	darktable	creator	darktable	window	Développement de photos.
+rawtherapee	RawTherapee	creator	rawtherapee	window	Développement de photos RAW.
+scribus	Scribus	creator	scribus	window	Mise en page de documents.
+godot	Godot	creator,developer	godot4	window	Création de jeux vidéo.
+freecad	FreeCAD	cad	FreeCAD	window	Conception de pièces en 3D.
+openscad	OpenSCAD	cad	openscad	window	Pièces 3D décrites par du code.
+meshlab	MeshLab	cad	meshlab	window	Correction de modèles 3D.
+wings	Wings 3D	cad,creator	wings	window	Modélisation 3D simple.
+audacity	Audacity	audio	audacity	window	Enregistrement et montage du son.
+ardour	Ardour	audio	ardour9	window	Studio d'enregistrement.
+lmms	LMMS	audio	lmms	window	Création de musique.
+hydrogen	Hydrogen	audio	hydrogen	window	Boîte à rythmes.
+python3Packages.pandas	pandas	data	-	python	Tableaux et statistiques.
+python3Packages.numpy	NumPy	data,compute	-	python	Calcul sur de grands tableaux.
+python3Packages.matplotlib	Matplotlib	data	-	python	Graphiques.
+python3Packages.scipy	SciPy	data,compute	-	python	Calcul scientifique.
+python3Packages.scikit-learn	scikit-learn	data	-	python	Apprentissage automatique.
+python3Packages.polars	Polars	data	-	python	Tableaux très rapides.
+R	R	data	R	terminal	Statistiques et graphiques.
+spark	Apache Spark	data	spark-shell	terminal	Traitement de gros volumes de données.
+android-studio	Android Studio	mobile	-	window	Création d'applications Android.
+android-tools	Outils Android (ADB)	mobile	adb	terminal	Dialogue avec un appareil Android.
+gradle	Gradle	mobile	gradle	terminal	Construit des projets Java et Android.
+kotlin	Kotlin	mobile	kotlinc	terminal	Langage de programmation Kotlin.
+dart	Dart	mobile	dart	terminal	Langage de programmation Dart.
+flutter	Flutter	mobile	flutter	terminal	Applications pour téléphones et ordinateurs.
+libreoffice	LibreOffice	cloud-desktop	soffice	window	Textes, tableaux et présentations.
+firefox	Firefox	cloud-desktop	firefox	window	Navigateur Internet.
+chromium	Chromium	cloud-desktop	chromium	window	Navigateur Internet.
+thunderbird	Thunderbird	cloud-desktop	thunderbird	window	Courrier électronique.
+pcmanfm	PCManFM	cloud-desktop	pcmanfm	window	Gestionnaire de fichiers.
+evince	Evince	cloud-desktop	evince	window	Lecteur de PDF.
+mousepad	Mousepad	cloud-desktop	mousepad	window	Éditeur de texte.
+p7zip	7-Zip (p7zip)	cloud-desktop	7z	terminal	Archives compressées.
+clinfo	clinfo	compute	clinfo	terminal	Vérifie OpenCL sur la machine.
+pocl	PoCL	compute	-	component	OpenCL libre sur le processeur.
+octave	GNU Octave	compute	octave	terminal	Calcul numérique.
+python3Packages.fastapi	FastAPI	api	-	python	Création d'API en Python.
+python3Packages.flask	Flask	api	-	python	Sites et API en Python.
+postgresql	PostgreSQL	api	postgres	server	Base de données.
+sqlite	SQLite	api	sqlite3	terminal	Base de données dans un fichier.
+valkey	Valkey	api	valkey-server	server	Données en mémoire, alternative libre à Redis.
+redis	Redis	api	redis-server	server	Données en mémoire.
+wireshark	Wireshark	security-lab	wireshark	window	Analyse de trafic réseau enregistré.
+wireshark-cli	TShark	security-lab	tshark	terminal	Analyse de trafic réseau enregistré.
+yara	YARA	security-lab	yara	terminal	Recherche de motifs dans des fichiers.
+radare2	radare2	security-lab	r2	terminal	Analyse de programmes.
+binwalk	Binwalk	security-lab	binwalk	terminal	Analyse de fichiers composés.
+lnav	lnav	security-lab	lnav	terminal	Lecture et analyse de journaux.
+qemu	QEMU	vm-gpu	-	host	Machines virtuelles, préparées par le Host.
+novnc	noVNC	vm-gpu	-	host	Écran à distance, préparé par GPUbnb.

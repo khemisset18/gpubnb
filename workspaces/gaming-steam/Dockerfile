@@ -1,0 +1,50 @@
+# Private Gaming space: a desktop in the browser, a free game, and a button with which the
+# renter downloads Steam from Valve. Steam and its games are never part of this image.
+# The 3D drivers come from the owner's Windows (WSL) at run time and are not copied here.
+# PulseAudio asks for a plugin that brings the H.264 and H.265 codecs, which carry royalties: they are
+# removed, and the build stops if one comes back.
+#
+# Free Vulkan driver (Mesa, MIT) that draws through the owner's Windows driver.
+FROM ubuntu:24.04@sha256:33ceb71981b602c1a7443a53469e4dba065f7503eab3078a2d7a57a2ab987517 AS mesa
+RUN sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources && apt-get update -qq \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates curl xz-utils git build-essential gcc-multilib python3-pip python3-mako python3-packaging python3-yaml ninja-build pkg-config bison flex glslang-tools \
+    libdrm-dev libexpat1-dev zlib1g-dev libzstd-dev libelf-dev libudev-dev libx11-dev libx11-xcb-dev libxcb1-dev libxcb-dri3-dev libxcb-present-dev libxcb-randr0-dev libxcb-shm0-dev libxcb-sync-dev libxcb-xfixes0-dev libxcb-keysyms1-dev libxcb-dri2-0-dev libxrandr-dev libxshmfence-dev libxext-dev libxfixes-dev libxxf86vm-dev >/dev/null \
+ && pip3 install -q --break-system-packages meson==1.8.2
+RUN curl -fsSL https://archive.mesa3d.org/mesa-26.1.8.tar.xz -o /tmp/mesa.tar.xz && echo "b320f65874fd9653ac6c0bd1616605387344e1247411a50c797b5f3fb9dc0b55  /tmp/mesa.tar.xz" | sha256sum -c - && mkdir /mesa && tar -xJf /tmp/mesa.tar.xz -C /mesa --strip-components=1
+RUN cd /mesa && meson setup build --prefix=/opt/mesa-vulkan --libdir=lib --buildtype=release -Dplatforms=x11 -Dgallium-drivers= -Dvulkan-drivers=microsoft-experimental -Dvulkan-layers= -Dglx=disabled -Degl=disabled -Dgbm=disabled -Dopengl=false -Dgles1=disabled -Dgles2=disabled -Dllvm=disabled -Dvideo-codecs= -Dtools=
+RUN cd /mesa && ninja -j6 -C build install >/dev/null && cp docs/license.rst /opt/mesa-vulkan/
+
+FROM ubuntu:24.04@sha256:33ceb71981b602c1a7443a53469e4dba065f7503eab3078a2d7a57a2ab987517
+RUN dpkg --add-architecture i386 \
+ && apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    ca-certificates curl dbus-x11 file fonts-dejavu-core fonts-liberation locales nftables openbox \
+    novnc procps python3-tk tigervnc-standalone-server tigervnc-tools websockify x11-utils x11-xserver-utils xdg-user-dirs xdg-utils \
+    xterm xz-utils zenity libopus0 pulseaudio-utils libxtst6 mesa-utils vulkan-tools libvulkan1 libvulkan1:i386 libxcb-keysyms1 libxcb-dri3-0 libxcb-present0 libxcb-sync1 libxcb-xfixes0 libxcb-randr0 libxshmfence1 libegl1 libgbm1 libgl1 libgl1-mesa-dri libasound2t64 libnss3 libpulse0 pulseaudio \
+    libc6:i386 libgcc-s1:i386 libstdc++6:i386 libgl1:i386 libgl1-mesa-dri:i386 libegl1:i386 libgbm1:i386 libdrm2:i386 \
+    libx11-6:i386 libxext6:i386 libxinerama1:i386 libxrandr2:i386 libxtst6:i386 libpulse0:i386 \
+    gstreamer1.0-plugins-good gstreamer1.0-plugins-base python3-gi gir1.2-gst-plugins-base-1.0 \
+    extremetuxracer \
+ && dpkg --purge --force-depends libasound2-plugins libavcodec60 libx264-164 libx265-199 \
+ && ! dpkg-query -W -f '${Package}\n' | grep -E '^(libx26[45]|libavcodec|libde265|libopenh264|libfdk-aac|steam)' \
+ && ! dpkg-query -W -f '${Section}\n' | grep -E 'restricted|multiverse|non-free' \
+ && rm -rf /var/lib/apt/lists/* \
+ && locale-gen fr_FR.UTF-8 en_US.UTF-8 \
+ && useradd --uid 1001 --create-home --shell /bin/bash player
+COPY --from=mesa /opt/mesa-vulkan /opt/mesa-vulkan
+# Steam's own window program is 32-bit, and the owner's Windows offers no 32-bit 3D library. The 32-bit
+# Mesa therefore reads another setting and draws with the processor; 64-bit games use the leased card.
+RUN sed -i 's/GALLIUM_DRIVER/GALLIUM_DRV_32/g' /usr/lib/i386-linux-gnu/libgallium-*.so \
+ && grep -q GALLIUM_DRV_32 /usr/lib/i386-linux-gnu/libgallium-*.so
+COPY --chmod=755 space.sh /usr/local/bin/gpubnb-gaming
+COPY --chmod=755 network-guard.sh /usr/local/bin/gpubnb-network-guard
+COPY --chmod=755 install-steam.sh /usr/local/bin/gpubnb-install-steam
+COPY --chmod=755 launcher.py /usr/local/bin/gpubnb-launcher
+COPY --chmod=755 sound-and-mouse.py /usr/local/bin/gpubnb-sound-and-mouse
+COPY --chmod=755 picture.py /usr/local/bin/gpubnb-picture
+COPY --chmod=644 gpubnb_flow.py /usr/local/bin/gpubnb_flow.py
+COPY --chmod=644 index.html page.js gamepad.js packets.js /usr/share/novnc/
+USER player
+ENV HOME=/home/player LANG=fr_FR.UTF-8 GALLIUM_DRIVER=d3d12 MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA LD_LIBRARY_PATH=/usr/lib/wsl/lib VK_DRIVER_FILES=/opt/mesa-vulkan/share/vulkan/icd.d/dzn_icd.x86_64.json
+ENTRYPOINT ["gpubnb-gaming"]

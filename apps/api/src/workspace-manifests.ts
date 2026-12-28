@@ -99,8 +99,7 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // Developer; Security Lab: tshark/YARA/radare2 onto Developer). Not yet
  // buildable/testable here - see docs/SESSION_RESUME.md section 8.
  manifest({slug:'cad',name:'CAD Workspace',icon:'📐',category:'CAD',release:'UPCOMING',summary:'FreeCAD avec rendu GPU réel en environnement isolé (architecture prête, aucun hôte Linux GPU disponible pour le valider)',technologies:['FreeCAD','Selkies-GStreamer','WebSocket'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:16384,diskMiB:61440,vramMiB:6144,docker:true,nvidiaRuntime:true,desktopGpuRendering:true},recommended:{ramMiB:32768,diskMiB:122880,vramMiB:12288}}),
- // Qualification of browser media and the rented GPU is tracked in workspaces/gaming/NOT_YET_WORKING.md.
- manifest({slug:'gaming',name:'Gaming Workspace',icon:'🎮',category:'GAMING',release:'EXPERIMENTAL',summary:'Bureau de jeu expérimental accessible par navigateur, avec logiciels apportés par le locataire selon leurs licences',technologies:['Selkies-GStreamer','WebSocket'],license:'MIXED',minimum:{ramMiB:16384,diskMiB:102400,vramMiB:8192,docker:true,nvidiaRuntime:true,desktopGpuRendering:true},recommended:{ramMiB:32768,diskMiB:204800,vramMiB:12288}}),
+ manifest({slug:'gaming',name:'Gaming Workspace',icon:'🎮',category:'GAMING',release:'BETA',summary:'Bureau de jeu dans le navigateur : jeu libre fourni, jeux du locataire installés avec son propre compte',technologies:['noVNC','OpenGL','Vulkan 1.2','Opus'],license:'USER_ACCOUNT_REQUIRED',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:3072,docker:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:102400,vramMiB:8192}}),
  // An interactive Ardour/Audacity GUI and VST plugin hosting are
  // intentionally absent from `technologies`: both need the same
  // containerized-remote-desktop runtime this platform doesn't have working

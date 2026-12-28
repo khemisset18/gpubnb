@@ -30,7 +30,7 @@ import { workspaceManifest, workspaceManifests, type WorkspaceManifest } from '.
 // renter routes below, tested with a real QEMU, a real browser and, in CI, a VFIO
 // card behind an emulated IOMMU (docs/compliance/VM_GPU_RENTAL_E2E.md). Paid use
 // still needs a kvm-vfio combination in the admission registry, which is empty.
-export const executableWorkspaceSlugs = ['compute', 'developer', 'data', 'ai', 'video', 'audio', 'api', 'mobile', 'security-lab', 'vm-gpu'] as const;
+export const executableWorkspaceSlugs = ['compute', 'developer', 'data', 'ai', 'video', 'audio', 'api', 'mobile', 'security-lab', 'gaming', 'vm-gpu'] as const;
 export type ExecutableWorkspaceSlug = typeof executableWorkspaceSlugs[number];
 
 export function isExecutableWorkspaceSlug(value: string): value is ExecutableWorkspaceSlug {

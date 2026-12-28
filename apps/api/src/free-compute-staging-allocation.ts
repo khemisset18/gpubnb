@@ -79,7 +79,9 @@ export function buildFreeComputeStagingAllocator(
           bookingId: booking.id, renterId: input.renterId, machineId: gate.machineId,
           machineWorkspaceId: workspace.id, admissionDecisionId: launch,
           status: 'PREPARING', isolationType: 'DOCKER', connectionType: 'GPUBNB_GATEWAY',
-          resourceLimits: { maxRamMiB: 4096, maxCpuCores: 2, storageQuotaMiB: 10240, networkAccess: 'NONE', autoStopMinutes: 60 },
+          // Gaming is the only space with Internet; its guard refuses the owner's home network.
+          resourceLimits: { storageQuotaMiB: 10240, autoStopMinutes: 60, ...(input.workspaceSlug === 'gaming'
+            ? { maxRamMiB: 4500, maxCpuCores: 6, networkAccess: 'RESTRICTED' } : { maxRamMiB: 4096, maxCpuCores: 2, networkAccess: 'NONE' }) },
           preparationProgress: 5, preparationStep: 'FREE_RENTAL_ACCEPTED', preparationRequestedAt: now, preparationAttempts: 1,
           expiresAt: new Date(startsAt.getTime() + FREE_COMPUTE_ACTIVATION_GRACE_MS),
         } });

@@ -148,6 +148,21 @@
             "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
             "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
           }
+        },
+        {
+          "id": "gaming-desktop-v1",
+          "workspace": "gaming",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "44105f70fbfefd525c6c2d8878fb8b13137daeb39bb2b90b0119989d7ef96cd6",
+            "uri": "Local run of the published image on the owner computer, 2026-12-28; Gaming, AI and Compute"
+          }
         }
       ],
       "images": [
@@ -275,6 +290,24 @@
           "evidence": {
             "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
             "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
+          }
+        },
+        {
+          "id": "gaming-image-v1",
+          "workspace": "gaming",
+          "engine": "gaming-desktop-v1",
+          "digest": "sha256:fd33315530a958acc44ce300e865a2af5845c4fae9e9246e16d186dd5ff32971",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "b02e1fb26a3531d6c9d57085747f1157c18a51b87f22c3083d78202e983497e3",
+              "uri": "Licence report written for this image, 2026-12-28"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "44105f70fbfefd525c6c2d8878fb8b13137daeb39bb2b90b0119989d7ef96cd6",
+            "uri": "Local run of the published image on the owner computer, 2026-12-28; Gaming, AI and Compute"
           }
         }
       ]
