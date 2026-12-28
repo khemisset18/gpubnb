@@ -37,7 +37,14 @@ test('the shipped registry allows only the free experiment on the exact card, dr
   assert.equal(launch.allowed && launch.bound.imageDigest, configured);
   deny(decideBooking(installed, 'EXPERIMENTAL', { ...zero, accelerators: [{ ...gpu, driverVersion: '611.00' }] }, NOW), 'driver_not_qualified');
   deny(decideBooking(installed, 'EXPERIMENTAL', { ...zero, accelerators: [{ ...gpu, model: 'NVIDIA GeForce GTX 1660' }] }, NOW), 'hardware_not_qualified');
-  deny(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug: 'developer' }, NOW), 'engine_not_qualified');
+  // VS Code: only the image without Copilot that was read and run, and only for free.
+  const editor = decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug: 'developer' }, NOW);
+  assert.equal(editor.allowed && editor.bound.imageDigest, 'sha256:d0030e51ed51cf763f821f5d0c8ca6a3a73ff4c9010d2f5a350318a07f3a4181');
+  assert.equal(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, quotedLamports: 1n, workspaceSlug: 'developer' }, NOW).allowed, false);
+  assert.equal(decideLaunch(installed, 'OPEN', { ...zero, workspaceSlug: 'developer' }, NOW).allowed, false);
+  for (const workspaceSlug of ['data', 'ai', 'video', 'audio', 'api', 'mobile', 'security-lab', 'vm-gpu']) {
+    deny(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug }, NOW), 'engine_not_qualified');
+  }
 });
 
 test('with complete synthetic evidence only, zero-cost Compute can pass while paid or unqualified launches cannot', () => {
