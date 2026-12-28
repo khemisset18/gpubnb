@@ -52,7 +52,7 @@ def names(container: str) -> tuple[str, str]:
 
 
 def launch(docker: Callable[..., Any], container: str, volume: str, internal_network: str, image: str,
-           gpu_uuids: list[str] | None, installed: list[dict[str, Any]] | None = None) -> None:
+           gpu_uuids: list[str] | None, installed: list[dict[str, Any]] | None = None, storage_bytes: int = 10 * 2**30) -> None:
     card = _card(gpu_uuids, installed)
     guard, egress = names(container)
     docker(["network", "create", egress])
@@ -74,7 +74,7 @@ def launch(docker: Callable[..., Any], container: str, volume: str, internal_net
         docker(["run", "-d", "--name", container, "--network", f"container:{guard}", *_HARDENING,
                 f"--security-opt=seccomp={profile}", "--pids-limit=2048", "--memory=4500m", "--cpus=6", "--shm-size=1g",
                 "--mount", f"type=volume,source={volume},target=/home/player",
-                f"--label={CARD_LABEL}={gpu_uuids[0]}", *card, image], timeout=120)
+                f"--label={CARD_LABEL}={gpu_uuids[0]}", f"--env=GPUBNB_SPACE_MB={storage_bytes // 2**20}", *card, image], timeout=120)
     finally:
         os.unlink(profile)
 

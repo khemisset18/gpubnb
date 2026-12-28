@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import messagebox
 
 BACKGROUND, TEXT, ACCENT = "#101820", "#f2f5f7", "#2bb673"
-SPACE_MB = 10 * 1024  # the owner's computer stops the space beyond
+SPACE_MB = int(os.environ.get("GPUBNB_SPACE_MB", 10 * 1024))  # the owner's computer stops the space beyond
 NOTICE = (
     "Steam est un logiciel de Valve, pas de GPUbnb.\n\n"
     "• Il sera téléchargé depuis le site officiel de Valve.\n"

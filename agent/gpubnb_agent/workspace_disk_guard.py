@@ -16,6 +16,9 @@ from typing import Any, Callable
 GIB = 1024 ** 3
 MAX_GROWTH_BYTES = 10 * GIB
 MIN_HOST_FREE_BYTES = 5 * GIB
+# Games are large: the owner may give them more, never the last part of the disk, which Windows needs.
+GAMING_SETTING, GAMING_MAX_GIB = "gamingStorageGiB", 2000
+GAMING_RESERVE_BYTES = 15 * GIB
 CHECK_INTERVAL_SECONDS = 2.0
 # Beyond this, a disk that cannot be measured is treated as unsafe.
 MAX_UNMEASURED_SECONDS = 60.0
@@ -24,6 +27,14 @@ MAX_UNMEASURED_SECONDS = 60.0
 def host_free_bytes() -> int:
     root = os.environ.get("SystemDrive", "C:") + "\\" if os.name == "nt" else "/"
     return shutil.disk_usage(root).free
+
+
+def storage_limit(config: dict[str, Any], workspace_slug: str, host_free: Callable[[], int] = host_free_bytes) -> int:
+    """How much a space may write: 10 GiB, or for games what the owner chose and the disk really has."""
+    chosen = config.get(GAMING_SETTING)
+    if workspace_slug != "gaming" or type(chosen) is not int or not 10 < chosen <= GAMING_MAX_GIB:
+        return MAX_GROWTH_BYTES
+    return max(MAX_GROWTH_BYTES, min(chosen * GIB, host_free() - GAMING_RESERVE_BYTES))
 
 
 def parse_df_used_bytes(output: str) -> int:
@@ -47,11 +58,13 @@ class WorkspaceDiskGuard:
         self._clock = clock
         self._on_error = on_error or (lambda _error: None)
         self._baseline: dict[str, int] = {}
+        # By container name; a space without its own limit keeps the common one.
+        self.limits: dict[str, int] = {}
         self._last_measure: dict[str, float] = {}
         # Sessions stopped by the guard; they are never started again.
         self.blocked: set[str] = set()
 
-    def _reason_to_stop(self, session_id: str, proxy_name: str) -> str | None:
+    def _reason_to_stop(self, session_id: str, proxy_name: str, limit: int = MAX_GROWTH_BYTES) -> str | None:
         if self._host_free() < MIN_HOST_FREE_BYTES:
             return "host_disk_almost_full"
         now = self._clock()
@@ -64,7 +77,7 @@ class WorkspaceDiskGuard:
                 return "disk_unmeasurable"
             return None
         self._last_measure[session_id] = now
-        if used - self._baseline.setdefault(session_id, used) > MAX_GROWTH_BYTES:
+        if used - self._baseline.setdefault(session_id, used) > limit:
             return "disk_limit_exceeded"
         return None
 
@@ -75,7 +88,8 @@ class WorkspaceDiskGuard:
             self._baseline.pop(known, None)
         for runtime in runtimes:
             if runtime.session_id not in self.blocked:
-                reason = self._reason_to_stop(runtime.session_id, runtime.proxy_name)
+                reason = self._reason_to_stop(runtime.session_id, runtime.proxy_name,
+                                              self.limits.get(runtime.container_name, MAX_GROWTH_BYTES))
                 if reason is None:
                     continue
                 self.blocked.add(runtime.session_id)
