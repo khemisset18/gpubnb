@@ -19,13 +19,51 @@ function say(text, seconds) {
   if (seconds) hiding = setTimeout(() => { status.hidden = true; }, seconds * 1000);
 }
 
-// Screen and keyboard.
+// Keyboard and desktop mouse go through noVNC. The picture does not: cut into thousands of small pieces, it
+// kept the browser too busy to play. noVNC is told to ask for none, and the video below shows it.
+RFB.messages.fbUpdateRequest = () => {};
+RFB.messages.enableContinuousUpdates = () => {};
 let screen;
 function connect() {
-  screen = new RFB(element('ecran'), link('ecran'));
-  screen.scaleViewport = true; screen.qualityLevel = 5; screen.compressionLevel = 2;
-  screen.addEventListener('connect', () => { say(''); screen.focus(); });
-  screen.addEventListener('disconnect', () => { gamepad.release(); say('Connexion perdue, nouvel essai…'); setTimeout(connect, 2000); });
+  screen?._sock?.off?.('close');
+  const own = screen = new RFB(element('ecran'), link('ecran'));
+  screen.scaleViewport = true; screen.background = 'transparent';
+  screen.addEventListener('connect', () => { screen.focus(); openMouse(); });
+  screen.addEventListener('disconnect', () => {
+    gamepad.release();
+    if (own !== screen) return;
+    say('Connexion perdue, nouvel essai…'); setTimeout(connect, 2000);
+  });
+}
+
+// Picture: VP8, a royalty-free format.
+const picture = element('image'), canvas = picture.getContext('2d', { alpha: false, desynchronized: true });
+let video, frames = 0;
+function sendVideo(kind, value) { if (video?.readyState === WebSocket.OPEN) video.send(encoder.encode(`${kind} ${value}\n`)); }
+function watch() {
+  let ready = false, shown = 0;
+  const decoder = new VideoDecoder({ error: () => video.close(), output: frame => {
+    if (picture.width !== frame.displayWidth || picture.height !== frame.displayHeight) {
+      // The keyboard link learns a new size only when it opens again.
+      if (shown) { const old = screen; connect(); old.disconnect(); }
+      picture.width = frame.displayWidth; picture.height = frame.displayHeight;
+    }
+    canvas.drawImage(frame, 0, 0);
+    const number = frame.timestamp; frame.close();
+    if (!shown) say('');
+    shown = number; frames++; sendVideo('a', number);
+  } });
+  decoder.configure({ codec: 'vp8', optimizeForLatency: true });
+  const reader = new PacketReader(packet => {
+    const whole = packet[0] === 1, number = new DataView(packet.buffer).getUint32(1);
+    if (!whole && !ready) return;
+    ready = true;
+    if (decoder.state === 'configured') decoder.decode(new EncodedVideoChunk({ type: whole ? 'key' : 'delta', timestamp: number, data: packet.subarray(5) }));
+  }, 4);
+  const socket = video = new WebSocket(link('image')); socket.binaryType = 'arraybuffer';
+  socket.onopen = () => applyFlow();
+  socket.onmessage = event => reader.push(new Uint8Array(event.data));
+  socket.onclose = () => { if (decoder.state !== 'closed') decoder.close(); say('Image perdue, nouvel essai…'); setTimeout(watch, 2000); };
 }
 
 // Game mouse: relative movement while the pointer is captured.
@@ -33,6 +71,11 @@ let mouse;
 function openMouse() {
   if (mouse && mouse.readyState <= WebSocket.OPEN) return;
   mouse = new WebSocket(link('souris')); mouse.binaryType = 'arraybuffer';
+  mouse.onmessage = event => {
+    for (const line of new TextDecoder().decode(event.data).split('\n')) {
+      if (line.startsWith('p ')) delay = Math.round(performance.now() - Number(line.slice(2)));
+    }
+  };
 }
 const encoder = new TextEncoder();
 function sendMouse(kind, first, second) {
@@ -54,6 +97,23 @@ document.addEventListener('pointerlockchange', () => {
 });
 element('souris').addEventListener('click', () => { openMouse(); capture.hidden = false; capture.requestPointerLock(); });
 element('plein').addEventListener('click', () => { document.documentElement.requestFullscreen(); screen.focus(); });
+
+// Picture settings, and what the renter really receives.
+let delay = null;
+const quality = element('qualite');
+function applyFlow() { sendVideo('b', quality.value === 'auto' ? 0 : Number(quality.value)); }
+quality.addEventListener('change', () => { applyFlow(); screen.focus(); });
+element('taille').addEventListener('change', event => {
+  if (mouse?.readyState === WebSocket.OPEN) mouse.send(encoder.encode(`r ${event.target.value}\n`));
+  screen.focus();
+});
+setInterval(() => {
+  const connected = mouse?.readyState === WebSocket.OPEN;
+  element('mesure').textContent = `${Math.round(frames / 2)} images/s · ${connected && delay !== null ? `${delay} ms` : '…'}`;
+  frames = 0;
+  if (!connected) { openMouse(); return; }
+  mouse.send(encoder.encode(`p ${Math.round(performance.now())}\n`));
+}, 2000);
 
 // Gamepad, as keyboard and mouse.
 const gamepad = new WindowsNativeGamepadBridge({
@@ -96,3 +156,4 @@ element('son').addEventListener('click', () => {
 });
 
 connect(); requestAnimationFrame(frame);
+if (window.VideoDecoder) watch(); else say('Ce navigateur ne sait pas lire la vidéo. Utilisez Chrome, Edge ou Firefox à jour.');

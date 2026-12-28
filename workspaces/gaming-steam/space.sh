@@ -7,12 +7,19 @@ Xvnc :1 -geometry "${GPUBNB_SCREEN:-1280x720}" -depth 24 -SecurityTypes None -lo
   -FrameRate "${GPUBNB_FPS:-30}" -nolisten tcp >/tmp/xvnc.log 2>&1 &
 for _ in $(seq 50); do xdpyinfo >/dev/null 2>&1 && break; sleep 0.1; done
 xdpyinfo >/dev/null
+if [ "${1:-}" = --check ]; then
+  # Refuses the space when the processor draws instead of the leased card.
+  drawn=$(glxinfo -B)
+  grep -q 'OpenGL renderer string: D3D12 (NVIDIA' <<<"$drawn" || { echo "gpubnb_space_card_missing" >&2; exit 1; }
+  grep 'renderer string' <<<"$drawn"; echo gpubnb_space_ok:gaming; exit 0
+fi
 xset s off -dpms || true
 openbox >/tmp/openbox.log 2>&1 &
 pulseaudio --daemonize=yes --exit-idle-time=-1 -n --load="module-native-protocol-unix" \
   --load="module-null-sink sink_name=jeu rate=48000" >/tmp/pulse.log 2>&1 || true
 keep() { while true; do "$@" >>"/tmp/$(basename "$1").log" 2>&1 || true; sleep 1; done; }
 keep gpubnb-sound-and-mouse &
+keep gpubnb-picture &
 keep gpubnb-launcher &
-printf 'ecran: 127.0.0.1:5901\nson: 127.0.0.1:5902\nsouris: 127.0.0.1:5903\n' >/tmp/liaisons
+printf 'ecran: 127.0.0.1:5901\nson: 127.0.0.1:5902\nsouris: 127.0.0.1:5903\nimage: 127.0.0.1:5904\n' >/tmp/liaisons
 exec websockify --web /usr/share/novnc --token-plugin TokenFile --token-source /tmp/liaisons 0.0.0.0:3000

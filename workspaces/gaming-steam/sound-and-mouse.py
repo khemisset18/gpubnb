@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sound out and game mouse in, for the page of the Gaming space (local ports only)."""
+"""Sound out, game mouse and settings in, for the page of the Gaming space (local ports only)."""
 import asyncio
 import ctypes
 
@@ -9,6 +9,7 @@ RECORD = ("parec", "--device=jeu.monitor", "--format=s16le", f"--rate={RATE}", f
 LOW_DELAY, SET_BITRATE, BITRATE = 2051, 4002, 96000
 MAX_WAITING = 16384  # on a slow link, skip sound rather than fall behind the picture
 MAX_STEP = 400
+SCREENS = {b"720": "1280x720", b"900": "1600x900", b"1080": "1920x1080"}
 
 
 class Sound:
@@ -82,6 +83,13 @@ async def main() -> None:
     async def mouse(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         try:
             while line := await reader.readline():
+                kind, _, value = line.strip().partition(b" ")
+                if kind == b"p" and value.isdigit():
+                    writer.write(b"p " + value[:12] + b"\n")  # the page measures the round trip
+                    continue
+                if kind == b"r" and value in SCREENS:
+                    await (await asyncio.create_subprocess_exec("xrandr", "--size", SCREENS[value])).wait()
+                    continue
                 try:
                     device.apply(line)
                 except ValueError:

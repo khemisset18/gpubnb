@@ -9,7 +9,7 @@ import time
 import uuid
 from typing import Any, Callable
 
-from . import studio_space
+from . import gaming_space, studio_space
 from .platform_info import gpu_inventory
 
 PINNED_IMAGE = re.compile(r"^[a-z0-9._/-]+@sha256:[a-f0-9]{64}$")
@@ -547,6 +547,8 @@ def workspace_health_command(image: str, workspace_slug: str, gpu_uuid: str | No
         if gpu_uuid is not None and not SAFE_GPU_ID.fullmatch(gpu_uuid):
             raise RuntimeError("studio_space_invalid_target_gpu")
         return studio_space.health_command(image, workspace_slug, gpu_uuid)
+    if gaming_space.is_gaming(image, workspace_slug):
+        return gaming_space.health_command(image, gpu_uuid)
     if workspace_slug == "developer":
         # Renter-billed, like GPU_PROOF: must attach the exact hardwareUuid the
         # rental resource authority leased for this session (resolved by the
@@ -710,7 +712,7 @@ def prepare_workspace(
     # Both real workspace images (code-server, and the multi-gigabyte Jupyter
     # data-science stack) are far larger than the diagnostic/GPU-proof images
     # this default otherwise guards; give both the same extended pull budget.
-    timeout_limit = 1800 if workspace_slug in {"developer", "data", "ai", "video", "audio", "api", "mobile", "security-lab"} else 600
+    timeout_limit = 1800 if workspace_slug in {"developer", "data", "ai", "video", "audio", "api", "mobile", "security-lab", "gaming"} else 600
     timeout = max(30, min(timeout_limit, int(timeout_seconds)))
     cache_hit = _pull_image(image, timeout, progress_callback)
     health_finished = threading.Event()

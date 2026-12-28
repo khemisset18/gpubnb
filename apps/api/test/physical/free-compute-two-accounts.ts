@@ -51,6 +51,7 @@ const developerImage = process.env.DEVELOPER_IMAGE ?? '';
 if (scenarios.includes('developer') && !/@sha256:[a-f0-9]{64}$/.test(developerImage)) throw new Error('DEVELOPER_IMAGE required');
 const studioImage = process.env.STUDIO_IMAGE ?? '';
 const studioSpaces = studioImage ? ['data', 'ai', 'video', 'audio', 'security-lab'] : [];
+const gamingImage = process.env.GAMING_IMAGE ?? '';
 const digest = execFileSync('docker', ['image', 'ls', '--digests', '--no-trunc', '--format', '{{.Digest}}', repository], { encoding: 'utf8' }).trim().split(/\s+/)[0]!;
 const [gpuName, gpuDriver, gpuUuid] = execFileSync('nvidia-smi', ['--query-gpu=name,driver_version,uuid', '--format=csv,noheader'], { encoding: 'utf8' }).trim().split(/\s*,\s*/);
 
@@ -65,10 +66,12 @@ writeFileSync(join(admission, 'registry.json'), JSON.stringify({ schema: 1, revo
   OPEN: empty(true), LICENSED: empty(true), EXPERIMENTAL: { commercial: false,
     hardware: [{ id: 'hw', vendor: 'NVIDIA', model: gpuName, minVramMiB: 1024, evidence }],
     drivers: [{ id: 'drv', vendor: 'NVIDIA', version: gpuDriver, hardware: ['hw'], evidence }],
-    engines: [{ id: 'engine', workspace: 'compute', version: '1', hardware: ['hw'], drivers: ['drv'], evidence },
+    engines: [...(gamingImage ? [{ id: 'gaming', workspace: 'gaming', version: '1', hardware: ['hw'], drivers: ['drv'], evidence }] : []),
+      { id: 'engine', workspace: 'compute', version: '1', hardware: ['hw'], drivers: ['drv'], evidence },
       ...(developerImage ? [{ id: 'editor', workspace: 'developer', version: '1', hardware: ['hw'], drivers: ['drv'], evidence }] : []),
       ...studioSpaces.map(workspace => ({ id: `studio-${workspace}`, workspace, version: '1', hardware: ['hw'], drivers: ['drv'], evidence }))],
-    images: [{ id: 'image', workspace: 'compute', engine: 'engine', digest, evidence, licences: { policy: 'open', report: evidence, grants: [] } },
+    images: [...(gamingImage ? [{ id: 'gaming-image', workspace: 'gaming', engine: 'gaming', digest: gamingImage.split('@')[1], evidence, licences: { policy: 'open', report: evidence, grants: [] } }] : []),
+      { id: 'image', workspace: 'compute', engine: 'engine', digest, evidence, licences: { policy: 'open', report: evidence, grants: [] } },
       ...(developerImage ? [{ id: 'editor-image', workspace: 'developer', engine: 'editor', digest: developerImage.split('@')[1], evidence, licences: { policy: 'open', report: evidence, grants: [] } }] : []),
       ...studioSpaces.map(workspace => ({ id: `studio-image-${workspace}`, workspace, engine: `studio-${workspace}`, digest: studioImage.split('@')[1], evidence, licences: { policy: 'open', report: evidence, grants: [] } }))] },
 } }));
@@ -107,6 +110,9 @@ writeFileSync(launcher, `import runpy, sys
 import gpubnb_agent.workspace_gateway as gateway
 for name in ("CONTAINER_PREFIX", "PROXY_PREFIX", "VOLUME_PREFIX", "INTERNAL_NETWORK_PREFIX"):
     setattr(gateway, name, "essai-" + getattr(gateway, name))
+from gpubnb_agent import gaming_space
+for name in ("GUARD_PREFIX", "EGRESS_PREFIX"):
+    setattr(gaming_space, name, "essai-" + getattr(gaming_space, name))
 sys.argv = ["gpubnb_agent", "_run"]
 runpy.run_module("gpubnb_agent", run_name="__main__")
 `);
@@ -177,7 +183,7 @@ try {
     writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, 'utf8')), ...values }));
   };
   patch({ apiUrl: base, caFile: join(workdir, 'tls/cert.pem'), intervalSeconds: 5, computeLifecycleEnabled: true, computeBatchImage: `${repository}@${digest}`,
-    ...(developerImage ? { workspaceImages: { developer: developerImage, ...Object.fromEntries(studioSpaces.map(space => [space, studioImage])) } } : {}) });
+    ...(developerImage ? { workspaceImages: { developer: developerImage, ...Object.fromEntries(studioSpaces.map(space => [space, studioImage])), ...(gamingImage ? { gaming: gamingImage } : {}) } } : {}) });
   const { code } = await owner.call('POST', '/machines/link-code', {});
   await python(['link', code]);
   const machine = await db.machine.findFirstOrThrow({ where: { ownerId: owner.user.id } });
@@ -231,6 +237,53 @@ try {
     say('  cleaned, card released');
   }
 
+  // The Gaming space: the leased card draws, Internet passes, the owner's network does not, and a
+  // real browser receives picture, sound and measurements through the whole relay.
+  async function gaming(id: string, bookingId: string, link: string, inside: (command: string) => string, index: number) {
+    const reach = (target: string) => inside(`timeout 4 bash -c '</dev/tcp/${target}' 2>/dev/null && echo open || echo closed`);
+    assert.match(inside('DISPLAY=:1 glxinfo -B | grep "renderer string"'), /D3D12 \(NVIDIA/);
+    assert.equal(reach('store.steampowered.com/443'), 'open');
+    for (const target of ['host.docker.internal/445', '172.17.0.1/80', '192.168.1.1/80', '192.168.1.254/80', '169.254.169.254/80']) assert.equal(reach(target), 'closed', target);
+    say('  leased card draws; Internet open, home network closed');
+    const chrome = spawn(process.env.CHROME_BIN!, ['--headless=new', '--no-first-run', '--ignore-certificate-errors', '--window-size=1400,900',
+      '--remote-debugging-port=9333', `--user-data-dir=${join(workdir, `chrome-${index}`)}`, link], { stdio: 'ignore' });
+    children.push(chrome);
+    await until('browser', 30, async () => (await fetch('http://127.0.0.1:9333/json/version').catch(() => null))?.ok);
+    const ask = async (method: string, params: object = {}) => {
+      const [tab] = (await (await fetch('http://127.0.0.1:9333/json/list')).json() as { type: string; webSocketDebuggerUrl: string }[]).filter(row => row.type === 'page');
+      return new Promise<any>((resolve, reject) => {
+        const devtools = new WebSocket(tab!.webSocketDebuggerUrl);
+        devtools.onopen = () => devtools.send(JSON.stringify({ id: 1, method, params }));
+        devtools.onmessage = event => { const answer = JSON.parse(String(event.data)); if (answer.id === 1) { devtools.close(); resolve(answer.result); } };
+        devtools.onerror = () => reject(new Error(method));
+      });
+    };
+    const page = async (expression: string) => (await ask('Runtime.evaluate', { expression, returnByValue: true, userGesture: true })).result?.value;
+    const measure = () => page("document.querySelector('#mesure')?.textContent ?? ''") as Promise<string>;
+    const opened = Date.now();
+    await until('desktop and delay shown', 60, async () => /\d+ ms$/.test(await measure()));
+    say(`  desktop shown in a real browser after ${Math.round((Date.now() - opened) / 1000)} s`);
+    await page("document.querySelector('#son').click()");
+    // As a person does: the free game's button, on the space's own desktop (window at 41,60; second button).
+    inside('cd /tmp && DISPLAY=:1 python3 -c "import ctypes as c,time;x=c.CDLL(\'libX11.so.6\');t=c.CDLL(\'libXtst.so.6\');x.XOpenDisplay.restype=c.c_void_p;d=c.c_void_p(x.XOpenDisplay(None));t.XTestFakeMotionEvent(d,0,250,265,0);x.XSync(d,0);time.sleep(0.3);t.XTestFakeButtonEvent(d,1,1,0);t.XTestFakeButtonEvent(d,1,0,50);x.XSync(d,0)"');
+    await sleep(12_000);
+    const seen: string[] = [];
+    for (let turn = 0; turn < 8; turn++) { await sleep(2100); seen.push(await measure()); }
+    say(`  game running: ${seen.join(' | ')}`);
+    say(`  sound: ${await page("document.querySelector('#son').textContent")}`);
+    writeFileSync(join(workdir, `space-${index}-gaming.png`), Buffer.from((await ask('Page.captureScreenshot')).data as string, 'base64'));
+    assert.ok(seen.some(text => Number.parseInt(text, 10) > 0), 'no picture reached the browser');
+    assert.equal(await phase(id), 'RUNNING');
+    chrome.kill();
+    await renter.call('POST', `/workspace-sessions/${id}/stop`, {});
+    await released(id);
+    await until('allocation released', 60, async () => await db.acceleratorAllocation.count({ where: { bookingId, status: 'RELEASED' } }) === 1);
+    for (const command of [['ps', '-aq'], ['volume', 'ls', '-q'], ['network', 'ls', '-q']]) {
+      assert.equal(execFileSync('docker', [...command, '--filter', 'name=^essai-gpubnb-'], { encoding: 'utf8' }).trim().split('\n').filter(Boolean).length <= (command[0] === 'network' ? 1 : 0), true, command.join(' '));
+    }
+    say('  space, guard and files erased, card rentable again');
+  }
+
   // Refusals first: closed listing, and an owner renting the own card.
   await renter.call('POST', `/staging/free-rental-listings/${listing.id}/requests`, { durationMinutes: 5 }, [409]);
   await owner.call('PUT', `/staging/free-rental-listings/${listing.id}/opt-in`, { enabled: true });
@@ -250,7 +303,7 @@ try {
   if (scenarios.includes('developer')) {
     // The first rental needs the owner's click; the second is automatic.
     for (const [index, space] of (process.env.SPACES?.split(',') ?? ['developer', 'developer', ...studioSpaces]).entries()) {
-      const automatic = index > 0;
+      const automatic = index > 0 && space !== 'gaming';
       say(`SCENARIO ${space}, ${automatic ? 'same renter again' : 'first time'}`);
       const asked = await renter.call('POST', `/staging/free-rental-listings/${listing.id}/requests`, { durationMinutes: 5, space });
       assert.equal(asked.status, automatic ? 'ACCEPTED' : 'PENDING');
@@ -263,6 +316,7 @@ try {
       await owner.call('POST', `/bookings/${bookingId}/workspace/access`, {}, [403, 404]);
       const container = execFileSync('docker', ['ps', '--filter', 'name=^essai-gpubnb-dev-', '--format', '{{.Names}}'], { encoding: 'utf8' }).split(/\s+/).find(name => name && !name.includes('proxy'))!;
       const inside = (command: string) => execFileSync('docker', ['exec', container, 'bash', '-c', command], { encoding: 'utf8' }).trim();
+      if (space === 'gaming') { await gaming(id, bookingId, base + access.openPath, inside, index); continue; }
       const usesCard = space === 'developer' || space === 'ai';
       assert.equal(inside('nvidia-smi -L 2>/dev/null || true').toLowerCase().includes(gpuUuid!.toLowerCase()), usesCard);
       if (space !== 'developer') say(`  example: ${inside('cd /workspace && python3 essai.py').split('\n').at(-1)}`);

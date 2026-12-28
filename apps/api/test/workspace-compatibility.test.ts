@@ -117,7 +117,7 @@ test('a workspace with no GPU requirement at all is never blocked by GPU fields,
 // works) but NO /dev/dri, confirmed live throughout this project - proving
 // desktop-GPU-rendering capability must never be inferred from CUDA/compute
 // capability, only measured on its own terms.
-for(const slug of ['creator','cloud-desktop','cad','gaming'] as const){
+for(const slug of ['creator','cloud-desktop','cad'] as const){
   test(`${slug} Workspace requires desktopGpuRendering - a real CUDA-compute-capable machine without /dev/dri is never READY`,()=>{
     // Mirrors this exact real dev host: real CUDA compute, real NVIDIA
     // Container Toolkit, but no /dev/dri render node. Same assertion style
@@ -142,7 +142,7 @@ for(const slug of ['creator','cloud-desktop','cad','gaming'] as const){
 test('deferred desktop workspaces remain visible and non-bookable', async()=>{
   const {allWorkspaceCompatibility}=await import('../src/machine-workspace-catalog.js');
   const entries=allWorkspaceCompatibility({...capable,operatingSystem:'Linux'});
-  for(const slug of ['gaming','cloud-desktop','creator','cad']){
+  for(const slug of ['cloud-desktop','creator','cad']){
     const entry=entries.find(item=>item.slug===slug);
     assert.ok(entry,slug);
     assert.notEqual(entry.release,'BETA',slug);

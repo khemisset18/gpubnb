@@ -754,7 +754,6 @@ class DesktopWorkspaceFamilyLaunchTests(unittest.TestCase):
             ("cloud-desktop", CLOUD_DESKTOP_IMAGE),
             ("creator", CREATOR_IMAGE),
             ("cad", CAD_IMAGE),
-            ("gaming", GAMING_IMAGE),
         ):
             with self.subTest(slug=slug):
                 docker, api = FakeDocker(), FakeApi()
@@ -781,6 +780,12 @@ class DesktopWorkspaceFamilyLaunchTests(unittest.TestCase):
                     "--env=NVIDIA_DRIVER_CAPABILITIES=graphics,display,utility,compute", run,
                 )
 
+    def test_the_older_gaming_image_is_never_started(self) -> None:
+        docker, api = FakeDocker(), FakeApi()
+        with self.assertRaisesRegex(RuntimeError, "gaming_workspace_image_must_be_official"):
+            self._supervisor(docker, api)._start_runtime("sess-gaming-1", "gaming")
+        self.assertFalse([call for call in docker.calls if call[0] == "run"])
+
     def test_desktop_workspace_proxy_still_uses_the_trusted_developer_image(self) -> None:
         docker, api = FakeDocker(), FakeApi()
         supervisor = self._supervisor(docker, api)
@@ -803,7 +808,6 @@ class DesktopWorkspaceFamilyLaunchTests(unittest.TestCase):
             ("cloud-desktop", CLOUD_DESKTOP_IMAGE),
             ("creator", CREATOR_IMAGE),
             ("cad", CAD_IMAGE),
-            ("gaming", GAMING_IMAGE),
         ):
             with self.subTest(slug=slug):
                 docker, api = FakeDocker(), FakeApi()

@@ -32,7 +32,7 @@ from .host_tunnel import HostTunnelSupervisor
 from .mining_guard import ProcessInspector, WindowsProcessInspector, miner_install_root, stop_all_miners_and_verify
 from .runner import DATA_HOME_TMPFS, DEVELOPER_HOME_TMPFS, MOBILE_HOME_TMPFS, gpu_passthrough_flags
 from .storage import load_config, load_key
-from . import studio_space
+from . import gaming_space, studio_space
 from .runtime_images import assert_admitted_image, workspace_image
 from .workspace_disk_guard import WorkspaceDiskGuard
 
@@ -69,13 +69,12 @@ PINNED_SECURITY_LAB_IMAGE = re.compile(r"^gpubnb-security-lab-workspace@sha256:[
 PINNED_CLOUD_DESKTOP_IMAGE = re.compile(r"^gpubnb-cloud-desktop-workspace@sha256:[a-f0-9]{64}$")
 PINNED_CREATOR_IMAGE = re.compile(r"^gpubnb-creator-workspace@sha256:[a-f0-9]{64}$")
 PINNED_CAD_IMAGE = re.compile(r"^gpubnb-cad-workspace@sha256:[a-f0-9]{64}$")
-PINNED_GAMING_IMAGE = re.compile(r"^gpubnb-gaming-workspace@sha256:[a-f0-9]{64}$")
 # Every workspace surface this gateway runs listens on this port inside its
 # container; the loopback proxy (workspaces/developer/loopback-proxy.js, reused
 # unmodified for every slug) forwards to exactly this port, so a new workspace
 # surface must be configured to bind here rather than its tool's own default.
 WORKSPACE_ENTRY_PORT = 3000
-GATEWAY_WORKSPACE_SLUGS = frozenset({"developer", "data", "ai", "video", "audio", "api", "mobile", "security-lab"})
+GATEWAY_WORKSPACE_SLUGS = frozenset({"developer", "data", "ai", "video", "audio", "api", "mobile", "security-lab", "gaming"})
 # Workspaces whose container genuinely needs the GPU attached (--gpus), scoped
 # to the exact hardware UUID the rental resource authority leased for that
 # session - never a fixed device index. Data, Audio, API, Mobile and
@@ -250,7 +249,7 @@ class GatewaySupervisor:
 
     def _workspace_image(self, workspace_slug: str) -> str:
         image = workspace_image(self.config, workspace_slug)
-        if studio_space.is_studio(image, workspace_slug):
+        if studio_space.is_studio(image, workspace_slug) or gaming_space.is_gaming(image, workspace_slug):
             return image
         if workspace_slug == "developer":
             if not PINNED_DEVELOPER_IMAGE.fullmatch(image):
@@ -284,7 +283,7 @@ class GatewaySupervisor:
             if not PINNED_SECURITY_LAB_IMAGE.fullmatch(image):
                 raise RuntimeError("security_lab_workspace_image_must_be_locally_built_and_digest_pinned")
             return image
-        # Creator / Cloud Desktop / CAD / Gaming - NOT REAL_WORKING, NOT
+        # Creator / Cloud Desktop / CAD - NOT REAL_WORKING, NOT
         # bookable (not in GATEWAY_WORKSPACE_SLUGS - see that constant's
         # comment). This branch exists only so the launch logic below is
         # real and unit-testable with mocks ahead of a future Linux GPU
@@ -302,9 +301,8 @@ class GatewaySupervisor:
                 raise RuntimeError("cad_workspace_image_must_be_locally_built_and_digest_pinned")
             return image
         if workspace_slug == "gaming":
-            if not PINNED_GAMING_IMAGE.fullmatch(image):
-                raise RuntimeError("gaming_workspace_image_must_be_locally_built_and_digest_pinned")
-            return image
+            # The earlier local image had fewer protections and is never started.
+            raise RuntimeError("gaming_workspace_image_must_be_official_and_digest_pinned")
         raise RuntimeError(f"unsupported_gateway_workspace_slug:{workspace_slug}")
 
     def _container_running(self, container: str) -> bool:
@@ -337,6 +335,9 @@ class GatewaySupervisor:
         self, container: str, volume: str, internal_network: str, image: str,
         workspace_slug: str = "developer",
     ) -> None:
+        if gaming_space.is_gaming(image, workspace_slug):
+            gaming_space.launch(self._docker, container, volume, internal_network, image, self._leased_gpu_uuids())
+            return
         if studio_space.is_studio(image, workspace_slug):
             self._docker(studio_space.run_args(
                 container, volume, internal_network, image, workspace_slug, self._leased_gpu_uuids(),
@@ -614,6 +615,7 @@ class GatewaySupervisor:
         internal_network = f"{INTERNAL_NETWORK_PREFIX}{suffix}"
         self._docker(["rm", "-f", proxy], check=False)
         self._docker(["rm", "-f", container], check=False)
+        gaming_cleaned = gaming_space.cleanup(self._docker, container)
         proxy_inspect = self._docker(["inspect", proxy], check=False)
         workspace_inspect = self._docker(["inspect", container], check=False)
         self._docker(["volume", "rm", "-f", volume], check=False)
@@ -622,7 +624,7 @@ class GatewaySupervisor:
         network_inspect = self._docker(
             ["network", "inspect", internal_network], check=False
         )
-        return all(
+        return gaming_cleaned and all(
             item.returncode != 0
             for item in (
                 proxy_inspect,

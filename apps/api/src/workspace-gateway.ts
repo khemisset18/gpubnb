@@ -26,7 +26,7 @@ const WebSocketServer=WebSocket.Server;
 // machine-workspace-catalog's executableWorkspaceSlugs) because that list also
 // includes 'compute', which never runs through this gateway at all (it's a
 // one-shot batch job - see agent/gpubnb_agent/runner.py's GPU_PROOF path).
-const GATEWAY_WORKSPACE_SLUGS:string[]=['developer','data','ai','video','audio','api','mobile','security-lab','vm-gpu'];
+const GATEWAY_WORKSPACE_SLUGS:string[]=['developer','data','ai','video','audio','api','mobile','security-lab','gaming','vm-gpu'];
 const GATEWAY_COOKIE='gpubnb_workspace';
 const SESSION_TTL_SECONDS=3600;
 const INTERACTIVE_CONNECT_TIMEOUT_SECONDS=15*60;
@@ -481,7 +481,8 @@ export function registerWorkspaceGatewayRoutes(app:FastifyInstance,db:PrismaClie
             .finally(()=>{pumpBusy=false;});
         },20);
         let browserSendChain:Promise<void>=setup.then(()=>undefined);
-        ws.on('message',(data:WebSocket.Data,isBinary:boolean)=>{
+        // ws 7 gives no second argument: text arrives as a string there (refused below), so a buffer is binary.
+        ws.on('message',(data:WebSocket.Data,isBinary:boolean=typeof data!=='string')=>{
           if(browserClosed)return;
           let frame:Buffer;
           try{frame=websocketDataToBuffer(data);}catch(error){gatewayLog.error({err:error,event:'workspace_gateway_browser_frame_invalid',sessionId,machineId:row.machineId,channel:channelLogId},'workspace gateway browser frame invalid');browserClosed=true;clearInterval(pump);if(ws.readyState===WebSocket.OPEN)ws.close(1003,'unsupported websocket frame');return;}

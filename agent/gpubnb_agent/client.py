@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import secrets
 import ssl
+import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,6 +26,8 @@ from .telemetry import telemetry_snapshot
 
 MAX_RETRIES = 3
 RETRY_BACKOFF = 2.0
+# Shorter than the idle time after which servers and their proxies close a connection.
+KEPT_IDLE_SECONDS = 20.0
 EMPTY_BODY_SHA256 = hashlib.sha256(b"").hexdigest()
 COUNTER_REPLAY_RESYNC_LIMIT = 64
 # Gateway command batches can legitimately carry base64 WebSocket payloads much
@@ -45,12 +50,19 @@ def _read_json_response(response: Any, max_bytes: int = MAX_JSON_RESPONSE_BYTES)
     return parsed
 
 
+class KeptConnectionLost(OSError):
+    """The kept connection could not be used; the caller signs a new request on a fresh one."""
+
+
 class ApiClient:
     def __init__(self, api_url: str, ca_file: str | None = None) -> None:
         self.api_url = api_url.rstrip("/")
         if self.api_url.startswith("http://") and "localhost" not in self.api_url and "127.0.0.1" not in self.api_url:
             raise RuntimeError("Une API distante doit utiliser HTTPS")
         self.context = ssl.create_default_context(cafile=ca_file) if ca_file else ssl.create_default_context()
+        self._kept = threading.local()
+        # Behind a system proxy, only urllib knows the way.
+        self.can_keep = not urllib.request.getproxies()
 
     def request(self, path: str, method: str = "GET", body: dict[str, Any] | None = None, headers: dict[str, str] | None = None, timeout: int = 12) -> dict[str, Any]:
         data = None if body is None else canonical_json_bytes(body)
@@ -70,6 +82,37 @@ class ApiClient:
             raise RuntimeError(f"API HTTP {exc.code}: {detail}") from exc
         except urllib.error.URLError as exc:
             raise RuntimeError(f"API inaccessible: {exc.reason}") from exc
+
+    def request_kept(self, path: str, method: str, body: dict[str, Any] | None, headers: dict[str, str], timeout: int) -> dict[str, Any]:
+        """One request on this thread's open connection: opening one per live picture costs several round trips."""
+        connection = getattr(self._kept, "connection", None)
+        if connection is not None and time.monotonic() - self._kept.used_at > KEPT_IDLE_SECONDS:
+            connection.close()
+            connection = None
+        if connection is None:
+            url = urllib.parse.urlsplit(self.api_url)
+            connection = (http.client.HTTPSConnection(url.hostname, url.port, timeout=timeout, context=self.context)
+                          if url.scheme == "https" else http.client.HTTPConnection(url.hostname, url.port, timeout=timeout))
+        self._kept.connection = None
+        if connection.sock is not None:
+            connection.sock.settimeout(timeout)
+        try:
+            connection.request(method, urllib.parse.urlsplit(self.api_url).path + path, None if body is None else canonical_json_bytes(body),
+                               {"content-type": "application/json", "user-agent": f"gpubnb-agent/{__version__}", **headers})
+            response = connection.getresponse()
+            if response.status >= 300:
+                raise RuntimeError(f"API HTTP {response.status}: {response.read(4096).decode(errors='replace')}")
+            result = {} if response.status == 204 else _read_json_response(response)
+            response.read()
+        except (http.client.HTTPException, OSError) as exc:
+            connection.close()
+            raise KeptConnectionLost(str(exc)) from exc
+        except RuntimeError:
+            connection.close()
+            raise
+        if connection.sock is not None:
+            self._kept.connection, self._kept.used_at = connection, time.monotonic()
+        return result
 
     def request_with_retry(self, path: str, method: str = "GET", body: dict[str, Any] | None = None, headers: dict[str, str] | None = None, timeout: int = 12) -> dict[str, Any]:
         last_error: Exception | None = None

@@ -1,0 +1,40 @@
+import unittest
+
+from gpubnb_flow import LEAST, MOST, START, Flow
+
+
+def play(link_kbit: float, seconds: float, flow: Flow, distance: float = 0.08, fps: int = 30):
+    """A link that carries link_kbit; what is too much waits in line. Returns the last waits and flows."""
+    waiting, history, start = 0.0, [], flow.changed_at + 1
+    for picture in range(int(seconds * fps)):
+        waiting = max(0.0, waiting + flow.kbit / fps - link_kbit / fps)
+        flow.shown(distance + waiting / link_kbit, start + picture / fps)
+        history.append((waiting / link_kbit, flow.kbit))
+    return history[len(history) // 2:]
+
+
+class FlowTests(unittest.TestCase):
+    def test_a_slow_link_stays_almost_full_and_never_late(self):
+        for link in (1000, 2500):
+            half = play(link, 60, Flow())
+            self.assertLess(max(wait for wait, _ in half), 0.4, link)
+            self.assertGreater(sum(kbit for _, kbit in half) / len(half), link * 0.6, link)
+
+    def test_a_fast_link_reaches_the_best_picture(self):
+        self.assertEqual(play(20000, 60, Flow())[-1][1], MOST)
+
+    def test_a_link_that_becomes_slow_is_followed(self):
+        flow = Flow()
+        play(20000, 60, flow)
+        self.assertLess(play(1500, 40, flow)[-1][0], 0.4)
+
+    def test_limits(self):
+        flow = Flow()
+        self.assertEqual(flow.kbit, START)
+        for step in range(100):
+            flow.shown(0.05 if step == 0 else 5.0, float(step + 1))
+        self.assertEqual(flow.kbit, LEAST)
+
+
+if __name__ == "__main__":
+    unittest.main()

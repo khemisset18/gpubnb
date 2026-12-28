@@ -28,6 +28,7 @@ from typing import Any
 import websocket
 
 from . import workspace_gateway as legacy
+from .client import KeptConnectionLost, signed_headers
 
 WS_OUTBOUND_QUEUE_MAX_ITEMS = 256
 WS_OUTBOUND_QUEUE_MAX_BYTES = 12 * 1024 * 1024
@@ -116,6 +117,16 @@ class GatewaySupervisor(legacy.GatewaySupervisor):
         )
         self._http_workers_lock = threading.Lock()
         self._http_workers_started = False
+
+    def _request(self, path: str, method: str = "GET", body: dict[str, Any] | None = None) -> dict[str, Any]:
+        # The two calls that carry live pictures, sound, keys and mouse keep their connection open.
+        if path.endswith(("/ws-frames", "/next-batch")) and getattr(self.api, "can_keep", False) is True:
+            try:
+                return self.api.request_kept(path, method, body, signed_headers(self.key, self.machine_id, method, path, body),
+                                             legacy.upload_timeout(body))
+            except KeptConnectionLost:
+                pass
+        return super()._request(path, method, body)
 
     def _trace(
         self,

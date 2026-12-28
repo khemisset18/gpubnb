@@ -1,0 +1,40 @@
+name: Gaming Workspace image
+# A desktop, a free game and royalty-free video and sound. Steam and its games are never part of the image.
+on:
+  pull_request:
+    paths:
+      - "workspaces/gaming-steam/**"
+      - ".github/workflows/workspace-gaming-image.yml"
+  # Publishing is a separate decision of the owner, never the effect of a push.
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build-scan-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build immutable candidate (free packages and royalty-free codecs checked inside)
+        run: docker build --pull=false --tag gpubnb-gaming:candidate workspaces/gaming-steam
+      - name: Refuse to start without the leased card, and never present the processor as a card
+        run: |
+          if docker run --rm --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --tmpfs=/tmp:exec,mode=1777 --tmpfs=/home/player:exec,uid=1001,gid=1001 gpubnb-gaming:candidate --check; then exit 1; fi
+      - name: Scan high and critical vulnerabilities
+        run: |
+          docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.66.0 image \
+            --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --timeout 15m gpubnb-gaming:candidate
+      - name: Publish commit-addressed image
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
+          IMAGE="ghcr.io/${{ github.repository_owner }}/gpubnb-gaming:${{ github.sha }}"
+          docker tag gpubnb-gaming:candidate "$IMAGE"
+          docker push "$IMAGE"
+          docker inspect --format='Published {{index .RepoDigests 0}}' "$IMAGE" | tee -a "$GITHUB_STEP_SUMMARY"

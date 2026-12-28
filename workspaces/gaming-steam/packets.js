@@ -1,17 +1,21 @@
-// Cuts the sound stream into packets: two bytes of length, then the packet.
+// Cuts a stream into packets: a length on some bytes (two for sound, four for the picture), then the packet.
 export class PacketReader {
-  constructor(onPacket) { this.onPacket = onPacket; this.pending = new Uint8Array(0); }
+  constructor(onPacket, header = 2) { this.onPacket = onPacket; this.header = header; this.parts = []; this.held = 0; }
 
   push(bytes) {
-    const joined = new Uint8Array(this.pending.length + bytes.length);
-    joined.set(this.pending); joined.set(bytes, this.pending.length);
+    this.parts.push(bytes); this.held += bytes.length;
+    if (this.held < (this.needed ?? this.header)) return;
+    const joined = new Uint8Array(this.held);
     let at = 0;
-    while (joined.length - at >= 2) {
-      const size = joined[at] * 256 + joined[at + 1];
-      if (joined.length - at < 2 + size) break;
-      if (size) this.onPacket(joined.slice(at + 2, at + 2 + size));
-      at += 2 + size;
+    for (const part of this.parts) { joined.set(part, at); at += part.length; }
+    at = 0; this.needed = undefined;
+    while (joined.length - at >= this.header) {
+      let size = 0;
+      for (let index = 0; index < this.header; index++) size = size * 256 + joined[at + index];
+      if (joined.length - at < this.header + size) { this.needed = this.header + size; break; }
+      if (size) this.onPacket(joined.slice(at + this.header, at + this.header + size));
+      at += this.header + size;
     }
-    this.pending = joined.slice(at);
+    this.parts = [joined.slice(at)]; this.held = joined.length - at;
   }
 }

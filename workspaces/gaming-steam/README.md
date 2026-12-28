@@ -1,18 +1,27 @@
-# Espace Gaming privé (en construction, pas sur le site)
+# Espace Gaming (essai privé, pas encore sur le site)
 
 Un bureau dans le navigateur, un jeu libre, et un bouton « Installer Steam ». Steam et ses jeux ne sont pas dans l'image :
-le locataire les télécharge chez Valve et accepte lui-même leurs règles (usage personnel et non commercial).
-Essais privés du propriétaire uniquement ; ouvrir à d'autres ou faire payer demande l'accord écrit de Valve.
+le locataire les télécharge chez Valve, avec son compte, et accepte lui-même leurs règles (usage personnel et non commercial).
+Ces règles ne disent rien des ordinateurs loués ; l'accord de Valve reste une précaution avant de faire payer.
 
-Mesuré le 28 décembre 2026 sur le PC 1 (Windows, Docker Desktop) :
+| Partie | Comment |
+|---|---|
+| Dessin | carte louée, OpenGL par Mesa `d3d12` ; Vulkan 1.2 par Mesa `dzn`, trop limité pour DXVK récent |
+| Image | VP8 (libre de redevance), `picture.py` ; `gpubnb_flow.py` suit le débit de la connexion |
+| Son | Opus, `sound-and-mouse.py` |
+| Clavier, souris du bureau | noVNC, sans son image |
+| Souris de jeu, manette | mouvements relatifs, `page.js` et `gamepad.js` |
+| Réseau | Internet passe ; box, réseau local, Docker et partages Windows refusés (`network-guard.sh`) |
+| Lancement par le Host | `agent/gpubnb_agent/gaming_space.py` et `gaming_seccomp.py` |
 
-- la GTX 1650 dessine en OpenGL 4.6 dans le conteneur (`/dev/dxg` et `/usr/lib/wsl` du PC, pilote Mesa `d3d12`) ;
-- environ 28 images par seconde en 1280×720 dans le bureau ; le jeu libre Extreme Tux Racer s'affiche dans le navigateur ;
-- pas de Vulkan : les jeux qui en ont besoin ne marcheront pas ainsi ;
-- Internet passe ; la box, le réseau local, Docker et les partages du PC sont refusés (`network-guard.sh`), alors qu'ils
-  sont joignables sans ce garde ;
-- Steam se télécharge depuis Valve ; sa protection interne demande les espaces de noms utilisateur (`seccomp.json`, le
-  profil de Docker plus huit appels système).
-- Steam s'installe (3,3 Go, environ 9 minutes mesurées) et affiche sa fenêtre de connexion, avec un code QR.
+Mesuré le 28 décembre 2026 sur le PC 1 (GTX 1650), par une location complète à deux comptes à travers tout le relais, en
+local, 1280×720, jeu libre Extreme Tux Racer :
 
-Pas encore fait : connexion d'un compte, vrai jeu Steam, son, manette, souris de jeu, liaison avec le Host et le site.
+- le jeu dessine à environ 58 images/s ; le navigateur en reçoit 23 à 28 sans limite de débit ;
+- 20 à 28 images/s avec une connexion montante simulée de 4 Mbit/s ; retard aller-retour de 170 à 260 ms ;
+- l'ancien affichage noVNC n'en donnait que 4 à 6 ;
+- à la fin : espace, garde, réseau et fichiers effacés, carte de nouveau louable.
+
+Pas encore vérifié : depuis un autre PC par Internet, vraie manette, vrai jeu Steam, jeux Windows. Steam affiche un
+avertissement « direct rendering » : son programme 32 bits dessine avec le processeur. Le tout premier lancement 3D d'un
+espace est parfois refusé ; le bouton du jeu libre réessaie. Carte refusée si l'ordinateur a plusieurs cartes NVIDIA.

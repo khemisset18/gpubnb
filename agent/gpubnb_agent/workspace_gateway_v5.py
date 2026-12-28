@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from . import studio_space
+from . import gaming_space, studio_space
 from . import workspace_gateway as legacy
 from . import workspace_gateway_v4 as strict_http
 from .execution_control import ExecutionControlError
@@ -98,6 +98,7 @@ class GatewaySupervisor(strict_http.GatewaySupervisor):
             specs is None
             or workspace_slug not in legacy.GPU_ATTACHED_WORKSPACE_SLUGS
             or studio_space.is_studio(image, workspace_slug)
+            or gaming_space.is_gaming(image, workspace_slug)
         ):
             return super()._launch_workspace_container(container, volume, internal_network, image, workspace_slug)
         gpu_uuids = self._expected_gpu_uuids(specs)
@@ -175,6 +176,8 @@ class GatewaySupervisor(strict_http.GatewaySupervisor):
             requests = json.loads(result.stdout)
         except json.JSONDecodeError:
             return None
+        if not requests:
+            return gaming_space.attached_card(self._docker, container)
         if not isinstance(requests, list):
             return None
         device_ids: set[str] = set()

@@ -1,0 +1,4 @@
+-- The Gaming space joins the free rental. The admission registry still decides what is offered.
+ALTER TABLE "FreeGpuRentalRequest" DROP CONSTRAINT "FreeGpuRentalRequest_workspace";
+ALTER TABLE "FreeGpuRentalRequest" ADD CONSTRAINT "FreeGpuRentalRequest_workspace"
+  CHECK ("workspaceSlug" IN ('compute','developer','data','ai','video','audio','security-lab','gaming'));

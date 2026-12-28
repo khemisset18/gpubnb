@@ -24,6 +24,7 @@ RUN dpkg --add-architecture i386 \
     xterm xz-utils zenity libopus0 pulseaudio-utils libxtst6 mesa-utils vulkan-tools libvulkan1 libvulkan1:i386 libxcb-keysyms1 libxcb-dri3-0 libxcb-present0 libxcb-sync1 libxcb-xfixes0 libxcb-randr0 libxshmfence1 libegl1 libgbm1 libgl1 libgl1-mesa-dri libasound2t64 libnss3 libpulse0 pulseaudio \
     libc6:i386 libgcc-s1:i386 libstdc++6:i386 libgl1:i386 libgl1-mesa-dri:i386 libegl1:i386 libgbm1:i386 libdrm2:i386 \
     libx11-6:i386 libxext6:i386 libxinerama1:i386 libxrandr2:i386 libxtst6:i386 libpulse0:i386 \
+    gstreamer1.0-plugins-good gstreamer1.0-plugins-base python3-gi gir1.2-gst-plugins-base-1.0 \
     extremetuxracer \
  && dpkg --purge --force-depends libasound2-plugins libavcodec60 libx264-164 libx265-199 \
  && ! dpkg-query -W -f '${Package}\n' | grep -E '^(libx26[45]|libavcodec|libde265|libopenh264|libfdk-aac|steam)' \
@@ -41,6 +42,8 @@ COPY --chmod=755 network-guard.sh /usr/local/bin/gpubnb-network-guard
 COPY --chmod=755 install-steam.sh /usr/local/bin/gpubnb-install-steam
 COPY --chmod=755 launcher.py /usr/local/bin/gpubnb-launcher
 COPY --chmod=755 sound-and-mouse.py /usr/local/bin/gpubnb-sound-and-mouse
+COPY --chmod=755 picture.py /usr/local/bin/gpubnb-picture
+COPY --chmod=644 gpubnb_flow.py /usr/local/bin/gpubnb_flow.py
 COPY --chmod=644 index.html page.js gamepad.js packets.js /usr/share/novnc/
 USER player
 ENV HOME=/home/player LANG=fr_FR.UTF-8 GALLIUM_DRIVER=d3d12 MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA LD_LIBRARY_PATH=/usr/lib/wsl/lib VK_DRIVER_FILES=/opt/mesa-vulkan/share/vulkan/icd.d/dzn_icd.x86_64.json

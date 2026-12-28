@@ -17,4 +17,6 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest
         working-directory: workspaces/app-center
-      - run: node --test workspaces/gaming-steam/packets.test.mjs
+      - run: python3 -m unittest
+        working-directory: workspaces/gaming-steam
+      - run: node --test workspaces/gaming-steam/*.test.mjs
