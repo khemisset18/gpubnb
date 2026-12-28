@@ -46,6 +46,21 @@
             "sha256": "3c9611ecd02479c4845b9f2f3445b965a572ba8b87fba4299fbeebf53a70896d",
             "uri": "Local run of the published image on the owner computer, 2026-12-27; see docs/qualification/free-compute-physical-run-20261227.md"
           }
+        },
+        {
+          "id": "developer-gateway-v1",
+          "workspace": "developer",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "46fd1dceb957c91cc049ce70ed78f26465d0fbab98481f96dfe89fa4d637980f",
+            "uri": "Local run of the published image on the owner computer, 2026-12-28; two VS Code rentals and one calculation"
+          }
         }
       ],
       "images": [
@@ -66,10 +81,31 @@
             "sha256": "3c9611ecd02479c4845b9f2f3445b965a572ba8b87fba4299fbeebf53a70896d",
             "uri": "Local run of the published image on the owner computer, 2026-12-27; see docs/qualification/free-compute-physical-run-20261227.md"
           }
+        },
+        {
+          "id": "developer-image-v1",
+          "workspace": "developer",
+          "engine": "developer-gateway-v1",
+          "digest": "sha256:d0030e51ed51cf763f821f5d0c8ca6a3a73ff4c9010d2f5a350318a07f3a4181",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "4bbb34b1100aae5ae95db3dbc9a8f8f231af1de55412dce49496457d55705134",
+              "uri": "Licence report written for this image, 2026-12-28"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "46fd1dceb957c91cc049ce70ed78f26465d0fbab98481f96dfe89fa4d637980f",
+            "uri": "Local run of the published image on the owner computer, 2026-12-28; two VS Code rentals and one calculation"
+          }
         }
       ]
     }
   },
   "revocations": [],
-  "offer": { "mode": "zero-royalty", "combinations": [] }
+  "offer": {
+    "mode": "zero-royalty",
+    "combinations": []
+  }
 }

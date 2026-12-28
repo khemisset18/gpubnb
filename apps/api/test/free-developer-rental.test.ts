@@ -98,6 +98,15 @@ test('a VS Code rental costs nothing and prepares only the admitted image, on th
   assert.deepEqual(mine.session, { id: row.id, status: 'PREPARING' });
 }));
 
+test('a machine whose driver hides the CUDA version needs a successful CUDA probe', { skip }, () => rental(async c => {
+  const { body } = await c.ask('developer');
+  const machine = (lastCudaProbeOk: boolean) => c.db.machine.update({ where: { id: c.s.machine.id }, data: { cudaVersion: null, lastCudaProbeOk } });
+  await machine(false);
+  assert.equal((await c.decide(body.id)).status, 409);
+  await machine(true);
+  assert.equal((await c.decide(body.id)).body.status, 'ACCEPTED');
+}));
+
 test('the card comes back only after the session has really ended', { skip }, () => rental(async c => {
   const { body } = await c.decide((await c.ask('developer')).body.id);
   const { id } = await c.session(body.bookingId);

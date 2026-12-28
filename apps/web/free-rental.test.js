@@ -21,6 +21,7 @@ async function page({ data={}, search='?listing=listing1', refuse, wallet }={}) 
     fetch:async(path,options)=>{
       calls.push({path,method:options.method,body:options.body&&JSON.parse(options.body)});
       if (path.endsWith('/workspace/access')) { const ready=result.access; return {ok:!!ready,status:409,json:async()=>ready||{error:'gateway_not_ready'}}; }
+      if (path.endsWith('/bookings/b1/workspace')) return {ok:true,json:async()=>({canOpen:!!result.access})};
       if (path.endsWith('/auth/nonce')) return {ok:true,json:async()=>({message:'sign-in text'})};
       if (path.endsWith('/auth/verify')) { refuse=null; return {ok:true,json:async()=>({ok:true})}; }
       if (refuse && (options.method!=='GET' || refuse.always)) return {ok:false,status:refuse.status,json:async()=>({error:refuse.error})};
@@ -133,11 +134,15 @@ test('VS Code opens by itself once its gateway answers, and only on the gateway'
   ui.result.requests=at('READY');
   await ui.tick();
   assert.deepEqual(ui.opened,[]);
-  ui.result.access={openPath:'//evil.test/x'};
-  await ui.tick();
-  assert.deepEqual(ui.opened,[]);
+  assert.equal(ui.calls.some(call=>call.path.endsWith('/workspace/access')),false);
   ui.result.access={openPath:'/workspace-gateway/s1?grant=g'};
   await ui.tick();
   await ui.tick();
   assert.deepEqual(ui.opened,['https://gateway.test/workspace-gateway/s1?grant=g']);
+  assert.equal(ui.calls.filter(call=>call.path.endsWith('/workspace/access')).length,1);
+
+  const forged=await page({data:{requests:at('PREPARING'),access:{openPath:'//evil.test/x'}}});
+  forged.result.requests=at('READY');
+  await forged.tick();
+  assert.deepEqual(forged.opened,[]);
 });

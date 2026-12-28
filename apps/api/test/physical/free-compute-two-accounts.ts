@@ -241,7 +241,9 @@ try {
       assert.equal(asked.status, automatic ? 'ACCEPTED' : 'PENDING');
       const { bookingId } = automatic ? asked : await owner.call('POST', `/staging/free-rental-requests/${asked.id}/decision`, { decision: 'ACCEPT' });
       const { id } = await db.workspaceSession.findFirstOrThrow({ where: { bookingId } });
-      const access = await until('editor reachable', 240, () => renter.call('POST', `/bookings/${bookingId}/workspace/access`, {}, [200, 201, 403, 409, 425, 503]).then(value => value.openPath && value));
+      // Like the page: watch until the editor answers, then ask once for the opening link.
+      await until('editor reachable', 300, () => sleep(3000).then(() => renter.call('GET', `/bookings/${bookingId}/workspace`)).then(space => space.canOpen));
+      const access = await renter.call('POST', `/bookings/${bookingId}/workspace/access`, {});
       say('  READY, the renter has an opening link');
       await owner.call('POST', `/bookings/${bookingId}/workspace/access`, {}, [403, 404]);
       const container = execFileSync('docker', ['ps', '--filter', 'name=^essai-gpubnb-dev-', '--format', '{{.Names}}'], { encoding: 'utf8' }).split(/\s+/).find(name => name && !name.includes('proxy'))!;
@@ -269,7 +271,7 @@ try {
       const session = await db.workspaceSession.findUniqueOrThrow({ where: { id } });
       assert.equal(session.status, 'RUNNING');
       assert.equal(session.expiresAt.getTime() - session.startedAt!.getTime(), 300_000);
-      say('  VS Code open in a real browser, full five minutes granted');
+      say(`  VS Code open in a real browser after ${readFileSync(join(workdir, 'browser.log'), 'utf8').match(/workbench_seconds=(\d+)/)![1]} s, full five minutes granted`);
       chrome.kill();
       await renter.call('POST', `/workspace-sessions/${id}/stop`, {});
       await released(id);

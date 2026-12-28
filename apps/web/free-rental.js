@@ -139,8 +139,10 @@ function openWhenReady(requests) {
     if (req.role !== 'renter') continue;
     const status = req.session?.status;
     if (status === 'READY' && req.space === 'developer' && awaited.has(req.id)) {
-      // Not reachable yet: stays awaited, the next refresh tries again.
-      openEditor(req).then(() => awaited.delete(req.id), () => {});
+      // Opening links are rate limited: ask for one only when the editor answers. Until
+      // then the request stays awaited and the next refresh looks again.
+      call(`/bookings/${encodeURIComponent(req.bookingId)}/workspace`)
+        .then(space => space.canOpen && awaited.delete(req.id) && openEditor(req)).catch(() => {});
       return;
     }
     if (status === 'READY' && awaited.delete(req.id)) {
@@ -154,7 +156,7 @@ function openWhenReady(requests) {
 let shownSpaces = '';
 function explainSpace() {
   find('freeSpaceNote').textContent = find('freeSpace').value === 'developer'
-    ? 'Un éditeur VS Code dans votre navigateur, avec la carte graphique, sans accès à Internet. La première fois, le propriétaire doit vous accepter. Enregistrez votre travail chez vous : tout est effacé à la fin.'
+    ? 'Un éditeur VS Code dans votre navigateur, avec la carte graphique, sans accès à Internet. L’éditeur peut mettre une minute à s’afficher. La première fois, le propriétaire doit vous accepter. Enregistrez votre travail chez vous : tout est effacé à la fin.'
     : 'Un calcul de vérification sur la carte graphique, sans programme à écrire.';
 }
 function render(result) {
