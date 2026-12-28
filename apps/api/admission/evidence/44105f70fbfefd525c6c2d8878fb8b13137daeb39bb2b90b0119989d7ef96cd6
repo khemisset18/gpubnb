@@ -1,0 +1,64 @@
+{
+ "date": "2026-12-28",
+ "image": "ghcr.io/khemisset18/gpubnb-gaming@sha256:fd33315530a958acc44ce300e865a2af5845c4fae9e9246e16d186dd5ff32971",
+ "sourceCommit": "5a8b5a5b0d4535a834c499f20f65a9d8b7f3a822",
+ "gpu": "NVIDIA GeForce GTX 1650",
+ "driver": "610.91",
+ "vramMiB": 4096,
+ "script": "apps/api/test/physical/free-compute-two-accounts.ts developer (UPLOAD_KBIT=4000; SPACES=gaming,ai)",
+ "scope": "local API, database and agent on the owner computer, agent upload limited to 4 Mbit/s; two test accounts; not over the Internet",
+ "runs": [
+  {
+   "space": "gaming",
+   "rental": "first, accepted by the owner",
+   "leasedCardDraws": true,
+   "internetOpen": true,
+   "homeNetworkClosed": true,
+   "browserSecondsToDesktop": 8,
+   "game": "Extreme Tux Racer, 1280x720",
+   "imagesPerSecond": [
+    19,
+    22,
+    25,
+    31,
+    24,
+    32,
+    30,
+    29
+   ],
+   "roundTripMs": [
+    136,
+    256,
+    383,
+    164,
+    264,
+    339,
+    180,
+    175
+   ],
+   "soundStarted": true,
+   "spaceGuardAndFilesErased": true,
+   "cardReleased": true
+  },
+  {
+   "space": "ai",
+   "rental": "same renter",
+   "exampleResult": "training finished in 9.7 s on NVIDIA GeForce GTX 1650",
+   "internetBlocked": true,
+   "cardReleased": true
+  },
+  {
+   "space": "compute",
+   "exampleResult": "4096 additions computed on the GPU and verified",
+   "cardReleased": true
+  }
+ ],
+ "notTested": [
+  "over the Internet from another computer",
+  "real gamepad",
+  "Steam or a Steam game with this exact published image",
+  "Windows games",
+  "more than a few minutes of play"
+ ],
+ "payments": 0
+}
