@@ -155,7 +155,7 @@ type Account = Awaited<ReturnType<typeof account>>;
 
 let failed = false;
 try {
-  await new Promise<void>(resolve => proxy.listen(TLS_PORT, '127.0.0.1', resolve));
+  await new Promise<void>(resolve => proxy.listen(TLS_PORT, '::1', resolve)); // Windows tries ::1 first for localhost and loses 2 s per request otherwise.
   const first = startApi();
   await healthy();
   const owner = await account('owner', true), renter = await account('renter', false);
@@ -269,12 +269,22 @@ try {
       await new Promise<void>((resolve, reject) => execFile(process.execPath, [smoke, 'http://127.0.0.1:9333', base + access.openPath, join(workdir, 'editor.html')],
         { encoding: 'utf8', maxBuffer: 64 << 20 }, (error, _out, details) => { writeFileSync(join(workdir, 'browser.log'), details); return error ? reject(new Error(`browser: ${details.trim().split('\n').at(-1)}`)) : resolve(); }));
       const [tab] = (await (await fetch('http://127.0.0.1:9333/json/list')).json() as { type: string; webSocketDebuggerUrl: string }[]).filter(row => row.type === 'page');
-      const picture = await new Promise<string>((resolve, reject) => {
+      const ask = (method: string, params: object = {}) => new Promise<any>((resolve, reject) => {
         const devtools = new WebSocket(tab!.webSocketDebuggerUrl);
-        devtools.onopen = () => devtools.send(JSON.stringify({ id: 1, method: 'Page.captureScreenshot' }));
-        devtools.onmessage = event => { const answer = JSON.parse(String(event.data)); if (answer.id === 1) { devtools.close(); resolve(answer.result.data); } };
-        devtools.onerror = () => reject(new Error('screenshot'));
+        devtools.onopen = () => devtools.send(JSON.stringify({ id: 1, method, params }));
+        devtools.onmessage = event => { const answer = JSON.parse(String(event.data)); if (answer.id === 1) { devtools.close(); resolve(answer.result); } };
+        devtools.onerror = () => reject(new Error(method));
       });
+      if (space !== 'developer') {
+        // The renter must land on the instructions with the example started in a terminal.
+        await until('instructions shown and example started', 180, async () => {
+          const shown = await ask('Runtime.evaluate', { expression: "Boolean(document.querySelector('iframe.webview.ready'))", returnByValue: true });
+          return shown.result.value && inside('ls /dev/pts').split(/\s+/).includes('0');
+        });
+        await sleep(20_000);
+        say('  instructions shown, example started by itself');
+      }
+      const picture = (await ask('Page.captureScreenshot')).data as string;
       writeFileSync(join(workdir, `space-${index}-${space}.png`), Buffer.from(picture, 'base64'));
       const session = await db.workspaceSession.findUniqueOrThrow({ where: { id } });
       assert.equal(session.status, 'RUNNING');
