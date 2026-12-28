@@ -1,18 +1,17 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><title>Espace Gaming GPUbnb</title>
-<style>html,body,#ecran{margin:0;width:100%;height:100%;background:#101820;overflow:hidden}
-#etat{position:fixed;inset:auto 0 0;padding:8px 14px;font:15px sans-serif;color:#f2f5f7;background:#101820cc}</style></head>
-<body><div id="ecran"></div><div id="etat" role="status">Connexion à l'espace…</div>
-<script type="module">
-import RFB from './core/rfb.js';
-const etat=document.getElementById('etat');
-const adresse=new URL('websockify',location.href);adresse.protocol=location.protocol==='https:'?'wss:':'ws:';
-let rfb;
-function connecter(){
-  rfb=new RFB(document.getElementById('ecran'),adresse.href);
-  rfb.scaleViewport=true;rfb.qualityLevel=5;rfb.compressionLevel=2;rfb.focusOnClick=true;
-  rfb.addEventListener('connect',()=>{etat.hidden=true;rfb.focus();});
-  rfb.addEventListener('disconnect',()=>{etat.hidden=false;etat.textContent='Connexion perdue, nouvel essai…';setTimeout(connecter,2000);});
-}
-connecter();
-</script></body></html>
+<style>
+html,body,#ecran{margin:0;width:100%;height:100%;background:#101820;overflow:hidden}
+#capture{position:fixed;inset:0;z-index:2}
+#barre{position:fixed;top:0;right:12px;z-index:3;display:flex;gap:6px;opacity:.45;font:14px sans-serif}
+#barre:hover,#barre:focus-within{opacity:1}
+#barre button{border:0;border-radius:0 0 8px 8px;padding:7px 12px;background:#2bb673;color:#06130c;font-weight:700;cursor:pointer}
+#etat{position:fixed;inset:auto 0 0;z-index:3;padding:8px 14px;font:15px sans-serif;color:#f2f5f7;background:#101820cc}
+[hidden]{display:none!important}
+</style></head>
+<body>
+<div id="ecran"></div><div id="capture" hidden></div>
+<div id="barre"><button id="son">Activer le son</button><button id="souris">Souris de jeu</button><button id="plein">Plein écran</button></div>
+<div id="etat" role="status">Connexion à l'espace…</div>
+<script type="module" src="page.js"></script>
+</body></html>

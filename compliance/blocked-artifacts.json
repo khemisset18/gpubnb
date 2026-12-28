@@ -287,6 +287,30 @@
    ]
   },
   {
+   "id": "base-image:ubuntu:24.04",
+   "status": "UNKNOWN",
+   "digest": "sha256:33ceb71981b602c1a7443a53469e4dba065f7503eab3078a2d7a57a2ab987517",
+   "contexts": [
+    "workspace-image"
+   ],
+   "reasons": [
+    "EVIDENCE_MISSING:workspaces/gaming-steam/Dockerfile",
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none"
+   ]
+  },
+  {
    "id": "ci-action:actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
    "status": "UNKNOWN",
    "digest": null,
@@ -6528,6 +6552,30 @@
    ]
   },
   {
+   "id": "download:https://archive.mesa3d.org/mesa-26.1.8.tar.xz",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "build"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
    "id": "download:https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz",
    "status": "UNKNOWN",
    "digest": null,
@@ -6939,6 +6987,32 @@
     "RIGHT_UNKNOWN:thirdPartyHosting",
     "UNKNOWN_LICENSE:none",
     "UNPINNED"
+   ]
+  },
+  {
+   "id": "download:https://repo.steampowered.com/steam/archive/stable/steam_latest.deb",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "build"
+   ],
+   "reasons": [
+    "EVIDENCE_MISSING:none",
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED",
+    "UNQUALIFIED_DOWNLOAD"
    ]
   },
   {

@@ -9,6 +9,10 @@ for _ in $(seq 50); do xdpyinfo >/dev/null 2>&1 && break; sleep 0.1; done
 xdpyinfo >/dev/null
 xset s off -dpms || true
 openbox >/tmp/openbox.log 2>&1 &
-pulseaudio --daemonize=yes --exit-idle-time=-1 >/tmp/pulse.log 2>&1 || true
-(while true; do gpubnb-launcher >>/tmp/launcher.log 2>&1 || true; sleep 1; done) &
-exec websockify --web /usr/share/novnc 0.0.0.0:3000 127.0.0.1:5901
+pulseaudio --daemonize=yes --exit-idle-time=-1 -n --load="module-native-protocol-unix" \
+  --load="module-null-sink sink_name=jeu" >/tmp/pulse.log 2>&1 || true
+keep() { while true; do "$@" >>"/tmp/$(basename "$1").log" 2>&1 || true; sleep 1; done; }
+keep gpubnb-sound-and-mouse &
+keep gpubnb-launcher &
+printf 'ecran: 127.0.0.1:5901\nson: 127.0.0.1:5902\nsouris: 127.0.0.1:5903\n' >/tmp/liaisons
+exec websockify --web /usr/share/novnc --token-plugin TokenFile --token-source /tmp/liaisons 0.0.0.0:3000
