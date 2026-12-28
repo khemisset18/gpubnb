@@ -17,16 +17,15 @@ function visit(dir) {
     const path = join(dir, entry.name), fixed = wanted.get(entry.name);
     if (fixed && dir.endsWith('/node_modules') && existsSync(join(path, 'package.json'))) {
       const current = version(path);
-      if (current === fixed) { used.add(entry.name); continue; }
-      if (current.split('.')[0] === (MAJOR[entry.name] ?? fixed.split('.')[0])) {
+      if (current === fixed) used.add(entry.name);
+      else if (current.split('.')[0] === (MAJOR[entry.name] ?? fixed.split('.')[0])) {
         rmSync(path, { recursive: true });
         cpSync(join(fixes, entry.name), path, { recursive: true });
         console.log(`${path}: ${current} -> ${fixed}`);
         used.add(entry.name);
-        continue;
       }
     }
-    visit(path);
+    visit(path); // A replaced module can itself bundle another one to replace.
   }
 }
 ['/usr/lib/code-server', '/usr/local/lib/node_modules'].forEach(visit);
