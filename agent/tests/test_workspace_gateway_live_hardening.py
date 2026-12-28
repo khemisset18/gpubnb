@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 import websocket
 
 from gpubnb_agent import workspace_gateway_v2 as transport
-from gpubnb_agent.workspace_gateway import GatewaySupervisor, Runtime
+from gpubnb_agent.workspace_gateway import GatewaySupervisor, Runtime, upload_timeout
 from gpubnb_agent.workspace_gateway_v2 import (
     HTTP_RELAY_QUEUE_MAX_ITEMS,
     WS_OUTBOUND_QUEUE_MAX_ITEMS,
@@ -146,6 +146,13 @@ class BurstBufferTests(unittest.TestCase):
 
 
 class SlowUploadTests(unittest.TestCase):
+    def test_only_large_bodies_get_more_time(self) -> None:
+        self.assertEqual(upload_timeout(None), 12)
+        self.assertEqual(upload_timeout({"requestId": "a", "bodyBase64": "x" * 1000}), 12)
+        self.assertEqual(upload_timeout({"bodyBase64": "x" * 5_000_000}), 52)
+        self.assertEqual(upload_timeout({"frames": [{"dataBase64": "x" * 500_000}, {"close": True}, {"dataBase64": "x" * 500_000}]}), 20)
+        self.assertEqual(upload_timeout({"bodyBase64": "x" * 15_000_000}), 80)
+
     def _read(self, post_frames, frames: int, stall: float) -> tuple[list[int], list[str]]:
         supervisor = make_supervisor()
         errors: list[str] = []
