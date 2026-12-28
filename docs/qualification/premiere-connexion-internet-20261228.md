@@ -37,3 +37,27 @@ Aucune coupure de liaison, alors que l'essai du matin en avait eu deux.
 
 Même Host et même image. Texte envoyé par le locataire depuis le PC 2 : `resultat.webm : vp9,640,360,48` et
 `resultat-av1.webm : av1,640,360,48`. Conteneur `254ad335d897`, fichiers vus aussi sur le PC 1. Aucune coupure de liaison.
+
+## Espace Jeux, même jour
+
+Host beta.99 (`39fc72b6`), serveur `7ea7bc0d`, image `gpubnb-gaming@sha256:fd333155…`. Le locataire a demandé 60 minutes à
+0 SOL, le propriétaire a accepté, et l'espace s'est ouvert sur le PC 2 par Internet. Relevé sur le PC 1 pendant la session,
+en lecture seulement (heures UTC) :
+
+| Vérification | Résultat |
+|---|---|
+| Espace prêt, puis ouvert par le locataire | 17:45:35, puis 17:46:32 ; session `RUNNING` |
+| Dessin dans l'espace | `D3D12 (NVIDIA GeForce GTX 1650)`, accéléré, OpenGL 4.6 |
+| Isolation | système en lecture seule, aucun privilège, aucune capacité ; 4,4 Gio de mémoire et 6 processeurs au plus |
+| Réseau du propriétaire | deux adresses de box courantes, Docker et métadonnées : connexion refusée ou sans réponse |
+| Internet | dépôt de Valve joignable (200) |
+| Écran, image, souris et son | un canal chacun ; ni saturation ni refus HTTP dans le journal du Host |
+| Steam | téléchargement lancé par le locataire : environ 600 Mo reçus, 1,5 Go installés à 17:51:58 |
+
+Le locataire a écrit : « ça fonctionne bien, ça rame un peu ». Les images par seconde et le retard qu'il voit ne sont pas
+encore notés. La mémoire de la carte affichée par `nvidia-smi` reste à 0 Mo sous WSL et ne prouve rien.
+
+La première acceptation avait échoué (HTTP 500) : la carte était restée retenue par une location Audio arrêtée pendant sa
+préparation. Corrigé par la PR #459 ; la carte s'est ensuite libérée seule.
+
+Pas encore prouvé : connexion à Steam, vrai jeu Steam, manette, nettoyage à la fin de cette session, durée d'une heure.
