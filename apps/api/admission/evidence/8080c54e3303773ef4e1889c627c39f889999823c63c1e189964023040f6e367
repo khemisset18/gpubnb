@@ -1,32 +1,32 @@
 {
  "date": "2026-12-28",
- "image": "ghcr.io/khemisset18/gpubnb-studio@sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483",
- "sourceCommit": "92a00ddbc62614dd8339c56f5260949e26663f4f",
+ "image": "ghcr.io/khemisset18/gpubnb-studio@sha256:1dd16037ab350299e05713e2056f381871ca8816d24f64f5fe9e0f8ab23462f1",
+ "sourceCommit": "36e7911aad0b825bf591c3d4c88e4b57375b9d61",
  "gpu": "NVIDIA GeForce GTX 1650",
  "driver": "610.91",
  "vramMiB": 4096,
- "script": "apps/api/test/physical/free-compute-two-accounts.ts developer (SPACES=ai,data ; video,audio ; security-lab,developer)",
- "scope": "local API, database and agent on the owner computer; two test accounts; not over the Internet",
+ "script": "apps/api/test/physical/free-compute-two-accounts.ts developer (UPLOAD_KBIT=4000; SPACES=ai,data,audio ; video,security-lab,audio)",
+ "scope": "local API, database and agent on the owner computer, agent upload limited to 4 Mbit/s; two test accounts; not over the Internet",
  "notes": [
-  "three separate runs, all ended with PASS",
-  "the ai and data runs came before the preview fix of the gateway: the instructions panel was still blank there",
-  "a Compute rental with 4096 verified additions followed in each run; the developer image d0030e51 was run again in the third"
+  "the first run was cut by its own time limit after the audio space opened; audio was run again in full in the second, which ended with PASS",
+  "no channel was closed for backpressure",
+  "an Internet trial of the AI space with the previous image 839efa6e had its editor channel closed twice; this image and the Host change that goes with it answer that"
  ],
  "refusedRequests429": 0,
  "runs": [
   {
    "space": "ai",
    "rental": "first, accepted by the owner",
-   "exampleResult": "training finished in 10.1 s on NVIDIA GeForce GTX 1650",
+   "exampleResult": "training finished in 10.8 s on NVIDIA GeForce GTX 1650",
    "leasedGpuVisible": true,
    "internetBlocked": true,
    "copilotFiles": 0,
-   "browserSecondsToWorkbench": 11,
-   "instructionsShownInScreenshot": false,
+   "browserSecondsToWorkbench": 23,
    "exampleStartedByItself": true,
    "grantedSeconds": 300,
    "containersAndVolumesErased": true,
-   "cardReleased": true
+   "cardReleased": true,
+   "instructionsPageReady": true
   },
   {
    "space": "data",
@@ -35,12 +35,12 @@
    "leasedGpuVisible": false,
    "internetBlocked": true,
    "copilotFiles": 0,
-   "browserSecondsToWorkbench": 14,
-   "instructionsShownInScreenshot": false,
+   "browserSecondsToWorkbench": 24,
    "exampleStartedByItself": true,
    "grantedSeconds": 300,
    "containersAndVolumesErased": true,
-   "cardReleased": true
+   "cardReleased": true,
+   "instructionsPageReady": true
   },
   {
    "space": "video",
@@ -49,40 +49,40 @@
    "leasedGpuVisible": false,
    "internetBlocked": true,
    "copilotFiles": 0,
-   "browserSecondsToWorkbench": 16,
-   "instructionsShownInScreenshot": true,
+   "browserSecondsToWorkbench": 33,
    "exampleStartedByItself": true,
    "grantedSeconds": 300,
    "containersAndVolumesErased": true,
-   "cardReleased": true
+   "cardReleased": true,
+   "instructionsPageReady": true
   },
   {
    "space": "audio",
    "rental": "same renter, automatic",
-   "exampleResult": "resultat.opus and resultat.flac written",
+   "exampleResult": "resultat.ogg and resultat.flac written",
    "leasedGpuVisible": false,
    "internetBlocked": true,
    "copilotFiles": 0,
-   "browserSecondsToWorkbench": 16,
-   "instructionsShownInScreenshot": true,
+   "browserSecondsToWorkbench": 26,
    "exampleStartedByItself": true,
    "grantedSeconds": 300,
    "containersAndVolumesErased": true,
-   "cardReleased": true
+   "cardReleased": true,
+   "instructionsPageReady": true
   },
   {
    "space": "security-lab",
-   "rental": "first, accepted by the owner",
+   "rental": "same renter, automatic",
    "exampleResult": "tshark, yara and radare2 answered",
    "leasedGpuVisible": false,
    "internetBlocked": true,
    "copilotFiles": 0,
-   "browserSecondsToWorkbench": 17,
-   "instructionsShownInScreenshot": true,
+   "browserSecondsToWorkbench": 25,
    "exampleStartedByItself": true,
    "grantedSeconds": 300,
    "containersAndVolumesErased": true,
-   "cardReleased": true
+   "cardReleased": true,
+   "instructionsPageReady": true
   }
  ],
  "payments": 0

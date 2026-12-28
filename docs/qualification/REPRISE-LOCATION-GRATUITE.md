@@ -66,16 +66,23 @@
 ## Cinq espaces de plus, sans redevence (28 décembre 2026)
 
 - IA, Données, Vidéo, Audio et Laboratoire de sécurité s'ouvrent dans l'éditeur du navigateur, depuis une seule image
-  libre : `ghcr.io/khemisset18/gpubnb-studio@sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483`.
+  libre : `ghcr.io/khemisset18/gpubnb-studio@sha256:1dd16037ab350299e05713e2056f381871ca8816d24f64f5fe9e0f8ab23462f1`.
 - L'espace s'ouvre sur son mode d'emploi en français et son essai démarre seul. Seul l'espace IA reçoit la carte.
 - Essais réels sur la GTX 1650, en local, avec deux comptes : les cinq espaces, VS Code et des calculs, tous réussis,
   sans paiement. **Pas encore essayés depuis le PC 2, par Internet.**
 - Défauts trouvés et corrigés pendant ces essais : l'ouverture de l'éditeur épuisait la limite générale de 120 requêtes
   par minute (aperçus vides, « Arrêter » refusé) ; les pages internes de l'éditeur étaient bloquées ; un espace accepté
   à la main devenait un calcul simple.
-- Limite connue : l'éditeur ne lit pas les sons Opus et FLAC ; il faut les télécharger.
 - Le Host doit être mis à jour, puis déclarer cette image dans `workspaceImages` pour `ai`, `data`, `video`, `audio` et
   `security-lab`.
 - Non ouverts : API (rien à voir dans un navigateur), Mobile (SDK Android de Google non libre), Bureau, Creator et CAD
   (affichage 3D Linux absent sous Windows), Jeux (Steam propriétaire), carte entière en machine virtuelle (Linux requis).
 - Le registre d'admission reste EXPERIMENTAL : 0 SOL seulement. La location payante reste fermée.
+
+## Premier essai Internet de l'espace IA et liaison coupée (28 décembre 2026)
+
+- L'espace IA s'est ouvert sur le PC 2 par Internet, mais la liaison de l'éditeur a été coupée deux fois.
+- Cause : 37 Mo envoyés à l'ouverture, plus vite que la connexion du PC 1 ; le Host fermait la liaison au lieu d'attendre.
+- Corrigé : le Host ralentit l'éditeur, laisse plus de temps aux gros fichiers, et l'image n'envoie plus que 4,7 Mo.
+- Les cinq espaces ont été réessayés avec un envoi limité à 4 Mbit/s : aucune coupure. À refaire par Internet.
+- Preuve de la première connexion (VS Code) : `premiere-connexion-internet-20261228.md`.

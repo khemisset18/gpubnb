@@ -177,6 +177,13 @@ def network_name_for_session(session_id: str) -> str:
     return f"{INTERNAL_NETWORK_PREFIX}{_session_suffix(session_id)}"
 
 
+def upload_timeout(body: dict[str, Any] | None) -> int:
+    """12 s, plus the time a large body needs on a 1 Mbit/s upload link, within the server's wait."""
+    parts = [body or {}, *((body or {}).get("frames") or [])]
+    size = sum(len(str(part.get(key) or "")) for part in parts for key in ("bodyBase64", "dataBase64"))
+    return min(80, 12 + size // 125_000)
+
+
 class GatewaySupervisor:
     def __init__(
         self,
@@ -215,7 +222,7 @@ class GatewaySupervisor:
         )
 
     def _request(self, path: str, method: str = "GET", body: dict[str, Any] | None = None) -> dict[str, Any]:
-        return agent_request(self.api, self.key, self.machine_id, path, method, body)
+        return agent_request(self.api, self.key, self.machine_id, path, method, body, upload_timeout(body))
 
     def _docker(self, args: list[str], timeout: int = 30, check: bool = True) -> "subprocess.CompletedProcess[str]":
         return self._docker_runner(args, timeout=timeout, check=check)

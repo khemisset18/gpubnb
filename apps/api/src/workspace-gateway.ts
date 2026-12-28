@@ -30,7 +30,8 @@ const GATEWAY_WORKSPACE_SLUGS:string[]=['developer','data','ai','video','audio',
 const GATEWAY_COOKIE='gpubnb_workspace';
 const SESSION_TTL_SECONDS=3600;
 const INTERACTIVE_CONNECT_TIMEOUT_SECONDS=15*60;
-const RESPONSE_TIMEOUT_MS=30_000;
+// The editor's largest file takes more than 30 s on a slow home upload link.
+const RESPONSE_TIMEOUT_MS=90_000;
 const WS_UPSTREAM_OPEN_TIMEOUT_MS=15_000;
 const WS_HEALTH_PATH='/ws-health';
 const WS_MAX_FRAME_BYTES=4*1024*1024;

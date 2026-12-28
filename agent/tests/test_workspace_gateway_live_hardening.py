@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import subprocess
 import threading
 import time
@@ -8,7 +9,8 @@ from unittest.mock import MagicMock, patch
 
 import websocket
 
-from gpubnb_agent.workspace_gateway import GatewaySupervisor, Runtime
+from gpubnb_agent import workspace_gateway_v2 as transport
+from gpubnb_agent.workspace_gateway import GatewaySupervisor, Runtime, upload_timeout
 from gpubnb_agent.workspace_gateway_v2 import (
     HTTP_RELAY_QUEUE_MAX_ITEMS,
     WS_OUTBOUND_QUEUE_MAX_ITEMS,
@@ -141,6 +143,46 @@ class BurstBufferTests(unittest.TestCase):
             reader.join(timeout=2)
 
         self.assertFalse(reader.is_alive())
+
+
+class SlowUploadTests(unittest.TestCase):
+    def test_only_large_bodies_get_more_time(self) -> None:
+        self.assertEqual(upload_timeout(None), 12)
+        self.assertEqual(upload_timeout({"requestId": "a", "bodyBase64": "x" * 1000}), 12)
+        self.assertEqual(upload_timeout({"bodyBase64": "x" * 5_000_000}), 52)
+        self.assertEqual(upload_timeout({"frames": [{"dataBase64": "x" * 500_000}, {"close": True}, {"dataBase64": "x" * 500_000}]}), 20)
+        self.assertEqual(upload_timeout({"bodyBase64": "x" * 15_000_000}), 80)
+
+    def _read(self, post_frames, frames: int, stall: float) -> tuple[list[int], list[str]]:
+        supervisor = make_supervisor()
+        errors: list[str] = []
+        sent: list[int] = []
+        supervisor._report_error = lambda exc: errors.append(str(exc))  # type: ignore[method-assign]
+        supervisor._post_ws_frames = lambda batch: post_frames(sent, batch)  # type: ignore[method-assign]
+        ws = MagicMock()
+        ws.recv_data.side_effect = [
+            *[(websocket.ABNF.OPCODE_BINARY, bytes([index]) * 1000) for index in range(frames)],
+            (websocket.ABNF.OPCODE_CLOSE, b""),
+        ]
+        with patch.object(transport, "WS_OUTBOUND_QUEUE_MAX_BYTES", 3000), \
+                patch.object(transport, "WS_QUEUE_PUT_TIMEOUT_SECONDS", 0.02), \
+                patch.object(transport, "WS_SENDER_JOIN_TIMEOUT_SECONDS", 5.0), \
+                patch.object(transport, "WS_OUTBOUND_STALL_SECONDS", stall):
+            supervisor._ws_reader("session-1", "channel-slow", ws)
+        return sent, [error for error in errors if "backpressure" in error]
+
+    def test_a_slow_link_pauses_the_editor_and_loses_nothing(self) -> None:
+        def slow(sent, batch):
+            time.sleep(0.1)  # Five times the wait of one attempt.
+            sent.extend(base64.b64decode(frame["dataBase64"])[0] for frame in batch if not frame.get("close"))
+
+        sent, errors = self._read(slow, frames=60, stall=5.0)
+        self.assertEqual(sent, list(range(60)))
+        self.assertEqual(errors, [])
+
+    def test_a_link_that_sends_nothing_at_all_is_given_up(self) -> None:
+        _sent, errors = self._read(lambda _sent, _batch: time.sleep(1), frames=60, stall=0.2)
+        self.assertTrue(errors and errors[0].startswith("ws_outbound_backpressure"))
 
 
 class HttpRelayQueueTests(unittest.TestCase):
