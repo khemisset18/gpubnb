@@ -1306,6 +1306,8 @@ model FreeGpuRentalRequest {
   endsAt DateTime
   expiresAt DateTime
   startsOnAcceptance Boolean @default(false)
+  workspaceSlug String @default("compute")
+  acceptedAutomatically Boolean @default(false)
   status FreeRentalRequestStatus @default(PENDING)
   decidedAt DateTime?
   decidedBy String?

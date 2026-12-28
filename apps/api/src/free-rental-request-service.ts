@@ -6,6 +6,8 @@ import {
 } from './free-rental-request.js';
 
 type Db = Pick<PrismaClient, '$transaction'>;
+export const FREE_RENTAL_SPACES = ['compute', 'developer'] as const;
+export type FreeRentalSpace = typeof FREE_RENTAL_SPACES[number];
 const transaction = {isolationLevel: Prisma.TransactionIsolationLevel.Serializable} as const;
 const listingSelect = {
   id: true, ownerId: true, status: true, freeRentalEnabled: true, resourceMode: true,
@@ -41,6 +43,7 @@ export function setFreeRentalOptIn(db: Db, input: {listingId: string; actorId: s
 export function persistFreeRentalRequest(db: Db, input: {
   listingId: string; renterId: string; durationMinutes: number;
   startsAtMs: number; expiresAtMs: number; nowMs: number; startsOnAcceptance?: boolean;
+  workspaceSlug?: FreeRentalSpace;
 }) {
   return runBookingTransaction(db, async tx => {
     const listing = await tx.gpuListing.findUnique({where: {id: input.listingId}, select: listingSelect});
@@ -54,6 +57,7 @@ export function persistFreeRentalRequest(db: Db, input: {
       durationMinutes: request.durationMinutes, requestedAt: new Date(request.requestedAtMs),
       startsAt: new Date(request.startsAtMs), endsAt: new Date(request.endsAtMs),
       expiresAt: new Date(request.expiresAtMs), startsOnAcceptance: input.startsOnAcceptance === true,
+      workspaceSlug: input.workspaceSlug ?? 'compute',
     }});
   }, transaction);
 }
@@ -73,7 +77,7 @@ function asPending(row: FreeGpuRentalRequest): PendingFreeRentalRequest {
 // call payment, queue external work, or run a command from this callback.
 export type AdmitAndAllocateFreeCompute = (tx: Prisma.TransactionClient, input: Readonly<{
   requestId: string; listingId: string; renterId: string; acceleratorId: string;
-  startsAtMs: number; endsAtMs: number; durationMinutes: number; quotedLamports: 0n;
+  startsAtMs: number; endsAtMs: number; durationMinutes: number; quotedLamports: 0n; workspaceSlug: FreeRentalSpace;
 }>) => Promise<string | { bookingId: string; reservedEndsAtMs: number }>;
 
 // Private Compute may reserve a bounded grace period before the first access.
@@ -86,7 +90,7 @@ export const FREE_COMPUTE_ACTIVATION_GRACE_MS = 15 * 60_000;
 const IMMEDIATE_START_DELAY_MS = 10_000;
 
 export function persistFreeRentalDecision(db: Db, input: {
-  requestId: string; actorId: string; decision: 'ACCEPT' | 'REFUSE'; nowMs: number;
+  requestId: string; actorId: string; decision: 'ACCEPT' | 'REFUSE'; nowMs: number; automatic?: boolean;
 }, admitAndAllocate?: AdmitAndAllocateFreeCompute) {
   return runBookingTransaction(db, async tx => {
     // serialize all decisions on the request, including requests from two tabs.
@@ -124,7 +128,8 @@ export function persistFreeRentalDecision(db: Db, input: {
       const acceleratorId = listing.accelerators[0]!.acceleratorId;
       const allocated = await admitAndAllocate(tx, {requestId: row.id, listingId: row.listingId, renterId: row.renterId,
         acceleratorId, startsAtMs: decision.startsAtMs, endsAtMs: decision.endsAtMs,
-        durationMinutes: row.durationMinutes, quotedLamports: 0n});
+        durationMinutes: row.durationMinutes, quotedLamports: 0n,
+        workspaceSlug: row.workspaceSlug === 'developer' ? 'developer' : 'compute'});
       bookingId = typeof allocated === 'string' ? allocated : allocated.bookingId;
       const reservedEndsAtMs = typeof allocated === 'string' ? decision.endsAtMs : allocated.reservedEndsAtMs;
       if (!Number.isSafeInteger(reservedEndsAtMs) || reservedEndsAtMs < decision.endsAtMs
@@ -154,7 +159,8 @@ export function persistFreeRentalDecision(db: Db, input: {
     }
     const changed = await tx.freeGpuRentalRequest.updateMany({
       where: {id: row.id, ownerId: input.actorId, status: 'PENDING'},
-      data: {status: decision.status, decidedBy: decision.decidedBy, decidedAt: new Date(decision.decidedAtMs), bookingId},
+      data: {status: decision.status, decidedBy: decision.decidedBy, decidedAt: new Date(decision.decidedAtMs), bookingId,
+        acceptedAutomatically: decision.status === 'ACCEPTED' && input.automatic === true},
     });
     if (changed.count !== 1) throw new FreeRentalRequestError('request_not_pending');
     return tx.freeGpuRentalRequest.findUniqueOrThrow({where: {id: row.id}});

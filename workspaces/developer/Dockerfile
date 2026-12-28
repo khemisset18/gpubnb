@@ -1,6 +1,6 @@
 FROM node:24.15.0-bookworm-slim@sha256:4e6b70dd6cbfc88c8157ba19aa3d9f9cce6ba4703576d55459e45efcbc9c5f5d AS node-runtime
 
-FROM codercom/code-server:4.130.0-ubuntu@sha256:d39c88f837f78465b4cf99f54b76eadf52440dc9ffb589e2ddc5d2fd9d0592d2
+FROM codercom/code-server:4.130.0-ubuntu@sha256:d39c88f837f78465b4cf99f54b76eadf52440dc9ffb589e2ddc5d2fd9d0592d2 AS build
 
 USER root
 COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
@@ -54,6 +54,20 @@ RUN apt-get update \
 COPY --chmod=555 loopback-proxy.js /usr/local/lib/gpubnb/loopback-proxy.js
 COPY --chmod=755 healthcheck.sh /usr/local/bin/gpubnb-developer-healthcheck
 COPY --chown=coder:coder welcome.md /workspace/WELCOME.md
+
+# code-server bundles GitHub Copilot, which is proprietary. The editor works without it;
+# every remaining Node module and extension must carry a free licence.
+COPY licence-check.js /usr/local/share/gpubnb/licence-check.js
+RUN cd /usr/lib/code-server/lib/vscode \
+ && rm -rf extensions/copilot node_modules/@github/copilot* node_modules/@vscode/copilot-api \
+ && node /usr/local/share/gpubnb/licence-check.js
+
+# One flat layer: removed files must not stay in a lower layer that would still be
+# published and downloaded.
+FROM scratch
+COPY --from=build / /
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    LANG=en_US.UTF-8 ENTRYPOINTD=/entrypoint.d USER=coder
 
 USER coder
 WORKDIR /workspace

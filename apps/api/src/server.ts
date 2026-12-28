@@ -4,6 +4,7 @@ import { registerComputeAgentReadiness } from './compute-agent-readiness.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { acceptsComputeBatchResult, COMPUTE_BATCH_CONNECTION, computeStagingGate } from './compute-batch-contract.js';
 import { registerComputeBatchRoutes } from './compute-batch-routes.js';
+import { releaseFinishedFreeDeveloperRentals } from './free-developer-release.js';
 import { registerFreeRentalRequestRoutes } from './free-rental-request-routes.js';
 import { freeComputeBetaForListing, validFreeComputePeriod } from './free-compute-beta.js';
 import { applyBootSwitchReport, BootCompanionError, bootReturnHint, issueCompanionLinkCode, pendingBootSwitch, reachableMachineWhere } from './boot-companion.js';
@@ -59,6 +60,11 @@ if(computeStage){
  if(lifecycle) registerStagingComputeAssignments(app,db,computeStage,authenticatedAgentWithBody,redis);
  registerFreeRentalRequestRoutes(app,db,stageSession,computeStage.machineId,
    lifecycle?buildFreeComputeStagingAllocator(config):undefined);
+ let releasing=false;
+ const releaseTimer=setInterval(()=>{if(releasing)return;releasing=true;
+  releaseFinishedFreeDeveloperRentals(db,computeStage.machineId).then(released=>{if(released)app.log.info({released},'free_developer_rentals_released');})
+   .catch(err=>app.log.error({err},'free_developer_release_failed')).finally(()=>{releasing=false;});},10_000);
+ app.addHook('onClose',async()=>clearInterval(releaseTimer));
 }
 registerAgentosRoutes(app, db, redis);
 registerExchangeBoardRoutes(app, redis);
