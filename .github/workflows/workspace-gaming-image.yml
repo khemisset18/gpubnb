@@ -5,7 +5,12 @@ on:
     paths:
       - "workspaces/gaming-steam/**"
       - ".github/workflows/workspace-gaming-image.yml"
-  # Publishing is a separate decision of the owner, never the effect of a push.
+  # The owner approved publishing on 28 December 2026.
+  push:
+    branches: [main, claude/gaming-space-20261228]
+    paths:
+      - "workspaces/gaming-steam/**"
+      - ".github/workflows/workspace-gaming-image.yml"
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,7 +34,7 @@ jobs:
           docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.66.0 image \
             --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --timeout 15m gpubnb-gaming:candidate
       - name: Publish commit-addressed image
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
