@@ -1,6 +1,7 @@
 'use strict';
 
 const base = (window.GPUBNB_API_URL || '').replace(/\/$/, '');
+const gateway = (window.GPUBNB_GATEWAY_URL || base).replace(/\/$/, '');
 const find = id => document.querySelector('#' + id);
 const message = find('freeMessage');
 const send = find('freeSend');
@@ -54,6 +55,7 @@ const errors = {
 const statusLabel = {
   PENDING:'En attente du propriétaire', ACCEPTED:'Acceptée', REFUSED:'Refusée',
 };
+const spaceLabel = { developer:'VS Code (programmer)', compute:'Calcul simple' };
 const sessionLabel = {
   PREPARING:'Le GPU se prépare (environ une minute).', READY:'Le GPU est prêt.', RUNNING:'Session en cours.',
   STOP_REQUESTED:'Arrêt et nettoyage en cours.', STOPPING:'Arrêt et nettoyage en cours.',
@@ -88,6 +90,7 @@ function requestRow(req, acceptanceAvailable) {
   const row = node('article', undefined, 'card');
   const expired = req.status === 'PENDING' && Date.parse(req.expiresAt) <= Date.now();
   row.append(node('h3', `${req.durationMinutes} min · 0 SOL · ${req.listingTitle}`));
+  row.append(node('p', spaceLabel[req.space] || req.space));
   if (req.role === 'owner') row.append(node('p', `Demandé par ${req.renterName}`));
   row.append(node('p', expired ? 'Expirée' : statusLabel[req.status] || req.status));
   if (req.status === 'PENDING' && !req.startsOnAcceptance) {
@@ -101,7 +104,9 @@ function requestRow(req, acceptanceAvailable) {
     row.append(accept, button('Refuser', decide('REFUSE'), 'Demande refusée.', false));
   }
   const live = req.session && ['PREPARING','READY','RUNNING'].includes(req.session.status);
-  if (live && req.role === 'renter') {
+  if (live && req.role === 'renter' && req.space === 'developer') {
+    if (req.session.status !== 'PREPARING') row.append(button('Ouvrir VS Code', () => openEditor(req), 'Ouverture de VS Code…'));
+  } else if (live && req.role === 'renter') {
     const open = node('a', 'Ouvrir mon espace', 'button button-primary');
     open.href = sessionUrl(req.session.id);
     row.append(open);
@@ -115,17 +120,31 @@ function requestRow(req, acceptanceAvailable) {
 function listingRow(listing) {
   const row = node('article', undefined, 'card');
   row.append(node('h3', listing.title), node('p', listing.freeRentalEnabled
-    ? 'Ouverte : toute personne connectée peut louer votre carte jusqu’à 60 minutes, sans vous demander. Au-delà, ou pour plus tard, vous décidez.' : 'Fermée : personne ne peut louer votre carte gratuitement.'));
+    ? 'Ouverte : toute personne connectée peut louer votre carte jusqu’à 60 minutes, sans vous demander. VS Code fait tourner les programmes du locataire dans un espace isolé de votre ordinateur : vous acceptez chaque personne la première fois. Au-delà de 60 minutes, ou pour plus tard, vous décidez.' : 'Fermée : personne ne peut louer votre carte gratuitement.'));
   const enabled = !listing.freeRentalEnabled;
   row.append(button(enabled ? 'Ouvrir à la location gratuite' : 'Fermer la location gratuite',
     () => call(`${listingEndpoint(listing.id)}/opt-in`, 'PUT', { enabled }), 'Préférence enregistrée.', enabled));
   return row;
 }
 const sessionUrl = id => `compute-batch.html?id=${encodeURIComponent(id)}`;
+// The server hands out a single-use opening link, and only once the editor answers.
+async function openEditor(req) {
+  const { openPath } = await call(`/bookings/${encodeURIComponent(req.bookingId)}/workspace/access`, 'POST', {});
+  if (typeof openPath !== 'string' || !/^\/[^/\\]/.test(openPath)) throw new Error('Le lien d’ouverture reçu n’est pas valable.');
+  stopped = true;
+  location.assign(gateway + openPath);
+}
 function openWhenReady(requests) {
   for (const req of requests) {
     if (req.role !== 'renter') continue;
     const status = req.session?.status;
+    if (status === 'READY' && req.space === 'developer' && awaited.has(req.id)) {
+      // Opening links are rate limited: ask for one only when the editor answers. Until
+      // then the request stays awaited and the next refresh looks again.
+      call(`/bookings/${encodeURIComponent(req.bookingId)}/workspace`)
+        .then(space => space.canOpen && awaited.delete(req.id) && openEditor(req)).catch(() => {});
+      return;
+    }
     if (status === 'READY' && awaited.delete(req.id)) {
       stopped = true;
       location.assign(sessionUrl(req.session.id));
@@ -134,6 +153,12 @@ function openWhenReady(requests) {
     if (req.status === 'PENDING' || status === 'PREPARING') awaited.add(req.id);
   }
 }
+let shownSpaces = '';
+function explainSpace() {
+  find('freeSpaceNote').textContent = find('freeSpace').value === 'developer'
+    ? 'Un éditeur VS Code dans votre navigateur, avec la carte graphique, sans accès à Internet. L’éditeur peut mettre une minute à s’afficher. La première fois, le propriétaire doit vous accepter. Enregistrez votre travail chez vous : tout est effacé à la fin.'
+    : 'Un calcul de vérification sur la carte graphique, sans programme à écrire.';
+}
 function render(result) {
   const own = result.listings.some(listing => listing.id === listingId);
   find('freeRequestSection').hidden = !listingId || own;
@@ -141,6 +166,13 @@ function render(result) {
   find('freeListings').replaceChildren(...result.listings.map(listingRow));
   find('freeRows').replaceChildren(...(result.requests.length
     ? result.requests.map(req => requestRow(req, result.acceptanceAvailable)) : [node('p', 'Aucune demande.')]));
+  const spaces = Object.keys(spaceLabel).filter(space => (result.spaces || ['compute']).includes(space));
+  if (spaces.join() !== shownSpaces) {
+    shownSpaces = spaces.join();
+    find('freeSpace').replaceChildren(...spaces.map(space => Object.assign(node('option', spaceLabel[space]), { value:space })));
+    find('freeSpace').value = spaces[0];
+    explainSpace();
+  }
   send.disabled = busy;
   openWhenReady(result.requests);
 }
@@ -187,11 +219,12 @@ async function run(action, done) {
   }
 }
 
+find('freeSpace').addEventListener('change', explainSpace);
 find('freeRequest').addEventListener('submit', event => {
   event.preventDefault();
   const start = find('freeStart').value;
   void run(() => call(`${listingEndpoint(listingId)}/requests`, 'POST', {
-    durationMinutes:Number(find('freeDuration').value),
+    durationMinutes:Number(find('freeDuration').value), space:find('freeSpace').value,
     ...(start ? { startsAt:new Date(start).toISOString() } : {}),
   }), 'C’est noté. Gardez cette page ouverte : votre espace s’ouvrira tout seul quand il sera prêt (environ une minute).');
 });

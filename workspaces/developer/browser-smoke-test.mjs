@@ -123,7 +123,16 @@ await Promise.all([
 ]);
 
 await send('Page.navigate', { url: targetUrl });
-await sleep(15_000);
+// Through the public relay the first load is slower than on the CI loopback proxy: give the
+// workbench up to 90 seconds, then keep watching a few more for late failures.
+const navigatedAt = Date.now();
+while (Date.now() - navigatedAt < 90_000) {
+  await sleep(1_000);
+  const shown = await send('Runtime.evaluate', { expression: "Boolean(document.querySelector('.monaco-workbench .part.editor'))", returnByValue: true });
+  if (shown.result?.value && websocketEvents.filter(row => row.event === 'handshake').length >= 2) break;
+}
+console.error('workbench_seconds=' + Math.round((Date.now() - navigatedAt) / 1000));
+await sleep(10_000);
 
 const stateResult = await send('Runtime.evaluate', {
   expression: `JSON.stringify({

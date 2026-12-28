@@ -1,0 +1,92 @@
+"""Stops a rented space that fills the owner's disk.
+
+Docker's local volumes have no size limit here, so a renter could write until the
+owner's Windows drive is full. The guard measures the Docker disk through the
+trusted proxy container (the renter has no access to it, and cannot starve it of
+processes) and reads the owner's free space directly, never from the rented space.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import threading
+import time
+from typing import Any, Callable
+
+GIB = 1024 ** 3
+MAX_GROWTH_BYTES = 10 * GIB
+MIN_HOST_FREE_BYTES = 5 * GIB
+CHECK_INTERVAL_SECONDS = 2.0
+# Beyond this, a disk that cannot be measured is treated as unsafe.
+MAX_UNMEASURED_SECONDS = 60.0
+
+
+def host_free_bytes() -> int:
+    root = os.environ.get("SystemDrive", "C:") + "\\" if os.name == "nt" else "/"
+    return shutil.disk_usage(root).free
+
+
+def parse_df_used_bytes(output: str) -> int:
+    # POSIX format: header, then "filesystem 1024-blocks used available capacity mount".
+    fields = output.strip().splitlines()[-1].split()
+    if len(fields) < 6 or not fields[2].isdigit():
+        raise ValueError("workspace_disk_measure_invalid")
+    return int(fields[2]) * 1024
+
+
+class WorkspaceDiskGuard:
+    def __init__(
+        self,
+        docker: Callable[..., Any],
+        host_free: Callable[[], int] = host_free_bytes,
+        clock: Callable[[], float] = time.monotonic,
+        on_error: Callable[[Exception], None] | None = None,
+    ) -> None:
+        self._docker = docker
+        self._host_free = host_free
+        self._clock = clock
+        self._on_error = on_error or (lambda _error: None)
+        self._baseline: dict[str, int] = {}
+        self._last_measure: dict[str, float] = {}
+        # Sessions stopped by the guard; they are never started again.
+        self.blocked: set[str] = set()
+
+    def _reason_to_stop(self, session_id: str, proxy_name: str) -> str | None:
+        if self._host_free() < MIN_HOST_FREE_BYTES:
+            return "host_disk_almost_full"
+        now = self._clock()
+        self._last_measure.setdefault(session_id, now)
+        try:
+            result = self._docker(["exec", proxy_name, "df", "-Pk", "/"], timeout=10)
+            used = parse_df_used_bytes(result.stdout)
+        except Exception:
+            if now - self._last_measure[session_id] >= MAX_UNMEASURED_SECONDS:
+                return "disk_unmeasurable"
+            return None
+        self._last_measure[session_id] = now
+        if used - self._baseline.setdefault(session_id, used) > MAX_GROWTH_BYTES:
+            return "disk_limit_exceeded"
+        return None
+
+    def check(self, runtimes: list[Any]) -> None:
+        active = {runtime.session_id for runtime in runtimes}
+        for known in set(self._last_measure) - active:
+            self._last_measure.pop(known, None)
+            self._baseline.pop(known, None)
+        for runtime in runtimes:
+            if runtime.session_id not in self.blocked:
+                reason = self._reason_to_stop(runtime.session_id, runtime.proxy_name)
+                if reason is None:
+                    continue
+                self.blocked.add(runtime.session_id)
+                self._on_error(RuntimeError(f"workspace_stopped_by_disk_guard:{reason}"))
+            # Stop the writes at once; the supervisor then erases the volume and
+            # reports the end of the session. Repeated until it has done so.
+            self._docker(["rm", "-f", runtime.container_name], check=False)
+
+    def run(self, stop_event: threading.Event, runtimes: Callable[[], list[Any]]) -> None:
+        while not stop_event.wait(CHECK_INTERVAL_SECONDS):
+            try:
+                self.check(runtimes())
+            except Exception as exc:
+                self._on_error(exc)

@@ -41,3 +41,12 @@
 - Le bouton « Choisir cet espace » menait au parcours payant, fermé (registre OPEN vide) : une annonce
   gratuite n'y passe plus.
 - L'ancien espace Developer (VS Code) n'est pas rouvert : son image n'est pas au registre d'admission.
+
+## VS Code dans la location gratuite (28 décembre 2026)
+
+- Le locataire choisit « VS Code » ou « Calcul simple ». Première fois : le propriétaire accepte la personne. Ensuite, automatique jusqu'à 60 minutes.
+- Image : `ghcr.io/khemisset18/gpubnb-developer@sha256:d0030e51ed51cf763f821f5d0c8ca6a3a73ff4c9010d2f5a350318a07f3a4181`, sans GitHub Copilot. Le Host doit la déclarer dans `workspaceImages.developer` de `config.json`, puis redémarrer : sinon il refuse de lancer l'espace.
+- Fin de location : la carte n'est rendue qu'après le nettoyage prouvé (`free-developer-release.ts`).
+- Essai réel sur la GTX 1650, en local : deux locations VS Code puis un calcul. Pas encore essayé depuis le PC 2, par Internet.
+- Pilote NVIDIA 610 : la ligne « CUDA Version » s'appelle « CUDA UMD Version ». Les Hosts installés ne la lisent pas ; le serveur se fie alors au test CUDA réussi.
+- Offre payante : inchangée, toujours NON.

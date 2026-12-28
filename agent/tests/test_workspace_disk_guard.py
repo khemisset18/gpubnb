@@ -1,0 +1,70 @@
+from __future__ import annotations
+
+import subprocess
+import unittest
+from types import SimpleNamespace
+
+from gpubnb_agent.workspace_disk_guard import GIB, WorkspaceDiskGuard, parse_df_used_bytes
+
+RUNTIME = SimpleNamespace(session_id="s1", proxy_name="proxy-1", container_name="space-1")
+
+
+class DiskGuardTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.used = 50 * GIB
+        self.free = 35 * GIB
+        self.now = 0.0
+        self.broken = False
+        self.calls: list[list[str]] = []
+        self.guard = WorkspaceDiskGuard(self.docker, host_free=lambda: self.free, clock=lambda: self.now)
+
+    def docker(self, args, timeout=30, check=True):
+        self.calls.append(args)
+        if args[0] == "exec":
+            if self.broken:
+                raise subprocess.TimeoutExpired("docker", timeout)
+            out = f"Filesystem 1024-blocks Used Available Capacity Mounted on\noverlay 1 {self.used // 1024} 1 6% /\n"
+            return subprocess.CompletedProcess(args, 0, out, "")
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    def stopped(self) -> bool:
+        return ["rm", "-f", "space-1"] in self.calls and "s1" in self.guard.blocked
+
+    def test_normal_use_is_never_stopped(self) -> None:
+        self.guard.check([RUNTIME])
+        self.used += 10 * GIB
+        self.guard.check([RUNTIME])
+        self.assertFalse(self.stopped())
+
+    def test_writing_more_than_the_limit_stops_the_space(self) -> None:
+        self.guard.check([RUNTIME])
+        self.used += 10 * GIB + 1024
+        self.guard.check([RUNTIME])
+        self.assertTrue(self.stopped())
+
+    def test_an_almost_full_owner_disk_stops_the_space(self) -> None:
+        self.free = 5 * GIB - 1
+        self.guard.check([RUNTIME])
+        self.assertTrue(self.stopped())
+
+    def test_a_disk_that_cannot_be_measured_is_tolerated_briefly_then_stopped(self) -> None:
+        self.broken = True
+        self.guard.check([RUNTIME])
+        self.now = 59
+        self.guard.check([RUNTIME])
+        self.assertFalse(self.stopped())
+        self.now = 60
+        self.guard.check([RUNTIME])
+        self.assertTrue(self.stopped())
+
+    def test_the_measure_never_runs_inside_the_rented_space(self) -> None:
+        self.guard.check([RUNTIME])
+        self.assertEqual([call[1] for call in self.calls if call[0] == "exec"], ["proxy-1"])
+
+    def test_invalid_measure_is_refused(self) -> None:
+        with self.assertRaises(ValueError):
+            parse_df_used_bytes("garbage")
+
+
+if __name__ == "__main__":
+    unittest.main()

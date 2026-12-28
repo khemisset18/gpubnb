@@ -31,6 +31,13 @@ class WindowsInventoryHeartbeatHardeningTests(unittest.TestCase):
             "throttling": False,
         }
 
+    def test_cuda_version_survives_the_new_nvidia_smi_header(self):
+        for header in ("CUDA Version: 12.4", "KMD Version: 610.91        CUDA UMD Version: 13.3"):
+            platform_info._nvidia_cuda_version.cache_clear()
+            answer = platform_info.subprocess.CompletedProcess([], 0, f"| {header}     |", "")
+            with patch.object(platform_info, "run_command", return_value=answer):
+                self.assertEqual(platform_info._nvidia_cuda_version("nvidia-smi", "x"), header.split()[-1])
+
     def test_run_command_hides_child_console_on_windows(self) -> None:
         completed = subprocess.CompletedProcess(["powershell.exe"], 0, "ok", "")
         with (

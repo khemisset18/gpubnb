@@ -93,12 +93,15 @@ export async function ensureCompatibleMachineWorkspace(
       id: true, ramTotalMiB: true, diskTotalMiB: true, vramMiB: true,
       cudaVersion: true, dockerAvailable: true, nvidiaRuntimeAvailable: true,
       operatingSystem: true, virtualizationAvailable: true,
-      desktopGpuRenderingAvailable: true,
+      desktopGpuRenderingAvailable: true, lastCudaProbeOk: true,
     },
   });
   if (!machine) throw new Error('machine_not_found');
 
-  const compatibility = analyzeWorkspace(machine, manifest);
+  // NVIDIA 610 renamed the line the agent reads the CUDA version from. A probe that really
+  // ran on the card is better evidence than that text.
+  const { lastCudaProbeOk, ...measured } = machine;
+  const compatibility = analyzeWorkspace({ ...measured, cudaVersion: measured.cudaVersion ?? (lastCudaProbeOk ? 'probed' : null) }, manifest);
   if (compatibility.state !== 'READY' && compatibility.state !== 'LIMITED') {
     throw new Error(`${slug}_workspace_incompatible`);
   }

@@ -33,6 +33,7 @@ from .mining_guard import ProcessInspector, WindowsProcessInspector, miner_insta
 from .runner import DATA_HOME_TMPFS, DEVELOPER_HOME_TMPFS, MOBILE_HOME_TMPFS, gpu_passthrough_flags
 from .storage import load_config, load_key
 from .runtime_images import assert_admitted_image, workspace_image
+from .workspace_disk_guard import WorkspaceDiskGuard
 
 PINNED_DEVELOPER_IMAGE = re.compile(r"^ghcr\.io/(?:khemisset18|gpubnb)/gpubnb-developer@sha256:[a-f0-9]{64}$")
 # Official upstream images, not GPUbnb-built ones - see runtime_images.DEFAULT_DATA_IMAGE / DEFAULT_AI_IMAGE / DEFAULT_VIDEO_IMAGE / DEFAULT_AUDIO_IMAGE.
@@ -205,6 +206,7 @@ class GatewaySupervisor:
         self._http_slots = threading.BoundedSemaphore(HTTP_RELAY_MAX_CONCURRENCY)
         self.host_tunnels = HostTunnelSupervisor(api, key, machine_id, config)
         self._docker_runner: DockerRunner = docker_runner or _real_docker
+        self.disk_guard = WorkspaceDiskGuard(self._docker, on_error=self._report_error)
         self._process_inspector: ProcessInspector = process_inspector or WindowsProcessInspector()
         self._health_check: Callable[[int], bool] = health_check or _real_health_check
         self._mining_guard: Callable[[], bool] = mining_guard or (
@@ -779,7 +781,11 @@ class GatewaySupervisor:
             if workspace_slug not in GATEWAY_WORKSPACE_SLUGS:
                 workspace_slug = "developer"
             metadata = session.get("connectionMetadata") if isinstance(session.get("connectionMetadata"), dict) else {}
-            if status in {"STOP_REQUESTED", "STOPPING"} or self._expired(session.get("expiresAt")):
+            if (
+                status in {"STOP_REQUESTED", "STOPPING"}
+                or session_id in self.disk_guard.blocked
+                or self._expired(session.get("expiresAt"))
+            ):
                 cleaned = self._stop_runtime(session_id)
                 self._request(f"/agent/workspace-gateway/{session_id}/stopped", "POST", {"machineId": self.machine_id, "cleaned": cleaned})
                 continue
@@ -1028,6 +1034,13 @@ class GatewaySupervisor:
             self._last_error_reported_at = now
 
     def run(self) -> None:
+        # Its own thread: a slow request to the API must not delay the disk check.
+        threading.Thread(
+            target=self.disk_guard.run,
+            args=(self.stop_event, lambda: list(self.runtimes.values())),
+            daemon=True,
+            name="gpubnb-disk-guard",
+        ).start()
         last_reconcile = 0.0
         while not self.stop_event.is_set():
             try:

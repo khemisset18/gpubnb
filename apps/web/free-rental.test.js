@@ -14,12 +14,14 @@ async function page({ data={}, search='?listing=listing1', refuse, wallet }={}) 
   const calls=[];
   const opened=[]; let tick;
   const nodes=Object.fromEntries(['freeMessage','freeSend','freeRequest','freeRequestSection','freeOwnerSection','freeListings',
-    'freeRows','freeDuration','freeStart'].map(id=>['#'+id,makeNode(id)]));
+    'freeRows','freeSpace','freeSpaceNote','freeDuration','freeStart'].map(id=>['#'+id,makeNode(id)]));
   const result={ acceptanceAvailable:true, listings:[], requests:[], ...data };
-  runInNewContext(code,{ URLSearchParams, Date, location:{search,assign:url=>opened.push(url)}, TextEncoder, window:{GPUBNB_API_URL:'/api',phantom:wallet&&{solana:wallet}}, setInterval:fn=>{ tick=fn; return 1; },
+  runInNewContext(code,{ URLSearchParams, Date, location:{search,assign:url=>opened.push(url)}, TextEncoder, window:{GPUBNB_API_URL:'/api',GPUBNB_GATEWAY_URL:'https://gateway.test/',phantom:wallet&&{solana:wallet}}, setInterval:fn=>{ tick=fn; return 1; },
     document:{ querySelector:s=>nodes[s], createElement:makeNode },
     fetch:async(path,options)=>{
       calls.push({path,method:options.method,body:options.body&&JSON.parse(options.body)});
+      if (path.endsWith('/workspace/access')) { const ready=result.access; return {ok:!!ready,status:409,json:async()=>ready||{error:'gateway_not_ready'}}; }
+      if (path.endsWith('/bookings/b1/workspace')) return {ok:true,json:async()=>({canOpen:!!result.access})};
       if (path.endsWith('/auth/nonce')) return {ok:true,json:async()=>({message:'sign-in text'})};
       if (path.endsWith('/auth/verify')) { refuse=null; return {ok:true,json:async()=>({ok:true})}; }
       if (refuse && (options.method!=='GET' || refuse.always)) return {ok:false,status:refuse.status,json:async()=>({error:refuse.error})};
@@ -40,7 +42,7 @@ test('a renter asks for a duration without a date, and nothing financial is sent
   await settle();
   const post=ui.calls.find(call=>call.method==='POST');
   assert.equal(post.path,'/api/staging/free-rental-listings/listing1/requests');
-  assert.deepEqual(post.body,{durationMinutes:30});
+  assert.deepEqual(post.body,{durationMinutes:30,space:'compute'});
 });
 test('only the owner sees the decision buttons, and accepting posts that decision',async()=>{
   assert.equal((await page({data:{requests:[{...base,role:'renter'}]}})).find('Accepter'),undefined);
@@ -112,4 +114,35 @@ test('a visitor signs in with Solana on the page, by a text and never a transact
   assert.deepEqual(verify.body,{wallet:'WalletAddress',message:'sign-in text',signature:'15T'});
   assert.equal(ui.nodes['#freeMessage'].textContent,'Compte connecté.');
   assert.equal(ui.nodes['#freeSend'].disabled,false);
+});
+
+test('VS Code is offered first when the server has it, and is what the renter asks for',async()=>{
+  const ui=await page({data:{spaces:['compute','developer']}});
+  assert.deepEqual(ui.nodes['#freeSpace'].children.map(option=>option.value),['developer','compute']);
+  assert.match(ui.nodes['#freeSpaceNote'].textContent,/propriétaire doit vous accepter/);
+  ui.nodes['#freeDuration'].value='30';
+  ui.nodes['#freeRequest'].handlers.submit({preventDefault(){}});
+  await settle();
+  assert.equal(ui.calls.find(call=>call.method==='POST').body.space,'developer');
+  assert.deepEqual((await page()).nodes['#freeSpace'].children.map(option=>option.value),['compute']);
+});
+
+test('VS Code opens by itself once its gateway answers, and only on the gateway',async()=>{
+  const at=status=>[{...base,role:'renter',space:'developer',bookingId:'b1',status:'ACCEPTED',session:{id:'s1',status}}];
+  const ui=await page({data:{requests:at('PREPARING')}});
+  assert.equal(ui.find('Ouvrir VS Code'),undefined);
+  ui.result.requests=at('READY');
+  await ui.tick();
+  assert.deepEqual(ui.opened,[]);
+  assert.equal(ui.calls.some(call=>call.path.endsWith('/workspace/access')),false);
+  ui.result.access={openPath:'/workspace-gateway/s1?grant=g'};
+  await ui.tick();
+  await ui.tick();
+  assert.deepEqual(ui.opened,['https://gateway.test/workspace-gateway/s1?grant=g']);
+  assert.equal(ui.calls.filter(call=>call.path.endsWith('/workspace/access')).length,1);
+
+  const forged=await page({data:{requests:at('PREPARING'),access:{openPath:'//evil.test/x'}}});
+  forged.result.requests=at('READY');
+  await forged.tick();
+  assert.deepEqual(forged.opened,[]);
 });

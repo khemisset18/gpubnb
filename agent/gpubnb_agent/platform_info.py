@@ -161,7 +161,7 @@ def _nvidia_cuda_version(executable: str, driver_version: str) -> str | None:
     """Resolve the driver-advertised CUDA version once per executable/driver pair."""
     del driver_version  # cache key only; a driver change invalidates this static value
     version = run_command([executable]).stdout
-    match = re.search(r"CUDA Version:\s*([0-9.]+)", version)
+    match = re.search(r"CUDA (?:UMD )?Version:\s*([0-9.]+)", version)
     return match.group(1) if match else None
 
 

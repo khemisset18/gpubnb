@@ -1,10 +1,14 @@
-// Physical end-to-end run of the free Compute rental, on this computer's real GPU.
+// Physical end-to-end run of the free rental (Compute and VS Code), on this computer's real GPU.
 // Not part of CI: it needs an idle NVIDIA card, Docker, and a disposable PostgreSQL
 // and Redis on localhost. The real API (src/server.ts) and the real agent (python -m
 // gpubnb_agent) run as processes and talk over HTTPS; two accounts use only the HTTP
 // routes of the web pages. The installed GPUbnb Host and the public site are untouched.
 //
-//   DATABASE_URL=… REDIS_URL=… npx tsx test/physical/free-compute-two-accounts.ts <workdir> [stop] [outage] [expiry] [serve]
+//   DATABASE_URL=… REDIS_URL=… npx tsx test/physical/free-compute-two-accounts.ts <workdir> [stop] [outage] [expiry] [developer] [serve]
+//
+// developer also needs DEVELOPER_IMAGE=ghcr.io/khemisset18/gpubnb-developer@sha256:… (pulled)
+// and Chrome (CHROME_BIN). An installed Host removes the VS Code containers it does not know:
+// the agent of this run therefore names its own differently.
 //
 // <workdir>/tls must hold key.pem and cert.pem for localhost, and the image must exist
 // locally as ghcr.io/khemisset18/compute-batch.
@@ -14,6 +18,7 @@ import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { createWriteStream, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { createServer } from 'node:https';
+import { connect } from 'node:net';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PrismaClient } from '@prisma/client';
@@ -39,6 +44,8 @@ async function until<T>(label: string, seconds: number, probe: () => Promise<T |
   throw new Error(`timeout: ${label}`);
 }
 
+const developerImage = process.env.DEVELOPER_IMAGE ?? '';
+if (scenarios.includes('developer') && !/@sha256:[a-f0-9]{64}$/.test(developerImage)) throw new Error('DEVELOPER_IMAGE required');
 const digest = execFileSync('docker', ['image', 'ls', '--digests', '--no-trunc', '--format', '{{.Digest}}', repository], { encoding: 'utf8' }).trim().split(/\s+/)[0]!;
 const [gpuName, gpuDriver, gpuUuid] = execFileSync('nvidia-smi', ['--query-gpu=name,driver_version,uuid', '--format=csv,noheader'], { encoding: 'utf8' }).trim().split(/\s*,\s*/);
 
@@ -53,8 +60,10 @@ writeFileSync(join(admission, 'registry.json'), JSON.stringify({ schema: 1, revo
   OPEN: empty(true), LICENSED: empty(true), EXPERIMENTAL: { commercial: false,
     hardware: [{ id: 'hw', vendor: 'NVIDIA', model: gpuName, minVramMiB: 1024, evidence }],
     drivers: [{ id: 'drv', vendor: 'NVIDIA', version: gpuDriver, hardware: ['hw'], evidence }],
-    engines: [{ id: 'engine', workspace: 'compute', version: '1', hardware: ['hw'], drivers: ['drv'], evidence }],
-    images: [{ id: 'image', workspace: 'compute', engine: 'engine', digest, evidence, licences: { policy: 'open', report: evidence, grants: [] } }] },
+    engines: [{ id: 'engine', workspace: 'compute', version: '1', hardware: ['hw'], drivers: ['drv'], evidence },
+      ...(developerImage ? [{ id: 'editor', workspace: 'developer', version: '1', hardware: ['hw'], drivers: ['drv'], evidence }] : [])],
+    images: [{ id: 'image', workspace: 'compute', engine: 'engine', digest, evidence, licences: { policy: 'open', report: evidence, grants: [] } },
+      ...(developerImage ? [{ id: 'editor-image', workspace: 'developer', engine: 'editor', digest: developerImage.split('@')[1], evidence, licences: { policy: 'open', report: evidence, grants: [] } }] : [])] },
 } }));
 
 const db = new PrismaClient();
@@ -86,8 +95,16 @@ function startApi(machineId?: string) {
   return child;
 }
 const healthy = () => until('API health', 90, async () => (await fetch(`${base}/health`).catch(() => null))?.ok);
+const launcher = join(workdir, 'agent-launcher.py');
+writeFileSync(launcher, `import runpy, sys
+import gpubnb_agent.workspace_gateway as gateway
+for name in ("CONTAINER_PREFIX", "PROXY_PREFIX", "VOLUME_PREFIX", "INTERNAL_NETWORK_PREFIX"):
+    setattr(gateway, name, "essai-" + getattr(gateway, name))
+sys.argv = ["gpubnb_agent", "_run"]
+runpy.run_module("gpubnb_agent", run_name="__main__")
+`);
 function startAgent() {
-  agent = spawn('python', ['-m', 'gpubnb_agent', '_run'], { cwd: agentDir, env: agentEnv, stdio: ['ignore', 'pipe', 'pipe'] });
+  agent = spawn('python', [launcher], { cwd: agentDir, env: agentEnv, stdio: ['ignore', 'pipe', 'pipe'] });
   const log = createWriteStream(agentLog, { flags: 'a' });
   agent.stdout!.pipe(log); agent.stderr!.pipe(log);
 }
@@ -104,6 +121,15 @@ const proxy = createServer({ key: readFileSync(join(workdir, 'tls/key.pem')), ce
   });
   forward.on('error', () => { res.writeHead(502); res.end(); });
   req.pipe(forward);
+});
+proxy.on('upgrade', (req, socket, head) => {
+  const upstream = connect(API_PORT, '127.0.0.1', () => {
+    const headers = req.rawHeaders.reduce((text, value, index) => text + value + (index % 2 ? '\r\n' : ': '), '');
+    upstream.write(`${req.method} ${req.url} HTTP/1.1\r\n${headers}\r\n`);
+    upstream.write(head);
+    upstream.pipe(socket); socket.pipe(upstream);
+  });
+  upstream.on('error', () => socket.destroy()); socket.on('error', () => upstream.destroy());
 });
 
 async function account(name: string, canHost: boolean) {
@@ -136,7 +162,8 @@ try {
     const path = join(configDir, 'config.json');
     writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, 'utf8')), ...values }));
   };
-  patch({ apiUrl: base, caFile: join(workdir, 'tls/cert.pem'), intervalSeconds: 5, computeLifecycleEnabled: true, computeBatchImage: `${repository}@${digest}` });
+  patch({ apiUrl: base, caFile: join(workdir, 'tls/cert.pem'), intervalSeconds: 5, computeLifecycleEnabled: true, computeBatchImage: `${repository}@${digest}`,
+    ...(developerImage ? { workspaceImages: { developer: developerImage } } : {}) });
   const { code } = await owner.call('POST', '/machines/link-code', {});
   await python(['link', code]);
   const machine = await db.machine.findFirstOrThrow({ where: { ownerId: owner.user.id } });
@@ -181,6 +208,7 @@ try {
   }
   async function released(id: string) {
     await until('verified release', 120, async () => await phase(id) === 'COMPLETED');
+    await until('card released', 60, async () => (await card()).activeRentalId === null);
     const state = await card();
     assert.deepEqual(state, { activeRentalId: null, quarantined: false });
     assert.equal((await db.machine.findUniqueOrThrow({ where: { id: machine.id } })).moderationStatus, 'CLEAR');
@@ -202,6 +230,59 @@ try {
     const id = await rent();
     await compute(id);
     await owner.call('POST', `/workspace-sessions/${id}/compute-batches`, { operation: 'vector-add-i32', a: [1], b: [2] }, [409]);
+    await renter.call('POST', `/workspace-sessions/${id}/stop`, {});
+    await released(id);
+  }
+  if (scenarios.includes('developer')) {
+    // The first rental needs the owner's click; the second is automatic.
+    for (const automatic of [false, true]) {
+      say(`SCENARIO VS Code, ${automatic ? 'same renter again' : 'first time'}`);
+      const asked = await renter.call('POST', `/staging/free-rental-listings/${listing.id}/requests`, { durationMinutes: 5, space: 'developer' });
+      assert.equal(asked.status, automatic ? 'ACCEPTED' : 'PENDING');
+      const { bookingId } = automatic ? asked : await owner.call('POST', `/staging/free-rental-requests/${asked.id}/decision`, { decision: 'ACCEPT' });
+      const { id } = await db.workspaceSession.findFirstOrThrow({ where: { bookingId } });
+      // Like the page: watch until the editor answers, then ask once for the opening link.
+      await until('editor reachable', 300, () => sleep(3000).then(() => renter.call('GET', `/bookings/${bookingId}/workspace`)).then(space => space.canOpen));
+      const access = await renter.call('POST', `/bookings/${bookingId}/workspace/access`, {});
+      say('  READY, the renter has an opening link');
+      await owner.call('POST', `/bookings/${bookingId}/workspace/access`, {}, [403, 404]);
+      const container = execFileSync('docker', ['ps', '--filter', 'name=^essai-gpubnb-dev-', '--format', '{{.Names}}'], { encoding: 'utf8' }).split(/\s+/).find(name => name && !name.includes('proxy'))!;
+      const inside = (command: string) => execFileSync('docker', ['exec', container, 'bash', '-c', command], { encoding: 'utf8' }).trim();
+      assert.ok(inside('nvidia-smi -L').toLowerCase().includes(gpuUuid!.toLowerCase()));
+      assert.equal(inside('curl -sm 5 https://1.1.1.1 >/dev/null 2>&1 && echo open || echo closed'), 'closed');
+      assert.equal(inside('curl -sm 5 http://host.docker.internal >/dev/null 2>&1 && echo open || echo closed'), 'closed');
+      assert.equal(inside('find / -xdev -iname "*copilot*" -not -path "/proc/*" 2>/dev/null | head -1'), '');
+      say('  leased card visible, no Internet, no Copilot');
+      const chrome = spawn(process.env.CHROME_BIN!, ['--headless=new', '--disable-gpu', '--no-first-run', '--ignore-certificate-errors', '--window-size=1400,900',
+        '--remote-debugging-port=9333', `--user-data-dir=${join(workdir, `chrome-${automatic}`)}`, 'about:blank'], { stdio: 'ignore' });
+      children.push(chrome);
+      await until('browser', 30, async () => (await fetch('http://127.0.0.1:9333/json/version').catch(() => null))?.ok);
+      const smoke = join(apiDir, '..', '..', 'workspaces', 'developer', 'browser-smoke-test.mjs');
+      await new Promise<void>((resolve, reject) => execFile(process.execPath, [smoke, 'http://127.0.0.1:9333', base + access.openPath, join(workdir, 'editor.html')],
+        { encoding: 'utf8', maxBuffer: 64 << 20 }, (error, _out, details) => { writeFileSync(join(workdir, 'browser.log'), details); return error ? reject(new Error(`browser: ${details.trim().split('\n').at(-1)}`)) : resolve(); }));
+      const [tab] = (await (await fetch('http://127.0.0.1:9333/json/list')).json() as { type: string; webSocketDebuggerUrl: string }[]).filter(row => row.type === 'page');
+      const picture = await new Promise<string>((resolve, reject) => {
+        const devtools = new WebSocket(tab!.webSocketDebuggerUrl);
+        devtools.onopen = () => devtools.send(JSON.stringify({ id: 1, method: 'Page.captureScreenshot' }));
+        devtools.onmessage = event => { const answer = JSON.parse(String(event.data)); if (answer.id === 1) { devtools.close(); resolve(answer.result.data); } };
+        devtools.onerror = () => reject(new Error('screenshot'));
+      });
+      writeFileSync(join(workdir, `vscode-${automatic}.png`), Buffer.from(picture, 'base64'));
+      const session = await db.workspaceSession.findUniqueOrThrow({ where: { id } });
+      assert.equal(session.status, 'RUNNING');
+      assert.equal(session.expiresAt.getTime() - session.startedAt!.getTime(), 300_000);
+      say(`  VS Code open in a real browser after ${readFileSync(join(workdir, 'browser.log'), 'utf8').match(/workbench_seconds=(\d+)/)![1]} s, full five minutes granted`);
+      chrome.kill();
+      await renter.call('POST', `/workspace-sessions/${id}/stop`, {});
+      await released(id);
+      await until('allocation released', 60, async () => await db.acceleratorAllocation.count({ where: { bookingId, status: 'RELEASED' } }) === 1);
+      assert.equal(execFileSync('docker', ['ps', '-aq', '--filter', 'name=^essai-gpubnb-dev-'], { encoding: 'utf8' }).trim(), '');
+      assert.equal(execFileSync('docker', ['volume', 'ls', '-q', '--filter', 'name=^essai-'], { encoding: 'utf8' }).trim(), '');
+      say('  containers and files erased, card rentable again');
+    }
+    say('SCENARIO calculation right after VS Code');
+    const id = await rent();
+    await compute(id);
     await renter.call('POST', `/workspace-sessions/${id}/stop`, {});
     await released(id);
   }

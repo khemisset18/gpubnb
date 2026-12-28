@@ -885,6 +885,25 @@ class StopNormalTests(unittest.TestCase):
         self.assertTrue(stopped_calls[0][2]["cleaned"])  # type: ignore[index]
 
 
+class DiskGuardStopTests(unittest.TestCase):
+    def test_a_space_stopped_by_the_disk_guard_is_erased_and_never_restarted(self) -> None:
+        docker, api = FakeDocker(), FakeApi()
+        api.sessions = [{"id": "sess-1", "status": "RUNNING", "expiresAt": _future(), "connectionMetadata": {}}]
+        supervisor = make_supervisor(docker, api)
+        supervisor._reconcile_sessions()
+        container, volume = names_for_session("sess-1")
+        self.assertIn(container, docker.containers)
+
+        supervisor.disk_guard.blocked.add("sess-1")
+        supervisor._reconcile_sessions()
+        supervisor._reconcile_sessions()
+
+        self.assertNotIn(container, docker.containers)
+        self.assertNotIn(volume, docker.volumes)
+        stopped = [c for c in api.calls if c[0].endswith("/stopped")]
+        self.assertTrue(stopped and all(c[2]["cleaned"] for c in stopped))  # type: ignore[index]
+
+
 class ExpirationTests(unittest.TestCase):
     def test_expired_session_is_stopped_without_a_stop_request(self) -> None:
         docker, api = FakeDocker(), FakeApi()

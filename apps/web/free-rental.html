@@ -21,6 +21,9 @@
     <section id="freeRequestSection" hidden>
       <h2>Louer la carte</h2>
       <form id="freeRequest">
+        <label for="freeSpace">Que voulez-vous ouvrir ?</label>
+        <select id="freeSpace"><option value="compute">Calcul simple</option></select>
+        <p id="freeSpaceNote" class="muted"></p>
         <label for="freeDuration">Durée en minutes (5 à 1 600)</label>
         <input id="freeDuration" required type="number" step="1" min="5" max="1600" value="30">
         <label for="freeStart">Début (laissez vide pour commencer maintenant)</label>
