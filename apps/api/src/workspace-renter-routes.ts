@@ -13,6 +13,7 @@ import { registerWorkspaceGatewayRoutes } from './workspace-gateway.js';
 import { isWorkspaceGatewayLive } from './workspace-gateway-liveness.js';
 import { ensureCompatibleMachineWorkspace } from './machine-workspace-catalog.js';
 import { runBookingTransaction } from './booking-transaction-retry.js';
+import { FREE_EDITOR_SPACES } from './free-rental-request-service.js';
 
 export function safeConnection(metadata: unknown): { ready: boolean; gatewayPath: string | null } {
   if (!metadata || typeof metadata !== 'object') return { ready: false, gatewayPath: null };
@@ -50,6 +51,12 @@ export function preparationPhase(status: WorkspaceSessionStatus, step: string | 
   if (jobStatus === JobStatus.PREPARING || jobStatus === JobStatus.RUNNING) return 'STARTING_WORKSPACE';
   return 'WAITING_FOR_HOST';
 }
+
+// The Developer session, or the one space a free rental was made for.
+const editorSurface = { OR: [
+  { machineWorkspace: { workspace: { slug: 'developer' } } },
+  { machineWorkspace: { workspace: { slug: { in: [...FREE_EDITOR_SPACES] } } }, booking: { freeRentalRequest: { isNot: null } } },
+] } satisfies Prisma.WorkspaceSessionWhereInput;
 
 export function registerWorkspaceRenterRoutes(app: FastifyInstance, db: PrismaClient, redis: Redis): void {
   registerWorkspaceGatewayRoutes(app,db,redis);
@@ -1198,7 +1205,7 @@ export function registerWorkspaceRenterRoutes(app: FastifyInstance, db: PrismaCl
     // (ensureComputePreparation); scoping by workspace slug keeps that unrelated
     // session from ever being returned here.
     const row = await db.workspaceSession.findFirst({
-      where: { bookingId, renterId: session.userId, machineWorkspace: { workspace: { slug: 'developer' } } },
+      where: { bookingId, renterId: session.userId, ...editorSurface },
       select: {
         id: true, status: true, expiresAt: true, preparationProgress: true, preparationStep: true,
         preparationAttempts: true, preparationRequestedAt: true, preparationStartedAt: true,
@@ -1258,7 +1265,7 @@ export function registerWorkspaceRenterRoutes(app: FastifyInstance, db: PrismaCl
     if (!session) return;
     const bookingId = String((request.params as { bookingId?: string }).bookingId || '');
     const row = await db.workspaceSession.findFirst({
-      where: { bookingId, renterId: session.userId, machineWorkspace: { workspace: { slug: 'developer' } } },
+      where: { bookingId, renterId: session.userId, ...editorSurface },
       select: {
         id: true, renterId: true, status: true, expiresAt: true, connectionMetadata: true, gatewayLastSeenAt: true,
         machine: { select: { connectivity: true, operational: true, moderationStatus: true, lastHeartbeatAt: true } },

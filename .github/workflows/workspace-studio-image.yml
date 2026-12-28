@@ -1,0 +1,60 @@
+name: Studio Workspace image
+# Data, AI, Video, Audio and Security Lab spaces: one image, free software only.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "workspaces/studio/**"
+      - ".github/workflows/workspace-studio-image.yml"
+  pull_request:
+    paths:
+      - "workspaces/studio/**"
+      - ".github/workflows/workspace-studio-image.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build-scan-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build immutable candidate (free licences and royalty-free codecs checked inside)
+        run: docker build --pull=false --tag gpubnb-studio:candidate workspaces/studio
+      - name: Prove every space that needs no graphics card, under the rental's own limits
+        run: |
+          python3 -m pip install --quiet ./agent
+          cd agent
+          python3 - <<'PY'
+          import subprocess
+          from gpubnb_agent.studio_space import STUDIO_GPU_SLUGS, STUDIO_SLUGS, health_command
+          for space in sorted(STUDIO_SLUGS - STUDIO_GPU_SLUGS):
+              result = subprocess.run(health_command("gpubnb-studio:candidate", space, None), capture_output=True, text=True, timeout=120)
+              print(result.stdout, result.stderr)
+              assert result.returncode == 0 and f"gpubnb_space_ok:{space}" in result.stdout, space
+          PY
+      - name: Open the editor of a space without network, as a rental does
+        run: |
+          docker run -d --name studio --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --pids-limit=512 --memory=4g --cpus=2 --tmpfs=/tmp:rw,noexec,nosuid,size=256m \
+            --tmpfs=/home/coder:rw,exec,nosuid,size=512m,uid=1000,gid=1000,mode=0700 \
+            --mount type=volume,target=/workspace gpubnb-studio:candidate ai
+          for _ in $(seq 60); do docker exec studio curl -fsS http://127.0.0.1:3000/healthz && ready=1 && break; sleep 1; done
+          docker logs studio
+          test "${ready:-}" = 1
+          docker exec studio test -f /workspace/essai.py
+          docker rm -fv studio
+      - name: Scan high and critical vulnerabilities
+        run: |
+          docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.66.0 image \
+            --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --timeout 15m gpubnb-studio:candidate
+      - name: Publish commit-addressed image
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
+          IMAGE="ghcr.io/${{ github.repository_owner }}/gpubnb-studio:${{ github.sha }}"
+          docker tag gpubnb-studio:candidate "$IMAGE"
+          docker push "$IMAGE"
+          docker inspect --format='Published {{index .RepoDigests 0}}' "$IMAGE" | tee -a "$GITHUB_STEP_SUMMARY"

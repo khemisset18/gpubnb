@@ -1,0 +1,21 @@
+Licence report, image ghcr.io/khemisset18/gpubnb-studio@sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483
+Built from workspaces/studio at 92a00ddbc62614dd8339c56f5260949e26663f4f by .github/workflows/workspace-studio-image.yml
+(run 52262323693), which also found no fixable HIGH or CRITICAL vulnerability.
+Base: ghcr.io/khemisset18/gpubnb-developer@sha256:d0030e51ed51cf763f821f5d0c8ca6a3a73ff4c9010d2f5a350318a07f3a4181, which has its own report.
+
+Content, read in the published image on 2026-12-28:
+- Ubuntu 24.04.5: 368 packages, none from multiverse, restricted, non-free or contrib. Every
+  package has its copyright file except code-server (MIT, own LICENSE file). They include
+  NumPy, pandas, SciPy, scikit-learn, Matplotlib, tshark, YARA and radare2.
+- tinygrad 0.15.0 (MIT), installed from a pinned archive digest. It drives the card through
+  the display driver of the host: no CUDA toolkit, no PyTorch, no NVIDIA file in the image.
+- FFmpeg 8.1.4, built from the pinned source archive, LGPL-2.1-or-later configuration, with
+  VP8, VP9, AV1, Theora, FFV1, PNG, Opus, Vorbis, FLAC and PCM only. No H.264, H.265, AAC or MP3
+  encoder or decoder; the build fails if one appears.
+- No GitHub Copilot file.
+
+Not established here: the declared licences were not compared with the source of each module,
+no patent search was made, and the right to offer third parties the use of the NVIDIA GeForce
+driver, or of Docker Desktop, on the host was not reviewed. This report therefore supports a
+free, non-commercial experiment only. It is not a Zero Royalty approval and must not be cited
+for the OPEN or LICENSED profile, or for the commercial offer.

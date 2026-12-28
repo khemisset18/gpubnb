@@ -42,7 +42,14 @@ test('the shipped registry allows only the free experiment on the exact card, dr
   assert.equal(editor.allowed && editor.bound.imageDigest, 'sha256:d0030e51ed51cf763f821f5d0c8ca6a3a73ff4c9010d2f5a350318a07f3a4181');
   assert.equal(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, quotedLamports: 1n, workspaceSlug: 'developer' }, NOW).allowed, false);
   assert.equal(decideLaunch(installed, 'OPEN', { ...zero, workspaceSlug: 'developer' }, NOW).allowed, false);
-  for (const workspaceSlug of ['data', 'ai', 'video', 'audio', 'api', 'mobile', 'security-lab', 'vm-gpu']) {
+  // The five spaces of the free-software image that was read and run: only for free too.
+  for (const workspaceSlug of ['data', 'ai', 'video', 'audio', 'security-lab']) {
+    const space = decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug }, NOW);
+    assert.equal(space.allowed && space.bound.imageDigest, 'sha256:839efa6ee4c5713a4588adf3c786f7d4c04caf5b5a6928589270f35499596483');
+    assert.equal(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, quotedLamports: 1n, workspaceSlug }, NOW).allowed, false);
+    assert.equal(decideLaunch(installed, 'OPEN', { ...zero, workspaceSlug }, NOW).allowed, false);
+  }
+  for (const workspaceSlug of ['api', 'mobile', 'creator', 'cad', 'cloud-desktop', 'gaming', 'vm-gpu']) {
     deny(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug }, NOW), 'engine_not_qualified');
   }
 });

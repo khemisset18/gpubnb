@@ -6,7 +6,9 @@ import {
 } from './free-rental-request.js';
 
 type Db = Pick<PrismaClient, '$transaction'>;
-export const FREE_RENTAL_SPACES = ['compute', 'developer'] as const;
+export const FREE_RENTAL_SPACES = ['compute', 'developer', 'data', 'ai', 'video', 'audio', 'security-lab'] as const;
+// Spaces that open in VS Code and run the renter's own programs.
+export const FREE_EDITOR_SPACES = ['developer', 'data', 'ai', 'video', 'audio', 'security-lab'] as const;
 export type FreeRentalSpace = typeof FREE_RENTAL_SPACES[number];
 const transaction = {isolationLevel: Prisma.TransactionIsolationLevel.Serializable} as const;
 const listingSelect = {
@@ -129,7 +131,7 @@ export function persistFreeRentalDecision(db: Db, input: {
       const allocated = await admitAndAllocate(tx, {requestId: row.id, listingId: row.listingId, renterId: row.renterId,
         acceleratorId, startsAtMs: decision.startsAtMs, endsAtMs: decision.endsAtMs,
         durationMinutes: row.durationMinutes, quotedLamports: 0n,
-        workspaceSlug: row.workspaceSlug === 'developer' ? 'developer' : 'compute'});
+        workspaceSlug: row.workspaceSlug as FreeRentalSpace}); // The database only accepts known spaces.
       bookingId = typeof allocated === 'string' ? allocated : allocated.bookingId;
       const reservedEndsAtMs = typeof allocated === 'string' ? decision.endsAtMs : allocated.reservedEndsAtMs;
       if (!Number.isSafeInteger(reservedEndsAtMs) || reservedEndsAtMs < decision.endsAtMs

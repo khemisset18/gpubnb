@@ -3,7 +3,7 @@
  "dataLicense": "CC0-1.0",
  "SPDXID": "SPDXRef-DOCUMENT",
  "name": "gpubnb-zero-royalty-registry",
- "documentNamespace": "https://github.com/khemisset18/gpubnb/compliance/license-registry/afd8ec55-2bab-5ed0-8264-1aaa9665ab7a",
+ "documentNamespace": "https://github.com/khemisset18/gpubnb/compliance/license-registry/56a6a680-4490-51a3-8efe-1fb7816acee2",
  "creationInfo": {
   "created": "2026-12-13T00:00:00Z",
   "creators": [
@@ -17007,6 +17007,17 @@
   },
   {
    "SPDXID": "SPDXRef-C1018",
+   "name": "https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz",
+   "versionInfo": "NOASSERTION",
+   "downloadLocation": "https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz",
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "NOASSERTION",
+   "copyrightText": "NOASSERTION",
+   "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
+  },
+  {
+   "SPDXID": "SPDXRef-C1019",
    "name": "https://files.pythonhosted.org/packages/3a/cf/a6ddb755d7f38cd69ca1dd8d7720963cd2f9ff0b15ec9e5ae175910add51/lief-0.12.3-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://files.pythonhosted.org/packages/3a/cf/a6ddb755d7f38cd69ca1dd8d7720963cd2f9ff0b15ec9e5ae175910add51/lief-0.12.3-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
@@ -17017,7 +17028,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1019",
+   "SPDXID": "SPDXRef-C1020",
    "name": "https://github.com/dogecoin/dogecoin/releases/download/v1.14.8/dogecoin-1.14.8-x86_64-linux-gnu.tar.gz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/dogecoin/dogecoin/releases/download/v1.14.8/dogecoin-1.14.8-x86_64-linux-gnu.tar.gz",
@@ -17028,7 +17039,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1020",
+   "SPDXID": "SPDXRef-C1021",
    "name": "https://github.com/dogecoin/dogecoin/releases/download/v1.14.9/dogecoin-1.14.9-x86_64-linux-gnu.tar.gz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/dogecoin/dogecoin/releases/download/v1.14.9/dogecoin-1.14.9-x86_64-linux-gnu.tar.gz",
@@ -17039,7 +17050,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1021",
+   "SPDXID": "SPDXRef-C1022",
    "name": "https://github.com/libexpat/libexpat/releases/download/R_2_6_2/expat-2.6.2.tar.bz2",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/libexpat/libexpat/releases/download/R_2_6_2/expat-2.6.2.tar.bz2",
@@ -17050,7 +17061,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1022",
+   "SPDXID": "SPDXRef-C1023",
    "name": "https://github.com/Lolliedieb/lolMiner-releases/releases/download/1.98a/lolMiner_v1.98a_Lin64.tar.gz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/Lolliedieb/lolMiner-releases/releases/download/1.98a/lolMiner_v1.98a_Lin64.tar.gz",
@@ -17061,7 +17072,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1023",
+   "SPDXID": "SPDXRef-C1024",
    "name": "https://github.com/Lolliedieb/lolMiner-releases/releases/download/1.98a/lolMiner_v1.98a_Win64.zip",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/Lolliedieb/lolMiner-releases/releases/download/1.98a/lolMiner_v1.98a_Win64.zip",
@@ -17072,7 +17083,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (EVIDENCE_MISSING:none, RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED, UNQUALIFIED_DOWNLOAD)"
   },
   {
-   "SPDXID": "SPDXRef-C1024",
+   "SPDXID": "SPDXRef-C1025",
    "name": "https://github.com/madler/zlib/releases/download/v1.3/zlib-1.3.tar.gz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/madler/zlib/releases/download/v1.3/zlib-1.3.tar.gz",
@@ -17083,7 +17094,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1025",
+   "SPDXID": "SPDXRef-C1026",
    "name": "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
@@ -17094,7 +17105,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1026",
+   "SPDXID": "SPDXRef-C1027",
    "name": "https://go.dev/dl/go1.26.10.linux-amd64.tar.gz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://go.dev/dl/go1.26.10.linux-amd64.tar.gz",
@@ -17105,7 +17116,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1027",
+   "SPDXID": "SPDXRef-C1028",
    "name": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
@@ -17116,7 +17127,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1028",
+   "SPDXID": "SPDXRef-C1029",
    "name": "https://zlib.net/fossils/zlib-1.3.tar.gz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://zlib.net/fossils/zlib-1.3.tar.gz",
@@ -17127,7 +17138,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1029",
+   "SPDXID": "SPDXRef-C1030",
    "name": "BasicSwap (XMR adaptor-signature swaps)",
    "versionInfo": "ba9db2e55f6a",
    "downloadLocation": "https://github.com/basicswap/basicswap",
@@ -17138,7 +17149,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1030",
+   "SPDXID": "SPDXRef-C1031",
    "name": "Bitcoin Cash Node",
    "versionInfo": "29.2.0",
    "downloadLocation": "https://gitlab.com/bitcoin-cash-node/bitcoin-cash-node",
@@ -17149,7 +17160,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1031",
+   "SPDXID": "SPDXRef-C1032",
    "name": "Bitcoin Core",
    "versionInfo": "31.1",
    "downloadLocation": "https://github.com/bitcoin/bitcoin",
@@ -17160,7 +17171,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1032",
+   "SPDXID": "SPDXRef-C1033",
    "name": "Dogecoin Core",
    "versionInfo": "1.14.9",
    "downloadLocation": "https://github.com/dogecoin/dogecoin",
@@ -17171,7 +17182,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1033",
+   "SPDXID": "SPDXRef-C1034",
    "name": "Litecoin Core",
    "versionInfo": "0.21.5.8",
    "downloadLocation": "https://github.com/litecoin-project/litecoin",
@@ -17182,7 +17193,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1034",
+   "SPDXID": "SPDXRef-C1035",
    "name": "Monero node and wallet RPC",
    "versionInfo": "0.18.5.5",
    "downloadLocation": "https://github.com/monero-project/monero",
@@ -17193,7 +17204,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1035",
+   "SPDXID": "SPDXRef-C1036",
    "name": "Pearl node (pearld)",
    "versionInfo": "1.6.3",
    "downloadLocation": "https://github.com/pearl-research-labs/pearl",
@@ -17204,7 +17215,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1036",
+   "SPDXID": "SPDXRef-C1037",
    "name": "Zebra (Zcash node)",
    "versionInfo": "8.0.1",
    "downloadLocation": "https://github.com/ZcashFoundation/zebra",
@@ -17215,7 +17226,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1037",
+   "SPDXID": "SPDXRef-C1038",
    "name": "CubeCL (Rust GPU kernels: wgpu/Vulkan, HIP, CUDA back ends)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/tracel-ai/cubecl",
@@ -17226,7 +17237,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: CONDITIONAL (MISSING_NOTICE:workspace-image)"
   },
   {
-   "SPDXID": "SPDXRef-C1038",
+   "SPDXID": "SPDXRef-C1039",
    "name": "IREE (MLIR compiler and runtime: Vulkan, CPU, ROCm/HIP and CUDA HAL back ends)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/iree-org/iree",
@@ -17237,7 +17248,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: CONDITIONAL (MISSING_NOTICE:workspace-image)"
   },
   {
-   "SPDXID": "SPDXRef-C1039",
+   "SPDXID": "SPDXRef-C1040",
    "name": "Khronos OpenCL ICD loader",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/KhronosGroup/OpenCL-ICD-Loader",
@@ -17248,7 +17259,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: CONDITIONAL (MISSING_NOTICE:workspace-image)"
   },
   {
-   "SPDXID": "SPDXRef-C1040",
+   "SPDXID": "SPDXRef-C1041",
    "name": "PoCL (portable OpenCL: CPU, Vulkan, Level Zero, remote)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/pocl/pocl",
@@ -17259,7 +17270,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: CONDITIONAL (MISSING_NOTICE:workspace-image)"
   },
   {
-   "SPDXID": "SPDXRef-C1041",
+   "SPDXID": "SPDXRef-C1042",
    "name": "Khronos Vulkan loader",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/KhronosGroup/Vulkan-Loader",
@@ -17270,7 +17281,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: CONDITIONAL (MISSING_NOTICE:workspace-image)"
   },
   {
-   "SPDXID": "SPDXRef-C1042",
+   "SPDXID": "SPDXRef-C1043",
    "name": "Mesa 3D 26.2.8 (RADV, ANV, NVK, Rusticl OpenCL, Gallium)",
    "versionInfo": "26.2.8",
    "downloadLocation": "https://gitlab.freedesktop.org/mesa/mesa",
@@ -17287,7 +17298,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (MISSING_NOTICE:iso, MISSING_NOTICE:workspace-image, MISSING_SOURCE:corresponding-source, UNKNOWN_LICENSE:MIT AND Apache-2.0 AND BSL-1.0 AND SGI-B-2.0 AND GPL-2.0-only WITH Linux-syscall-note AND GPL-1.0-or-later)"
   },
   {
-   "SPDXID": "SPDXRef-C1043",
+   "SPDXID": "SPDXRef-C1044",
    "name": "NVIDIA open GPU kernel modules",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/NVIDIA/open-gpu-kernel-modules",
@@ -17298,7 +17309,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1044",
+   "SPDXID": "SPDXRef-C1045",
    "name": "NVIDIA Linux driver (proprietary user space, GSP firmware, kernel modules as shipped)",
    "versionInfo": "620.73.04",
    "downloadLocation": "http://archive.ubuntu.com/ubuntu/pool/restricted/n/nvidia-graphics-drivers-620/",
@@ -17315,7 +17326,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (HOSTING_RESTRICTED:rental, HOSTING_RESTRICTED:thirdPartyHosting, RIGHT_CONDITIONAL:binaryDistribution, RIGHT_CONDITIONAL:commercialUse, RIGHT_CONDITIONAL:imageDistribution, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:remoteAccess)"
   },
   {
-   "SPDXID": "SPDXRef-C1045",
+   "SPDXID": "SPDXRef-C1046",
    "name": "AMD GPU firmware (amdgpu) in linux-firmware",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://gitlab.com/kernel-firmware/linux-firmware",
@@ -17326,7 +17337,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (MISSING_NOTICE:iso, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution)"
   },
   {
-   "SPDXID": "SPDXRef-C1046",
+   "SPDXID": "SPDXRef-C1047",
    "name": "Intel GPU firmware (GuC, HuC, DMC, GSC) for i915 and xe",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://gitlab.com/kernel-firmware/linux-firmware",
@@ -17337,7 +17348,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (MISSING_NOTICE:iso, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution)"
   },
   {
-   "SPDXID": "SPDXRef-C1047",
+   "SPDXID": "SPDXRef-C1048",
    "name": "NVIDIA GPU firmware in linux-firmware (GSP, signed gr/sec2/acr firmware used by nouveau)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://gitlab.com/kernel-firmware/linux-firmware",
@@ -17348,7 +17359,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (HOSTING_RESTRICTED:rental, HOSTING_RESTRICTED:thirdPartyHosting, RIGHT_CONDITIONAL:binaryDistribution, RIGHT_CONDITIONAL:commercialUse, RIGHT_CONDITIONAL:imageDistribution, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:remoteAccess, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1048",
+   "SPDXID": "SPDXRef-C1049",
    "name": "AMD radeon microcode (linux-firmware radeon/, pre-GCN and early GCN GPUs)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://gitlab.com/kernel-firmware/linux-firmware",
@@ -17359,7 +17370,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (MISSING_NOTICE:iso, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution)"
   },
   {
-   "SPDXID": "SPDXRef-C1049",
+   "SPDXID": "SPDXRef-C1050",
    "name": "Intel Graphics Compute Runtime (OpenCL, Level Zero)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/intel/compute-runtime",
@@ -17370,7 +17381,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (MISSING_NOTICE:workspace-image, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1050",
+   "SPDXID": "SPDXRef-C1051",
    "name": "NVIDIA Container Toolkit",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/NVIDIA/nvidia-container-toolkit",
@@ -17381,7 +17392,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1051",
+   "SPDXID": "SPDXRef-C1052",
    "name": "NVIDIA CUDA Toolkit / runtime",
    "versionInfo": "12.9.79 (licence carrier); images use CUDA 12.x",
    "downloadLocation": "https://pypi.org/project/nvidia-cuda-runtime-cu12/12.9.79/",
@@ -17398,7 +17409,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (BLOCKED_LICENSE:LicenseRef-NVIDIA-Proprietary, HOSTING_RESTRICTED:rental, RIGHT_CONDITIONAL:binaryDistribution, RIGHT_CONDITIONAL:commercialUse, RIGHT_CONDITIONAL:imageDistribution, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:thirdPartyHosting)"
   },
   {
-   "SPDXID": "SPDXRef-C1052",
+   "SPDXID": "SPDXRef-C1053",
    "name": "NVIDIA cuDNN, TensorRT, NCCL, Video Codec SDK (NVENC/NVDEC)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://developer.nvidia.com/",
@@ -17409,7 +17420,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (EVIDENCE_MISSING:none, RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1053",
+   "SPDXID": "SPDXRef-C1054",
    "name": "AMD ROCm (HIP, rocBLAS, MIOpen, …)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/ROCm/ROCm",
@@ -17420,7 +17431,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:mixed: MIT meta-repository, per-component licences, some proprietary components, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1054",
+   "SPDXID": "SPDXRef-C1055",
    "name": "Mesa (NVK, RADV, RadeonSI, ANV, Iris, Rusticl, llvmpipe)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://gitlab.freedesktop.org/mesa/mesa",
@@ -17431,7 +17442,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (EVIDENCE_MISSING:none, RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:MIT (declared upstream; not verified), UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1055",
+   "SPDXID": "SPDXRef-C1056",
    "name": "NVIDIA vGPU software",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "NOASSERTION",
@@ -17442,7 +17453,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (EVIDENCE_MISSING:none, RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1056",
+   "SPDXID": "SPDXRef-C1057",
    "name": "Linux kernel GPU drivers (nouveau, amdgpu, radeon, i915, xe) and KVM/VFIO",
    "versionInfo": "as shipped in the Debian linux-image of GPUbnb OS",
    "downloadLocation": "https://git.kernel.org/",
@@ -17453,7 +17464,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (MISSING_NOTICE:iso, MISSING_SOURCE:corresponding-source, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1057",
+   "SPDXID": "SPDXRef-C1058",
    "name": "lolMiner",
    "versionInfo": "1.98a",
    "downloadLocation": "https://github.com/Lolliedieb/lolMiner-releases",
@@ -17470,7 +17481,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (BLOCKED_LICENSE:LicenseRef-Proprietary, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution, RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, ROYALTY)"
   },
   {
-   "SPDXID": "SPDXRef-C1058",
+   "SPDXID": "SPDXRef-C1059",
    "name": "XMRig",
    "versionInfo": "6.26.0",
    "downloadLocation": "https://github.com/xmrig/xmrig/releases/tag/v6.26.0",
@@ -17487,7 +17498,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (MISSING_NOTICE:host-desktop, MISSING_SOURCE:corresponding-source, ROYALTY)"
   },
   {
-   "SPDXID": "SPDXRef-C1059",
+   "SPDXID": "SPDXRef-C1060",
    "name": "@aws-sdk/checksums",
    "versionInfo": "3.1000.29",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/checksums/-/checksums-3.1000.29.tgz",
@@ -17504,7 +17515,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1060",
+   "SPDXID": "SPDXRef-C1061",
    "name": "@aws-sdk/client-s3",
    "versionInfo": "3.1127.0",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/client-s3/-/client-s3-3.1127.0.tgz",
@@ -17521,7 +17532,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1061",
+   "SPDXID": "SPDXRef-C1062",
    "name": "@aws-sdk/core",
    "versionInfo": "3.977.9",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/core/-/core-3.977.9.tgz",
@@ -17538,7 +17549,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1062",
+   "SPDXID": "SPDXRef-C1063",
    "name": "@aws-sdk/credential-provider-env",
    "versionInfo": "3.972.70",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/credential-provider-env/-/credential-provider-env-3.972.70.tgz",
@@ -17555,7 +17566,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1063",
+   "SPDXID": "SPDXRef-C1064",
    "name": "@aws-sdk/credential-provider-http",
    "versionInfo": "3.972.72",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/credential-provider-http/-/credential-provider-http-3.972.72.tgz",
@@ -17572,7 +17583,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1064",
+   "SPDXID": "SPDXRef-C1065",
    "name": "@aws-sdk/credential-provider-ini",
    "versionInfo": "3.973.15",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/credential-provider-ini/-/credential-provider-ini-3.973.15.tgz",
@@ -17589,7 +17600,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1065",
+   "SPDXID": "SPDXRef-C1066",
    "name": "@aws-sdk/credential-provider-login",
    "versionInfo": "3.972.77",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/credential-provider-login/-/credential-provider-login-3.972.77.tgz",
@@ -17606,7 +17617,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1066",
+   "SPDXID": "SPDXRef-C1067",
    "name": "@aws-sdk/credential-provider-node",
    "versionInfo": "3.972.82",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/credential-provider-node/-/credential-provider-node-3.972.82.tgz",
@@ -17623,7 +17634,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1067",
+   "SPDXID": "SPDXRef-C1068",
    "name": "@aws-sdk/credential-provider-process",
    "versionInfo": "3.972.70",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/credential-provider-process/-/credential-provider-process-3.972.70.tgz",
@@ -17640,7 +17651,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1068",
+   "SPDXID": "SPDXRef-C1069",
    "name": "@aws-sdk/credential-provider-sso",
    "versionInfo": "3.973.14",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/credential-provider-sso/-/credential-provider-sso-3.973.14.tgz",
@@ -17657,7 +17668,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1069",
+   "SPDXID": "SPDXRef-C1070",
    "name": "@aws-sdk/credential-provider-web-identity",
    "versionInfo": "3.972.76",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/credential-provider-web-identity/-/credential-provider-web-identity-3.972.76.tgz",
@@ -17674,7 +17685,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1070",
+   "SPDXID": "SPDXRef-C1071",
    "name": "@aws-sdk/middleware-sdk-s3",
    "versionInfo": "3.972.75",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/middleware-sdk-s3/-/middleware-sdk-s3-3.972.75.tgz",
@@ -17691,7 +17702,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1071",
+   "SPDXID": "SPDXRef-C1072",
    "name": "@aws-sdk/nested-clients",
    "versionInfo": "3.997.44",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/nested-clients/-/nested-clients-3.997.44.tgz",
@@ -17708,7 +17719,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1072",
+   "SPDXID": "SPDXRef-C1073",
    "name": "@aws-sdk/signature-v4-multi-region",
    "versionInfo": "3.996.46",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/signature-v4-multi-region/-/signature-v4-multi-region-3.996.46.tgz",
@@ -17725,7 +17736,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1073",
+   "SPDXID": "SPDXRef-C1074",
    "name": "@aws-sdk/token-providers",
    "versionInfo": "3.1116.0",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/token-providers/-/token-providers-3.1116.0.tgz",
@@ -17742,7 +17753,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1074",
+   "SPDXID": "SPDXRef-C1075",
    "name": "@aws-sdk/types",
    "versionInfo": "3.974.5",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/types/-/types-3.974.5.tgz",
@@ -17759,7 +17770,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1075",
+   "SPDXID": "SPDXRef-C1076",
    "name": "@aws-sdk/xml-builder",
    "versionInfo": "3.972.40",
    "downloadLocation": "https://registry.npmjs.org/@aws-sdk/xml-builder/-/xml-builder-3.972.40.tgz",
@@ -17776,7 +17787,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1076",
+   "SPDXID": "SPDXRef-C1077",
    "name": "@aws/lambda-invoke-store",
    "versionInfo": "0.3.0",
    "downloadLocation": "https://registry.npmjs.org/@aws/lambda-invoke-store/-/lambda-invoke-store-0.3.0.tgz",
@@ -17793,7 +17804,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1077",
+   "SPDXID": "SPDXRef-C1078",
    "name": "@esbuild/aix-ppc64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/aix-ppc64/-/aix-ppc64-0.28.1.tgz",
@@ -17810,7 +17821,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1078",
+   "SPDXID": "SPDXRef-C1079",
    "name": "@esbuild/android-arm",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/android-arm/-/android-arm-0.28.1.tgz",
@@ -17827,7 +17838,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1079",
+   "SPDXID": "SPDXRef-C1080",
    "name": "@esbuild/android-arm64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/android-arm64/-/android-arm64-0.28.1.tgz",
@@ -17844,7 +17855,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1080",
+   "SPDXID": "SPDXRef-C1081",
    "name": "@esbuild/android-x64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/android-x64/-/android-x64-0.28.1.tgz",
@@ -17861,7 +17872,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1081",
+   "SPDXID": "SPDXRef-C1082",
    "name": "@esbuild/darwin-arm64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/darwin-arm64/-/darwin-arm64-0.28.1.tgz",
@@ -17878,7 +17889,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1082",
+   "SPDXID": "SPDXRef-C1083",
    "name": "@esbuild/darwin-x64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/darwin-x64/-/darwin-x64-0.28.1.tgz",
@@ -17895,7 +17906,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1083",
+   "SPDXID": "SPDXRef-C1084",
    "name": "@esbuild/freebsd-arm64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/freebsd-arm64/-/freebsd-arm64-0.28.1.tgz",
@@ -17912,7 +17923,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1084",
+   "SPDXID": "SPDXRef-C1085",
    "name": "@esbuild/freebsd-x64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/freebsd-x64/-/freebsd-x64-0.28.1.tgz",
@@ -17929,7 +17940,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1085",
+   "SPDXID": "SPDXRef-C1086",
    "name": "@esbuild/linux-arm",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/linux-arm/-/linux-arm-0.28.1.tgz",
@@ -17946,7 +17957,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1086",
+   "SPDXID": "SPDXRef-C1087",
    "name": "@esbuild/linux-arm64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/linux-arm64/-/linux-arm64-0.28.1.tgz",
@@ -17963,7 +17974,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1087",
+   "SPDXID": "SPDXRef-C1088",
    "name": "@esbuild/linux-ia32",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/linux-ia32/-/linux-ia32-0.28.1.tgz",
@@ -17980,7 +17991,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1088",
+   "SPDXID": "SPDXRef-C1089",
    "name": "@esbuild/linux-loong64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/linux-loong64/-/linux-loong64-0.28.1.tgz",
@@ -17997,7 +18008,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1089",
+   "SPDXID": "SPDXRef-C1090",
    "name": "@esbuild/linux-mips64el",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.28.1.tgz",
@@ -18014,7 +18025,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1090",
+   "SPDXID": "SPDXRef-C1091",
    "name": "@esbuild/linux-ppc64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/linux-ppc64/-/linux-ppc64-0.28.1.tgz",
@@ -18031,7 +18042,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1091",
+   "SPDXID": "SPDXRef-C1092",
    "name": "@esbuild/linux-riscv64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/linux-riscv64/-/linux-riscv64-0.28.1.tgz",
@@ -18048,7 +18059,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1092",
+   "SPDXID": "SPDXRef-C1093",
    "name": "@esbuild/linux-s390x",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/linux-s390x/-/linux-s390x-0.28.1.tgz",
@@ -18065,7 +18076,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1093",
+   "SPDXID": "SPDXRef-C1094",
    "name": "@esbuild/linux-x64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.1.tgz",
@@ -18082,7 +18093,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1094",
+   "SPDXID": "SPDXRef-C1095",
    "name": "@esbuild/netbsd-arm64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/netbsd-arm64/-/netbsd-arm64-0.28.1.tgz",
@@ -18099,7 +18110,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1095",
+   "SPDXID": "SPDXRef-C1096",
    "name": "@esbuild/netbsd-x64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/netbsd-x64/-/netbsd-x64-0.28.1.tgz",
@@ -18116,7 +18127,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1096",
+   "SPDXID": "SPDXRef-C1097",
    "name": "@esbuild/openbsd-arm64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/openbsd-arm64/-/openbsd-arm64-0.28.1.tgz",
@@ -18133,7 +18144,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1097",
+   "SPDXID": "SPDXRef-C1098",
    "name": "@esbuild/openbsd-x64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/openbsd-x64/-/openbsd-x64-0.28.1.tgz",
@@ -18150,7 +18161,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1098",
+   "SPDXID": "SPDXRef-C1099",
    "name": "@esbuild/openharmony-arm64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/openharmony-arm64/-/openharmony-arm64-0.28.1.tgz",
@@ -18167,7 +18178,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1099",
+   "SPDXID": "SPDXRef-C1100",
    "name": "@esbuild/sunos-x64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/sunos-x64/-/sunos-x64-0.28.1.tgz",
@@ -18184,7 +18195,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1100",
+   "SPDXID": "SPDXRef-C1101",
    "name": "@esbuild/win32-arm64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/win32-arm64/-/win32-arm64-0.28.1.tgz",
@@ -18201,7 +18212,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1101",
+   "SPDXID": "SPDXRef-C1102",
    "name": "@esbuild/win32-ia32",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/win32-ia32/-/win32-ia32-0.28.1.tgz",
@@ -18218,7 +18229,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1102",
+   "SPDXID": "SPDXRef-C1103",
    "name": "@esbuild/win32-x64",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.28.1.tgz",
@@ -18235,7 +18246,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1103",
+   "SPDXID": "SPDXRef-C1104",
    "name": "@fastify/accept-negotiator",
    "versionInfo": "2.0.1",
    "downloadLocation": "https://registry.npmjs.org/@fastify/accept-negotiator/-/accept-negotiator-2.0.1.tgz",
@@ -18252,7 +18263,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1104",
+   "SPDXID": "SPDXRef-C1105",
    "name": "@fastify/ajv-compiler",
    "versionInfo": "4.0.5",
    "downloadLocation": "https://registry.npmjs.org/@fastify/ajv-compiler/-/ajv-compiler-4.0.5.tgz",
@@ -18269,7 +18280,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1105",
+   "SPDXID": "SPDXRef-C1106",
    "name": "@fastify/ajv-compiler",
    "versionInfo": "4.0.6",
    "downloadLocation": "https://registry.npmjs.org/@fastify/ajv-compiler/-/ajv-compiler-4.0.6.tgz",
@@ -18286,7 +18297,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1106",
+   "SPDXID": "SPDXRef-C1107",
    "name": "@fastify/cookie",
    "versionInfo": "11.1.2",
    "downloadLocation": "https://registry.npmjs.org/@fastify/cookie/-/cookie-11.1.2.tgz",
@@ -18303,7 +18314,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1107",
+   "SPDXID": "SPDXRef-C1108",
    "name": "@fastify/error",
    "versionInfo": "4.2.0",
    "downloadLocation": "https://registry.npmjs.org/@fastify/error/-/error-4.2.0.tgz",
@@ -18320,7 +18331,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1108",
+   "SPDXID": "SPDXRef-C1109",
    "name": "@fastify/fast-json-stringify-compiler",
    "versionInfo": "5.1.0",
    "downloadLocation": "https://registry.npmjs.org/@fastify/fast-json-stringify-compiler/-/fast-json-stringify-compiler-5.1.0.tgz",
@@ -18337,7 +18348,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1109",
+   "SPDXID": "SPDXRef-C1110",
    "name": "@fastify/forwarded",
    "versionInfo": "3.0.1",
    "downloadLocation": "https://registry.npmjs.org/@fastify/forwarded/-/forwarded-3.0.1.tgz",
@@ -18354,7 +18365,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1110",
+   "SPDXID": "SPDXRef-C1111",
    "name": "@fastify/helmet",
    "versionInfo": "13.1.0",
    "downloadLocation": "https://registry.npmjs.org/@fastify/helmet/-/helmet-13.1.0.tgz",
@@ -18371,7 +18382,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1111",
+   "SPDXID": "SPDXRef-C1112",
    "name": "@fastify/merge-json-schemas",
    "versionInfo": "0.2.1",
    "downloadLocation": "https://registry.npmjs.org/@fastify/merge-json-schemas/-/merge-json-schemas-0.2.1.tgz",
@@ -18388,7 +18399,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1112",
+   "SPDXID": "SPDXRef-C1113",
    "name": "@fastify/proxy-addr",
    "versionInfo": "5.1.0",
    "downloadLocation": "https://registry.npmjs.org/@fastify/proxy-addr/-/proxy-addr-5.1.0.tgz",
@@ -18405,7 +18416,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1113",
+   "SPDXID": "SPDXRef-C1114",
    "name": "@fastify/rate-limit",
    "versionInfo": "10.3.0",
    "downloadLocation": "https://registry.npmjs.org/@fastify/rate-limit/-/rate-limit-10.3.0.tgz",
@@ -18422,7 +18433,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1114",
+   "SPDXID": "SPDXRef-C1115",
    "name": "@fastify/send",
    "versionInfo": "4.2.1",
    "downloadLocation": "https://registry.npmjs.org/@fastify/send/-/send-4.2.1.tgz",
@@ -18439,7 +18450,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1115",
+   "SPDXID": "SPDXRef-C1116",
    "name": "@fastify/static",
    "versionInfo": "10.1.12",
    "downloadLocation": "https://registry.npmjs.org/@fastify/static/-/static-10.1.12.tgz",
@@ -18456,7 +18467,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1116",
+   "SPDXID": "SPDXRef-C1117",
    "name": "@ioredis/commands",
    "versionInfo": "1.10.0",
    "downloadLocation": "https://registry.npmjs.org/@ioredis/commands/-/commands-1.10.0.tgz",
@@ -18473,7 +18484,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1117",
+   "SPDXID": "SPDXRef-C1118",
    "name": "@isaacs/nonrecursive-glob-match",
    "versionInfo": "1.1.0",
    "downloadLocation": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
@@ -18490,7 +18501,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1118",
+   "SPDXID": "SPDXRef-C1119",
    "name": "@lukeed/ms",
    "versionInfo": "2.0.2",
    "downloadLocation": "https://registry.npmjs.org/@lukeed/ms/-/ms-2.0.2.tgz",
@@ -18507,7 +18518,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1119",
+   "SPDXID": "SPDXRef-C1120",
    "name": "@pinojs/redact",
    "versionInfo": "0.4.0",
    "downloadLocation": "https://registry.npmjs.org/@pinojs/redact/-/redact-0.4.0.tgz",
@@ -18524,7 +18535,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1120",
+   "SPDXID": "SPDXRef-C1121",
    "name": "@prisma/client",
    "versionInfo": "6.19.3",
    "downloadLocation": "https://registry.npmjs.org/@prisma/client/-/client-6.19.3.tgz",
@@ -18541,7 +18552,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1121",
+   "SPDXID": "SPDXRef-C1122",
    "name": "@prisma/config",
    "versionInfo": "6.19.3",
    "downloadLocation": "https://registry.npmjs.org/@prisma/config/-/config-6.19.3.tgz",
@@ -18558,7 +18569,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1122",
+   "SPDXID": "SPDXRef-C1123",
    "name": "@prisma/debug",
    "versionInfo": "6.19.3",
    "downloadLocation": "https://registry.npmjs.org/@prisma/debug/-/debug-6.19.3.tgz",
@@ -18575,7 +18586,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1123",
+   "SPDXID": "SPDXRef-C1124",
    "name": "@prisma/engines-version",
    "versionInfo": "7.1.1-3.c2990dca591cba766e3b7ef5d9e8a84796e47ab7",
    "downloadLocation": "https://registry.npmjs.org/@prisma/engines-version/-/engines-version-7.1.1-3.c2990dca591cba766e3b7ef5d9e8a84796e47ab7.tgz",
@@ -18592,7 +18603,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1124",
+   "SPDXID": "SPDXRef-C1125",
    "name": "@prisma/engines",
    "versionInfo": "6.19.3",
    "downloadLocation": "https://registry.npmjs.org/@prisma/engines/-/engines-6.19.3.tgz",
@@ -18609,7 +18620,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1125",
+   "SPDXID": "SPDXRef-C1126",
    "name": "@prisma/fetch-engine",
    "versionInfo": "6.19.3",
    "downloadLocation": "https://registry.npmjs.org/@prisma/fetch-engine/-/fetch-engine-6.19.3.tgz",
@@ -18626,7 +18637,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1126",
+   "SPDXID": "SPDXRef-C1127",
    "name": "@prisma/get-platform",
    "versionInfo": "6.19.3",
    "downloadLocation": "https://registry.npmjs.org/@prisma/get-platform/-/get-platform-6.19.3.tgz",
@@ -18643,7 +18654,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1127",
+   "SPDXID": "SPDXRef-C1128",
    "name": "@rollup/rollup-android-arm-eabi",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-android-arm-eabi/-/rollup-android-arm-eabi-4.62.2.tgz",
@@ -18660,7 +18671,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1128",
+   "SPDXID": "SPDXRef-C1129",
    "name": "@rollup/rollup-android-arm64",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-android-arm64/-/rollup-android-arm64-4.62.2.tgz",
@@ -18677,7 +18688,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1129",
+   "SPDXID": "SPDXRef-C1130",
    "name": "@rollup/rollup-darwin-arm64",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-darwin-arm64/-/rollup-darwin-arm64-4.62.2.tgz",
@@ -18694,7 +18705,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1130",
+   "SPDXID": "SPDXRef-C1131",
    "name": "@rollup/rollup-darwin-x64",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-darwin-x64/-/rollup-darwin-x64-4.62.2.tgz",
@@ -18711,7 +18722,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1131",
+   "SPDXID": "SPDXRef-C1132",
    "name": "@rollup/rollup-freebsd-arm64",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-freebsd-arm64/-/rollup-freebsd-arm64-4.62.2.tgz",
@@ -18728,7 +18739,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1132",
+   "SPDXID": "SPDXRef-C1133",
    "name": "@rollup/rollup-freebsd-x64",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-freebsd-x64/-/rollup-freebsd-x64-4.62.2.tgz",
@@ -18745,7 +18756,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1133",
+   "SPDXID": "SPDXRef-C1134",
    "name": "@rollup/rollup-linux-arm-gnueabihf",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-linux-arm-gnueabihf/-/rollup-linux-arm-gnueabihf-4.62.2.tgz",
@@ -18762,7 +18773,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1134",
+   "SPDXID": "SPDXRef-C1135",
    "name": "@rollup/rollup-linux-arm-musleabihf",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-linux-arm-musleabihf/-/rollup-linux-arm-musleabihf-4.62.2.tgz",
@@ -18779,7 +18790,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1135",
+   "SPDXID": "SPDXRef-C1136",
    "name": "@rollup/rollup-linux-arm64-gnu",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-linux-arm64-gnu/-/rollup-linux-arm64-gnu-4.62.2.tgz",
@@ -18796,7 +18807,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1136",
+   "SPDXID": "SPDXRef-C1137",
    "name": "@rollup/rollup-linux-arm64-musl",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-linux-arm64-musl/-/rollup-linux-arm64-musl-4.62.2.tgz",
@@ -18813,7 +18824,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1137",
+   "SPDXID": "SPDXRef-C1138",
    "name": "@rollup/rollup-linux-loong64-gnu",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-linux-loong64-gnu/-/rollup-linux-loong64-gnu-4.62.2.tgz",
@@ -18830,7 +18841,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1138",
+   "SPDXID": "SPDXRef-C1139",
    "name": "@rollup/rollup-linux-loong64-musl",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-linux-loong64-musl/-/rollup-linux-loong64-musl-4.62.2.tgz",
@@ -18847,7 +18858,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1139",
+   "SPDXID": "SPDXRef-C1140",
    "name": "@rollup/rollup-linux-ppc64-gnu",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-linux-ppc64-gnu/-/rollup-linux-ppc64-gnu-4.62.2.tgz",
@@ -18864,7 +18875,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1140",
+   "SPDXID": "SPDXRef-C1141",
    "name": "@rollup/rollup-linux-ppc64-musl",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-linux-ppc64-musl/-/rollup-linux-ppc64-musl-4.62.2.tgz",
@@ -18881,7 +18892,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1141",
+   "SPDXID": "SPDXRef-C1142",
    "name": "@rollup/rollup-linux-riscv64-gnu",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-linux-riscv64-gnu/-/rollup-linux-riscv64-gnu-4.62.2.tgz",
@@ -18898,7 +18909,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1142",
+   "SPDXID": "SPDXRef-C1143",
    "name": "@rollup/rollup-linux-riscv64-musl",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-linux-riscv64-musl/-/rollup-linux-riscv64-musl-4.62.2.tgz",
@@ -18915,7 +18926,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1143",
+   "SPDXID": "SPDXRef-C1144",
    "name": "@rollup/rollup-linux-s390x-gnu",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-linux-s390x-gnu/-/rollup-linux-s390x-gnu-4.62.2.tgz",
@@ -18932,7 +18943,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1144",
+   "SPDXID": "SPDXRef-C1145",
    "name": "@rollup/rollup-linux-x64-gnu",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-linux-x64-gnu/-/rollup-linux-x64-gnu-4.62.2.tgz",
@@ -18949,7 +18960,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1145",
+   "SPDXID": "SPDXRef-C1146",
    "name": "@rollup/rollup-linux-x64-musl",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-linux-x64-musl/-/rollup-linux-x64-musl-4.62.2.tgz",
@@ -18966,7 +18977,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1146",
+   "SPDXID": "SPDXRef-C1147",
    "name": "@rollup/rollup-openbsd-x64",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-openbsd-x64/-/rollup-openbsd-x64-4.62.2.tgz",
@@ -18983,7 +18994,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1147",
+   "SPDXID": "SPDXRef-C1148",
    "name": "@rollup/rollup-openharmony-arm64",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-openharmony-arm64/-/rollup-openharmony-arm64-4.62.2.tgz",
@@ -19000,7 +19011,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1148",
+   "SPDXID": "SPDXRef-C1149",
    "name": "@rollup/rollup-win32-arm64-msvc",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-win32-arm64-msvc/-/rollup-win32-arm64-msvc-4.62.2.tgz",
@@ -19017,7 +19028,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1149",
+   "SPDXID": "SPDXRef-C1150",
    "name": "@rollup/rollup-win32-ia32-msvc",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-win32-ia32-msvc/-/rollup-win32-ia32-msvc-4.62.2.tgz",
@@ -19034,7 +19045,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1150",
+   "SPDXID": "SPDXRef-C1151",
    "name": "@rollup/rollup-win32-x64-gnu",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-win32-x64-gnu/-/rollup-win32-x64-gnu-4.62.2.tgz",
@@ -19051,7 +19062,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1151",
+   "SPDXID": "SPDXRef-C1152",
    "name": "@rollup/rollup-win32-x64-msvc",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/@rollup/rollup-win32-x64-msvc/-/rollup-win32-x64-msvc-4.62.2.tgz",
@@ -19068,7 +19079,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1152",
+   "SPDXID": "SPDXRef-C1153",
    "name": "@smithy/core",
    "versionInfo": "3.33.3",
    "downloadLocation": "https://registry.npmjs.org/@smithy/core/-/core-3.33.3.tgz",
@@ -19085,7 +19096,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1153",
+   "SPDXID": "SPDXRef-C1154",
    "name": "@smithy/credential-provider-imds",
    "versionInfo": "4.5.2",
    "downloadLocation": "https://registry.npmjs.org/@smithy/credential-provider-imds/-/credential-provider-imds-4.5.2.tgz",
@@ -19102,7 +19113,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1154",
+   "SPDXID": "SPDXRef-C1155",
    "name": "@smithy/fetch-http-handler",
    "versionInfo": "5.8.0",
    "downloadLocation": "https://registry.npmjs.org/@smithy/fetch-http-handler/-/fetch-http-handler-5.8.0.tgz",
@@ -19119,7 +19130,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1155",
+   "SPDXID": "SPDXRef-C1156",
    "name": "@smithy/node-http-handler",
    "versionInfo": "4.12.1",
    "downloadLocation": "https://registry.npmjs.org/@smithy/node-http-handler/-/node-http-handler-4.12.1.tgz",
@@ -19136,7 +19147,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1156",
+   "SPDXID": "SPDXRef-C1157",
    "name": "@smithy/signature-v4",
    "versionInfo": "5.7.3",
    "downloadLocation": "https://registry.npmjs.org/@smithy/signature-v4/-/signature-v4-5.7.3.tgz",
@@ -19153,7 +19164,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1157",
+   "SPDXID": "SPDXRef-C1158",
    "name": "@smithy/types",
    "versionInfo": "4.18.0",
    "downloadLocation": "https://registry.npmjs.org/@smithy/types/-/types-4.18.0.tgz",
@@ -19170,7 +19181,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1158",
+   "SPDXID": "SPDXRef-C1159",
    "name": "@standard-schema/spec",
    "versionInfo": "1.1.0",
    "downloadLocation": "https://registry.npmjs.org/@standard-schema/spec/-/spec-1.1.0.tgz",
@@ -19187,7 +19198,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1159",
+   "SPDXID": "SPDXRef-C1160",
    "name": "@tauri-apps/api",
    "versionInfo": "2.0.0",
    "downloadLocation": "https://registry.npmjs.org/@tauri-apps/api/-/api-2.0.0.tgz",
@@ -19204,7 +19215,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1160",
+   "SPDXID": "SPDXRef-C1161",
    "name": "@tauri-apps/api",
    "versionInfo": "2.11.1",
    "downloadLocation": "https://registry.npmjs.org/@tauri-apps/api/-/api-2.11.1.tgz",
@@ -19221,7 +19232,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1161",
+   "SPDXID": "SPDXRef-C1162",
    "name": "@tauri-apps/cli-darwin-arm64",
    "versionInfo": "2.0.0",
    "downloadLocation": "https://registry.npmjs.org/@tauri-apps/cli-darwin-arm64/-/cli-darwin-arm64-2.0.0.tgz",
@@ -19238,7 +19249,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1162",
+   "SPDXID": "SPDXRef-C1163",
    "name": "@tauri-apps/cli-darwin-x64",
    "versionInfo": "2.0.0",
    "downloadLocation": "https://registry.npmjs.org/@tauri-apps/cli-darwin-x64/-/cli-darwin-x64-2.0.0.tgz",
@@ -19255,7 +19266,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1163",
+   "SPDXID": "SPDXRef-C1164",
    "name": "@tauri-apps/cli-linux-arm-gnueabihf",
    "versionInfo": "2.0.0",
    "downloadLocation": "https://registry.npmjs.org/@tauri-apps/cli-linux-arm-gnueabihf/-/cli-linux-arm-gnueabihf-2.0.0.tgz",
@@ -19272,7 +19283,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1164",
+   "SPDXID": "SPDXRef-C1165",
    "name": "@tauri-apps/cli-linux-arm64-gnu",
    "versionInfo": "2.0.0",
    "downloadLocation": "https://registry.npmjs.org/@tauri-apps/cli-linux-arm64-gnu/-/cli-linux-arm64-gnu-2.0.0.tgz",
@@ -19289,7 +19300,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1165",
+   "SPDXID": "SPDXRef-C1166",
    "name": "@tauri-apps/cli-linux-arm64-musl",
    "versionInfo": "2.0.0",
    "downloadLocation": "https://registry.npmjs.org/@tauri-apps/cli-linux-arm64-musl/-/cli-linux-arm64-musl-2.0.0.tgz",
@@ -19306,7 +19317,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1166",
+   "SPDXID": "SPDXRef-C1167",
    "name": "@tauri-apps/cli-linux-x64-gnu",
    "versionInfo": "2.0.0",
    "downloadLocation": "https://registry.npmjs.org/@tauri-apps/cli-linux-x64-gnu/-/cli-linux-x64-gnu-2.0.0.tgz",
@@ -19323,7 +19334,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1167",
+   "SPDXID": "SPDXRef-C1168",
    "name": "@tauri-apps/cli-linux-x64-musl",
    "versionInfo": "2.0.0",
    "downloadLocation": "https://registry.npmjs.org/@tauri-apps/cli-linux-x64-musl/-/cli-linux-x64-musl-2.0.0.tgz",
@@ -19340,7 +19351,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1168",
+   "SPDXID": "SPDXRef-C1169",
    "name": "@tauri-apps/cli-win32-arm64-msvc",
    "versionInfo": "2.0.0",
    "downloadLocation": "https://registry.npmjs.org/@tauri-apps/cli-win32-arm64-msvc/-/cli-win32-arm64-msvc-2.0.0.tgz",
@@ -19357,7 +19368,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1169",
+   "SPDXID": "SPDXRef-C1170",
    "name": "@tauri-apps/cli-win32-ia32-msvc",
    "versionInfo": "2.0.0",
    "downloadLocation": "https://registry.npmjs.org/@tauri-apps/cli-win32-ia32-msvc/-/cli-win32-ia32-msvc-2.0.0.tgz",
@@ -19374,7 +19385,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1170",
+   "SPDXID": "SPDXRef-C1171",
    "name": "@tauri-apps/cli-win32-x64-msvc",
    "versionInfo": "2.0.0",
    "downloadLocation": "https://registry.npmjs.org/@tauri-apps/cli-win32-x64-msvc/-/cli-win32-x64-msvc-2.0.0.tgz",
@@ -19391,7 +19402,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1171",
+   "SPDXID": "SPDXRef-C1172",
    "name": "@tauri-apps/cli",
    "versionInfo": "2.0.0",
    "downloadLocation": "https://registry.npmjs.org/@tauri-apps/cli/-/cli-2.0.0.tgz",
@@ -19408,7 +19419,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1172",
+   "SPDXID": "SPDXRef-C1173",
    "name": "@tauri-apps/plugin-opener",
    "versionInfo": "2.5.4",
    "downloadLocation": "https://registry.npmjs.org/@tauri-apps/plugin-opener/-/plugin-opener-2.5.4.tgz",
@@ -19425,7 +19436,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1173",
+   "SPDXID": "SPDXRef-C1174",
    "name": "@types/estree",
    "versionInfo": "1.0.9",
    "downloadLocation": "https://registry.npmjs.org/@types/estree/-/estree-1.0.9.tgz",
@@ -19442,7 +19453,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1174",
+   "SPDXID": "SPDXRef-C1175",
    "name": "@types/node",
    "versionInfo": "22.20.1",
    "downloadLocation": "https://registry.npmjs.org/@types/node/-/node-22.20.1.tgz",
@@ -19459,7 +19470,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1175",
+   "SPDXID": "SPDXRef-C1176",
    "name": "@types/ws",
    "versionInfo": "7.4.7",
    "downloadLocation": "https://registry.npmjs.org/@types/ws/-/ws-7.4.7.tgz",
@@ -19476,7 +19487,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1176",
+   "SPDXID": "SPDXRef-C1177",
    "name": "abstract-logging",
    "versionInfo": "2.0.1",
    "downloadLocation": "https://registry.npmjs.org/abstract-logging/-/abstract-logging-2.0.1.tgz",
@@ -19493,7 +19504,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1177",
+   "SPDXID": "SPDXRef-C1178",
    "name": "ajv-formats",
    "versionInfo": "3.0.1",
    "downloadLocation": "https://registry.npmjs.org/ajv-formats/-/ajv-formats-3.0.1.tgz",
@@ -19510,7 +19521,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1178",
+   "SPDXID": "SPDXRef-C1179",
    "name": "ajv",
    "versionInfo": "8.20.0",
    "downloadLocation": "https://registry.npmjs.org/ajv/-/ajv-8.20.0.tgz",
@@ -19527,7 +19538,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1179",
+   "SPDXID": "SPDXRef-C1180",
    "name": "atomic-sleep",
    "versionInfo": "1.0.0",
    "downloadLocation": "https://registry.npmjs.org/atomic-sleep/-/atomic-sleep-1.0.0.tgz",
@@ -19544,7 +19555,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1180",
+   "SPDXID": "SPDXRef-C1181",
    "name": "avvio",
    "versionInfo": "9.3.0",
    "downloadLocation": "https://registry.npmjs.org/avvio/-/avvio-9.3.0.tgz",
@@ -19561,7 +19572,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1181",
+   "SPDXID": "SPDXRef-C1182",
    "name": "balanced-match",
    "versionInfo": "4.0.4",
    "downloadLocation": "https://registry.npmjs.org/balanced-match/-/balanced-match-4.0.4.tgz",
@@ -19578,7 +19589,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1182",
+   "SPDXID": "SPDXRef-C1183",
    "name": "base-x",
    "versionInfo": "5.0.1",
    "downloadLocation": "https://registry.npmjs.org/base-x/-/base-x-5.0.1.tgz",
@@ -19595,7 +19606,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1183",
+   "SPDXID": "SPDXRef-C1184",
    "name": "bowser",
    "versionInfo": "2.14.1",
    "downloadLocation": "https://registry.npmjs.org/bowser/-/bowser-2.14.1.tgz",
@@ -19612,7 +19623,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1184",
+   "SPDXID": "SPDXRef-C1185",
    "name": "brace-expansion",
    "versionInfo": "5.0.12",
    "downloadLocation": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.12.tgz",
@@ -19629,7 +19640,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1185",
+   "SPDXID": "SPDXRef-C1186",
    "name": "bs58",
    "versionInfo": "6.0.0",
    "downloadLocation": "https://registry.npmjs.org/bs58/-/bs58-6.0.0.tgz",
@@ -19646,7 +19657,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1186",
+   "SPDXID": "SPDXRef-C1187",
    "name": "c12",
    "versionInfo": "3.1.0",
    "downloadLocation": "https://registry.npmjs.org/c12/-/c12-3.1.0.tgz",
@@ -19663,7 +19674,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1187",
+   "SPDXID": "SPDXRef-C1188",
    "name": "chokidar",
    "versionInfo": "4.0.3",
    "downloadLocation": "https://registry.npmjs.org/chokidar/-/chokidar-4.0.3.tgz",
@@ -19680,7 +19691,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1188",
+   "SPDXID": "SPDXRef-C1189",
    "name": "citty",
    "versionInfo": "0.1.6",
    "downloadLocation": "https://registry.npmjs.org/citty/-/citty-0.1.6.tgz",
@@ -19697,7 +19708,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1189",
+   "SPDXID": "SPDXRef-C1190",
    "name": "citty",
    "versionInfo": "0.2.2",
    "downloadLocation": "https://registry.npmjs.org/citty/-/citty-0.2.2.tgz",
@@ -19714,7 +19725,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1190",
+   "SPDXID": "SPDXRef-C1191",
    "name": "cluster-key-slot",
    "versionInfo": "1.1.1",
    "downloadLocation": "https://registry.npmjs.org/cluster-key-slot/-/cluster-key-slot-1.1.1.tgz",
@@ -19731,7 +19742,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1191",
+   "SPDXID": "SPDXRef-C1192",
    "name": "confbox",
    "versionInfo": "0.2.4",
    "downloadLocation": "https://registry.npmjs.org/confbox/-/confbox-0.2.4.tgz",
@@ -19748,7 +19759,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1192",
+   "SPDXID": "SPDXRef-C1193",
    "name": "consola",
    "versionInfo": "3.4.2",
    "downloadLocation": "https://registry.npmjs.org/consola/-/consola-3.4.2.tgz",
@@ -19765,7 +19776,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1193",
+   "SPDXID": "SPDXRef-C1194",
    "name": "content-disposition",
    "versionInfo": "3.1.0",
    "downloadLocation": "https://registry.npmjs.org/content-disposition/-/content-disposition-3.1.0.tgz",
@@ -19782,7 +19793,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1194",
+   "SPDXID": "SPDXRef-C1195",
    "name": "cookie",
    "versionInfo": "1.1.1",
    "downloadLocation": "https://registry.npmjs.org/cookie/-/cookie-1.1.1.tgz",
@@ -19799,7 +19810,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1195",
+   "SPDXID": "SPDXRef-C1196",
    "name": "cookie",
    "versionInfo": "2.0.1",
    "downloadLocation": "https://registry.npmjs.org/cookie/-/cookie-2.0.1.tgz",
@@ -19816,7 +19827,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1196",
+   "SPDXID": "SPDXRef-C1197",
    "name": "debug",
    "versionInfo": "4.4.3",
    "downloadLocation": "https://registry.npmjs.org/debug/-/debug-4.4.3.tgz",
@@ -19833,7 +19844,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1197",
+   "SPDXID": "SPDXRef-C1198",
    "name": "deepmerge-ts",
    "versionInfo": "8.0.0",
    "downloadLocation": "https://registry.npmjs.org/deepmerge-ts/-/deepmerge-ts-8.0.0.tgz",
@@ -19850,7 +19861,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1198",
+   "SPDXID": "SPDXRef-C1199",
    "name": "defu",
    "versionInfo": "6.1.7",
    "downloadLocation": "https://registry.npmjs.org/defu/-/defu-6.1.7.tgz",
@@ -19867,7 +19878,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1199",
+   "SPDXID": "SPDXRef-C1200",
    "name": "denque",
    "versionInfo": "2.1.0",
    "downloadLocation": "https://registry.npmjs.org/denque/-/denque-2.1.0.tgz",
@@ -19884,7 +19895,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1200",
+   "SPDXID": "SPDXRef-C1201",
    "name": "depd",
    "versionInfo": "2.0.0",
    "downloadLocation": "https://registry.npmjs.org/depd/-/depd-2.0.0.tgz",
@@ -19901,7 +19912,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1201",
+   "SPDXID": "SPDXRef-C1202",
    "name": "dequal",
    "versionInfo": "2.0.3",
    "downloadLocation": "https://registry.npmjs.org/dequal/-/dequal-2.0.3.tgz",
@@ -19918,7 +19929,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1202",
+   "SPDXID": "SPDXRef-C1203",
    "name": "destr",
    "versionInfo": "2.0.5",
    "downloadLocation": "https://registry.npmjs.org/destr/-/destr-2.0.5.tgz",
@@ -19935,7 +19946,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1203",
+   "SPDXID": "SPDXRef-C1204",
    "name": "dotenv",
    "versionInfo": "16.6.1",
    "downloadLocation": "https://registry.npmjs.org/dotenv/-/dotenv-16.6.1.tgz",
@@ -19952,7 +19963,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1204",
+   "SPDXID": "SPDXRef-C1205",
    "name": "effect",
    "versionInfo": "3.22.1",
    "downloadLocation": "https://registry.npmjs.org/effect/-/effect-3.22.1.tgz",
@@ -19969,7 +19980,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1205",
+   "SPDXID": "SPDXRef-C1206",
    "name": "empathic",
    "versionInfo": "2.0.0",
    "downloadLocation": "https://registry.npmjs.org/empathic/-/empathic-2.0.0.tgz",
@@ -19986,7 +19997,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1206",
+   "SPDXID": "SPDXRef-C1207",
    "name": "esbuild",
    "versionInfo": "0.28.1",
    "downloadLocation": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.1.tgz",
@@ -20003,7 +20014,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1207",
+   "SPDXID": "SPDXRef-C1208",
    "name": "escape-html",
    "versionInfo": "1.0.3",
    "downloadLocation": "https://registry.npmjs.org/escape-html/-/escape-html-1.0.3.tgz",
@@ -20020,7 +20031,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1208",
+   "SPDXID": "SPDXRef-C1209",
    "name": "exsolve",
    "versionInfo": "1.1.0",
    "downloadLocation": "https://registry.npmjs.org/exsolve/-/exsolve-1.1.0.tgz",
@@ -20037,7 +20048,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1209",
+   "SPDXID": "SPDXRef-C1210",
    "name": "fast-check",
    "versionInfo": "3.23.2",
    "downloadLocation": "https://registry.npmjs.org/fast-check/-/fast-check-3.23.2.tgz",
@@ -20054,7 +20065,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1210",
+   "SPDXID": "SPDXRef-C1211",
    "name": "fast-decode-uri-component",
    "versionInfo": "1.0.1",
    "downloadLocation": "https://registry.npmjs.org/fast-decode-uri-component/-/fast-decode-uri-component-1.0.1.tgz",
@@ -20071,7 +20082,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1211",
+   "SPDXID": "SPDXRef-C1212",
    "name": "fast-deep-equal",
    "versionInfo": "3.1.3",
    "downloadLocation": "https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz",
@@ -20088,7 +20099,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1212",
+   "SPDXID": "SPDXRef-C1213",
    "name": "fast-json-stringify",
    "versionInfo": "7.0.1",
    "downloadLocation": "https://registry.npmjs.org/fast-json-stringify/-/fast-json-stringify-7.0.1.tgz",
@@ -20105,7 +20116,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1213",
+   "SPDXID": "SPDXRef-C1214",
    "name": "fast-querystring",
    "versionInfo": "1.1.2",
    "downloadLocation": "https://registry.npmjs.org/fast-querystring/-/fast-querystring-1.1.2.tgz",
@@ -20122,7 +20133,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1214",
+   "SPDXID": "SPDXRef-C1215",
    "name": "fast-uri",
    "versionInfo": "3.1.9",
    "downloadLocation": "https://registry.npmjs.org/fast-uri/-/fast-uri-3.1.9.tgz",
@@ -20139,7 +20150,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1215",
+   "SPDXID": "SPDXRef-C1216",
    "name": "fast-uri",
    "versionInfo": "4.2.3",
    "downloadLocation": "https://registry.npmjs.org/fast-uri/-/fast-uri-4.2.3.tgz",
@@ -20156,7 +20167,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1216",
+   "SPDXID": "SPDXRef-C1217",
    "name": "fastify-plugin",
    "versionInfo": "5.1.0",
    "downloadLocation": "https://registry.npmjs.org/fastify-plugin/-/fastify-plugin-5.1.0.tgz",
@@ -20173,7 +20184,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1217",
+   "SPDXID": "SPDXRef-C1218",
    "name": "fastify-plugin",
    "versionInfo": "6.0.0",
    "downloadLocation": "https://registry.npmjs.org/fastify-plugin/-/fastify-plugin-6.0.0.tgz",
@@ -20190,7 +20201,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1218",
+   "SPDXID": "SPDXRef-C1219",
    "name": "fastify",
    "versionInfo": "5.12.8",
    "downloadLocation": "https://registry.npmjs.org/fastify/-/fastify-5.12.8.tgz",
@@ -20207,7 +20218,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1219",
+   "SPDXID": "SPDXRef-C1220",
    "name": "fastq",
    "versionInfo": "1.20.1",
    "downloadLocation": "https://registry.npmjs.org/fastq/-/fastq-1.20.1.tgz",
@@ -20224,7 +20235,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1220",
+   "SPDXID": "SPDXRef-C1221",
    "name": "fdir",
    "versionInfo": "6.5.0",
    "downloadLocation": "https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz",
@@ -20241,7 +20252,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1221",
+   "SPDXID": "SPDXRef-C1222",
    "name": "find-my-way",
    "versionInfo": "9.10.0",
    "downloadLocation": "https://registry.npmjs.org/find-my-way/-/find-my-way-9.10.0.tgz",
@@ -20258,7 +20269,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1222",
+   "SPDXID": "SPDXRef-C1223",
    "name": "fsevents",
    "versionInfo": "2.3.3",
    "downloadLocation": "https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz",
@@ -20275,7 +20286,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1223",
+   "SPDXID": "SPDXRef-C1224",
    "name": "giget",
    "versionInfo": "2.0.0",
    "downloadLocation": "https://registry.npmjs.org/giget/-/giget-2.0.0.tgz",
@@ -20292,7 +20303,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1224",
+   "SPDXID": "SPDXRef-C1225",
    "name": "glob",
    "versionInfo": "14.0.6",
    "downloadLocation": "https://registry.npmjs.org/glob/-/glob-14.0.6.tgz",
@@ -20309,7 +20320,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1225",
+   "SPDXID": "SPDXRef-C1226",
    "name": "helmet",
    "versionInfo": "8.3.0",
    "downloadLocation": "https://registry.npmjs.org/helmet/-/helmet-8.3.0.tgz",
@@ -20326,7 +20337,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1226",
+   "SPDXID": "SPDXRef-C1227",
    "name": "http-errors",
    "versionInfo": "2.0.1",
    "downloadLocation": "https://registry.npmjs.org/http-errors/-/http-errors-2.0.1.tgz",
@@ -20343,7 +20354,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1227",
+   "SPDXID": "SPDXRef-C1228",
    "name": "inherits",
    "versionInfo": "2.0.4",
    "downloadLocation": "https://registry.npmjs.org/inherits/-/inherits-2.0.4.tgz",
@@ -20360,7 +20371,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1228",
+   "SPDXID": "SPDXRef-C1229",
    "name": "ioredis",
    "versionInfo": "5.11.1",
    "downloadLocation": "https://registry.npmjs.org/ioredis/-/ioredis-5.11.1.tgz",
@@ -20377,7 +20388,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1229",
+   "SPDXID": "SPDXRef-C1230",
    "name": "ipaddr.js",
    "versionInfo": "2.4.0",
    "downloadLocation": "https://registry.npmjs.org/ipaddr.js/-/ipaddr.js-2.4.0.tgz",
@@ -20394,7 +20405,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1230",
+   "SPDXID": "SPDXRef-C1231",
    "name": "jiti",
    "versionInfo": "2.7.0",
    "downloadLocation": "https://registry.npmjs.org/jiti/-/jiti-2.7.0.tgz",
@@ -20411,7 +20422,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1231",
+   "SPDXID": "SPDXRef-C1232",
    "name": "json-schema-ref-resolver",
    "versionInfo": "3.0.0",
    "downloadLocation": "https://registry.npmjs.org/json-schema-ref-resolver/-/json-schema-ref-resolver-3.0.0.tgz",
@@ -20428,7 +20439,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1232",
+   "SPDXID": "SPDXRef-C1233",
    "name": "json-schema-traverse",
    "versionInfo": "1.0.0",
    "downloadLocation": "https://registry.npmjs.org/json-schema-traverse/-/json-schema-traverse-1.0.0.tgz",
@@ -20445,7 +20456,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1233",
+   "SPDXID": "SPDXRef-C1234",
    "name": "light-my-request",
    "versionInfo": "6.6.0",
    "downloadLocation": "https://registry.npmjs.org/light-my-request/-/light-my-request-6.6.0.tgz",
@@ -20462,7 +20473,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1234",
+   "SPDXID": "SPDXRef-C1235",
    "name": "lru-cache",
    "versionInfo": "11.5.4",
    "downloadLocation": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.5.4.tgz",
@@ -20479,7 +20490,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1235",
+   "SPDXID": "SPDXRef-C1236",
    "name": "mime",
    "versionInfo": "3.0.0",
    "downloadLocation": "https://registry.npmjs.org/mime/-/mime-3.0.0.tgz",
@@ -20496,7 +20507,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1236",
+   "SPDXID": "SPDXRef-C1237",
    "name": "minimatch",
    "versionInfo": "11.0.9",
    "downloadLocation": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz",
@@ -20513,7 +20524,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1237",
+   "SPDXID": "SPDXRef-C1238",
    "name": "minipass",
    "versionInfo": "7.1.3",
    "downloadLocation": "https://registry.npmjs.org/minipass/-/minipass-7.1.3.tgz",
@@ -20530,7 +20541,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1238",
+   "SPDXID": "SPDXRef-C1239",
    "name": "ms",
    "versionInfo": "2.1.3",
    "downloadLocation": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
@@ -20547,7 +20558,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1239",
+   "SPDXID": "SPDXRef-C1240",
    "name": "nanoid",
    "versionInfo": "3.3.18",
    "downloadLocation": "https://registry.npmjs.org/nanoid/-/nanoid-3.3.18.tgz",
@@ -20564,7 +20575,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1240",
+   "SPDXID": "SPDXRef-C1241",
    "name": "node-fetch-native",
    "versionInfo": "1.6.7",
    "downloadLocation": "https://registry.npmjs.org/node-fetch-native/-/node-fetch-native-1.6.7.tgz",
@@ -20581,7 +20592,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1241",
+   "SPDXID": "SPDXRef-C1242",
    "name": "nypm",
    "versionInfo": "0.6.8",
    "downloadLocation": "https://registry.npmjs.org/nypm/-/nypm-0.6.8.tgz",
@@ -20598,7 +20609,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1242",
+   "SPDXID": "SPDXRef-C1243",
    "name": "ohash",
    "versionInfo": "2.0.11",
    "downloadLocation": "https://registry.npmjs.org/ohash/-/ohash-2.0.11.tgz",
@@ -20615,7 +20626,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1243",
+   "SPDXID": "SPDXRef-C1244",
    "name": "on-exit-leak-free",
    "versionInfo": "2.1.2",
    "downloadLocation": "https://registry.npmjs.org/on-exit-leak-free/-/on-exit-leak-free-2.1.2.tgz",
@@ -20632,7 +20643,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1244",
+   "SPDXID": "SPDXRef-C1245",
    "name": "path-scurry",
    "versionInfo": "3.0.3",
    "downloadLocation": "https://registry.npmjs.org/path-scurry/-/path-scurry-3.0.3.tgz",
@@ -20649,7 +20660,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1245",
+   "SPDXID": "SPDXRef-C1246",
    "name": "pathe",
    "versionInfo": "2.0.3",
    "downloadLocation": "https://registry.npmjs.org/pathe/-/pathe-2.0.3.tgz",
@@ -20666,7 +20677,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1246",
+   "SPDXID": "SPDXRef-C1247",
    "name": "perfect-debounce",
    "versionInfo": "1.0.0",
    "downloadLocation": "https://registry.npmjs.org/perfect-debounce/-/perfect-debounce-1.0.0.tgz",
@@ -20683,7 +20694,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1247",
+   "SPDXID": "SPDXRef-C1248",
    "name": "picocolors",
    "versionInfo": "1.1.1",
    "downloadLocation": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
@@ -20700,7 +20711,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1248",
+   "SPDXID": "SPDXRef-C1249",
    "name": "picomatch",
    "versionInfo": "4.0.5",
    "downloadLocation": "https://registry.npmjs.org/picomatch/-/picomatch-4.0.5.tgz",
@@ -20717,7 +20728,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1249",
+   "SPDXID": "SPDXRef-C1250",
    "name": "pino-abstract-transport",
    "versionInfo": "3.0.0",
    "downloadLocation": "https://registry.npmjs.org/pino-abstract-transport/-/pino-abstract-transport-3.0.0.tgz",
@@ -20734,7 +20745,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1250",
+   "SPDXID": "SPDXRef-C1251",
    "name": "pino-std-serializers",
    "versionInfo": "7.1.0",
    "downloadLocation": "https://registry.npmjs.org/pino-std-serializers/-/pino-std-serializers-7.1.0.tgz",
@@ -20751,7 +20762,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1251",
+   "SPDXID": "SPDXRef-C1252",
    "name": "pino",
    "versionInfo": "10.3.1",
    "downloadLocation": "https://registry.npmjs.org/pino/-/pino-10.3.1.tgz",
@@ -20768,7 +20779,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1252",
+   "SPDXID": "SPDXRef-C1253",
    "name": "pkg-types",
    "versionInfo": "2.3.1",
    "downloadLocation": "https://registry.npmjs.org/pkg-types/-/pkg-types-2.3.1.tgz",
@@ -20785,7 +20796,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1253",
+   "SPDXID": "SPDXRef-C1254",
    "name": "postcss",
    "versionInfo": "8.5.26",
    "downloadLocation": "https://registry.npmjs.org/postcss/-/postcss-8.5.26.tgz",
@@ -20802,7 +20813,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1254",
+   "SPDXID": "SPDXRef-C1255",
    "name": "prisma",
    "versionInfo": "6.19.3",
    "downloadLocation": "https://registry.npmjs.org/prisma/-/prisma-6.19.3.tgz",
@@ -20819,7 +20830,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1255",
+   "SPDXID": "SPDXRef-C1256",
    "name": "process-warning",
    "versionInfo": "4.0.1",
    "downloadLocation": "https://registry.npmjs.org/process-warning/-/process-warning-4.0.1.tgz",
@@ -20836,7 +20847,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1256",
+   "SPDXID": "SPDXRef-C1257",
    "name": "process-warning",
    "versionInfo": "5.1.0",
    "downloadLocation": "https://registry.npmjs.org/process-warning/-/process-warning-5.1.0.tgz",
@@ -20853,7 +20864,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1257",
+   "SPDXID": "SPDXRef-C1258",
    "name": "pure-rand",
    "versionInfo": "6.1.0",
    "downloadLocation": "https://registry.npmjs.org/pure-rand/-/pure-rand-6.1.0.tgz",
@@ -20870,7 +20881,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1258",
+   "SPDXID": "SPDXRef-C1259",
    "name": "quick-format-unescaped",
    "versionInfo": "4.0.4",
    "downloadLocation": "https://registry.npmjs.org/quick-format-unescaped/-/quick-format-unescaped-4.0.4.tgz",
@@ -20887,7 +20898,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1259",
+   "SPDXID": "SPDXRef-C1260",
    "name": "rc9",
    "versionInfo": "2.1.2",
    "downloadLocation": "https://registry.npmjs.org/rc9/-/rc9-2.1.2.tgz",
@@ -20904,7 +20915,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1260",
+   "SPDXID": "SPDXRef-C1261",
    "name": "readdirp",
    "versionInfo": "4.1.2",
    "downloadLocation": "https://registry.npmjs.org/readdirp/-/readdirp-4.1.2.tgz",
@@ -20921,7 +20932,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1261",
+   "SPDXID": "SPDXRef-C1262",
    "name": "real-require",
    "versionInfo": "0.2.0",
    "downloadLocation": "https://registry.npmjs.org/real-require/-/real-require-0.2.0.tgz",
@@ -20938,7 +20949,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1262",
+   "SPDXID": "SPDXRef-C1263",
    "name": "real-require",
    "versionInfo": "1.0.0",
    "downloadLocation": "https://registry.npmjs.org/real-require/-/real-require-1.0.0.tgz",
@@ -20955,7 +20966,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1263",
+   "SPDXID": "SPDXRef-C1264",
    "name": "redis-errors",
    "versionInfo": "1.2.0",
    "downloadLocation": "https://registry.npmjs.org/redis-errors/-/redis-errors-1.2.0.tgz",
@@ -20972,7 +20983,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1264",
+   "SPDXID": "SPDXRef-C1265",
    "name": "redis-parser",
    "versionInfo": "3.0.0",
    "downloadLocation": "https://registry.npmjs.org/redis-parser/-/redis-parser-3.0.0.tgz",
@@ -20989,7 +21000,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1265",
+   "SPDXID": "SPDXRef-C1266",
    "name": "require-from-string",
    "versionInfo": "2.0.2",
    "downloadLocation": "https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz",
@@ -21006,7 +21017,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1266",
+   "SPDXID": "SPDXRef-C1267",
    "name": "ret",
    "versionInfo": "0.5.1",
    "downloadLocation": "https://registry.npmjs.org/ret/-/ret-0.5.1.tgz",
@@ -21023,7 +21034,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1267",
+   "SPDXID": "SPDXRef-C1268",
    "name": "reusify",
    "versionInfo": "1.1.0",
    "downloadLocation": "https://registry.npmjs.org/reusify/-/reusify-1.1.0.tgz",
@@ -21040,7 +21051,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1268",
+   "SPDXID": "SPDXRef-C1269",
    "name": "rfdc",
    "versionInfo": "1.4.1",
    "downloadLocation": "https://registry.npmjs.org/rfdc/-/rfdc-1.4.1.tgz",
@@ -21057,7 +21068,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1269",
+   "SPDXID": "SPDXRef-C1270",
    "name": "rollup",
    "versionInfo": "4.62.2",
    "downloadLocation": "https://registry.npmjs.org/rollup/-/rollup-4.62.2.tgz",
@@ -21074,7 +21085,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1270",
+   "SPDXID": "SPDXRef-C1271",
    "name": "safe-regex2",
    "versionInfo": "5.1.2",
    "downloadLocation": "https://registry.npmjs.org/safe-regex2/-/safe-regex2-5.1.2.tgz",
@@ -21091,7 +21102,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1271",
+   "SPDXID": "SPDXRef-C1272",
    "name": "safe-stable-stringify",
    "versionInfo": "2.5.0",
    "downloadLocation": "https://registry.npmjs.org/safe-stable-stringify/-/safe-stable-stringify-2.5.0.tgz",
@@ -21108,7 +21119,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1272",
+   "SPDXID": "SPDXRef-C1273",
    "name": "secure-json-parse",
    "versionInfo": "4.1.0",
    "downloadLocation": "https://registry.npmjs.org/secure-json-parse/-/secure-json-parse-4.1.0.tgz",
@@ -21125,7 +21136,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1273",
+   "SPDXID": "SPDXRef-C1274",
    "name": "semver",
    "versionInfo": "7.8.5",
    "downloadLocation": "https://registry.npmjs.org/semver/-/semver-7.8.5.tgz",
@@ -21142,7 +21153,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1274",
+   "SPDXID": "SPDXRef-C1275",
    "name": "set-cookie-parser",
    "versionInfo": "2.7.2",
    "downloadLocation": "https://registry.npmjs.org/set-cookie-parser/-/set-cookie-parser-2.7.2.tgz",
@@ -21159,7 +21170,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1275",
+   "SPDXID": "SPDXRef-C1276",
    "name": "setprototypeof",
    "versionInfo": "1.2.0",
    "downloadLocation": "https://registry.npmjs.org/setprototypeof/-/setprototypeof-1.2.0.tgz",
@@ -21176,7 +21187,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1276",
+   "SPDXID": "SPDXRef-C1277",
    "name": "sonic-boom",
    "versionInfo": "4.2.1",
    "downloadLocation": "https://registry.npmjs.org/sonic-boom/-/sonic-boom-4.2.1.tgz",
@@ -21193,7 +21204,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1277",
+   "SPDXID": "SPDXRef-C1278",
    "name": "source-map-js",
    "versionInfo": "1.2.1",
    "downloadLocation": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.1.tgz",
@@ -21210,7 +21221,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1278",
+   "SPDXID": "SPDXRef-C1279",
    "name": "split2",
    "versionInfo": "4.2.0",
    "downloadLocation": "https://registry.npmjs.org/split2/-/split2-4.2.0.tgz",
@@ -21227,7 +21238,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1279",
+   "SPDXID": "SPDXRef-C1280",
    "name": "standard-as-callback",
    "versionInfo": "2.1.0",
    "downloadLocation": "https://registry.npmjs.org/standard-as-callback/-/standard-as-callback-2.1.0.tgz",
@@ -21244,7 +21255,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1280",
+   "SPDXID": "SPDXRef-C1281",
    "name": "statuses",
    "versionInfo": "2.0.2",
    "downloadLocation": "https://registry.npmjs.org/statuses/-/statuses-2.0.2.tgz",
@@ -21261,7 +21272,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1281",
+   "SPDXID": "SPDXRef-C1282",
    "name": "thread-stream",
    "versionInfo": "4.2.0",
    "downloadLocation": "https://registry.npmjs.org/thread-stream/-/thread-stream-4.2.0.tgz",
@@ -21278,7 +21289,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1282",
+   "SPDXID": "SPDXRef-C1283",
    "name": "tinyexec",
    "versionInfo": "1.2.4",
    "downloadLocation": "https://registry.npmjs.org/tinyexec/-/tinyexec-1.2.4.tgz",
@@ -21295,7 +21306,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1283",
+   "SPDXID": "SPDXRef-C1284",
    "name": "tinyglobby",
    "versionInfo": "0.2.17",
    "downloadLocation": "https://registry.npmjs.org/tinyglobby/-/tinyglobby-0.2.17.tgz",
@@ -21312,7 +21323,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1284",
+   "SPDXID": "SPDXRef-C1285",
    "name": "toad-cache",
    "versionInfo": "3.7.4",
    "downloadLocation": "https://registry.npmjs.org/toad-cache/-/toad-cache-3.7.4.tgz",
@@ -21329,7 +21340,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1285",
+   "SPDXID": "SPDXRef-C1286",
    "name": "toidentifier",
    "versionInfo": "1.0.1",
    "downloadLocation": "https://registry.npmjs.org/toidentifier/-/toidentifier-1.0.1.tgz",
@@ -21346,7 +21357,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1286",
+   "SPDXID": "SPDXRef-C1287",
    "name": "tslib",
    "versionInfo": "2.8.1",
    "downloadLocation": "https://registry.npmjs.org/tslib/-/tslib-2.8.1.tgz",
@@ -21363,7 +21374,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1287",
+   "SPDXID": "SPDXRef-C1288",
    "name": "tsx",
    "versionInfo": "4.23.1",
    "downloadLocation": "https://registry.npmjs.org/tsx/-/tsx-4.23.1.tgz",
@@ -21380,7 +21391,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1288",
+   "SPDXID": "SPDXRef-C1289",
    "name": "tweetnacl",
    "versionInfo": "1.0.3",
    "downloadLocation": "https://registry.npmjs.org/tweetnacl/-/tweetnacl-1.0.3.tgz",
@@ -21397,7 +21408,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1289",
+   "SPDXID": "SPDXRef-C1290",
    "name": "typescript",
    "versionInfo": "5.8.3",
    "downloadLocation": "https://registry.npmjs.org/typescript/-/typescript-5.8.3.tgz",
@@ -21414,7 +21425,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1290",
+   "SPDXID": "SPDXRef-C1291",
    "name": "typescript",
    "versionInfo": "5.9.3",
    "downloadLocation": "https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz",
@@ -21431,7 +21442,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1291",
+   "SPDXID": "SPDXRef-C1292",
    "name": "undici-types",
    "versionInfo": "6.21.0",
    "downloadLocation": "https://registry.npmjs.org/undici-types/-/undici-types-6.21.0.tgz",
@@ -21448,7 +21459,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1292",
+   "SPDXID": "SPDXRef-C1293",
    "name": "vite",
    "versionInfo": "7.3.6",
    "downloadLocation": "https://registry.npmjs.org/vite/-/vite-7.3.6.tgz",
@@ -21465,7 +21476,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1293",
+   "SPDXID": "SPDXRef-C1294",
    "name": "ws",
    "versionInfo": "7.5.14",
    "downloadLocation": "https://registry.npmjs.org/ws/-/ws-7.5.14.tgz",
@@ -21482,7 +21493,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1294",
+   "SPDXID": "SPDXRef-C1295",
    "name": "zod",
    "versionInfo": "4.6.7",
    "downloadLocation": "https://registry.npmjs.org/zod/-/zod-4.6.7.tgz",
@@ -21499,7 +21510,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1295",
+   "SPDXID": "SPDXRef-C1296",
    "name": "Apple Developer Program (macOS notarisation of Host Desktop)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "NOASSERTION",
@@ -21510,7 +21521,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (EXTRA_AUTHORIZATION:noExtraContract, EXTRA_AUTHORIZATION:noRoyalty, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1296",
+   "SPDXID": "SPDXRef-C1297",
    "name": "Docker Desktop (Windows/macOS providers)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "NOASSERTION",
@@ -21521,7 +21532,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (EXTRA_AUTHORIZATION:noExtraContract, EXTRA_AUTHORIZATION:noRoyalty, RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1297",
+   "SPDXID": "SPDXRef-C1298",
    "name": "Windows code signing for Host Desktop installers",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "NOASSERTION",
@@ -21532,7 +21543,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (EXTRA_AUTHORIZATION:noExtraContract, EXTRA_AUTHORIZATION:noRoyalty, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1298",
+   "SPDXID": "SPDXRef-C1299",
    "name": "iree-base-compiler",
    "versionInfo": "3.14.0",
    "downloadLocation": "https://pypi.org/project/iree-base-compiler/3.14.0/",
@@ -21549,7 +21560,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1299",
+   "SPDXID": "SPDXRef-C1300",
    "name": "iree-base-runtime",
    "versionInfo": "3.14.0",
    "downloadLocation": "https://pypi.org/project/iree-base-runtime/3.14.0/",
@@ -21566,7 +21577,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (MISSING_NOTICE:workspace-image, UNKNOWN_LICENSE:Apache-2.0 WITH LLVM-exception AND Apache-2.0 AND BSD-3-Clause AND MIT AND LicenseRef-NVIDIA-cuda-h-compiled-in)"
   },
   {
-   "SPDXID": "SPDXRef-C1300",
+   "SPDXID": "SPDXRef-C1301",
    "name": "ml-dtypes",
    "versionInfo": "0.7.0",
    "downloadLocation": "https://pypi.org/project/ml-dtypes/0.7.0/",
@@ -21583,7 +21594,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1301",
+   "SPDXID": "SPDXRef-C1302",
    "name": "aioquic",
    "versionInfo": "1.3.0",
    "downloadLocation": "https://files.pythonhosted.org/packages/b9/00/66f9a2f95db35ccbe1d9384d44beae28072fceec6ca0ffa29f6c640516c2/aioquic-1.3.0-cp310-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl",
@@ -21600,7 +21611,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1302",
+   "SPDXID": "SPDXRef-C1303",
    "name": "attrs",
    "versionInfo": "26.1.0",
    "downloadLocation": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
@@ -21617,7 +21628,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1303",
+   "SPDXID": "SPDXRef-C1304",
    "name": "base58",
    "versionInfo": "2.1.1",
    "downloadLocation": "https://files.pythonhosted.org/packages/4a/45/ec96b29162a402fc4c1c5512d114d7b3787b9d1c2ec241d9568b4816ee23/base58-2.1.1-py3-none-any.whl",
@@ -21634,7 +21645,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1304",
+   "SPDXID": "SPDXRef-C1305",
    "name": "certifi",
    "versionInfo": "2026.11.20",
    "downloadLocation": "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl",
@@ -21651,7 +21662,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1305",
+   "SPDXID": "SPDXRef-C1306",
    "name": "cffi",
    "versionInfo": "2.1.1",
    "downloadLocation": "https://files.pythonhosted.org/packages/b1/db/dceb9dd5b231e1da801793f8acc9f3c52a7e1afe40bb1aae37e02b0faad5/cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
@@ -21668,7 +21679,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1306",
+   "SPDXID": "SPDXRef-C1307",
    "name": "cryptography",
    "versionInfo": "51.0.1",
    "downloadLocation": "https://files.pythonhosted.org/packages/80/8f/a699c0a3342b6768ea37952b741634fc60bf541ded9da81ab92daba1f41a/cryptography-51.0.1-cp311-abi3-manylinux_2_28_x86_64.whl",
@@ -21685,7 +21696,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1307",
+   "SPDXID": "SPDXRef-C1308",
    "name": "pycparser",
    "versionInfo": "3.12",
    "downloadLocation": "https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl",
@@ -21702,7 +21713,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1308",
+   "SPDXID": "SPDXRef-C1309",
    "name": "pylsqpack",
    "versionInfo": "0.3.24",
    "downloadLocation": "https://files.pythonhosted.org/packages/22/5b/06f5e354ed882ce036ed65f2a393c98d0f6c71a23fa64b53251ddeb40a7b/pylsqpack-0.3.24-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
@@ -21719,7 +21730,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1309",
+   "SPDXID": "SPDXRef-C1310",
    "name": "pynacl",
    "versionInfo": "1.5.0",
    "downloadLocation": "https://files.pythonhosted.org/packages/66/28/ca86676b69bf9f90e710571b67450508484388bfce09acf8a46f0b8c785f/PyNaCl-1.5.0-cp36-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
@@ -21736,7 +21747,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1310",
+   "SPDXID": "SPDXRef-C1311",
    "name": "pyopenssl",
    "versionInfo": "26.5.1",
    "downloadLocation": "https://files.pythonhosted.org/packages/7b/8e/39d2bdd0bf6fb2c454cecacfeeb593f38e3f082d6516d41de72f10b05f37/pyopenssl-26.5.1-py3-none-any.whl",
@@ -21753,7 +21764,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1311",
+   "SPDXID": "SPDXRef-C1312",
    "name": "service-identity",
    "versionInfo": "26.1.0",
    "downloadLocation": "https://files.pythonhosted.org/packages/93/eb/2433e1af4ff903499144de4846569fb3300b816179ae99a03c2f011b666a/service_identity-26.1.0-py3-none-any.whl",
@@ -21770,7 +21781,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1312",
+   "SPDXID": "SPDXRef-C1313",
    "name": "websocket-client",
    "versionInfo": "1.9.0",
    "downloadLocation": "https://files.pythonhosted.org/packages/34/db/b10e48aa8fff7407e67470363eac595018441cf32d5e1001567a7aeba5d2/websocket_client-1.9.0-py3-none-any.whl",
@@ -21787,7 +21798,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1313",
+   "SPDXID": "SPDXRef-C1314",
    "name": "Docker Hub (base images)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "NOASSERTION",
@@ -21798,7 +21809,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1314",
+   "SPDXID": "SPDXRef-C1315",
    "name": "GitHub (code hosting, Actions CI, GHCR images)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "NOASSERTION",
@@ -21809,7 +21820,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1315",
+   "SPDXID": "SPDXRef-C1316",
    "name": "Netlify (web hosting of gpubnb.netlify.app)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "NOASSERTION",
@@ -21820,7 +21831,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1316",
+   "SPDXID": "SPDXRef-C1317",
    "name": "quay.io (Jupyter images pulled by providers)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "NOASSERTION",
@@ -21831,7 +21842,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1317",
+   "SPDXID": "SPDXRef-C1318",
    "name": "Redis 7 (docker-compose.yml)",
    "versionInfo": "7-alpine (tag)",
    "downloadLocation": "https://github.com/redis/redis",
@@ -21842,7 +21853,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:BSD-3-Clause for 7.2 and earlier; RSALv2/SSPLv1/AGPLv3 from 8.0, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1318",
+   "SPDXID": "SPDXRef-C1319",
    "name": "Solana RPC (api.devnet.solana.com)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "NOASSERTION",
@@ -21853,7 +21864,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1319",
+   "SPDXID": "SPDXRef-C1320",
    "name": "Supabase (authentication, apps/web/auth.html)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "NOASSERTION",
@@ -21864,7 +21875,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1320",
+   "SPDXID": "SPDXRef-C1321",
    "name": "IREE runtime built from source (local-sync, local-task and vulkan HAL drivers only)",
    "versionInfo": "v3.14.0",
    "downloadLocation": "https://github.com/iree-org/iree/tree/5332c68297a68fafd596277d7686f91009ebf1cb",
@@ -21875,7 +21886,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"
   },
   {
-   "SPDXID": "SPDXRef-C1321",
+   "SPDXID": "SPDXRef-C1322",
    "name": "libvirt (VM management for KVM/VFIO)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://gitlab.com/libvirt/libvirt",
@@ -21886,7 +21897,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: CONDITIONAL (MISSING_NOTICE:iso, MISSING_SOURCE:corresponding-source)"
   },
   {
-   "SPDXID": "SPDXRef-C1322",
+   "SPDXID": "SPDXRef-C1323",
    "name": "QEMU and libvirt",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "NOASSERTION",
@@ -21897,7 +21908,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (EVIDENCE_MISSING:none, RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:GPL-2.0-only / LGPL-2.1-or-later (declared; not verified), UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1323",
+   "SPDXID": "SPDXRef-C1324",
    "name": "QEMU (KVM user space for VFIO GPU passthrough)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://gitlab.com/qemu-project/qemu",
@@ -21908,7 +21919,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: CONDITIONAL (MISSING_NOTICE:iso, MISSING_SOURCE:corresponding-source)"
   },
   {
-   "SPDXID": "SPDXRef-C1324",
+   "SPDXID": "SPDXRef-C1325",
    "name": "ai workspace image",
    "versionInfo": "de7e7da7ba3e",
    "downloadLocation": "NOASSERTION",
@@ -21925,7 +21936,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (HOSTING_RESTRICTED:rental, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution, RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1325",
+   "SPDXID": "SPDXRef-C1326",
    "name": "api workspace image",
    "versionInfo": "20cbe280416d",
    "downloadLocation": "NOASSERTION",
@@ -21942,7 +21953,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1326",
+   "SPDXID": "SPDXRef-C1327",
    "name": "audio workspace image",
    "versionInfo": "20cbe280416d",
    "downloadLocation": "NOASSERTION",
@@ -21959,7 +21970,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1327",
+   "SPDXID": "SPDXRef-C1328",
    "name": "cad workspace image",
    "versionInfo": "f6f4d0c72247",
    "downloadLocation": "NOASSERTION",
@@ -21976,7 +21987,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1328",
+   "SPDXID": "SPDXRef-C1329",
    "name": "cloud-desktop workspace image",
    "versionInfo": "c3d3cba63692",
    "downloadLocation": "NOASSERTION",
@@ -21993,7 +22004,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1329",
+   "SPDXID": "SPDXRef-C1330",
    "name": "compute workspace image",
    "versionInfo": "e211526ceffd",
    "downloadLocation": "NOASSERTION",
@@ -22010,7 +22021,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1330",
+   "SPDXID": "SPDXRef-C1331",
    "name": "creator workspace image",
    "versionInfo": "b17566e9a7be",
    "downloadLocation": "NOASSERTION",
@@ -22027,7 +22038,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1331",
+   "SPDXID": "SPDXRef-C1332",
    "name": "data workspace image",
    "versionInfo": "20cbe280416d",
    "downloadLocation": "NOASSERTION",
@@ -22044,7 +22055,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1332",
+   "SPDXID": "SPDXRef-C1333",
    "name": "developer workspace image",
    "versionInfo": "bd99f5f169a8",
    "downloadLocation": "NOASSERTION",
@@ -22061,7 +22072,24 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1333",
+   "SPDXID": "SPDXRef-C1334",
+   "name": "developer workspace image without Copilot",
+   "versionInfo": "d0030e51ed51",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "NOASSERTION",
+   "copyrightText": "NOASSERTION",
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "d0030e51ed51cf763f821f5d0c8ca6a3a73ff4c9010d2f5a350318a07f3a4181"
+    }
+   ],
+   "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
+  },
+  {
+   "SPDXID": "SPDXRef-C1335",
    "name": "gaming workspace image",
    "versionInfo": "4b2dda2b8104",
    "downloadLocation": "NOASSERTION",
@@ -22078,7 +22106,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1334",
+   "SPDXID": "SPDXRef-C1336",
    "name": "mobile workspace image",
    "versionInfo": "93c5903b3acc",
    "downloadLocation": "NOASSERTION",
@@ -22095,7 +22123,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: DENIED (RIGHT_DENIED:binaryDistribution, RIGHT_DENIED:imageDistribution, RIGHT_DENIED:modification, RIGHT_DENIED:modifiedRedistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1335",
+   "SPDXID": "SPDXRef-C1337",
    "name": "mobile workspace image from Debian Android tools (Dockerfile.open-tools)",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "workspaces/mobile/Dockerfile.open-tools",
@@ -22106,7 +22134,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1336",
+   "SPDXID": "SPDXRef-C1338",
    "name": "security-lab workspace image",
    "versionInfo": "c7e647638b34",
    "downloadLocation": "NOASSERTION",
@@ -22123,7 +22151,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none)"
   },
   {
-   "SPDXID": "SPDXRef-C1337",
+   "SPDXID": "SPDXRef-C1339",
    "name": "video workspace image",
    "versionInfo": "20cbe280416d",
    "downloadLocation": "NOASSERTION",

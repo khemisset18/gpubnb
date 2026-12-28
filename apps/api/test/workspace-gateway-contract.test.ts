@@ -104,6 +104,8 @@ test('batched upstream frames are retry-idempotent before entering browser queue
 test('websocket tunnel has dedicated throughput and payload guards',()=>{
   assert.match(api,/AGENT_TUNNEL_RATE_LIMIT_PER_MINUTE=6000/);
   assert.match(api,/AGENT_RESPONSE_RATE_LIMIT_PER_MINUTE=1200/);
+  // The editor has its own counter, so that loading it never blocks the rest of the site.
+  assert.match(api,/app\.all\('\/workspace-gateway\/:sessionId\/\*',\{config:\{rateLimit:\{max:EDITOR_RATE_LIMIT_PER_MINUTE/);
   assert.match(api,/WS_MAX_FRAME_BYTES=4\*1024\*1024/);
   assert.match(api,/WS_MAX_BASE64_BYTES/);
   assert.match(api,/workspace_ws_frame_invalid_base64/);

@@ -139,7 +139,7 @@ test('the catalogue only marks a workspace bookable when it is both compatible a
 });
 
 test('an incompatible workspace in the full catalogue is explained, not silently hidden',()=>{
-  const catalogue=allWorkspaceCompatibility(compatiblePrivateBetaMachine);
+  const catalogue=allWorkspaceCompatibility({...compatiblePrivateBetaMachine,vramMiB:2048});
   const ai=catalogue.find(item=>item.slug==='ai')!;
   assert.equal(ai.compatible,false);
   assert.equal(ai.bookable,false);

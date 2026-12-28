@@ -144,3 +144,33 @@ test('without an admitted VS Code image nothing is offered and nothing is reserv
   assert.equal(await c.holder(), null);
   assert.equal((await c.ask('desktop')).status, 400);
 }, false));
+
+test('each other work space prepares its own admitted image, needs the owner once, and gives the card back', { skip }, () => rental(async c => {
+  const registry = fixtureRegistry(new EvidenceStore()), { engines, images } = registry.profiles.OPEN, lab = registry.profiles.EXPERIMENTAL;
+  const editor = engines.find(row => row.workspace === 'developer')!, image = images.find(row => row.workspace === 'developer')!;
+  const spaces = ['data', 'ai', 'video', 'audio', 'security-lab'];
+  for (const workspace of spaces) {
+    lab.engines.push({ ...editor, id: `lab-${workspace}`, workspace });
+    // One image serves them all, as in the real registry.
+    lab.images.push({ ...image, id: `lab-image-${workspace}`, workspace, engine: `lab-${workspace}` });
+  }
+  setAdmissionRegistryForTests(loaded(registry));
+  assert.deepEqual((await c.call('GET', '/staging/free-rental-requests', c.s.renter.id)).body.spaces, ['compute', ...spaces]);
+  assert.equal((await c.decide((await c.ask('developer')).body.id)).status, 409);
+  await c.db.freeGpuRentalRequest.deleteMany({ where: { status: 'PENDING', listingId: c.s.listing.id } });
+  for (const [index, space] of spaces.entries()) {
+    const asked = (await c.ask(space)).body;
+    assert.equal(asked.status, index ? 'ACCEPTED' : 'PENDING', `${space} ${JSON.stringify(asked)}`);
+    const { body } = index ? { body: asked } : await c.decide(asked.id);
+    assert.equal(body.status, 'ACCEPTED', `${space} ${JSON.stringify(body)}`);
+    const row = await c.session(body.bookingId);
+    assert.deepEqual(row.job!.parameters, { workspaceSlug: space, timeoutSeconds: 1200 });
+    assert.equal(row.admissionDecision!.imageDigest, image.digest);
+    const [mine] = (await c.call('GET', '/staging/free-rental-requests', c.s.renter.id)).body.requests;
+    assert.deepEqual([mine.space, mine.session.id], [space, row.id]);
+    assert.equal(await c.holder(), row.id);
+    await c.finish(row.id, 'COMPLETED');
+    assert.equal(await c.release(), 1, space);
+    assert.equal(await c.holder(), null);
+  }
+}));

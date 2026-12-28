@@ -71,7 +71,7 @@ export function buildFreeComputeStagingAllocator(
         });
         if (resource.count !== 1) throw new FreeRentalPersistenceError('time_slot_unavailable');
       };
-      if (input.workspaceSlug === 'developer') {
+      if (input.workspaceSlug !== 'compute') {
         // Same session and job as a rental that proved its GPU: the preparation job checks
         // the exact leased card itself, and the gateway then opens the editor. Left unopened,
         // the session expires at the end of the opening period; opening it restarts the clock.
@@ -84,7 +84,7 @@ export function buildFreeComputeStagingAllocator(
           expiresAt: new Date(startsAt.getTime() + FREE_COMPUTE_ACTIVATION_GRACE_MS),
         } });
         const job = await tx.job.create({ select: { id: true }, data: { bookingId: booking.id, renterId: input.renterId,
-          machineId: gate.machineId, type: JobType.WORKSPACE_PREPARE, parameters: { workspaceSlug: 'developer', timeoutSeconds: 1200 } } });
+          machineId: gate.machineId, type: JobType.WORKSPACE_PREPARE, parameters: { workspaceSlug: input.workspaceSlug, timeoutSeconds: 1200 } } });
         await tx.workspaceSession.update({ where: { id: created.id }, data: { jobId: job.id } });
         await holdCard(created.id);
         return { bookingId: booking.id, reservedEndsAtMs: endsAt.getTime() };

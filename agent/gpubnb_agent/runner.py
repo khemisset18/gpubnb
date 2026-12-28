@@ -9,6 +9,7 @@ import time
 import uuid
 from typing import Any, Callable
 
+from . import studio_space
 from .platform_info import gpu_inventory
 
 PINNED_IMAGE = re.compile(r"^[a-z0-9._/-]+@sha256:[a-f0-9]{64}$")
@@ -542,6 +543,10 @@ def run_gpu_proof_workspace(
 
 
 def workspace_health_command(image: str, workspace_slug: str, gpu_uuid: str | None = None) -> list[str]:
+    if studio_space.is_studio(image, workspace_slug):
+        if gpu_uuid is not None and not SAFE_GPU_ID.fullmatch(gpu_uuid):
+            raise RuntimeError("studio_space_invalid_target_gpu")
+        return studio_space.health_command(image, workspace_slug, gpu_uuid)
     if workspace_slug == "developer":
         # Renter-billed, like GPU_PROOF: must attach the exact hardwareUuid the
         # rental resource authority leased for this session (resolved by the

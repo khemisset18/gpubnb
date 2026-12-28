@@ -7,6 +7,7 @@ import {
   WORKSPACE_BROWSER_CSP,
   isWorkspaceBrowserPath,
   registerWorkspaceBrowserSecurity,
+  workspaceBrowserCsp,
   workspaceServiceWorkerScope,
 } from '../src/workspace-browser-security.js';
 
@@ -59,6 +60,21 @@ test('workspace response overrides API CSP and grants only the authenticated ses
   } finally {
     await app.close();
   }
+});
+
+test("only the editor's two inner pages may be framed, and only by its own origin", () => {
+  const root = `/workspace-gateway/s1/stable-${'a'.repeat(40)}/static/out/vs/workbench`;
+  for (const path of ['/services/extensions/worker/webWorkerExtensionHostIframe.html', '/contrib/webview/browser/pre/index.html']) {
+    assert.match(workspaceBrowserCsp(`${root}${path}?id=1`), /frame-ancestors 'self';/);
+  }
+  // The preview page also loads the space's files; no other page does.
+  assert.match(workspaceBrowserCsp(`${root}/contrib/webview/browser/pre/index.html`), /style-src https:\/\/\*\.vscode-resource\.vscode-cdn\.net 'self'/);
+  assert.doesNotMatch(workspaceBrowserCsp(`${root}/services/extensions/worker/webWorkerExtensionHostIframe.html`), /vscode-cdn/);
+  assert.doesNotMatch(WORKSPACE_BROWSER_CSP, /vscode-cdn/);
+  for (const url of ['/workspace-gateway/s1/', '/workspace-gateway/s1/index.html', `/workspace-gateway/s1/x?${root}/contrib/webview/browser/pre/index.html`, `${root}/other.html`]) {
+    assert.equal(workspaceBrowserCsp(url), WORKSPACE_BROWSER_CSP, url);
+  }
+  assert.match(WORKSPACE_BROWSER_CSP, /frame-ancestors 'none'/);
 });
 
 test('workspace service-worker scope encodes the session id and cannot escape the gateway prefix', () => {

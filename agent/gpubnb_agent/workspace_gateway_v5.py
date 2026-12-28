@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from . import studio_space
 from . import workspace_gateway as legacy
 from . import workspace_gateway_v4 as strict_http
 from .execution_control import ExecutionControlError
@@ -78,6 +79,10 @@ class GatewaySupervisor(strict_http.GatewaySupervisor):
             raise RuntimeError("rental_workspace_gpu_uuid_duplicate")
         return values
 
+    def _leased_gpu_uuids(self) -> list[str] | None:
+        specs = self._resource_start_context
+        return None if specs is None else self._expected_gpu_uuids(specs)
+
     def _launch_workspace_container(
         self, container: str, volume: str, internal_network: str, image: str,
         workspace_slug: str = "developer",
@@ -89,7 +94,11 @@ class GatewaySupervisor(strict_http.GatewaySupervisor):
         # through the same authority now, not just GPU-attaching ones) -
         # only Developer's and AI's containers actually need the device
         # passed through (legacy.GPU_ATTACHED_WORKSPACE_SLUGS).
-        if specs is None or workspace_slug not in legacy.GPU_ATTACHED_WORKSPACE_SLUGS:
+        if (
+            specs is None
+            or workspace_slug not in legacy.GPU_ATTACHED_WORKSPACE_SLUGS
+            or studio_space.is_studio(image, workspace_slug)
+        ):
             return super()._launch_workspace_container(container, volume, internal_network, image, workspace_slug)
         gpu_uuids = self._expected_gpu_uuids(specs)
         if workspace_slug in ("ai", "video"):
@@ -197,7 +206,7 @@ class GatewaySupervisor(strict_http.GatewaySupervisor):
             # Data's container deliberately carries no device requests at all
             # (see _launch_workspace_container), so `actual` would never equal
             # `expected` there even on a perfectly correct launch.
-            if workspace_slug in legacy.GPU_ATTACHED_WORKSPACE_SLUGS:
+            if self._attaches_gpu(workspace_slug):
                 actual = self._container_gpu_uuids(runtime.container_name)
                 expected = set(self._expected_gpu_uuids(specs))
                 if actual != expected:
@@ -217,7 +226,7 @@ class GatewaySupervisor(strict_http.GatewaySupervisor):
         proxy = legacy.proxy_name_for_session(session_id)
         if self._container_running(container) and self._container_running(proxy):
             adoptable = self.rental_preemption.can_adopt_active(specs)
-            if workspace_slug in legacy.GPU_ATTACHED_WORKSPACE_SLUGS:
+            if self._attaches_gpu(workspace_slug):
                 expected = set(self._expected_gpu_uuids(specs))
                 actual = self._container_gpu_uuids(container)
                 adoptable = adoptable and actual == expected
