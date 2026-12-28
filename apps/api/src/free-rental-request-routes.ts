@@ -6,7 +6,7 @@ import { COMPUTE_BATCH_CONNECTION } from './compute-batch-contract.js';
 import { ensureCompatibleMachineWorkspace } from './machine-workspace-catalog.js';
 import { admissionRegistry } from './admission-authority.js';
 import {
-  FREE_RENTAL_SPACES, FreeRentalPersistenceError, persistFreeRentalDecision, persistFreeRentalRequest, setFreeRentalOptIn,
+  FREE_EDITOR_SPACES, FREE_RENTAL_SPACES, FreeRentalPersistenceError, type FreeRentalSpace, persistFreeRentalDecision, persistFreeRentalRequest, setFreeRentalOptIn,
   type AdmitAndAllocateFreeCompute,
 } from './free-rental-request-service.js';
 
@@ -27,13 +27,13 @@ export function registerFreeRentalRequestRoutes(app: FastifyInstance, db: Prisma
     return reply.code(status).send({ error:error.code });
   }
   // The owner's listing is their consent to the spaces it offers; the row records it.
-  async function prepareSpace(space: string) {
-    if (space !== 'developer') return;
+  async function prepareSpace(space: FreeRentalSpace) {
+    if (space === 'compute') return;
     try {
-      const workspace = await ensureCompatibleMachineWorkspace(db,machineId,'developer');
+      const workspace = await ensureCompatibleMachineWorkspace(db,machineId,space);
       await db.machineWorkspace.update({where:{id:workspace.id},data:{enabledByOwner:true}});
     } catch (error) {
-      if (error instanceof Error && error.message === 'developer_workspace_incompatible') {
+      if (error instanceof Error && error.message === `${space}_workspace_incompatible`) {
         throw new FreeRentalPersistenceError('free_compute_runtime_not_qualified');
       }
       throw error;
@@ -81,7 +81,7 @@ export function registerFreeRentalRequestRoutes(app: FastifyInstance, db: Prisma
         listingId:id,renterId:user.userId,startsAtMs,expiresAtMs,nowMs,startsOnAcceptance,durationMinutes:payload.data.durationMinutes,workspaceSlug:space,
       });
     } catch (error) { return failure(reply,error); }
-    // A Developer space runs the renter's own programs on the owner's computer: the owner
+    // Every space but Compute runs the renter's own programs on the owner's computer: the owner
     // accepts each renter once by hand, then their next short rentals are automatic.
     const trusted = space === 'compute' || await db.freeGpuRentalRequest.count({where:{
       ownerId:created.ownerId,renterId:created.renterId,status:'ACCEPTED',acceptedAutomatically:false}}) > 0;
@@ -107,7 +107,7 @@ export function registerFreeRentalRequestRoutes(app: FastifyInstance, db: Prisma
       orderBy:{requestedAt:'desc'},take:60,
       select:{id:true,renterId:true,ownerId:true,listingId:true,status:true,durationMinutes:true,startsAt:true,expiresAt:true,startsOnAcceptance:true,bookingId:true,workspaceSlug:true,
         listing:{select:{title:true}},renter:{select:{pseudonym:true}},
-        booking:{select:{workspaceSessions:{where:{OR:[{connectionType:COMPUTE_BATCH_CONNECTION},{machineWorkspace:{workspace:{slug:'developer'}}}]},select:{id:true,status:true},take:1}}}},
+        booking:{select:{workspaceSessions:{where:{OR:[{connectionType:COMPUTE_BATCH_CONNECTION},{machineWorkspace:{workspace:{slug:{in:[...FREE_EDITOR_SPACES]}}}}]},select:{id:true,status:true},take:1}}}},
     });
     const listings = await db.gpuListing.findMany({
       where:{machineId,ownerId:user.userId,status:'ACTIVE',resourceMode:'SELECTED_ACCELERATORS'},
@@ -127,7 +127,7 @@ export function registerFreeRentalRequestRoutes(app: FastifyInstance, db: Prisma
     const { decision } = z.object({decision:z.enum(['ACCEPT','REFUSE'])}).strict().parse(request.body);
     const row = await db.freeGpuRentalRequest.findFirst({where:{ id,ownerId:user.userId,listing:{machineId}},select:{id:true,workspaceSlug:true}});
     if (!row) return reply.code(404).send({error:'request_not_found'});
-    try { if (decision === 'ACCEPT') await prepareSpace(row.workspaceSlug); return await persistFreeRentalDecision(db,{requestId:id,actorId:user.userId,decision,nowMs:Date.now()},qualifiedAllocator); }
+    try { if (decision === 'ACCEPT') await prepareSpace(row.workspaceSlug as FreeRentalSpace); return await persistFreeRentalDecision(db,{requestId:id,actorId:user.userId,decision,nowMs:Date.now()},qualifiedAllocator); }
     catch (error) { return failure(reply,error); }
   });
 }

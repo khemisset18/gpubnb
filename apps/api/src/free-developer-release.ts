@@ -1,5 +1,6 @@
 import { BookingStatus, JobStatus, MachineOperational, ModerationStatus, Prisma, ResourceAllocationStatus, WorkspaceSessionStatus, type PrismaClient } from '@prisma/client';
 import { runBookingTransaction } from './booking-transaction-retry.js';
+import { FREE_EDITOR_SPACES } from './free-rental-request-service.js';
 
 const LIVE_ALLOCATIONS = [ResourceAllocationStatus.HELD, ResourceAllocationStatus.CONFIRMED, ResourceAllocationStatus.ACTIVE];
 const LIVE_BOOKINGS = [BookingStatus.FUNDED, BookingStatus.STARTING, BookingStatus.ACTIVE, BookingStatus.DEGRADED];
@@ -9,7 +10,7 @@ const LIVE_JOBS = [JobStatus.QUEUED, JobStatus.ASSIGNED, JobStatus.DOWNLOADING, 
   JobStatus.UPLOADING_RESULTS, JobStatus.CANCEL_REQUESTED];
 
 /**
- * Gives the card back after a free Developer rental. A paid rental releases it when its
+ * Gives the card back after a free rental of a VS Code space. A paid rental releases it when its
  * payment is settled; a free one has no payment, so nothing else would. The session only
  * leaves its live statuses once the agent proved the cleanup (or never started anything).
  * An unproven cleanup quarantines session and machine: the card then stays held until the
@@ -17,10 +18,10 @@ const LIVE_JOBS = [JobStatus.QUEUED, JobStatus.ASSIGNED, JobStatus.DOWNLOADING, 
  */
 export async function releaseFinishedFreeDeveloperRentals(db: PrismaClient, machineId: string, now = new Date()): Promise<number> {
   const finished = {
-    machineId, machineWorkspace: { workspace: { slug: 'developer' } },
+    machineId, machineWorkspace: { workspace: { slug: { in: [...FREE_EDITOR_SPACES] } } },
     OR: [{ status: { notIn: [...LIVE_SESSIONS, WorkspaceSessionStatus.QUARANTINED] } },
       { status: WorkspaceSessionStatus.QUARANTINED, machine: { moderationStatus: ModerationStatus.CLEAR } }],
-    booking: { quotedLamports: 0n, payment: null, freeRentalRequest: { workspaceSlug: 'developer' },
+    booking: { quotedLamports: 0n, payment: null, freeRentalRequest: { workspaceSlug: { in: [...FREE_EDITOR_SPACES] } },
       jobs: { none: { status: { in: LIVE_JOBS } } }, workspaceSessions: { none: { status: { in: LIVE_SESSIONS } } } },
   } satisfies Prisma.WorkspaceSessionWhereInput;
   const held = await db.miningResource.findMany({ where: { machineId, activeRentalId: { not: null } }, select: { activeRentalId: true } });

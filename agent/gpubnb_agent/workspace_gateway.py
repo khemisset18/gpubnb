@@ -32,6 +32,7 @@ from .host_tunnel import HostTunnelSupervisor
 from .mining_guard import ProcessInspector, WindowsProcessInspector, miner_install_root, stop_all_miners_and_verify
 from .runner import DATA_HOME_TMPFS, DEVELOPER_HOME_TMPFS, MOBILE_HOME_TMPFS, gpu_passthrough_flags
 from .storage import load_config, load_key
+from . import studio_space
 from .runtime_images import assert_admitted_image, workspace_image
 from .workspace_disk_guard import WorkspaceDiskGuard
 
@@ -230,11 +231,20 @@ class GatewaySupervisor:
         if gateway.returncode != 0:
             self._docker(["network", "create", GATEWAY_NETWORK_NAME])
 
+    def _leased_gpu_uuids(self) -> list[str] | None:
+        return None
+
+    def _attaches_gpu(self, workspace_slug: str) -> bool:
+        return studio_space.uses_gpu(
+            workspace_image(self.config, workspace_slug), workspace_slug, GPU_ATTACHED_WORKSPACE_SLUGS)
+
     def _developer_image(self) -> str:
         return self._workspace_image("developer")
 
     def _workspace_image(self, workspace_slug: str) -> str:
         image = workspace_image(self.config, workspace_slug)
+        if studio_space.is_studio(image, workspace_slug):
+            return image
         if workspace_slug == "developer":
             if not PINNED_DEVELOPER_IMAGE.fullmatch(image):
                 raise RuntimeError("developer_workspace_image_must_be_official_and_digest_pinned")
@@ -320,6 +330,11 @@ class GatewaySupervisor:
         self, container: str, volume: str, internal_network: str, image: str,
         workspace_slug: str = "developer",
     ) -> None:
+        if studio_space.is_studio(image, workspace_slug):
+            self._docker(studio_space.run_args(
+                container, volume, internal_network, image, workspace_slug, self._leased_gpu_uuids(),
+            ), timeout=START_TIMEOUT_SECONDS)
+            return
         if workspace_slug == "api":
             # Same official image as Data/Video/Audio, but launched headless:
             # DOCKER_STACKS_JUPYTER_CMD=server (not the default "lab") plus

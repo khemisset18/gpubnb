@@ -9,7 +9,7 @@ export type WorkspaceManifest = {
 
 const manifest=(value:WorkspaceManifest)=>Object.freeze(value);
 export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
- manifest({slug:'ai',name:'AI Workspace',icon:'🤖',category:'AI',release:'BETA',summary:'IA, modèles et génération',technologies:['Python','CUDA','PyTorch','JupyterLab'],license:'MIXED',minimum:{ramMiB:16384,diskMiB:30720,vramMiB:8192,cuda:true,docker:true,nvidiaRuntime:true},recommended:{ramMiB:32768,diskMiB:102400,vramMiB:16384}}),
+ manifest({slug:'ai',name:'AI Workspace',icon:'🤖',category:'AI',release:'BETA',summary:'IA sur la carte graphique, avec des outils libres',technologies:['Python','tinygrad','NumPy','VS Code'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:3072,cuda:true,docker:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:51200,vramMiB:8192}}),
  manifest({slug:'developer',name:'Developer Workspace',icon:'💻',category:'DEVELOPMENT',release:'BETA',summary:'Développement complet à distance',technologies:['VS Code','Git','Node.js','Python'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,docker:true,cuda:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:51200}}),
  // 'RDP', 'noVNC' and 'Guacamole' intentionally absent from `technologies`:
  // none is the real planned architecture. What's real (see
@@ -54,13 +54,13 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // way under Windows/WSL2 Docker Desktop - see docs/SESSION_RESUME.md).
  // What's real: JupyterLab with an ffmpeg build that has genuine hardware
  // h264_nvenc/hevc_nvenc/av1_nvenc encoders, GPU-passthrough-verified live.
- manifest({slug:'video',name:'Video Workspace',icon:'🎬',category:'VIDEO',release:'BETA',summary:'Encodage et transcodage vidéo accélérés par GPU',technologies:['FFmpeg','NVENC','JupyterLab','Python'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:16384,diskMiB:102400,vramMiB:6144,docker:true,nvidiaRuntime:true},recommended:{ramMiB:32768,diskMiB:204800,vramMiB:12288}}),
+ manifest({slug:'video',name:'Video Workspace',icon:'🎬',category:'VIDEO',release:'BETA',summary:'Montage et conversion vidéo par script, en formats sans redevance (processeur)',technologies:['FFmpeg','VP9','AV1','VS Code'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,docker:true},recommended:{ramMiB:16384,diskMiB:102400}}),
  // PostgreSQL intentionally absent from `technologies`: the real runtime is the
  // official quay.io/jupyter/datascience-notebook image used as-is (no
  // GPUbnb-built/published image exists to add psycopg2/postgresql-client to -
  // see runtime_images.DEFAULT_DATA_IMAGE and docs/SESSION_RESUME.md). Never
  // re-add it here without a real client library actually present in the image.
- manifest({slug:'data',name:'Data Workspace',icon:'📊',category:'DATA',release:'BETA',summary:'Analyse et ingénierie des données',technologies:['Python','R','JupyterLab','pandas','scikit-learn'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:16384,diskMiB:51200,docker:true},recommended:{ramMiB:32768,diskMiB:204800}}),
+ manifest({slug:'data',name:'Data Workspace',icon:'📊',category:'DATA',release:'BETA',summary:'Analyse de données',technologies:['Python','pandas','scikit-learn','VS Code'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,docker:true},recommended:{ramMiB:16384,diskMiB:102400}}),
  // 'Android Studio', 'Flutter' and 'React Native' intentionally absent from
  // `technologies`: none is installed. What's real: a custom GPUbnb image
  // (workspaces/mobile/Dockerfile, built FROM the already-proven Developer
@@ -115,7 +115,7 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // over the same Gateway as every Workspace. No Docker on such a host; VRAM is not
  // measured by a driver there, so it is not a minimum.
  manifest({slug:'vm-gpu',name:'Machine virtuelle GPU',icon:'🖥️',category:'DESKTOP',release:'BETA',summary:'Machine virtuelle avec la carte graphique entière (VFIO) : votre système, vos pilotes, écran dans le navigateur',technologies:['KVM','QEMU','VFIO','noVNC'],license:'USER_LICENSE_REQUIRED',minimum:{ramMiB:16384,diskMiB:102400,virtualization:true},recommended:{ramMiB:32768,diskMiB:262144}}),
- manifest({slug:'audio',name:'Audio Workspace',icon:'🎧',category:'AUDIO',release:'BETA',summary:'Traitement et normalisation audio par script',technologies:['FFmpeg','JupyterLab','Python'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:40960,docker:true},recommended:{ramMiB:16384,diskMiB:102400}}),
+ manifest({slug:'audio',name:'Audio Workspace',icon:'🎧',category:'AUDIO',release:'BETA',summary:'Traitement et normalisation audio par script',technologies:['FFmpeg','Opus','FLAC','VS Code'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,docker:true},recommended:{ramMiB:16384,diskMiB:51200}}),
 ]);
 
 export function workspaceManifest(slug:string){return workspaceManifests.find(item=>item.slug===slug);}

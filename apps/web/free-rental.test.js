@@ -146,3 +146,25 @@ test('VS Code opens by itself once its gateway answers, and only on the gateway'
   await forged.tick();
   assert.deepEqual(forged.opened,[]);
 });
+
+test('every other work space is offered with its own note and opens like VS Code',async()=>{
+  const all=['compute','developer','data','ai','video','audio','security-lab'];
+  const ui=await page({data:{spaces:all}});
+  assert.deepEqual(ui.nodes['#freeSpace'].children.map(option=>option.value).sort(),[...all].sort());
+  const notes=new Set();
+  for(const space of all){
+    ui.nodes['#freeSpace'].value=space;
+    ui.nodes['#freeSpace'].handlers.change();
+    const note=ui.nodes['#freeSpaceNote'].textContent;
+    assert.doesNotMatch(note,/undefined/);
+    assert.equal(/propriétaire doit vous accepter/.test(note),space!=='compute');
+    notes.add(note);
+  }
+  assert.equal(notes.size,all.length);
+  const at=status=>[{...base,role:'renter',space:'ai',bookingId:'b1',status:'ACCEPTED',session:{id:'s2',status}}];
+  const ai=await page({data:{requests:at('PREPARING'),access:{openPath:'/workspace-gateway/s2?grant=g'}}});
+  ai.result.requests=at('READY');
+  await ai.tick();
+  await ai.tick();
+  assert.deepEqual(ai.opened,['https://gateway.test/workspace-gateway/s2?grant=g']);
+});

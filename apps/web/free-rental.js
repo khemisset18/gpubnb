@@ -55,7 +55,18 @@ const errors = {
 const statusLabel = {
   PENDING:'En attente du propriétaire', ACCEPTED:'Acceptée', REFUSED:'Refusée',
 };
-const spaceLabel = { developer:'VS Code (programmer)', compute:'Calcul simple' };
+const spaceLabel = { developer:'VS Code (programmer)', ai:'Intelligence artificielle', data:'Données et graphiques',
+  video:'Vidéo', audio:'Audio', 'security-lab':'Laboratoire de sécurité', compute:'Calcul simple' };
+const spaceNote = {
+  developer:'Un éditeur VS Code avec la carte graphique, pour écrire vos programmes.',
+  ai:'Entraînez une petite IA sur la carte graphique, avec un exemple prêt à lancer.',
+  data:'Python pour analyser des données et dessiner des graphiques. Utilise le processeur.',
+  video:'Montage et conversion par commandes, en VP9 et AV1 (pas de MP4 H.264). Utilise le processeur.',
+  audio:'Réglage du volume et conversion de sons en Opus, FLAC ou WAV. Utilise le processeur.',
+  'security-lab':'Analyse de trafic, de fichiers et de programmes que vous apportez. Utilise le processeur.',
+  compute:'Un calcul de vérification sur la carte graphique, sans programme à écrire.',
+};
+const opensEditor = space => Boolean(space) && space !== 'compute';
 const sessionLabel = {
   PREPARING:'Le GPU se prépare (environ une minute).', READY:'Le GPU est prêt.', RUNNING:'Session en cours.',
   STOP_REQUESTED:'Arrêt et nettoyage en cours.', STOPPING:'Arrêt et nettoyage en cours.',
@@ -104,8 +115,8 @@ function requestRow(req, acceptanceAvailable) {
     row.append(accept, button('Refuser', decide('REFUSE'), 'Demande refusée.', false));
   }
   const live = req.session && ['PREPARING','READY','RUNNING'].includes(req.session.status);
-  if (live && req.role === 'renter' && req.space === 'developer') {
-    if (req.session.status !== 'PREPARING') row.append(button('Ouvrir VS Code', () => openEditor(req), 'Ouverture de VS Code…'));
+  if (live && req.role === 'renter' && opensEditor(req.space)) {
+    if (req.session.status !== 'PREPARING') row.append(button(req.space === 'developer' ? 'Ouvrir VS Code' : 'Ouvrir mon espace', () => openEditor(req), 'Ouverture de votre espace…'));
   } else if (live && req.role === 'renter') {
     const open = node('a', 'Ouvrir mon espace', 'button button-primary');
     open.href = sessionUrl(req.session.id);
@@ -120,7 +131,7 @@ function requestRow(req, acceptanceAvailable) {
 function listingRow(listing) {
   const row = node('article', undefined, 'card');
   row.append(node('h3', listing.title), node('p', listing.freeRentalEnabled
-    ? 'Ouverte : toute personne connectée peut louer votre carte jusqu’à 60 minutes, sans vous demander. VS Code fait tourner les programmes du locataire dans un espace isolé de votre ordinateur : vous acceptez chaque personne la première fois. Au-delà de 60 minutes, ou pour plus tard, vous décidez.' : 'Fermée : personne ne peut louer votre carte gratuitement.'));
+    ? 'Ouverte : toute personne connectée peut louer votre carte jusqu’à 60 minutes, sans vous demander. Les espaces de travail (VS Code, IA, vidéo…) font tourner les programmes du locataire dans un espace isolé de votre ordinateur : vous acceptez chaque personne la première fois. Au-delà de 60 minutes, ou pour plus tard, vous décidez.' : 'Fermée : personne ne peut louer votre carte gratuitement.'));
   const enabled = !listing.freeRentalEnabled;
   row.append(button(enabled ? 'Ouvrir à la location gratuite' : 'Fermer la location gratuite',
     () => call(`${listingEndpoint(listing.id)}/opt-in`, 'PUT', { enabled }), 'Préférence enregistrée.', enabled));
@@ -138,7 +149,7 @@ function openWhenReady(requests) {
   for (const req of requests) {
     if (req.role !== 'renter') continue;
     const status = req.session?.status;
-    if (status === 'READY' && req.space === 'developer' && awaited.has(req.id)) {
+    if (status === 'READY' && opensEditor(req.space) && awaited.has(req.id)) {
       // Opening links are rate limited: ask for one only when the editor answers. Until
       // then the request stays awaited and the next refresh looks again.
       call(`/bookings/${encodeURIComponent(req.bookingId)}/workspace`)
@@ -155,9 +166,9 @@ function openWhenReady(requests) {
 }
 let shownSpaces = '';
 function explainSpace() {
-  find('freeSpaceNote').textContent = find('freeSpace').value === 'developer'
-    ? 'Un éditeur VS Code dans votre navigateur, avec la carte graphique, sans accès à Internet. L’éditeur peut mettre une minute à s’afficher. La première fois, le propriétaire doit vous accepter. Enregistrez votre travail chez vous : tout est effacé à la fin.'
-    : 'Un calcul de vérification sur la carte graphique, sans programme à écrire.';
+  const space = find('freeSpace').value;
+  find('freeSpaceNote').textContent = spaceNote[space] + (opensEditor(space)
+    ? ' L’espace s’ouvre dans votre navigateur en une minute environ, sans accès à Internet. La première fois, le propriétaire doit vous accepter. Enregistrez votre travail chez vous : tout est effacé à la fin.' : '');
 }
 function render(result) {
   const own = result.listings.some(listing => listing.id === listingId);
