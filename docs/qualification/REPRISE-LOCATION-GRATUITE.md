@@ -50,3 +50,15 @@
 - Essai réel sur la GTX 1650, en local : deux locations VS Code puis un calcul. Pas encore essayé depuis le PC 2, par Internet.
 - Pilote NVIDIA 610 : la ligne « CUDA Version » s'appelle « CUDA UMD Version ». Les Hosts installés ne la lisent pas ; le serveur se fie alors au test CUDA réussi.
 - Offre payante : inchangée, toujours NON.
+
+## Étape franchie le 28 décembre 2026 : première location VS Code par Internet
+- PR #455 fusionnée (`7f60087e`), site et serveur à jour, Host beta.96 installé sur le PC 1.
+- Depuis le PC 2, par Internet et à 0 SOL : demande, accord du propriétaire, VS Code ouvert dans le navigateur.
+  `nvidia-smi` dans l'espace montre la GTX 1650 du PC 1 ; le numéro de l'espace est celui du conteneur du PC 1.
+- Arrêt par le locataire : conteneurs et volume effacés, carte rendue, annonce de nouveau disponible (vérifié).
+- Isolement contrôlé depuis l'intérieur : aucun droit administrateur, système en lecture seule, ni Internet, ni
+  réseau local, ni fichiers Windows. Un gardien coupe l'espace après 10 Gio écrits, ou s'il reste moins de 5 Gio.
+- Libre de droits : GitHub Copilot retiré, licences contrôlées à la fabrication de l'image. Offre gratuite
+  seulement (profil EXPERIMENTAL) ; l'offre payante reste fermée.
+- Blocage rencontré : Telegram Desktop gardait la carte sur le PC 1 (`rental_gpu_compute_processes_present`).
+  Le quitter a suffi. À faire : l'écrire clairement sur la page au lieu de laisser attendre.
