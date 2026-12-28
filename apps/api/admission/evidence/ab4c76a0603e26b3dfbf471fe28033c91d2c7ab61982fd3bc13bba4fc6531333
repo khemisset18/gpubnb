@@ -1,0 +1,93 @@
+{
+ "date": "2026-12-28",
+ "image": "ghcr.io/khemisset18/gpubnb-gaming@sha256:cfc75ec0908861bcc2014d7a5e0d95d0d4c03d4c779e18d9b60b124a5f1d18b1",
+ "sourceCommit": "991a16ef9b4b9023fd240653e669ce7b36e51fa7",
+ "gpu": "NVIDIA GeForce GTX 1650",
+ "driver": "610.91",
+ "vramMiB": 4096,
+ "script": "apps/api/test/physical/free-compute-two-accounts.ts developer (SPACES=gaming,ai; DIRECT_LINK_LIB set)",
+ "scope": "local API, database, agent and browser all on the owner computer; two test accounts; not over the Internet",
+ "runs": [
+  {
+   "space": "gaming",
+   "rental": "first, accepted by the owner",
+   "leasedCardDraws": true,
+   "internetOpen": true,
+   "homeNetworkClosed": true,
+   "browserSecondsToDesktop": 8,
+   "game": "Extreme Tux Racer, 1280x720, menu; the test browser draws with the processor of the same computer",
+   "relay": {
+    "imagesPerSecond": [
+     23,
+     19,
+     24,
+     19,
+     16,
+     26,
+     25,
+     21
+    ],
+    "roundTripMs": [
+     220,
+     167,
+     292,
+     216,
+     177,
+     307,
+     114,
+     248
+    ]
+   },
+   "directLink": {
+    "imagesPerSecond": [
+     30,
+     38,
+     42,
+     49,
+     35,
+     28,
+     23,
+     24
+    ],
+    "roundTripMs": [
+     8,
+     10,
+     7,
+     19,
+     13,
+     39,
+     41,
+     5
+    ]
+   },
+   "soundStarted": true,
+   "spaceGuardAndFilesErased": true,
+   "cardReleased": true
+  },
+  {
+   "space": "ai",
+   "rental": "same renter",
+   "exampleResult": "training finished in 11.4 s on NVIDIA GeForce GTX 1650",
+   "internetBlocked": true,
+   "cardReleased": true
+  },
+  {
+   "space": "compute",
+   "exampleResult": "4096 additions computed on the GPU and verified",
+   "cardReleased": true
+  }
+ ],
+ "otherChecks": [
+  "free game's button: 13 launches out of 13 with this image, 2 of them after an automatic second try",
+  "with the same space files laid on the former image: 53 to 60 images/s during a race on the direct link, with a browser that uses a graphics card; Steam from one click to its sign-in page; vkcube on the leased card in Steam's game box; direct link cut on purpose, picture and sound back on the relay in under 2 s"
+ ],
+ "knownIncident": "in one earlier full run with those same files the free game was no longer on the screen at the end; not reproduced, cause unknown",
+ "notTested": [
+  "direct link over the Internet",
+  "real gamepad",
+  "a real Steam game",
+  "Windows games",
+  "more than a few minutes of play"
+ ],
+ "payments": 0
+}

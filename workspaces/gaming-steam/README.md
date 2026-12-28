@@ -38,7 +38,8 @@ public (Cloudflare) indique à chacun son adresse. `aiortc` (BSD) est installé 
 
 Mesuré le 28 décembre 2026, tout sur le PC 1 (page, jeu et vidéo sur le même ordinateur, donc sans le vrai Internet),
 1280×720, pendant une course du jeu libre : 53 à 60 images/s, retard de 4 à 7 ms en liaison directe ; en 1920×1080, 40 à
-45 images/s fabriquées. Liaison coupée exprès : l'image et le son reviennent par le relais en moins de 2 secondes.
+45 images/s fabriquées. Liaison coupée exprès : l'image et le son reviennent par le relais en moins de 2 secondes. Location complète avec l'image publiée et un navigateur
+sans carte graphique : 16 à 26 images/s par le relais, 23 à 49 en direct.
 
 Vulkan dans la boîte des jeux de Steam : `vkCreateInstance` échouait (-9), car `libd3d12.so` et le pilote n'y étaient pas ;
 avec `gpubnb-game-box.py`, `vkcube` dessine sur la GTX 1650. Vulkan reste limité à 1.2 : les jeux Windows passent par OpenGL
