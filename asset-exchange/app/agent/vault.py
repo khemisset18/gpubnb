@@ -274,11 +274,24 @@ class Vault:
         self.keep_backup()
 
     # --- backup ------------------------------------------------------------------------------
+    def _records(self) -> dict:
+        return {k: {p.stem: json.loads(p.read_text()) for p in sorted((self.root / k).glob("*.json"))}
+                for k in KINDS}
+
+    def check_backup(self, text: str) -> dict:
+        """Read only. Compare authenticated records, never return the decrypted data."""
+        require(isinstance(text, str) and 0 < len(text) <= 3 * 1024 * 1024, "backup file: unreadable")
+        kept = open_backup(self.seed, text)
+        with self.saving:
+            live = self._records()
+            return {"matches": kept == live and not self.damaged,
+                    "damaged": bool(self.damaged),
+                    "counts": {kind: len(kept[kind]) for kind in KINDS}}
+
     def keep_backup(self) -> None:
         """After every change, and also in GPUBNB_BACKUP_DIR: a copy on the same disk does not survive the disk."""
         with self.saving:
-            box = close_backup(self.seed, {k: {p.stem: json.loads(p.read_text()) for p in sorted((self.root / k).glob("*.json"))}
-                                           for k in KINDS})
+            box = close_backup(self.seed, self._records())
             write_json(self.root / BACKUP, box)
             elsewhere = os.environ.get("GPUBNB_BACKUP_DIR")
             if elsewhere:
@@ -548,6 +561,8 @@ class Vault:
             return [{"id": p.stem, "at": int(p.stat().st_mtime), **json.loads(p.read_text())} for p in sorted((self.root / "swaps").glob("*.json"))]
         if op == "damaged":
             return self.damaged
+        if op == "check-backup":
+            return self.check_backup(r.get("file"))
         if op == "backup-file":  # closed: it says nothing without the code
             return {"name": f"gpubnb-echange-{self.name}.sauvegarde", "text": (self.root / BACKUP).read_text()}
         if op == "deposit":

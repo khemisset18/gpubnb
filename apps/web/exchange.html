@@ -101,6 +101,15 @@
         </div>
         <p id="trial-message" role="status"></p>
         <div id="trial-rows"></div>
+        <details class="ex-outside">
+          <summary>Reprendre un essai sur un autre navigateur</summary>
+          <p>Le code à usage unique transfère votre rôle jusqu’à l’expiration de l’essai. N’entrez jamais de phrase secrète ni de code de portefeuille ici.</p>
+          <form id="trial-recover" autocomplete="off">
+            <label for="trial-code">Code d’essai commençant par ESSAI-</label>
+            <input id="trial-code" type="password" maxlength="70" autocomplete="off" spellcheck="false" required>
+            <button type="submit" class="button button-secondary">Reprendre mon essai</button>
+          </form>
+        </details>
       </section>
       <p class="ex-lead">Le règlement et les remboursements nécessitent encore l’application locale. Les offres d’essai ne déplacent aucune crypto.</p>
       <div class="ex-card">
@@ -258,6 +267,13 @@
         <h2>Fichier de sauvegarde</h2>
         <p>Il retient vos échanges en cours et vos envois. Il est fermé : sans le code de sauvegarde, il ne sert à rien. Téléchargez-le après chaque nouvel échange et gardez-le sur une clé USB.</p>
         <button id="backup-file" class="button button-secondary">Télécharger le fichier</button>
+        <form id="check-backup">
+          <h3>Vérifier une copie sans la restaurer</h3>
+          <label for="backup-copy">Fichier chiffré du portefeuille ouvert sur cet ordinateur</label>
+          <input type="file" id="backup-copy" accept=".sauvegarde" required>
+          <button type="submit" class="button button-secondary">Comparer au coffre local</button>
+          <p id="backup-result" role="status"></p>
+        </form>
       </div>
       <form id="form-password" class="ex-card">
         <h2>Changer le mot de passe</h2>

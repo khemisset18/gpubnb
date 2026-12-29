@@ -288,7 +288,8 @@ function trialRow(r) {
     el("div", { class: "ex-actions" },
       r.status === "open" && !mine && button("reserve", "Accepter en essai"),
       r.status === "held" && mine && button("confirm", "Confirmer l’essai"),
-      (mine || r.role === "taker") && ["open", "held"].includes(r.status) && button("cancel", "Annuler l’essai")));
+      (mine || r.role === "taker") && ["open", "held"].includes(r.status) && button("cancel", "Annuler l’essai"),
+      (mine || r.role === "taker") && ["open", "held"].includes(r.status) && button("backup", "Obtenir un code de reprise")));
 }
 async function trialRequest(body) {
   if (state || $("trial").hidden || trialBusy) return false;
@@ -301,7 +302,8 @@ async function trialRequest(body) {
       headers: { "Content-Type": "application/json", "X-Exchange-Trial": "1" }, body: JSON.stringify(body) });
     if (!response.ok) {
       trialStarted = false;
-      message.textContent = response.status === 409 ? "Offre modifiée, expirée ou limite atteinte. Actualisez le carnet." :
+      message.textContent = body.action === "recover" && response.status === 409 ? "Code invalide, déjà utilisé, essai expiré ou rôle déjà présent sur ce navigateur." :
+        response.status === 409 ? "Offre modifiée, expirée ou limite atteinte. Actualisez le carnet." :
         "Essai indisponible. Actualisez le carnet et vérifiez que les cookies sont autorisés.";
       shown.delete("trial-rows");
       $("trial-rows").replaceChildren();
@@ -310,6 +312,15 @@ async function trialRequest(body) {
     const result = await response.json();
     if (state || result.trial !== true || !Array.isArray(result.rows)) throw Error("trial");
     trialStarted = true;
+    if (body.action === "backup" && /^ESSAI-[0-9a-f]{64}$/.test(result.code)) {
+      const secret = el("code", { class: "ex-address" }, result.code);
+      try {
+        await ask("Code de reprise de cet essai", [
+          el("p", {}, "Conservez ce code en privé. Il remplace le précédent. Son utilisation sur un autre navigateur vous retirera ce rôle ici."),
+          secret, el("p", {}, "Aucun accès aux fonds ni au portefeuille. Le code expire avec l’essai.")
+        ]);
+      } finally { secret.textContent = ""; }
+    }
     put("trial-rows", result.rows, () => result.rows.map(trialRow));
     message.textContent = result.rows.length ? "Suivi automatique · Essais uniquement" : "Aucune offre d’essai en cours.";
     return true;
@@ -333,6 +344,23 @@ async function trialConfirm(action, r, label) {
   const { id, a, b, x, y, expires } = r;
   await trialRequest({ action, id, a, b, x, y, expires });
 }
+$("trial-recover").addEventListener("submit", async event => {
+  event.preventDefault();
+  const field = $("trial-code");
+  const code = field.value.trim();
+  if (!/^ESSAI-[0-9a-f]{64}$/.test(code)) {
+    field.value = "";
+    $("trial-message").textContent = "Utilisez uniquement un code ESSAI- généré depuis le carnet d’essai.";
+    return;
+  }
+  if (trialBusy || state) return;
+  if (!trialStarted && !await trialRequest({ action: "list" })) return;
+  field.value = "";
+  if (await trialRequest({ action: "recover", code })) {
+    $("trial-message").textContent = "Essai repris. L’ancien navigateur ne peut plus agir à votre place.";
+    field.closest("details").open = false;
+  }
+});
 $("trial-refresh").addEventListener("click", () => trialRequest({ action: "list" }));
 $("trial-publish").addEventListener("click", () => {
   const a = $("draft-a").value, b = $("draft-b").value;
@@ -825,6 +853,7 @@ function draw() {
     $("mode-text").textContent = "Réseaux privés d'essai. N'envoyez jamais de vraies pièces ici.";
   }
   $("view-setup").hidden = !state || (linked && !create);
+  if (!ready) $("backup-result").textContent = "";
   $("view-locked").hidden = !linked || state.vault !== "locked";
   $("asked").hidden = !state?.asked;
   $("asked").textContent = state?.asked ? "Quelqu'un veut votre offre. Ouvrez votre portefeuille pour répondre." : "";
@@ -973,8 +1002,29 @@ $("form-password").addEventListener("submit", (e) => {
   run(e.submitter, async () => { same(next, again); return post("/api/vault/password", { password, next }); }, "Mot de passe changé. Le code de sauvegarde reste le même.");
 });
 $("form-guardian").addEventListener("submit", (e) => { e.preventDefault(); run(e.submitter, () => post("/api/guardian", { code: $("guardian-code").value }).then((v) => { $("guardian-code").value = ""; return v; }), "Gardien ajouté. Il devra suivre chaque nouvel échange."); });
+$("backup-copy").addEventListener("change", () => { $("backup-result").textContent = ""; });
+$("check-backup").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const field = $("backup-copy"), message = $("backup-result");
+  const file = field.files[0];
+  message.textContent = "";
+  if (!file || !localAgent() || state?.vault !== "ready") return;
+  if (!file.size || file.size > 3 * 1024 * 1024) {
+    message.textContent = "Le fichier doit contenir entre 1 octet et 3 Mio.";
+    return;
+  }
+  field.disabled = true;
+  try {
+    const result = await run(event.submitter, async () => post("/api/check-backup", { file: await file.text() }));
+    if (!result || state?.vault !== "ready") return;
+    if (result.damaged) message.textContent = "Coffre endommagé. Conservez toutes vos copies, sans les écraser.";
+    else if (!result.matches) message.textContent = "Le contenu diffère du coffre actuel. Gardez cette copie et téléchargez aussi la version actuelle.";
+    else message.textContent = "Copie conforme au moment du contrôle · " + result.counts.swaps + " échange(s), " +
+      result.counts.orders + " ordre(s) et " + result.counts.payouts + " dossier(s) de versement. Le code de sauvegarde reste nécessaire.";
+  } finally { field.value = ""; field.disabled = false; }
+});
 $("backup-file").addEventListener("click", async (e) => {
-  const file = await run(e.target, () => post("/api/backup-file"), "Fichier de sauvegarde enregistré dans vos téléchargements.");
+  const file = await run(e.target, () => post("/api/backup-file"), "Téléchargement demandé. Vérifiez la copie après son enregistrement.");
   if (!file) return;
   const url = URL.createObjectURL(new Blob([file.text], { type: "application/octet-stream" }));
   el("a", { href: url, download: file.name }).click();

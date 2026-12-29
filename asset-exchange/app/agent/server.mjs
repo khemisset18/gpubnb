@@ -556,6 +556,9 @@ export class Exchange {
         return value;
       }
       case "/api/vault/create": return this.askVault({ op: "create", password: String(body.password ?? ""), code: String(body.code ?? "").trim() || null, file: String(body.file ?? "") || null });
+      case "/api/check-backup":
+        need(typeof body.file === "string" && body.file.length > 0 && body.file.length <= 3 * 1024 * 1024, "Fichier absent ou trop volumineux.");
+        return this.askVault({ op: "check-backup", file: body.file });
       case "/api/backup-file": return this.askVault({ op: "backup-file" });
       case "/api/guardian": await this.addGuardian(body.code); return {};
       case "/api/guardian/remove": await this.removeGuardian(body.guardian); return {};
