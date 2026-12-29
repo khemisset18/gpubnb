@@ -74,5 +74,8 @@ Avant ce correctif, chaque `glFenceSync` de Proton envoyait un paquet à la cart
 La qualité graphique du jeu n'y change presque rien (15 en qualité basse) : la carte attend, elle n'est pas pleine.
 Essayé sans gain ou rejeté : carte présentée comme AMD, `PROTON_HIDE_NVIDIA_GPU`, `PROTON_FORCE_NVAPI` (le menu ne s'ouvre plus).
 
-La vidéo change les couleurs avec `libyuv` (BSD) au lieu de GStreamer (1,2 ms au lieu de 7 par image) et n'envoie plus deux fois
-la même image : 46 à 49 % d'un cœur au lieu de 99 à 104 %. Le compteur montre donc maintenant la vitesse du jeu.
+La vidéo change les couleurs avec `libyuv` (BSD) au lieu de GStreamer et n'envoie plus deux fois la même image. Sur une
+animation à 60 images/s : 59 envoyées, comme avant, pour 57 à 74 % d'un cœur au lieu de 73 à 82 %. Une première version, qui
+copiait les images en Python, n'en envoyait que 50. Quand rien ne bouge, la page affiche « écran immobile ».
+
+En partie, la vitesse varie beaucoup : 6 images/s mesurées sur le plateau, 13 à 37 lues par le joueur. Ce n'est pas encore fluide.

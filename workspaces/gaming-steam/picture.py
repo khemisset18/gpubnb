@@ -5,6 +5,7 @@ Out: four bytes of length, one byte (1 = complete picture), four bytes of pictur
 In:  "a NUMBER" the page has shown this picture, "b KBIT" the wanted flow, 0 to follow the link.
 """
 import asyncio
+import contextlib
 import ctypes
 import os
 import time
@@ -22,7 +23,24 @@ CALM_FPS, SMOOTH_KBIT = 30, 2500  # a narrow link shows fewer, cleaner pictures
 MIN_KBIT, MAX_KBIT = 300, 15000
 MAX_WAITING = 24  # pictures sent but not shown yet: beyond, older screens are skipped, never queued
 
-YUV = ctypes.CDLL("libyuv.so.0")
+YUV, C, GST = ctypes.CDLL("libyuv.so.0"), ctypes.CDLL("libc.so.6"), ctypes.CDLL("libgstreamer-1.0.so.0")
+
+
+class Map(ctypes.Structure):
+    """GstMapInfo. Pictures are read where they are: copying them in Python cost 10 of 60 pictures a second."""
+    _fields_ = [("memory", ctypes.c_void_p), ("flags", ctypes.c_int), ("data", ctypes.c_void_p), ("size", ctypes.c_size_t),
+                ("maxsize", ctypes.c_size_t), ("user_data", ctypes.c_void_p * 4), ("reserved", ctypes.c_void_p * 4)]
+
+
+@contextlib.contextmanager
+def opened(buffer: Gst.Buffer, flags: Gst.MapFlags):
+    where, info = ctypes.c_void_p(hash(buffer)), Map()  # the hash of a GStreamer object is its address
+    if not GST.gst_buffer_map(where, ctypes.byref(info), int(flags)):
+        raise RuntimeError("picture_memory")
+    try:
+        yield info
+    finally:
+        GST.gst_buffer_unmap(where, ctypes.byref(info))
 
 
 class Viewer:
@@ -42,7 +60,7 @@ class Viewer:
             "! appsink name=out async=false sync=false max-buffers=1 drop=false")
         self.coder, self.out = self.pipeline.get_by_name("coder"), self.pipeline.get_by_name("out")
         self.pace, self.screen = self.pipeline.get_by_name("pace"), self.pipeline.get_by_name("screen")
-        self.plain, self.last, self.still, self.size = self.pipeline.get_by_name("plain"), b"", Still(), None
+        self.plain, self.last, self.still, self.size = self.pipeline.get_by_name("plain"), None, Still(), None
 
     def set_flow(self, kbit: int) -> None:
         kbit = max(MIN_KBIT, min(MAX_KBIT, kbit))
@@ -76,25 +94,28 @@ class Viewer:
         if sample is None:
             return None
         source = sample.get_buffer()
-        screen = source.extract_dup(0, source.get_size())
-        if not self.still.send(screen != self.last, time.monotonic()):
-            return None
-        self.last = screen
         shape = sample.get_caps().get_structure(0)
         width, height = shape.get_value("width"), shape.get_value("height")
-        if self.size != (width, height):
-            self.size = width, height
-            self.plain.set_property("caps", Gst.Caps.from_string(
-                f"video/x-raw,format=I420,width={width},height={height},framerate={FPS}/1,colorimetry=bt601"))
-        wide = (width + 3) & ~3  # GStreamer keeps lines on four bytes
-        half, luma = ((width + 1) // 2 + 3) & ~3, wide * ((height + 1) & ~1)
-        chroma = half * ((height + 1) // 2)
-        plain = ctypes.create_string_buffer(luma + 2 * chroma)
-        start = ctypes.addressof(plain)
-        if YUV.ARGBToI420(screen, width * 4, ctypes.c_void_p(start), wide, ctypes.c_void_p(start + luma), half,
-                             ctypes.c_void_p(start + luma + chroma), half, width, height):
-            raise RuntimeError("picture_colours")
-        picture = Gst.Buffer.new_wrapped(plain.raw)
+        with opened(source, Gst.MapFlags.READ) as screen:
+            changed = self.last is None or self.size != (width, height)
+            if not changed:
+                with opened(self.last, Gst.MapFlags.READ) as last:
+                    changed = C.memcmp(ctypes.c_void_p(screen.data), ctypes.c_void_p(last.data), ctypes.c_size_t(screen.size)) != 0
+            if not self.still.send(changed, time.monotonic()):
+                return None
+            self.last = source
+            if self.size != (width, height):
+                self.size = width, height
+                self.plain.set_property("caps", Gst.Caps.from_string(
+                    f"video/x-raw,format=I420,width={width},height={height},framerate={FPS}/1,colorimetry=bt601"))
+            wide = (width + 3) & ~3  # GStreamer keeps lines on four bytes
+            half, luma = ((width + 1) // 2 + 3) & ~3, wide * ((height + 1) & ~1)
+            chroma = half * ((height + 1) // 2)
+            picture = Gst.Buffer.new_allocate(None, luma + 2 * chroma, None)
+            with opened(picture, Gst.MapFlags.WRITE) as plain:
+                if YUV.ARGBToI420(ctypes.c_void_p(screen.data), width * 4, ctypes.c_void_p(plain.data), wide,
+                                  ctypes.c_void_p(plain.data + luma), half, ctypes.c_void_p(plain.data + luma + chroma), half, width, height):
+                    raise RuntimeError("picture_colours")
         picture.pts, picture.duration = source.pts, Gst.SECOND // FPS
         self.plain.emit("push-buffer", picture)
         coded = self.out.try_pull_sample(Gst.SECOND)
