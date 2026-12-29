@@ -247,17 +247,22 @@ test("public reader: Keshi and Oyster, no PRL payment, wrong network rejected fo
   assert.equal(r.sendPayment, undefined);
 });
 
-test("exchange page: exact amounts and maximum debit, malformed estimates refused", async () => {
+async function exchangePage() {
   const { readFileSync } = await import("node:fs");
   const { runInNewContext } = await import("node:vm");
   const script = readFileSync(new URL("../../../apps/web/exchange.js", import.meta.url), "utf8");
   const node = { addEventListener() {}, querySelectorAll: () => [], replaceChildren() {} };
   const ctx = {
     document: { createElement: () => ({ setAttribute() {}, append() {}, addEventListener() {} }), getElementById: () => node, body: { classList: { toggle() {} } } },
-    GPUbnbWallets: globalThis.GPUbnbWallets, window: page(), location: { hash: "" },
+    crypto, TextEncoder, TextDecoder, AbortSignal, GPUbnbWallets: globalThis.GPUbnbWallets, window: page(), location: { hash: "" },
     addEventListener() {}, setTimeout() {}, fetch: async () => { throw Error("offline"); },
   };
   await runInNewContext(script, ctx);
+  return ctx;
+}
+
+test("exchange page: exact amounts and maximum debit, malformed estimates refused", async () => {
+  const ctx = await exchangePage();
   assert.equal(ctx.units("1", "ethereum"), "0,000000000000000001");
   assert.equal(ctx.units("1", "solana"), "0,000000001");
   for (const chain of ["bitcoin", "litecoin", "dogecoin", "zcash", "bitcoin-cash"]) {
@@ -273,4 +278,49 @@ test("exchange page: exact amounts and maximum debit, malformed estimates refuse
   for (const bad of [{ amount: "0" }, { fee: -2 }, { amount: 1 }, { fee: "1.5" }, { network: "" }]) {
     assert.equal(ctx.quoteTotal({ ...q, ...bad }), null);
   }
+});
+
+test("browser reader interoperates with the signed shared book without posting an offer or acknowledging mail", async () => {
+  const { createBoard } = await import("../board.mjs");
+  const { writeAsk } = await import("../messages.mjs");
+  const { generateMakerKey, signCancellation, signOffer } = await import("../../wallet-agent/p2p-book-signer.mjs");
+  const { createUnsignedOffer } = await import("../../core/src/offer.mjs");
+  const { assetKey, createAssetIdentity } = await import("../../core/src/asset.mjs");
+  const { freeFeePolicy } = await import("../../core/src/fee-policy.mjs");
+  const author = generateMakerKey();
+  const native = (chainId, assetId) => createAssetIdentity({ chainId, assetId, assetType: "NATIVE", networkId: "mainnet", decimals: 8 });
+  const giveAsset = native("litecoin", "LTC_NATIVE"), wantAsset = native("dogecoin", "DOGE_NATIVE");
+  const offer = createUnsignedOffer({ offerId: "offer-" + "1".repeat(24), deploymentId: "ae-test-01", maker: author.maker,
+    giveAsset, wantAsset, giveAmountAtomic: "5000000", wantAmountAtomic: "6000000000", expiryUnixMs: Date.now() + 3600000,
+    nonce: "a".repeat(32), policyEpoch: 0, feePolicy: freeFeePolicy(assetKey(giveAsset)) });
+  const board = createBoard(), ask = writeAsk(author.maker, author.signingKeyPem);
+  assert.equal(board.sync({ ask, offers: [signOffer(offer, author.signingKeyPem)] }).refused, 0);
+  const ctx = await exchangePage();
+  const before = JSON.stringify(board.export());
+  ctx.fetch = async (url, opts) => {
+    assert.equal(url, "/exchange/board/sync");
+    assert.equal(opts.credentials, "omit");
+    const payload = JSON.parse(opts.body);
+    assert.deepEqual(Object.keys(payload), ["ask"]);
+    return Response.json(board.sync(payload));
+  };
+  const rows = await ctx.readWebBook();
+  assert.equal(JSON.stringify(board.export()), before);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].a, "dogecoin");
+  assert.equal(rows[0].x, "6000000000");
+  assert.equal(rows[0].b, "litecoin");
+  assert.equal(rows[0].y, "5000000");
+  const snapshot = board.sync(await ctx.webAsk());
+  assert.equal((await ctx.webOffers({ ...snapshot, closed: ["dogecoin+litecoin"] })).length, 0);
+  const altered = structuredClone(snapshot);
+  altered.book.offers[0].offer.giveAmountAtomic = "1";
+  await assert.rejects(ctx.webOffers(altered), /signature/);
+  const cancelled = board.sync({ ask, cancellations: [signCancellation(offer, author.signingKeyPem)] });
+  assert.equal((await ctx.webOffers(cancelled)).length, 0);
+  const fake = structuredClone(cancelled);
+  fake.book.cancellations[0].cancel.offerDigest = "0".repeat(64);
+  await assert.rejects(ctx.webOffers(fake), /signature/);
+  ctx.fetch = async () => new Response(new Uint8Array(1500001));
+  await assert.rejects(ctx.readWebBook(), /limits/);
 });
