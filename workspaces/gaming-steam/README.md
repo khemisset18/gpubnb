@@ -94,4 +94,9 @@ Muck, tous effets actifs, deux parties de chaque, captures noires sur environ 89
 | avec la correction | 0 et 0 (32 et 33 images/s) | 0 et 0 (19 et 21 images/s) |
 
 Au menu, suivi de 6 minutes : 0 défaut sur 3 passages avec la correction, défaut dès la première minute sur 4 passages sans elle.
-`mesa-delayed-present.patch` ne sert qu'aux programmes `.exe`.
+`mesa-no-swap-wait.patch` retire une attente de la carte graphique avant chaque image affichée (6 à 8 ms). Il étend aussi
+`mesa-delayed-present.patch`, réservé avant aux programmes `.exe`, aux jeux Linux installés par Steam : l'image montrée est la
+précédente, donc une image de retard. La fenêtre de Steam n'est pas concernée. Muck, réglages du joueur, méthode changée toutes
+les 4 secondes dans la même partie : 42 images/s en moyenne contre 34, meilleur dans 10 manches sur 10. D'un lancement à l'autre
+la vitesse varie trop (32 à 44 images/s) pour mesurer ce gain. Le retrait de l'attente seul n'apporte rien de sûr.
+Tous effets actifs, en partie : 0 capture noire sur 1754 ; au menu, 0 défaut sur 66 relevés en 5 minutes et demie. 60 images/s n'est pas atteint.

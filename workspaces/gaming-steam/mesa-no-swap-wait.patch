@@ -1,0 +1,56 @@
+--- a/src/gallium/drivers/d3d12/d3d12_screen.cpp
++++ b/src/gallium/drivers/d3d12/d3d12_screen.cpp
+@@ -1710,15 +1710,20 @@
+    screen->base.context_create = d3d12_context_create;
+    screen->base.flush_frontbuffer = d3d12_flush_frontbuffer;
+ 
+-   /* Windows games (Wine) draw all the time; other programs may stop after
+-    * one picture, which must then be shown at once.
++   /* Games draw all the time; other programs may stop after one picture,
++    * which must then be shown at once. Games are the Windows programs (Wine)
++    * and what Steam installed.
+     */
+    const char *process = util_get_process_name();
+    const size_t length = process ? strlen(process) : 0;
++   char path[4096] = "";
++   const bool game = (length > 4 && !strcasecmp(process + length - 4, ".exe")) ||
++                     (util_get_process_exec_path(path, sizeof(path)) > 0 &&
++                      strstr(path, "/steamapps/common/"));
+    (void) mtx_init(&screen->delayed.lock, mtx_plain);
+    screen->delayed.enabled =
+-      debug_get_bool_option("D3D12_FRONTBUFFER_DELAYED",
+-                            length > 4 && !strcasecmp(process + length - 4, ".exe"));
++      debug_get_bool_option("D3D12_FRONTBUFFER_DELAYED", game);
++   screen->base.flush_frontbuffer_waits = screen->delayed.enabled;
+    screen->base.get_device_luid = d3d12_get_adapter_luid;
+    screen->base.get_device_uuid = d3d12_get_device_uuid;
+    screen->base.get_driver_uuid = d3d12_get_driver_uuid;
+--- a/src/gallium/include/pipe/p_screen.h
++++ b/src/gallium/include/pipe/p_screen.h
+@@ -374,6 +374,12 @@
+ 
+ 
+    /**
++    * flush_frontbuffer() waits for the picture itself, as late as it can:
++    * the frontend must not wait for the end of the drawing first.
++    */
++   bool flush_frontbuffer_waits;
++
++   /**
+     * Do any special operations to ensure frontbuffer contents are
+     * displayed, eg copy fake frontbuffer.
+     * \param winsys_drawable_handle  an opaque handle that the calling context
+--- a/src/gallium/frontends/dri/drisw.c
++++ b/src/gallium/frontends/dri/drisw.c
+@@ -235,8 +235,9 @@
+                        drawable->msaa_textures[ST_ATTACHMENT_BACK_LEFT]);
+       }
+ 
+-      screen->base.screen->fence_finish(screen->base.screen, ctx->st->pipe,
+-                                        fence, OS_TIMEOUT_INFINITE);
++      if (!screen->base.screen->flush_frontbuffer_waits)
++         screen->base.screen->fence_finish(screen->base.screen, ctx->st->pipe,
++                                           fence, OS_TIMEOUT_INFINITE);
+       screen->base.screen->fence_reference(screen->base.screen, &fence, NULL);
+       drisw_copy_to_front(ctx->st->pipe, drawable, ptex, 0, NULL);
+       drawable->buffer_age = 1;

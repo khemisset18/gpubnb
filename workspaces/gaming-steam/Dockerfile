@@ -9,14 +9,16 @@
 # do yet. The first patch keeps glFenceSync from sending work to the card each time: FPS Chess did so 62 times per picture.
 # The second one shows Windows games the previous picture while the card draws the next. The third one locks the list of
 # textures when one is removed: without it two textures could share a place, and the picture turned black or white.
+# The fourth one removes a second wait for the card, which came before each picture was shown, and extends the second
+# patch to the Linux games that Steam installed.
 FROM ubuntu:24.04@sha256:33ceb71981b602c1a7443a53469e4dba065f7503eab3078a2d7a57a2ab987517 AS mesa
 RUN sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources && apt-get update -qq \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates curl xz-utils git build-essential gcc-multilib python3-pip python3-mako python3-packaging python3-yaml ninja-build pkg-config bison flex glslang-tools \
     libdrm-dev libexpat1-dev zlib1g-dev libzstd-dev libelf-dev libudev-dev libx11-dev libx11-xcb-dev libxcb1-dev libxcb-dri3-dev libxcb-present-dev libxcb-randr0-dev libxcb-shm0-dev libxcb-sync-dev libxcb-xfixes0-dev libxcb-keysyms1-dev libxcb-dri2-0-dev libxcb-glx0-dev libglvnd-dev libxrandr-dev libxshmfence-dev libxext-dev libxfixes-dev libxxf86vm-dev >/dev/null \
  && pip3 install -q --break-system-packages meson==1.8.2
 RUN curl -fsSL --retry 5 --retry-all-errors --speed-limit 20000 --speed-time 30 https://gitlab.freedesktop.org/mesa/mesa/-/archive/5ebfd870b9c3fd5b1abe573ad9e7e99df1d08346/mesa-5ebfd870b9c3fd5b1abe573ad9e7e99df1d08346.tar.gz -o /tmp/mesa.tar.gz && echo "5ec61e39a1f5c617e7752bc2845ec219fe7ac5794d0da3009075b0778a57ed5c  /tmp/mesa.tar.gz" | sha256sum -c - && mkdir /mesa && tar -xzf /tmp/mesa.tar.gz -C /mesa --strip-components=1
-COPY mesa-deferred-fences.patch mesa-delayed-present.patch mesa-descriptor-lock.patch /tmp/
-RUN cd /mesa && patch -p1 < /tmp/mesa-deferred-fences.patch && patch -p1 < /tmp/mesa-delayed-present.patch && patch -p1 < /tmp/mesa-descriptor-lock.patch \
+COPY mesa-deferred-fences.patch mesa-delayed-present.patch mesa-descriptor-lock.patch mesa-no-swap-wait.patch /tmp/
+RUN cd /mesa && patch -p1 < /tmp/mesa-deferred-fences.patch && patch -p1 < /tmp/mesa-delayed-present.patch && patch -p1 < /tmp/mesa-descriptor-lock.patch && patch -p1 < /tmp/mesa-no-swap-wait.patch \
  && meson setup build --prefix=/opt/mesa-vulkan --libdir=lib --buildtype=release -Dplatforms=x11 -Dgallium-drivers=d3d12,softpipe -Dvulkan-drivers=microsoft-experimental -Dvulkan-layers= -Dglx=dri -Degl=enabled -Dgbm=enabled -Dglvnd=enabled -Dopengl=true -Dgles1=enabled -Dgles2=enabled -Dllvm=disabled -Dgallium-va=disabled -Dvideo-codecs= -Dtools=
 RUN cd /mesa && ninja -j6 -C build install >/dev/null && cp docs/license.rst /opt/mesa-vulkan/ && rm -rf /opt/mesa-vulkan/include /opt/mesa-vulkan/lib/pkgconfig \
  && mkdir /opt/mesa-gl && cd /opt/mesa-vulkan/lib && mv libgallium-*.so libGLX_mesa.so* libEGL_mesa.so* libgbm.so* gbm /opt/mesa-gl/
