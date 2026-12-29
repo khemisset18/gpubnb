@@ -83,6 +83,7 @@
     target.addEventListener("eip6963:announceProvider", (event) => {
       const { info, provider } = event.detail ?? {};
       if (typeof provider?.request !== "function" || typeof info?.uuid !== "string") return;
+      if ([...found.values()].some((w) => w.provider === provider)) return;
       add({ key: `ethereum:${info.uuid.slice(0, 64)}`, chain: "ethereum", name: plain(info.name), icon: ICON.test(info.icon) ? info.icon : null, provider });
     });
     const register = (...wallets) => {
@@ -110,6 +111,13 @@
       if (NETWORKS.pearl) findPearl();
       target.dispatchEvent(new target.Event("eip6963:requestProvider"));
       target.dispatchEvent(new target.CustomEvent("wallet-standard:app-ready", { detail: { register } }));
+      // Trust's in-app browser may inject a provider without announcing it.
+      const eth = target.ethereum;
+      const candidates = Array.isArray(eth?.providers) ? [...eth.providers.slice(0, 40), eth] : [eth];
+      const trust = candidates.find((p) => (p?.isTrust || p?.isTrustWallet) && typeof p.request === "function");
+      if (trust && ![...found.values()].some((w) => w.provider === trust)) {
+        add({ key: "trust:injected", chain: "ethereum", name: "Trust Wallet", icon: null, provider: trust });
+      }
       return [...found.values()].filter((w) => NETWORKS[w.chain]).map(({ key, chain, name, icon }) => ({ key, chain, name, icon, connected: sessions.has(key) }));
     }
 
@@ -252,5 +260,12 @@
 
     return { detectWallets, connectWallet, disconnectWallet, getSessions, getBalance, useTestNetwork, useRealNetworks, sendPayment };
   }
-  root.GPUbnbWallets = { create, WalletError, NETWORKS: TEST, LEVELS };
+  // No API for payments, balance queries, signing or network changes on the public page.
+  function createReader(target, changed) {
+    const client = create(target, changed);
+    client.useRealNetworks(true);
+    const { detectWallets, connectWallet, disconnectWallet, getSessions } = client;
+    return Object.freeze({ detectWallets, connectWallet, disconnectWallet, getSessions });
+  }
+  root.GPUbnbWallets = { createReader, create, WalletError, NETWORKS: TEST, LEVELS };
 })(globalThis);
