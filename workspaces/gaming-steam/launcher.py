@@ -34,7 +34,7 @@ def play(tries: int = 8) -> None:
         elif game.returncode != 0 and tries > 1:
             play(tries - 1)
 
-    root.after(500, again, 10)
+    root.after(500, again, 120)  # one minute: on a busy computer the refusal comes late
 
 
 def steam_installed() -> bool:
