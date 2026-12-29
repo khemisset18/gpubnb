@@ -44,3 +44,7 @@ sans carte graphique : 16 à 26 images/s par le relais, 23 à 49 en direct.
 Vulkan dans la boîte des jeux de Steam : `vkCreateInstance` échouait (-9), car `libd3d12.so` et le pilote n'y étaient pas ;
 avec `gpubnb-game-box.py`, `vkcube` dessine sur la GTX 1650. Vulkan reste limité à 1.2 : les jeux Windows passent par OpenGL
 (`PROTON_USE_WINED3D=1`). Aucun vrai jeu Steam n'a encore été vérifié.
+
+Jeu annoncé pour Linux par la boutique mais livré avec un programme Windows (constaté le 29 décembre 2026 avec FPS Chess) :
+Steam le lance sans Proton et il se ferme en quelques secondes. `gpubnb-game-box.py` affiche alors la marche à suivre.
+Vérifié avec la commande de ce jeu dans l'image, pas encore pendant une vraie location. Avec Proton, le jeu n'a pas été essayé.

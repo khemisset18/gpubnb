@@ -2,6 +2,7 @@
 import importlib.util
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -52,6 +53,19 @@ class GameBox(unittest.TestCase):
             own.parent.mkdir(parents=True)
             own.touch(mode=0o755)
             self.assertEqual(box.real_bwrap(str(Path(self.folder.name, program))), str(own))
+
+    def test_a_windows_game_without_proton_is_explained_once(self) -> None:
+        game = "/home/player/.local/share/Steam/steamapps/common/FPS Chess/FPSChess.exe"
+        self.assertEqual(box.windows_game_without_proton(["--args", "9", "scout-on-soldier-entry-point-v2", "--", game]), "FPS Chess")
+        self.assertEqual(box.windows_game_without_proton(["/x/steamapps/common/Proton - Experimental/proton", "waitforexitandrun", game]), "")
+        self.assertEqual(box.windows_game_without_proton(["--", "/x/steamapps/common/Endless Sky/endless-sky"]), "")
+        seen, show = Path(self.folder.name, "seen"), Path(self.folder.name, "show")
+        show.write_text(f'#!/bin/sh\necho "$@" >> {seen}\nsleep 2\n')
+        show.chmod(0o755)
+        for _ in range(3):
+            box.explain("FPS Chess", str(Path(self.folder.name, "lock")), str(show))
+        time.sleep(1)
+        self.assertEqual(seen.read_text().count("FPS Chess est un jeu Windows"), 1)
 
 
 if __name__ == "__main__":

@@ -3,10 +3,13 @@
 
 Steam's own setting PRESSURE_VESSEL_BWRAP starts this program in place of bwrap. It adds the driver folder,
 read-only, and hands everything else on unchanged. Without the folder, Vulkan games find no card at all.
+It also tells the renter what to do when Steam starts a Windows game without Proton, which only closes at once.
 """
+import fcntl
 import glob
 import os
 import shutil
+import subprocess
 import sys
 
 DRIVER = "/usr/lib/wsl"
@@ -39,6 +42,32 @@ def with_driver(args: list[str]) -> list[str]:
     return [*args[:after], "--ro-bind", DRIVER, DRIVER, *command]
 
 
+def windows_game_without_proton(args: list[str]) -> str:
+    """The name of the game's folder. Some games are announced for Linux in the shop but only bring a Windows program."""
+    if any(os.path.basename(word) == "proton" for word in args):
+        return ""
+    game = next((word for word in args if word.lower().endswith(".exe") and "/steamapps/common/" in word), "")
+    return game.split("/steamapps/common/", 1)[-1].split("/")[0]
+
+
+def explain(game: str, lock: str = "/tmp/gpubnb-proton-message", show: str = "/usr/bin/zenity") -> None:
+    """One window at a time: Steam tries again by itself."""
+    held = open(lock, "w")
+    try:
+        fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return
+    text = (f"{game} est un jeu Windows : il lui faut Proton, l'outil de Steam.\n\n"
+            "1. Dans Steam, clic droit sur le jeu, puis Propriétés.\n2. Ouvrez Compatibilité.\n"
+            "3. Cochez la case qui force un outil de compatibilité.\n4. Choisissez Proton Experimental.\n"
+            "5. Attendez la fin du téléchargement, puis cliquez sur Jouer.")
+    # Without Steam's own libraries, which this window must not load. It keeps the lock while it is open.
+    clean = {name: value for name, value in os.environ.items() if name not in ("LD_PRELOAD", "LD_LIBRARY_PATH")}
+    subprocess.Popen([show, "--info", "--no-markup", "--width=460", "--title=Jeu Windows", f"--text={text}"], env=clean,
+                     pass_fds=[held.fileno()], start_new_session=True, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 OWN = "steam-runtime-tools-0/srt-bwrap"
 
 
@@ -59,6 +88,8 @@ def real_bwrap(caller: str) -> str:
 if __name__ == "__main__":
     arguments = sys.argv[1:]
     try:
+        if windows_game := windows_game_without_proton(arguments):
+            explain(windows_game)
         arguments = with_driver(arguments)
     except (OSError, ValueError) as error:  # the game still starts, as Steam meant it
         print(f"gpubnb_game_box: {error}", file=sys.stderr)
