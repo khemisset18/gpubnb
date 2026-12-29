@@ -84,7 +84,11 @@ refusée par le joueur) et 25 Mbit/s (plus nette, mais 32 à 35 images/s en jeu 
 C'est la version préférée du joueur le 29 décembre 2026 : 30 à 40 images/s dans Muck (version Linux), pas encore 60. FPS Chess
 (Windows, par Proton) : 8 à 14 mesurées sur le plateau.
 
-Défaut connu : dans Muck, les effets `bloom`, `ambientOcclusion`, le lissage et les ombres donnent des images noires et des sauts
-de lumière (96 captures noires sur 877 en regardant le sol). Sans eux : 0 sur 881. Le pilote d'Ubuntu a le même défaut
-(320 sur 891). `mesa-delayed-present.patch` ne sert qu'aux programmes `.exe`. L'essayer dans Muck donnait aussi des images noires,
-avec les effets actifs. Un autre jeu peut donc avoir ce défaut : à corriger avant publication.
+Les jeux Unity en version Linux règlent la lumière avec des programmes « compute », que le pilote de la carte exécute mal : dans
+Muck, tous effets allumés et en regardant le sol, 134 captures noires sur 876 et 318 sauts de lumière en 15 secondes. Le pilote
+d'Ubuntu a le même défaut (320 sur 891). `gpubnb-game-box` ajoute donc `-force-glcore41`, une option d'Unity : 0 sur 867, aucun
+saut, 37 images/s, Muck lancé par Steam. Une option `-force-…` choisie par le joueur passe avant. Attendre après chaque calcul
+(39 noires) ou changer de barrière (626) dans le pilote ne suffit pas.
+
+Défauts connus : dans Muck, une icône, un texte ou un logo peut recevoir l'image d'un autre, au hasard des lancements, avec les
+deux pilotes. Un jeu Unity qui exige « compute » peut perdre des effets avec cette option.

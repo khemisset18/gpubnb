@@ -3,7 +3,8 @@
 
 Steam's own setting PRESSURE_VESSEL_BWRAP starts this program in place of bwrap. It adds the driver folder,
 read-only, and hands everything else on unchanged. Without the folder, Vulkan games find no card at all.
-It also reports when Steam starts a Windows game without Proton, which only closes at once.
+It also reports when Steam starts a Windows game without Proton, which only closes at once, and keeps Unity games
+away from compute shaders, which the driver of the leased card gets wrong.
 """
 import glob
 import os
@@ -46,6 +47,16 @@ def windows_game_without_proton(args: list[str]) -> str:
         return ""
     game = next((word for word in args if word.lower().endswith(".exe") and "/steamapps/common/" in word), "")
     return game.split("/steamapps/common/", 1)[-1].split("/")[0]
+
+
+def without_compute(args: list[str]) -> list[str]:
+    """Unity adjusts the light with compute shaders. Here they flicker between black and white: 134 black pictures of 876
+    in Muck, none with this option of Unity's own. A choice of the player (Steam's launch options) comes first."""
+    game = next((word for word in args if "/steamapps/common/" in word and os.path.isfile(word)
+                 and os.path.isfile(os.path.join(os.path.dirname(word), "UnityPlayer.so"))), "")
+    if not game or any(word.startswith("-force-") for word in args[args.index(game):]):
+        return args
+    return [*args, "-force-glcore41"]
 
 
 def tell_launcher(game: str, app: str, note: str = "/tmp/gpubnb-windows-game") -> None:
@@ -93,7 +104,7 @@ if __name__ == "__main__":
             system = box_system(int(arguments[arguments.index("--args") + 1]))
         if windows_game := windows_game_without_proton(arguments):
             tell_launcher(windows_game, os.environ.get("SteamAppId", ""))
-        arguments = with_driver(arguments)
+        arguments = with_driver(without_compute(arguments))
     except (OSError, ValueError) as error:  # the game still starts, as Steam meant it
         print(f"gpubnb_game_box: {error}", file=sys.stderr)
     program = real_bwrap(os.path.realpath(f"/proc/{os.getppid()}/exe"), system)
