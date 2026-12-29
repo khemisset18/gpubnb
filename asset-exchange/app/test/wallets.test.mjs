@@ -109,7 +109,7 @@ test("Solana by Wallet Standard, next to Ethereum, each with its own session", a
 });
 
 test("a payment whose fate is not clear is said to be so; a refusal is not", async () => {
-  for (const [answer, unsure] of [[refused, false], [new Error("boom"), true], ["nonsense", true], [Object.assign(new Error("x"), { code: -32002 }), true]]) {
+  for (const [answer, unsure] of [[refused, false], [new Error("boom"), true], [new Error("timeout after cancel"), true], ["nonsense", true], [Object.assign(new Error("x"), { code: -32002 }), true]]) {
     const { w, s } = await ready({ eth_sendTransaction: answer });
     await assert.rejects(w.sendPayment(KEY, { to: YOU, amount: 1n, turn: s.turn }), (e) => e.unsure === unsure);
   }
@@ -206,7 +206,7 @@ test("Pearl: Keshi and Oyster connect for real coins only, and pay exactly what 
     a.network = "testnet2"; await assert.rejects(pay(key, 1n), /Mauvais réseau/); a.network = "mainnet";
     a.accounts = [PRL_TO]; await assert.rejects(pay(key, 1n), /compte a changé/); a.accounts = [PRL_ME];
     assert.equal(calls.filter((c) => c[0] === name).length, before, "nothing was asked");
-    a[name] = new Error("The user rejected the request"); await assert.rejects(pay(key, 1n), (e) => e.unsure === false && /refusé/.test(e.message));
+    a[name] = Object.assign(new Error("The user rejected the request"), { code: 4001 }); await assert.rejects(pay(key, 1n), (e) => e.unsure === false && /refusé/.test(e.message));
     a[name] = new Error("send your seed"); await assert.rejects(pay(key, 1n), (e) => e.unsure === true && !/seed/.test(e.message));
     a[name] = "ok"; await assert.rejects(pay(key, 1n), (e) => e.unsure === true);
   }
@@ -323,4 +323,22 @@ test("browser reader interoperates with the signed shared book without posting a
   await assert.rejects(ctx.webOffers(fake), /signature/);
   ctx.fetch = async () => new Response(new Uint8Array(1500001));
   await assert.rejects(ctx.readWebBook(), /limits/);
+});
+
+test("last check can stop an external prompt after asynchronous account discovery", async () => {
+  const { w, p, s } = await ready();
+  let checked = false;
+  await assert.rejects(w.sendPayment(KEY, { to: YOU, amount: 1n, turn: s.turn,
+    beforePrompt() { checked = true; throw Error("expired"); } }), /expired/);
+  assert.equal(checked, true);
+  assert.equal(sent(p), 0);
+});
+
+test("real ZEC payment via Trust is unavailable even though simulation supports it", async () => {
+  const ctx = await exchangePage();
+  const { runInContext } = await import("node:vm");
+  runInContext("state = { realFunds: true }", ctx);
+  assert.equal(ctx.trustLink({ chain: "zcash", amount: "1", to: "example" }), null);
+  assert.equal(ctx.payFrom("zcash").outside(), false);
+  assert.ok(ctx.trustLink({ chain: "litecoin", amount: "1", to: "example" }));
 });

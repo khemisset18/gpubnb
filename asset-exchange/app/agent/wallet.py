@@ -526,6 +526,31 @@ class Swap:
         self.save()
         return late or order.get("state") in ("sent", "failed")
 
+    def begin_payment(self, expected: dict, payer: str) -> dict:
+        """Reserve one external wallet prompt before returning anything signable."""
+        with self.lock:
+            require(not self.data.get("outsideAttempt"), "external payment already requested")
+            now = time.time()
+            pay = self.live.get("pay")
+            require(self.engine is not None and self.data.get("phase") == "run" and self.data.get("outside")
+                    and not self.data.get("cancelled") and not self.data.get("recovered")
+                    and self.live.get("state") == "running" and pay and 0 <= now - self.live["at"] < 4 * TICK + 10
+                    and expected.get("chain") in ("ethereum", "solana", "pearl")
+                    and all(pay.get(k) == expected.get(k) for k in ("chain", "amount", "to", "data"))
+                    and min(pay["before"], expected["before"]) > now, "not the moment to pay this swap")
+            result = self.outside_deposit(payer) if pay["chain"] == "solana" else {}
+            require(min(pay["before"], expected["before"]) > time.time(), "not the moment to pay this swap")
+            attempt = os.urandom(16).hex()
+            self.save(outsideAttempt=attempt)
+            return {**result, "attempt": attempt}
+
+    def refused_payment(self, attempt: str) -> dict:
+        """Only the initiating prompt can release its reservation on a definite refusal."""
+        with self.lock:
+            require(bool(attempt) and self.data.get("outsideAttempt") == attempt, "external payment already requested")
+            self.save(outsideAttempt=None)
+            return {}
+
     def outside_deposit(self, payer: str) -> dict:
         """Solana: one transaction for the wallet of the user to sign and send, with our signature already in it. It takes the
         exact amount from that wallet and makes the deposit, both or neither, within about a minute. Never made when a
@@ -560,7 +585,7 @@ class Swap:
         d = self.data
         own, other = self.legs()
         return {"id": self.id, "role": self.role, "phase": "done" if d["phase"] == "late" else d["phase"], "outside": bool(d.get("outside")),
-                "pay": self.live.get("pay"), "onContract": bool(d.get("onContract")), "state": self.live.get("state") or d.get("state") or "running",
+                "paymentPending": bool(d.get("outsideAttempt")), "pay": self.live.get("pay"), "onContract": bool(d.get("onContract")), "state": self.live.get("state") or d.get("state") or "running",
                 "createdAt": d["createdAt"], "endedAt": d.get("endedAt"), "cancelled": bool(d.get("cancelled")), "recovered": bool(d.get("recovered")),
                 "returning": bool(d.get("returning")), "payout": d.get("payout") and {k: d["payout"].get(k) for k in ("to", "state", "txid", "amount")},
                 "peer": d.get("peer"), "give": {"chain": self.terms[own], "amount": str(self.terms[own + "Amount"])},
@@ -1104,8 +1129,10 @@ class Wallet:
             return self.check_terms_of_maker(r)
         if op == "start":
             return self.start(r)
-        if op == "outside-deposit":
-            return self.swaps[r["id"]].outside_deposit(r["payer"])
+        if op == "begin-payment":
+            return self.swaps[r["id"]].begin_payment(r["expected"], r["payer"])
+        if op == "refused-payment":
+            return self.swaps[r["id"]].refused_payment(r["attempt"])
         if op == "swaps":
             return sorted((s.view() for s in self.swaps.values()), key=lambda s: -s["createdAt"])
         if op == "cancel":

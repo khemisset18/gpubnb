@@ -745,6 +745,75 @@ class Present(unittest.TestCase):
                     step(r)
 
 
+class ExternalPrompt(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name) / ID
+        self.root.mkdir()
+        module.write_json(self.root / "swap.json", {"phase": "run", "outside": True})
+        self.pay = {"chain": "ethereum", "to": "test-contract", "data": "test-call", "amount": "10",
+                    "before": int(time.time()) + 600}
+
+    def opened(self):
+        s = module.Swap(None, self.root)
+        s.engine = Fake()
+        s.live = {"state": "running", "pay": self.pay.copy(), "at": time.time()}
+        return s
+
+    def test_only_one_prompt_across_threads_and_restart(self):
+        s = self.opened()
+        barrier = threading.Barrier(2)
+        results = []
+
+        def begin():
+            barrier.wait()
+            try:
+                results.append(s.begin_payment(self.pay, "payer")["attempt"])
+            except module.Fail:
+                results.append(None)
+
+        threads = [threading.Thread(target=begin) for _ in range(2)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(len(results), 2)
+        self.assertEqual(results.count(None), 1)
+        first = next(x for x in results if x)
+        s = self.opened()
+        with self.assertRaises(module.Fail):
+            s.begin_payment(self.pay, "payer")
+        with self.assertRaises(module.Fail):
+            s.refused_payment("invalid")
+        s.refused_payment(first)
+        second = s.begin_payment(self.pay, "payer")["attempt"]
+        self.assertNotEqual(first, second)
+        with self.assertRaises(module.Fail):
+            s.refused_payment(first)
+        with self.assertRaises(module.Fail):
+            self.opened().begin_payment(self.pay, "payer")
+
+    def test_stale_changed_and_cancelled_requests(self):
+        s = self.opened()
+        for change in ({"amount": "9"}, {"chain": "solana"}, {"data": "other"}, {"to": "other"}, {"before": 1}):
+            with self.assertRaises(module.Fail):
+                s.begin_payment(self.pay | change, "payer")
+        s.live["at"] = 0
+        with self.assertRaises(module.Fail):
+            s.begin_payment(self.pay, "payer")
+        s = self.opened()
+        s.data["cancelled"] = True
+        with self.assertRaises(module.Fail):
+            s.begin_payment(self.pay, "payer")
+
+    def test_disk_failure_never_returns_a_prompt(self):
+        s = self.opened()
+        with mock.patch.object(module, "write_json", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                s.begin_payment(self.pay, "payer")
+
+
 if __name__ == "__main__":
     os.umask(0o077)
     unittest.main()

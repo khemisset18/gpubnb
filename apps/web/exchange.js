@@ -420,7 +420,7 @@ $("browser-pearl").addEventListener("click", () => selectReader(true));
 // --- outside wallets -------------------------------------------------------------------------
 const outside = GPUbnbWallets.create(window, () => { if (state) { drawOutside(); if (state.swaps) drawSwaps(); } if ($("wallet-list")) listWallets(); });
 // Official pages only. What each one can do here is what this program can do with it, not what the wallet can do elsewhere.
-const KNOWN = [["Trust Wallet", "https://trustwallet.com/browser-extension", "ETH et SOL avec le bouton. BTC, LTC, DOGE, BCH, ZEC : code à scanner avec le téléphone"], ["Phantom", "https://phantom.com/download", "SOL et ETH"], ["MetaMask", "https://metamask.io/download", "ETH"],
+const KNOWN = [["Trust Wallet", "https://trustwallet.com/browser-extension", "ETH et SOL avec le bouton. BTC, LTC, DOGE, BCH : code à scanner. ZEC : simulation uniquement depuis le site"], ["Phantom", "https://phantom.com/download", "SOL et ETH"], ["MetaMask", "https://metamask.io/download", "ETH"],
   ["Rabby Wallet", "https://rabby.io", "ETH"], ["Coinbase Wallet", "https://www.coinbase.com/wallet/downloads", "ETH"], ["Solflare", "https://www.solflare.com/download", "SOL"], ["Backpack", "https://backpack.app/download", "SOL"]];
 // Keshi and Oyster can be connected (exchange-wallets.js, from their public code); the others pay, receive and are refunded
 // by address. None was tried here with real coins.
@@ -455,7 +455,7 @@ function listWallets() {
       el("li", {}, el("span", {}, el("b", {}, name), el("small", {}, coins)), el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Ouvrir le site"))))) || "",
     el("details", {}, el("summary", {}, "Portefeuilles pour le PRL (Pearl)"), el("p", { class: "ex-note" }, "Keshi et Oyster se connectent à cette page, en argent réel seulement. Les autres marchent par copie de l'adresse. GPUbnb ne les a pas essayés et n'est lié à aucun. Essayez d'abord avec une toute petite somme."),
       el("ul", { class: "ex-wallets" }, ...PEARL.map(([name, link, about]) => el("li", {}, el("span", {}, el("b", {}, name), el("small", {}, about)), el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Ouvrir le site"))))),
-    el("p", { class: "ex-note" }, "BTC, LTC, DOGE, ZEC et BCH (Trust Wallet, Ledger…) : pas de connexion à faire. Au moment de payer, la page donne une adresse, un montant et un code à scanner. Pour recevoir, collez l'adresse de votre portefeuille."));
+    el("p", { class: "ex-note" }, "BTC, LTC, DOGE et BCH (Trust Wallet, Ledger…) : pas de connexion à faire. Au moment de payer, la page donne une adresse, un montant et un code à scanner. Pour recevoir, collez l'adresse de votre portefeuille."));
 }
 async function connect(w, button) {
   button.disabled = true;
@@ -496,21 +496,53 @@ async function payoutOf(list, button) {
 // Pay from the wallet of this computer, or straight from another one to the contract of the swap.
 function payFrom(chain) {
   const list = el("select", { id: "pay-from" }, el("option", { value: "here" }, "Mon portefeuille ici"));
+  if (isReal() && chain === "zcash") {
+    return { list, node: el("p", { class: "ex-note" }, "ZEC : paiement depuis le portefeuille local uniquement."), outside: () => false };
+  }
   list.append(el("option", { value: "outside" }, `Un autre portefeuille (${{ ethereum: "Trust Wallet, MetaMask, Phantom", solana: "Phantom, Trust Wallet, Solflare", pearl: "Keshi, Oyster, Pearl Desktop" }[chain] ?? "Trust Wallet, Ledger"}…)`));
   return { list, node: el("label", { for: "pay-from" }, `Payer les ${ticker(chain)} avec`, list), outside: () => list.value === "outside" };
 }
+function paymentCurrent(s, x, account, profile, realFunds) {
+  const active = state?.swaps?.find(row => row.id === s.id);
+  const wallet = outside.getSessions().find(row => row.key === x.key);
+  return !failures && state?.vault === "ready" && state.account?.id === account && state.profile === profile &&
+    isReal() === realFunds && active?.pay && !active.cancelled && active.phase === "run" &&
+    Math.min(active.pay.before, s.pay.before) * 1000 > Date.now() &&
+    ["chain", "amount", "to", "data"].every(k => active.pay[k] === s.pay[k]) &&
+    wallet?.ready && wallet.turn === x.turn && wallet.address === x.address && wallet.chain === s.pay.chain;
+}
 async function payWith(s, x, button) {
+  const account = state.account?.id, profile = state.profile, realFunds = isReal();
+  const current = () => paymentCurrent(s, x, account, profile, realFunds);
+  if (!current() || s.paymentPending) return say("Actualisez le paiement et vérifiez le portefeuille.", "bad");
   const amount = money(s.pay.amount, s.pay.chain);
   const ok = await ask("Payer cet échange ?", [el("dl", { class: "ex-summary" }, ...summary([["Portefeuille", `${x.name}, ${short(x.address)}`], ["Montant", amount], ["Réseau", x.expected], ["Contrat de l'échange", el("code", { class: "ex-address" }, s.pay.to)], ["Commission GPUbnb", "0 %"]])),
     el("p", {}, "Votre portefeuille va vous montrer la même adresse et le même montant. S'ils sont différents, refusez.")], "Ouvrir mon portefeuille");
   if (!ok || asked.has(s.id)) return;
+  if (!current()) return say("Offre expirée ou modifiée. Aucun paiement demandé.", "bad");
   asked.add(s.id);
   await run(button, async () => {
+    let claim, prompted = false;
     try {
-      const deposit = s.pay.chain === "solana" ? (await post("/api/pay-solana", { id: s.id, payer: x.address })).transaction : undefined;
-      return await outside.sendPayment(x.key, { to: s.pay.to, amount: BigInt(s.pay.amount), data: s.pay.data, deposit, turn: x.turn });
-    } catch (error) { if (!error.unsure) asked.delete(s.id); throw error; }
-  }, "Paiement envoyé. L'échange continue dès que le réseau le confirme.");
+      claim = await post("/api/begin-payment", { id: s.id, account, profile, realFunds, expected: s.pay, payer: x.address });
+      if (!/^[0-9a-f]{32}$/.test(claim?.attempt)) throw Error("Confirmation du moteur indisponible.");
+      return await outside.sendPayment(x.key, { to: s.pay.to, amount: BigInt(s.pay.amount), data: s.pay.data,
+        deposit: claim.transaction, turn: x.turn, beforePrompt: () => {
+          if (!current()) throw Error("Paiement périmé. Aucun envoi demandé.");
+          prompted = true;
+        } });
+    } catch (error) {
+      if (claim?.attempt && (!prompted || error.unsure === false)) {
+        await post("/api/refused-payment", { id: s.id, attempt: claim.attempt });
+        asked.delete(s.id);
+      } else if (!claim) {
+        // A dropped reply is ambiguous. Reload authoritative status before offering any retry.
+        await refresh();
+        if (!failures) asked.delete(s.id);
+      }
+      throw error;
+    }
+  }, "Demande transmise au portefeuille. En attente de confirmation du réseau.");
   shown.delete("running");
 }
 const asked = new Set(); // swaps whose payment was given to a wallet: never offered twice by this page
@@ -535,7 +567,7 @@ $("trust-coins").replaceChildren(...Object.keys(TRUST_COINS).filter(chain => cha
     "aria-label": "Simuler avec " + NAMES[chain], onclick: () => chooseTrustCoin(chain) }, draftCoins[chain])));
 
 function trustLink({ chain, to, amount, data }) {
-  if (!isReal() || !Object.hasOwn(TRUST_COINS, chain)) return null;
+  if (!isReal() || chain === "zcash" || !Object.hasOwn(TRUST_COINS, chain)) return null;
   const plain = units(amount, chain).replace(/[^\d,]/g, "").replace(",", ".");
   return `https://link.trustwallet.com/send?asset=c${TRUST_COINS[chain]}&address=${encodeURIComponent(to)}&amount=${plain}${data ? `&data=${data}` : ""}`;
 }
@@ -554,6 +586,10 @@ function payBoxConnected(s) {
     el("p", { class: "ex-alert" }, `À payer avant ${clock(s.pay.before * 1000)}, avec ce bouton${phone ? " ou ce code" : ""} seulement, une seule fois. Un envoi ordinaire vers le contrat ne marche pas.`));
 }
 function payBox(s) {
+  if (s.paymentPending || asked.has(s.id)) return el("div", { class: "ex-pay" },
+    el("p", { class: "wait-text" }, "Demande de paiement en attente. Vérifiez l’historique de votre portefeuille. Ne payez pas une deuxième fois."));
+  if (failures || s.pay.before * 1000 <= Date.now()) return el("p", { class: "ex-alert" },
+    "Délai dépassé ou moteur inaccessible. N’envoyez pas de fonds.");
   if (["ethereum", "solana"].includes(s.pay.chain)) return payBoxConnected(s);
   const amount = units(s.pay.amount, s.pay.chain).replace(/\u202f/g, "");
   const copy = (text, label) => el("button", { type: "button", class: "button button-secondary", onclick: (e) => navigator.clipboard.writeText(text).then(() => { e.target.textContent = "Copié"; }, () => say("Copie impossible : sélectionnez le texte.", "bad")) }, label);
@@ -659,7 +695,7 @@ function drawSwaps() {
     el("p", { class: "ex-note" }, `${DEALS[d.status]}. Rien n'est encore déposé.`),
     d.status === "REQUESTED" && el("div", { class: "ex-actions" }, el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/decline", { id: d.id }), "Demande annulée.") }, "Annuler ma demande"))); })]);
   const live = swaps.filter((s) => s.phase !== "done");
-  put("running", [live, outside.getSessions(), [...asked]], () => live.map(card));
+  put("running", [live, outside.getSessions(), [...asked], Boolean(failures), live.map(s => !!s.pay && s.pay.before * 1000 <= Date.now())], () => live.map(card));
   const closed = [...swaps.filter((s) => s.phase === "done").map((s) => ({ at: (s.endedAt ?? s.createdAt) * 1000, node: () => past(s) })),
     ...deals.filter((d) => ["DECLINED", "EXPIRED", "REFUSED"].includes(d.status)).map((d) => ({ at: d.at, node: () => el("tr", {}, el("td", {}, clock(d.at)),
       el("td", {}, d.side === "maker" ? money(d.giveAmount, d.give) : money(d.wantAmount, d.want)), el("td", {}, d.side === "maker" ? money(d.wantAmount, d.want) : money(d.giveAmount, d.give)), el("td", { class: "wait-text" }, d.reason ?? DEALS[d.status])) }))]

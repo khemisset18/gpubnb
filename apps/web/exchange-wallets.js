@@ -28,7 +28,7 @@
   async function told(work, payment) { // a wallet's own text is never shown: it could say anything
     try { return await work(); } catch (error) {
       if (error instanceof WalletError) throw error;
-      const code = WORDS[error?.code] ? error.code : /reject|denied|cancel/i.test(String(error?.message)) ? 4001 : /connect first|only after you click|invalid payment/i.test(String(error?.message)) ? 4100 : 0;
+      const code = WORDS[error?.code] ? error.code : payment ? 0 : /reject|denied|cancel/i.test(String(error?.message)) ? 4001 : /connect first|only after you click|invalid payment/i.test(String(error?.message)) ? 4100 : 0;
       throw Object.assign(new WalletError(WORDS[code] ?? (payment ? "Réponse peu claire. Regardez l'historique du portefeuille avant de recommencer." : "Le portefeuille n'a pas répondu correctement.")), { code });
     }
   }
@@ -206,12 +206,13 @@
 
     // An ordinary payment. `turn` is the number shown to the user with the summary they accepted.
     const paying = new Set();
-    async function sendPayment(key, { to, amount, turn, recent, data, deposit }) {
+    async function sendPayment(key, { to, amount, turn, recent, data, deposit, beforePrompt }) {
       const session = open(key);
       need(session.turn === turn, "Le compte ou le réseau a changé. Vérifiez de nouveau avant d'envoyer.");
       need(typeof amount === "bigint" && amount > 0n, "Montant incorrect.");
       need(!paying.has(key), "Une demande attend déjà dans le portefeuille.");
       const signed = async (work) => { // without a clear refusal, the payment may have left: the caller must not offer it again
+        beforePrompt?.();
         try { return await told(work, true); } catch (error) { error.unsure = !SURE.has(error.code); throw error; }
       };
       if (session.chain === "solana") {
