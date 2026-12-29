@@ -6552,30 +6552,6 @@
    ]
   },
   {
-   "id": "download:https://archive.mesa3d.org/mesa-26.1.8.tar.xz",
-   "status": "UNKNOWN",
-   "digest": null,
-   "contexts": [
-    "build"
-   ],
-   "reasons": [
-    "RIGHT_UNKNOWN:binaryDistribution",
-    "RIGHT_UNKNOWN:commercialUse",
-    "RIGHT_UNKNOWN:customerWorkloads",
-    "RIGHT_UNKNOWN:imageDistribution",
-    "RIGHT_UNKNOWN:modification",
-    "RIGHT_UNKNOWN:modifiedRedistribution",
-    "RIGHT_UNKNOWN:noExtraContract",
-    "RIGHT_UNKNOWN:noPriorAuthorisation",
-    "RIGHT_UNKNOWN:noRoyalty",
-    "RIGHT_UNKNOWN:remoteAccess",
-    "RIGHT_UNKNOWN:rental",
-    "RIGHT_UNKNOWN:thirdPartyHosting",
-    "UNKNOWN_LICENSE:none",
-    "UNPINNED"
-   ]
-  },
-  {
    "id": "download:https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz",
    "status": "UNKNOWN",
    "digest": null,
@@ -6943,6 +6919,30 @@
   },
   {
    "id": "download:https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
+   "status": "UNKNOWN",
+   "digest": null,
+   "contexts": [
+    "build"
+   ],
+   "reasons": [
+    "RIGHT_UNKNOWN:binaryDistribution",
+    "RIGHT_UNKNOWN:commercialUse",
+    "RIGHT_UNKNOWN:customerWorkloads",
+    "RIGHT_UNKNOWN:imageDistribution",
+    "RIGHT_UNKNOWN:modification",
+    "RIGHT_UNKNOWN:modifiedRedistribution",
+    "RIGHT_UNKNOWN:noExtraContract",
+    "RIGHT_UNKNOWN:noPriorAuthorisation",
+    "RIGHT_UNKNOWN:noRoyalty",
+    "RIGHT_UNKNOWN:remoteAccess",
+    "RIGHT_UNKNOWN:rental",
+    "RIGHT_UNKNOWN:thirdPartyHosting",
+    "UNKNOWN_LICENSE:none",
+    "UNPINNED"
+   ]
+  },
+  {
+   "id": "download:https://gitlab.freedesktop.org/mesa/mesa/-/archive/5ebfd870b9c3fd5b1abe573ad9e7e99df1d08346/mesa-5ebfd870b9c3fd5b1abe573ad9e7e99df1d08346.tar.gz",
    "status": "UNKNOWN",
    "digest": null,
    "contexts": [
