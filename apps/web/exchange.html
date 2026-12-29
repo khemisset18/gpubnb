@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="description" content="Échange direct de cryptomonnaies entre deux personnes. Mode test, fonds sans valeur.">
-  <meta name="theme-color" content="#070a09">
+  <meta name="theme-color" content="#0b1019">
   <title>GPUbnb — Échange direct (test)</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="exchange.css">
@@ -17,7 +17,7 @@
 <body>
   <p class="ex-mode" role="note"><strong id="mode-name">MODE TEST — FONDS SANS VALEUR</strong><span id="mode-text">Réseaux privés d'essai. N'envoyez jamais de vraies pièces ici.</span></p>
   <header class="site-header">
-    <a class="brand" href="index.html" aria-label="GPUbnb accueil"><span class="brand-mark">G</span><span>GPUbnb</span></a>
+    <a class="brand" href="index.html" aria-label="GPUbnb accueil"><span class="brand-mark">G</span><span>GPUbnb</span><span class="ex-product">Exchange</span></a>
     <nav aria-label="Navigation principale" class="ex-nav" id="tabs" hidden>
       <a href="#carnet">Carnet d'offres</a>
       <a href="#creer">Créer une offre</a>
@@ -32,9 +32,54 @@
     <div id="alerts" aria-live="polite"></div>
 
     <section id="view-absent" hidden>
-      <h1>Échange direct entre deux personnes</h1>
-      <p class="ex-lead">L’échange n’est pas encore ouvert au public. Il est en test, avec des fonds sans valeur.</p>
-      <p><a class="button button-secondary" href="index.html#market">Location</a> <a class="button button-secondary" href="mining.html">Minage</a></p>
+      <div class="ex-hero">
+        <svg class="ex-art" viewBox="0 0 360 260" aria-hidden="true" fill="none" stroke="#77e9db">
+          <g opacity=".22" transform="rotate(-26 180 130)">
+            <ellipse cx="180" cy="130" rx="209" ry="80"/>
+            <ellipse cx="180" cy="130" rx="185" ry="104"/>
+            <ellipse cx="180" cy="130" rx="162" ry="130"/>
+            <circle cx="180" cy="130" r="113"/>
+          </g>
+          <circle cx="180" cy="130" r="82" fill="#102337" stroke="#448790"/>
+          <path d="M136 110h86l-24-24" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M224 150h-86l24 24" stroke="#ebf6ff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="68" cy="143" r="5" fill="#77e9db"/><circle cx="292" cy="117" r="5" fill="#77e9db"/>
+        </svg>
+        <span class="ex-kicker">Échange entre particuliers</span>
+        <h1>Préparez votre échange</h1>
+        <p>Commission GPUbnb de 0 %. Des frais de réseau peuvent s’appliquer.</p>
+      </div>
+      <div class="ex-card" id="browser-mode" hidden>
+        <span class="ex-kicker">Sans application GPUbnb · Lecture seule</span>
+        <h2>Connecter un portefeuille</h2>
+        <p>Consultez votre adresse sur le réseau réel. Aucun envoi ni échange ici. Vérifiez le nom de l’extension et refusez toute demande de signature ou de phrase secrète.</p>
+        <div class="ex-actions">
+          <button type="button" class="button button-primary" id="browser-trust">Trust Wallet · ETH / SOL</button>
+          <button type="button" class="button button-secondary" id="browser-pearl">Pearl · PRL</button>
+        </div>
+        <div id="browser-list"></div>
+        <p id="browser-message" role="status"></p>
+        <div id="browser-sessions"></div>
+      </div>
+      <section id="draft" class="ex-card" hidden>
+        <span class="ex-kicker">Simulation · Sans connexion</span>
+        <h2>Calculer mon taux</h2>
+        <div class="ex-pair">
+          <fieldset><legend>Je donne</legend>
+            <select id="draft-a" aria-label="Monnaie à donner"></select>
+            <input id="draft-x" aria-label="Montant à donner" maxlength="60" inputmode="decimal" placeholder="0,00" autocomplete="off">
+          </fieldset>
+          <button type="button" class="button button-secondary" id="draft-flip" aria-label="Inverser les montants">⇄</button>
+          <fieldset><legend>Je reçois</legend>
+            <select id="draft-b" aria-label="Monnaie à recevoir"></select>
+            <input id="draft-y" aria-label="Montant à recevoir" maxlength="60" inputmode="decimal" placeholder="0,00" autocomplete="off">
+          </fieldset>
+        </div>
+        <strong id="draft-rate" role="status">Indiquez les deux montants.</strong>
+        <p class="ex-note">Taux calculé à partir de vos montants, hors frais de réseau. Aucune offre publiée. La disponibilité de la paire n’est pas vérifiée.</p>
+      </section>
+      <p class="ex-lead">Le carnet, les échanges et les remboursements nécessitent encore l’application locale. L’échange public est fermé.</p>
+      <div class="ex-card">
       <h2>Vous testez déjà avec nous ?</h2>
       <p>L'échange fonctionne depuis votre ordinateur, car vos clés n'en sortent jamais. Il n'est pas démarré sur celui-ci.</p>
       <ol class="ex-steps">
@@ -42,6 +87,7 @@
         <li>Double-cliquez sur <b>DEMARRER</b>.</li>
         <li>La page s'ouvre toute seule à l'adresse <a href="http://127.0.0.1:7411/">http://127.0.0.1:7411</a>.</li>
       </ol>
+      </div>
     </section>
 
     <section id="view-setup" hidden>
@@ -68,7 +114,7 @@
         <input id="new-password2" type="password" maxlength="200" autocomplete="new-password" required>
         <div id="restore-part">
           <label for="restore-code">Code de sauvegarde, seulement pour retrouver un ancien portefeuille</label>
-          <input id="restore-code" autocomplete="off" spellcheck="false">
+          <input id="restore-code" type="password" autocomplete="off" spellcheck="false">
           <label for="restore-file">Fichier de sauvegarde, si vous l'avez : il retrouve aussi les échanges en cours</label>
           <input id="restore-file" type="file" accept=".sauvegarde">
         </div>
@@ -89,18 +135,37 @@
     </section>
 
     <section id="view-carnet" hidden>
-      <h1>Carnet d'offres</h1>
-      <p class="ex-lead">Une monnaie contre une autre, directement, sans intermédiaire. Commission GPUbnb : <b>0 %</b>.</p>
+      <div class="ex-hero">
+        <svg class="ex-art" viewBox="0 0 360 260" aria-hidden="true" fill="none" stroke="#77e9db">
+          <g opacity=".22" transform="rotate(-26 180 130)">
+            <ellipse cx="180" cy="130" rx="209" ry="80"/>
+            <ellipse cx="180" cy="130" rx="185" ry="104"/>
+            <ellipse cx="180" cy="130" rx="162" ry="130"/>
+            <circle cx="180" cy="130" r="113"/>
+          </g>
+          <circle cx="180" cy="130" r="82" fill="#102337" stroke="#448790"/>
+          <path d="M136 110h86l-24-24" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M224 150h-86l24 24" stroke="#ebf6ff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="68" cy="143" r="5" fill="#77e9db"/><circle cx="292" cy="117" r="5" fill="#77e9db"/>
+        </svg>
+        <span class="ex-kicker">Marché entre particuliers</span>
+        <h1>Carnet d'offres</h1>
+        <p>Commission GPUbnb de <b>0 %</b>. Les frais de réseau restent à vérifier avant chaque échange.</p>
+        <a class="button button-primary" href="#creer">＋ Créer une offre</a>
+      </div>
       <p id="shared-book" class="ex-note" hidden>Carnet commun : tout le monde voit ces offres et peut les accepter. GPUbnb ne connaît pas ces personnes. Pour répondre aux demandes, gardez votre ordinateur allumé et l'échange démarré.</p>
+      <div class="ex-market">
       <div class="ex-filters">
+        <strong id="offer-count" role="status"></strong>
         <label>Je veux recevoir <select id="filter-get"></select></label>
         <label>Je donne <select id="filter-give"></select></label>
       </div>
       <div class="ex-table"><table>
-        <thead><tr><th>Vous recevez</th><th>Vous donnez</th><th>Taux</th><th>Proposée par</th><th>Expire</th><th><span class="ex-sr">Action</span></th></tr></thead>
+        <thead><tr><th>Vous recevez</th><th>Vous donnez</th><th>Taux indicatif</th><th>Proposée par</th><th>Expire</th><th><span class="ex-sr">Action</span></th></tr></thead>
         <tbody id="offers"></tbody>
       </table></div>
       <p id="no-offers" class="ex-empty" hidden></p>
+      </div>
     </section>
 
     <section id="view-creer" hidden>
