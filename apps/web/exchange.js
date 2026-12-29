@@ -53,10 +53,16 @@ function duration(seconds) {
 }
 const clock = (ms) => new Date(ms).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
+// The wallet agent listens exclusively on the loopback HTTP server. The
+// public site may read the shared book, but must never receive local secrets.
+function localAgent() {
+  return location.protocol === "http:" && ["localhost", "127.0.0.1"].includes(location.hostname);
+}
 async function post(path, body = {}) {
+  if (!localAgent()) throw Error("Le portefeuille local est inaccessible depuis ce site.");
   let response;
   try {
-    response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-GPUbnb-Exchange": "1" }, body: JSON.stringify(body) });
+    response = await fetch(path, { method: "POST", redirect: "error", headers: { "Content-Type": "application/json", "X-GPUbnb-Exchange": "1" }, body: JSON.stringify(body) });
   } catch { throw new Error("L'échange ne répond plus sur cet ordinateur. Relancez DEMARRER."); }
   const value = await response.json().catch(() => ({ error: "Réponse illisible." }));
   if (!response.ok) throw new Error(value.error);
@@ -755,8 +761,8 @@ function card(s) {
   const risk = s.phase === "run" && mine?.deposit && !mine.spend && (s.role === "bob"
     ? "Risque qui reste : si cet ordinateur et tous les gardiens s'arrêtent en même temps, l'autre personne peut prendre vos pièces sans que vous receviez les siennes."
     : "Si cet ordinateur et tous les gardiens s'arrêtent, vos pièces attendent : le remboursement se fait au retour.");
-  const guard = active < states.length ? null : s.guarded.length === 2 && s.role === "bob" ? "Le gardien peut terminer l'échange à votre place, même si cet ordinateur s'éteint."
-    : s.guarded.includes(s.own) ? "Si cet ordinateur s'éteint trop longtemps, le gardien vous rembourse après le délai." : mine?.deposit ? "Laissez cet ordinateur allumé : le gardien n'a pas encore pris le relais." : null;
+  const guard = !states.length || active < states.length ? null : s.guarded.length === 2 && s.role === "bob" ? "Le gardien peut terminer l'échange à votre place, même si cet ordinateur s'éteint."
+    : s.guarded.includes(s.own) ? "Le gardien suit ce dépôt. Le remboursement dépend du réseau et de sa disponibilité après le délai." : mine?.deposit ? "Laissez cet ordinateur allumé : le gardien n'a pas encore pris le relais." : null;
   const text = s.cancelled && !mine?.deposit ? "Annulation en cours." : s.phase === "prepare" ? "Préparation des frais de réseau."
     : s.phase === "sweep" ? "Échange terminé, dernières pièces en route vers votre portefeuille." : s.phase === "payout" ? s.returning ? "Échange non abouti. Vos pièces repartent vers l'adresse de remboursement que vous avez donnée." : "Échange réussi. Vos pièces partent vers l'adresse que vous avez donnée." : null;
   return el("article", { class: "ex-card ex-swap" },
@@ -846,8 +852,9 @@ function draw() {
   if (ready && state.pairs) { drawBook(); drawCreate(); drawSwaps(); drawWallet(); drawOutside(); drawNetworks(); drawGuardians(); }
 }
 async function refresh() {
+  if (!localAgent()) { failures = 1; draw(); return; }
   try {
-    const response = await fetch("/api/state", { cache: "no-store" });
+    const response = await fetch("/api/state", { cache: "no-store", redirect: "error" });
     const value = await response.json();
     if (!response.ok || value.mode !== (value.realFunds === true ? "REAL" : "TEST") || typeof value.realFunds !== "boolean") throw new Error("no local program");
     outside.useRealNetworks(value.realFunds);
@@ -976,4 +983,4 @@ $("backup-file").addEventListener("click", async (e) => {
 $("lock").addEventListener("click", (e) => run(e.target, () => post("/api/vault/lock"), "Portefeuille verrouillé."));
 for (const id of ["filter-get", "filter-give", "give", "want", "give-amount", "want-amount"]) $(id).addEventListener("input", () => state && draw());
 addEventListener("hashchange", () => { draw(); scrollTo({ top: 0 }); });
-(async function loop() { await refresh(); setTimeout(loop, document.hidden ? 5000 : 1500); })();
+(async function loop() { await refresh(); if (localAgent()) setTimeout(loop, document.hidden ? 5000 : 1500); })();

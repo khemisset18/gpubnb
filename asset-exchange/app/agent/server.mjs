@@ -621,6 +621,7 @@ export function explain(text) {
   if ((m = /^([a-z-]+): amount outside/.exec(text))) return `Montant ${short(m[1])} hors des limites de l'essai.`;
   if (/too short for this coin/.test(text)) return "Délai « rapide » trop court pour cette monnaie : choisissez « normal ».";
   if (/too late: this swap/.test(text)) return "Trop tard pour changer l'adresse : l'échange a commencé.";
+  if (/outside payment guardian unavailable/.test(text)) return "Suivi par les gardiens non confirmé. Paiement bloqué.";
   if (/external payment already requested/.test(text)) return "Une demande existe déjà. Vérifiez le portefeuille avant toute autre action.";
   if (/not the moment to pay/.test(text)) return "Ce n'est pas le moment de payer cet échange. Rien n'a été demandé à votre portefeuille.";
   if (/cannot be paid from another wallet yet/.test(text)) return "Cette monnaie ne peut pas encore être payée depuis un autre portefeuille.";

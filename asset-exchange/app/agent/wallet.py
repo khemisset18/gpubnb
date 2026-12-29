@@ -528,8 +528,20 @@ class Swap:
 
     def begin_payment(self, expected: dict, payer: str) -> dict:
         """Reserve one external wallet prompt before returning anything signable."""
+        # Do not keep the swap lock while waiting for remote guardians. Claims
+        # and refunds must be able to proceed even if a guardian stops replying.
         with self.lock:
             require(not self.data.get("outsideAttempt"), "external payment already requested")
+            require(self.engine is not None and self.live.get("pay") and self.data.get("outside")
+                    and not self.data.get("cancelled"), "not the moment to pay this swap")
+            own, other = self.legs()
+            needs_cover = self.role == "bob" or self.terms[own] in ACCOUNT_CHAINS
+            package = self.data.get("package")
+        if needs_cover:
+            require(package and self.uncovered() is None, "outside payment guardian unavailable")
+        with self.lock:
+            require(not self.data.get("outsideAttempt"), "external payment already requested")
+            require(not needs_cover or package == self.data.get("package"), "outside payment guardian unavailable")
             now = time.time()
             pay = self.live.get("pay")
             require(self.engine is not None and self.data.get("phase") == "run" and self.data.get("outside")
@@ -538,6 +550,7 @@ class Swap:
                     and expected.get("chain") in ("ethereum", "solana", "pearl")
                     and all(pay.get(k) == expected.get(k) for k in ("chain", "amount", "to", "data"))
                     and min(pay["before"], expected["before"]) > now, "not the moment to pay this swap")
+            self.wallet.safety.require_open(self.terms[own], self.terms[other])
             result = self.outside_deposit(payer) if pay["chain"] == "solana" else {}
             require(min(pay["before"], expected["before"]) > time.time(), "not the moment to pay this swap")
             attempt = os.urandom(16).hex()

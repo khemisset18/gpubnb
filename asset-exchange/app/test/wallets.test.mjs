@@ -342,3 +342,17 @@ test("real ZEC payment via Trust is unavailable even though simulation supports 
   assert.equal(ctx.payFrom("zcash").outside(), false);
   assert.ok(ctx.trustLink({ chain: "litecoin", amount: "1", to: "example" }));
 });
+
+test("public site never polls the local vault or posts wallet secrets", async () => {
+  const ctx = await exchangePage();
+  let requests = 0;
+  ctx.fetch = async () => { requests++; throw Error("unexpected network"); };
+  for (const [protocol, hostname] of [["https:", "exchange.example"], ["http:", "localhost.example"], ["https:", "localhost"]]) {
+    Object.assign(ctx.location, { protocol, hostname });
+    await ctx.refresh();
+    await assert.rejects(ctx.post("/api/vault/unlock", { password: "fixture" }), /inaccessible/);
+  }
+  assert.equal(requests, 0);
+  Object.assign(ctx.location, { protocol: "http:", hostname: "127.0.0.1" });
+  assert.equal(ctx.localAgent(), true);
+});

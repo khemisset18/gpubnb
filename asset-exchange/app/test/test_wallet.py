@@ -751,12 +751,15 @@ class ExternalPrompt(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name) / ID
         self.root.mkdir()
-        module.write_json(self.root / "swap.json", {"phase": "run", "outside": True})
+        module.write_json(self.root / "swap.json", {"phase": "run", "outside": True, "role": "alice",
+                                                  "terms": {"long": "ethereum", "short": "litecoin"},
+                                                  "package": {"hash": "test"}})
         self.pay = {"chain": "ethereum", "to": "test-contract", "data": "test-call", "amount": "10",
                     "before": int(time.time()) + 600}
 
     def opened(self):
-        s = module.Swap(None, self.root)
+        s = module.Swap(Fake(safety=Fake(require_open=mock.Mock())), self.root)
+        s.uncovered = mock.Mock(return_value=None)
         s.engine = Fake()
         s.live = {"state": "running", "pay": self.pay.copy(), "at": time.time()}
         return s
@@ -806,6 +809,20 @@ class ExternalPrompt(unittest.TestCase):
         s.data["cancelled"] = True
         with self.assertRaises(module.Fail):
             s.begin_payment(self.pay, "payer")
+
+    def test_guardian_loss_package_change_and_paused_pair(self):
+        s = self.opened()
+        s.uncovered.return_value = "lost"
+        with self.assertRaises(module.Fail):
+            s.begin_payment(self.pay, "payer")
+        s.uncovered.side_effect = lambda: s.data.update(package={"hash": "another"})
+        with self.assertRaises(module.Fail):
+            s.begin_payment(self.pay, "payer")
+        s.uncovered = mock.Mock(return_value=None)
+        s.wallet.safety.require_open.side_effect = module.Fail("closed")
+        with self.assertRaises(module.Fail):
+            s.begin_payment(self.pay, "payer")
+        self.assertNotIn("outsideAttempt", s.data)
 
     def test_disk_failure_never_returns_a_prompt(self):
         s = self.opened()
