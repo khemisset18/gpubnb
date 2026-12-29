@@ -151,6 +151,118 @@ function drawBook() {
 
 // The site has no local swap engine. Keep these sessions separate from the agent.
 const draftCoins = { pearl: "PRL", ethereum: "ETH", solana: "SOL", bitcoin: "BTC", litecoin: "LTC", dogecoin: "DOGE", zcash: "ZEC", "bitcoin-cash": "BCH" };
+// Same signed protocol as app/board.mjs. A fresh, non-exportable signing key
+// identifies this one read request only. No wallet session, mail or write operation.
+const webHex = (bytes) => Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2, "0")).join("");
+const webBytes = (text) => new TextEncoder().encode(text);
+const unhex = (s) => Uint8Array.from(s.match(/../g), b => parseInt(b, 16));
+function canonicalBook(value) {
+  if (value === null || typeof value === "boolean" || typeof value === "string" || Number.isSafeInteger(value)) return JSON.stringify(value);
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("format");
+  return "{" + Object.keys(value).sort().map(k => JSON.stringify(k) + ":" + canonicalBook(value[k])).join(",") + "}";
+}
+const bookBytes = (kind, body) => webBytes("GPUBNB:ASSET-EXCHANGE:P2P-" + kind + ":v1\n" + canonicalBook(body));
+async function webAsk() {
+  const keys = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]);
+  const me = "ed25519:" + webHex(await crypto.subtle.exportKey("raw", keys.publicKey));
+  const body = { me, at: Date.now() };
+  return { ask: { ...body, signature: webHex(await crypto.subtle.sign("Ed25519", keys.privateKey, bookBytes("ASK", body))) } };
+}
+async function checkBookSignature(kind, body, signature) {
+  if (!/^ed25519:[0-9a-f]{64}$/.test(body.maker) || !/^[0-9a-f]{128}$/.test(signature)) throw Error("format");
+  const key = await crypto.subtle.importKey("raw", unhex(body.maker.slice(8)), "Ed25519", false, ["verify"]);
+  if (!await crypto.subtle.verify("Ed25519", key, unhex(signature), bookBytes(kind, body))) throw Error("signature");
+}
+function webAsset(a, key) {
+  const c = a?.chainId;
+  return Object.hasOwn(draftCoins, c) && a.networkId === "mainnet" && a.assetType === "NATIVE" &&
+    a.assetId === draftCoins[c] + "_NATIVE" && a.decimals === decimals(c) &&
+    key === [c, a.networkId, a.assetType, a.assetId, a.decimals].join("|");
+}
+async function webOffers({ book, closed }) {
+  const { offers, cancellations } = book;
+  if (![offers, cancellations, closed].every(Array.isArray) || offers.length > 300 || cancellations.length > 300 ||
+      closed.length > 60 || closed.some(x => typeof x !== "string")) throw Error("limits");
+  const ended = new Set(), live = new Map();
+  for (const { cancel, signature } of cancellations) {
+    await checkBookSignature("CANCEL", cancel, signature);
+    ended.add(cancel.maker + ":" + cancel.offerDigest);
+  }
+  for (const { offer: o, signature } of offers) {
+    await checkBookSignature("OFFER", o, signature);
+    const fee = o.feePolicy;
+    if (o.domain !== "GPUBNB:ASSET-EXCHANGE:OFFER:v1" || o.protocolVersion !== 1 || o.deploymentId !== "ae-test-01" ||
+        o.policyEpoch !== 0 || !Number.isSafeInteger(o.expiryUnixMs) || o.expiryUnixMs <= Date.now() ||
+        o.expiryUnixMs > Date.now() + 73 * 3600000 || fee?.rateBps !== 0 || fee.recipient !== "none:no-platform-fee" ||
+        ![null, "0"].includes(fee.minimumAtomic) || !webAsset(o.giveAsset, o.giveAssetKey) || !webAsset(o.wantAsset, o.wantAssetKey) ||
+        ![o.giveAmountAtomic, o.wantAmountAtomic].every(v => typeof v === "string" && /^[1-9][0-9]{0,49}$/.test(v))) continue;
+    const a = o.wantAsset.chainId, b = o.giveAsset.chainId;
+    if (a === b || ["all", a, b, [a,b].sort().join("+")].some(x => closed.includes(x))) continue;
+    const digest = webHex(await crypto.subtle.digest("SHA-256", webBytes(canonicalBook(o))));
+    if (!ended.has(o.maker + ":" + digest)) live.set(digest, { a, b, x: o.wantAmountAtomic, y: o.giveAmountAtomic, until: o.expiryUnixMs });
+  }
+  return [...live.values()].sort((a,b) => a.until - b.until);
+}
+async function readWebBook() {
+  const response = await fetch("/exchange/board/sync", { method: "POST", cache: "no-store", credentials: "omit",
+    redirect: "error", signal: AbortSignal.timeout(12000), headers: { "Content-Type": "application/json" }, body: JSON.stringify(await webAsk()) });
+  if (!response.ok) throw Error("offline");
+  const stream = response.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let size = 0, text = "";
+  while (true) {
+    const { done, value } = await stream.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > 1500000) { await stream.cancel(); throw Error("limits"); }
+    text += decoder.decode(value, { stream: true });
+  }
+  return webOffers(JSON.parse(text + decoder.decode()));
+}
+let webExpiry;
+function expireBook() {
+  $("web-results").replaceChildren();
+  $("web-status").textContent = "Actualisez le carnet pour consulter les offres à jour.";
+}
+function webRow({ a, b, x, y, until }, validUntil) {
+  const plain = (n,c) => units(n,c).replace(/\u202f/g, "");
+  const loadDraft = () => {
+    if (state || Date.now() >= validUntil) return expireBook();
+    $("draft-a").value = a;
+    $("draft-b").value = b;
+    $("draft-x").value = plain(x,a);
+    $("draft-y").value = plain(y,b);
+    draftRate();
+    $("draft").scrollIntoView({ block: "center" });
+    $("draft-x").focus({ preventScroll: true });
+  };
+  return el("div", { class: "ex-outside" },
+    el("strong", {}, "Vous donnez " + units(x,a) + " " + draftCoins[a] + " · Vous recevez " + units(y,b) + " " + draftCoins[b]),
+    el("div", {}, rate(x, a, y, b, c => draftCoins[c]) + " · Expire le " + clock(until)),
+    el("button", { type: "button", class: "button button-secondary", onclick: loadDraft }, "Simuler cette offre"));
+}
+$("web-refresh").addEventListener("click", async () => {
+  const button = $("web-refresh"), status = $("web-status"), results = $("web-results");
+  if (state || button.disabled || $("web-book").hidden) return;
+  button.disabled = true;
+  clearTimeout(webExpiry);
+  results.replaceChildren();
+  status.textContent = "Vérification du carnet…";
+  try {
+    const rows = (await readWebBook()).filter(o => o.until > Date.now());
+    if (state) return;
+    const validUntil = Math.min(Date.now() + 60000, ...rows.map(o => o.until));
+    results.replaceChildren(...rows.map(o => webRow(o, validUntil)));
+    status.textContent = rows.length ? "Signatures vérifiées · Simulation uniquement" : "Aucune offre compatible à afficher.";
+    webExpiry = setTimeout(expireBook, validUntil - Date.now());
+  } catch {
+    status.textContent = "Carnet indisponible ou signatures non vérifiables. Réessayez avec un navigateur récent.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Actualiser le carnet";
+  }
+});
+
 function draftUnits(value, chain) {
   const match = /^(\d+)(?:[.,](\d+))?$/.exec(value.trim());
   const d = decimals(chain);
@@ -585,6 +697,7 @@ function draw() {
   $("view-absent").hidden = state !== null || failures === 0;
   const webOnly = !$("view-absent").hidden && window.isSecureContext && location.protocol === "https:";
   $("browser-mode").hidden = !webOnly;
+  $("web-book").hidden = !webOnly;
   $("draft").hidden = $("view-absent").hidden;
   if (webOnly) {
     $("mode-name").textContent = "LECTURE SEULE";
