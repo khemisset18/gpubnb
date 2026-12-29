@@ -43,6 +43,7 @@ COPY --chmod=755 space.sh /usr/local/bin/gpubnb-gaming
 COPY --chmod=755 network-guard.sh /usr/local/bin/gpubnb-network-guard
 COPY --chmod=755 install-steam.sh /usr/local/bin/gpubnb-install-steam
 COPY --chmod=755 gpubnb-game-box.py /usr/local/bin/gpubnb-game-box
+COPY --chmod=755 gpubnb-proton.py /usr/local/bin/gpubnb-proton
 COPY --chmod=755 launcher.py /usr/local/bin/gpubnb-launcher
 COPY --chmod=755 sound-and-mouse.py /usr/local/bin/gpubnb-sound-and-mouse
 COPY --chmod=755 picture.py /usr/local/bin/gpubnb-picture

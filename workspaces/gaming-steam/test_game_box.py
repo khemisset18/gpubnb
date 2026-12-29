@@ -10,6 +10,9 @@ from unittest import mock
 spec = importlib.util.spec_from_file_location("game_box", Path(__file__).with_name("gpubnb-game-box.py"))
 box = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(box)
+spec = importlib.util.spec_from_file_location("proton", Path(__file__).with_name("gpubnb-proton.py"))
+proton = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(proton)
 
 
 @unittest.skipUnless(os.path.isdir("/proc/self/fd"), "Linux only")
@@ -54,18 +57,47 @@ class GameBox(unittest.TestCase):
             own.touch(mode=0o755)
             self.assertEqual(box.real_bwrap(str(Path(self.folder.name, program))), str(own))
 
-    def test_a_windows_game_without_proton_is_explained_once(self) -> None:
+    def test_uses_the_runtime_of_the_game_and_never_walks_into_windows_drives(self) -> None:
+        steam = Path(self.folder.name, ".local/share/Steam")
+        for runtime in ("steamapps/common/SteamLinuxRuntime_4/pressure-vessel", "steamapps/common/SteamLinuxRuntime_4/pressure-vessel-arm64",
+                        "steamapps/common/SteamLinuxRuntime_sniper/pressure-vessel"):
+            own = steam / runtime / "libexec" / box.OWN
+            own.parent.mkdir(parents=True)
+            own.touch(mode=0o755)
+        drives = steam / "steamapps/compatdata/1/pfx/dosdevices"
+        drives.mkdir(parents=True)
+        (drives / "z:").symlink_to("/")
+        (drives / "s:").symlink_to(steam)
+        good = steam / "steamapps/common/SteamLinuxRuntime_4/pressure-vessel/libexec" / box.OWN
+        self.assertEqual(box.real_bwrap("/sbin/init", str(steam / "steamapps/common/SteamLinuxRuntime_4/var/tmp-A/usr")), str(good))
+        with mock.patch.dict(os.environ, {"HOME": self.folder.name}):
+            started = time.monotonic()
+            self.assertNotIn("arm64", box.real_bwrap("/sbin/init"))
+            self.assertLess(time.monotonic() - started, 1)
+
+    def test_a_windows_game_without_proton_is_reported(self) -> None:
         game = "/home/player/.local/share/Steam/steamapps/common/FPS Chess/FPSChess.exe"
         self.assertEqual(box.windows_game_without_proton(["--args", "9", "scout-on-soldier-entry-point-v2", "--", game]), "FPS Chess")
         self.assertEqual(box.windows_game_without_proton(["/x/steamapps/common/Proton - Experimental/proton", "waitforexitandrun", game]), "")
         self.assertEqual(box.windows_game_without_proton(["--", "/x/steamapps/common/Endless Sky/endless-sky"]), "")
-        seen, show = Path(self.folder.name, "seen"), Path(self.folder.name, "show")
-        show.write_text(f'#!/bin/sh\necho "$@" >> {seen}\nsleep 2\n')
-        show.chmod(0o755)
-        for _ in range(3):
-            box.explain("FPS Chess", str(Path(self.folder.name, "lock")), str(show))
-        time.sleep(1)
-        self.assertEqual(seen.read_text().count("FPS Chess est un jeu Windows"), 1)
+        note = Path(self.folder.name, "note")
+        box.tell_launcher("FPS Chess", "2021910", str(note))
+        self.assertEqual(note.read_text(), "2021910\nFPS Chess\n")
+        note.unlink()
+        box.tell_launcher("FPS Chess", "../x", str(note))
+        self.assertFalse(note.exists())
+
+    def test_proton_is_chosen_once_and_nothing_else_changes(self) -> None:
+        plain = '"InstallConfigStore"\n{\n"Software"\n{\n"Valve"\n{\n"Steam"\n{\n"a"\t\t"1"\n}\n}\n}\n}\n'
+        once = proton.with_proton(plain, "2021910")
+        self.assertEqual(once.count("{"), once.count("}"))
+        self.assertEqual(once.count('"2021910"'), 1)
+        self.assertIn('"a"\t\t"1"', once)
+        self.assertEqual(proton.with_proton(once, "2021910"), once)
+        both = proton.with_proton(once, "440")
+        self.assertEqual((both.count('"2021910"'), both.count('"440"'), both.count("CompatToolMapping")), (1, 1, 1))
+        with self.assertRaises(ValueError):
+            proton.with_proton("", "440")
 
 
 if __name__ == "__main__":

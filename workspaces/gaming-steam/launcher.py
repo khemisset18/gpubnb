@@ -65,6 +65,20 @@ space = tk.Label(root, font=("DejaVu Sans", 11), fg=TEXT, bg=BACKGROUND)
 space.pack(anchor="w", pady=(10, 0))
 
 
+def windows_game(note: str = "/tmp/gpubnb-windows-game") -> None:
+    """Written by gpubnb-game-box when Steam started a Windows game without Proton."""
+    if os.path.exists(note):
+        with open(note, encoding="utf-8") as source:
+            app, game = source.read().splitlines()[:2]
+        root.lift()
+        if messagebox.askyesno("Jeu Windows", f"{game} est un jeu Windows : il lui faut Proton, l'outil de Steam.\n\n"
+                               "Activer Proton et relancer le jeu ? Steam va redémarrer, et le premier lancement prend "
+                               "plusieurs minutes. Certains jeux Windows ne marcheront pas."):
+            start("gpubnb-proton", app)
+        os.unlink(note)  # after the answer: Steam tries twice, one question is enough
+    root.after(1000, windows_game)
+
+
 def refresh() -> None:
     buttons[0].configure(text="Ouvrir Steam" if steam_installed() else "Installer Steam")
     used = int(subprocess.run(["du", "-sm", os.environ["HOME"]], capture_output=True, text=True, check=False).stdout.split()[0] or 0)
@@ -74,4 +88,5 @@ def refresh() -> None:
 
 
 refresh()
+windows_game()
 root.mainloop()

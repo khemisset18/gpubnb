@@ -45,6 +45,17 @@ Vulkan dans la boîte des jeux de Steam : `vkCreateInstance` échouait (-9), car
 avec `gpubnb-game-box.py`, `vkcube` dessine sur la GTX 1650. Vulkan reste limité à 1.2 : les jeux Windows passent par OpenGL
 (`PROTON_USE_WINED3D=1`). Aucun vrai jeu Steam n'a encore été vérifié.
 
-Jeu annoncé pour Linux par la boutique mais livré avec un programme Windows (constaté le 29 décembre 2026 avec FPS Chess) :
-Steam le lance sans Proton et il se ferme en quelques secondes. `gpubnb-game-box.py` affiche alors la marche à suivre.
-Vérifié avec la commande de ce jeu dans l'image, pas encore pendant une vraie location. Avec Proton, le jeu n'a pas été essayé.
+## Vrais jeux Steam, essayés le 29 décembre 2026 sur la GTX 1650 (sur le PC 1 seulement)
+
+- Endless Sky (Linux) : s'installe, s'ouvre et s'affiche avec la carte.
+- FPS Chess (Windows, Direct3D 11) : son menu s'affiche avec la carte, par Proton Experimental et OpenGL. Aucune partie jouée.
+
+Trois défauts trouvés et corrigés pendant ces essais :
+
+- FPS Chess est annoncé pour Linux par la boutique mais livré avec un programme Windows : Steam le lance sans Proton et il se
+  ferme. `gpubnb-game-box.py` le signale, la fenêtre de l'espace propose d'activer Proton (`gpubnb-proton.py`).
+- Steam laisse sa mémoire partagée derrière lui quand il se ferme. `/dev/shm` pleine (1 Gio), il ne s'ouvrait plus jamais.
+  `install-steam.sh` la vide avant chaque ouverture, seulement si Steam est fermé.
+- La recherche de `srt-bwrap` suivait les lecteurs `z:` et `s:` de Proton, donc tout le disque : plusieurs minutes perdues.
+
+La fenêtre qui propose Proton et l'enchaînement complet en un clic ne sont pas encore essayés avec le vrai Steam.
