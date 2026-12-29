@@ -253,13 +253,17 @@ test("exchange page: exact amounts and maximum debit, malformed estimates refuse
   const script = readFileSync(new URL("../../../apps/web/exchange.js", import.meta.url), "utf8");
   const node = { addEventListener() {}, querySelectorAll: () => [], replaceChildren() {} };
   const ctx = {
-    document: { createElement: () => ({ setAttribute() {}, append() {} }), getElementById: () => node, body: { classList: { toggle() {} } } },
+    document: { createElement: () => ({ setAttribute() {}, append() {}, addEventListener() {} }), getElementById: () => node, body: { classList: { toggle() {} } } },
     GPUbnbWallets: globalThis.GPUbnbWallets, window: page(), location: { hash: "" },
     addEventListener() {}, setTimeout() {}, fetch: async () => { throw Error("offline"); },
   };
   await runInNewContext(script, ctx);
   assert.equal(ctx.units("1", "ethereum"), "0,000000000000000001");
   assert.equal(ctx.units("1", "solana"), "0,000000001");
+  for (const chain of ["bitcoin", "litecoin", "dogecoin", "zcash", "bitcoin-cash"]) {
+    assert.equal(ctx.draftUnits("0.00000001", chain), 1n);
+    assert.equal(ctx.trustLink({ chain, to: "example", amount: "1" }), null);
+  }
   assert.equal(ctx.draftUnits("0,00000001", "pearl"), 1n);
   assert.equal(ctx.draftUnits("0.000000001", "pearl"), null);
   assert.equal(ctx.draftUnits("1e9", "ethereum"), null);
