@@ -330,6 +330,23 @@ const asked = new Set(); // swaps whose payment was given to a wallet: never off
 // What the Trust Wallet app of a phone opens when it reads the code: coin, address, amount, and for Ethereum the call of the
 // contract. Real networks only: the app has no other. The user compares and confirms on the phone.
 const TRUST_COINS = { bitcoin: 0, litecoin: 2, dogecoin: 3, ethereum: 60, zcash: 133, "bitcoin-cash": 145 };
+// Preparing a simulation never requests an address, a signature or a transfer.
+function chooseTrustCoin(chain) {
+  if (state || $("browser-mode").hidden || !Object.hasOwn(TRUST_COINS, chain) || chain === "ethereum") return;
+  if ($("draft-a").value !== chain) {
+    if ($("draft-b").value === chain) $("draft-b").value = $("draft-a").value;
+    $("draft-a").value = chain;
+    $("draft-x").value = "";
+    $("draft-y").value = "";
+  }
+  draftRate();
+  $("draft").scrollIntoView({ block: "center" });
+  $("draft-x").focus({ preventScroll: true });
+}
+$("trust-coins").replaceChildren(...Object.keys(TRUST_COINS).filter(chain => chain !== "ethereum").map(chain =>
+  el("button", { type: "button", class: "button button-secondary",
+    "aria-label": "Simuler avec " + NAMES[chain], onclick: () => chooseTrustCoin(chain) }, draftCoins[chain])));
+
 function trustLink({ chain, to, amount, data }) {
   if (!isReal() || !Object.hasOwn(TRUST_COINS, chain)) return null;
   const plain = units(amount, chain).replace(/[^\d,]/g, "").replace(",", ".");
