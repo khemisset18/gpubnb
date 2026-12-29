@@ -11,6 +11,10 @@
 - Dans l’application locale, le moteur réévalue le dépôt externe et, quand nécessaire, interroge les gardiens avant la demande au portefeuille. Le fichier du swap conserve une réservation avant de rendre la main au navigateur. Après une réponse incertaine, vérifier l’historique du portefeuille et la chaîne. Ne pas supprimer la réservation ni payer de nouveau. La surveillance et le remboursement ne dépendent pas de cette réservation.
 - Une demande dont la réponse a été perdue peut rester bloquée jusqu’à la fin du swap. Cette protection ne contrôle pas un envoi manuel, une photo de QR code ou une sauvegarde restaurée sur un autre ordinateur. Le paiement externe en ZEC reste exclu sur le réseau réel.
 
+## Reprise du gardien
+
+Le test `test_offline_refund_after_restart_and_observer_disagreement` de `asset-exchange/qualification/pairs/test_guardian.py` redémarre le gardien depuis son dossier, sans portefeuille actif. Il utilise un dossier Bitcoin/Zcash de test et deux observateurs simulés par chaîne. Le remboursement est construit à partir du dossier, proposé aux deux observateurs, puis le suivi reste actif jusqu’à confirmation du même identifiant de transaction à la profondeur attendue. Aucune diffusion publique n’est effectuée. Si une source est indisponible, la clôture peut attendre son retour.
+
 ## Conditions à démontrer avant un règlement web
 
 | Scénario | Preuve attendue |

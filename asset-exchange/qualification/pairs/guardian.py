@@ -19,6 +19,7 @@ with too low a fee cannot be replaced by the guardian.
 """
 from __future__ import annotations
 
+from copy import deepcopy
 import hashlib
 import json
 import os
@@ -142,6 +143,20 @@ class Courier:
         return b"\1" + self.solana.sign(text) + text
 
 
+def _durable_json(path: Path, data: dict) -> None:
+    temporary = path.with_suffix(".tmp")
+    with open(temporary, "w") as f:
+        json.dump(data, f)
+        f.flush()
+        os.fsync(f.fileno())
+    temporary.replace(path)
+    parent = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(parent)
+    finally:
+        os.close(parent)
+
+
 class Guardian:
     """One package. State on disk, so that a killed guardian goes on where it was."""
 
@@ -157,6 +172,7 @@ class Guardian:
         self.own, self.other = legs_of(self.party)
         self.signer, self.state_file = Presigned(self.package["signed"]), self.dir / "state.json"
         self.state = json.loads(self.state_file.read_text()) if self.state_file.exists() else {}
+        self.saved_state = deepcopy(self.state)
 
     @staticmethod
     def install(directory: Path, package: dict) -> None:
@@ -167,17 +183,12 @@ class Guardian:
         if path.exists():
             old = json.loads(path.read_text())
             require(old["terms"] == package["terms"] and old["party"] == package["party"], "package of another swap")
-        temporary = directory / "package.tmp"
-        with open(temporary, "w") as f:
-            json.dump(package, f)
-            f.flush()
-            os.fsync(f.fileno())
-        temporary.replace(path)
+        _durable_json(path, package)
 
     def _save(self) -> None:
-        temporary = self.dir / "state.tmp"
-        temporary.write_text(json.dumps(self.state))
-        temporary.replace(self.state_file)
+        if self.state != self.saved_state:
+            _durable_json(self.state_file, self.state)
+            self.saved_state = deepcopy(self.state)
 
     def _secret(self) -> bytes | None:
         if "secret" in self.state:
@@ -197,7 +208,7 @@ class Guardian:
         first = self.state.setdefault("since", {}).setdefault(f"{branch}-{leg}", side.tip)
         left = self.terms[leg + "Lock"] - side.tip
         step = max(1, self.patience if side.chain != "solana" else side.cfg["bumpAfter"])
-        waited = (side.tip - first) // step
+        waited = max(0, side.tip - first) // step
         if branch == "claim" and left <= 2 * side.margin:
             return max(1, waited)  # no time left to be polite
         return waited or None
@@ -254,13 +265,26 @@ class Guardian:
         def closed(side):
             point = side.lock()
             spend = side.spend_of(point) if point else None
-            return spend is not None and side.conf(side.best, spend["height"]) >= final_conf(side.chain)
+            # A final state stops the watch. Keep monitoring until every configured
+            # observer independently confirms the same spend at final depth.
+            if not spend or not spend.get("txid") or len(side.views) != len(side.nodes):
+                return False
+            for view in side.views:
+                seen = view["spends"].get(point)
+                if not seen or seen.get("txid") != spend["txid"] or side.conf(view, seen["height"]) < final_conf(side.chain):
+                    return False
+            return True
 
         if not (own.views and other.views):
             return "watching"
         mine, theirs = own.lock(), other.lock()
         if mine is None:
-            over = own.tip >= self.terms[self.own + "Lock"] and other.tip >= self.terms[self.other + "Lock"]
+            over = all(len(side.views) == len(side.nodes) and
+                       all(v["tip"] >= self.terms[leg + "Lock"] for v in side.views)
+                       for leg, side in ((self.own, own), (self.other, other)))
+            # The best observer may have missed our deposit. The other party's
+            # deposit alone does not require us to keep watching forever.
+            over = over and not any(v["outputs"] for v in own.views)
             return "nothing" if over else "watching"
         if not closed(own):
             return "watching"

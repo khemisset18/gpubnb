@@ -73,6 +73,47 @@ class GuardianTest(unittest.TestCase):
             with self.assertRaises(Fail):
                 guardian.check_package(first | change)
 
+    def test_offline_refund_after_restart_and_observer_disagreement(self):
+        folder = self.root / "restart"
+        guardian.Guardian.install(folder, self.package())
+        sent = []
+        nodes = {leg: [FakeNode(n.chain), FakeNode(n.chain)] for leg, n in self.nodes.items()}
+        height = self.terms["shortLock"]
+        point = self.points["short"]
+        views = []
+        for leg, group in nodes.items():
+            for node in group:
+                view = {"tip": height, "tipHash": "block", "outputs": {}, "spends": {}}
+                if leg == "short":
+                    view["outputs"][point] = {"value": self.terms["shortAmount"], "height": 101}
+                    views.append(view)
+                node.scan = lambda *_args, current=view: current
+                node.send = lambda raw: sent.append(raw) or "accepted"
+
+        def restart():
+            return guardian.Guardian(folder, None, nodes=nodes, patience=1)
+
+        views[0]["outputs"].clear()
+        self.assertEqual(restart().tick()["state"], "watching")
+        views[0]["outputs"] = views[1]["outputs"].copy()
+        self.assertEqual(restart().tick()["state"], "watching")
+        self.assertEqual(sent, [])
+        for view in views:
+            view["tip"] += 1
+        self.assertEqual(restart().tick()["state"], "watching")
+        self.assertEqual(len(sent), 2)
+        self.assertEqual(sent[0], sent[1])
+        for view in views:
+            view["tip"] += guardian.final_conf("zcash")
+        paid = {"txid": "test-refund", "height": height + 1, "pushes": []}
+        views[0]["spends"][point] = paid
+        self.assertEqual(restart().tick()["state"], "watching")
+        views[1]["spends"][point] = paid | {"txid": "different"}
+        self.assertEqual(restart().tick()["state"], "watching")
+        views[1]["spends"][point] = paid
+        self.assertEqual(restart().tick()["state"], "refunded")
+        self.assertEqual(len(sent), 2)
+
     def test_a_courier_never_deposits(self):
         with self.assertRaisesRegex(Fail, "never deposits"):
             guardian.Courier(self.root / "courier").build(None, b"", "lock", 1, b"")
