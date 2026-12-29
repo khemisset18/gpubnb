@@ -263,6 +263,81 @@ $("web-refresh").addEventListener("click", async () => {
   }
 });
 
+// Browser-only trial. Never forwards wallet data or calls the settlement endpoints.
+let trialBusy = false, trialTimer, trialStarted = false;
+function trialTerms(r) {
+  const format = (n, c) => units(n, c) + " " + draftCoins[c];
+  const give = format(r.x, r.a), receive = format(r.y, r.b);
+  return r.role === "maker" ? "Vous donnez " + give + " · Vous recevez " + receive :
+    "Vous donnez " + receive + " · Vous recevez " + give;
+}
+function trialRow(r) {
+  const labels = { open: "Disponible", held: "Réservée · En attente de l’auteur", cancelled: "Annulée", confirmed: "Essai confirmé · Aucun transfert" };
+  const button = (action, label) => el("button", { type: "button", class: "button button-secondary",
+    onclick: () => trialConfirm(action, r, label) }, label);
+  const mine = r.role === "maker";
+  return el("div", { class: "ex-outside" },
+    el("strong", {}, trialTerms(r)),
+    el("p", {}, (mine ? "Votre offre · " : "") + labels[r.status] + " · Jusqu’au " + clock(r.expires)),
+    el("div", { class: "ex-actions" },
+      r.status === "open" && !mine && button("reserve", "Accepter en essai"),
+      r.status === "held" && mine && button("confirm", "Confirmer l’essai"),
+      (mine || r.role === "taker") && ["open", "held"].includes(r.status) && button("cancel", "Annuler l’essai")));
+}
+async function trialRequest(body) {
+  if (state || $("trial").hidden || trialBusy) return false;
+  clearTimeout(trialTimer);
+  const message = $("trial-message");
+  trialBusy = true;
+  try {
+    const response = await fetch("/exchange/web-trial", { method: "POST", cache: "no-store",
+      credentials: "same-origin", redirect: "error", signal: AbortSignal.timeout(10000),
+      headers: { "Content-Type": "application/json", "X-Exchange-Trial": "1" }, body: JSON.stringify(body) });
+    if (!response.ok) {
+      trialStarted = false;
+      message.textContent = response.status === 409 ? "Offre modifiée, expirée ou limite atteinte. Actualisez le carnet." :
+        "Essai indisponible. Actualisez le carnet et vérifiez que les cookies sont autorisés.";
+      shown.delete("trial-rows");
+      $("trial-rows").replaceChildren();
+      return false;
+    }
+    const result = await response.json();
+    if (state || result.trial !== true || !Array.isArray(result.rows)) throw Error("trial");
+    trialStarted = true;
+    put("trial-rows", result.rows, () => result.rows.map(trialRow));
+    message.textContent = result.rows.length ? "Suivi automatique · Essais uniquement" : "Aucune offre d’essai en cours.";
+    return true;
+  } catch {
+    trialStarted = false;
+    message.textContent = "Réponse indisponible. Consultez le carnet avant de réessayer.";
+    shown.delete("trial-rows");
+    $("trial-rows").replaceChildren();
+    return false;
+  } finally {
+    trialBusy = false;
+    if (trialStarted && !state) trialTimer = setTimeout(() => trialRequest({ action: "list" }), document.hidden ? 30000 : 7000);
+  }
+}
+async function trialConfirm(action, r, label) {
+  if (state || trialBusy || $("dialog").open) return;
+  const ok = await ask(label, [el("strong", {}, trialTerms(r)),
+    el("p", {}, "Carnet d’essai uniquement. Aucun paiement, aucune signature de portefeuille, aucune commission.")], label);
+  if (!ok || state) return;
+  if (!trialStarted && !await trialRequest({ action: "list" })) return;
+  const { id, a, b, x, y, expires } = r;
+  await trialRequest({ action, id, a, b, x, y, expires });
+}
+$("trial-refresh").addEventListener("click", () => trialRequest({ action: "list" }));
+$("trial-publish").addEventListener("click", () => {
+  const a = $("draft-a").value, b = $("draft-b").value;
+  const x = draftUnits($("draft-x").value, a), y = draftUnits($("draft-y").value, b);
+  if (a === b || !x || !y || String(x).length > 50 || String(y).length > 50) {
+    $("trial-message").textContent = "Choisissez deux monnaies différentes et deux montants positifs valides dans le calculateur.";
+    return;
+  }
+  trialConfirm("publish", { id: webHex(crypto.getRandomValues(new Uint8Array(16))), role: "maker", a, b, x: String(x), y: String(y) }, "Publier un essai");
+});
+
 function draftUnits(value, chain) {
   const match = /^(\d+)(?:[.,](\d+))?$/.exec(value.trim());
   const d = decimals(chain);
@@ -698,10 +773,11 @@ function draw() {
   const webOnly = !$("view-absent").hidden && window.isSecureContext && location.protocol === "https:";
   $("browser-mode").hidden = !webOnly;
   $("web-book").hidden = !webOnly;
+  $("trial").hidden = !webOnly;
   $("draft").hidden = $("view-absent").hidden;
   if (webOnly) {
-    $("mode-name").textContent = "LECTURE SEULE";
-    $("mode-text").textContent = "Adresses réelles · Échanges indisponibles";
+    $("mode-name").textContent = "MODE WEB · SANS FONDS";
+    $("mode-text").textContent = "Portefeuilles en lecture seule · Essais sans paiement";
   } else if (!isReal()) {
     $("mode-name").textContent = "MODE TEST — FONDS SANS VALEUR";
     $("mode-text").textContent = "Réseaux privés d'essai. N'envoyez jamais de vraies pièces ici.";

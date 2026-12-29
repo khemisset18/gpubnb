@@ -89,9 +89,20 @@
           </fieldset>
         </div>
         <strong id="draft-rate" role="status">Indiquez les deux montants.</strong>
-        <p class="ex-note">Taux calculé à partir de vos montants, hors frais de réseau. Aucune offre publiée. La disponibilité de la paire n’est pas vérifiée.</p>
+        <p class="ex-note">Taux calculé à partir de vos montants, hors frais de réseau. Aucune offre réelle ne sera publiée.</p>
       </section>
-      <p class="ex-lead">Publier, accepter et régler une offre ou obtenir un remboursement nécessite encore l’application locale. L’échange public est fermé.</p>
+      <section id="trial" class="ex-card" hidden>
+        <span class="ex-kicker">Essai entre deux personnes · Sans fonds</span>
+        <h2>Carnet d’essai</h2>
+        <p>Les montants du calculateur sont visibles pendant 15 minutes dans ce carnet séparé. Après réservation, l’auteur a 2 minutes au maximum pour confirmer. Aucun portefeuille nécessaire.</p>
+        <div class="ex-actions">
+          <button type="button" class="button button-primary" id="trial-publish">Publier un essai</button>
+          <button type="button" class="button button-secondary" id="trial-refresh">Voir les essais</button>
+        </div>
+        <p id="trial-message" role="status"></p>
+        <div id="trial-rows"></div>
+      </section>
+      <p class="ex-lead">Le règlement et les remboursements nécessitent encore l’application locale. Les offres d’essai ne déplacent aucune crypto.</p>
       <div class="ex-card">
       <h2>Vous testez déjà avec nous ?</h2>
       <p>L'échange fonctionne depuis votre ordinateur, car vos clés n'en sortent jamais. Il n'est pas démarré sur celui-ci.</p>

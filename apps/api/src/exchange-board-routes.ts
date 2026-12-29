@@ -1,3 +1,4 @@
+import { registerWebTrial } from './exchange-web-trial.js';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { FastifyInstance } from 'fastify';
@@ -16,6 +17,9 @@ const KEY = 'exchange:board:v1';
 const SAVE_MS = 1_000;
 
 export function registerExchangeBoardRoutes(app: FastifyInstance, store: BoardStore, directory = path.resolve(process.cwd(), '../../asset-exchange')): void {
+  if ('eval' in store && typeof store.eval === 'function') {
+    registerWebTrial(app, store as BoardStore & Parameters<typeof registerWebTrial>[1]);
+  }
   let opening: Promise<Board> | null = null;
   let latest: unknown = null;
   let timer: NodeJS.Timeout | null = null;
