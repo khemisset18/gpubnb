@@ -3,6 +3,7 @@
 
 Steam's own setting PRESSURE_VESSEL_BWRAP starts this program in place of bwrap. It adds the driver folder,
 read-only, and hands everything else on unchanged. Without the folder, Vulkan games find no card at all.
+It also reports when Steam starts a Windows game without Proton, which only closes at once.
 """
 import glob
 import os
@@ -39,28 +40,61 @@ def with_driver(args: list[str]) -> list[str]:
     return [*args[:after], "--ro-bind", DRIVER, DRIVER, *command]
 
 
+def windows_game_without_proton(args: list[str]) -> str:
+    """The name of the game's folder. Some games are announced for Linux in the shop but only bring a Windows program."""
+    if any(os.path.basename(word) == "proton" for word in args):
+        return ""
+    game = next((word for word in args if word.lower().endswith(".exe") and "/steamapps/common/" in word), "")
+    return game.split("/steamapps/common/", 1)[-1].split("/")[0]
+
+
+def tell_launcher(game: str, app: str, note: str = "/tmp/gpubnb-windows-game") -> None:
+    """The space's own window shows it: Steam closes every window that is opened from here together with the game."""
+    if app.isdigit():
+        with open(note + ".new", "w", encoding="utf-8") as target:
+            target.write(f"{app}\n{game}\n")
+        os.replace(note + ".new", note)
+
+
 OWN = "steam-runtime-tools-0/srt-bwrap"
 
 
-def real_bwrap(caller: str) -> str:
-    """The one that comes with the calling Steam program: before the first update, only that one exists."""
+# Exact places only. A search through all folders also follows the drives of Windows games (z: is the whole
+# disk), which took minutes, and can return the program of another kind of processor.
+PLACES = ("steamapps/common/*/pressure-vessel/libexec", "steamrt*/pv-runtime/*/pressure-vessel/libexec",
+          "*/steam-runtime/usr/libexec")
+
+
+def usable(folder: str) -> str:
+    program = os.path.join(folder, OWN)
+    return program if os.access(program, os.X_OK) else ""
+
+
+def real_bwrap(caller: str, system: str = "") -> str:
+    """The one of the Steam runtime that starts this game (system is RUNTIME/var/tmp-X/usr), else of the calling program."""
+    if system and (own := usable(os.path.normpath(os.path.join(system, "../../../pressure-vessel/libexec")))):
+        return own
     folder = os.path.dirname(caller)
     while len(folder) > 1:
         for near in (folder, os.path.join(folder, "libexec")):
-            if os.access(os.path.join(near, OWN), os.X_OK):
-                return os.path.join(near, OWN)
+            if own := usable(near):
+                return own
         folder = os.path.dirname(folder)
-    found = [path for path in glob.glob(os.path.expanduser("~/.local/share/Steam/**/") + OWN, recursive=True) if os.access(path, os.X_OK)]
+    found = [own for place in PLACES for near in glob.glob(os.path.expanduser("~/.local/share/Steam/") + place) if (own := usable(near))]
     if found:
         return max(found, key=os.path.getmtime)
     return shutil.which("bwrap") or sys.exit("gpubnb_game_box_missing")
 
 
 if __name__ == "__main__":
-    arguments = sys.argv[1:]
+    arguments, system = sys.argv[1:], ""
     try:
+        if "--args" in arguments[:-1]:
+            system = box_system(int(arguments[arguments.index("--args") + 1]))
+        if windows_game := windows_game_without_proton(arguments):
+            tell_launcher(windows_game, os.environ.get("SteamAppId", ""))
         arguments = with_driver(arguments)
     except (OSError, ValueError) as error:  # the game still starts, as Steam meant it
         print(f"gpubnb_game_box: {error}", file=sys.stderr)
-    program = real_bwrap(os.path.realpath(f"/proc/{os.getppid()}/exe"))
+    program = real_bwrap(os.path.realpath(f"/proc/{os.getppid()}/exe"), system)
     os.execv(program, [program, *arguments])

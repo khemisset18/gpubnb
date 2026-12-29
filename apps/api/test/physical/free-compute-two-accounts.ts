@@ -266,7 +266,12 @@ try {
     await page("document.querySelector('#son').click()");
     // As a person does: the free game's button, on the space's own desktop (window at 41,60; second button).
     inside('cd /tmp && DISPLAY=:1 python3 -c "import ctypes as c,time;x=c.CDLL(\'libX11.so.6\');t=c.CDLL(\'libXtst.so.6\');x.XOpenDisplay.restype=c.c_void_p;d=c.c_void_p(x.XOpenDisplay(None));t.XTestFakeMotionEvent(d,0,250,265,0);x.XSync(d,0);time.sleep(0.3);t.XTestFakeButtonEvent(d,1,1,0);t.XTestFakeButtonEvent(d,1,0,50);x.XSync(d,0)"');
-    await sleep(12_000);
+    // The game is refused its window about every second time and is started again; a slow computer needs longer.
+    const clicked = Date.now();
+    await until('free game on screen', 90, async () => Number.parseInt(await measure(), 10) > 0 && /etr/.test(inside('pgrep -a etr || true')))
+      .catch(error => { say(`  ${error.message}: ${inside('ps -eo pid,etimes,stat,args | grep [e]tr; tail -c 300 /tmp/gpubnb-launcher.log; true')}`); throw error; });
+    say(`  free game shown after ${Math.round((Date.now() - clicked) / 1000)} s`);
+    await sleep(5000);
     const seen: string[] = [];
     for (let turn = 0; turn < 8; turn++) { await sleep(2100); seen.push(await measure()); }
     say(`  game running: ${seen.join(' | ')}`);
@@ -366,7 +371,7 @@ try {
       await released(id);
       await until('allocation released', 60, async () => await db.acceleratorAllocation.count({ where: { bookingId, status: 'RELEASED' } }) === 1);
       assert.equal(execFileSync('docker', ['ps', '-aq', '--filter', 'name=^essai-gpubnb-dev-'], { encoding: 'utf8' }).trim(), '');
-      assert.equal(execFileSync('docker', ['volume', 'ls', '-q', '--filter', 'name=^essai-'], { encoding: 'utf8' }).trim(), '');
+      assert.equal(execFileSync('docker', ['volume', 'ls', '-q', '--filter', 'name=^essai-gpubnb-'], { encoding: 'utf8' }).trim(), '');
       say('  containers and files erased, card rentable again');
     }
     say('SCENARIO calculation right after VS Code');

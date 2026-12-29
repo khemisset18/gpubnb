@@ -34,7 +34,7 @@ from .runner import DATA_HOME_TMPFS, DEVELOPER_HOME_TMPFS, MOBILE_HOME_TMPFS, gp
 from .storage import load_config, load_key
 from . import direct_link, gaming_space, studio_space
 from .runtime_images import assert_admitted_image, workspace_image
-from .workspace_disk_guard import WorkspaceDiskGuard
+from .workspace_disk_guard import WorkspaceDiskGuard, reusable_bytes, storage_limit
 
 PINNED_DEVELOPER_IMAGE = re.compile(r"^ghcr\.io/(?:khemisset18|gpubnb)/gpubnb-developer@sha256:[a-f0-9]{64}$")
 # Official upstream images, not GPUbnb-built ones - see runtime_images.DEFAULT_DATA_IMAGE / DEFAULT_AI_IMAGE / DEFAULT_VIDEO_IMAGE / DEFAULT_AUDIO_IMAGE.
@@ -338,7 +338,10 @@ class GatewaySupervisor:
         workspace_slug: str = "developer",
     ) -> None:
         if gaming_space.is_gaming(image, workspace_slug):
-            gaming_space.launch(self._docker, container, volume, internal_network, image, self._leased_gpu_uuids())
+            limit = self.disk_guard.limits[container] = storage_limit(
+                self.config, workspace_slug, reusable=lambda: reusable_bytes(self._docker, self._developer_image()))
+            gaming_space.launch(self._docker, container, volume, internal_network, image, self._leased_gpu_uuids(),
+                                storage_bytes=limit)
             return
         if studio_space.is_studio(image, workspace_slug):
             self._docker(studio_space.run_args(
@@ -603,6 +606,7 @@ class GatewaySupervisor:
         if self._container_running(container) and self._container_running(proxy):
             port = self._discover_port(proxy)
             if port is not None and self._health_check(port):
+                self.disk_guard.limits.setdefault(container, storage_limit(self.config, workspace_slug))
                 runtime = Runtime(
                     session_id, container, proxy, volume, internal_network, port, workspace_slug
                 )

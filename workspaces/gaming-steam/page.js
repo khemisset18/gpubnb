@@ -59,7 +59,8 @@ function watch() {
     if (!shown) say('');
     shown = number; frames++; sendVideo('a', number);
   } });
-  decoder.configure({ codec: 'vp8', optimizeForLatency: true });
+  decoder.configure({ codec: 'vp8', optimizeForLatency: true,
+    colorSpace: { primaries: 'bt709', transfer: 'bt709', matrix: 'smpte170m', fullRange: false } });
   const reader = new PacketReader(packet => {
     const whole = packet[0] === 1, number = new DataView(packet.buffer).getUint32(1);
     if (!whole && !ready) return;
@@ -118,9 +119,10 @@ element('taille').addEventListener('change', event => {
   if (isOpen(mouse)) mouse.send(encoder.encode(`r ${event.target.value}\n`));
   screen.focus();
 });
+// A screen that does not change is not sent again: few pictures then mean a still screen, not a slow one.
 setInterval(() => {
   const connected = isOpen(mouse);
-  element('mesure').textContent = `${Math.round(frames / 2)} images/s · ${connected && delay !== null ? `${delay} ms` : '…'}${direct?.usable ? ' · direct' : ''}`;
+  element('mesure').textContent = `${frames > 4 ? `${Math.round(frames / 2)} images/s` : 'écran immobile'} · ${connected && delay !== null ? `${delay} ms` : '…'}${direct?.usable ? ' · direct' : ''}`;
   frames = 0;
   if (!connected) { openMouse(); return; }
   mouse.send(encoder.encode(`p ${Math.round(performance.now())}\n`));

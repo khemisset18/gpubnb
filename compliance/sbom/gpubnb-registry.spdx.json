@@ -3,7 +3,7 @@
  "dataLicense": "CC0-1.0",
  "SPDXID": "SPDXRef-DOCUMENT",
  "name": "gpubnb-zero-royalty-registry",
- "documentNamespace": "https://github.com/khemisset18/gpubnb/compliance/license-registry/880ab266-db09-5a1e-88b8-bebaf36af7f8",
+ "documentNamespace": "https://github.com/khemisset18/gpubnb/compliance/license-registry/cd3ca466-274b-5015-811e-8e33262e8f6c",
  "creationInfo": {
   "created": "2026-12-13T00:00:00Z",
   "creators": [
@@ -16947,17 +16947,6 @@
   },
   {
    "SPDXID": "SPDXRef-C1012",
-   "name": "https://archive.mesa3d.org/mesa-26.1.8.tar.xz",
-   "versionInfo": "NOASSERTION",
-   "downloadLocation": "https://archive.mesa3d.org/mesa-26.1.8.tar.xz",
-   "filesAnalyzed": false,
-   "licenseConcluded": "NOASSERTION",
-   "licenseDeclared": "NOASSERTION",
-   "copyrightText": "NOASSERTION",
-   "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
-  },
-  {
-   "SPDXID": "SPDXRef-C1013",
    "name": "https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://bitcoincore.org/bin/bitcoin-core-31.1/bitcoin-31.1-x86_64-linux-gnu.tar.gz",
@@ -16968,7 +16957,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1014",
+   "SPDXID": "SPDXRef-C1013",
    "name": "https://bitcoincore.org/bin/bitcoin-core-32.1/bitcoin-32.1-x86_64-linux-gnu.tar.gz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://bitcoincore.org/bin/bitcoin-core-32.1/bitcoin-32.1-x86_64-linux-gnu.tar.gz",
@@ -16979,7 +16968,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1015",
+   "SPDXID": "SPDXRef-C1014",
    "name": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
@@ -16990,7 +16979,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (EVIDENCE_MISSING:none, RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED, UNQUALIFIED_DOWNLOAD)"
   },
   {
-   "SPDXID": "SPDXRef-C1016",
+   "SPDXID": "SPDXRef-C1015",
    "name": "https://dl.google.com/android/repository/commandlinetools-linux-16111833_latest.zip",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://dl.google.com/android/repository/commandlinetools-linux-16111833_latest.zip",
@@ -17001,7 +16990,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (EVIDENCE_MISSING:none, RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED, UNQUALIFIED_DOWNLOAD)"
   },
   {
-   "SPDXID": "SPDXRef-C1017",
+   "SPDXID": "SPDXRef-C1016",
    "name": "https://download-mirror.savannah.gnu.org/releases/freetype/freetype-2.11.0.tar.xz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://download-mirror.savannah.gnu.org/releases/freetype/freetype-2.11.0.tar.xz",
@@ -17012,7 +17001,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1018",
+   "SPDXID": "SPDXRef-C1017",
    "name": "https://download.litecoin.org/litecoin-0.21.4/linux/litecoin-0.21.4-x86_64-linux-gnu.tar.gz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://download.litecoin.org/litecoin-0.21.4/linux/litecoin-0.21.4-x86_64-linux-gnu.tar.gz",
@@ -17023,7 +17012,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1019",
+   "SPDXID": "SPDXRef-C1018",
    "name": "https://download.litecoin.org/litecoin-0.21.5.8/linux/litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://download.litecoin.org/litecoin-0.21.5.8/linux/litecoin-0.21.5.8-x86_64-linux-gnu.tar.gz",
@@ -17034,7 +17023,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1020",
+   "SPDXID": "SPDXRef-C1019",
    "name": "https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz",
@@ -17045,7 +17034,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1021",
+   "SPDXID": "SPDXRef-C1020",
    "name": "https://files.pythonhosted.org/packages/3a/cf/a6ddb755d7f38cd69ca1dd8d7720963cd2f9ff0b15ec9e5ae175910add51/lief-0.12.3-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://files.pythonhosted.org/packages/3a/cf/a6ddb755d7f38cd69ca1dd8d7720963cd2f9ff0b15ec9e5ae175910add51/lief-0.12.3-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
@@ -17056,7 +17045,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1022",
+   "SPDXID": "SPDXRef-C1021",
    "name": "https://github.com/dogecoin/dogecoin/releases/download/v1.14.8/dogecoin-1.14.8-x86_64-linux-gnu.tar.gz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/dogecoin/dogecoin/releases/download/v1.14.8/dogecoin-1.14.8-x86_64-linux-gnu.tar.gz",
@@ -17067,7 +17056,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1023",
+   "SPDXID": "SPDXRef-C1022",
    "name": "https://github.com/dogecoin/dogecoin/releases/download/v1.14.9/dogecoin-1.14.9-x86_64-linux-gnu.tar.gz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/dogecoin/dogecoin/releases/download/v1.14.9/dogecoin-1.14.9-x86_64-linux-gnu.tar.gz",
@@ -17078,7 +17067,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1024",
+   "SPDXID": "SPDXRef-C1023",
    "name": "https://github.com/libexpat/libexpat/releases/download/R_2_6_2/expat-2.6.2.tar.bz2",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/libexpat/libexpat/releases/download/R_2_6_2/expat-2.6.2.tar.bz2",
@@ -17089,7 +17078,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1025",
+   "SPDXID": "SPDXRef-C1024",
    "name": "https://github.com/Lolliedieb/lolMiner-releases/releases/download/1.98a/lolMiner_v1.98a_Lin64.tar.gz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/Lolliedieb/lolMiner-releases/releases/download/1.98a/lolMiner_v1.98a_Lin64.tar.gz",
@@ -17100,7 +17089,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1026",
+   "SPDXID": "SPDXRef-C1025",
    "name": "https://github.com/Lolliedieb/lolMiner-releases/releases/download/1.98a/lolMiner_v1.98a_Win64.zip",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/Lolliedieb/lolMiner-releases/releases/download/1.98a/lolMiner_v1.98a_Win64.zip",
@@ -17111,7 +17100,7 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (EVIDENCE_MISSING:none, RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED, UNQUALIFIED_DOWNLOAD)"
   },
   {
-   "SPDXID": "SPDXRef-C1027",
+   "SPDXID": "SPDXRef-C1026",
    "name": "https://github.com/madler/zlib/releases/download/v1.3/zlib-1.3.tar.gz",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/madler/zlib/releases/download/v1.3/zlib-1.3.tar.gz",
@@ -17122,10 +17111,21 @@
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
   },
   {
-   "SPDXID": "SPDXRef-C1028",
+   "SPDXID": "SPDXRef-C1027",
    "name": "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
    "versionInfo": "NOASSERTION",
    "downloadLocation": "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "NOASSERTION",
+   "copyrightText": "NOASSERTION",
+   "comment": "GPUbnb OPEN_ZERO_ROYALTY: UNKNOWN (RIGHT_UNKNOWN:binaryDistribution, RIGHT_UNKNOWN:commercialUse, RIGHT_UNKNOWN:customerWorkloads, RIGHT_UNKNOWN:imageDistribution, RIGHT_UNKNOWN:modification, RIGHT_UNKNOWN:modifiedRedistribution, RIGHT_UNKNOWN:noExtraContract, RIGHT_UNKNOWN:noPriorAuthorisation, RIGHT_UNKNOWN:noRoyalty, RIGHT_UNKNOWN:remoteAccess, RIGHT_UNKNOWN:rental, RIGHT_UNKNOWN:thirdPartyHosting, UNKNOWN_LICENSE:none, UNPINNED)"
+  },
+  {
+   "SPDXID": "SPDXRef-C1028",
+   "name": "https://gitlab.freedesktop.org/mesa/mesa/-/archive/5ebfd870b9c3fd5b1abe573ad9e7e99df1d08346/mesa-5ebfd870b9c3fd5b1abe573ad9e7e99df1d08346.tar.gz",
+   "versionInfo": "NOASSERTION",
+   "downloadLocation": "https://gitlab.freedesktop.org/mesa/mesa/-/archive/5ebfd870b9c3fd5b1abe573ad9e7e99df1d08346/mesa-5ebfd870b9c3fd5b1abe573ad9e7e99df1d08346.tar.gz",
    "filesAnalyzed": false,
    "licenseConcluded": "NOASSERTION",
    "licenseDeclared": "NOASSERTION",

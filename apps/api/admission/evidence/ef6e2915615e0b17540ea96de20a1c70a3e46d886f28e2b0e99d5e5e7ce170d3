@@ -1,16 +1,17 @@
-Licence report, image ghcr.io/khemisset18/gpubnb-gaming@sha256:cfc75ec0908861bcc2014d7a5e0d95d0d4c03d4c779e18d9b60b124a5f1d18b1
-Built from workspaces/gaming-steam at 991a16ef9b4b9023fd240653e669ce7b36e51fa7 by .github/workflows/workspace-gaming-image.yml
-(run 52371271608), whose scan step for HIGH and CRITICAL vulnerabilities passed.
+Licence report, image ghcr.io/khemisset18/gpubnb-gaming@sha256:076a1b4dd10f1e51c7b8173f7fbc3e54263b0c5a4b1186e0cc28b2ce278bf6b3
+Built from workspaces/gaming-steam at ea7cb2332728e3b50aec7e16e05e6525515f7f8b by .github/workflows/workspace-gaming-image.yml
+(run 52616020317), whose scan step for HIGH and CRITICAL vulnerabilities passed.
 
-Content, read in the published image on 2026-12-28:
-- Ubuntu 24.04.5: 591 packages (amd64 and i386), none from multiverse, restricted, non-free or contrib.
+Content, read in the published image on 2026-12-29:
+- Ubuntu 24.04.5: 592 packages (amd64 and i386), none from multiverse, restricted, non-free or contrib.
   Every package has its copyright file.
-- Mesa Vulkan driver dzn (MIT), built from source by the Dockerfile.
+- Mesa (MIT), built from source by the Dockerfile with the four patches of this folder: Vulkan driver dzn and
+  OpenGL driver d3d12.
 - No H.264, H.265 or AAC codec library: libavcodec, x264, x265, libde265, openh264 and fdk-aac are absent.
   The picture is VP8 and the sound Opus.
 - MP3 libraries are present as dependencies of GStreamer: LAME, mpg123 and TwoLAME (LGPL). The MP3 licensing
   programme ended in 2017 when its patents expired. libavutil is present, without any codec.
-- gpubnb-game-box, direct.js: own code. They add no package.
+- gpubnb-game-box, gpubnb-proton, gpubnb-quiet-steam, direct.js: own code. They add no package.
 - No NVIDIA file, no Steam file and no commercial game. The only related file is the installer script
   gpubnb-install-steam: the renter starts it, downloads Steam from Valve, signs in with their own account and
   accepts Valve's terms, which allow personal, non-commercial use.

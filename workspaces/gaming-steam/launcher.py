@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import messagebox
 
 BACKGROUND, TEXT, ACCENT = "#101820", "#f2f5f7", "#2bb673"
-SPACE_MB = 10 * 1024  # the owner's computer stops the space beyond
+SPACE_MB = int(os.environ.get("GPUBNB_SPACE_MB", 10 * 1024))  # the owner's computer stops the space beyond
 NOTICE = (
     "Steam est un logiciel de Valve, pas de GPUbnb.\n\n"
     "• Il sera téléchargé depuis le site officiel de Valve.\n"
@@ -34,7 +34,7 @@ def play(tries: int = 8) -> None:
         elif game.returncode != 0 and tries > 1:
             play(tries - 1)
 
-    root.after(500, again, 10)
+    root.after(500, again, 120)  # one minute: on a busy computer the refusal comes late
 
 
 def steam_installed() -> bool:
@@ -65,6 +65,20 @@ space = tk.Label(root, font=("DejaVu Sans", 11), fg=TEXT, bg=BACKGROUND)
 space.pack(anchor="w", pady=(10, 0))
 
 
+def windows_game(note: str = "/tmp/gpubnb-windows-game") -> None:
+    """Written by gpubnb-game-box when Steam started a Windows game without Proton."""
+    if os.path.exists(note):
+        with open(note, encoding="utf-8") as source:
+            app, game = source.read().splitlines()[:2]
+        root.lift()
+        if messagebox.askyesno("Jeu Windows", f"{game} est un jeu Windows : il lui faut Proton, l'outil de Steam.\n\n"
+                               "Activer Proton et relancer le jeu ? Steam va redémarrer, et le premier lancement prend "
+                               "plusieurs minutes. Certains jeux Windows ne marcheront pas."):
+            start("gpubnb-proton", app)
+        os.unlink(note)  # after the answer: Steam tries twice, one question is enough
+    root.after(1000, windows_game)
+
+
 def refresh() -> None:
     buttons[0].configure(text="Ouvrir Steam" if steam_installed() else "Installer Steam")
     used = int(subprocess.run(["du", "-sm", os.environ["HOME"]], capture_output=True, text=True, check=False).stdout.split()[0] or 0)
@@ -74,4 +88,5 @@ def refresh() -> None:
 
 
 refresh()
+windows_game()
 root.mainloop()
