@@ -20,7 +20,7 @@ from gpubnb_flow import START, Flow, Still  # noqa: E402
 
 FPS = int(os.environ.get("GPUBNB_FPS", "60"))
 CALM_FPS, SMOOTH_KBIT = 30, 2500  # a narrow link shows fewer, cleaner pictures
-MIN_KBIT, MAX_KBIT = 300, 8000  # beyond, no visible gain, and the processor is needed by the game
+MIN_KBIT, MAX_KBIT = 300, 25000  # a moving game needs it: 8000 looked bad to a player, 12000 is 3 dB below 20000
 MAX_WAITING = 24  # pictures sent but not shown yet: beyond, older screens are skipped, never queued
 
 YUV, C, GST = ctypes.CDLL("libyuv.so.0"), ctypes.CDLL("libc.so.6"), ctypes.CDLL("libgstreamer-1.0.so.0")

@@ -21,7 +21,8 @@ class FlowTests(unittest.TestCase):
             self.assertGreater(sum(kbit for _, kbit in half) / len(half), link * 0.6, link)
 
     def test_a_fast_link_reaches_the_best_picture(self):
-        self.assertEqual(play(20000, 60, Flow())[-1][1], MOST)
+        self.assertEqual(play(40000, 60, Flow())[-1][1], MOST)
+        self.assertTrue(15000 < play(20000, 60, Flow())[-1][1] < 21000)
 
     def test_a_link_that_becomes_slow_is_followed(self):
         flow = Flow()

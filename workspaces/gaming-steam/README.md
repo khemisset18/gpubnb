@@ -78,8 +78,9 @@ La vidéo change les couleurs avec `libyuv` (BSD) au lieu de GStreamer et n'envo
 animation à 60 images/s : 59 envoyées, comme avant, pour 57 à 74 % d'un cœur au lieu de 73 à 82 %. Une première version, qui
 copiait les images en Python, n'en envoyait que 50. Quand rien ne bouge, la page affiche « écran immobile ».
 
-La vidéo est compressée sur un seul fil et à 8 Mbit/s au plus : 12 ms de processeur par image au lieu de 18, sur 200 images de
-Muck, pour 49,9 dB (différence invisible).
+La vidéo est compressée sur un seul fil et peut monter à 25 Mbit/s. Sur 180 images de Muck, caméra en mouvement : 42,3 dB à
+20 Mbit/s contre 38,9 dB avant (12 Mbit/s, deux fils), pour un coût de processeur voisin. En jeu, en alternant : 46 et 47 images/s
+et 82 à 85 % d'un cœur, contre 35 et 47 images/s et 93 à 127 %. Une limite à 8 Mbit/s a été essayée et refusée par le joueur.
 
 Ce n'est pas encore 60 images/s en jeu. FPS Chess (Windows, par Proton) : 6 à 19 mesurées. Muck (version Linux) : 23 à 42 avec
 la vidéo, 57 sans elle : c'est le processeur qui manque. La boutique Steam ouverte derrière le jeu prend à elle seule près d'un
