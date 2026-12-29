@@ -1,0 +1,148 @@
+--- a/src/gallium/drivers/d3d12/d3d12_batch.cpp
++++ b/src/gallium/drivers/d3d12/d3d12_batch.cpp
+@@ -21,6 +21,8 @@
+  * IN THE SOFTWARE.
+  */
+ 
++#include "util/os_time.h"
++#include "util/u_atomic.h"
+ #include "d3d12_batch.h"
+ #include "d3d12_context.h"
+ #include "d3d12_fence.h"
+@@ -297,6 +299,16 @@
+ #endif // HAVE_GALLIUM_D3D12_GRAPHICS
+ }
+ 
++static void
++d3d12_resolve_deferred_fence(struct d3d12_context *ctx, uint64_t value)
++{
++   if (!ctx->deferred_fence)
++      return;
++   ctx->deferred_fence->value = value;
++   p_atomic_set(&ctx->deferred_fence->deferred_ctx, (struct d3d12_context *)NULL);
++   d3d12_fence_reference(&ctx->deferred_fence, NULL);
++}
++
+ void
+ d3d12_end_batch(struct d3d12_context *ctx, struct d3d12_batch *batch)
+ {
+@@ -310,6 +322,7 @@
+    if (FAILED(ctx->cmdlist->Close())) {
+       debug_printf("D3D12: closing ID3D12GraphicsCommandList failed\n");
+       batch->has_errors = true;
++      d3d12_resolve_deferred_fence(ctx, 0);
+       return;
+    }
+ 
+@@ -336,6 +349,7 @@
+       batch->has_errors = true;
+ 
+    batch->fence = d3d12_create_fence(screen, true);
++   d3d12_resolve_deferred_fence(ctx, batch->fence ? batch->fence->value : 0);
+ 
+    if (batch->fence) {
+       uint64_t fv = batch->fence->value;
+--- a/src/gallium/drivers/d3d12/d3d12_context.h
++++ b/src/gallium/drivers/d3d12/d3d12_context.h
+@@ -177,6 +177,7 @@
+    struct threaded_context *threaded_context;
+    struct d3d12_batch batches[8];
+    unsigned current_batch_idx;
++   struct d3d12_fence *deferred_fence; /* shared by all deferred flushes of the current batch */
+    struct util_dynarray recently_destroyed_bos;
+    struct util_dynarray barrier_scratch;
+    struct set *pending_barriers_bos;
+--- a/src/gallium/drivers/d3d12/d3d12_context_common.cpp
++++ b/src/gallium/drivers/d3d12/d3d12_context_common.cpp
+@@ -21,6 +21,8 @@
+  * IN THE SOFTWARE.
+  */
+ 
++#include "util/os_time.h"
++#include "util/u_atomic.h"
+ #include "d3d12_blit.h"
+ #include "d3d12_cmd_signature.h"
+ #include "d3d12_context.h"
+@@ -199,6 +201,23 @@
+    struct d3d12_context *ctx = d3d12_context(pipe);
+    struct d3d12_batch *batch = d3d12_current_batch(ctx);
+ 
++   /* Every submission is a costly round trip on WSL. A fence that is only
++    * recorded (glFenceSync) gets its value with the next real submission.
++    */
++   if (fence && (flags & PIPE_FLUSH_DEFERRED) && ctx->has_commands) {
++      if (!ctx->deferred_fence) {
++         ctx->deferred_fence = d3d12_create_fence_raw(d3d12_screen(pipe->screen)->fence, UINT64_MAX);
++         if (ctx->deferred_fence) {
++            ctx->deferred_fence->deferred_since = os_time_get_nano();
++            ctx->deferred_fence->deferred_ctx = ctx;
++         }
++      }
++      if (ctx->deferred_fence) {
++         d3d12_fence_reference((struct d3d12_fence **)fence, ctx->deferred_fence);
++         return;
++      }
++   }
++
+    bool flushed = d3d12_flush_cmdlist(ctx);
+ 
+    if (fence) {
+@@ -241,6 +260,8 @@
+    struct d3d12_screen *screen = d3d12_screen(pipe->screen);
+    struct d3d12_fence *fence = d3d12_fence(pfence);
+    d3d12_flush_cmdlist(d3d12_context(pipe));
++   if (p_atomic_read(&fence->deferred_ctx))
++      return; /* not submitted yet by another context: a GPU wait would never end */
+    d3d12_fence_wait_impl(fence, screen->cmdqueue, value);
+ }
+ 
+--- a/src/gallium/drivers/d3d12/d3d12_fence.cpp
++++ b/src/gallium/drivers/d3d12/d3d12_fence.cpp
+@@ -21,6 +21,8 @@
+  * IN THE SOFTWARE.
+  */
+ 
++#include "util/os_time.h"
++#include "util/u_atomic.h"
+ #include "d3d12_fence.h"
+ 
+ #include "d3d12_context.h"
+@@ -194,7 +196,22 @@
+    if (!pfence)
+       return true;
+ 
+-   bool ret = d3d12_fence_finish(d3d12_fence(pfence), timeout_ns);
++   struct d3d12_fence *fence = d3d12_fence(pfence);
++   if (p_atomic_read(&fence->deferred_ctx)) {
++      if (!pctx)
++         return false;
++      struct d3d12_context *ctx = d3d12_context(threaded_context_unwrap_sync(pctx));
++      if (p_atomic_read(&fence->deferred_ctx) == ctx) {
++         /* Polling must make progress, but not submit at every poll. */
++         if (!timeout_ns && os_time_get_nano() - fence->deferred_since < 8 * (int64_t)NsPerMs)
++            return false;
++         d3d12_flush_cmdlist(ctx);
++      }
++      if (p_atomic_read(&fence->deferred_ctx))
++         return false;
++   }
++
++   bool ret = d3d12_fence_finish(fence, timeout_ns);
+    if (ret && pctx) {
+       pctx = threaded_context_unwrap_sync(pctx);
+       struct d3d12_context *ctx = d3d12_context(pctx);
+--- a/src/gallium/drivers/d3d12/d3d12_fence.h
++++ b/src/gallium/drivers/d3d12/d3d12_fence.h
+@@ -93,6 +93,12 @@
+    int event_fd;
+    uint64_t value;
+    bool signaled;
++
++   /* Deferred fence (PIPE_FLUSH_DEFERRED): the context whose current batch will
++    * give this fence its value; NULL once that batch was submitted.
++    */
++   struct d3d12_context *deferred_ctx;
++   int64_t deferred_since;
+ };
+ 
+ static inline struct d3d12_fence *

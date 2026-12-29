@@ -41,7 +41,7 @@ def main(app: str) -> None:
     with open(CONFIG + ".gpubnb", "w", encoding="utf-8") as target:
         target.write(text)
     os.replace(CONFIG + ".gpubnb", CONFIG)
-    os.execvp("gpubnb-install-steam", ["gpubnb-install-steam", "-applaunch", app])
+    os.execvp("gpubnb-install-steam", ["gpubnb-install-steam", "-silent", "-applaunch", app]  # else its window hides the game)
 
 
 if __name__ == "__main__":

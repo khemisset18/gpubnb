@@ -4,15 +4,20 @@
 # PulseAudio asks for a plugin that brings the H.264 and H.265 codecs, which carry royalties: they are
 # removed, and the build stops if one comes back.
 #
-# Free Vulkan driver (Mesa, MIT) that draws through the owner's Windows driver.
+# Free drivers (Mesa, MIT) that draw through the owner's Windows driver: Vulkan (dzn) and OpenGL (d3d12).
+# A development commit of December 2026: it reads pictures back from the card in parallel, which the releases do not
+# do yet. The patch keeps glFenceSync from sending work to the card each time: FPS Chess did so 62 times per picture.
 FROM ubuntu:24.04@sha256:33ceb71981b602c1a7443a53469e4dba065f7503eab3078a2d7a57a2ab987517 AS mesa
 RUN sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources && apt-get update -qq \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates curl xz-utils git build-essential gcc-multilib python3-pip python3-mako python3-packaging python3-yaml ninja-build pkg-config bison flex glslang-tools \
-    libdrm-dev libexpat1-dev zlib1g-dev libzstd-dev libelf-dev libudev-dev libx11-dev libx11-xcb-dev libxcb1-dev libxcb-dri3-dev libxcb-present-dev libxcb-randr0-dev libxcb-shm0-dev libxcb-sync-dev libxcb-xfixes0-dev libxcb-keysyms1-dev libxcb-dri2-0-dev libxrandr-dev libxshmfence-dev libxext-dev libxfixes-dev libxxf86vm-dev >/dev/null \
+    libdrm-dev libexpat1-dev zlib1g-dev libzstd-dev libelf-dev libudev-dev libx11-dev libx11-xcb-dev libxcb1-dev libxcb-dri3-dev libxcb-present-dev libxcb-randr0-dev libxcb-shm0-dev libxcb-sync-dev libxcb-xfixes0-dev libxcb-keysyms1-dev libxcb-dri2-0-dev libxcb-glx0-dev libglvnd-dev libxrandr-dev libxshmfence-dev libxext-dev libxfixes-dev libxxf86vm-dev >/dev/null \
  && pip3 install -q --break-system-packages meson==1.8.2
-RUN curl -fsSL --retry 5 --retry-all-errors --speed-limit 20000 --speed-time 30 https://archive.mesa3d.org/mesa-26.1.8.tar.xz -o /tmp/mesa.tar.xz && echo "b320f65874fd9653ac6c0bd1616605387344e1247411a50c797b5f3fb9dc0b55  /tmp/mesa.tar.xz" | sha256sum -c - && mkdir /mesa && tar -xJf /tmp/mesa.tar.xz -C /mesa --strip-components=1
-RUN cd /mesa && meson setup build --prefix=/opt/mesa-vulkan --libdir=lib --buildtype=release -Dplatforms=x11 -Dgallium-drivers= -Dvulkan-drivers=microsoft-experimental -Dvulkan-layers= -Dglx=disabled -Degl=disabled -Dgbm=disabled -Dopengl=false -Dgles1=disabled -Dgles2=disabled -Dllvm=disabled -Dvideo-codecs= -Dtools=
-RUN cd /mesa && ninja -j6 -C build install >/dev/null && cp docs/license.rst /opt/mesa-vulkan/
+RUN curl -fsSL --retry 5 --retry-all-errors --speed-limit 20000 --speed-time 30 https://gitlab.freedesktop.org/mesa/mesa/-/archive/5ebfd870b9c3fd5b1abe573ad9e7e99df1d08346/mesa-5ebfd870b9c3fd5b1abe573ad9e7e99df1d08346.tar.gz -o /tmp/mesa.tar.gz && echo "5ec61e39a1f5c617e7752bc2845ec219fe7ac5794d0da3009075b0778a57ed5c  /tmp/mesa.tar.gz" | sha256sum -c - && mkdir /mesa && tar -xzf /tmp/mesa.tar.gz -C /mesa --strip-components=1
+COPY mesa-deferred-fences.patch /tmp/
+RUN cd /mesa && patch -p1 < /tmp/mesa-deferred-fences.patch \
+ && meson setup build --prefix=/opt/mesa-vulkan --libdir=lib --buildtype=release -Dplatforms=x11 -Dgallium-drivers=d3d12,softpipe -Dvulkan-drivers=microsoft-experimental -Dvulkan-layers= -Dglx=dri -Degl=enabled -Dgbm=enabled -Dglvnd=enabled -Dopengl=true -Dgles1=enabled -Dgles2=enabled -Dllvm=disabled -Dgallium-va=disabled -Dvideo-codecs= -Dtools=
+RUN cd /mesa && ninja -j6 -C build install >/dev/null && cp docs/license.rst /opt/mesa-vulkan/ && rm -rf /opt/mesa-vulkan/include /opt/mesa-vulkan/lib/pkgconfig \
+ && mkdir /opt/mesa-gl && cd /opt/mesa-vulkan/lib && mv libgallium-*.so libGLX_mesa.so* libEGL_mesa.so* libgbm.so* gbm /opt/mesa-gl/
 
 FROM ubuntu:24.04@sha256:33ceb71981b602c1a7443a53469e4dba065f7503eab3078a2d7a57a2ab987517
 RUN dpkg --add-architecture i386 \
@@ -21,7 +26,7 @@ RUN dpkg --add-architecture i386 \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     ca-certificates curl dbus-x11 file fonts-dejavu-core fonts-liberation locales nftables openbox \
     novnc procps python3-tk tigervnc-standalone-server tigervnc-tools websockify x11-utils x11-xserver-utils xdg-user-dirs xdg-utils \
-    xterm xz-utils zenity libopus0 pulseaudio-utils libxtst6 mesa-utils vulkan-tools libvulkan1 libvulkan1:i386 libxcb-keysyms1 libxcb-dri3-0 libxcb-present0 libxcb-sync1 libxcb-xfixes0 libxcb-randr0 libxshmfence1 libegl1 libgbm1 libgl1 libgl1-mesa-dri libasound2t64 libnss3 libpulse0 pulseaudio \
+    xterm xz-utils zenity libopus0 pulseaudio-utils libxtst6 libyuv0 mesa-utils vulkan-tools libvulkan1 libvulkan1:i386 libxcb-keysyms1 libxcb-dri3-0 libxcb-present0 libxcb-sync1 libxcb-xfixes0 libxcb-randr0 libxshmfence1 libegl1 libgbm1 libgl1 libgl1-mesa-dri libasound2t64 libnss3 libpulse0 pulseaudio \
     libc6:i386 libgcc-s1:i386 libstdc++6:i386 libgl1:i386 libgl1-mesa-dri:i386 libegl1:i386 libgbm1:i386 libdrm2:i386 \
     libx11-6:i386 libxext6:i386 libxinerama1:i386 libxrandr2:i386 libxtst6:i386 libpulse0:i386 \
     gstreamer1.0-plugins-good gstreamer1.0-plugins-base python3-gi gir1.2-gst-plugins-base-1.0 \
@@ -33,6 +38,9 @@ RUN dpkg --add-architecture i386 \
  && locale-gen fr_FR.UTF-8 en_US.UTF-8 \
  && useradd --uid 1001 --create-home --shell /bin/bash player
 COPY --from=mesa /opt/mesa-vulkan /opt/mesa-vulkan
+# 64-bit games find this OpenGL first; the 32-bit one stays the one of Ubuntu.
+COPY --from=mesa /opt/mesa-gl/ /usr/lib/x86_64-linux-gnu/
+RUN rm /usr/lib/x86_64-linux-gnu/libgallium-25.*.so && ldconfig
 # One desktop: windows sent to another one looked lost.
 RUN sed -i 's#<number>4</number>#<number>1</number>#' /etc/xdg/openbox/rc.xml && grep -q "<number>1</number>" /etc/xdg/openbox/rc.xml
 # Steam's own window program is 32-bit, and the owner's Windows offers no 32-bit 3D library. The 32-bit

@@ -1,6 +1,6 @@
 import unittest
 
-from gpubnb_flow import LEAST, MOST, START, Flow
+from gpubnb_flow import LEAST, MOST, START, Flow, Still
 
 
 def play(link_kbit: float, seconds: float, flow: Flow, distance: float = 0.08, fps: int = 30):
@@ -34,6 +34,18 @@ class FlowTests(unittest.TestCase):
         for step in range(100):
             flow.shown(0.05 if step == 0 else 5.0, float(step + 1))
         self.assertEqual(flow.kbit, LEAST)
+
+    def test_a_new_screen_leaves_at_once_and_the_same_one_is_not_sent_twice(self):
+        still = Still()
+        self.assertEqual([still.send(changed, at / 60) for at, changed in enumerate([True, False, True, False, True])],
+                         [True, False, True, False, True])
+
+    def test_a_screen_that_stays_gets_sharper_then_rests(self):
+        still = Still()
+        times = [at / 60 for at in range(600) if still.send(at == 0, at / 60)]
+        self.assertGreater(sum(at < 2 for at in times), 20)
+        self.assertLessEqual(sum(at >= 2.1 for at in times), 8)
+        self.assertGreater(times[-1], 8)
 
 
 if __name__ == "__main__":

@@ -22,3 +22,19 @@ class Flow:
         elif self.late < 0.06:
             self.kbit = min(MOST, self.kbit + max(100, self.kbit // 12))
         return self.kbit
+
+
+class Still:
+    """Which screens are worth sending: a new one at once; one that stays gets sharper for two seconds, then rests."""
+
+    def __init__(self) -> None:
+        self.changed_at = self.sent_at = float("-inf")
+
+    def send(self, changed: bool, now: float) -> bool:
+        if changed:
+            self.changed_at = now
+        still = now - self.changed_at
+        if changed or (still > 0.1 and now - self.sent_at >= (0.06 if still < 2 else 1)):
+            self.sent_at = now
+            return True
+        return False

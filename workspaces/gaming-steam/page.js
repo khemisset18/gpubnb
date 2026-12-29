@@ -59,7 +59,8 @@ function watch() {
     if (!shown) say('');
     shown = number; frames++; sendVideo('a', number);
   } });
-  decoder.configure({ codec: 'vp8', optimizeForLatency: true });
+  decoder.configure({ codec: 'vp8', optimizeForLatency: true,
+    colorSpace: { primaries: 'bt709', transfer: 'bt709', matrix: 'smpte170m', fullRange: false } });
   const reader = new PacketReader(packet => {
     const whole = packet[0] === 1, number = new DataView(packet.buffer).getUint32(1);
     if (!whole && !ready) return;

@@ -58,4 +58,21 @@ Trois défauts trouvés et corrigés pendant ces essais :
   `install-steam.sh` la vide avant chaque ouverture, seulement si Steam est fermé.
 - La recherche de `srt-bwrap` suivait les lecteurs `z:` et `s:` de Proton, donc tout le disque : plusieurs minutes perdues.
 
-La fenêtre qui propose Proton et l'enchaînement complet en un clic ne sont pas encore essayés avec le vrai Steam.
+La fenêtre qui propose Proton et le redémarrage en un clic ont été essayés avec le vrai Steam : le jeu revient en 72 s.
+
+### Vitesse, mesurée le 29 décembre 2026 sur le menu de FPS Chess
+
+L'ancien compteur montrait 60 images/s, mais comptait aussi les images répétées. Vraies nouvelles images par seconde :
+
+| Pilote OpenGL | Images/s |
+|---|---|
+| Mesa 25.2.8 d'Ubuntu | 3 à 5 |
+| Mesa de décembre 2026 (`5ebfd870b9`) | 7 à 8 |
+| le même, avec `mesa-deferred-fences.patch` | 11 à 15 |
+
+Avant ce correctif, chaque `glFenceSync` de Proton envoyait un paquet à la carte : environ 64 envois par image, 4 après.
+La qualité graphique du jeu n'y change presque rien (15 en qualité basse) : la carte attend, elle n'est pas pleine.
+Essayé sans gain ou rejeté : carte présentée comme AMD, `PROTON_HIDE_NVIDIA_GPU`, `PROTON_FORCE_NVAPI` (le menu ne s'ouvre plus).
+
+La vidéo change les couleurs avec `libyuv` (BSD) au lieu de GStreamer (1,2 ms au lieu de 7 par image) et n'envoie plus deux fois
+la même image : 46 à 49 % d'un cœur au lieu de 99 à 104 %. Le compteur montre donc maintenant la vitesse du jeu.
