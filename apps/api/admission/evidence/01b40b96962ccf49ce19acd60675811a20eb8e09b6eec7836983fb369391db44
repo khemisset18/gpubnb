@@ -1,0 +1,111 @@
+{
+ "date": "2026-12-29",
+ "image": "ghcr.io/khemisset18/gpubnb-gaming@sha256:076a1b4dd10f1e51c7b8173f7fbc3e54263b0c5a4b1186e0cc28b2ce278bf6b3",
+ "sourceCommit": "ea7cb2332728e3b50aec7e16e05e6525515f7f8b",
+ "gpu": "NVIDIA GeForce GTX 1650",
+ "driver": "610.91",
+ "vramMiB": 4096,
+ "script": "apps/api/test/physical/free-compute-two-accounts.ts developer (SPACES=gaming,ai; DIRECT_LINK_LIB set)",
+ "scope": "local API, database, agent and browser all on the owner computer; two test accounts; not over the Internet",
+ "runs": [
+  {
+   "space": "gaming",
+   "rental": "first, accepted by the owner",
+   "leasedCardDraws": true,
+   "internetOpen": true,
+   "homeNetworkClosed": true,
+   "browserSecondsToDesktop": 7,
+   "freeGameSecondsToScreen": 2,
+   "game": "Extreme Tux Racer, 1280x720, menu",
+   "relay": {
+    "imagesPerSecond": [
+     27,
+     27,
+     32,
+     33,
+     25,
+     36,
+     30,
+     27
+    ],
+    "roundTripMs": [
+     197,
+     335,
+     138,
+     236,
+     210,
+     114,
+     199,
+     144
+    ]
+   },
+   "directLink": {
+    "imagesPerSecond": [
+     38,
+     50,
+     54,
+     53,
+     47,
+     45,
+     47,
+     45
+    ],
+    "roundTripMs": [
+     6,
+     7,
+     5,
+     5,
+     12,
+     9,
+     29,
+     22
+    ]
+   },
+   "soundStarted": true,
+   "spaceGuardAndFilesErased": true,
+   "cardReleased": true
+  },
+  {
+   "space": "ai",
+   "rental": "same renter",
+   "exampleResult": "training finished in 8.2 s on NVIDIA GeForce GTX 1650",
+   "internetBlocked": true,
+   "cardReleased": true
+  },
+  {
+   "space": "compute",
+   "exampleResult": "4096 additions computed on the GPU and verified",
+   "cardReleased": true
+  }
+ ],
+ "steamGame": {
+  "image": "ghcr.io/khemisset18/gpubnb-gaming@sha256:fd8d9270a05c86a54f340235aab4205a4a014e10fa4801b028c05f9f5007cd81",
+  "difference": "previous build (fe249cf8); the source differs only by how long the free game's button keeps retrying",
+  "game": "Muck (Linux version), started by Steam, 1280x720, outside a rental",
+  "playerSettings": {
+   "imagesPerSecond": [
+    36,
+    37
+   ],
+   "blackPictures": "0 of 881"
+  },
+  "allEffects": {
+   "imagesPerSecondGround": 41,
+   "imagesPerSecondHorizon": 32,
+   "blackPictures": "0 of 1756"
+  }
+ },
+ "failedRunsBeforeThisOne": [
+  "the free game did not open: its button stopped retrying after five seconds (fixed in ea7cb233)",
+  "one run did not start and one showed no game while the computer was held at 0.8 GHz by its power supply; why the game did not open in the latter was not established",
+  "one run stopped on a check of the test script that counted volumes of other tests (script fixed)"
+ ],
+ "notTested": [
+  "this image over the Internet",
+  "the larger game storage in a rental",
+  "real gamepad",
+  "Windows games with this image",
+  "60 images/s, which Muck does not reach here"
+ ],
+ "payments": 0
+}
