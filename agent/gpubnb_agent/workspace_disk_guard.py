@@ -19,7 +19,7 @@ MAX_GROWTH_BYTES = 10 * GIB
 MIN_HOST_FREE_BYTES = 5 * GIB
 # Games are large: the owner may give them more, never the last part of the disk, which Windows needs.
 GAMING_SETTING, GAMING_MAX_GIB = "gamingStorageGiB", 2000
-GAMING_RESERVE_BYTES = 15 * GIB
+GAMING_RESERVE_BYTES = 30 * GIB
 CHECK_INTERVAL_SECONDS = 2.0
 # Beyond this, a disk that cannot be measured is treated as unsafe.
 MAX_UNMEASURED_SECONDS = 60.0

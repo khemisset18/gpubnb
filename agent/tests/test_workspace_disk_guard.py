@@ -47,7 +47,7 @@ class DiskGuardTests(unittest.TestCase):
             return storage_limit({"gamingStorageGiB": chosen}, slug, lambda: free * GIB) // GIB
 
         self.assertEqual(limit(100, 300), 100)
-        self.assertEqual(limit(100, 85), 70)
+        self.assertEqual(limit(100, 85), 55)
         self.assertEqual(limit(100, 12), 10)
         self.assertEqual(limit(100, 300, "developer"), 10)
         for wrong in (None, True, "100", -5, 0, 1.5, 10**9):
@@ -56,7 +56,7 @@ class DiskGuardTests(unittest.TestCase):
     def test_the_room_left_by_an_erased_game_counts_again(self) -> None:
         room = reusable_bytes(self.docker_run, "image", lambda: 110 * GIB)
         self.assertEqual(room // GIB, 60)
-        self.assertEqual(storage_limit({"gamingStorageGiB": 100}, "gaming", lambda: 23 * GIB, lambda: room) // GIB, 68)
+        self.assertEqual(storage_limit({"gamingStorageGiB": 100}, "gaming", lambda: 23 * GIB, lambda: room) // GIB, 53)
         self.assertEqual(reusable_bytes(self.docker_run, "image", lambda: 0), 0)
         self.assertEqual(reusable_bytes(self.docker_run, "image", lambda: 40 * GIB), 0)
         self.broken = True
