@@ -1,5 +1,5 @@
 """How many kbit/s of picture the link can take, learned from how late each picture is shown."""
-LEAST, MOST, START = 400, 25000, 4000
+LEAST, MOST, START = 400, 16000, 4000
 STEP_SECONDS = 0.5
 
 
