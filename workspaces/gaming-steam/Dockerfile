@@ -59,6 +59,7 @@ COPY --chmod=755 gpubnb-proton.py /usr/local/bin/gpubnb-proton
 COPY --chmod=755 launcher.py /usr/local/bin/gpubnb-launcher
 COPY --chmod=755 sound-and-mouse.py /usr/local/bin/gpubnb-sound-and-mouse
 COPY --chmod=755 picture.py /usr/local/bin/gpubnb-picture
+COPY --chmod=755 quiet-steam.py /usr/local/bin/gpubnb-quiet-steam
 COPY --chmod=644 gpubnb_flow.py /usr/local/bin/gpubnb_flow.py
 COPY --chmod=644 index.html page.js direct.js gamepad.js packets.js /usr/share/novnc/
 USER player

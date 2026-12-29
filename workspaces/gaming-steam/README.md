@@ -100,3 +100,7 @@ précédente, donc une image de retard. La fenêtre de Steam n'est pas concerné
 les 4 secondes dans la même partie : 42 images/s en moyenne contre 34, meilleur dans 10 manches sur 10. D'un lancement à l'autre
 la vitesse varie trop (32 à 44 images/s) pour mesurer ce gain. Le retrait de l'attente seul n'apporte rien de sûr.
 Tous effets actifs, en partie : 0 capture noire sur 1754 ; au menu, 0 défaut sur 66 relevés en 5 minutes et demie. 60 images/s n'est pas atteint.
+
+`quiet-steam.py` réduit la fenêtre de Steam tant qu'un jeu couvre tout l'écran, et la remet quand il se ferme : la boutique animée,
+cachée derrière le jeu, prenait 59 % d'un cœur, contre 3 % réduite. Muck, même partie, trois manches après stabilisation :
+35, 36 et 24 images/s avec Steam visible, 36, 37 et 38 réduit. Le gain habituel est petit ; ce sont surtout des chutes évitées.
