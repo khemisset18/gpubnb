@@ -84,7 +84,14 @@ refusée par le joueur) et 25 Mbit/s (plus nette, mais 32 à 35 images/s en jeu 
 C'est la version préférée du joueur le 29 décembre 2026 : 30 à 40 images/s dans Muck (version Linux), pas encore 60. FPS Chess
 (Windows, par Proton) : 8 à 14 mesurées sur le plateau.
 
-Défaut connu : dans Muck, les effets `bloom`, `ambientOcclusion`, le lissage et les ombres donnent des images noires et des sauts
-de lumière (96 captures noires sur 877 en regardant le sol). Sans eux : 0 sur 881. Le pilote d'Ubuntu a le même défaut
-(320 sur 891). `mesa-delayed-present.patch` ne sert qu'aux programmes `.exe`. L'essayer dans Muck donnait aussi des images noires,
-avec les effets actifs. Un autre jeu peut donc avoir ce défaut : à corriger avant publication.
+`mesa-descriptor-lock.patch` corrige les images noires ou blanches et les icônes échangées. Mesa ferme la liste des textures quand
+il en ajoute une, mais pas quand il en retire une : deux textures pouvaient recevoir la même place. Mesa d'origine a ce défaut.
+Muck, tous effets actifs, deux parties de chaque, captures noires sur environ 890 et images nouvelles par seconde :
+
+| Pilote | Au sol | À l'horizon |
+|---|---|---|
+| sans la correction | 117 et 86 (31 et 30 images/s) | 119 et 168 (17 et 17 images/s) |
+| avec la correction | 0 et 0 (32 et 33 images/s) | 0 et 0 (19 et 21 images/s) |
+
+Au menu, suivi de 6 minutes : 0 défaut sur 3 passages avec la correction, défaut dès la première minute sur 4 passages sans elle.
+`mesa-delayed-present.patch` ne sert qu'aux programmes `.exe`.
