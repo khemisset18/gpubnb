@@ -1,0 +1,166 @@
+--- a/src/gallium/drivers/d3d12/d3d12_resource.cpp
++++ b/src/gallium/drivers/d3d12/d3d12_resource.cpp
+@@ -1802,6 +1802,27 @@
+ 
+ #define BUFFER_MAP_ALIGNMENT 64
+ 
++/* Records the copy of a plain 2D color texture into a buffer, without waiting for it. */
++bool
++d3d12_record_readback(struct d3d12_context *ctx, struct pipe_resource *pres,
++                      struct pipe_resource **staging, unsigned *stride)
++{
++   struct d3d12_transfer trans = {};
++   u_box_2d(0, 0, pres->width0, pres->height0, &trans.base.b.box);
++   trans.base.b.stride = align(util_format_get_stride(pres->format, pres->width0),
++                               D3D12_TEXTURE_DATA_PITCH_ALIGNMENT);
++   trans.base.b.layer_stride = align(trans.base.b.stride * pres->height0,
++                                     D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT);
++   if (*staging && (*staging)->width0 != trans.base.b.layer_stride)
++      pipe_resource_reference(staging, NULL);
++   if (!*staging)
++      *staging = pipe_buffer_create(ctx->base.screen, 0, PIPE_USAGE_STAGING, (unsigned)trans.base.b.layer_stride);
++   if (!*staging)
++      return false;
++   *stride = trans.base.b.stride;
++   return transfer_image_to_buf(ctx, d3d12_resource(pres), d3d12_resource(*staging), &trans, 0);
++}
++
+ static void *
+ d3d12_transfer_map(struct pipe_context *pctx,
+                    struct pipe_resource *pres,
+--- a/src/gallium/drivers/d3d12/d3d12_screen.cpp
++++ b/src/gallium/drivers/d3d12/d3d12_screen.cpp
+@@ -21,6 +21,9 @@
+  * IN THE SOFTWARE.
+  */
+ 
++#include "util/os_time.h"
++#include "util/u_process.h"
++#include "d3d12_batch.h"
+ #include "d3d12_screen.h"
+ 
+ #include "d3d12_bufmgr.h"
+@@ -715,6 +718,11 @@
+ 
+    slab_destroy_parent(&screen->transfer_pool);
+    mtx_destroy(&screen->submit_mutex);
++   for (auto &picture : screen->delayed.pictures) {
++      d3d12_fence_reference(&picture.fence, NULL);
++      pipe_resource_reference(&picture.staging, NULL);
++   }
++   mtx_destroy(&screen->delayed.lock);
+    mtx_destroy(&screen->pending_free_lock);
+    mtx_destroy(&screen->descriptor_pool_mutex);
+ 
+@@ -845,6 +853,57 @@
+    }
+ }
+ 
++bool
++d3d12_record_readback(struct d3d12_context *ctx, struct pipe_resource *pres,
++                      struct pipe_resource **staging, unsigned *stride);
++
++static bool
++d3d12_present_delayed(struct d3d12_screen *screen, struct d3d12_context *ctx,
++                      struct pipe_resource *pres, void *map, unsigned dt_stride, void *drawable)
++{
++   auto &d = screen->delayed;
++   if (!d.enabled || pres->nr_samples > 1 || pres->target == PIPE_TEXTURE_3D ||
++       util_format_get_blockheight(pres->format) != 1)
++      return false;
++
++   mtx_lock(&d.lock);
++   const int64_t now = os_time_get_nano();
++   const bool follows = d.drawable == drawable && d.width == pres->width0 &&
++                        d.height == pres->height0 && now - d.at < 250 * 1000000ll;
++   d.drawable = drawable;
++   d.width = pres->width0;
++   d.height = pres->height0;
++   d.at = now;
++   d.current ^= 1;
++   auto &fresh = d.pictures[d.current];
++   auto &before = d.pictures[d.current ^ 1];
++
++   d3d12_fence_reference(&fresh.fence, NULL);
++   bool ok = d3d12_record_readback(ctx, pres, &fresh.staging, &fresh.stride);
++   if (ok) {
++      struct d3d12_batch *batch = d3d12_current_batch(ctx);
++      ok = d3d12_flush_cmdlist(ctx) && batch->fence;
++      if (ok)
++         d3d12_fence_reference(&fresh.fence, batch->fence);
++   }
++   if (ok) {
++      auto &shown = follows && before.fence ? before : fresh;
++      ok = d3d12_fence_finish(shown.fence, OS_TIMEOUT_INFINITE);
++      struct d3d12_resource *staging = d3d12_resource(shown.staging);
++      D3D12_RANGE range = { 0, shown.staging->width0 };
++      void *src = ok ? d3d12_bo_map(staging->bo, &range) : NULL;
++      if (src) {
++         d3d12_copy_frontbuffer(screen, map, dt_stride, src, shown.stride, pres->format,
++                                pres->width0, pres->height0);
++         D3D12_RANGE none = { 0, 0 };
++         d3d12_bo_unmap(staging->bo, &none);
++      }
++      ok = src != NULL;
++   }
++   mtx_unlock(&d.lock);
++   return ok;
++}
++
+ static void
+ d3d12_flush_frontbuffer(struct pipe_screen * pscreen,
+                         struct pipe_context *pctx,
+@@ -890,7 +949,10 @@
+    if (map) {
+       pctx = threaded_context_unwrap_sync(pctx);
+       pipe_transfer *transfer = nullptr;
+-      void *res_map = pipe_texture_map(pctx, pres, level, layer, PIPE_MAP_READ, 0, 0,
++      void *res_map = level == 0 && layer == 0 &&
++                      d3d12_present_delayed(screen, d3d12_context(pctx), pres, map, res->dt_stride,
++                                            winsys_drawable_handle) ? NULL :
++                      pipe_texture_map(pctx, pres, level, layer, PIPE_MAP_READ, 0, 0,
+                                         u_minify(pres->width0, level),
+                                         u_minify(pres->height0, level),
+                                         &transfer);
+@@ -1647,6 +1709,16 @@
+ 
+    screen->base.context_create = d3d12_context_create;
+    screen->base.flush_frontbuffer = d3d12_flush_frontbuffer;
++
++   /* Windows games (Wine) draw all the time; other programs may stop after
++    * one picture, which must then be shown at once.
++    */
++   const char *process = util_get_process_name();
++   const size_t length = process ? strlen(process) : 0;
++   (void) mtx_init(&screen->delayed.lock, mtx_plain);
++   screen->delayed.enabled =
++      debug_get_bool_option("D3D12_FRONTBUFFER_DELAYED",
++                            length > 4 && !strcasecmp(process + length - 4, ".exe"));
+    screen->base.get_device_luid = d3d12_get_adapter_luid;
+    screen->base.get_device_uuid = d3d12_get_device_uuid;
+    screen->base.get_driver_uuid = d3d12_get_driver_uuid;
+--- a/src/gallium/drivers/d3d12/d3d12_screen.h
++++ b/src/gallium/drivers/d3d12/d3d12_screen.h
+@@ -97,6 +97,22 @@
+    struct slab_parent_pool transfer_pool;
+    once_flag frontbuffer_copy_once;
+    struct util_queue frontbuffer_copy_queue;
++
++   /* Delayed presentation: the picture shown is the previous one, so that the
++    * CPU prepares the next one while the GPU draws. One window at a time.
++    */
++   struct {
++      bool enabled;
++      mtx_t lock;
++      void *drawable;
++      unsigned width, height, current;
++      int64_t at;
++      struct {
++         struct pipe_resource *staging;
++         struct d3d12_fence *fence;
++         unsigned stride;
++      } pictures[2];
++   } delayed;
+    unsigned frontbuffer_copy_target_threads;
+    unsigned frontbuffer_copy_threads;
+    struct pb_manager *bufmgr;

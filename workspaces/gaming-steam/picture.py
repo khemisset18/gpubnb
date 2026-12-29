@@ -20,7 +20,7 @@ from gpubnb_flow import START, Flow, Still  # noqa: E402
 
 FPS = int(os.environ.get("GPUBNB_FPS", "60"))
 CALM_FPS, SMOOTH_KBIT = 30, 2500  # a narrow link shows fewer, cleaner pictures
-MIN_KBIT, MAX_KBIT = 300, 16000  # 8000 looked bad to a player; above 16000 the game itself gets slower
+MIN_KBIT, MAX_KBIT = 300, 15000
 MAX_WAITING = 24  # pictures sent but not shown yet: beyond, older screens are skipped, never queued
 
 YUV, C, GST = ctypes.CDLL("libyuv.so.0"), ctypes.CDLL("libc.so.6"), ctypes.CDLL("libgstreamer-1.0.so.0")
@@ -54,7 +54,7 @@ class Viewer:
         self.pipeline = Gst.parse_launch(
             f"ximagesrc use-damage=false show-pointer=true ! video/x-raw,format=BGRx,framerate={FPS}/1 "
             f"! videorate name=pace drop-only=true max-rate={CALM_FPS} ! appsink name=screen async=false sync=false max-buffers=1 drop=true "
-            f"appsrc name=plain is-live=true format=time ! vp8enc name=coder deadline=1 cpu-used=16 threads=1 end-usage=cbr "
+            f"appsrc name=plain is-live=true format=time ! vp8enc name=coder deadline=1 cpu-used=16 threads=2 end-usage=cbr "
             f"target-bitrate={START * 1000} lag-in-frames=0 keyframe-max-dist=900 min-quantizer=4 max-quantizer=60 "
             "buffer-size=400 buffer-initial-size=200 buffer-optimal-size=300 static-threshold=100 "
             "! appsink name=out async=false sync=false max-buffers=1 drop=false")

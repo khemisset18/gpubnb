@@ -78,11 +78,13 @@ La vidéo change les couleurs avec `libyuv` (BSD) au lieu de GStreamer et n'envo
 animation à 60 images/s : 59 envoyées, comme avant, pour 57 à 74 % d'un cœur au lieu de 73 à 82 %. Une première version, qui
 copiait les images en Python, n'en envoyait que 50. Quand rien ne bouge, la page affiche « écran immobile ».
 
-La vidéo est compressée sur un seul fil et peut monter à 16 Mbit/s. Sur 180 images de Muck, caméra en mouvement, à froid :
-39,5 dB à 12 Mbit/s contre 38,9 dB avec deux fils ; 42,3 dB à 20 Mbit/s. En jeu, 25 Mbit/s ralentissaient Muck (32 à 35 images/s
-contre 37 à 38). Une limite à 8 Mbit/s a été refusée par le joueur. Le réglage à 16 Mbit/s reste à mesurer en jeu.
+La vidéo est compressée sur deux fils et monte à 12 Mbit/s en réglage automatique. Essayés et non retenus : 8 Mbit/s (image
+refusée par le joueur) et 25 Mbit/s (plus nette, mais 32 à 35 images/s en jeu contre 37 à 38).
 
-Ce n'est pas encore 60 images/s en jeu. FPS Chess (Windows, par Proton) : 6 à 19 mesurées. Muck (version Linux) : 23 à 42 avec
-la vidéo, 57 sans elle : c'est le processeur qui manque. La boutique Steam ouverte derrière le jeu prend à elle seule près d'un
-cœur. Afficher l'image précédente pendant que la carte dessine la suivante va plus vite, mais 4 % des images sortaient abîmées :
-non retenu. H.264 par la carte NVIDIA soulagerait le processeur, mais ce format a des redevances : exclu.
+C'est la version préférée du joueur le 29 décembre 2026 : 30 à 40 images/s dans Muck (version Linux), pas encore 60. FPS Chess
+(Windows, par Proton) : 8 à 14 mesurées sur le plateau.
+
+Défaut connu : dans Muck, les effets `bloom`, `ambientOcclusion`, le lissage et les ombres donnent des images noires et des sauts
+de lumière (96 captures noires sur 877 en regardant le sol). Sans eux : 0 sur 881. Le pilote d'Ubuntu a le même défaut
+(320 sur 891). `mesa-delayed-present.patch` ne sert qu'aux programmes `.exe`. L'essayer dans Muck donnait aussi des images noires,
+avec les effets actifs. Un autre jeu peut donc avoir ce défaut : à corriger avant publication.
