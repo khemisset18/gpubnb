@@ -54,12 +54,17 @@
         <h2>Connecter un portefeuille</h2>
         <p>Consultez votre adresse sur le réseau réel. Aucun envoi ni échange ici. Vérifiez le nom de l’extension et refusez toute demande de signature ou de phrase secrète.</p>
         <div class="ex-actions">
-          <button type="button" class="button button-primary" id="browser-trust">Trust Wallet · ETH / SOL</button>
+          <button type="button" class="button button-primary" id="browser-trust">Connecter Trust Wallet · ETH / SOL</button>
           <button type="button" class="button button-secondary" id="browser-pearl">Pearl · PRL</button>
         </div>
         <div id="browser-list"></div>
         <p id="browser-message" role="status"></p>
         <div id="browser-sessions"></div>
+        <div class="ex-outside">
+          <h3>Trust Wallet sur mobile</h3>
+          <p>Choisissez la monnaie que vous donnez pour simuler un échange. Pour ces réseaux, le règlement passe par une adresse ou un QR code dans l’application GPUbnb, sans connexion directe du portefeuille au site.</p>
+          <div class="ex-actions" id="trust-coins" role="group" aria-label="Simuler avec Trust Wallet"></div>
+        </div>
       </div>
       <section id="draft" class="ex-card" hidden>
         <span class="ex-kicker">Simulation · Sans connexion</span>
