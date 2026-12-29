@@ -214,3 +214,59 @@ test("Pearl: Keshi and Oyster connect for real coins only, and pay exactly what 
   assert.equal(w.getSessions().find((x) => x.key === "pearl:oyster").ready, false);
   a.accounts = ["tprl1pabc"]; await assert.rejects(w.connectWallet("pearl:keshi"), /réseau réel/);
 });
+
+test("public reader: injected Trust, no signature, no transfer and no duplicate provider", async () => {
+  const t = page();
+  const p = evm({ eth_chainId: "0x1" });
+  p.isTrustWallet = true;
+  t.ethereum = { providers: [evm(), p] };
+  const reader = globalThis.GPUbnbWallets.createReader(t);
+  const [wallet] = reader.detectWallets();
+  assert.equal(wallet.name, "Trust Wallet");
+  assert.equal(p.calls.length, 0);
+  install(t, p, { uuid: "trust", name: "Trust Wallet" });
+  assert.equal(reader.detectWallets().length, 1);
+  assert.equal((await reader.connectWallet(wallet.key)).ready, true);
+  assert.deepEqual(p.calls.map(c => c.method), ["eth_requestAccounts", "eth_chainId"]);
+  assert.equal(reader.sendPayment, undefined);
+  assert.equal(reader.useTestNetwork, undefined);
+  p.say("chainChanged", "0x2");
+  assert.equal(reader.getSessions()[0].ready, false);
+  reader.disconnectWallet(wallet.key);
+  assert.equal(reader.getSessions().length, 0);
+});
+
+test("public reader: Keshi and Oyster, no PRL payment, wrong network rejected for display", async () => {
+  const { t, a, calls } = pearlPage();
+  const r = globalThis.GPUbnbWallets.createReader(t);
+  assert.equal(r.detectWallets().length, 2);
+  assert.equal((await r.connectWallet("pearl:keshi")).address, PRL_ME);
+  a.network = "testnet";
+  assert.equal((await r.connectWallet("pearl:oyster")).ready, false);
+  assert.equal(calls.some(([name]) => ["oyster", "keshi"].includes(name)), false);
+  assert.equal(r.sendPayment, undefined);
+});
+
+test("exchange page: exact amounts and maximum debit, malformed estimates refused", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { runInNewContext } = await import("node:vm");
+  const script = readFileSync(new URL("../../../apps/web/exchange.js", import.meta.url), "utf8");
+  const node = { addEventListener() {}, querySelectorAll: () => [], replaceChildren() {} };
+  const ctx = {
+    document: { createElement: () => ({ setAttribute() {}, append() {} }), getElementById: () => node, body: { classList: { toggle() {} } } },
+    GPUbnbWallets: globalThis.GPUbnbWallets, window: page(), location: { hash: "" },
+    addEventListener() {}, setTimeout() {}, fetch: async () => { throw Error("offline"); },
+  };
+  await runInNewContext(script, ctx);
+  assert.equal(ctx.units("1", "ethereum"), "0,000000000000000001");
+  assert.equal(ctx.units("1", "solana"), "0,000000001");
+  assert.equal(ctx.draftUnits("0,00000001", "pearl"), 1n);
+  assert.equal(ctx.draftUnits("0.000000001", "pearl"), null);
+  assert.equal(ctx.draftUnits("1e9", "ethereum"), null);
+  assert.equal(ctx.units("1", "pearl"), "0,00000001");
+  const q = { amount: "999999999999999999", fee: "2", network: "regtest" };
+  assert.equal(ctx.quoteTotal(q), "1000000000000000001");
+  for (const bad of [{ amount: "0" }, { fee: -2 }, { amount: 1 }, { fee: "1.5" }, { network: "" }]) {
+    assert.equal(ctx.quoteTotal({ ...q, ...bad }), null);
+  }
+});
