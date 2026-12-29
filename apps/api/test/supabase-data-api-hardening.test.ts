@@ -20,6 +20,13 @@ test('rejected Supabase sessions are cleared locally instead of retried forever'
   assert.match(auth, /error\?\.code===['"]rate_limited['"]/);
 });
 
+test('the real name sent by Google never becomes the public pseudonym', async () => {
+  const server = await read('apps/api/src/server.ts');
+  const line = server.split('\n').find(row => row.includes('const suggested='));
+  assert.ok(line);
+  assert.doesNotMatch(line, /metadata\.(?:name|full_name|given_name|family_name)\b/);
+});
+
 test('database migration revokes current and future Data API privileges from browser roles', async () => {
   const sql = await read('apps/api/prisma/migrations/20260907013500_lock_down_supabase_data_api/migration.sql');
 

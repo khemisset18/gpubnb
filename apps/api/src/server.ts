@@ -81,7 +81,8 @@ app.post('/auth/supabase',{config:{rateLimit:{max:10,timeWindow:'15 minutes'}}},
  if(!response.ok)return reply.code(401).send({error:'invalid_supabase_session'});
  const external=z.object({id:z.string().uuid(),email:z.string().email().optional(),user_metadata:z.record(z.string(),z.unknown()).optional()}).parse(await response.json());
  const identity=`supabase:${external.id}`; const metadata=external.user_metadata??{};
- const suggested=String(metadata.user_name||metadata.preferred_username||metadata.name||`user-${external.id.slice(0,8)}`).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,32);
+ // Google sends the real name as `name`: it must never become the public pseudonym.
+ const suggested=String(metadata.pseudonym||metadata.user_name||metadata.preferred_username||`user-${external.id.slice(0,8)}`).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,32);
  const fullName=String(metadata.full_name||metadata.name||'').trim().split(/\s+/); const firstName=String(metadata.given_name||fullName[0]||'').slice(0,80)||null; const lastName=String(metadata.family_name||fullName.slice(1).join(' ')||'').slice(0,80)||null;
  let user=await db.user.findUnique({where:{wallet:identity}});
  if(!user){let pseudonym=suggested.length>=3?suggested:`user-${crypto.randomBytes(4).toString('hex')}`;for(let i=0;i<5;i++){try{user=await db.user.create({data:{wallet:identity,pseudonym,...(external.email?{email:external.email.toLowerCase()}:{}),firstName,lastName,lastLoginAt:new Date(),profile:{create:{avatarUrl:typeof metadata.avatar_url==='string'?metadata.avatar_url:null}}}});break}catch{pseudonym=`${suggested.slice(0,23)}_${crypto.randomBytes(3).toString('hex')}`}}if(!user)return reply.code(409).send({error:'account_creation_failed'});}

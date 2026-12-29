@@ -20,6 +20,8 @@ function safeNext(){
 }
 function destination(needsOnboarding=false){
  const next=safeNext();
+ // A free rental needs no name, phone or country: the profile form can wait.
+ if(next.startsWith('free-rental.html'))return next;
  if(needsOnboarding)return `onboarding.html?next=${encodeURIComponent(next)}`;
   return next;
 }
