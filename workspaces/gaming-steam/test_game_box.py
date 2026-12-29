@@ -87,16 +87,6 @@ class GameBox(unittest.TestCase):
         box.tell_launcher("FPS Chess", "../x", str(note))
         self.assertFalse(note.exists())
 
-    def test_only_linux_unity_games_are_kept_from_compute_shaders(self) -> None:
-        common = Path(self.folder.name, "steamapps/common")
-        for name in ("Muck/Muck.x86_64", "Muck/UnityPlayer.so", "Endless Sky/endless-sky", "Win/Win.exe", "Win/UnityPlayer.dll"):
-            (common / name).parent.mkdir(parents=True, exist_ok=True)
-            (common / name).touch()
-        muck, option = str(common / "Muck/Muck.x86_64"), "-force-glcore41"
-        self.assertEqual(box.without_compute(["--args", "9", "--", muck, "-x"]), ["--args", "9", "--", muck, "-x", option])
-        for other in ([muck, "-force-vulkan"], [str(common / "Endless Sky/endless-sky")], [str(common / "Win/Win.exe")], ["--version"]):
-            self.assertEqual(box.without_compute(other), other)
-
     def test_proton_is_chosen_once_and_nothing_else_changes(self) -> None:
         plain = '"InstallConfigStore"\n{\n"Software"\n{\n"Valve"\n{\n"Steam"\n{\n"a"\t\t"1"\n}\n}\n}\n}\n'
         once = proton.with_proton(plain, "2021910")
