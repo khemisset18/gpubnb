@@ -158,7 +158,7 @@ jobs:
       - run: node --check apps/web/agentos.js
       - run: node --check apps/web/publish.js
       - run: node --check apps/web/choose-workspace.js
-      - run: node --test apps/web/choose-workspace-beta.test.js apps/web/compute-batch.test.js apps/web/free-rental.test.js
+      - run: node --test apps/web/choose-workspace-beta.test.js apps/web/compute-batch.test.js apps/web/free-rental.test.js apps/web/auth.test.js
       - name: Validate isolated Compute input on CPU
         run: |
           cc -std=c11 -O2 -Wall -Wextra -Werror -fPIE -pie -Wl,-z,relro,-z,now,-z,noexecstack -o "$RUNNER_TEMP/compute-batch" containers/compute-batch/compute_batch.c -ldl

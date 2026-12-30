@@ -80,7 +80,8 @@ test('the reason of a refusal is shown; signed-out visitors get a sign-in link',
   await settle();
   assert.match(ui.nodes['#freeMessage'].textContent,/n’accepte pas les demandes gratuites/);
   const out=await page({refuse:{always:true,status:401}});
-  assert.equal(out.nodes['#freeMessage'].children[1].href,'auth.html?next=free-rental.html%3Flisting%3Dlisting1');
+  assert.equal(out.nodes['#freeMessage'].children[0].href,'auth.html?next=free-rental.html%3Flisting%3Dlisting1');
+  assert.match(out.nodes['#freeMessage'].children[0].textContent,/Google/);
 });
 
 test('the space opens by itself once, only for the renter who was waiting for it',async()=>{
@@ -105,8 +106,8 @@ test('a visitor signs in with Solana on the page, by a text and never a transact
   const wallet={ connect:async()=>{}, publicKey:{toString:()=>'WalletAddress'},
     signMessage:async bytes=>{ signed.push(new TextDecoder().decode(bytes)); return {signature:new Uint8Array([0,1,2])}; } };
   const ui=await page({wallet,refuse:{always:true,status:401}});
-  const button=ui.nodes['#freeMessage'].children[0];
-  assert.equal(button.textContent,'Se connecter avec Solana');
+  const button=ui.nodes['#freeMessage'].children[1];
+  assert.equal(button.textContent,'Se connecter avec Solana (facultatif)');
   await button.handlers.click();
   await settle();
   assert.deepEqual(signed,['sign-in text']);

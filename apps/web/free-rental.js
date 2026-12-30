@@ -194,8 +194,10 @@ function render(result) {
 function problem(error) {
   if (error.status === 401) {
     stopped = true;
-    message.textContent = 'Connectez-vous pour louer la carte gratuitement. ';
-    const wallet = node('button', 'Se connecter avec Solana', 'button button-primary');
+    message.textContent = 'Connectez-vous pour louer la carte gratuitement. Un compte Google suffit : pas besoin de portefeuille. ';
+    const link = node('a', 'Se connecter avec Google ou e-mail', 'button button-primary');
+    link.href = 'auth.html?next=' + encodeURIComponent('free-rental.html' + (listingId ? `?listing=${listingId}` : ''));
+    const wallet = node('button', 'Se connecter avec Solana (facultatif)', 'button button-secondary');
     wallet.type = 'button';
     wallet.addEventListener('click', async () => {
       wallet.disabled = true;
@@ -209,9 +211,7 @@ function problem(error) {
       }
     });
     const detail = node('p', '');
-    const link = node('a', 'Autre connexion (Google ou e-mail)', 'button button-secondary');
-    link.href = 'auth.html?next=' + encodeURIComponent('free-rental.html' + (listingId ? `?listing=${listingId}` : ''));
-    message.append(wallet, link, detail);
+    message.append(link, wallet, detail);
   } else if (error.status === 404 && !error.known) {
     stopped = true;
     message.textContent = 'La location gratuite n’est pas ouverte sur ce serveur.';
