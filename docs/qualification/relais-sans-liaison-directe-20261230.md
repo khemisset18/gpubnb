@@ -9,7 +9,7 @@ site public (sans liaison directe). Ce compte rendu dit aussi ce qui n'est pas e
 | --- | --- | --- |
 | PR #465 | Une connexion permanente Host → site remplace une requête signée par lot d'images | fusionnée, en ligne |
 | PR #466 | Messages `alive` à la place des pings WebSocket, reprise en 1 s au lieu de 30 s | fusionnée, en ligne |
-| Cette PR | Lecture et envoi TLS ne se croisent plus dans le Host | à fusionner et à installer |
+| PR #467 | Lecture et envoi TLS ne se croisent plus dans le Host | fusionnée, Host beta.104 installé |
 
 ## Mesures
 
@@ -35,6 +35,17 @@ Reproduction sous Windows, avec le Python 3.12.10 et les bibliothèques extraits
 | Avant | 214 | 9 557 | 63 048 |
 | Après | 0 | 9 876 | 65 040 |
 
+## Essai réel après réparation
+
+Host beta.104 (`5d3e8cf0`), site public, second PC, sans liaison directe, session ouverte à 13 h 51.
+
+- Connexion Host → site : ouverte à 13 h 49 min 37 s, toujours la même à 14 h 07 min 42 s, soit 18 minutes sans coupure.
+  Une seule coupure depuis l'installation, à 13 h 49 min 36 s, avant la session, pendant le redémarrage du site.
+- Images par seconde lues par le locataire : 33 à 61 dans Steam en mouvement, 16 sans bouger,
+  26 à 47 dans le jeu Muck (13 à 18 le matin avec l'ancien relais).
+- Avis du locataire : bonne qualité d'image, pas d'image figée.
+- Muck tournait depuis environ 5 minutes au dernier relevé : la tenue sur une longue partie reste à vérifier.
+
 ## Erreurs d'analyse corrigées
 
 - Cette cause avait été écartée le matin après un essai sous Linux, où elle n'apparaît pas. L'essai n'était pas
@@ -44,6 +55,6 @@ Reproduction sous Windows, avec le Python 3.12.10 et les bibliothèques extraits
 
 ## Reste à faire
 
-- Vérifier la réparation sur le site public : connexion au repos, puis partie réelle depuis le second PC.
+- Vérifier une partie longue (30 minutes ou plus) et un jeu plus lourd que Muck.
 - Après une vraie coupure de réseau, la page met environ 22 s à revenir : cause non étudiée.
 - Au démarrage, la fenêtre des boutons (Steam) est parfois invisible : contournée à la main, cause non prouvée.
