@@ -10,6 +10,7 @@ import { verifyAgentRequest, verifyAgentRequestV2 } from './security.js';
 import { consumeWorkspaceAccessGrant } from './workspace-access.js';
 import { enterQuarantine } from './quarantine-service.js';
 import { waitForGatewayQueueItem } from './gateway-queue.js';
+import { LIVE_HEADER_BYTES, LiveLinks } from './workspace-live-link.js';
 import {
   BrowserPendingBudget,
   WS_BROWSER_BACKPRESSURE_TIMEOUT_MS,
@@ -34,6 +35,8 @@ const INTERACTIVE_CONNECT_TIMEOUT_SECONDS=15*60;
 const RESPONSE_TIMEOUT_MS=90_000;
 const WS_UPSTREAM_OPEN_TIMEOUT_MS=15_000;
 const WS_HEALTH_PATH='/ws-health';
+const LIVE_LINK_PATH=/^\/agent\/workspace-gateway\/([A-Za-z0-9_-]{1,64})\/live$/;
+const LIVE_SESSION_RECHECK_MS=30_000;
 const WS_MAX_FRAME_BYTES=4*1024*1024;
 const WS_MAX_BASE64_BYTES=Math.ceil(WS_MAX_FRAME_BYTES/3)*4;
 const AGENT_TUNNEL_RATE_LIMIT_PER_MINUTE=6000;
@@ -391,6 +394,9 @@ export function registerWorkspaceGatewayRoutes(app:FastifyInstance,db:PrismaClie
 
   const wss=new WebSocketServer({noServer:true,maxPayload:WS_MAX_FRAME_BYTES});
   const healthWss=new WebSocketServer({noServer:true,maxPayload:1024});
+  const liveWss=new WebSocketServer({noServer:true,maxPayload:WS_MAX_FRAME_BYTES+LIVE_HEADER_BYTES});
+  const liveLinks=new LiveLinks();
+  app.addHook('onClose',async()=>liveLinks.end());
   app.server.on('upgrade',async(request,socket,head)=>{
     let url:URL;
     try{url=new URL(request.url||'/',`https://${request.headers.host||'localhost'}`);}catch{
@@ -401,6 +407,23 @@ export function registerWorkspaceGatewayRoutes(app:FastifyInstance,db:PrismaClie
     if(url.pathname===WS_HEALTH_PATH){
       app.log.info({event:'workspace_gateway_health_upgrade'},'workspace gateway websocket health upgrade');
       healthWss.handleUpgrade(request,socket as Socket,head,(ws:WebSocket)=>{ws.send('gpubnb-ws-ok',()=>ws.close(1000,'ok'));});
+      return;
+    }
+
+    const host=url.pathname.match(LIVE_LINK_PATH);
+    if(host){
+      const machineId=host[1]!;
+      try{
+        if(request.headers['x-agent-signature-version']!=='2'||!await authenticateAgent(db,redis,machineId,request as unknown as FastifyRequest,url.pathname)){rejectWebSocketUpgrade(socket as Socket,401,'invalid_agent_request');return;}
+      }catch(error){
+        app.log.error({err:error,event:'workspace_live_link_failed',machineId},'workspace live link failed');
+        rejectWebSocketUpgrade(socket as Socket,500,'workspace_gateway_upgrade_failed');return;
+      }
+      liveWss.handleUpgrade(request,socket as Socket,head,(ws:WebSocket)=>{
+        liveLinks.accept(machineId,ws,async()=>{const machine=await db.machine.findUnique({where:{id:machineId},select:{keyRevokedAt:true,moderationStatus:true}});return !!machine&&!machine.keyRevokedAt&&machine.moderationStatus===ModerationStatus.CLEAR;});
+        ws.on('close',()=>app.log.info({event:'workspace_live_link_closed',machineId},'workspace live link closed'));
+        app.log.info({event:'workspace_live_link_opened',machineId},'workspace live link opened');
+      });
       return;
     }
 
@@ -423,6 +446,9 @@ export function registerWorkspaceGatewayRoutes(app:FastifyInstance,db:PrismaClie
         const channelTtl=Math.max(30,Math.min(SESSION_TTL_SECONDS,Math.ceil((row.expiresAt.getTime()-Date.now())/1000)));
         const openRequestId=crypto.randomUUID();let browserClosed=false;let browserBackpressureSince=0;
         const browserPending=new BrowserPendingBudget();
+        // Chosen once: every order of a channel travels the same way, so none overtakes another.
+        const live=liveLinks.find(row.machineId);
+        const relayToHost=async(item:RelayRequest):Promise<boolean>=>live?live.order(item):enqueueMachineRelay(redis,row.machineId,item);
         const gatewayLog=app.log.child({accessRequestId:browser.accessRequestId,bookingId:row.bookingId,jobId:row.jobId,workspaceSessionId:sessionId,machineId:row.machineId,channelId,channel:channelLogId,openRequestId});
         gatewayLog.info({event:'workspace_gateway_browser_connected'},'workspace gateway browser websocket connected');
         ws.on('error',error=>gatewayLog.warn({err:error,event:'workspace_gateway_browser_socket_error',sessionId,machineId:row.machineId,channel:channelLogId},'workspace gateway browser websocket error'));
@@ -432,7 +458,7 @@ export function registerWorkspaceGatewayRoutes(app:FastifyInstance,db:PrismaClie
         // their first frame while newer agents additionally return an explicit ACK.
         const setup=(async()=>{
           await redis.set(wsChannelKey(channelId),JSON.stringify({sessionId,machineId:row.machineId,browserSessionKey} satisfies GatewayChannelBinding),'EX',channelTtl);
-          const accepted=await enqueueMachineRelay(redis,row.machineId,{id:openRequestId,sessionId,kind:'ws_open',channelId,path:targetPath,headers:relayHeaders(request.headers as Record<string,unknown>)} satisfies RelayRequest);
+          const accepted=await relayToHost({id:openRequestId,sessionId,kind:'ws_open',channelId,path:targetPath,headers:relayHeaders(request.headers as Record<string,unknown>)} satisfies RelayRequest);
           if(!accepted)throw new Error('workspace_machine_queue_backpressure');
         })();
         const upstreamProbe=setup.then(async()=>{
@@ -454,7 +480,7 @@ export function registerWorkspaceGatewayRoutes(app:FastifyInstance,db:PrismaClie
         void upstreamProbe.catch(error=>{if(browserClosed)return;gatewayLog.error({err:error,event:'workspace_gateway_upstream_open_failed',sessionId,machineId:row.machineId,channel:channelLogId},'workspace gateway upstream websocket failed to open');if(ws.readyState===WebSocket.OPEN)ws.close(1011,'workspace upstream unavailable');});
 
         let pumpBusy=false;
-        const pump=setInterval(()=>{
+        const pump=live?undefined:setInterval(()=>{
           if(pumpBusy||browserClosed)return;
           if(ws.bufferedAmount>WS_BROWSER_BUFFERED_HIGH_WATER_BYTES){
             if(browserBackpressureSince===0)browserBackpressureSince=Date.now();
@@ -480,6 +506,50 @@ export function registerWorkspaceGatewayRoutes(app:FastifyInstance,db:PrismaClie
             .catch(error=>{gatewayLog.error({err:error,event:'workspace_gateway_pump_failed',sessionId,machineId:row.machineId,channel:channelLogId},'workspace gateway websocket pump failed');if(ws.readyState===WebSocket.OPEN)ws.close(1011,'gateway relay failed');})
             .finally(()=>{pumpBusy=false;});
         },20);
+        if(live){
+          let checkedAt=0;let checking:Promise<void>|null=null;let early:Array<[Buffer,boolean]>|null=[];let earlyBytes=0;let slow:Promise<void>|null=null;
+          const give=(payload:Buffer,binary:boolean)=>{if(ws.readyState===WebSocket.OPEN)ws.send(payload,{binary});};
+          const refuse=(code:number,reason:string)=>{browserClosed=true;early=null;if(ws.readyState===WebSocket.OPEN)ws.close(code,reason);};
+          // Same start of the rental as the signed requests: a real frame of the space. Asked again
+          // regularly, so that a stopped or finished rental closes its channels.
+          const check=()=>{
+            checking??=activateGatewaySession(db,sessionId,row.machineId).then(async activation=>{
+              if(!activation){refuse(1008,'workspace not available');return;}
+              if(checkedAt===0){
+                const ttl=Math.max(30,Math.min(SESSION_TTL_SECONDS,Math.ceil((activation.expiresAt.getTime()-Date.now())/1000)));
+                await redis.set(wsUpstreamReadyKey(channelId),'1','EX',ttl);await redis.expire(browserSessionKey,ttl);
+              }
+              checkedAt=Date.now();
+              for(const [payload,binary] of early??[])give(payload,binary);
+              early=null;
+            }).catch(error=>{
+              gatewayLog.error({err:error,event:'workspace_live_link_check_failed',sessionId,machineId:row.machineId,channel:channelLogId},'workspace live link check failed');
+              if(checkedAt===0)refuse(1011,'gateway relay failed');else checkedAt=Date.now();
+            }).finally(()=>{checking=null;});
+          };
+          const drained=async()=>{
+            const since=Date.now();
+            while(ws.readyState===WebSocket.OPEN&&ws.bufferedAmount>WS_BROWSER_BUFFERED_HIGH_WATER_BYTES/2){
+              if(Date.now()-since>WS_BROWSER_BACKPRESSURE_TIMEOUT_MS){refuse(1013,'browser backpressure');return;}
+              await new Promise(resolve=>setTimeout(resolve,20));
+            }
+          };
+          live.attach(channelId,{
+            receive(payload,binary){
+              if(browserClosed)return;
+              if(Date.now()-checkedAt>LIVE_SESSION_RECHECK_MS)check();
+              if(early){
+                earlyBytes+=payload.length;
+                if(earlyBytes>WS_REDIS_INPUT_MAX_BYTES){refuse(1013,'gateway backpressure');return;}
+                early.push([payload,binary]);return;
+              }
+              give(payload,binary);
+              if(ws.bufferedAmount>WS_BROWSER_BUFFERED_HIGH_WATER_BYTES){slow??=drained().finally(()=>{slow=null;});return slow;}
+            },
+            upstreamClosed(){void (checking??Promise.resolve()).then(()=>{if(ws.readyState===WebSocket.OPEN)ws.close(1000,'upstream closed');});},
+            linkLost(){if(!browserClosed)refuse(1012,'workspace link lost');},
+          });
+        }
         let browserSendChain:Promise<void>=setup.then(()=>undefined);
         // ws 7 gives no second argument: text arrives as a string there (refused below), so a buffer is binary.
         ws.on('message',(data:WebSocket.Data,isBinary:boolean=typeof data!=='string')=>{
@@ -491,16 +561,16 @@ export function registerWorkspaceGatewayRoutes(app:FastifyInstance,db:PrismaClie
             browserClosed=true;clearInterval(pump);if(ws.readyState===WebSocket.OPEN)ws.close(1013,'gateway backpressure');return;
           }
           const relay:RelayRequest={id:crypto.randomUUID(),sessionId,kind:'ws_send',channelId,dataBase64:frame.toString('base64'),binary:isBinary};
-          const task=browserSendChain.then(async()=>{if(!await enqueueMachineRelay(redis,row.machineId,relay))throw new Error('workspace_machine_queue_backpressure');});
+          const task=browserSendChain.then(async()=>{if(!await relayToHost(relay))throw new Error('workspace_machine_queue_backpressure');});
           browserSendChain=task.finally(()=>browserPending.release(frame.length)).catch(error=>{
             gatewayLog.error({err:error,event:'workspace_gateway_send_failed',sessionId,machineId:row.machineId,channel:channelLogId},'workspace gateway browser frame relay failed');
             if(!browserClosed){browserClosed=true;clearInterval(pump);if(ws.readyState===WebSocket.OPEN)ws.close(1013,'gateway relay backpressure');}
           });
         });
         ws.on('close',()=>{
-          browserClosed=true;clearInterval(pump);gatewayLog.info({event:'workspace_gateway_browser_closed',sessionId,machineId:row.machineId,channel:channelLogId},'workspace gateway browser websocket closed');
+          browserClosed=true;clearInterval(pump);live?.detach(channelId);gatewayLog.info({event:'workspace_gateway_browser_closed',sessionId,machineId:row.machineId,channel:channelLogId},'workspace gateway browser websocket closed');
           void browserSendChain.then(async()=>{
-            if(!await enqueueMachineRelay(redis,row.machineId,{id:crypto.randomUUID(),sessionId,kind:'ws_close',channelId} satisfies RelayRequest))throw new Error('workspace_machine_queue_backpressure');
+            if(!await relayToHost({id:crypto.randomUUID(),sessionId,kind:'ws_close',channelId})&&!live)throw new Error('workspace_machine_queue_backpressure');
             await redis.del(wsChannelKey(channelId),wsUpstreamReadyKey(channelId),wsInputKey(channelId),wsInputBytesKey(channelId));
           }).catch(error=>gatewayLog.error({err:error,event:'workspace_gateway_close_cleanup_failed',sessionId,machineId:row.machineId,channel:channelLogId},'workspace gateway close cleanup failed'));
         });

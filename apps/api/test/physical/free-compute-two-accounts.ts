@@ -8,7 +8,8 @@
 //
 // developer also needs DEVELOPER_IMAGE=ghcr.io/khemisset18/gpubnb-developer@sha256:… (pulled)
 // and STUDIO_IMAGE=ghcr.io/khemisset18/gpubnb-studio@sha256:… (every other work space; SPACES=ai,video to run only some;
-// UPLOAD_KBIT=4000 to give the agent a home upload link),
+// UPLOAD_KBIT=4000 to give the agent a home upload link; SITE_MS=600 to make the site as slow to answer as the public one;
+// NO_LIVE=1 to refuse the Host's permanent connection, as an older site does),
 // and Chrome (CHROME_BIN). An installed Host removes the VS Code containers it does not know:
 // the agent of this run therefore names its own differently.
 //
@@ -129,25 +130,31 @@ async function killAgent() {
   rmSync(join(configDir, 'agent.pid'), { force: true });
 }
 const uploadKbit = Number(process.env.UPLOAD_KBIT ?? 0);
+const siteMs = Number(process.env.SITE_MS ?? 0);
 let linkFreeAt = 0;
+// The owner's home upload link: one line shared by everything the agent sends.
+const homeUpload = () => new Transform({ highWaterMark: 16_384, transform(chunk: Buffer, _encoding, done) {
+  if (!uploadKbit) { done(null, chunk); return; }
+  linkFreeAt = Math.max(linkFreeAt, Date.now()) + chunk.length * 8 / uploadKbit;
+  setTimeout(() => done(null, chunk), linkFreeAt - Date.now());
+} });
 const proxy = createServer({ key: readFileSync(join(workdir, 'tls/key.pem')), cert: readFileSync(join(workdir, 'tls/cert.pem')) }, (req, res) => {
   const forward = httpRequest({ host: '127.0.0.1', port: API_PORT, method: req.method, path: req.url, headers: req.headers }, answer => {
-    res.writeHead(answer.statusCode!, answer.headers); answer.pipe(res);
+    const reply = () => { res.writeHead(answer.statusCode!, answer.headers); answer.pipe(res); };
+    if (siteMs && req.url!.startsWith('/agent/')) setTimeout(reply, siteMs); else reply();
   });
   forward.on('error', () => { res.writeHead(502); res.end(); });
-  if (!uploadKbit || !req.url!.startsWith('/agent/')) { req.pipe(forward); return; }
-  // The owner's home upload link: one line shared by every request of the agent.
-  req.pipe(new Transform({ highWaterMark: 16_384, transform(chunk: Buffer, _encoding, done) {
-    linkFreeAt = Math.max(linkFreeAt, Date.now()) + chunk.length * 8 / uploadKbit;
-    setTimeout(() => done(null, chunk), linkFreeAt - Date.now());
-  } })).pipe(forward);
+  if (req.url!.startsWith('/agent/')) req.pipe(homeUpload()).pipe(forward); else req.pipe(forward);
 });
 proxy.on('upgrade', (req, socket, head) => {
+  const live = req.url!.startsWith('/agent/');
+  if (live && process.env.NO_LIVE) { socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n'); return; }
   const upstream = connect(API_PORT, '127.0.0.1', () => {
     const headers = req.rawHeaders.reduce((text, value, index) => text + value + (index % 2 ? '\r\n' : ': '), '');
     upstream.write(`${req.method} ${req.url} HTTP/1.1\r\n${headers}\r\n`);
     upstream.write(head);
-    upstream.pipe(socket); socket.pipe(upstream);
+    upstream.pipe(socket);
+    if (live) socket.pipe(homeUpload()).pipe(upstream); else socket.pipe(upstream);
   });
   upstream.on('error', () => socket.destroy()); socket.on('error', () => upstream.destroy());
 });
