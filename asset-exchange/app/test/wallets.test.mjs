@@ -405,3 +405,24 @@ test("public mainnet scripts agree with agent/destination.py for DOGE, LTC, ZEC 
   }
   assert.equal(requests, 0);
 });
+
+test("browser reconnect reads the trial book without replaying a lost write", async () => {
+  const ctx = await exchangePage();
+  const calls = [], timers = [];
+  ctx.clearTimeout = () => {};
+  ctx.setTimeout = (fn, delay) => { timers.push({ fn, delay }); };
+  ctx.document.getElementById("trial").hidden = false;
+  ctx.fetch = async (url, opts) => {
+    calls.push(JSON.parse(opts.body).action);
+    if (calls.length === 1) throw Error("reply lost");
+    if (calls.length === 2) return new Response(null, { status: 503 });
+    return Response.json({ trial: true, rows: [] });
+  };
+  assert.equal(await ctx.trialRequest({ action: "publish" }), false);
+  assert.equal(timers[0].delay, 2000);
+  await timers[0].fn();
+  assert.equal(timers[1].delay, 4000);
+  await timers[1].fn();
+  assert.deepEqual(calls, ["publish", "list", "list"]);
+  assert.equal(timers[2].delay, 7000);
+});

@@ -40,3 +40,80 @@ test('without the files of the exchange, the rest of the site still answers', as
   assert.equal((await app.inject('/health')).statusCode, 200);
   await app.close();
 });
+
+test('sync waits for storage, discards uncommitted changes and reconciles a lost reply', async t => {
+  const { writeAsk, writeMessage } = await load('app/messages.mjs');
+  const { generateMakerKey } = await load('wallet-agent/p2p-book-signer.mjs');
+  const [a, b] = [generateMakerKey(), generateMakerKey()];
+  let raw: string | null = null;
+  let mode = 'before';
+  const store = {
+    get: async () => raw,
+    set: async (_key: string, value: string) => {
+      if (mode === 'before') throw Error('unavailable');
+      raw = value;
+      if (mode === 'after') throw Error('reply lost');
+    },
+  };
+  const app = Fastify();
+  t.after(() => app.close());
+  registerExchangeBoardRoutes(app, store);
+  const mail = [writeMessage({ from: a.maker, to: b.maker, kind: 'TAKE', id: 'ab'.repeat(16), body: '{}' }, a.signingKeyPem)];
+  const post = (who: typeof a, messages: unknown[]) => app.inject({ method: 'POST', url: '/exchange/board/sync',
+    payload: { ask: writeAsk(who.maker, who.signingKeyPem), mail: messages } });
+  assert.equal((await post(a, mail)).statusCode, 503);
+  assert.deepEqual((await post(b, [])).json().mail, []);
+  mode = 'after';
+  assert.equal((await post(a, mail)).statusCode, 503);
+  mode = 'ok';
+  assert.equal((await post(a, mail)).statusCode, 200);
+  assert.equal((await post(b, [])).json().mail.length, 1);
+  raw = '{}';
+  assert.equal((await post(a, mail)).statusCode, 503);
+  assert.equal(raw, '{}');
+});
+
+test('two API workers preserve simultaneous messages, and contention fails closed', async t => {
+  const { writeAsk, writeMessage } = await load('app/messages.mjs');
+  const { generateMakerKey } = await load('wallet-agent/p2p-book-signer.mjs');
+  const [a, b] = [generateMakerKey(), generateMakerKey()];
+  let raw = '', conflicts = 0, busy = false;
+  let release!: () => void;
+  const barrier = new Promise<void>(resolve => { release = resolve; });
+  let reads = 0;
+  const store = {
+    async get() {
+      const current = raw;
+      if (++reads === 2) release();
+      await barrier;
+      return current || null;
+    },
+    async set() { throw Error('unconditional write'); },
+    async eval(_script: string, count: number, key: string, previous: string, next: string) {
+      assert.equal(count, 1);
+      assert.equal(key, 'exchange:board:v1');
+      if (busy || raw !== previous) { conflicts++; return 0; }
+      raw = next;
+      return 1;
+    },
+  };
+  const first = Fastify(), second = Fastify();
+  for (const app of [first, second]) {
+    registerExchangeBoardRoutes(app, store);
+    t.after(() => app.close());
+  }
+  const send = (app: typeof first, id: string) => app.inject({ method: 'POST', url: '/exchange/board/sync',
+    payload: { ask: writeAsk(a.maker, a.signingKeyPem), mail: [
+      writeMessage({ from: a.maker, to: b.maker, kind: 'TAKE', id: id.repeat(16), body: '{}' }, a.signingKeyPem)
+    ] } });
+  const results = await Promise.all([send(first, 'ab'), send(second, 'cd')]);
+  assert.deepEqual(results.map(r => r.statusCode), [200, 200]);
+  assert.equal(conflicts, 1);
+  busy = true;
+  assert.equal((await send(first, 'ef')).statusCode, 503);
+  assert.equal(conflicts, 5);
+  for (const app of [first, second]) {
+    const reply = await app.inject({ method: 'POST', url: '/exchange/board/sync', payload: { ask: writeAsk(b.maker, b.signingKeyPem) } });
+    assert.equal(reply.json().mail.length, 2);
+  }
+});

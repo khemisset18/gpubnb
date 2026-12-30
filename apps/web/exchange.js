@@ -270,7 +270,11 @@ $("web-refresh").addEventListener("click", async () => {
 });
 
 // Browser-only trial. Never forwards wallet data or calls the settlement endpoints.
-let trialBusy = false, trialTimer, trialStarted = false;
+let trialBusy = false, trialTimer, trialStarted = false, trialRetries = 0;
+function retryTrialRead() {
+  if (!state && !trialBusy && trialRetries && !$("trial").hidden) void trialRequest({ action: "list" });
+}
+addEventListener("online", retryTrialRead);
 function trialTerms(r) {
   const format = (n, c) => units(n, c) + " " + draftCoins[c];
   const give = format(r.x, r.a), receive = format(r.y, r.b);
@@ -296,14 +300,21 @@ async function trialRequest(body) {
   clearTimeout(trialTimer);
   const message = $("trial-message");
   trialBusy = true;
+  trialRetries = body.action === "list" ? trialRetries : 0;
   try {
-    const response = await fetch("/exchange/web-trial", { method: "POST", cache: "no-store",
+    const request = () => fetch("/exchange/web-trial", { method: "POST", cache: "no-store",
       credentials: "same-origin", redirect: "error", signal: AbortSignal.timeout(10000),
       headers: { "Content-Type": "application/json", "X-Exchange-Trial": "1" }, body: JSON.stringify(body) });
+    // Serialise initial cookie creation across tabs sharing the same origin.
+    const response = body.action === "list" && window.navigator?.locks
+      ? await window.navigator.locks.request("exchange-trial-session", { signal: AbortSignal.timeout(12000) }, request)
+      : await request();
+    if (response.status >= 500) throw Error("offline");
     if (!response.ok) {
+      trialRetries = 0;
       trialStarted = false;
       message.textContent = body.action === "recover" && response.status === 409 ? "Code invalide, déjà utilisé, essai expiré ou rôle déjà présent sur ce navigateur." :
-        response.status === 409 ? "Offre modifiée, expirée ou limite atteinte. Actualisez le carnet." :
+        response.status === 409 ? "Offre déjà active, modifiée, expirée ou limite atteinte. Actualisez le carnet." :
         "Essai indisponible. Actualisez le carnet et vérifiez que les cookies sont autorisés.";
       shown.delete("trial-rows");
       $("trial-rows").replaceChildren();
@@ -312,6 +323,7 @@ async function trialRequest(body) {
     const result = await response.json();
     if (state || result.trial !== true || !Array.isArray(result.rows)) throw Error("trial");
     trialStarted = true;
+    trialRetries = 0;
     if (body.action === "backup" && /^ESSAI-[0-9a-f]{64}$/.test(result.code)) {
       const secret = el("code", { class: "ex-address" }, result.code);
       try {
@@ -326,13 +338,18 @@ async function trialRequest(body) {
     return true;
   } catch {
     trialStarted = false;
-    message.textContent = "Réponse indisponible. Consultez le carnet avant de réessayer.";
+    // A write may have succeeded. Never replay it, even after a timeout.
+    trialRetries = Math.min(5, trialRetries + 1);
+    message.textContent = "Connexion interrompue. Relecture automatique du carnet sans répéter votre action.";
     shown.delete("trial-rows");
     $("trial-rows").replaceChildren();
     return false;
   } finally {
     trialBusy = false;
-    if (trialStarted && !state) trialTimer = setTimeout(() => trialRequest({ action: "list" }), document.hidden ? 30000 : 7000);
+    if (!state && (trialStarted || trialRetries)) {
+      const delay = trialRetries ? Math.min(30000, 1000 * 2 ** trialRetries) : 7000;
+      trialTimer = setTimeout(() => trialRequest({ action: "list" }), document.hidden ? 30000 : delay);
+    }
   }
 }
 async function trialConfirm(action, r, label) {

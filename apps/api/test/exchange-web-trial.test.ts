@@ -36,6 +36,7 @@ test('web trials isolate reservations, enforce deadlines and never accept paymen
   assert.equal(published.trial, true);
   assert.equal(published.rows[0].maker, undefined);
   assert.equal((await post('a', offer)).json().rows.length, 1);
+  assert.equal((await post('a', { ...offer, id: '7'.repeat(32) })).statusCode, 409);
   assert.equal((await post('d', { action: 'backup', id })).statusCode, 409);
   const old = (await post('a', { action: 'backup', id })).json().code;
   const fresh = (await post('a', { action: 'backup', id })).json().code;

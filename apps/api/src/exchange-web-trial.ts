@@ -46,6 +46,9 @@ function update(rows: Row[], body: Record<string, unknown>, me: string, now: num
     if (typeof a !== 'string' || typeof b !== 'string' || !ASSETS.has(a) || !ASSETS.has(b) || a === b ||
         typeof x !== 'string' || typeof y !== 'string' || !/^[1-9][0-9]{0,49}$/.test(x) || !/^[1-9][0-9]{0,49}$/.test(y)) return false;
     if (row) return row.maker === me && row.a === a && row.b === b && row.x === x && row.y === y && row.status === 'open';
+    // A retry from a second tab may have a different random id.
+    if (rows.some(r => r.maker === me && r.a === a && r.b === b && r.x === x && r.y === y &&
+        (r.status === 'open' || r.status === 'held'))) return false;
     if (rows.length >= 200 || rows.filter(r => r.maker === me).length >= 10) return false;
     rows.push({ id, maker: me, a, b, x, y, status: 'open', expires: now + 15 * MINUTE });
     return true;
