@@ -83,6 +83,11 @@ Banc local à deux comptes, jeu libre, ligne d'envoi simulée, versions échang�
 | 8 Mbit/s | après (2 passages) | 83 et 88 ms | 7,0 et 7,0 Mbit/s |
 | 3 Mbit/s | avant (2 passages) | 272 et 204 ms | 2,1 et 2,2 Mbit/s |
 | 3 Mbit/s | après (2 passages) | 82 et 83 ms | 2,4 et 2,4 Mbit/s |
+| sans limite | avant (4 passages) | 38 à 40 ms | 10,1 à 11,1 Mbit/s |
+| sans limite | après (4 passages) | 37 à 45 ms | 10,0 à 11,9 Mbit/s |
+
+Images par seconde : 41 à 43 avant et 41 à 44 après sur 8 Mbit/s. Sans limite, un premier passage donnait 42 avant et 36
+après ; trois autres de chaque donnent 40 en moyenne pour les deux.
 
 Une première version, qui ne faisait que freiner plus tôt, a été écartée : résultats irréguliers, et une fois moins
 de données d'image.
