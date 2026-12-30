@@ -30,7 +30,7 @@ site public (sans liaison directe). Ce compte rendu dit aussi ce qui n'est pas e
 Reproduction sous Windows, avec le Python 3.12.10 et les bibliothèques extraits du Host installé, 2 connexions,
 40 s, 3 fils d'envoi et des ordres entrants toutes les 8 ms :
 
-| Code | Coupures | Messages reçus | Images envoyées |
+| Code | Coupures | Messages reçus | Messages envoyés (9 Ko) |
 | --- | --- | --- | --- |
 | Avant | 214 | 9 557 | 63 048 |
 | Après | 0 | 9 876 | 65 040 |
