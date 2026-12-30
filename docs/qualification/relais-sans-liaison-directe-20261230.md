@@ -39,12 +39,14 @@ Reproduction sous Windows, avec le Python 3.12.10 et les bibliothèques extraits
 
 Host beta.104 (`5d3e8cf0`), site public, second PC, sans liaison directe, session ouverte à 13 h 51.
 
-- Connexion Host → site : ouverte à 13 h 49 min 37 s, toujours la même à 14 h 07 min 42 s, soit 18 minutes sans coupure.
+- Connexion Host → site : ouverte à 13 h 49 min 37 s, toujours la même à 14 h 19 min 29 s, soit près de 30 minutes sans coupure.
   Une seule coupure depuis l'installation, à 13 h 49 min 36 s, avant la session, pendant le redémarrage du site.
 - Images par seconde lues par le locataire : 33 à 61 dans Steam en mouvement, 16 sans bouger,
   26 à 47 dans le jeu Muck (13 à 18 le matin avec l'ancien relais).
 - Avis du locataire : bonne qualité d'image, pas d'image figée.
-- Muck tournait depuis environ 5 minutes au dernier relevé : la tenue sur une longue partie reste à vérifier.
+- Au dernier relevé, session ouverte depuis 27 minutes, dont 17 dans Muck. En fin d'essai : 26 à 40 images/s et
+  un délai affiché de 46 à 170 ms, qui varie encore trop pour un jeu rapide.
+- Processeur de l'espace de jeu à 367 % au même moment, carte graphique à 30 % ; lien avec le délai non prouvé.
 
 ## Erreurs d'analyse corrigées
 
@@ -55,6 +57,6 @@ Host beta.104 (`5d3e8cf0`), site public, second PC, sans liaison directe, sessio
 
 ## Reste à faire
 
-- Vérifier une partie longue (30 minutes ou plus) et un jeu plus lourd que Muck.
+- Réduire les pointes de délai (jusqu'à 170 ms), puis essayer un jeu plus lourd que Muck.
 - Après une vraie coupure de réseau, la page met environ 22 s à revenir : cause non étudiée.
 - Au démarrage, la fenêtre des boutons (Steam) est parfois invisible : contournée à la main, cause non prouvée.
