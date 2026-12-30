@@ -123,7 +123,7 @@ export async function compareViews(chain: Chain, peers: Peer[], tx?: Receipt, no
 export function registerNetworkReads(app: FastifyInstance, probe = inspect) {
   const recent = new Map<Chain, { until: number; result: ReturnType<typeof inspect> }>();
   let active = 0;
-  app.post('/exchange/networks/check', { bodyLimit: 256, config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }, async (req,reply) => {
+  for (const route of ['/exchange/networks/check', '/api/exchange/networks/check']) app.post(route, { bodyLimit: 256, config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }, async (req,reply) => {
     reply.header('Cache-Control','no-store');
     const body = req.body as Record<string,unknown>;
     if (req.headers['x-exchange-read'] !== '1' || req.headers['sec-fetch-site'] !== 'same-origin' ||

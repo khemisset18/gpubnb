@@ -70,6 +70,10 @@ test('public endpoint coalesces tip checks, refuses extra input, never caches re
   const responses = await Promise.all([post(body),post(body)]);
   assert.equal(calls,1);
   assert.equal(responses[0]!.json().height,101);
+  const direct = await app.inject({method:'POST',url:'/api/exchange/networks/check',
+    headers:{'sec-fetch-site':'same-origin','x-exchange-read':'1'},payload:body});
+  assert.equal(direct.json().height,101);
+  assert.equal(calls,1);
   for (let i=0;i<2;i++) {
     const r = await post({...body,...tx});
     assert.equal(r.json().confirmations,2);

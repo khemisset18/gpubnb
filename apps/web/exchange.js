@@ -209,11 +209,9 @@ async function webOffers({ book, closed }) {
   }
   return [...live.values()].sort((a,b) => a.until - b.until);
 }
-// Netlify's generated proxy strips /api. Render serves the API directly.
-// Never retry a write on a second URL after a network error.
+// Both the hosted proxy and the direct API expose the same web path.
 function exchangePath(path) {
-  return location.protocol === "https:" && !location.hostname?.endsWith(".onrender.com")
-    ? "/api" + path : path;
+  return location.protocol === "https:" ? "/api" + path : path;
 }
 async function readWebBook() {
   const response = await fetch(exchangePath("/exchange/board/sync"), { method: "POST", cache: "no-store", credentials: "omit",

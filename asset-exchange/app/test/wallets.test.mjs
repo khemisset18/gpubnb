@@ -445,6 +445,6 @@ test("public web uses the same-origin proxy and rejects incomplete or stale obse
   assert.equal((await ctx.networkRead("dogecoin",receipt)).confirmations,2);
   for (override of [{ chain:"litecoin" }, { checkedAt:1 }, { confirmations:3 }, { block:"invalid" }])
     await assert.rejects(ctx.networkRead("dogecoin",receipt),/unverified/);
-  ctx.location.hostname = "gpubnb.onrender.com";
-  assert.equal(ctx.exchangePath("/exchange/board/sync"),"/exchange/board/sync");
+  ctx.location.hostname = "direct.example";
+  assert.equal(ctx.exchangePath("/exchange/board/sync"),"/api/exchange/board/sync");
 });

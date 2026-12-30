@@ -101,7 +101,8 @@ export function registerExchangeBoardRoutes(app: FastifyInstance, store: BoardSt
   }
 
   const limits = (max: number) => ({ config: { rateLimit: { max, timeWindow: '1 minute' } }, bodyLimit: 512 * 1024 });
-  app.post('/exchange/board/sync', limits(120), async (req, reply) => {
+  // Static proxy strips /api. Direct web clients retain it. Both use the same book.
+  for (const route of ['/exchange/board/sync', '/api/exchange/board/sync']) app.post(route, limits(120), async (req, reply) => {
     const { code, value } = await answer(req.body, false);
     return reply.code(code).send(value);
   });

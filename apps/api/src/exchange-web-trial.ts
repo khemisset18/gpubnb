@@ -76,7 +76,7 @@ function update(rows: Row[], body: Record<string, unknown>, me: string, now: num
 }
 
 export function registerWebTrial(app: FastifyInstance, store: Store): void {
-  app.post('/exchange/web-trial', { bodyLimit: 1024, config: { rateLimit: { max: 40, timeWindow: '1 minute' } } }, async (req, reply) => {
+  for (const route of ['/exchange/web-trial', '/api/exchange/web-trial']) app.post(route, { bodyLimit: 1024, config: { rateLimit: { max: 40, timeWindow: '1 minute' } } }, async (req, reply) => {
     reply.header('Cache-Control', 'no-store');
     const body = req.body as Record<string, unknown>;
     if (req.headers['x-exchange-trial'] !== '1' || req.headers['sec-fetch-site'] !== 'same-origin' ||

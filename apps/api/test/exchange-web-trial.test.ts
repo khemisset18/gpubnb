@@ -23,7 +23,7 @@ test('web trials isolate reservations, enforce deadlines and never accept paymen
     },
   });
   const post = (who: string, payload: object, site = 'same-origin') => app.inject({
-    method: 'POST', url: '/exchange/web-trial', payload,
+    method: 'POST', url: who === 'b' ? '/api/exchange/web-trial' : '/exchange/web-trial', payload,
     headers: { 'x-exchange-trial': '1', 'sec-fetch-site': site, cookie: '__Host-gpubnb-exchange-trial=' + who.repeat(64) },
   });
   const id = '1'.repeat(32);

@@ -27,7 +27,7 @@ test('the shared book answers its author only, and survives a restart of the ser
   await first.close();
 
   const second = start();
-  const seen = await post(second, '/exchange/board/sync', { ask: writeAsk(b.maker, b.signingKeyPem) });
+  const seen = await post(second, '/api/exchange/board/sync', { ask: writeAsk(b.maker, b.signingKeyPem) });
   assert.equal(seen.body.mail.length, 1);
   await second.close();
 });
