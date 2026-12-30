@@ -87,6 +87,13 @@ def refresh() -> None:
     root.after(20000, refresh)
 
 
+def forgotten() -> None:
+    if not root.winfo_ismapped():
+        print("gpubnb-launcher: window never shown, starting again", flush=True)
+        root.destroy()  # space.sh keeps this program alive
+
+
+root.after(3000, forgotten)
 refresh()
 windows_game()
 root.mainloop()

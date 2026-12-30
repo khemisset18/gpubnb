@@ -127,6 +127,12 @@ class Viewer:
             while self.sent - self.shown >= MAX_WAITING:
                 self.free.clear()
                 await self.free.wait()
+            while self.sent_at and self.flow.crowded(time.monotonic() - next(iter(self.sent_at.values()))):
+                self.free.clear()
+                try:
+                    await asyncio.wait_for(self.free.wait(), 1)
+                except TimeoutError:
+                    break  # the page may never have shown it: go on as before
             data = await asyncio.to_thread(self.next_picture)
             if data is None:
                 if self.screen.is_eos() or self.pipeline.get_state(0)[1] != Gst.State.PLAYING:

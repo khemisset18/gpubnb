@@ -15,6 +15,8 @@ if [ "${1:-}" = --check ]; then
 fi
 xset s off -dpms || true
 openbox >/tmp/openbox.log 2>&1 &
+# A window that asks to be shown while openbox starts can be forgotten: the renter then saw a black screen.
+for _ in $(seq 50); do xprop -root _NET_SUPPORTING_WM_CHECK 2>/dev/null | grep -q 'window id' && break; sleep 0.1; done
 pulseaudio --daemonize=yes --exit-idle-time=-1 -n --load="module-native-protocol-unix" \
   --load="module-null-sink sink_name=jeu rate=48000" >/tmp/pulse.log 2>&1 || true
 keep() { while true; do "$@" >>"/tmp/$(basename "$1").log" 2>&1 || true; sleep 1; done; }
