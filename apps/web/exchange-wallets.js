@@ -13,7 +13,55 @@
   const WORDS = { 4001: "Vous avez refusé dans le portefeuille.", 4100: "Le portefeuille n'a pas autorisé cette page.",
     4200: "Ce portefeuille ne sait pas le faire.", 4900: "Le portefeuille est déconnecté.", "-32002": "Une demande attend déjà dans le portefeuille : ouvrez-le." };
   const EVM = /^0x[0-9a-fA-F]{40}$/;
-  const PRL = /^prl1p[02-9ac-hj-np-z]{58}$/;
+  // Match agent/destination.py for native mainnet payout and refund scripts.
+  // Only public addresses enter this function. Never send them to the shared book.
+  async function nativeScript(chain, input) {
+    if (typeof input !== "string") return null;
+    const text = input.trim();
+    if (chain === "dogecoin" || chain === "zcash") {
+      const zec = chain === "zcash";
+      if (zec ? !/^t[13][1-9A-HJ-NP-Za-km-z]{33}$/.test(text) : !/^[DA9][1-9A-HJ-NP-Za-km-z]{33}$/.test(text)) return null;
+      const digits = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+      let n = 0n;
+      for (const c of text) n = n * 58n + BigInt(digits.indexOf(c));
+      const hex = n.toString(16);
+      const prefixes = zec ? ["1cb8","1cbd"] : ["1e","16"];
+      const prefix = hex.slice(0,zec ? 4 : 2);
+      if (hex.length !== (zec ? 52 : 50) || !prefixes.includes(prefix)) return null;
+      const sha = bytes => crypto.subtle.digest("SHA-256", bytes);
+      const check = webHex(await sha(await sha(Uint8Array.from(hex.slice(0,-8).match(/../g), b => parseInt(b,16)))));
+      if (check.slice(0,8) !== hex.slice(-8)) return null;
+      const hash = hex.slice(-48,-8);
+      return prefix === prefixes[0] ? "76a914" + hash + "88ac" : "a914" + hash + "87";
+    }
+    return witnessScript(chain,text);
+  }
+  const webHex = bytes => Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2,"0")).join("");
+  function witnessScript(chain,text) {
+    const pearl = chain === "pearl";
+    if (typeof text !== "string" || (pearl ? !/^prl1p[0-9a-z]{58}$/.test(text) :
+        chain !== "litecoin" || !/^ltc1[0-9a-z]{39,59}$/i.test(text)) ||
+        (text !== text.toLowerCase() && text !== text.toUpperCase())) return null;
+    const data = [...text.toLowerCase().slice(4)].map(c => "qpzry9x8gf2tvdw0s3jn54khce6mua7l".indexOf(c));
+    const version = data[0];
+    if (data.includes(-1) || version > 1) return null;
+    // Bech32 / Bech32m, expanded HRP "ltc" or "prl".
+    const gen = [0x3b6a57b2,0x26508e6d,0x1ea119fa,0x3d4233dd,0x2a1462b3];
+    let mod = 1;
+    for (const v of [3,3,3,0,...(pearl ? [16,18,12] : [12,20,3]),...data]) {
+      const top = mod >>> 25;
+      mod = ((mod & 0x1ffffff) << 5) ^ v;
+      for (let i=0; i<5; i++) if ((top >>> i) & 1) mod ^= gen[i];
+    }
+    if (mod !== (version ? 0x2bc830a3 : 1)) return null;
+    const bits = data.slice(1,-6).map(v => v.toString(2).padStart(5,"0")).join("");
+    const size = Math.floor(bits.length / 8);
+    if (!(size === 32 || (size === 20 && version === 0)) ||
+        bits.length % 8 >= 5 || bits.slice(size*8).includes("1")) return null;
+    const program = bits.match(/.{8}/g).map(b => parseInt(b,2));
+    return webHex([version ? 81 : 0, size, ...program]);
+  }
+  const validPearl = value => Boolean(witnessScript("pearl", value));
   const SOL = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
   // The only contract call ever asked for: lock(hash, claimer, refunder, time) of the swap contract. No approval, no token.
   const DEPOSIT = /^0x799f212b[0-9a-f]{256}$/;
@@ -28,7 +76,7 @@
   async function told(work, payment) { // a wallet's own text is never shown: it could say anything
     try { return await work(); } catch (error) {
       if (error instanceof WalletError) throw error;
-      const code = WORDS[error?.code] ? error.code : /reject|denied|cancel/i.test(String(error?.message)) ? 4001 : /connect first|only after you click|invalid payment/i.test(String(error?.message)) ? 4100 : 0;
+      const code = WORDS[error?.code] ? error.code : payment ? 0 : /reject|denied|cancel/i.test(String(error?.message)) ? 4001 : /connect first|only after you click|invalid payment/i.test(String(error?.message)) ? 4100 : 0;
       throw Object.assign(new WalletError(WORDS[code] ?? (payment ? "Réponse peu claire. Regardez l'historique du portefeuille avant de recommencer." : "Le portefeuille n'a pas répondu correctement.")), { code });
     }
   }
@@ -83,6 +131,7 @@
     target.addEventListener("eip6963:announceProvider", (event) => {
       const { info, provider } = event.detail ?? {};
       if (typeof provider?.request !== "function" || typeof info?.uuid !== "string") return;
+      if ([...found.values()].some((w) => w.provider === provider)) return;
       add({ key: `ethereum:${info.uuid.slice(0, 64)}`, chain: "ethereum", name: plain(info.name), icon: ICON.test(info.icon) ? info.icon : null, provider });
     });
     const register = (...wallets) => {
@@ -110,6 +159,13 @@
       if (NETWORKS.pearl) findPearl();
       target.dispatchEvent(new target.Event("eip6963:requestProvider"));
       target.dispatchEvent(new target.CustomEvent("wallet-standard:app-ready", { detail: { register } }));
+      // Trust's in-app browser may inject a provider without announcing it.
+      const eth = target.ethereum;
+      const candidates = Array.isArray(eth?.providers) ? [...eth.providers.slice(0, 40), eth] : [eth];
+      const trust = candidates.find((p) => (p?.isTrust || p?.isTrustWallet) && typeof p.request === "function");
+      if (trust && ![...found.values()].some((w) => w.provider === trust)) {
+        add({ key: "trust:injected", chain: "ethereum", name: "Trust Wallet", icon: null, provider: trust });
+      }
       return [...found.values()].filter((w) => NETWORKS[w.chain]).map(({ key, chain, name, icon }) => ({ key, chain, name, icon, connected: sessions.has(key) }));
     }
 
@@ -141,9 +197,9 @@
         const { talk } = entry;
         await told(() => talk.connect());
         const accounts = await told(() => talk.accounts());
-        need(PRL.test(accounts?.[0]), "Le portefeuille n'a donné aucune adresse Pearl du réseau réel.");
+        need(validPearl(accounts?.[0]), "Le portefeuille n'a donné aucune adresse Pearl du réseau réel.");
         Object.assign(session, { address: accounts[0], network: String(await told(() => talk.network())) });
-        if (talk.on) session.off.push(talk.on("accountsChanged", (list) => moved(session, { address: PRL.test(list?.[0]) ? list[0] : null })), talk.on("networkChanged", (id) => moved(session, { network: String(id) })));
+        if (talk.on) session.off.push(talk.on("accountsChanged", (list) => moved(session, { address: validPearl(list?.[0]) ? list[0] : null })), talk.on("networkChanged", (id) => moved(session, { network: String(id) })));
       } else {
         const f = entry.wallet.features;
         const { accounts } = await told(() => f["standard:connect"].connect());
@@ -198,12 +254,13 @@
 
     // An ordinary payment. `turn` is the number shown to the user with the summary they accepted.
     const paying = new Set();
-    async function sendPayment(key, { to, amount, turn, recent, data, deposit }) {
+    async function sendPayment(key, { to, amount, turn, recent, data, deposit, beforePrompt }) {
       const session = open(key);
       need(session.turn === turn, "Le compte ou le réseau a changé. Vérifiez de nouveau avant d'envoyer.");
       need(typeof amount === "bigint" && amount > 0n, "Montant incorrect.");
       need(!paying.has(key), "Une demande attend déjà dans le portefeuille.");
       const signed = async (work) => { // without a clear refusal, the payment may have left: the caller must not offer it again
+        beforePrompt?.();
         try { return await told(work, true); } catch (error) { error.unsure = !SURE.has(error.code); throw error; }
       };
       if (session.chain === "solana") {
@@ -222,7 +279,7 @@
         } finally { paying.delete(key); }
       }
       if (session.chain === "pearl") {
-        need(PRL.test(to), "Adresse Pearl incorrecte.");
+        need(validPearl(to), "Adresse Pearl incorrecte.");
         paying.add(key);
         try {
           const { talk } = found.get(key);
@@ -252,5 +309,12 @@
 
     return { detectWallets, connectWallet, disconnectWallet, getSessions, getBalance, useTestNetwork, useRealNetworks, sendPayment };
   }
-  root.GPUbnbWallets = { create, WalletError, NETWORKS: TEST, LEVELS };
+  // No API for payments, balance queries, signing or network changes on the public page.
+  function createReader(target, changed) {
+    const client = create(target, changed);
+    client.useRealNetworks(true);
+    const { detectWallets, connectWallet, disconnectWallet, getSessions } = client;
+    return Object.freeze({ detectWallets, connectWallet, disconnectWallet, getSessions });
+  }
+  root.GPUbnbWallets = { nativeScript, createReader, create, WalletError, NETWORKS: TEST, LEVELS };
 })(globalThis);

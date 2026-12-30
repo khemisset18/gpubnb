@@ -32,19 +32,18 @@ const isPublic = () => state?.profile !== undefined && state.profile !== "lab"; 
 const isReal = () => state?.realFunds === true;
 const ticker = (c) => state?.tickers?.[c] ?? c;
 const decimals = (c) => state?.limits?.[c]?.decimals ?? { ethereum: 18, solana: 9 }[c] ?? 8;
-function units(atomic, chain, most = 8) {
+function units(atomic, chain) {
   const d = decimals(chain);
   const negative = String(atomic).startsWith("-");
   const text = String(atomic).replace("-", "").padStart(d + 1, "0");
-  let rest = text.slice(-d).replace(/0+$/, "");
-  if (rest.length > most) rest = rest.slice(0, most).replace(/0+$/, "");
-  return `${negative ? "−" : ""}${text.slice(0, -d).replace(/\B(?=(\d{3})+$)/g, "\u202f")}${rest ? `,${rest}` : ""}`;
+  const rest = d ? text.slice(-d).replace(/0+$/, "") : "";
+  return `${negative ? "−" : ""}${(d ? text.slice(0, -d) : text).replace(/\B(?=(\d{3})+$)/g, "\u202f")}${rest ? `,${rest}` : ""}`;
 }
-const money = (atomic, chain, most) => `${units(atomic, chain, most)} ${ticker(chain)}`;
+const money = (atomic, chain) => `${units(atomic, chain)} ${ticker(chain)}`;
 const number = (text) => Number(String(text).replace(/\s/g, "").replace(",", "."));
-const rate = (a, ca, b, cb) => {
+const rate = (a, ca, b, cb, label = ticker) => {
   const r = (Number(b) / 10 ** decimals(cb)) / (Number(a) / 10 ** decimals(ca));
-  return Number.isFinite(r) && r > 0 ? `1 ${ticker(ca)} = ${r.toLocaleString("fr-FR", { maximumSignificantDigits: 6 })} ${ticker(cb)}` : "—";
+  return Number.isFinite(r) && r > 0 ? `1 ${label(ca)} ≈ ${r.toLocaleString("fr-FR", { maximumSignificantDigits: 6 })} ${label(cb)}` : "—";
 };
 function duration(seconds) {
   const s = Math.max(0, Math.round(seconds));
@@ -54,10 +53,16 @@ function duration(seconds) {
 }
 const clock = (ms) => new Date(ms).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
+// The wallet agent listens exclusively on the loopback HTTP server. The
+// public site may read the shared book, but must never receive local secrets.
+function localAgent() {
+  return location.protocol === "http:" && ["localhost", "127.0.0.1"].includes(location.hostname);
+}
 async function post(path, body = {}) {
+  if (!localAgent()) throw Error("Le portefeuille local est inaccessible depuis ce site.");
   let response;
   try {
-    response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-GPUbnb-Exchange": "1" }, body: JSON.stringify(body) });
+    response = await fetch(path, { method: "POST", redirect: "error", headers: { "Content-Type": "application/json", "X-GPUbnb-Exchange": "1" }, body: JSON.stringify(body) });
   } catch { throw new Error("L'échange ne répond plus sur cet ordinateur. Relancez DEMARRER."); }
   const value = await response.json().catch(() => ({ error: "Réponse illisible." }));
   if (!response.ok) throw new Error(value.error);
@@ -144,15 +149,427 @@ function drawBook() {
     el("td", {}, o.mine ? "Vous" : o.maker), el("td", {}, `dans ${duration((o.expires - Date.now()) / 1000)}`),
     el("td", {}, o.mine ? el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/offer/cancel", { digest: o.digest }), "Offre retirée du carnet.") }, "Retirer")
       : el("button", { class: "button button-primary", onclick: (e) => accept(o, e.target) }, "Accepter")))));
+  $("offer-count").textContent = list.length + (list.length > 1 ? " offres" : " offre");
   $("shared-book").hidden = !state.sharedBook;
   $("no-offers").hidden = list.length > 0;
   $("no-offers").textContent = state.offers.length ? "Aucune offre pour ces monnaies." : "Le carnet est vide. Créez la première offre, les autres personnes la verront aussitôt.";
 }
 
+// The site has no local swap engine. Keep these sessions separate from the agent.
+const draftCoins = { pearl: "PRL", ethereum: "ETH", solana: "SOL", bitcoin: "BTC", litecoin: "LTC", dogecoin: "DOGE", zcash: "ZEC", "bitcoin-cash": "BCH" };
+// Same signed protocol as app/board.mjs. A fresh, non-exportable signing key
+// identifies this one read request only. No wallet session, mail or write operation.
+const webHex = (bytes) => Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2, "0")).join("");
+const webBytes = (text) => new TextEncoder().encode(text);
+const unhex = (s) => Uint8Array.from(s.match(/../g), b => parseInt(b, 16));
+function canonicalBook(value) {
+  if (value === null || typeof value === "boolean" || typeof value === "string" || Number.isSafeInteger(value)) return JSON.stringify(value);
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("format");
+  return "{" + Object.keys(value).sort().map(k => JSON.stringify(k) + ":" + canonicalBook(value[k])).join(",") + "}";
+}
+const bookBytes = (kind, body) => webBytes("GPUBNB:ASSET-EXCHANGE:P2P-" + kind + ":v1\n" + canonicalBook(body));
+async function webAsk() {
+  const keys = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]);
+  const me = "ed25519:" + webHex(await crypto.subtle.exportKey("raw", keys.publicKey));
+  const body = { me, at: Date.now() };
+  return { ask: { ...body, signature: webHex(await crypto.subtle.sign("Ed25519", keys.privateKey, bookBytes("ASK", body))) } };
+}
+async function checkBookSignature(kind, body, signature) {
+  if (!/^ed25519:[0-9a-f]{64}$/.test(body.maker) || !/^[0-9a-f]{128}$/.test(signature)) throw Error("format");
+  const key = await crypto.subtle.importKey("raw", unhex(body.maker.slice(8)), "Ed25519", false, ["verify"]);
+  if (!await crypto.subtle.verify("Ed25519", key, unhex(signature), bookBytes(kind, body))) throw Error("signature");
+}
+function webAsset(a, key) {
+  const c = a?.chainId;
+  return Object.hasOwn(draftCoins, c) && a.networkId === "mainnet" && a.assetType === "NATIVE" &&
+    a.assetId === draftCoins[c] + "_NATIVE" && a.decimals === decimals(c) &&
+    key === [c, a.networkId, a.assetType, a.assetId, a.decimals].join("|");
+}
+async function webOffers({ book, closed }) {
+  const { offers, cancellations } = book;
+  if (![offers, cancellations, closed].every(Array.isArray) || offers.length > 300 || cancellations.length > 300 ||
+      closed.length > 60 || closed.some(x => typeof x !== "string")) throw Error("limits");
+  const ended = new Set(), live = new Map();
+  for (const { cancel, signature } of cancellations) {
+    await checkBookSignature("CANCEL", cancel, signature);
+    ended.add(cancel.maker + ":" + cancel.offerDigest);
+  }
+  for (const { offer: o, signature } of offers) {
+    await checkBookSignature("OFFER", o, signature);
+    const fee = o.feePolicy;
+    if (o.domain !== "GPUBNB:ASSET-EXCHANGE:OFFER:v1" || o.protocolVersion !== 1 || o.deploymentId !== "ae-test-01" ||
+        o.policyEpoch !== 0 || !Number.isSafeInteger(o.expiryUnixMs) || o.expiryUnixMs <= Date.now() ||
+        o.expiryUnixMs > Date.now() + 73 * 3600000 || fee?.rateBps !== 0 || fee.recipient !== "none:no-platform-fee" ||
+        ![null, "0"].includes(fee.minimumAtomic) || !webAsset(o.giveAsset, o.giveAssetKey) || !webAsset(o.wantAsset, o.wantAssetKey) ||
+        ![o.giveAmountAtomic, o.wantAmountAtomic].every(v => typeof v === "string" && /^[1-9][0-9]{0,49}$/.test(v))) continue;
+    const a = o.wantAsset.chainId, b = o.giveAsset.chainId;
+    if (a === b || ["all", a, b, [a,b].sort().join("+")].some(x => closed.includes(x))) continue;
+    const digest = webHex(await crypto.subtle.digest("SHA-256", webBytes(canonicalBook(o))));
+    if (!ended.has(o.maker + ":" + digest)) live.set(digest, { a, b, x: o.wantAmountAtomic, y: o.giveAmountAtomic, until: o.expiryUnixMs });
+  }
+  return [...live.values()].sort((a,b) => a.until - b.until);
+}
+// Both the hosted proxy and the direct API expose the same web path.
+function exchangePath(path) {
+  return location.protocol === "https:" ? "/api" + path : path;
+}
+async function readWebBook() {
+  const response = await fetch(exchangePath("/exchange/board/sync"), { method: "POST", cache: "no-store", credentials: "omit",
+    redirect: "error", signal: AbortSignal.timeout(12000), headers: { "Content-Type": "application/json" }, body: JSON.stringify(await webAsk()) });
+  if (!response.ok) throw Error("offline");
+  const stream = response.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let size = 0, text = "";
+  while (true) {
+    const { done, value } = await stream.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > 1500000) { await stream.cancel(); throw Error("limits"); }
+    text += decoder.decode(value, { stream: true });
+  }
+  return webOffers(JSON.parse(text + decoder.decode()));
+}
+let webExpiry;
+function expireBook() {
+  $("web-results").replaceChildren();
+  $("web-status").textContent = "Actualisez le carnet pour consulter les offres à jour.";
+}
+function webRow({ a, b, x, y, until }, validUntil) {
+  const plain = (n,c) => units(n,c).replace(/\u202f/g, "");
+  const loadDraft = () => {
+    if (state || Date.now() >= validUntil) return expireBook();
+    $("draft-a").value = a;
+    $("draft-b").value = b;
+    $("draft-x").value = plain(x,a);
+    $("draft-y").value = plain(y,b);
+    draftRate();
+    $("draft").scrollIntoView({ block: "center" });
+    $("draft-x").focus({ preventScroll: true });
+  };
+  return el("div", { class: "ex-outside" },
+    el("strong", {}, "Vous donnez " + units(x,a) + " " + draftCoins[a] + " · Vous recevez " + units(y,b) + " " + draftCoins[b]),
+    el("div", {}, rate(x, a, y, b, c => draftCoins[c]) + " · Expire le " + clock(until)),
+    el("button", { type: "button", class: "button button-secondary", onclick: loadDraft }, "Simuler cette offre"));
+}
+$("web-refresh").addEventListener("click", async () => {
+  const button = $("web-refresh"), status = $("web-status"), results = $("web-results");
+  if (state || button.disabled || $("web-book").hidden) return;
+  button.disabled = true;
+  clearTimeout(webExpiry);
+  results.replaceChildren();
+  status.textContent = "Vérification du carnet…";
+  try {
+    const rows = (await readWebBook()).filter(o => o.until > Date.now());
+    if (state) return;
+    const validUntil = Math.min(Date.now() + 60000, ...rows.map(o => o.until));
+    results.replaceChildren(...rows.map(o => webRow(o, validUntil)));
+    status.textContent = rows.length ? "Signatures vérifiées · Simulation uniquement" : "Aucune offre compatible à afficher.";
+    webExpiry = setTimeout(expireBook, validUntil - Date.now());
+  } catch {
+    status.textContent = "Carnet indisponible ou signatures non vérifiables. Réessayez avec un navigateur récent.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Actualiser le carnet";
+  }
+});
+
+// Browser-only trial. Never forwards wallet data or calls the settlement endpoints.
+let trialBusy = false, trialTimer, trialStarted = false, trialRetries = 0;
+function retryTrialRead() {
+  if (!state && !trialBusy && trialRetries && !$("trial").hidden) void trialRequest({ action: "list" });
+}
+addEventListener("online", retryTrialRead);
+function trialTerms(r) {
+  const format = (n, c) => units(n, c) + " " + draftCoins[c];
+  const give = format(r.x, r.a), receive = format(r.y, r.b);
+  return r.role === "maker" ? "Vous donnez " + give + " · Vous recevez " + receive :
+    "Vous donnez " + receive + " · Vous recevez " + give;
+}
+function trialRow(r) {
+  const labels = { open: "Disponible", held: "Réservée · En attente de l’auteur", cancelled: "Annulée", confirmed: "Essai confirmé · Aucun transfert" };
+  const button = (action, label) => el("button", { type: "button", class: "button button-secondary",
+    onclick: () => trialConfirm(action, r, label) }, label);
+  const mine = r.role === "maker";
+  return el("div", { class: "ex-outside" },
+    el("strong", {}, trialTerms(r)),
+    el("p", {}, (mine ? "Votre offre · " : "") + labels[r.status] + " · Jusqu’au " + clock(r.expires)),
+    el("div", { class: "ex-actions" },
+      r.status === "open" && !mine && button("reserve", "Accepter en essai"),
+      r.status === "held" && mine && button("confirm", "Confirmer l’essai"),
+      (mine || r.role === "taker") && ["open", "held"].includes(r.status) && button("cancel", "Annuler l’essai"),
+      (mine || r.role === "taker") && ["open", "held"].includes(r.status) && button("backup", "Obtenir un code de reprise")));
+}
+async function trialRequest(body) {
+  if (state || $("trial").hidden || trialBusy) return false;
+  clearTimeout(trialTimer);
+  const message = $("trial-message");
+  trialBusy = true;
+  trialRetries = body.action === "list" ? trialRetries : 0;
+  try {
+    const request = () => fetch(exchangePath("/exchange/web-trial"), { method: "POST", cache: "no-store",
+      credentials: "same-origin", redirect: "error", signal: AbortSignal.timeout(10000),
+      headers: { "Content-Type": "application/json", "X-Exchange-Trial": "1" }, body: JSON.stringify(body) });
+    // Serialise initial cookie creation across tabs sharing the same origin.
+    const response = body.action === "list" && window.navigator?.locks
+      ? await window.navigator.locks.request("exchange-trial-session", { signal: AbortSignal.timeout(12000) }, request)
+      : await request();
+    if (response.status >= 500) throw Error("offline");
+    if (!response.ok) {
+      trialRetries = 0;
+      trialStarted = false;
+      message.textContent = body.action === "recover" && response.status === 409 ? "Code invalide, déjà utilisé, essai expiré ou rôle déjà présent sur ce navigateur." :
+        response.status === 409 ? "Offre déjà active, modifiée, expirée ou limite atteinte. Actualisez le carnet." :
+        "Essai indisponible. Actualisez le carnet et vérifiez que les cookies sont autorisés.";
+      shown.delete("trial-rows");
+      $("trial-rows").replaceChildren();
+      return false;
+    }
+    const result = await response.json();
+    if (state || result.trial !== true || !Array.isArray(result.rows)) throw Error("trial");
+    trialStarted = true;
+    trialRetries = 0;
+    if (body.action === "backup" && /^ESSAI-[0-9a-f]{64}$/.test(result.code)) {
+      const secret = el("code", { class: "ex-address" }, result.code);
+      try {
+        await ask("Code de reprise de cet essai", [
+          el("p", {}, "Conservez ce code en privé. Il remplace le précédent. Son utilisation sur un autre navigateur vous retirera ce rôle ici."),
+          secret, el("p", {}, "Aucun accès aux fonds ni au portefeuille. Le code expire avec l’essai.")
+        ]);
+      } finally { secret.textContent = ""; }
+    }
+    put("trial-rows", result.rows, () => result.rows.map(trialRow));
+    message.textContent = result.rows.length ? "Suivi automatique · Essais uniquement" : "Aucune offre d’essai en cours.";
+    return true;
+  } catch {
+    trialStarted = false;
+    // A write may have succeeded. Never replay it, even after a timeout.
+    trialRetries = Math.min(5, trialRetries + 1);
+    message.textContent = "Connexion interrompue. Relecture automatique du carnet sans répéter votre action.";
+    shown.delete("trial-rows");
+    $("trial-rows").replaceChildren();
+    return false;
+  } finally {
+    trialBusy = false;
+    if (!state && (trialStarted || trialRetries)) {
+      const delay = trialRetries ? Math.min(30000, 1000 * 2 ** trialRetries) : 7000;
+      trialTimer = setTimeout(() => trialRequest({ action: "list" }), document.hidden ? 30000 : delay);
+    }
+  }
+}
+async function trialConfirm(action, r, label) {
+  if (state || trialBusy || $("dialog").open) return;
+  const ok = await ask(label, [el("strong", {}, trialTerms(r)),
+    el("p", {}, "Carnet d’essai uniquement. Aucun paiement, aucune signature de portefeuille, aucune commission.")], label);
+  if (!ok || state) return;
+  if (!trialStarted && !await trialRequest({ action: "list" })) return;
+  const { id, a, b, x, y, expires } = r;
+  await trialRequest({ action, id, a, b, x, y, expires });
+}
+$("trial-recover").addEventListener("submit", async event => {
+  event.preventDefault();
+  const field = $("trial-code");
+  const code = field.value.trim();
+  if (!/^ESSAI-[0-9a-f]{64}$/.test(code)) {
+    field.value = "";
+    $("trial-message").textContent = "Utilisez uniquement un code ESSAI- généré depuis le carnet d’essai.";
+    return;
+  }
+  if (trialBusy || state) return;
+  if (!trialStarted && !await trialRequest({ action: "list" })) return;
+  field.value = "";
+  if (await trialRequest({ action: "recover", code })) {
+    $("trial-message").textContent = "Essai repris. L’ancien navigateur ne peut plus agir à votre place.";
+    field.closest("details").open = false;
+  }
+});
+$("trial-refresh").addEventListener("click", () => trialRequest({ action: "list" }));
+$("trial-publish").addEventListener("click", () => {
+  const a = $("draft-a").value, b = $("draft-b").value;
+  const x = draftUnits($("draft-x").value, a), y = draftUnits($("draft-y").value, b);
+  if (a === b || !x || !y || String(x).length > 50 || String(y).length > 50) {
+    $("trial-message").textContent = "Choisissez deux monnaies différentes et deux montants positifs valides dans le calculateur.";
+    return;
+  }
+  trialConfirm("publish", { id: webHex(crypto.getRandomValues(new Uint8Array(16))), role: "maker", a, b, x: String(x), y: String(y) }, "Publier un essai");
+});
+
+// Explicit, read-only checks. Never infer a payment from an inclusion proof.
+async function networkRead(chain, receipt) {
+  if (state || $("network-read").hidden || location.protocol !== "https:" ||
+      !["dogecoin","litecoin"].includes(chain)) throw Error("unavailable");
+  const response = await fetch(exchangePath("/exchange/networks/check"), {
+    method: "POST", cache: "no-store", credentials: "omit", redirect: "error", signal: AbortSignal.timeout(15000),
+    headers: { "Content-Type": "application/json", "X-Exchange-Read": "1" },
+    body: JSON.stringify({ chain, ...receipt })
+  });
+  if (!response.ok) throw Error("unavailable");
+  const r = await response.json();
+  if (r.chain !== chain || !Number.isSafeInteger(r.height) || r.height < 1 ||
+      !Number.isSafeInteger(r.checkedAt) || Math.abs(Date.now()-r.checkedAt) > 60000 ||
+      !/^[a-f0-9]{64}$/.test(r.hash) || (receipt && (!/^[a-f0-9]{64}$/.test(r.block) ||
+      r.height < receipt.height || r.confirmations !== r.height - receipt.height + 1))) throw Error("unverified");
+  return r;
+}
+let receiptRevision = 0, networkRevision = 0;
+function resetReceipt(clear) {
+  receiptRevision++;
+  $("receipt-result").textContent = "";
+  if (clear) $("receipt-id").value = $("receipt-height").value = "";
+}
+for (const id of ["receipt-chain","receipt-id","receipt-height"]) $(id).addEventListener("input", () => resetReceipt(false));
+$("receipt-clear").addEventListener("click", () => resetReceipt(true));
+addEventListener("pagehide", () => {
+  resetReceipt(true);
+  networkRevision++;
+  $("network-result").textContent = "";
+});
+$("network-check").addEventListener("click", async () => {
+  const button = $("network-check"), result = $("network-result"), revision = ++networkRevision;
+  button.disabled = true;
+  result.textContent = "Comparaison en cours…";
+  try {
+    const rows = await Promise.all(["dogecoin","litecoin"].map(async chain => {
+      try {
+        const r = await networkRead(chain);
+        return draftCoins[chain] + " · Bloc commun " + r.height + " à " + clock(r.checkedAt);
+      } catch { return draftCoins[chain] + " · Accord des sources non vérifié"; }
+    }));
+    if (revision === networkRevision) result.textContent = rows.join("  /  ");
+  } finally { button.disabled = false; }
+});
+$("receipt-check").addEventListener("click", async () => {
+  const chain = $("receipt-chain").value, txid = $("receipt-id").value.trim().toLowerCase();
+  const raw = $("receipt-height").value.trim(), height = Number(raw);
+  const result = $("receipt-result"), button = $("receipt-check"), revision = ++receiptRevision;
+  if (!/^[a-f0-9]{64}$/.test(txid) || !/^[1-9][0-9]{0,8}$/.test(raw) || height > 100000000) {
+    result.textContent = "Vérifiez le TXID et le numéro de bloc.";
+    return;
+  }
+  button.disabled = true;
+  result.textContent = "Vérification en cours…";
+  try {
+    const r = await networkRead(chain,{ txid, height });
+    if (revision === receiptRevision) result.textContent = draftCoins[chain] + " · Transaction incluse au bloc " +
+      height + " · Confirmations observées au " + clock(r.checkedAt) + " : " + r.confirmations;
+  } catch {
+    if (revision === receiptRevision) result.textContent = "Inclusion non vérifiée. Contrôlez le réseau et le bloc. Ne renvoyez pas de fonds.";
+  } finally { button.disabled = false; }
+});
+
+const addressFields = [
+  ["native-doge","dogecoin"], ["native-ltc","litecoin"], ["native-zec","zcash"], ["native-prl","pearl"]
+];
+let addressRevision = 0;
+function resetAddresses(clear) {
+  addressRevision++;
+  $("native-result").textContent = "";
+  if (clear) for (const [id] of addressFields) $(id).value = "";
+}
+for (const [id] of addressFields) $(id).addEventListener("input", () => resetAddresses(false));
+$("native-clear").addEventListener("click", () => resetAddresses(true));
+addEventListener("pagehide", () => resetAddresses(true));
+$("native-check").addEventListener("click", async () => {
+  if (state || $("native-wallet").hidden || location.protocol !== "https:") return;
+  const revision = ++addressRevision;
+  const result = $("native-result");
+  result.textContent = "Vérification…";
+  try {
+    const rows = await Promise.all(addressFields.map(async ([id, chain]) => {
+      const address = $(id).value.trim();
+      if (!address) return "";
+      const script = await GPUbnbWallets.nativeScript(chain,address);
+      return draftCoins[chain] + (script ? " · Format valide." : " · Adresse incorrecte ou format non pris en charge.");
+    }));
+    if (revision !== addressRevision) return;
+    result.textContent = rows.filter(Boolean).join(" ") || "Indiquez au moins une adresse publique.";
+  } catch {
+    if (revision === addressRevision) result.textContent = "Contrôle impossible sur ce navigateur.";
+  }
+});
+
+function draftUnits(value, chain) {
+  const match = /^(\d+)(?:[.,](\d+))?$/.exec(value.trim());
+  const d = decimals(chain);
+  if (!match || (match[2]?.length ?? 0) > d) return null;
+  return BigInt(match[1] + (match[2] ?? "").padEnd(d, "0"));
+}
+function draftRate() {
+  const a = $("draft-a").value, b = $("draft-b").value;
+  const x = draftUnits($("draft-x").value, a), y = draftUnits($("draft-y").value, b);
+  $("draft-rate").textContent = a === b ? "Choisissez deux monnaies différentes." :
+    !x || !y ? "Saisissez deux montants positifs, avec au plus " + decimals(a) + " et " + decimals(b) + " décimales." :
+    rate(x, a, y, b, (key) => draftCoins[key]);
+}
+for (const id of ["draft-a", "draft-b"]) {
+  $(id).replaceChildren(...Object.entries(draftCoins).map(([value, name]) => el("option", { value }, name)));
+}
+$("draft-b").value = "ethereum";
+$("draft").addEventListener("input", draftRate);
+$("draft-flip").addEventListener("click", () => {
+  for (const [a, b] of [["draft-a", "draft-b"], ["draft-x", "draft-y"]]) {
+    [$(a).value, $(b).value] = [$(b).value, $(a).value];
+  }
+  draftRate();
+});
+
+let reader;
+let selecting = false;
+function showAddresses() {
+  const sessions = reader.getSessions();
+  $("browser-sessions").replaceChildren(...sessions.map((x) =>
+    el("div", { class: "ex-outside" },
+      el("strong", {}, x.name + " · " + x.expected),
+      el("p", { class: x.ready ? "ok-text" : "wait-text" },
+        x.ready ? "Adresse communiquée par le portefeuille" : "Compte déconnecté ou réseau incompatible"),
+      x.ready && el("code", { class: "ex-address" }, x.address),
+      el("div", { class: "ex-actions" }, el("button", { class: "button button-secondary", onclick: () => {
+        reader.disconnectWallet(x.key);
+        $("browser-message").textContent = "";
+      } }, "Déconnecter")))));
+}
+
+function selectReader(pearl) {
+  if (state || selecting || $("browser-mode").hidden) return;
+  reader ??= GPUbnbWallets.createReader(window, showAddresses);
+  const names = { ethereum: "Ethereum", solana: "Solana", pearl: "Pearl" };
+  const msg = $("browser-message");
+  const list = $("browser-list");
+  list.replaceChildren();
+  let wallets;
+  try {
+    wallets = reader.detectWallets().filter((w) => pearl ? w.chain === "pearl" :
+      w.chain !== "pearl" && /^trust(?:[ -]?wallet)?$/i.test(w.name));
+  } catch {
+    msg.textContent = "Extension inaccessible. Vérifiez vos autorisations et réessayez.";
+    return;
+  }
+  msg.textContent = wallets.length ? "Choisissez votre portefeuille et confirmez le partage de l’adresse." :
+    pearl ? "Ouvrez Keshi ou Oyster dans ce navigateur, puis réessayez. PRL sur le réseau Pearl uniquement." :
+      "Ouvrez cette page dans Trust Wallet ou activez son extension. Seuls les réseaux détectés seront proposés.";
+  for (const w of wallets) {
+    if (w.connected) { msg.textContent = "Les adresses connectées figurent ci-dessous."; continue; }
+    list.append(el("button", { type: "button", class: "button button-secondary", onclick: async () => {
+      if (selecting || state || $("browser-mode").hidden) return;
+      selecting = true;
+      list.replaceChildren();
+      msg.textContent = "En attente de votre autorisation…";
+      try {
+        await reader.connectWallet(w.key);
+        if (state) reader.disconnectWallet(w.key);
+        msg.textContent = "";
+      } catch {
+        msg.textContent = "Connexion refusée ou incompatible. Vérifiez le réseau dans le portefeuille et réessayez.";
+      } finally { selecting = false; }
+    } }, w.name + " · " + names[w.chain]));
+  }
+}
+$("browser-trust").addEventListener("click", () => selectReader(false));
+$("browser-pearl").addEventListener("click", () => selectReader(true));
+
 // --- outside wallets -------------------------------------------------------------------------
 const outside = GPUbnbWallets.create(window, () => { if (state) { drawOutside(); if (state.swaps) drawSwaps(); } if ($("wallet-list")) listWallets(); });
 // Official pages only. What each one can do here is what this program can do with it, not what the wallet can do elsewhere.
-const KNOWN = [["Trust Wallet", "https://trustwallet.com/browser-extension", "ETH et SOL avec le bouton. BTC, LTC, DOGE, BCH, ZEC : code à scanner avec le téléphone"], ["Phantom", "https://phantom.com/download", "SOL et ETH"], ["MetaMask", "https://metamask.io/download", "ETH"],
+const KNOWN = [["Trust Wallet", "https://trustwallet.com/browser-extension", "ETH et SOL avec le bouton. BTC, LTC, DOGE, BCH : code à scanner. ZEC : simulation uniquement depuis le site"], ["Phantom", "https://phantom.com/download", "SOL et ETH"], ["MetaMask", "https://metamask.io/download", "ETH"],
   ["Rabby Wallet", "https://rabby.io", "ETH"], ["Coinbase Wallet", "https://www.coinbase.com/wallet/downloads", "ETH"], ["Solflare", "https://www.solflare.com/download", "SOL"], ["Backpack", "https://backpack.app/download", "SOL"]];
 // Keshi and Oyster can be connected (exchange-wallets.js, from their public code); the others pay, receive and are refunded
 // by address. None was tried here with real coins.
@@ -187,7 +604,7 @@ function listWallets() {
       el("li", {}, el("span", {}, el("b", {}, name), el("small", {}, coins)), el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Ouvrir le site"))))) || "",
     el("details", {}, el("summary", {}, "Portefeuilles pour le PRL (Pearl)"), el("p", { class: "ex-note" }, "Keshi et Oyster se connectent à cette page, en argent réel seulement. Les autres marchent par copie de l'adresse. GPUbnb ne les a pas essayés et n'est lié à aucun. Essayez d'abord avec une toute petite somme."),
       el("ul", { class: "ex-wallets" }, ...PEARL.map(([name, link, about]) => el("li", {}, el("span", {}, el("b", {}, name), el("small", {}, about)), el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Ouvrir le site"))))),
-    el("p", { class: "ex-note" }, "BTC, LTC, DOGE, ZEC et BCH (Trust Wallet, Ledger…) : pas de connexion à faire. Au moment de payer, la page donne une adresse, un montant et un code à scanner. Pour recevoir, collez l'adresse de votre portefeuille."));
+    el("p", { class: "ex-note" }, "BTC, LTC, DOGE et BCH (Trust Wallet, Ledger…) : pas de connexion à faire. Au moment de payer, la page donne une adresse, un montant et un code à scanner. Pour recevoir, collez l'adresse de votre portefeuille."));
 }
 async function connect(w, button) {
   button.disabled = true;
@@ -228,36 +645,101 @@ async function payoutOf(list, button) {
 // Pay from the wallet of this computer, or straight from another one to the contract of the swap.
 function payFrom(chain) {
   const list = el("select", { id: "pay-from" }, el("option", { value: "here" }, "Mon portefeuille ici"));
+  if (isReal() && chain === "zcash") {
+    return { list, node: el("p", { class: "ex-note" }, "ZEC : paiement depuis le portefeuille local uniquement."), outside: () => false };
+  }
   list.append(el("option", { value: "outside" }, `Un autre portefeuille (${{ ethereum: "Trust Wallet, MetaMask, Phantom", solana: "Phantom, Trust Wallet, Solflare", pearl: "Keshi, Oyster, Pearl Desktop" }[chain] ?? "Trust Wallet, Ledger"}…)`));
   return { list, node: el("label", { for: "pay-from" }, `Payer les ${ticker(chain)} avec`, list), outside: () => list.value === "outside" };
 }
+function paymentCurrent(s, x, account, profile, realFunds) {
+  const active = state?.swaps?.find(row => row.id === s.id);
+  const wallet = outside.getSessions().find(row => row.key === x.key);
+  return !failures && state?.vault === "ready" && state.account?.id === account && state.profile === profile &&
+    isReal() === realFunds && active?.pay && !active.cancelled && active.phase === "run" &&
+    Math.min(active.pay.before, s.pay.before) * 1000 > Date.now() &&
+    ["chain", "amount", "to", "data"].every(k => active.pay[k] === s.pay[k]) &&
+    wallet?.ready && wallet.turn === x.turn && wallet.address === x.address && wallet.chain === s.pay.chain;
+}
 async function payWith(s, x, button) {
-  const amount = money(s.pay.amount, s.pay.chain, 18);
+  const account = state.account?.id, profile = state.profile, realFunds = isReal();
+  const current = () => paymentCurrent(s, x, account, profile, realFunds);
+  if (!current() || s.paymentPending) return say("Actualisez le paiement et vérifiez le portefeuille.", "bad");
+  const amount = money(s.pay.amount, s.pay.chain);
   const ok = await ask("Payer cet échange ?", [el("dl", { class: "ex-summary" }, ...summary([["Portefeuille", `${x.name}, ${short(x.address)}`], ["Montant", amount], ["Réseau", x.expected], ["Contrat de l'échange", el("code", { class: "ex-address" }, s.pay.to)], ["Commission GPUbnb", "0 %"]])),
     el("p", {}, "Votre portefeuille va vous montrer la même adresse et le même montant. S'ils sont différents, refusez.")], "Ouvrir mon portefeuille");
   if (!ok || asked.has(s.id)) return;
+  if (!current()) return say("Offre expirée ou modifiée. Aucun paiement demandé.", "bad");
   asked.add(s.id);
   await run(button, async () => {
+    let claim, prompted = false;
     try {
-      const deposit = s.pay.chain === "solana" ? (await post("/api/pay-solana", { id: s.id, payer: x.address })).transaction : undefined;
-      return await outside.sendPayment(x.key, { to: s.pay.to, amount: BigInt(s.pay.amount), data: s.pay.data, deposit, turn: x.turn });
-    } catch (error) { if (!error.unsure) asked.delete(s.id); throw error; }
-  }, "Paiement envoyé. L'échange continue dès que le réseau le confirme.");
+      claim = await post("/api/begin-payment", { id: s.id, account, profile, realFunds, expected: s.pay, payer: x.address });
+      if (!/^[0-9a-f]{32}$/.test(claim?.attempt)) throw Error("Confirmation du moteur indisponible.");
+      return await outside.sendPayment(x.key, { to: s.pay.to, amount: BigInt(s.pay.amount), data: s.pay.data,
+        deposit: claim.transaction, turn: x.turn, beforePrompt: () => {
+          if (!current()) throw Error("Paiement périmé. Aucun envoi demandé.");
+          prompted = true;
+        } });
+    } catch (error) {
+      if (claim?.attempt && (!prompted || error.unsure === false)) {
+        await post("/api/refused-payment", { id: s.id, attempt: claim.attempt });
+        asked.delete(s.id);
+      } else if (!claim) {
+        // A dropped reply is ambiguous. Reload authoritative status before offering any retry.
+        await refresh();
+        if (!failures) asked.delete(s.id);
+      }
+      throw error;
+    }
+  }, "Demande transmise au portefeuille. En attente de confirmation du réseau.");
   shown.delete("running");
 }
 const asked = new Set(); // swaps whose payment was given to a wallet: never offered twice by this page
 // What the Trust Wallet app of a phone opens when it reads the code: coin, address, amount, and for Ethereum the call of the
 // contract. Real networks only: the app has no other. The user compares and confirms on the phone.
 const TRUST_COINS = { bitcoin: 0, litecoin: 2, dogecoin: 3, ethereum: 60, zcash: 133, "bitcoin-cash": 145 };
-function trustLink({ chain, to, amount, data }) {
-  if (!isReal() || !Object.hasOwn(TRUST_COINS, chain)) return null;
-  const plain = units(amount, chain, 18).replace(/[^\d,]/g, "").replace(",", ".");
-  return `https://link.trustwallet.com/send?asset=c${TRUST_COINS[chain]}&address=${encodeURIComponent(to)}&amount=${plain}${data ? `&data=${data}` : ""}`;
+// Preparing a simulation never requests an address, a signature or a transfer.
+function chooseTrustCoin(chain) {
+  if (state || $("browser-mode").hidden || !Object.hasOwn(TRUST_COINS, chain) || chain === "ethereum") return;
+  if ($("draft-a").value !== chain) {
+    if ($("draft-b").value === chain) $("draft-b").value = $("draft-a").value;
+    $("draft-a").value = chain;
+    $("draft-x").value = "";
+    $("draft-y").value = "";
+  }
+  draftRate();
+  $("draft").scrollIntoView({ block: "center" });
+  $("draft-x").focus({ preventScroll: true });
+}
+$("trust-coins").replaceChildren(...Object.keys(TRUST_COINS).filter(chain => chain !== "ethereum").map(chain =>
+  el("button", { type: "button", class: "button button-secondary",
+    "aria-label": "Simuler avec " + NAMES[chain], onclick: () => chooseTrustCoin(chain) }, draftCoins[chain])));
+
+const verifiedOutputs = new WeakSet();
+async function verifyTrustOutput(pay) {
+  if (!pay || !["dogecoin","litecoin"].includes(pay.chain) || typeof pay.to !== "string" ||
+      pay.to !== pay.to.trim() || typeof pay.amount !== "string" || !/^[1-9][0-9]{0,18}$/.test(pay.amount) ||
+      pay.data !== undefined || !Number.isSafeInteger(pay.before) || pay.before * 1000 <= Date.now()) return false;
+  const script = await GPUbnbWallets.nativeScript(pay.chain, pay.to);
+  const contract = pay.chain === "dogecoin" ? /^a914[0-9a-f]{40}87$/ : /^0020[0-9a-f]{64}$/;
+  if (!script || !contract.test(script) || script !== pay.outputScript) return false;
+  Object.freeze(pay);
+  verifiedOutputs.add(pay);
+  return true;
+}
+function trustLink(pay) {
+  const { chain, to, amount, data } = pay;
+  if (["dogecoin","litecoin"].includes(chain) && (!verifiedOutputs.has(pay) ||
+      pay.before * 1000 <= Date.now() || decimals(chain) !== 8)) return null;
+  if (!isReal() || chain === "zcash" || !Object.hasOwn(TRUST_COINS, chain)) return null;
+  if (!/^[1-9][0-9]{0,49}$/.test(String(amount))) return null;
+  const plain = units(amount, chain).replace(/\u202f/g, "").replace(",", ".");
+  return `https://link.trustwallet.com/send?asset=c${TRUST_COINS[chain]}&address=${encodeURIComponent(to)}&amount=${plain}${data ? `&data=${encodeURIComponent(data)}` : ""}`;
 }
 const byPhone = (s) => { const link = trustLink(s.pay); return link && el("div", { class: "ex-phone" }, el("h3", {}, "Trust Wallet sur le téléphone"), GPUbnbQr.svg(link),
   el("p", { class: "ex-note" }, "Scannez ce code avec l'appareil photo du téléphone ou avec Trust Wallet. L'adresse et le montant se remplissent tout seuls : comparez-les avec cet écran avant de confirmer. S'il en manque un, n'envoyez pas et utilisez l'autre code.")); };
 function payBoxConnected(s) {
-  const amount = money(s.pay.amount, s.pay.chain, 18);
+  const amount = money(s.pay.amount, s.pay.chain);
   const ready = outside.getSessions().filter((x) => x.chain === s.pay.chain && x.address);
   const pay = (x, button) => payWith(s, x, button);
   const phone = !asked.has(s.id) && s.pay.chain === "ethereum" && byPhone(s);
@@ -269,8 +751,15 @@ function payBoxConnected(s) {
     el("p", { class: "ex-alert" }, `À payer avant ${clock(s.pay.before * 1000)}, avec ce bouton${phone ? " ou ce code" : ""} seulement, une seule fois. Un envoi ordinaire vers le contrat ne marche pas.`));
 }
 function payBox(s) {
+  if (s.paymentPending || asked.has(s.id)) return el("div", { class: "ex-pay" },
+    el("p", { class: "wait-text" }, "Demande de paiement en attente. Vérifiez l’historique de votre portefeuille. Ne payez pas une deuxième fois."));
+  if (isReal() && ["dogecoin","litecoin"].includes(s.pay.chain) &&
+      (s.phase !== "run" || s.cancelled || !trustLink(s.pay))) return el("p", { class: "ex-alert" },
+    "Contrat ou délai de paiement non vérifié. N’envoyez aucun fonds.");
+  if (failures || s.pay.before * 1000 <= Date.now()) return el("p", { class: "ex-alert" },
+    "Délai dépassé ou moteur inaccessible. N’envoyez pas de fonds.");
   if (["ethereum", "solana"].includes(s.pay.chain)) return payBoxConnected(s);
-  const amount = units(s.pay.amount, s.pay.chain, 18).replace(/\u202f/g, "");
+  const amount = units(s.pay.amount, s.pay.chain).replace(/\u202f/g, "");
   const copy = (text, label) => el("button", { type: "button", class: "button button-secondary", onclick: (e) => navigator.clipboard.writeText(text).then(() => { e.target.textContent = "Copié"; }, () => say("Copie impossible : sélectionnez le texte.", "bad")) }, label);
   const connected = outside.getSessions().filter((x) => x.chain === s.pay.chain && x.ready);
   if (asked.has(s.id)) return el("div", { class: "ex-pay" }, el("p", { class: "wait-text" }, "Demande donnée à votre portefeuille. Attente du réseau : ne payez pas une deuxième fois."));
@@ -321,7 +810,7 @@ function drawCreate() {
   const [a, c] = [number($("give-amount").value), number($("want-amount").value)];
   const allowed = open(g, w);
   const key = [g, w, a, c, allowed, Boolean(lg)];
-  put("offer-summary", key, () => (allowed ? summary([["Taux", a > 0 && c > 0 ? `1 ${ticker(g)} = ${(c / a).toLocaleString("fr-FR", { maximumSignificantDigits: 6 })} ${ticker(w)}` : "—"],
+  put("offer-summary", key, () => (allowed ? summary([["Taux", a > 0 && c > 0 ? `1 ${ticker(g)} ≈ ${(c / a).toLocaleString("fr-FR", { maximumSignificantDigits: 6 })} ${ticker(w)}` : "—"],
     ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(g, w)]]) : summary([["Indisponible", why(g, w)]])));
   $("form-offer").querySelector("button.button-primary").disabled = !allowed;
   put("pairs", state.pairs, () => state.pairs.map((p) => { const good = p.admissible && !p.stopped?.length;
@@ -356,6 +845,17 @@ const DEALS = { REQUESTED: "En attente de la confirmation de l'autre personne", 
   DECLINED: "Refusé ou annulé avant tout dépôt", EXPIRED: "Sans réponse, expiré. Rien n'a été déposé", REFUSED: "Refusé par sécurité. Rien n'a été déposé" };
 const RESULTS = { settled: ["Échange réussi", "ok-text"], refunded: ["Remboursé", "wait-text"], unexposed: ["Terminé sans dépôt", "wait-text"], LOST: ["Pièces perdues — conservez les journaux", "bad-text"] };
 
+let paymentExpiry;
+function expirePaymentCards(live) {
+  clearTimeout(paymentExpiry);
+  const now = Date.now();
+  const deadlines = live.filter(s => s.pay && Number.isSafeInteger(s.pay.before))
+    .map(s => s.pay.before * 1000).filter(end => end > now);
+  if (!deadlines.length) return;
+  paymentExpiry = setTimeout(() => {
+    if (state?.vault === "ready" && state.swaps) drawSwaps();
+  }, Math.min(2147483647, Math.min(...deadlines) - now + 1));
+}
 function drawSwaps() {
   const { swaps, deals } = state;
   const asks = deals.filter((d) => d.status === "TO_CONFIRM");
@@ -374,7 +874,8 @@ function drawSwaps() {
     el("p", { class: "ex-note" }, `${DEALS[d.status]}. Rien n'est encore déposé.`),
     d.status === "REQUESTED" && el("div", { class: "ex-actions" }, el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/decline", { id: d.id }), "Demande annulée.") }, "Annuler ma demande"))); })]);
   const live = swaps.filter((s) => s.phase !== "done");
-  put("running", [live, outside.getSessions(), [...asked]], () => live.map(card));
+  expirePaymentCards(live);
+  put("running", [live, isReal(), state.account?.id, state.profile, outside.getSessions(), [...asked], Boolean(failures), live.map(s => !!s.pay && s.pay.before * 1000 <= Date.now())], () => live.map(card));
   const closed = [...swaps.filter((s) => s.phase === "done").map((s) => ({ at: (s.endedAt ?? s.createdAt) * 1000, node: () => past(s) })),
     ...deals.filter((d) => ["DECLINED", "EXPIRED", "REFUSED"].includes(d.status)).map((d) => ({ at: d.at, node: () => el("tr", {}, el("td", {}, clock(d.at)),
       el("td", {}, d.side === "maker" ? money(d.giveAmount, d.give) : money(d.wantAmount, d.want)), el("td", {}, d.side === "maker" ? money(d.wantAmount, d.want) : money(d.giveAmount, d.give)), el("td", { class: "wait-text" }, d.reason ?? DEALS[d.status])) }))]
@@ -434,8 +935,8 @@ function card(s) {
   const risk = s.phase === "run" && mine?.deposit && !mine.spend && (s.role === "bob"
     ? "Risque qui reste : si cet ordinateur et tous les gardiens s'arrêtent en même temps, l'autre personne peut prendre vos pièces sans que vous receviez les siennes."
     : "Si cet ordinateur et tous les gardiens s'arrêtent, vos pièces attendent : le remboursement se fait au retour.");
-  const guard = active < states.length ? null : s.guarded.length === 2 && s.role === "bob" ? "Le gardien peut terminer l'échange à votre place, même si cet ordinateur s'éteint."
-    : s.guarded.includes(s.own) ? "Si cet ordinateur s'éteint trop longtemps, le gardien vous rembourse après le délai." : mine?.deposit ? "Laissez cet ordinateur allumé : le gardien n'a pas encore pris le relais." : null;
+  const guard = !states.length || active < states.length ? null : s.guarded.length === 2 && s.role === "bob" ? "Le gardien peut terminer l'échange à votre place, même si cet ordinateur s'éteint."
+    : s.guarded.includes(s.own) ? "Le gardien suit ce dépôt. Le remboursement dépend du réseau et de sa disponibilité après le délai." : mine?.deposit ? "Laissez cet ordinateur allumé : le gardien n'a pas encore pris le relais." : null;
   const text = s.cancelled && !mine?.deposit ? "Annulation en cours." : s.phase === "prepare" ? "Préparation des frais de réseau."
     : s.phase === "sweep" ? "Échange terminé, dernières pièces en route vers votre portefeuille." : s.phase === "payout" ? s.returning ? "Échange non abouti. Vos pièces repartent vers l'adresse de remboursement que vous avez donnée." : "Échange réussi. Vos pièces partent vers l'adresse que vous avez donnée." : null;
   return el("article", { class: "ex-card ex-swap" },
@@ -485,7 +986,22 @@ function draw() {
   const create = linked && ["new", "unprotected"].includes(state.vault);
   const here = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "carnet";
   $("view-absent").hidden = state !== null || failures === 0;
+  const webOnly = !$("view-absent").hidden && window.isSecureContext && location.protocol === "https:";
+  $("browser-mode").hidden = !webOnly;
+  $("native-wallet").hidden = !webOnly;
+  $("network-read").hidden = !webOnly;
+  $("web-book").hidden = !webOnly;
+  $("trial").hidden = !webOnly;
+  $("draft").hidden = $("view-absent").hidden;
+  if (webOnly) {
+    $("mode-name").textContent = "MODE WEB · SANS FONDS";
+    $("mode-text").textContent = "Portefeuilles en lecture seule · Essais sans paiement";
+  } else if (!isReal()) {
+    $("mode-name").textContent = "MODE TEST — FONDS SANS VALEUR";
+    $("mode-text").textContent = "Réseaux privés d'essai. N'envoyez jamais de vraies pièces ici.";
+  }
   $("view-setup").hidden = !state || (linked && !create);
+  if (!ready) $("backup-result").textContent = "";
   $("view-locked").hidden = !linked || state.vault !== "locked";
   $("asked").hidden = !state?.asked;
   $("asked").textContent = state?.asked ? "Quelqu'un veut votre offre. Ouvrez votre portefeuille pour répondre." : "";
@@ -513,11 +1029,22 @@ function draw() {
   if (ready && state.pairs) { drawBook(); drawCreate(); drawSwaps(); drawWallet(); drawOutside(); drawNetworks(); drawGuardians(); }
 }
 async function refresh() {
+  if (!localAgent()) { failures = 1; draw(); return; }
   try {
-    const response = await fetch("/api/state", { cache: "no-store" });
+    const response = await fetch("/api/state", { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000) });
     const value = await response.json();
     if (!response.ok || value.mode !== (value.realFunds === true ? "REAL" : "TEST") || typeof value.realFunds !== "boolean") throw new Error("no local program");
+    if (value.realFunds) {
+      for (const swap of value.swaps ?? []) {
+        if (swap.pay && ["dogecoin","litecoin"].includes(swap.pay.chain)) {
+          swap.outputVerified = await verifyTrustOutput(swap.pay);
+        }
+      }
+    }
     outside.useRealNetworks(value.realFunds);
+    if (!state && reader) {
+      for (const session of reader.getSessions()) reader.disconnectWallet(session.key);
+    }
     state = value;
     failures = 0;
   } catch { failures += 1; }
@@ -570,6 +1097,19 @@ async function follow(button, order) {
   if (done) tell(done);
   return done;
 }
+function sendContext() {
+  if (failures || state?.vault !== "ready" || !state.linked || !state.account?.id) return null;
+  return JSON.stringify([state.account.id, state.profile, state.realFunds, $("send-chain").value,
+    $("send-to").value.trim(), $("send-all").checked, $("send-amount").value]);
+}
+
+function quoteTotal(quote) {
+  const valid = (v) => typeof v === "string" && /^(0|[1-9][0-9]{0,77})$/.test(v);
+  if (!valid(quote?.amount) || quote.amount === "0" || !valid(quote.fee) ||
+      typeof quote.network !== "string" || !quote.network.trim()) return null;
+  return String(BigInt(quote.amount) + BigInt(quote.fee));
+}
+
 $("form-send").addEventListener("submit", async (e) => {
   e.preventDefault();
   const before = localStorage.getItem(ORDER);
@@ -582,11 +1122,16 @@ $("form-send").addEventListener("submit", async (e) => {
   const chain = $("send-chain").value;
   const to = $("send-to").value.trim();
   const button = e.submitter;
+  const context = sendContext();
+  if (!context) return say("Actualisez le portefeuille avant l’envoi.", "bad");
   const quote = await run(button, () => post("/api/quote", { chain, to, amount: $("send-all").checked ? "all" : $("send-amount").value }));
   if (!quote) return;
+  const total = quoteTotal(quote);
+  if (!total || context !== sendContext()) return say("Estimation invalide ou portefeuille modifié. Recommencez.", "bad");
+  const expires = performance.now() + 120000;
   const password = el("input", { type: "password", id: "send-password", maxlength: "200", autocomplete: "current-password" });
   const ok = await ask("Envoyer ces pièces ?", [
-    el("dl", { class: "ex-summary" }, ...summary([["Réseau", `${state.tickers[chain]} · ${quote.network}`], ["Montant", money(quote.amount, chain)], ["À l'adresse", el("code", { class: "ex-address" }, to)], ["Frais de réseau, au plus", money(quote.fee, chain)], ["Commission GPUbnb", "0 %"]])),
+    el("dl", { class: "ex-summary" }, ...summary([["Réseau", `${state.tickers[chain]} · ${quote.network}`], ["Montant", money(quote.amount, chain)], ["À l'adresse", el("code", { class: "ex-address" }, to)], ["Frais de réseau, au plus", money(quote.fee, chain)], ["Commission GPUbnb", "0 %"], ["Total maximal", el("strong", {}, money(total, chain))]])),
     el("p", {}, "Comparez l'adresse avec l'original, du début à la fin. Un envoi ne peut pas être annulé."),
     quote.similar && el("p", { class: "ex-alert" }, quote.similar.state === "unknown" ? `Le même envoi, signé le ${clock(quote.similar.at * 1000)}, est sans réponse du réseau : il est peut-être déjà payé. Appuyez sur Retour, puis sur « Vérifier » dans l'historique.` : `Vous avez déjà envoyé ce montant à cette adresse (${clock(quote.similar.at * 1000)}). Continuer fera un second paiement.`),
     quote.doubt && el("p", { class: "ex-alert" }, doubtful(chain)),
@@ -594,6 +1139,7 @@ $("form-send").addEventListener("submit", async (e) => {
   const typed = password.value;
   password.value = "";
   if (!ok) return;
+  if (performance.now() >= expires || context !== sendContext()) return say("Estimation expirée ou portefeuille modifié. Vérifiez à nouveau les montants.", "bad");
   const order = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join("");
   localStorage.setItem(ORDER, order);
   const done = await run(button, () => post("/api/send", { chain, to, amount: quote.amount, fee: quote.fee, network: quote.network, order, password: typed }));
@@ -611,8 +1157,29 @@ $("form-password").addEventListener("submit", (e) => {
   run(e.submitter, async () => { same(next, again); return post("/api/vault/password", { password, next }); }, "Mot de passe changé. Le code de sauvegarde reste le même.");
 });
 $("form-guardian").addEventListener("submit", (e) => { e.preventDefault(); run(e.submitter, () => post("/api/guardian", { code: $("guardian-code").value }).then((v) => { $("guardian-code").value = ""; return v; }), "Gardien ajouté. Il devra suivre chaque nouvel échange."); });
+$("backup-copy").addEventListener("change", () => { $("backup-result").textContent = ""; });
+$("check-backup").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const field = $("backup-copy"), message = $("backup-result");
+  const file = field.files[0];
+  message.textContent = "";
+  if (!file || !localAgent() || state?.vault !== "ready") return;
+  if (!file.size || file.size > 3 * 1024 * 1024) {
+    message.textContent = "Le fichier doit contenir entre 1 octet et 3 Mio.";
+    return;
+  }
+  field.disabled = true;
+  try {
+    const result = await run(event.submitter, async () => post("/api/check-backup", { file: await file.text() }));
+    if (!result || state?.vault !== "ready") return;
+    if (result.damaged) message.textContent = "Coffre endommagé. Conservez toutes vos copies, sans les écraser.";
+    else if (!result.matches) message.textContent = "Le contenu diffère du coffre actuel. Gardez cette copie et téléchargez aussi la version actuelle.";
+    else message.textContent = "Copie conforme au moment du contrôle · " + result.counts.swaps + " échange(s), " +
+      result.counts.orders + " ordre(s) et " + result.counts.payouts + " dossier(s) de versement. Le code de sauvegarde reste nécessaire.";
+  } finally { field.value = ""; field.disabled = false; }
+});
 $("backup-file").addEventListener("click", async (e) => {
-  const file = await run(e.target, () => post("/api/backup-file"), "Fichier de sauvegarde enregistré dans vos téléchargements.");
+  const file = await run(e.target, () => post("/api/backup-file"), "Téléchargement demandé. Vérifiez la copie après son enregistrement.");
   if (!file) return;
   const url = URL.createObjectURL(new Blob([file.text], { type: "application/octet-stream" }));
   el("a", { href: url, download: file.name }).click();
@@ -621,4 +1188,4 @@ $("backup-file").addEventListener("click", async (e) => {
 $("lock").addEventListener("click", (e) => run(e.target, () => post("/api/vault/lock"), "Portefeuille verrouillé."));
 for (const id of ["filter-get", "filter-give", "give", "want", "give-amount", "want-amount"]) $(id).addEventListener("input", () => state && draw());
 addEventListener("hashchange", () => { draw(); scrollTo({ top: 0 }); });
-(async function loop() { await refresh(); setTimeout(loop, document.hidden ? 5000 : 1500); })();
+(async function loop() { await refresh(); if (localAgent()) setTimeout(loop, document.hidden ? 5000 : 1500); })();
