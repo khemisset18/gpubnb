@@ -100,11 +100,12 @@ de données d'image.
 - Moment défavorable provoqué (retard de 0,38 à 0,50 s) : ancien menu invisible 4 fois sur 4, menu réparé visible
   12 fois sur 12.
 
-Ces deux réparations demandent une nouvelle image Gaming. Elles ne sont pas encore essayées par Internet.
+Image publiée avec ces deux réparations : `sha256:34fba72f…`. Location locale complète sur 8 Mbit/s : 9 réponses sur 10
+sous 72 et 104 ms, 32 à 54 images par seconde, menu visible, carte rendue. Pas encore essayée par Internet.
 
 ## Reste à faire
 
-- Publier l'image Gaming réparée, la vérifier depuis le second PC, puis essayer un jeu plus lourd que Muck.
+- Vérifier l'image Gaming réparée depuis le second PC, puis essayer un jeu plus lourd que Muck.
 - Prévenir le locataire avant la fin de la location et lui permettre de prolonger.
 - Après une vraie coupure de réseau, la page met environ 22 s à revenir : cause non étudiée.
 - Essayer la connexion Google avec un nouveau compte.

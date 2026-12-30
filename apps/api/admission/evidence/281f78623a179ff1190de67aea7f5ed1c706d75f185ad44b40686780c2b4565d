@@ -1,8 +1,8 @@
-Licence report, image ghcr.io/khemisset18/gpubnb-gaming@sha256:076a1b4dd10f1e51c7b8173f7fbc3e54263b0c5a4b1186e0cc28b2ce278bf6b3
-Built from workspaces/gaming-steam at ea7cb2332728e3b50aec7e16e05e6525515f7f8b by .github/workflows/workspace-gaming-image.yml
-(run 52616020317), whose scan step for HIGH and CRITICAL vulnerabilities passed.
+Licence report, image ghcr.io/khemisset18/gpubnb-gaming@sha256:34fba72f543ecb0b5ebb05d2185d2aaa9fd04719a366e5d3ce00081c121ebf02
+Built from workspaces/gaming-steam at 748b40853c91049aa48eb4d125b89305e22814dd by .github/workflows/workspace-gaming-image.yml
+(run 52820902331), whose scan step for HIGH and CRITICAL vulnerabilities passed.
 
-Content, read in the published image on 2026-12-29:
+Content, read in the published image on 2026-12-30:
 - Ubuntu 24.04.5: 592 packages (amd64 and i386), none from multiverse, restricted, non-free or contrib.
   Every package has its copyright file.
 - Mesa (MIT), built from source by the Dockerfile with the four patches of this folder: Vulkan driver dzn and

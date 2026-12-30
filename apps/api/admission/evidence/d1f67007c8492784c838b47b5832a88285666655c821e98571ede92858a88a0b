@@ -1,0 +1,84 @@
+{
+ "date": "2026-12-30",
+ "image": "ghcr.io/khemisset18/gpubnb-gaming@sha256:34fba72f543ecb0b5ebb05d2185d2aaa9fd04719a366e5d3ce00081c121ebf02",
+ "sourceCommit": "748b40853c91049aa48eb4d125b89305e22814dd",
+ "gpu": "NVIDIA GeForce GTX 1650",
+ "driver": "610.91",
+ "vramMiB": 4096,
+ "script": "apps/api/test/physical/free-compute-two-accounts.ts developer (SPACES=gaming; UPLOAD_KBIT=8000; DELAY_STUDY=auto,auto)",
+ "scope": "local API, database, agent and browser all on the owner computer; two test accounts; simulated 8 Mbit/s upload; not over the Internet",
+ "runs": [
+  {
+   "space": "gaming",
+   "rental": "first, accepted by the owner",
+   "leasedCardDraws": true,
+   "internetOpen": true,
+   "homeNetworkClosed": true,
+   "browserSecondsToDesktop": 8,
+   "launcherWindowShown": true,
+   "freeGameSecondsToScreen": 1,
+   "relay": [
+    {
+     "imagesPerSecond": [
+      42,
+      54,
+      48,
+      40,
+      49,
+      52,
+      48,
+      35,
+      43,
+      34
+     ],
+     "kbitPerSecond": 6691,
+     "answerMs": {
+      "median": 29,
+      "p90": 72,
+      "p99": 216,
+      "max": 316
+     }
+    },
+    {
+     "imagesPerSecond": [
+      36,
+      38,
+      49,
+      50,
+      47,
+      47,
+      36,
+      35,
+      32,
+      45
+     ],
+     "kbitPerSecond": 6897,
+     "answerMs": {
+      "median": 34,
+      "p90": 104,
+      "p99": 237,
+      "max": 320
+     }
+    }
+   ],
+   "soundStarted": true,
+   "spaceGuardAndFilesErased": true,
+   "cardReleased": true
+  },
+  {
+   "space": "compute",
+   "exampleResult": "4096 additions computed on the GPU and verified",
+   "cardReleased": true
+  }
+ ],
+ "differenceWithPreviousImage": "same 592 packages and versions; only gpubnb_flow.py, picture.py, launcher.py and space.sh changed",
+ "notTested": [
+  "this image over the Internet",
+  "the direct link with this image",
+  "Steam and Muck with this image",
+  "the larger game storage in a rental",
+  "real gamepad",
+  "Windows games with this image"
+ ],
+ "payments": 0
+}
