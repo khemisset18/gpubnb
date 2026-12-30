@@ -101,11 +101,25 @@ de données d'image.
   12 fois sur 12.
 
 Image publiée avec ces deux réparations : `sha256:34fba72f…`. Location locale complète sur 8 Mbit/s : 9 réponses sur 10
-sous 72 et 104 ms, 32 à 54 images par seconde, menu visible, carte rendue. Pas encore essayée par Internet.
+sous 72 et 104 ms, 32 à 54 images par seconde, menu visible, carte rendue.
+
+### Essai par Internet, second PC, sans liaison directe
+
+Location de 30 minutes, de 21 h 11 à 21 h 41, Muck par Steam. Chiffres lus à l'écran par le joueur.
+
+| | Après-midi | Soir, image réparée |
+| --- | --- | --- |
+| Délai affiché | 46 à 170 ms | 65 à 114 ms |
+| Images par seconde dans Muck | 26 à 47 | 31 à 47 |
+| Coupures de la connexion permanente | 0 | 0 |
+
+- Avis du joueur : image plus nette, jeu plus fluide, moins de bugs. Menu affiché dès l'ouverture.
+- Envoi moyen pendant le jeu : environ 5 Mbit/s. Espace effacé et carte libérée à la fin.
+- Un seul essai par version, à des heures différentes : l'état de la ligne a pu jouer aussi.
 
 ## Reste à faire
 
-- Vérifier l'image Gaming réparée depuis le second PC, puis essayer un jeu plus lourd que Muck.
+- Essayer un jeu plus lourd que Muck.
 - Prévenir le locataire avant la fin de la location et lui permettre de prolonger.
 - Après une vraie coupure de réseau, la page met environ 22 s à revenir : cause non étudiée.
 - Essayer la connexion Google avec un nouveau compte.
