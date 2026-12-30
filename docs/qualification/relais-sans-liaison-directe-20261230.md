@@ -14,7 +14,8 @@ site public (sans liaison directe). Ce compte rendu dit aussi ce qui n'est pas e
 ## Mesures
 
 - Ancien relais, essai réel : 13 à 18 images/s, image jugée faible (« 480p ou moins »).
-- Deux comptes en local, réponses du site ralenties à 600 ms, envoi limité à 8 Mbit/s, un essai chacun :
+- Deux comptes en local, réponses du site ralenties à 600 ms, envoi limité (réglé sur 8 Mbit/s, en réalité
+  0,8 à 5,7 selon la taille des paquets, défaut du banc d'essai corrigé le soir), un essai chacun :
   ancien relais 9 à 18 images/s et 790 à 1350 ms ; connexion permanente 40 à 50 images/s et 42 à 187 ms.
 - Nouveau relais, essai réel : « beaucoup plus fluide », mais coupures répétées.
 
@@ -64,10 +65,41 @@ Host beta.104 (`5d3e8cf0`), site public, second PC, sans liaison directe, sessio
 - La PR #466 supposait que les pings étaient bloqués par le site public. Les coupures par silence ont cessé
   après elle, mais elle n'a pas supprimé les autres.
 
+## Soir : délai et boutons invisibles
+
+### Délai
+
+Banc local à deux comptes, jeu libre, ligne d'envoi simulée, versions échangées pendant la même partie.
+
+- Cause : le réglage automatique remplit la ligne, l'encodeur vidéo met environ une seconde à obéir à une baisse, et
+  jusqu'à 24 images attendent entre-temps. Les gestes passent par la même ligne et attendent derrière.
+- Dans l'espace de jeu, la réponse prend environ 0,5 ms et le processeur n'est jamais freiné : il n'est pas en cause ici.
+- Réparation : une image est sautée quand la plus ancienne attend depuis plus d'un dixième de seconde de trop, et le
+  débit remonte lentement près de la dernière limite.
+
+| Ligne | Version | 9 réponses sur 10 sous | Données envoyées |
+| --- | --- | --- | --- |
+| 8 Mbit/s | avant (2 passages) | 237 et 205 ms | 6,8 et 5,9 Mbit/s |
+| 8 Mbit/s | après (2 passages) | 83 et 88 ms | 7,0 et 7,0 Mbit/s |
+| 3 Mbit/s | avant (2 passages) | 272 et 204 ms | 2,1 et 2,2 Mbit/s |
+| 3 Mbit/s | après (2 passages) | 82 et 83 ms | 2,4 et 2,4 Mbit/s |
+
+Une première version, qui ne faisait que freiner plus tôt, a été écartée : résultats irréguliers, et une fois moins
+de données d'image.
+
+### Boutons invisibles (écran noir à l'ouverture)
+
+- Cause : le menu et le gestionnaire de fenêtres démarrent ensemble ; une demande d'affichage arrivée trop tôt est
+  oubliée. Vu 1 fois sur 18 ouvertures normales.
+- Réparation : le menu attend le gestionnaire, et redémarre s'il n'est pas affiché après 3 secondes.
+- Moment défavorable provoqué (retard de 0,38 à 0,50 s) : ancien menu invisible 4 fois sur 4, menu réparé visible
+  12 fois sur 12.
+
+Ces deux réparations demandent une nouvelle image Gaming. Elles ne sont pas encore essayées par Internet.
+
 ## Reste à faire
 
-- Réduire les pointes de délai (jusqu'à 170 ms) sans baisser la qualité, puis essayer un jeu plus lourd que Muck.
+- Publier l'image Gaming réparée, la vérifier depuis le second PC, puis essayer un jeu plus lourd que Muck.
 - Prévenir le locataire avant la fin de la location et lui permettre de prolonger.
-- Au démarrage, la fenêtre des boutons (Steam) est parfois invisible : visible à cet essai, cause non prouvée.
 - Après une vraie coupure de réseau, la page met environ 22 s à revenir : cause non étudiée.
 - Essayer la connexion Google avec un nouveau compte.
