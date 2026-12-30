@@ -8,9 +8,12 @@ from __future__ import annotations
 
 import base64
 import json
+import selectors
+import ssl
 import threading
 import time
 import uuid
+from collections.abc import Callable
 from typing import Any
 
 import websocket
@@ -28,6 +31,62 @@ MISSING_RETRY_SECONDS = 300.0  # a site without this connection yet
 KINDS = {"ws_open", "ws_send", "ws_close"}
 
 
+class OneAtATime:
+    """A TLS socket that one thread reads while others write.
+
+    Before Python 3.13 nothing keeps the two apart: a read that finds nothing while a picture leaves can
+    be told that the connection has ended (seen on Windows as SSLEOFError, on a healthy connection).
+    The lock is never held while waiting for the network.
+    """
+
+    def __init__(self, sock: ssl.SSLSocket) -> None:
+        self._sock, self._lock, self._timeout = sock, threading.Lock(), sock.gettimeout()
+        sock.setblocking(False)
+
+    def _do(self, action: Callable[[], Any]) -> Any:
+        deadline = None if self._timeout is None else time.monotonic() + self._timeout
+        while True:
+            with self._lock:
+                try:
+                    return action()
+                except ssl.SSLWantReadError:
+                    event = selectors.EVENT_READ
+                except ssl.SSLWantWriteError:
+                    event = selectors.EVENT_WRITE
+            left = None if deadline is None else deadline - time.monotonic()
+            if left is not None and left <= 0:
+                raise TimeoutError("timed out")
+            try:
+                with selectors.DefaultSelector() as ready:
+                    ready.register(self._sock, event)
+                    ready.select(left)
+            except ValueError as exc:  # closed meanwhile by the other side of the gateway
+                raise OSError("the connection was closed") from exc
+
+    def recv(self, size: int) -> bytes:
+        return self._do(lambda: self._sock.recv(size))
+
+    def send(self, data: bytes) -> int:
+        return self._do(lambda: self._sock.send(data))
+
+    def gettimeout(self) -> float | None:
+        return self._timeout
+
+    def settimeout(self, seconds: float | None) -> None:
+        self._timeout = seconds
+
+    def shutdown(self, how: int) -> None:
+        with self._lock:
+            self._sock.shutdown(how)
+
+    def close(self) -> None:
+        with self._lock:
+            self._sock.close()
+
+    def fileno(self) -> int:
+        return self._sock.fileno()
+
+
 class GatewaySupervisor(vm_scoped.GatewaySupervisor):
     """v8 supervisor whose live channels do not wait for an answer to each frame."""
 
@@ -38,7 +97,7 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
 
     def _live_connect(self) -> websocket.WebSocket:
         path = f"/agent/workspace-gateway/{self.machine_id}/live"
-        return websocket.create_connection(
+        link = websocket.create_connection(
             "ws" + self.api.api_url[len("http"):] + path,
             header={**signed_headers(self.key, self.machine_id, "GET", path), "x-gpubnb-live-alive": "1"},
             timeout=CONNECT_TIMEOUT_SECONDS,
@@ -46,6 +105,9 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
             sslopt={"context": self.api.context},
             suppress_origin=True,
         )
+        if isinstance(link.sock, ssl.SSLSocket):
+            link.sock = OneAtATime(link.sock)
+        return link
 
     def _live_loop(self) -> None:
         failures = 0

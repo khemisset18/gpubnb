@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import base64
 import json
+import socket
+import ssl
 import threading
+import time
 import unittest
 import uuid
 from types import SimpleNamespace
@@ -138,6 +141,67 @@ class LiveLinkTests(unittest.TestCase):
         self.assertEqual(sign.call_args.args[2:], ("GET", "/agent/workspace-gateway/machine/live"))
         self.assertEqual(connect.call_args.args[0], "wss://site.example/agent/workspace-gateway/machine/live")
         self.assertIs(connect.call_args.kwargs["sslopt"]["context"], self.gateway.api.context)
+
+
+class Tls:
+    """An SSL socket that has nothing to read yet and notices two threads inside it."""
+
+    def __init__(self, sock: socket.socket) -> None:
+        self.sock, self.inside, self.mixed = sock, 0, False
+
+    def __getattr__(self, name: str) -> object:
+        return getattr(self.sock, name)
+
+    def _alone(self, action):
+        self.inside += 1
+        self.mixed |= self.inside > 1
+        time.sleep(0.001)
+        try:
+            return action()
+        except BlockingIOError:
+            raise ssl.SSLWantReadError() from None
+        finally:
+            self.inside -= 1
+
+    def recv(self, size: int) -> bytes:
+        return self._alone(lambda: self.sock.recv(size))
+
+    def send(self, data: bytes) -> int:
+        return self._alone(lambda: self.sock.send(data))
+
+
+class OneAtATimeTests(unittest.TestCase):
+    def setUp(self) -> None:
+        near, self.far = socket.socketpair()
+        near.settimeout(5)
+        self.tls = Tls(near)
+        self.sock = live.OneAtATime(self.tls)
+        self.addCleanup(self.far.close)
+        self.addCleanup(near.close)
+
+    def test_a_waiting_read_does_not_hold_back_the_pictures_nor_mix_with_them(self) -> None:
+        got: list[bytes] = []
+        reader = threading.Thread(target=lambda: got.extend(self.sock.recv(1) for _ in range(30)))
+        reader.start()
+        for _ in range(30):
+            self.assertEqual(self.sock.send(b"p"), 1)
+            self.far.send(b"m")
+        reader.join(5)
+        self.assertEqual(b"".join(got), b"m" * 30)
+        self.assertFalse(self.tls.mixed)
+
+    def test_silence_ends_in_a_timeout_and_a_real_end_is_still_seen(self) -> None:
+        self.assertEqual(self.sock.gettimeout(), 5)
+        self.sock.settimeout(0.05)
+        with self.assertRaises(TimeoutError):
+            self.sock.recv(1)
+        self.far.close()
+        self.assertEqual(self.sock.recv(1), b"")
+
+    def test_a_closed_connection_is_an_error_not_a_wait(self) -> None:
+        self.sock.close()
+        with self.assertRaises(OSError):
+            self.sock.recv(1)
 
 
 if __name__ == "__main__":
