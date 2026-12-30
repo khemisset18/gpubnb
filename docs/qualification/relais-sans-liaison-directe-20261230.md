@@ -145,3 +145,19 @@ Constats :
 - Le navigateur du second PC n'affichait qu'environ 40 images par seconde : au-delà, les images reçues ne se voient pas.
 - Vers 22h50 et 22h54, une mesure lancée dans l'espace de jeu a probablement ralenti la partie : ses chiffres ne sont pas retenus.
 - Défaut : à la fin normale de la location, la page affiche « Image perdue, nouvel essai… » puis « Connexion perdue, nouvel essai… » au lieu d'annoncer la fin.
+
+## Location Gaming de 30 minutes, 31 décembre, mesurée des deux côtés
+
+Environ 00h14 à 00h44, Muck, 0 perte de la liaison entre le Host et le site, nettoyage complet. Second PC mesuré dans la page de 00h16 à 00h44.
+
+| Période (image très nette, 1280 × 720) | Délai médian | Images/s | Pauses > 100 ms | Pauses > 250 ms |
+|---|---|---|---|---|
+| Par le site, 00h29 à 00h36 | 92 ms | 31,7 | 48/min | 5,2/min |
+| Liaison directe, en jeu, 00h36 à 00h40 | 57 ms | 30,6 | 59/min | 4,8/min |
+
+- Sur l'ensemble : 34 images par seconde en moyenne, 31 % du temps sous 30, plus longue pause 983 ms.
+- Qualité automatique : 37,1 images/s et 3,4 Mbit/s ; image très nette : 31,9 images/s et 12,7 Mbit/s. La période automatique comprend l'installation de Steam : comparaison imparfaite.
+- Les canaux du site fermés à 00h35 correspondent au passage en liaison directe, pas à une panne.
+- La liaison directe réduit le délai mais ne change ni les images par seconde ni les pauses : le chemin réseau n'est probablement pas leur cause principale (un seul essai).
+- Premier PC : vitesse du processeur d'environ 3,5 GHz au début à environ 2,4 GHz une fois chaud, charge de 76 à 90 %, carte à 90-92 °C et utilisée à 30 % environ, ralentissement thermique signalé par le pilote NVIDIA. Mémoire libre descendue à 50 Mo à 00h21, pendant le chargement.
+- L'arrêt de l'image à 00h44 est la fin normale de la location ; la page l'annonce à tort comme une perte de connexion.
