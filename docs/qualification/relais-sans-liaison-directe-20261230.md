@@ -123,3 +123,25 @@ Location de 30 minutes, de 21 h 11 à 21 h 41, Muck par Steam. Chiffres lus à l
 - Prévenir le locataire avant la fin de la location et lui permettre de prolonger.
 - Après une vraie coupure de réseau, la page met environ 22 s à revenir : cause non étudiée.
 - Essayer la connexion Google avec un nouveau compte.
+
+## Location Gaming de 60 minutes, 30 décembre au soir
+
+Second PC, Muck, sans liaison directe, environ 22h26 à 23h26. Mesures du second PC : une par seconde, de 22h58 à la fin.
+
+| Mesure | Résultat |
+|---|---|
+| Coupures pendant la partie | 0 |
+| Images par seconde | moyenne 32,9, médiane 32, de 3 à 59 |
+| Temps sous 30 / sous 20 images par seconde | 31 % / 9 % |
+| Délai | moyenne 76 ms, médiane 65 ms, maximum 402 ms |
+| Temps au-dessus de 100 / 150 ms | 12 % / 5 % |
+| Nettoyage | espace, volume et réseau supprimés, carte libre |
+
+Constats :
+
+- Vers 23h05, fenêtre réduite puis onglet caché 25 s sur le second PC : la baisse de débit vue du premier PC à ce moment-là ne prouve pas un défaut.
+- À 23h09 et 23h11, 3 à 7 images par seconde pendant quelques secondes avec un délai normal (54 à 71 ms) : la liaison n'était pas en cause. Écran immobile, chargement du jeu ou premier PC ralenti : non tranché.
+- À 23h23, environ 23 images par seconde en moyenne sur la minute, au moment où le premier PC manquait de mémoire (1,2 Go libre sur 11,8). Coïncidence dans le temps, cause non prouvée ; un contrôle lancé sur le premier PC à 23h23 a pu y contribuer.
+- Le navigateur du second PC n'affichait qu'environ 40 images par seconde : au-delà, les images reçues ne se voient pas.
+- Vers 22h50 et 22h54, une mesure lancée dans l'espace de jeu a probablement ralenti la partie : ses chiffres ne sont pas retenus.
+- Défaut : à la fin normale de la location, la page affiche « Image perdue, nouvel essai… » puis « Connexion perdue, nouvel essai… » au lieu d'annoncer la fin.
