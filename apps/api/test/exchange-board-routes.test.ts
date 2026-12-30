@@ -117,3 +117,38 @@ test('two API workers preserve simultaneous messages, and contention fails close
     assert.equal(reply.json().mail.length, 2);
   }
 });
+
+test('Exchange book commits concurrent signed messages to the CI Valkey service', {
+  skip: process.env.GITHUB_ACTIONS !== 'true' || process.env.REDIS_URL !== 'redis://localhost:6379',
+  timeout: 15000,
+}, async t => {
+  const { Redis } = await import('ioredis');
+  const { randomUUID } = await import('node:crypto');
+  const { writeAsk, writeMessage } = await load('app/messages.mjs');
+  const { generateMakerKey } = await load('wallet-agent/p2p-book-signer.mjs');
+  const [a, b] = [generateMakerKey(), generateMakerKey()];
+  const keyPrefix = 'exchange-test:' + randomUUID() + ':';
+  const client = new Redis('redis://localhost:6379', { keyPrefix, maxRetriesPerRequest: 1 });
+  const first = Fastify(), second = Fastify(), restarted = Fastify();
+  t.after(async () => {
+    try {
+      await Promise.all([first.close(), second.close(), restarted.close()]);
+      await client.del('exchange:board:v1');
+    } finally { client.disconnect(); }
+  });
+  for (const app of [first, second]) registerExchangeBoardRoutes(app, client);
+  const post = (app: typeof first, who: typeof a, mail: unknown[]) => app.inject({
+    method: 'POST', url: '/exchange/board/sync',
+    payload: { ask: writeAsk(who.maker, who.signingKeyPem), mail },
+  });
+  const messages = ['ab','cd'].map(id => writeMessage({ from: a.maker, to: b.maker, kind: 'TAKE',
+    id: id.repeat(16), body: '{}' }, a.signingKeyPem));
+  const results = await Promise.all([post(first, a, [messages[0]]), post(second, a, [messages[1]])]);
+  assert.deepEqual(results.map(r => r.statusCode), [200, 200]);
+  assert.equal((await post(first, a, messages)).statusCode, 200);
+  registerExchangeBoardRoutes(restarted, client);
+  const seen = await post(restarted, b, []);
+  assert.equal(seen.statusCode, 200);
+  assert.deepEqual(seen.json().mail.map((m: { env: { signature: string } }) => m.env.signature).sort(),
+    messages.map(m => m.signature).sort());
+});
