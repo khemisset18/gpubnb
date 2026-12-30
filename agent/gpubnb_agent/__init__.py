@@ -69,3 +69,10 @@ from .workspace_gateway_v8 import install as _install_workspace_gateway_v8
 
 _install_workspace_gateway_v8()
 del _install_workspace_gateway_v8
+
+# Live pictures waited for the answer of one signed request per batch. v9 keeps one
+# signed connection open for them; the requests of v2 remain when it is missing.
+from .workspace_gateway_v9 import install as _install_workspace_gateway_v9
+
+_install_workspace_gateway_v9()
+del _install_workspace_gateway_v9
