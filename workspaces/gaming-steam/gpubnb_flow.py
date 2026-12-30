@@ -1,6 +1,10 @@
 """How many kbit/s of picture the link can take, learned from how late each picture is shown."""
 LEAST, MOST, START = 400, 12000, 1500
-STEP_SECONDS = 0.5
+STEP_SECONDS = 0.25
+# Keys and mouse share the link with the pictures: every picture in line makes them wait too.
+LATE, ON_TIME, VERY_LATE = 0.065, 0.04, 0.3
+LONGEST_LINE = 0.1  # the video coder takes a second to obey a lower flow: until then, screens are skipped
+SETTLE_SECONDS = 0.6  # a lower flow needs this long to show in the trips
 
 
 class Flow:
@@ -8,7 +12,8 @@ class Flow:
         self.kbit = START
         self.best = float("inf")  # the shortest trip seen: what the distance alone costs
         self.late = 0.0
-        self.changed_at = 0.0
+        self.changed_at = self.lowered_at = float("-inf")
+        self.full = float("inf")  # the flow that filled the link last time: approached slowly
 
     def shown(self, trip: float, now: float) -> int:
         """trip: seconds from sending a picture to learning that it was shown."""
@@ -17,11 +22,23 @@ class Flow:
         if now - self.changed_at < STEP_SECONDS:
             return self.kbit
         self.changed_at = now
-        if self.late > 0.12:  # pictures wait on the link: less at once, and let it empty
-            self.kbit = max(LEAST, int(self.kbit * (0.6 if self.late > 0.35 else 0.8)))
-        elif self.late < 0.06:
-            self.kbit = min(MOST, self.kbit + max(100, self.kbit // 12))
+        if self.late > VERY_LATE:  # a blockage says nothing about what the link carries: come back fast
+            self.full, self.lowered_at = float("inf"), now
+            self.kbit = max(LEAST, int(self.kbit * 0.6))
+        elif self.late > LATE:
+            if now - self.lowered_at > SETTLE_SECONDS:
+                self.full, self.lowered_at = self.kbit, now
+                self.kbit = max(LEAST, int(self.kbit * 0.9))
+        elif self.late < ON_TIME:
+            growth = 0.12 if self.full == float("inf") else 0.05
+            if self.kbit > self.full * 0.88:  # slowly near the last limit, then faster: it may have moved
+                growth = min(0.05, 0.006 * (1 + ((now - self.lowered_at) / 4) ** 2))
+            self.kbit = min(MOST, int(self.kbit + max(20 if growth < 0.02 else 60, self.kbit * growth)))
         return self.kbit
+
+    def crowded(self, waited: float) -> bool:
+        """waited: seconds since the oldest picture not shown yet has left."""
+        return waited > self.best + LONGEST_LINE
 
 
 class Still:
