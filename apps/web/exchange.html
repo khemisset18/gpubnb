@@ -66,6 +66,25 @@
           <div class="ex-actions" id="trust-coins" role="group" aria-label="Simuler avec Trust Wallet"></div>
         </div>
       </div>
+      <section id="native-wallet" class="ex-card" hidden>
+        <span class="ex-kicker">Réseaux principaux · Sans signature</span>
+        <h2>Vérifier mes adresses</h2>
+        <p>Dans votre portefeuille, ouvrez « Recevoir » pour chaque monnaie native. Collez uniquement les adresses publiques. Elles restent dans cet onglet.</p>
+        <label for="native-doge">Dogecoin · DOGE</label>
+        <input id="native-doge" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="90" placeholder="D…, 9… ou A…">
+        <label for="native-ltc">Litecoin · LTC</label>
+        <input id="native-ltc" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="90" placeholder="ltc1…">
+        <label for="native-zec">Zcash · ZEC transparent uniquement</label>
+        <input id="native-zec" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="90" placeholder="t1… ou t3…">
+        <label for="native-prl">Pearl · PRL</label>
+        <input id="native-prl" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="90" placeholder="prl1p…">
+        <div class="ex-actions">
+          <button type="button" class="button button-primary" id="native-check">Vérifier les adresses</button>
+          <button type="button" class="button button-secondary" id="native-clear">Effacer</button>
+        </div>
+        <p id="native-result" role="status"></p>
+        <p class="ex-note">Le contrôle porte sur le format et la somme de contrôle. Il ne prouve ni la propriété ni le solde. Les dépôts et remboursements depuis le site sont indisponibles. N’envoyez rien.</p>
+      </section>
       <section id="web-book" class="ex-card" hidden>
         <span class="ex-kicker">Carnet partagé · Consultation</span>
         <h2>Offres entre particuliers</h2>

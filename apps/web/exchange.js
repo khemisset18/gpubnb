@@ -372,6 +372,37 @@ $("trial-publish").addEventListener("click", () => {
   trialConfirm("publish", { id: webHex(crypto.getRandomValues(new Uint8Array(16))), role: "maker", a, b, x: String(x), y: String(y) }, "Publier un essai");
 });
 
+const addressFields = [
+  ["native-doge","dogecoin"], ["native-ltc","litecoin"], ["native-zec","zcash"], ["native-prl","pearl"]
+];
+let addressRevision = 0;
+function resetAddresses(clear) {
+  addressRevision++;
+  $("native-result").textContent = "";
+  if (clear) for (const [id] of addressFields) $(id).value = "";
+}
+for (const [id] of addressFields) $(id).addEventListener("input", () => resetAddresses(false));
+$("native-clear").addEventListener("click", () => resetAddresses(true));
+addEventListener("pagehide", () => resetAddresses(true));
+$("native-check").addEventListener("click", async () => {
+  if (state || $("native-wallet").hidden || location.protocol !== "https:") return;
+  const revision = ++addressRevision;
+  const result = $("native-result");
+  result.textContent = "Vérification…";
+  try {
+    const rows = await Promise.all(addressFields.map(async ([id, chain]) => {
+      const address = $(id).value.trim();
+      if (!address) return "";
+      const script = await GPUbnbWallets.nativeScript(chain,address);
+      return draftCoins[chain] + (script ? " · Format valide." : " · Adresse incorrecte ou format non pris en charge.");
+    }));
+    if (revision !== addressRevision) return;
+    result.textContent = rows.filter(Boolean).join(" ") || "Indiquez au moins une adresse publique.";
+  } catch {
+    if (revision === addressRevision) result.textContent = "Contrôle impossible sur ce navigateur.";
+  }
+});
+
 function draftUnits(value, chain) {
   const match = /^(\d+)(?:[.,](\d+))?$/.exec(value.trim());
   const d = decimals(chain);
@@ -842,6 +873,7 @@ function draw() {
   $("view-absent").hidden = state !== null || failures === 0;
   const webOnly = !$("view-absent").hidden && window.isSecureContext && location.protocol === "https:";
   $("browser-mode").hidden = !webOnly;
+  $("native-wallet").hidden = !webOnly;
   $("web-book").hidden = !webOnly;
   $("trial").hidden = !webOnly;
   $("draft").hidden = $("view-absent").hidden;

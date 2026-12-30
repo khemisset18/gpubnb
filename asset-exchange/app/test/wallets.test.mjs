@@ -180,7 +180,7 @@ test("real networks: chosen by the program of this computer, never under a conne
   assert.equal((await w.connectWallet(KEY)).ready, false);
 });
 
-const [PRL_ME, PRL_TO, PRL_ID] = [`prl1p${"q".repeat(58)}`, `prl1p${"z".repeat(58)}`, "e".repeat(64)];
+const [PRL_ME, PRL_TO, PRL_ID] = ["prl1pqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqsupvjnd", "prl1pgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpqtaj6jc", "e".repeat(64)];
 function pearlPage() {
   const t = page(); const calls = []; const heard = {};
   const a = { network: "mainnet", accounts: [PRL_ME], keshi: { txid: PRL_ID }, oyster: PRL_ID };
@@ -203,6 +203,7 @@ test("Pearl: Keshi and Oyster connect for real coins only, and pay exactly what 
     assert.deepEqual(calls.at(-1), [name, PRL_TO, value]);
     const before = calls.filter((c) => c[0] === name).length;
     await assert.rejects(pay(key, 1n, "prl1qxyz"), /incorrecte/);
+    await assert.rejects(pay(key, 1n, "prl1p"+"q".repeat(58)), /incorrecte/);
     a.network = "testnet2"; await assert.rejects(pay(key, 1n), /Mauvais réseau/); a.network = "mainnet";
     a.accounts = [PRL_TO]; await assert.rejects(pay(key, 1n), /compte a changé/); a.accounts = [PRL_ME];
     assert.equal(calls.filter((c) => c[0] === name).length, before, "nothing was asked");
@@ -355,4 +356,52 @@ test("public site never polls the local vault or posts wallet secrets", async ()
   assert.equal(requests, 0);
   Object.assign(ctx.location, { protocol: "http:", hostname: "127.0.0.1" });
   assert.equal(ctx.localAgent(), true);
+});
+
+test("public mainnet scripts agree with agent/destination.py for DOGE, LTC, ZEC and PRL", async () => {
+  const ctx = await exchangePage();
+  let requests = 0;
+  ctx.fetch = () => { requests++; throw Error("offline"); };
+  // Synthetic scripts round-tripped through destination.show and destination.parse.
+  const cases = [
+    ["dogecoin","D596YFweJQuHY1BbjazZYmAbt8jJPbKehC","76a914000000000000000000000000000000000000000088ac"],
+    ["dogecoin","DBBSWfQdrDxq7S7YwZ6vi67BXZMvNKkAxe","76a914424242424242424242424242424242424242424288ac"],
+    ["dogecoin","DUUhXNEw1bNAMSKgm1Kt2tSPWdzF1CHKUc","76a914ffffffffffffffffffffffffffffffffffffffff88ac"],
+    ["dogecoin","9rSGfPZLcyCGzY4uYEL1fkzJr6fkicS2rs","a914000000000000000000000000000000000000000087"],
+    ["dogecoin","9xUcdo2LAnFpZxzrkCSNq5vtVXJNdt2if3","a914424242424242424242424242424242424242424287"],
+    ["dogecoin","AFmseVrdL9f9oyCzZefL9tG6UbvhFLcxeB","a914ffffffffffffffffffffffffffffffffffffffff87"],
+    ["litecoin","ltc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqp9ysmq","00140000000000000000000000000000000000000000"],
+    ["litecoin","ltc1qgfpyysjzgfpyysjzgfpyysjzgfpyysjzsh0dcy","00144242424242424242424242424242424242424242"],
+    ["litecoin","ltc1qlllllllllllllllllllllllllllllllld59lu2","0014ffffffffffffffffffffffffffffffffffffffff"],
+    ["litecoin","ltc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqgnwq3z","00200000000000000000000000000000000000000000000000000000000000000000"],
+    ["litecoin","ltc1qgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpq6afjx4","00204242424242424242424242424242424242424242424242424242424242424242"],
+    ["litecoin","ltc1qllllllllllllllllllllllllllllllllllllllllllllllllllls2dd3c4","0020ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"],
+    ["litecoin","ltc1pqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzywff7","51200000000000000000000000000000000000000000000000000000000000000000"],
+    ["litecoin","ltc1pgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpqs2fm7f","51204242424242424242424242424242424242424242424242424242424242424242"],
+    ["litecoin","ltc1plllllllllllllllllllllllllllllllllllllllllllllllllllsq6dcqf","5120ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"],
+    ["pearl","prl1pqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqsupvjnd","51200101010101010101010101010101010101010101010101010101010101010101"],
+    ["pearl","prl1pgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpqtaj6jc","51204242424242424242424242424242424242424242424242424242424242424242"],
+    ["pearl","prl1plml0alh7lml0alh7lml0alh7lml0alh7lml0alh7lml0alh7lmlq7l0r66","5120fefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefe"],
+    ["zcash","t1HxutHFt2Sejz7fs92wFVAbsFM7NDjsBG6","76a914010101010101010101010101010101010101010188ac"],
+    ["zcash","t1Puwyjt8X8r9B4yr9PvVJ93Vu5phobsGqJ","76a914424242424242424242424242424242424242424288ac"],
+    ["zcash","t1h7u7VsgdPPL2ba1mF2KGasktUXk8qJXfr","76a914fefefefefefefefefefefefefefefefefefefefe88ac"],
+    ["zcash","t3JevopkKaLy85HNJG8bqunxoPsQ5o8GRya","a914010101010101010101010101010101010101010187"],
+    ["zcash","t3QbxuHNa53AXGEgHGVb5imQS3c7RNSREhV","a914424242424242424242424242424242424242424287"],
+    ["zcash","t3hov33N8BHhi7mGStLguhDEh2zpTdb1Y3T","a914fefefefefefefefefefefefefefefefefefefefe87"]
+  ];
+  for (const [chain, address, script] of cases) {
+    assert.equal(await ctx.GPUbnbWallets.nativeScript(chain, address), script);
+    const other = chain === "litecoin" ? "dogecoin" : "litecoin";
+    assert.equal(await ctx.GPUbnbWallets.nativeScript(other, address), null);
+    assert.equal(await ctx.GPUbnbWallets.nativeScript(chain, address.slice(0,-1) + (address.endsWith("q") ? "p" : "q")), null);
+    if (chain === "litecoin") {
+      assert.equal(await ctx.GPUbnbWallets.nativeScript(chain,address.toUpperCase()),script);
+      assert.equal(await ctx.GPUbnbWallets.nativeScript(chain,"L"+address.slice(1)),null);
+    }
+  }
+  for (const value of ["", "ltc1", "dogecoin:"+cases[0][1], "1"+cases[0][1], cases[0][1]+"?amount=10"]) {
+    assert.equal(await ctx.GPUbnbWallets.nativeScript("dogecoin", value), null);
+    assert.equal(await ctx.GPUbnbWallets.nativeScript("litecoin", value), null);
+  }
+  assert.equal(requests, 0);
 });
