@@ -1,0 +1,49 @@
+# Relais sans liaison directe : journée du 30 décembre 2026
+
+Location gratuite Gaming, locataire sur un second PC, carte GTX 1650 du premier PC, image relayée par le
+site public (sans liaison directe). Ce compte rendu dit aussi ce qui n'est pas encore prouvé.
+
+## Ce qui a changé
+
+| Étape | Contenu | État |
+| --- | --- | --- |
+| PR #465 | Une connexion permanente Host → site remplace une requête signée par lot d'images | fusionnée, en ligne |
+| PR #466 | Messages `alive` à la place des pings WebSocket, reprise en 1 s au lieu de 30 s | fusionnée, en ligne |
+| Cette PR | Lecture et envoi TLS ne se croisent plus dans le Host | à fusionner et à installer |
+
+## Mesures
+
+- Ancien relais, essai réel : 13 à 18 images/s, image jugée faible (« 480p ou moins »).
+- Deux comptes en local, réponses du site ralenties à 600 ms, envoi limité à 8 Mbit/s, un essai chacun :
+  ancien relais 9 à 18 images/s et 790 à 1350 ms ; connexion permanente 40 à 50 images/s et 42 à 187 ms.
+- Nouveau relais, essai réel : « beaucoup plus fluide », mais coupures répétées.
+
+## Cause des coupures
+
+- Au moment des coupures, le site ne ferme rien : son journal indique `replaced`, c'est-à-dire que le Host
+  revient alors que le site croit l'ancienne connexion encore ouverte.
+- Réseau du premier PC : 0 réponse perdue sur 611 mesures, vers la box et vers Internet.
+- Le Host livré utilise Python 3.12. Un fil y lit la connexion TLS pendant que d'autres envoient l'image, sans
+  protection entre les deux. Une lecture sans donnée peut alors recevoir `SSLEOFError`, que la bibliothèque
+  présente comme « Connection to remote host was lost », sur une connexion saine.
+
+Reproduction sous Windows, avec le Python 3.12.10 et les bibliothèques extraits du Host installé, 2 connexions,
+40 s, 3 fils d'envoi et des ordres entrants toutes les 8 ms :
+
+| Code | Coupures | Messages reçus | Messages envoyés (9 Ko) |
+| --- | --- | --- | --- |
+| Avant | 214 | 9 557 | 63 048 |
+| Après | 0 | 9 876 | 65 040 |
+
+## Erreurs d'analyse corrigées
+
+- Cette cause avait été écartée le matin après un essai sous Linux, où elle n'apparaît pas. L'essai n'était pas
+  représentatif du Host Windows.
+- La PR #466 supposait que les pings étaient bloqués par le site public. Les coupures par silence ont cessé
+  après elle, mais elle n'a pas supprimé les autres.
+
+## Reste à faire
+
+- Vérifier la réparation sur le site public : connexion au repos, puis partie réelle depuis le second PC.
+- Après une vraie coupure de réseau, la page met environ 22 s à revenir : cause non étudiée.
+- Au démarrage, la fenêtre des boutons (Steam) est parfois invisible : contournée à la main, cause non prouvée.
