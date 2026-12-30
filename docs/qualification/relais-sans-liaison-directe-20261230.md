@@ -48,6 +48,15 @@ Host beta.104 (`5d3e8cf0`), site public, second PC, sans liaison directe, sessio
   un délai affiché de 46 à 170 ms, qui varie encore trop pour un jeu rapide.
 - Processeur de l'espace de jeu à 367 % au même moment, carte graphique à 30 % ; lien avec le délai non prouvé.
 
+### Session complète
+
+- Location gratuite de 30 minutes demandée depuis le second PC. Le locataire a téléchargé Steam puis Muck, et a joué.
+- Session de 13 h 51 min 59 s à 14 h 21 min 59 s, terminée à la durée demandée. Aucune coupure de la connexion
+  Host → site ; le canal de l'image est resté le même du début à la fin (51 023 envois).
+- Après la fin : espace de jeu supprimé, aucune location sur la carte, 0 Mio de mémoire graphique utilisée.
+- Conclusion du locataire : tout a bien fonctionné, 30 à 50 images/s.
+- Limite : un seul essai, un seul jeu, un seul couple de PC.
+
 ## Erreurs d'analyse corrigées
 
 - Cette cause avait été écartée le matin après un essai sous Linux, où elle n'apparaît pas. L'essai n'était pas
@@ -57,6 +66,8 @@ Host beta.104 (`5d3e8cf0`), site public, second PC, sans liaison directe, sessio
 
 ## Reste à faire
 
-- Réduire les pointes de délai (jusqu'à 170 ms), puis essayer un jeu plus lourd que Muck.
+- Réduire les pointes de délai (jusqu'à 170 ms) sans baisser la qualité, puis essayer un jeu plus lourd que Muck.
+- Prévenir le locataire avant la fin de la location et lui permettre de prolonger.
+- Au démarrage, la fenêtre des boutons (Steam) est parfois invisible : visible à cet essai, cause non prouvée.
 - Après une vraie coupure de réseau, la page met environ 22 s à revenir : cause non étudiée.
-- Au démarrage, la fenêtre des boutons (Steam) est parfois invisible : contournée à la main, cause non prouvée.
+- Essayer la connexion Google avec un nouveau compte.
