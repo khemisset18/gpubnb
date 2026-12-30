@@ -19,9 +19,10 @@ from . import workspace_gateway as legacy
 from . import workspace_gateway_v8 as vm_scoped
 from .client import signed_headers
 
-BINARY, TEXT, CLOSE = 1, 2, 3
+BINARY, TEXT, CLOSE, ALIVE = 1, 2, 3, 4
 CONNECT_TIMEOUT_SECONDS = 12.0
-SILENCE_SECONDS = 50.0  # the site sends a ping every 20 seconds
+SILENCE_SECONDS = 45.0  # the site asks `alive` every 10 seconds
+STABLE_SECONDS = 10.0  # a link that lasted this long is opened again at once
 RETRY_SECONDS = (1.0, 2.0, 5.0, 10.0, 30.0)
 MISSING_RETRY_SECONDS = 300.0  # a site without this connection yet
 KINDS = {"ws_open", "ws_send", "ws_close"}
@@ -39,7 +40,7 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
         path = f"/agent/workspace-gateway/{self.machine_id}/live"
         return websocket.create_connection(
             "ws" + self.api.api_url[len("http"):] + path,
-            header=signed_headers(self.key, self.machine_id, "GET", path),
+            header={**signed_headers(self.key, self.machine_id, "GET", path), "x-gpubnb-live-alive": "1"},
             timeout=CONNECT_TIMEOUT_SECONDS,
             enable_multithread=True,
             sslopt={"context": self.api.context},
@@ -50,7 +51,7 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
         failures = 0
         while not self.stop_event.is_set():
             link, opened_at = None, time.monotonic()
-            delay = RETRY_SECONDS[min(failures, len(RETRY_SECONDS) - 1)]
+            delay = None
             try:
                 link = self._live_connect()
                 link.settimeout(SILENCE_SECONDS)
@@ -65,16 +66,19 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
             finally:
                 if link is not None:
                     self._live_end(link)
-            failures = 0 if link is not None and time.monotonic() - opened_at > 60 else failures + 1
-            if self.stop_event.wait(delay):
+            failures = 0 if link is not None and time.monotonic() - opened_at > STABLE_SECONDS else failures + 1
+            if self.stop_event.wait(delay or RETRY_SECONDS[min(failures, len(RETRY_SECONDS) - 1)]):
                 return
 
     def _live_read(self, link: websocket.WebSocket) -> None:
         while not self.stop_event.is_set():
-            opcode, data = link.recv_data()  # answers the site's pings by itself
+            opcode, data = link.recv_data()
             if opcode == websocket.ABNF.OPCODE_CLOSE:
                 return
             item = json.loads(data)
+            if item == {"kind": "alive"}:
+                link.send_binary(bytes([ALIVE]) + bytes(16))
+                continue
             if not isinstance(item, dict) or item.get("kind") not in KINDS:
                 raise RuntimeError("live_link_order_invalid")
             channel_id = str(uuid.UUID(str(item.get("channelId"))))
