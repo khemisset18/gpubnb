@@ -74,7 +74,8 @@ const orders = (ws: WebSocket) => {
 test('a message is refused unless it names a known kind and a whole channel', () => {
   const id = crypto.randomUUID();
   assert.deepEqual(decodeLiveFrame(frame(1, id, 'abc')), { kind: 1, channelId: id, payload: Buffer.from('abc') });
-  assert.equal(decodeLiveFrame(frame(4, id)), null);
+  assert.equal(decodeLiveFrame(frame(5, id)), null);
+  assert.equal(decodeLiveFrame(frame(4, id, 'x')), null);
   assert.equal(decodeLiveFrame(frame(3, id, 'x')), null);
   assert.equal(decodeLiveFrame(frame(1, id).subarray(0, 16)), null);
 });
@@ -110,6 +111,23 @@ test('pictures and keys cross in order, without Redis, and the rental starts at 
   assert.equal(state.queued, 0);
   link.send(frame(3, channelId));
   assert.equal((await once(page, 'close'))[0], 1000);
+});
+
+test('an idle link stays open while the Host answers, and ends when it is silent', { concurrency: false }, async context => {
+  const { host } = await site(context);
+  context.mock.timers.enable({ apis: ['setInterval', 'Date'], now: Date.now() });
+  const run = async (headers: Record<string, string>, answers: boolean, seconds: number) => {
+    const { ws } = host(headers); let asked = 0, closed = false;
+    ws.on('close', () => { closed = true; });
+    ws.on('message', data => { assert.equal(String(data), '{"kind":"alive"}'); asked++; if (answers) ws.send(Buffer.concat([Buffer.from([4]), Buffer.alloc(16)])); });
+    await once(ws, 'open'); await wait(20);
+    for (let turn = 0; turn < seconds / 10; turn++) { context.mock.timers.tick(10_000); await wait(15); }
+    ws.terminate();
+    return { asked, closed };
+  };
+  assert.deepEqual(await run({ 'x-gpubnb-live-alive': '1' }, true, 300), { asked: 30, closed: false });
+  assert.equal((await run({ 'x-gpubnb-live-alive': '1' }, false, 60)).closed, true);
+  assert.deepEqual(await run({}, false, 300), { asked: 0, closed: false }, 'the first Hosts with this link do not know the question');
 });
 
 test('a rental that cannot start shows nothing', async context => {

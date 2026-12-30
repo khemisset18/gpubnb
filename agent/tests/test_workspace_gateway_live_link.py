@@ -104,6 +104,23 @@ class LiveLinkTests(unittest.TestCase):
             self.gateway._live_read(Link(order("ws_open"), order("ws_open", str(uuid.uuid4()))))
         self.assertEqual(handle.call_count, 2)
 
+    def test_the_site_learns_that_the_host_is_there(self) -> None:
+        link = Link({"kind": "alive"}, order("ws_open"))
+        self.assertEqual(self.read(link), ["ws_open"])
+        self.assertEqual(link.sent, [b"\x04" + bytes(16)])
+
+    def test_a_link_that_worked_is_opened_again_at_once(self) -> None:
+        clock = iter(range(0, 10_000, 20))
+        waits: list[float] = []
+        def wait(delay: float) -> bool:
+            waits.append(delay)
+            return len(waits) == 6
+        with patch.object(self.gateway, "_live_connect", side_effect=lambda: SimpleNamespace(settimeout=lambda _s: None, close=lambda timeout: None)), \
+             patch.object(self.gateway, "_live_read"), patch.object(live.time, "monotonic", side_effect=lambda: next(clock)), \
+             patch.object(self.gateway.stop_event, "wait", side_effect=wait):
+            self.gateway._live_loop()
+        self.assertEqual(waits, [1.0] * 6)
+
     def test_an_older_site_is_asked_again_only_later(self) -> None:
         refusal = websocket.WebSocketBadStatusException("refused %s %s", 404, "Not Found")
         with patch.object(self.gateway, "_live_connect", side_effect=refusal), \

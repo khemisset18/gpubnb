@@ -420,8 +420,9 @@ export function registerWorkspaceGatewayRoutes(app:FastifyInstance,db:PrismaClie
         rejectWebSocketUpgrade(socket as Socket,500,'workspace_gateway_upgrade_failed');return;
       }
       liveWss.handleUpgrade(request,socket as Socket,head,(ws:WebSocket)=>{
-        liveLinks.accept(machineId,ws,async()=>{const machine=await db.machine.findUnique({where:{id:machineId},select:{keyRevokedAt:true,moderationStatus:true}});return !!machine&&!machine.keyRevokedAt&&machine.moderationStatus===ModerationStatus.CLEAR;});
-        ws.on('close',()=>app.log.info({event:'workspace_live_link_closed',machineId},'workspace live link closed'));
+        const openedAt=Date.now();
+        liveLinks.accept(machineId,ws,request.headers['x-gpubnb-live-alive']==='1',async()=>{const machine=await db.machine.findUnique({where:{id:machineId},select:{keyRevokedAt:true,moderationStatus:true}});return !!machine&&!machine.keyRevokedAt&&machine.moderationStatus===ModerationStatus.CLEAR;},
+          reason=>app.log.info({event:'workspace_live_link_closed',machineId,reason,seconds:Math.round((Date.now()-openedAt)/1000)},'workspace live link closed'));
         app.log.info({event:'workspace_live_link_opened',machineId},'workspace live link opened');
       });
       return;
