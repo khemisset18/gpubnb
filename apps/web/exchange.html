@@ -85,6 +85,29 @@
         <p id="native-result" role="status"></p>
         <p class="ex-note">Le contrôle porte sur le format et la somme de contrôle. Il ne prouve ni la propriété ni le solde. Les dépôts et remboursements depuis le site sont indisponibles. N’envoyez rien.</p>
       </section>
+      <section id="network-read" class="ex-card" hidden>
+        <span class="ex-kicker">DOGE et LTC · Lecture seule</span>
+        <h2>Vérifier le réseau</h2>
+        <p>Comparez les derniers blocs annoncés par deux serveurs par monnaie.</p>
+        <button type="button" class="button button-secondary" id="network-check">Comparer les blocs</button>
+        <p id="network-result" role="status"></p>
+        <details class="ex-outside">
+          <summary>Vérifier une transaction déjà publiée</summary>
+          <p>Utilisez les détails d’une transaction existante. Son identifiant public et son numéro de bloc seront transmis à GPUbnb et aux deux serveurs du réseau sélectionné. Ne saisissez jamais de clé privée.</p>
+          <label for="receipt-chain">Réseau</label>
+          <select id="receipt-chain"><option value="dogecoin">Dogecoin · DOGE</option><option value="litecoin">Litecoin · LTC</option></select>
+          <label for="receipt-id">Identifiant public de transaction (TXID)</label>
+          <input id="receipt-id" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="64 caractères hexadécimaux">
+          <label for="receipt-height">Numéro de bloc</label>
+          <input id="receipt-height" inputmode="numeric" autocomplete="off">
+          <div class="ex-actions">
+            <button type="button" class="button button-primary" id="receipt-check">Vérifier la transaction</button>
+            <button type="button" class="button button-secondary" id="receipt-clear">Effacer</button>
+          </div>
+          <p id="receipt-result" role="status"></p>
+          <p class="ex-note">Le résultat indique la présence de la transaction dans un bloc. Il ne valide ni le montant, ni le destinataire, ni le règlement de l’échange.</p>
+        </details>
+      </section>
       <section id="web-book" class="ex-card" hidden>
         <span class="ex-kicker">Carnet partagé · Consultation</span>
         <h2>Offres entre particuliers</h2>

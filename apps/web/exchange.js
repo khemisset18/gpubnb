@@ -209,8 +209,14 @@ async function webOffers({ book, closed }) {
   }
   return [...live.values()].sort((a,b) => a.until - b.until);
 }
+// Netlify's generated proxy strips /api. Render serves the API directly.
+// Never retry a write on a second URL after a network error.
+function exchangePath(path) {
+  return location.protocol === "https:" && !location.hostname?.endsWith(".onrender.com")
+    ? "/api" + path : path;
+}
 async function readWebBook() {
-  const response = await fetch("/exchange/board/sync", { method: "POST", cache: "no-store", credentials: "omit",
+  const response = await fetch(exchangePath("/exchange/board/sync"), { method: "POST", cache: "no-store", credentials: "omit",
     redirect: "error", signal: AbortSignal.timeout(12000), headers: { "Content-Type": "application/json" }, body: JSON.stringify(await webAsk()) });
   if (!response.ok) throw Error("offline");
   const stream = response.body.getReader();
@@ -302,7 +308,7 @@ async function trialRequest(body) {
   trialBusy = true;
   trialRetries = body.action === "list" ? trialRetries : 0;
   try {
-    const request = () => fetch("/exchange/web-trial", { method: "POST", cache: "no-store",
+    const request = () => fetch(exchangePath("/exchange/web-trial"), { method: "POST", cache: "no-store",
       credentials: "same-origin", redirect: "error", signal: AbortSignal.timeout(10000),
       headers: { "Content-Type": "application/json", "X-Exchange-Trial": "1" }, body: JSON.stringify(body) });
     // Serialise initial cookie creation across tabs sharing the same origin.
@@ -387,6 +393,69 @@ $("trial-publish").addEventListener("click", () => {
     return;
   }
   trialConfirm("publish", { id: webHex(crypto.getRandomValues(new Uint8Array(16))), role: "maker", a, b, x: String(x), y: String(y) }, "Publier un essai");
+});
+
+// Explicit, read-only checks. Never infer a payment from an inclusion proof.
+async function networkRead(chain, receipt) {
+  if (state || $("network-read").hidden || location.protocol !== "https:" ||
+      !["dogecoin","litecoin"].includes(chain)) throw Error("unavailable");
+  const response = await fetch(exchangePath("/exchange/networks/check"), {
+    method: "POST", cache: "no-store", credentials: "omit", redirect: "error", signal: AbortSignal.timeout(15000),
+    headers: { "Content-Type": "application/json", "X-Exchange-Read": "1" },
+    body: JSON.stringify({ chain, ...receipt })
+  });
+  if (!response.ok) throw Error("unavailable");
+  const r = await response.json();
+  if (r.chain !== chain || !Number.isSafeInteger(r.height) || r.height < 1 ||
+      !Number.isSafeInteger(r.checkedAt) || Math.abs(Date.now()-r.checkedAt) > 60000 ||
+      !/^[a-f0-9]{64}$/.test(r.hash) || (receipt && (!/^[a-f0-9]{64}$/.test(r.block) ||
+      r.height < receipt.height || r.confirmations !== r.height - receipt.height + 1))) throw Error("unverified");
+  return r;
+}
+let receiptRevision = 0, networkRevision = 0;
+function resetReceipt(clear) {
+  receiptRevision++;
+  $("receipt-result").textContent = "";
+  if (clear) $("receipt-id").value = $("receipt-height").value = "";
+}
+for (const id of ["receipt-chain","receipt-id","receipt-height"]) $(id).addEventListener("input", () => resetReceipt(false));
+$("receipt-clear").addEventListener("click", () => resetReceipt(true));
+addEventListener("pagehide", () => {
+  resetReceipt(true);
+  networkRevision++;
+  $("network-result").textContent = "";
+});
+$("network-check").addEventListener("click", async () => {
+  const button = $("network-check"), result = $("network-result"), revision = ++networkRevision;
+  button.disabled = true;
+  result.textContent = "Comparaison en cours…";
+  try {
+    const rows = await Promise.all(["dogecoin","litecoin"].map(async chain => {
+      try {
+        const r = await networkRead(chain);
+        return draftCoins[chain] + " · Bloc commun " + r.height + " à " + clock(r.checkedAt);
+      } catch { return draftCoins[chain] + " · Accord des sources non vérifié"; }
+    }));
+    if (revision === networkRevision) result.textContent = rows.join("  /  ");
+  } finally { button.disabled = false; }
+});
+$("receipt-check").addEventListener("click", async () => {
+  const chain = $("receipt-chain").value, txid = $("receipt-id").value.trim().toLowerCase();
+  const raw = $("receipt-height").value.trim(), height = Number(raw);
+  const result = $("receipt-result"), button = $("receipt-check"), revision = ++receiptRevision;
+  if (!/^[a-f0-9]{64}$/.test(txid) || !/^[1-9][0-9]{0,8}$/.test(raw) || height > 100000000) {
+    result.textContent = "Vérifiez le TXID et le numéro de bloc.";
+    return;
+  }
+  button.disabled = true;
+  result.textContent = "Vérification en cours…";
+  try {
+    const r = await networkRead(chain,{ txid, height });
+    if (revision === receiptRevision) result.textContent = draftCoins[chain] + " · Transaction incluse au bloc " +
+      height + " · Confirmations observées au " + clock(r.checkedAt) + " : " + r.confirmations;
+  } catch {
+    if (revision === receiptRevision) result.textContent = "Inclusion non vérifiée. Contrôlez le réseau et le bloc. Ne renvoyez pas de fonds.";
+  } finally { button.disabled = false; }
 });
 
 const addressFields = [
@@ -891,6 +960,7 @@ function draw() {
   const webOnly = !$("view-absent").hidden && window.isSecureContext && location.protocol === "https:";
   $("browser-mode").hidden = !webOnly;
   $("native-wallet").hidden = !webOnly;
+  $("network-read").hidden = !webOnly;
   $("web-book").hidden = !webOnly;
   $("trial").hidden = !webOnly;
   $("draft").hidden = $("view-absent").hidden;

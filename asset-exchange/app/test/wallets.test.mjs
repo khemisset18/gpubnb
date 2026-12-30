@@ -426,3 +426,25 @@ test("browser reconnect reads the trial book without replaying a lost write", as
   assert.deepEqual(calls, ["publish", "list", "list"]);
   assert.equal(timers[2].delay, 7000);
 });
+
+test("public web uses the same-origin proxy and rejects incomplete or stale observations", async () => {
+  const ctx = await exchangePage();
+  Object.assign(ctx.location, { protocol: "https:", hostname: "gpubnb.netlify.app" });
+  ctx.document.getElementById("network-read").hidden = false;
+  for (const p of ["/exchange/board/sync", "/exchange/web-trial", "/exchange/networks/check"])
+    assert.equal(ctx.exchangePath(p), "/api"+p);
+  const proof = { chain: "dogecoin", height: 100, checkedAt: Date.now(), hash: "a".repeat(64), block:"b".repeat(64), confirmations:2 };
+  const receipt = { txid: "c".repeat(64), height: 99 };
+  let override = {};
+  ctx.fetch = async (url, opts) => {
+    assert.equal(url, "/api/exchange/networks/check");
+    assert.equal(opts.credentials, "omit");
+    assert.deepEqual(JSON.parse(opts.body), { chain: "dogecoin", ...receipt });
+    return Response.json({ ...proof, ...override });
+  };
+  assert.equal((await ctx.networkRead("dogecoin",receipt)).confirmations,2);
+  for (override of [{ chain:"litecoin" }, { checkedAt:1 }, { confirmations:3 }, { block:"invalid" }])
+    await assert.rejects(ctx.networkRead("dogecoin",receipt),/unverified/);
+  ctx.location.hostname = "gpubnb.onrender.com";
+  assert.equal(ctx.exchangePath("/exchange/board/sync"),"/exchange/board/sync");
+});

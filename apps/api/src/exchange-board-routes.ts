@@ -1,3 +1,4 @@
+import { registerNetworkReads } from './exchange-networks.js';
 import { registerWebTrial } from './exchange-web-trial.js';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -22,6 +23,7 @@ redis.call('SET', KEYS[1], ARGV[2])
 return 1`;
 
 export function registerExchangeBoardRoutes(app: FastifyInstance, store: BoardStore, directory = path.resolve(process.cwd(), '../../asset-exchange')): void {
+  registerNetworkReads(app);
   const redis = 'eval' in store && typeof store.eval === 'function'
     ? store as BoardStore & Parameters<typeof registerWebTrial>[1] : null;
   if (redis) registerWebTrial(app, redis);
