@@ -341,7 +341,7 @@ test("real ZEC payment via Trust is unavailable even though simulation supports 
   runInContext("state = { realFunds: true }", ctx);
   assert.equal(ctx.trustLink({ chain: "zcash", amount: "1", to: "example" }), null);
   assert.equal(ctx.payFrom("zcash").outside(), false);
-  assert.ok(ctx.trustLink({ chain: "litecoin", amount: "1", to: "example" }));
+  assert.equal(ctx.trustLink({ chain: "litecoin", amount: "1", to: "example" }), null);
 });
 
 test("public site never polls the local vault or posts wallet secrets", async () => {
@@ -447,4 +447,27 @@ test("public web uses the same-origin proxy and rejects incomplete or stale obse
     await assert.rejects(ctx.networkRead("dogecoin",receipt),/unverified/);
   ctx.location.hostname = "direct.example";
   assert.equal(ctx.exchangePath("/exchange/board/sync"),"/api/exchange/board/sync");
+});
+
+test("Trust Wallet DOGE/LTC links bind the exact escrow output and atomic amount", async () => {
+  const ctx = await exchangePage();
+  const { runInContext } = await import("node:vm");
+  runInContext("state = { realFunds:true }", ctx);
+  const before = Math.floor(Date.now()/1000) + 60;
+  for (const [chain, to, outputScript, asset] of [
+    ["dogecoin","9xUcdo2LAnFpZxzrkCSNq5vtVXJNdt2if3","a914"+"42".repeat(20)+"87","c3"],
+    ["litecoin","ltc1qgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpq6afjx4","0020"+"42".repeat(32),"c2"]
+  ]) {
+    const pay = { chain, to, outputScript, amount:"1500000001", before };
+    assert.equal(ctx.trustLink(pay),null);
+    assert.ok(await ctx.verifyTrustOutput(pay));
+    assert.equal(ctx.trustLink(pay),"https://link.trustwallet.com/send?asset="+asset+"&address="+to+"&amount=15.00000001");
+    assert.ok(Object.isFrozen(pay));
+    for (const change of [{amount:"-1"},{amount:"0"},{amount:"1e2"},{amount:1},{before:1},
+      {outputScript:"00"},{to:to+" "},{to:to+"a"},{data:"extra"}]) {
+      const bad = { ...pay, ...change };
+      assert.equal(await ctx.verifyTrustOutput(bad),false);
+      assert.equal(ctx.trustLink(bad),null);
+    }
+  }
 });

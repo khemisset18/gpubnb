@@ -273,8 +273,17 @@ class Guardian:
             # observer independently confirms the same spend at final depth.
             if not spend or not spend.get("txid") or len(side.views) != len(side.nodes):
                 return False
+            # UTXO observers can report the same transaction on competing
+            # forks. Keep watching until the funding output, inclusion height
+            # and current tip agree. This never delays the refund broadcast.
+            paired = side.chain in ("dogecoin", "litecoin")
+            if paired and (not side.agreed or not side.best.get("tipHash")):
+                return False
             for view in side.views:
                 seen = view["spends"].get(point)
+                if paired and (not seen or seen.get("height") != spend.get("height")
+                               or view["outputs"].get(point, {}).get("value") != side.amount):
+                    return False
                 if (not seen or seen.get("txid") != spend["txid"] or claimed(seen) != claimed(spend)
                         or side.conf(view, seen["height"]) < final_conf(side.chain)):
                     return False

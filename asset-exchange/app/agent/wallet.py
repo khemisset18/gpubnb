@@ -368,6 +368,9 @@ class Swap:
         if engine.payable and state["state"] == "running":
             side = engine.side[engine.own]
             to, call = side.spk.hex(), {}
+            if side.chain in ("dogecoin", "litecoin"):
+                # The UI independently decodes the payment address before exposing the QR.
+                call["outputScript"] = to
             if side.chain == "solana":  # no address to send to: see outside_deposit
                 to = self.terms["contracts"]["solana"]["address"]
             elif side.chain == "ethereum":

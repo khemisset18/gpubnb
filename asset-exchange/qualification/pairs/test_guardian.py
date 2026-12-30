@@ -167,6 +167,72 @@ class GuardianTest(unittest.TestCase):
         views["long"][1]["spends"][other]["pushes"] = [secret]
         self.assertEqual(tick()["state"], "settled")
 
+    def test_doge_ltc_refunds_without_wallet_in_both_directions(self):
+        from electrum_node import read_transaction
+        for long, short in (("dogecoin", "litecoin"), ("litecoin", "dogecoin")):
+            for party in ("alice", "bob"):
+                with self.subTest(long=long, party=party):
+                    self.check_offline_return(long, short, party, read_transaction)
+
+    def check_offline_return(self, long, short, party, decode):
+        terms = make_terms(long=long, short=short, secret_hash=b"\1" * 32,
+                           alice=self.alice.public, bob=self.bob.public, long_height=100,
+                           short_height=100, long_blocks=400, short_blocks=40)
+        leg, _ = guardian.legs_of(party)
+        chain = terms[leg]
+        point = self.points[leg]
+        lock = terms[leg + "Lock"]
+        bases = {"long": FakeNode(long), "short": FakeNode(short)}
+        dest = {k: (b"\x76\xa9\x14" + b"\x42" * 20 + b"\x88\xac" if n.chain == "dogecoin"
+                    else b"\x00\x14" + b"\x43" * 20) for k, n in bases.items()}
+        folder = self.root / (long + party)
+        package = guardian.prepare(terms, party, DirectSigner(getattr(self, party)), bases, self.points, dest)
+        guardian.Guardian.install(folder, package)
+        nodes, views, sent = {}, [], []
+        for k, base in bases.items():
+            nodes[k] = []
+            for _ in range(2):
+                node = FakeNode(base.chain)
+                view = {"tip": lock - 1, "tipHash": "same", "outputs": {}, "spends": {}}
+                if k == leg:
+                    view["outputs"][point] = {"height": 101, "value": terms[k + "Amount"]}
+                    views.append(view)
+                node.scan = lambda *args, v=view: v
+                node.send = lambda raw, c=base.chain: sent.append((c, raw)) or "accepted"
+                nodes[k].append(node)
+
+        def restart():
+            return guardian.Guardian(folder, None, nodes=nodes, patience=1).tick()["state"]
+
+        self.assertEqual(restart(), "watching")
+        for v in views:
+            v["tip"] = lock
+        self.assertEqual(restart(), "watching")
+        self.assertFalse(sent)
+        for v in views:
+            v["tip"] += 1
+        self.assertEqual(restart(), "watching")
+        self.assertEqual(len(sent), 2)
+        self.assertEqual(sent[0], sent[1])
+        self.assertEqual(sent[0][0], chain)
+        tx = decode(sent[0][1])
+        self.assertEqual(int.from_bytes(sent[0][1][-4:], "little"), lock)
+        self.assertEqual([(i["txid"], i["vout"]) for i in tx["vin"]], [point])
+        self.assertEqual([o["spk"] for o in tx["vout"]], [dest[leg].hex()])
+        self.assertIn(terms[leg + "Amount"] - tx["vout"][0]["value"], CHAINS[chain]["fees"])
+        paid = {"txid": tx["txid"], "height": lock + 2, "pushes": []}
+        for v in views:
+            v["tip"] = lock + 3 + guardian.final_conf(chain)
+            v["spends"][point] = paid
+        views[1]["tipHash"] = "fork"
+        self.assertEqual(restart(), "watching")
+        views[1]["tipHash"] = "same"
+        views[1]["spends"][point] = paid | {"height": lock + 3}
+        self.assertEqual(restart(), "watching")
+        views[1]["spends"][point] = paid
+        self.assertEqual(restart(), "refunded")
+        self.assertEqual(len(sent), 2)
+
     def test_a_courier_never_deposits(self):
         with self.assertRaisesRegex(Fail, "never deposits"):
             guardian.Courier(self.root / "courier").build(None, b"", "lock", 1, b"")

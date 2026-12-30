@@ -715,10 +715,26 @@ $("trust-coins").replaceChildren(...Object.keys(TRUST_COINS).filter(chain => cha
   el("button", { type: "button", class: "button button-secondary",
     "aria-label": "Simuler avec " + NAMES[chain], onclick: () => chooseTrustCoin(chain) }, draftCoins[chain])));
 
-function trustLink({ chain, to, amount, data }) {
+const verifiedOutputs = new WeakSet();
+async function verifyTrustOutput(pay) {
+  if (!pay || !["dogecoin","litecoin"].includes(pay.chain) || typeof pay.to !== "string" ||
+      pay.to !== pay.to.trim() || typeof pay.amount !== "string" || !/^[1-9][0-9]{0,18}$/.test(pay.amount) ||
+      pay.data !== undefined || !Number.isSafeInteger(pay.before) || pay.before * 1000 <= Date.now()) return false;
+  const script = await GPUbnbWallets.nativeScript(pay.chain, pay.to);
+  const contract = pay.chain === "dogecoin" ? /^a914[0-9a-f]{40}87$/ : /^0020[0-9a-f]{64}$/;
+  if (!script || !contract.test(script) || script !== pay.outputScript) return false;
+  Object.freeze(pay);
+  verifiedOutputs.add(pay);
+  return true;
+}
+function trustLink(pay) {
+  const { chain, to, amount, data } = pay;
+  if (["dogecoin","litecoin"].includes(chain) && (!verifiedOutputs.has(pay) ||
+      pay.before * 1000 <= Date.now() || decimals(chain) !== 8)) return null;
   if (!isReal() || chain === "zcash" || !Object.hasOwn(TRUST_COINS, chain)) return null;
-  const plain = units(amount, chain).replace(/[^\d,]/g, "").replace(",", ".");
-  return `https://link.trustwallet.com/send?asset=c${TRUST_COINS[chain]}&address=${encodeURIComponent(to)}&amount=${plain}${data ? `&data=${data}` : ""}`;
+  if (!/^[1-9][0-9]{0,49}$/.test(String(amount))) return null;
+  const plain = units(amount, chain).replace(/\u202f/g, "").replace(",", ".");
+  return `https://link.trustwallet.com/send?asset=c${TRUST_COINS[chain]}&address=${encodeURIComponent(to)}&amount=${plain}${data ? `&data=${encodeURIComponent(data)}` : ""}`;
 }
 const byPhone = (s) => { const link = trustLink(s.pay); return link && el("div", { class: "ex-phone" }, el("h3", {}, "Trust Wallet sur le téléphone"), GPUbnbQr.svg(link),
   el("p", { class: "ex-note" }, "Scannez ce code avec l'appareil photo du téléphone ou avec Trust Wallet. L'adresse et le montant se remplissent tout seuls : comparez-les avec cet écran avant de confirmer. S'il en manque un, n'envoyez pas et utilisez l'autre code.")); };
@@ -737,6 +753,9 @@ function payBoxConnected(s) {
 function payBox(s) {
   if (s.paymentPending || asked.has(s.id)) return el("div", { class: "ex-pay" },
     el("p", { class: "wait-text" }, "Demande de paiement en attente. Vérifiez l’historique de votre portefeuille. Ne payez pas une deuxième fois."));
+  if (isReal() && ["dogecoin","litecoin"].includes(s.pay.chain) &&
+      (s.phase !== "run" || s.cancelled || !trustLink(s.pay))) return el("p", { class: "ex-alert" },
+    "Contrat ou délai de paiement non vérifié. N’envoyez aucun fonds.");
   if (failures || s.pay.before * 1000 <= Date.now()) return el("p", { class: "ex-alert" },
     "Délai dépassé ou moteur inaccessible. N’envoyez pas de fonds.");
   if (["ethereum", "solana"].includes(s.pay.chain)) return payBoxConnected(s);
@@ -826,6 +845,17 @@ const DEALS = { REQUESTED: "En attente de la confirmation de l'autre personne", 
   DECLINED: "Refusé ou annulé avant tout dépôt", EXPIRED: "Sans réponse, expiré. Rien n'a été déposé", REFUSED: "Refusé par sécurité. Rien n'a été déposé" };
 const RESULTS = { settled: ["Échange réussi", "ok-text"], refunded: ["Remboursé", "wait-text"], unexposed: ["Terminé sans dépôt", "wait-text"], LOST: ["Pièces perdues — conservez les journaux", "bad-text"] };
 
+let paymentExpiry;
+function expirePaymentCards(live) {
+  clearTimeout(paymentExpiry);
+  const now = Date.now();
+  const deadlines = live.filter(s => s.pay && Number.isSafeInteger(s.pay.before))
+    .map(s => s.pay.before * 1000).filter(end => end > now);
+  if (!deadlines.length) return;
+  paymentExpiry = setTimeout(() => {
+    if (state?.vault === "ready" && state.swaps) drawSwaps();
+  }, Math.min(2147483647, Math.min(...deadlines) - now + 1));
+}
 function drawSwaps() {
   const { swaps, deals } = state;
   const asks = deals.filter((d) => d.status === "TO_CONFIRM");
@@ -844,7 +874,8 @@ function drawSwaps() {
     el("p", { class: "ex-note" }, `${DEALS[d.status]}. Rien n'est encore déposé.`),
     d.status === "REQUESTED" && el("div", { class: "ex-actions" }, el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/decline", { id: d.id }), "Demande annulée.") }, "Annuler ma demande"))); })]);
   const live = swaps.filter((s) => s.phase !== "done");
-  put("running", [live, outside.getSessions(), [...asked], Boolean(failures), live.map(s => !!s.pay && s.pay.before * 1000 <= Date.now())], () => live.map(card));
+  expirePaymentCards(live);
+  put("running", [live, isReal(), state.account?.id, state.profile, outside.getSessions(), [...asked], Boolean(failures), live.map(s => !!s.pay && s.pay.before * 1000 <= Date.now())], () => live.map(card));
   const closed = [...swaps.filter((s) => s.phase === "done").map((s) => ({ at: (s.endedAt ?? s.createdAt) * 1000, node: () => past(s) })),
     ...deals.filter((d) => ["DECLINED", "EXPIRED", "REFUSED"].includes(d.status)).map((d) => ({ at: d.at, node: () => el("tr", {}, el("td", {}, clock(d.at)),
       el("td", {}, d.side === "maker" ? money(d.giveAmount, d.give) : money(d.wantAmount, d.want)), el("td", {}, d.side === "maker" ? money(d.wantAmount, d.want) : money(d.giveAmount, d.give)), el("td", { class: "wait-text" }, d.reason ?? DEALS[d.status])) }))]
@@ -1000,9 +1031,16 @@ function draw() {
 async function refresh() {
   if (!localAgent()) { failures = 1; draw(); return; }
   try {
-    const response = await fetch("/api/state", { cache: "no-store", redirect: "error" });
+    const response = await fetch("/api/state", { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000) });
     const value = await response.json();
     if (!response.ok || value.mode !== (value.realFunds === true ? "REAL" : "TEST") || typeof value.realFunds !== "boolean") throw new Error("no local program");
+    if (value.realFunds) {
+      for (const swap of value.swaps ?? []) {
+        if (swap.pay && ["dogecoin","litecoin"].includes(swap.pay.chain)) {
+          swap.outputVerified = await verifyTrustOutput(swap.pay);
+        }
+      }
+    }
     outside.useRealNetworks(value.realFunds);
     if (!state && reader) {
       for (const session of reader.getSessions()) reader.disconnectWallet(session.key);
