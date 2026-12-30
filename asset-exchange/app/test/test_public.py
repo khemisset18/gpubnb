@@ -8,6 +8,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 os.environ["GPUBNB_NETWORKS"] = "public-test"
 APP = Path(__file__).resolve().parent.parent
@@ -50,6 +51,30 @@ class Node:
 
 
 class PublicTest(unittest.TestCase):
+    def test_loss_invalidates_a_fresh_receipt_without_stopping_the_watch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            key = "af" * 16 + "-bob"
+            package = {"version": 1}
+            common.write_json(root / "package.json", package)
+            keeper = watching.Keeper(root)
+            keeper.looked(key, package, None)
+
+            def status():
+                return keeper.receipt(key, root, "bc" * 16)["body"]
+
+            self.assertEqual(status()["status"], "active")
+            guard = SimpleNamespace(package=package, dir=root, tick=lambda: {"state": "LOST", "notes": []})
+            watcher = Watch.__new__(Watch)
+            watcher.keeper, watcher.guards = keeper, {key: guard}
+            watcher.lock, watcher.look_around = threading.Lock(), lambda: None
+            watcher.round()
+            self.assertIn("LOST", status()["problem"])
+            self.assertNotEqual(status()["status"], "active")
+            self.assertFalse((root / "over").exists())
+            self.assertIn(key, watcher.guards)
+
+
     def terms(self, long="bitcoin", short="ethereum", plan="rapide", **changes):
         with tempfile.TemporaryDirectory() as directory:
             keys = {}

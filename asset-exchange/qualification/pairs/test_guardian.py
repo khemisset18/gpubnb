@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import json
 import tempfile
 import unittest
@@ -113,6 +114,58 @@ class GuardianTest(unittest.TestCase):
         views[1]["spends"][point] = paid
         self.assertEqual(restart().tick()["state"], "refunded")
         self.assertEqual(len(sent), 2)
+
+    def test_offline_claim_after_restart_and_mixed_outcomes(self):
+        # The short deposit is claimed while Bob is offline. His guardian must
+        # remember it after restart, and distinguish a claim from a refund.
+        secret = b"trial-fixture".ljust(32, b".")
+        self.terms["secretHash"] = hashlib.sha256(secret).hexdigest()
+        folder = self.root / "offline-claim"
+        guardian.Guardian.install(folder, self.package())
+        nodes, views, sent = {}, {}, []
+        for leg, base in self.nodes.items():
+            nodes[leg], views[leg] = [], []
+            for _ in range(2):
+                node = FakeNode(base.chain)
+                view = {"tip": 110, "tipHash": "test-block",
+                        "outputs": {self.points[leg]: {"value": self.terms[leg + "Amount"], "height": 101}},
+                        "spends": {}}
+                node.scan = lambda *_args, current=view: current
+                node.send = lambda raw, chain=base.chain: sent.append((chain, raw)) or "accepted"
+                nodes[leg].append(node)
+                views[leg].append(view)
+
+        def tick():
+            return guardian.Guardian(folder, None, nodes=nodes, patience=1).tick()
+
+        own, other = self.points["short"], self.points["long"]
+        short_claim = {"txid": "short-claim", "height": 104, "pushes": [secret]}
+        for v in views["short"]:
+            v["spends"][own] = short_claim
+        self.assertTrue(tick()["secretSeen"])
+        # The observer temporarily loses the transaction after the restart.
+        for v in views["short"]:
+            v["spends"].clear()
+        for v in views["long"]:
+            v["tip"] += 1
+        self.assertEqual(tick()["state"], "watching")
+        self.assertTrue(sent)
+        self.assertTrue(all(chain == "bitcoin" for chain, _ in sent))
+
+        for v in views["short"]:
+            v["tip"] = 160
+            v["spends"][own] = short_claim
+        for v in views["long"]:
+            v["tip"] = 160
+            v["spends"][other] = {"txid": "long-refund", "height": 141, "pushes": []}
+        self.assertEqual(tick()["state"], "LOST")
+        self.assertNotIn("LOST", guardian.FINAL)
+        views["long"][0]["spends"][other] = {"txid": "long-claim", "height": 112, "pushes": [secret]}
+        self.assertEqual(tick()["state"], "watching")
+        views["long"][1]["spends"][other] = {"txid": "long-claim", "height": 112, "pushes": []}
+        self.assertEqual(tick()["state"], "watching")
+        views["long"][1]["spends"][other]["pushes"] = [secret]
+        self.assertEqual(tick()["state"], "settled")
 
     def test_a_courier_never_deposits(self):
         with self.assertRaisesRegex(Fail, "never deposits"):

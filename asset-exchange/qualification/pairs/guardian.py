@@ -262,6 +262,10 @@ class Guardian:
                 "notes": [n for n in notes if n]}
 
     def _state(self, own: Side, other: Side) -> str:
+        def claimed(spend):
+            return any(len(p) == 32 and hashlib.sha256(p).hexdigest() == self.terms["secretHash"]
+                       for p in spend["pushes"])
+
         def closed(side):
             point = side.lock()
             spend = side.spend_of(point) if point else None
@@ -271,7 +275,8 @@ class Guardian:
                 return False
             for view in side.views:
                 seen = view["spends"].get(point)
-                if not seen or seen.get("txid") != spend["txid"] or side.conf(view, seen["height"]) < final_conf(side.chain):
+                if (not seen or seen.get("txid") != spend["txid"] or claimed(seen) != claimed(spend)
+                        or side.conf(view, seen["height"]) < final_conf(side.chain)):
                     return False
             return True
 
@@ -288,8 +293,11 @@ class Guardian:
             return "nothing" if over else "watching"
         if not closed(own):
             return "watching"
-        spend = own.spend_of(mine)
-        if any(hashlib.sha256(p).hexdigest() == self.terms["secretHash"] for p in spend["pushes"] if len(p) == 32):
-            return "settled" if theirs and closed(other) else "watching"
-        return "refunded"
+        if not claimed(own.spend_of(mine)):
+            return "refunded"
+        if not theirs or not closed(other):
+            return "watching"
+        # Mirror Engine.state(). An opposite-leg refund is not a successful
+        # exchange. Keep observing this exceptional outcome across restarts.
+        return "settled" if claimed(other.spend_of(theirs)) else "LOST"
 

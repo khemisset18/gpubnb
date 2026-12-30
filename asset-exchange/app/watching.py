@@ -85,10 +85,11 @@ class Keeper:
     def admitted(folder: Path, number: int) -> None:
         write_json(folder / "number.json", number)
 
-    def looked(self, name: str, package: dict, problem: str | None) -> None:
+    def looked(self, name: str, package: dict, problem: str | None, *, invalidate: bool = False) -> None:
         """After each round of the guardian on this package."""
         with self.lock:
-            before = self.seen.get(name)
+            # A confirmed adverse outcome invalidates even a recent healthy receipt.
+            before = None if invalidate else self.seen.get(name)
             at = time.monotonic() if problem is None else before[1] if before and before[0] == digest(package) else None
             self.seen[name] = (digest(package), at, problem)
 

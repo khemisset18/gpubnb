@@ -164,7 +164,9 @@ class Watch:
         for key, guardian in list(self.guards.items()):
             try:
                 state = guardian.tick()
-                self.keeper.looked(key, guardian.package, self.problem(guardian))
+                problem = ("swap LOST: own deposit claimed, opposite deposit refunded"
+                           if state["state"] == "LOST" else self.problem(guardian))
+                self.keeper.looked(key, guardian.package, problem, invalidate=state["state"] == "LOST")
             except Exception as error:  # pylint: disable=broad-except
                 self.keeper.looked(key, guardian.package, f"{type(error).__name__}: {error}"[:200])
                 print(time.strftime("%H:%M:%S"), key, f"{type(error).__name__}: {error}"[:300], flush=True)
