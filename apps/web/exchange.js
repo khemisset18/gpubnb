@@ -839,8 +839,8 @@ async function requestPhonePayment(s, button) {
   const amount = money(s.pay.amount, s.pay.chain);
   const ok = await ask("Préparer un paiement réel de " + amount + " ?", [
     el("p", {}, "Le code ne sera affiché qu’une fois. Ne continuez que si vous n’avez pas déjà payé. Gardez le moteur ouvert pour la surveillance du dépôt."),
-    el("p", {}, "Sans dossier de remboursement transmis après la détection du dépôt, un gardien ne peut pas récupérer vos fonds."),
-    el("p", {}, "Si la fenêtre se ferme ou si la connexion se coupe, la réservation peut rester bloquée jusqu’à la fin de l’échange.")
+    el("p", {}, "Vous pouvez fermer l’onglet si le moteur local reste actif et déverrouillé. Il doit détecter le dépôt et signer le dossier de remboursement."),
+    el("p", {}, "Si le moteur s’arrête avant la signature, relancez-le et déverrouillez le portefeuille dès que possible. Ne payez pas à nouveau. Le QR seul ne garantit aucun remboursement.")
   ], "Réserver et afficher le code");
   if (!ok || !free()) return;
   asked.add(s.id);
