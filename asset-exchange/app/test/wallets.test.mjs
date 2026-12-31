@@ -579,3 +579,19 @@ test("phone QR is restricted to the active external contract on the real local e
   runInContext('state.swaps=[swap]; failures=1',ctx);
   assert.equal(valid(),false);
 });
+
+test("a previous guardian receipt never promises a refund after network loss", async () => {
+  const ctx = await exchangePage();
+  const { runInContext } = await import("node:vm");
+  const swap = {phase:"run", give:{chain:"dogecoin"}, refundMonitor:"observed"};
+  runInContext("failures = 0",ctx);
+  assert.match(ctx.refundStatus(swap),/confirmé le suivi/);
+  for(const [refundMonitor,expected] of [["pending",/non confirmée/],["awaiting",/Aucun dépôt/],
+      ["missing",/plus visible/],["spend",/Attendez/]]) {
+    assert.match(ctx.refundStatus({...swap,refundMonitor}),expected);
+  }
+  assert.equal(ctx.refundStatus({...swap,phase:"done"}),null);
+  assert.match(ctx.refundStatus({...swap,error:"offline"}),/interrompu/);
+  runInContext("failures = 1",ctx);
+  assert.match(ctx.refundStatus(swap),/interrompu/);
+});

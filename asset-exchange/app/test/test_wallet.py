@@ -163,6 +163,36 @@ class GuardianFirst(unittest.TestCase):
         self.assertEqual((said["status"], said["age"] > watching.FRESH), ("received", True), "the guardian does not claim it either")
         self.assertFalse(self.may(e), "the last good look is too old")
 
+    def test_external_payment_handoff_requires_fresh_receipt_for_exact_output(self):
+        s, e = self.swap("bob", "dogecoin", "litecoin", LOCK)
+        s.data.update(phase="run", outsideAttempt="reserved", createdAt=1)
+        s.terms.update(longAmount=100000000, shortAmount=200000000)
+        s.live = {"legs": {}, "at": time.time()}
+        self.hand(s, e)
+        self.assertIsNone(s.uncovered())
+        self.assertEqual(s.view()["refundMonitor"], "awaiting")
+        # Browser closed after payment. The wallet sees the deposit. The old
+        # active receipt only covers the other party's lock.
+        own = ("cc" * 32, 1)
+        s.live["legs"]["short"] = {"deposit": {"txid": own[0], "vout": 1}}
+        self.assertEqual(s.view()["refundMonitor"], "pending")
+        e.side["short"] = side(False, own)
+        self.hand(s, e, look=False)
+        self.assertEqual(s.view()["guardians"][0]["state"], "unknown")
+        self.assertIsNotNone(s.uncovered())
+        self.places[0].look()
+        self.assertIsNone(s.uncovered())
+        self.assertEqual(s.view()["refundMonitor"], "observed")
+        with mock.patch.object(module.time, "monotonic", return_value=time.monotonic() + watching.FRESH + 1):
+            self.assertEqual(s.view()["refundMonitor"], "pending")
+        s.live["legs"]["short"]["deposit"]["vout"] = 2
+        self.assertEqual(s.view()["refundMonitor"], "pending")
+        s.live["legs"].clear()
+        self.assertEqual(s.view()["refundMonitor"], "missing")
+        self.places[0].start()
+        self.assertIsNotNone(s.uncovered())
+        self.assertEqual(s.view()["guardians"][0]["state"], "received")
+
     def test_a_guardian_that_hangs_does_not_delay_the_swap(self):
         s, e = self.swap("bob", "bitcoin", "litecoin", LOCK)
         self.hand(s, e)

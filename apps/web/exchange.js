@@ -1045,10 +1045,23 @@ function late(notes) {
   if (/the last block is|age of the last block/.test(text)) return "Un réseau n'a pas confirmé de bloc récent. L'échange attend le prochain : rien de nouveau n'est risqué en attendant.";
   return "";
 }
+function refundStatus(s) {
+  if (s.phase !== "run" || !["litecoin", "dogecoin"].includes(s.give.chain)) return null;
+  if (failures || s.error) return "Suivi interrompu. Gardez le moteur ouvert et ne répétez pas le paiement.";
+  switch (s.refundMonitor) {
+    case "awaiting": return "Paiement demandé. Aucun dépôt vérifié pour le moment. Gardez le moteur ouvert et ne payez pas une deuxième fois.";
+    case "missing": return "Le dépôt connu n’est plus visible. La surveillance doit continuer. Ne renvoyez pas de fonds.";
+    case "spend": return "Une dépense du dépôt a été détectée. Attendez la confirmation du réseau.";
+    case "pending": return "Prise en charge du dépôt non confirmée. Gardez le moteur ouvert pour permettre la récupération.";
+    case "observed": return "Les gardiens ont confirmé le suivi de ce dépôt. Le remboursement reste soumis au délai, au réseau et à leur disponibilité.";
+    default: return null;
+  }
+}
 function card(s) {
   const mine = s.legs[s.own];
   const left = mine ? (mine.lock - mine.tip) * s.secondsPerBlock[s.own] : null;
-  const states = s.guardians ?? [];
+  const monitor = refundStatus(s);
+  const states = failures ? [] : s.guardians ?? [];
   const active = states.filter((g) => g.state === "active").length;
   const guardLine = { active: "suivi actif", received: "dossier reçu, mais pas suivi en ce moment", over: "échange terminé pour lui", unknown: "état inconnu" };
   const why = /no coins for the network fee/.test(states.map((g) => g.why).join()) ? "Le gardien n'a plus de pièces pour payer les frais de réseau : envoyez-lui-en, son adresse est dans la fenêtre de démarrage."
@@ -1057,20 +1070,20 @@ function card(s) {
   const risk = s.phase === "run" && mine?.deposit && !mine.spend && (s.role === "bob"
     ? "Risque qui reste : si cet ordinateur et tous les gardiens s'arrêtent en même temps, l'autre personne peut prendre vos pièces sans que vous receviez les siennes."
     : "Si cet ordinateur et tous les gardiens s'arrêtent, vos pièces attendent : le remboursement se fait au retour.");
-  const guard = !states.length || active < states.length ? null : s.guarded.length === 2 && s.role === "bob" ? "Le gardien peut terminer l'échange à votre place, même si cet ordinateur s'éteint."
+  const guard = monitor || !states.length || active < states.length ? null : s.guarded.length === 2 && s.role === "bob" ? "Le gardien peut terminer l'échange à votre place, même si cet ordinateur s'éteint."
     : s.guarded.includes(s.own) ? "Le gardien suit ce dépôt. Le remboursement dépend du réseau et de sa disponibilité après le délai." : mine?.deposit ? "Laissez cet ordinateur allumé : le gardien n'a pas encore pris le relais." : null;
   const text = s.cancelled && !mine?.deposit ? "Annulation en cours." : s.phase === "prepare" ? "Préparation des frais de réseau."
     : s.phase === "sweep" ? "Échange terminé, dernières pièces en route vers votre portefeuille." : s.phase === "payout" ? s.returning ? "Échange non abouti. Vos pièces repartent vers l'adresse de remboursement que vous avez donnée." : "Échange réussi. Vos pièces partent vers l'adresse que vous avez donnée." : null;
   return el("article", { class: "ex-card ex-swap" },
     el("header", {}, el("h2", {}, `${money(s.give.amount, s.give.chain)} contre ${money(s.get.amount, s.get.chain)}`), el("span", { class: "when" }, `Commencé ${clock(s.createdAt * 1000)}`)),
-    steps(s), s.pay && payBox(s), text && el("p", { class: "ex-note" }, text), guard && s.phase === "run" && el("p", { class: "ex-note" }, guard),
+    steps(s), monitor && el("p", { class: s.refundMonitor === "observed" && !failures && !s.error ? "ex-note" : "ex-alert", role:"status" }, monitor), !monitor && s.pay && payBox(s), text && el("p", { class: "ex-note" }, text), guard && s.phase === "run" && el("p", { class: "ex-note" }, guard),
     s.phase === "run" && states.length > 0 && el("p", { class: active === states.length ? "ex-note" : "ex-note wait-text" },
       states.map((g, i) => `Gardien${states.length > 1 ? ` ${i + 1}` : ""} : ${guardLine[g.state] ?? "pas encore interrogé"}`).join(" · ")),
     waits && el("p", { class: "ex-note wait-text" }, `${waits} ${why}`), risk && el("p", { class: "ex-note" }, risk),
     mine?.deposit && !mine.spend && left !== null && el("p", { class: "ex-note" }, left > 0 ? `Remboursement possible dans environ ${duration(Math.ceil(left / 60) * 60)}, selon le réseau.` : "Délai atteint. Le remboursement reste à confirmer sur le réseau."),
     s.phase === "run" && late(s.notes) && el("p", { class: "ex-note wait-text" }, late(s.notes)),
     s.error && el("p", { class: "ex-note wait-text" }, `Attente : ${s.error}`),
-    !mine?.deposit && !s.cancelled && !["sweep", "payout"].includes(s.phase) && el("div", { class: "ex-actions" }, el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/swap/cancel", { id: s.id }), "Annulation demandée. Vous ne déposerez rien.") }, "Annuler avant mon dépôt")));
+    !monitor && !s.paymentPending && !mine?.deposit && !s.cancelled && !["sweep", "payout"].includes(s.phase) && el("div", { class: "ex-actions" }, el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/swap/cancel", { id: s.id }), "Annulation demandée. Vous ne déposerez rien.") }, "Annuler avant mon dépôt")));
 }
 
 // --- wallet and networks ---------------------------------------------------------------------

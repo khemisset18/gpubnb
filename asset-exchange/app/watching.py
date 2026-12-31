@@ -145,9 +145,18 @@ class Guard:
 
     def state(self, name: str, package: str) -> tuple[str, str | None]:
         """("active" | "received" | "over" | "unknown", why) for exactly this package, now."""
+        status, why, _ = self.observation(name, package)
+        return status, why
+
+    def observation(self, name: str, package: str) -> tuple[str, str | None, float]:
+        """Keep the original freshness deadline, even when the UI polls later."""
+        began = time.monotonic()
         body = self._question({"op": "guard-state", "id": name})
         if body["package"] != package:
-            return "unknown", "it does not have this package"
-        if body["status"] == "active" and not (type(body["age"]) is int and body["age"] + body["took"] <= FRESH):
-            return "received", "its last look at the chains is too old"
-        return body["status"], body["problem"]
+            return "unknown", "it does not have this package", 0.0
+        if body["status"] != "active":
+            return body["status"], body["problem"], 0.0
+        age = body["age"]
+        if type(age) is not int or age < 0 or age + body["took"] >= FRESH:
+            return "received", "its last look at the chains is too old", 0.0
+        return "active", body["problem"], began + FRESH - age

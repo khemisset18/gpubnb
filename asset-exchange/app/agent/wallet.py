@@ -411,6 +411,8 @@ class Swap:
             made = {"points": points, "hash": digest(package), "number": (made or {}).get("number", 0) + 1}
             write_json(self.dir / "package.json", package)
             self.save(package=made)
+            # Do not let the previous acknowledgement cover the new deposit.
+            self.asked = 0.0
         if made is None:
             return
         name, given = f"{self.id}-{self.role}", dict(self.data.get("given") or {})
@@ -453,15 +455,32 @@ class Swap:
         reasons = []
         for guard in guards:
             try:
-                state, why = guard.state(f"{self.id}-{self.role}", made["hash"])
+                state, why, until = guard.observation(f"{self.id}-{self.role}", made["hash"])
             except Fail as error:  # silent, or an answer that proves nothing
                 state, why = "unknown", str(error)[:200]
-            self.watched[guard.place] = {"state": state, "why": why, "at": time.time()}
+                until = 0.0
+            if self.data.get("package") != made:
+                return "guardian package changed"
+            self.watched[guard.place] = {"state": state, "why": why, "at": time.time(),
+                                         "hash": made["hash"], "until": until, "identity": guard.public}
             if state == "unknown" and why == "it does not have this package":
                 self.lost.add(guard.place)  # it is given again at the next look
             if state != "active":
                 reasons.append(f"{guard.place}: {state}{f' ({why})' if why else ''}")
+        if not reasons and not all(self._guardian_view(g)["state"] == "active" for g in guards):
+            return "guardian receipt expired during verification"
         return "; ".join(reasons) or None
+
+    def _guardian_view(self, guard) -> dict:
+        record = self.watched.get(guard.place) or {}
+        made = self.data.get("package") or {}
+        result = {"place": guard.place, "state": "unknown", "why": None, "at": None}
+        if not made or record.get("hash") != made["hash"] or record.get("identity") != guard.public:
+            return result
+        result.update({k: record[k] for k in ("state", "why", "at")})
+        if result["state"] == "active" and time.monotonic() >= record["until"]:
+            result.update(state="received", why="its last look at the chains is too old")
+        return result
 
     def _ask_guardians(self) -> None:
         """During the swap too: the user must know when nobody looks after it any more. Aside, so that a guardian that
@@ -478,7 +497,7 @@ class Swap:
                     "final": final_conf(side.chain), "deposit": None, "spend": None}
             if point:
                 seen = side.best["outputs"][point]["height"]
-                view["deposit"] = {"txid": point[0], "confirmations": self._depth(side, seen)}
+                view["deposit"] = {"txid": point[0], "vout": point[1], "confirmations": self._depth(side, seen)}
                 spend = side.spend_of(point)
                 if spend:
                     view["spend"] = {"txid": spend["txid"], "confirmations": self._depth(side, spend["height"]),
@@ -606,9 +625,32 @@ class Swap:
             self.save(cancelled=True)
             return self.view()
 
+    def _refund_monitor(self, own: str, guardians: list) -> str | None:
+        if self.terms[own] not in ("litecoin", "dogecoin") or self.data["phase"] != "run":
+            return None
+        leg = (self.live.get("legs") or {}).get(own) or {}
+        deposit = leg.get("deposit")
+        made = self.data.get("package") or {}
+        point = made.get("points", {}).get(own)
+        if not deposit:
+            if point:
+                return "missing"
+            return "awaiting" if self.data.get("outsideAttempt") else None
+        if self.live.get("error") or not 0 <= time.time() - self.live.get("at", 0) < 4 * TICK + 10:
+            return "pending"
+        if leg.get("spend"):
+            return "spend"
+        if point != [deposit["txid"], deposit.get("vout")] or not guardians:
+            return "pending"
+        if not all(g["state"] == "active" and not g["why"] and
+                   self.data.get("given", {}).get(g["place"]) == made["hash"] for g in guardians):
+            return "pending"
+        return "observed"
+
     def view(self) -> dict:
         d = self.data
         own, other = self.legs()
+        guardians = [self._guardian_view(g) for g in self.wallet.hub.guards]
         return {"id": self.id, "role": self.role, "phase": "done" if d["phase"] == "late" else d["phase"], "outside": bool(d.get("outside")),
                 "paymentPending": bool(d.get("outsideAttempt")), "pay": self.live.get("pay"), "onContract": bool(d.get("onContract")), "state": self.live.get("state") or d.get("state") or "running",
                 "createdAt": d["createdAt"], "endedAt": d.get("endedAt"), "cancelled": bool(d.get("cancelled")), "recovered": bool(d.get("recovered")),
@@ -616,8 +658,7 @@ class Swap:
                 "peer": d.get("peer"), "give": {"chain": self.terms[own], "amount": str(self.terms[own + "Amount"])},
                 "get": {"chain": self.terms[other], "amount": str(self.terms[other + "Amount"] - EXTRA.get(self.terms[other], 0))},
                 "own": own, "legs": self.live.get("legs") or d.get("legs") or {}, "guarded": sorted(d.get("guarded") or {}),
-                "guardians": [{"place": g.place, **{k: (self.watched.get(g.place) or {}).get(k) for k in ("state", "why", "at")}}
-                              for g in self.wallet.hub.guards],
+                "guardians": guardians, "refundMonitor": self._refund_monitor(own, guardians),
                 "notes": self.live.get("notes") or [], "error": self.live.get("error"),
                 "secondsPerBlock": {leg: CHAINS[self.terms[leg]]["seconds"] / SPEED if self.terms[leg] != "solana" else 1
                                     for leg in ("long", "short")}}
