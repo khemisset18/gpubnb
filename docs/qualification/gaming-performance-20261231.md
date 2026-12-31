@@ -157,3 +157,6 @@ qui sort du site (essai local, sans les octets du chiffrement) :
 
 Essais simulés : navigateur, jeu libre et site sur le même PC. Pas vérifié : deux PC sur deux connexions Internet
 différentes, ni Muck avec cette version. Certaines connexions (mobile, entreprise) refusent la liaison directe.
+
+Image publiée avec ce fonctionnement : `sha256:304071feea529ab6a133c760115979dd47812e7e523dce7409d310cb16baf2ee` (fabrication 53000895254). Location locale complète avec elle : 59 à 60
+images/s en direct, 59 à 60 avec le site arrêté, secours en 2 s, liaison revenue en 7 s.

@@ -1,6 +1,6 @@
-Licence report, image ghcr.io/khemisset18/gpubnb-gaming@sha256:eab4c3bafc2f5c1308f84c62ff2c7baec51842085fc8ec37aaeca1b67e20746f
-Built from workspaces/gaming-steam at 75d20912d283428a08523b6991d46fea1f196923 by .github/workflows/workspace-gaming-image.yml
-(run 52983860734), whose scan step for HIGH and CRITICAL vulnerabilities passed.
+Licence report, image ghcr.io/khemisset18/gpubnb-gaming@sha256:304071feea529ab6a133c760115979dd47812e7e523dce7409d310cb16baf2ee
+Built from workspaces/gaming-steam at 9335a9f355a75c6900b257bffd38da270c540a2e by .github/workflows/workspace-gaming-image.yml
+(run 53000895254), whose scan step for HIGH and CRITICAL vulnerabilities passed.
 
 Content, read in the published image on 2026-12-31:
 - Ubuntu 24.04.5: 592 packages (amd64 and i386), none from multiverse, restricted, non-free or contrib.
