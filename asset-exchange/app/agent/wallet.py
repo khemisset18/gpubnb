@@ -42,7 +42,7 @@ from swap_engine import (FAST, SLOW, Engine, JournalCorrupt, check_terms, claim_
 import destination  # noqa: E402
 import safety  # noqa: E402
 from vault import DUST, MAX_INPUTS, UTXO, network_fee  # noqa: E402
-from watching import digest, oldest  # noqa: E402
+from watching import Keeper, digest, oldest  # noqa: E402
 
 FINAL = ("settled", "refunded", "unexposed", "LOST")
 
@@ -401,7 +401,9 @@ class Swap:
         made = self.data.get("package")
         # Ethereum and Solana refunds need no signature: Alice's package leaves before her deposit does. Waiting to see
         # the deposit would leave it unguarded if her computer stopped between the two.
-        early = self.role == "alice" and self.terms["long"] in ACCOUNT_CHAINS and made is None
+        early = self.role == "alice" and made is None and (
+            self.terms["long"] in ACCOUNT_CHAINS or
+            (self.data.get("outside") and self.terms["long"] in ("dogecoin", "litecoin")))
         points = (made["points"] if made else {}) | points  # a server that is silent now takes nothing back
         package = None
         if (points or early) and (made is None or points != made["points"] or (package := self._package(made)) is None):
@@ -421,6 +423,12 @@ class Swap:
         if late:
             package = package or self._package(made)
             proof = self.wallet.vault({"op": "guard-proof", "id": self.id, "number": made["number"], "package": made["hash"]})
+            own = self.legs()[0]
+            if self.data.get("outsideQr") and own in points and self.terms[own] in ("dogecoin", "litecoin"):
+                # Persist the exact authorization before the first network call.
+                # A locked restart can deliver it but cannot sign or fund anything.
+                self.save(refundDelivery={"profile": PROFILE, "hash": made["hash"], "number": made["number"],
+                                          "proof": proof, "targets": {g.place: g.public for g in self.wallet.hub.guards}})
         for guard in late:
             began = time.monotonic()
             try:
@@ -557,7 +565,7 @@ class Swap:
             require(self.engine is not None and self.live.get("pay") and self.data.get("outside")
                     and not self.data.get("cancelled"), "not the moment to pay this swap")
             own, other = self.legs()
-            needs_cover = self.role == "bob" or self.terms[own] in ACCOUNT_CHAINS
+            needs_cover = self.role == "bob" or self.terms[own] in ACCOUNT_CHAINS or self.terms[own] in ("dogecoin", "litecoin")
             package = self.data.get("package")
         if needs_cover:
             require(package and self.uncovered() is None, "outside payment guardian unavailable")
@@ -585,7 +593,7 @@ class Swap:
             require(min(pay["before"], expected["before"]) > time.time(), "not the moment to pay this swap")
             attempt = os.urandom(16).hex()
             # A scan has no reliable rejection callback and cannot be reissued.
-            self.save(outsideAttempt=attempt, outsideQr=phone)
+            self.save(outsideAttempt=attempt, outsideQr=phone, shown=phone or bool(self.data.get("shown")))
             return {**result, "attempt": attempt}
 
     def refused_payment(self, attempt: str) -> dict:
@@ -616,6 +624,7 @@ class Swap:
 
     def cancel(self):
         with self.lock:
+            require(not self.data.get("outsideQr"), "external payment already requested")
             journal = self.dir / "journal.jsonl"
             require(self.data["phase"] in ("prepare", "run") and not self.data.get("recovered") and not (journal.exists() and '"FUND"' in journal.read_text()),
                     "too late to cancel: the deposit is signed; it comes back by itself if the other party stops")
@@ -1221,18 +1230,66 @@ class Wallet:
         raise Fail("unknown operation")
 
 
+def retry_signed_refunds(root: Path, hub, stop: threading.Event):
+    """Read-only recovery while the vault is locked. No vault call and no payment API."""
+    for folder in (root / "swaps").glob("*"):
+        if stop.is_set():
+            return
+        if not re.fullmatch(r"[a-f0-9]{32}", folder.name) or folder.is_symlink():
+            continue
+        try:
+            swap = Swap(None, folder)
+            data = swap.data
+            pending = data.get("refundDelivery")
+            if not pending or data["phase"] != "run" or not data.get("outsideQr") or pending["profile"] != PROFILE:
+                continue
+            made = data["package"]
+            own = swap.legs()[0]
+            package = swap._package(made)
+            if (not package or package["party"] != swap.role or package["terms"] != swap.terms
+                    or swap.terms[own] not in ("dogecoin", "litecoin") or own not in package["points"]
+                    or pending["hash"] != made["hash"] or pending["number"] != made["number"]):
+                continue
+            name = f"{swap.id}-{swap.role}"
+            Keeper.admit(name, folder, {"package": package, "proof": pending["proof"], "number": made["number"]})
+            for guard in hub.guards:
+                if stop.is_set():
+                    return
+                if not guard.public or pending["targets"].get(guard.place) != guard.public:
+                    continue
+                try:
+                    state, _ = guard.state(name, made["hash"])
+                    if state == "unknown" and not stop.is_set():
+                        guard.give(name, package, made["number"], pending["proof"])
+                except Fail:
+                    continue  # another guardian may still be reachable
+        except (Fail, OSError, ValueError, TypeError, KeyError, AttributeError):
+            continue  # one damaged swap must not stop recovery for the others
+
+
+def recover_while_locked(root, hub, stop):
+    while not stop.is_set():
+        retry_signed_refunds(root, hub, stop)
+        stop.wait(30)
+
+
 def main():
     os.umask(0o077)
     root = Path(sys.argv[1])
     held = alone(root / "wallet.lock")  # noqa: F841
     leave_with_parent()
+    hub = hublink.Hub(Path(sys.argv[2]))
+    stop = threading.Event()
+    recovery = threading.Thread(target=recover_while_locked, args=(root, hub, stop), daemon=True)
+    recovery.start()
     while True:  # both programs start together
         try:
             ask(root / "vault" / "vault.sock", {"op": "wallet"})
             break
         except Fail:  # not started, or still locked
             time.sleep(0.3)
-    wallet = Wallet(root, hublink.Hub(Path(sys.argv[2])))
+    stop.set()
+    wallet = Wallet(root, hub)
     threading.Thread(target=wallet.run, daemon=True).start()
     print("ready", flush=True)
     serve(root / "wallet.sock", wallet.answer)

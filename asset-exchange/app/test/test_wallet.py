@@ -163,6 +163,17 @@ class GuardianFirst(unittest.TestCase):
         self.assertEqual((said["status"], said["age"] > watching.FRESH), ("received", True), "the guardian does not claim it either")
         self.assertFalse(self.may(e), "the last good look is too old")
 
+    def test_first_external_payer_preflights_guardian_before_qr(self):
+        s, e = self.swap("alice", "dogecoin", "litecoin")
+        s.data.update(outside=True, phase="run")
+        s.live = {}
+        self.hand(s, e, look=False)
+        self.assertEqual(s.data["package"]["points"], {})
+        self.assertIsNotNone(s.uncovered())
+        self.places[0].look()
+        self.assertIsNone(s.uncovered())
+        self.assertIsNone(s._refund_monitor("long", []))
+
     def test_external_payment_handoff_requires_fresh_receipt_for_exact_output(self):
         s, e = self.swap("bob", "dogecoin", "litecoin", LOCK)
         s.data.update(phase="run", outsideAttempt="reserved", createdAt=1)
@@ -821,13 +832,37 @@ class LateDeposit(unittest.TestCase):
                             "package": package}
 
                 initial = request(1, {"long": LOCK})
-                late = request(2, {"long": LOCK, "short": point})
+                watch = Watch(root, nodes)
+                watch.answer(initial)
+                # The browser has closed. Simulate failure before the first
+                # guardian accepts the signed update made by the local engine.
+                folder = root / "swaps" / ID
+                folder.mkdir(parents=True)
+                module.write_json(folder / "swap.json", {
+                    "role": "bob", "phase": "run", "terms": terms, "outsideQr": True,
+                    "outside": True, "outsideAttempt": "reserved", "package": {
+                        "points": initial["package"]["points"], "number": 1,
+                        "hash": watching.digest(initial["package"])}})
+                guard = watching.Guard(mock.Mock(side_effect=Unreachable("offline")), watch.keeper.public, "first")
+                hub = Fake(guards=[guard])
+                def sign(r):
+                    return key.sign(watching.proof_digest(name, r["number"], r["package"]))[:-1].hex()
+                swap = module.Swap(Fake(hub=hub, vault=sign), folder)
+                engine = Fake(side={"long": side(False, LOCK), "short": side(False, point)},
+                              signer=DirectSigner(key), dest=destinations, journal=Fake(last=lambda _: None), notes=[])
+                for leg in legs:
+                    engine.side[leg].nodes = [legs[leg]]
+                swap._give_to_guardian(engine)
+                self.assertTrue(engine.notes)
+                saved = json.loads((folder / "swap.json").read_text())
+                late = {"op": "guard", "id": name, "number": 2, "nonce": "12"*16,
+                        "proof": saved["refundDelivery"]["proof"],
+                        "package": json.loads((folder / "package.json").read_text())}
+                del swap, engine, sign
                 partial = request(2, {"long": LOCK, "short": point}, incomplete=True)
                 conflict = request(1, {"long": LOCK, "short": point})
                 replacement = request(3, {"long": LOCK, "short": ("cc"*32, 0)})
                 del key
-                watch = Watch(root, nodes)
-                watch.answer(initial)
                 watch.round()
                 over = root / "guards" / name / "over"
                 self.assertEqual(over.read_text(), "nothing")
@@ -840,15 +875,26 @@ class LateDeposit(unittest.TestCase):
                     node.view["outputs"][point] = {"height": 790, "value": terms["shortAmount"]}
                 with self.assertRaises(module.Fail):
                     watch.answer(conflict)
+                guard.ask = mock.Mock(side_effect=watch.answer)
+                stop = threading.Event()
+                for change in ({"hash": "00"}, {"proof": "00"}, {"targets": {}}, {"profile": "unrelated"}):
+                    module.write_json(folder / "swap.json", saved | {"refundDelivery": saved["refundDelivery"] | change})
+                    module.retry_signed_refunds(root, hub, stop)
+                guard.ask.assert_not_called()
+                module.write_json(folder / "swap.json", saved)
                 if short == "litecoin":
                     # Simulate termination after the signed package is durable,
                     # before clearing the previous no-deposit result.
                     with mock.patch.object(watch, "_resume", side_effect=InterruptedError):
-                        with self.assertRaises(InterruptedError):
-                            watch.answer(late)
+                        module.retry_signed_refunds(root, hub, stop)
                     self.assertTrue(over.exists())
                     watch = Watch(root, nodes)
                     self.assertIn(name, watch.guards)
+                    guard.ask.side_effect = watch.answer
+                module.retry_signed_refunds(root, hub, stop)
+                module.retry_signed_refunds(root, hub, stop)
+                self.assertFalse(over.exists())
+                self.assertEqual(sum(call.args[0]["op"] == "guard" for call in guard.ask.call_args_list), 1)
                 self.assertEqual(watch.answer(late)["receipt"]["body"]["status"], "received")
                 with self.assertRaises(module.Fail):
                     watch.answer(conflict)
@@ -979,6 +1025,8 @@ class ExternalPrompt(unittest.TestCase):
                 s.uncovered.return_value = None
                 attempt = s.begin_payment(pay, "trust-qr")["attempt"]
                 reopened = self.opened()
+                with self.assertRaises(module.Fail):
+                    reopened.cancel()
                 with self.assertRaises(module.Fail):
                     reopened.refused_payment(attempt)
                 with self.assertRaises(module.Fail):
