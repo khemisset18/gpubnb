@@ -36,7 +36,7 @@ Compression VP8 : 74 à 92 % du temps, environ 21 ms par image. Capture et coule
 - Son : 20 à 80 ms d'avance selon la liaison, au lieu de 80 ms. Testé seul.
 - Fin de location annoncée comme telle. Pas encore vue dans une vraie location.
 
-Coupures simulées : les connexions meurent sans prévenir et les nouvelles restent sans réponse. Objectif de 3 s atteint chez le locataire, pas toujours chez le propriétaire : après une coupure de 5 s, le Host met encore 6 à 8 s à être sûr que la liaison est morte.
+Coupures simulées : les connexions meurent sans prévenir et les nouvelles restent sans réponse. Objectif de 3 s atteint en général, pas toujours : voir la dernière série plus bas.
 
 ## Défauts de cette branche trouvés par le banc complet, puis corrigés
 
@@ -74,8 +74,38 @@ Muck, sans effets, Chrome fermé. Netteté mesurée sur 60 images de jeu enregis
 - Muck lance 7 ouvriers Unity qui se réveillent 2 900 fois par seconde chacun. Avec un seul : processeur 287 → 220 % sans effets, 280 → 206 % avec. En charge, 1 à 3 images/s de plus seulement.
 - Banc complet, vrai navigateur, Extreme Tux Racer, VP9 : 40 à 53 images/s, délai médian 9 ms, p90 20 à 23 ms.
 
+## Essais de 12 h 40 à 14 h, version finale de la branche
+
+Muck en vraie partie (photo au début et à la fin de chaque série), un ouvrier, sans effets, 15 000 demandés, en mouvement, une série chacune :
+
+| | Images/s envoyées | 1 % low | Pauses de plus de 100 ms |
+|---|---|---|---|
+| 720p, ligne régulière | 55 à 61 | 15 à 34 | 1 en 30 s |
+| 720p, ligne irrégulière (simulée) | 54 à 58 | 9 à 13 | 8 en 40 s |
+| 720p, PC chargé, 12 000 demandés | 42 à 44, après retour automatique à VP8 | 10 à 14 | 3 en 30 s |
+| 1080p | 33, après retour automatique à VP8 | 23 à 24 | 0 en 20 s |
+
+Banc complet, Extreme Tux Racer, ligne du propriétaire limitée (médiane des relevés, un essai par case) :
+
+| Ligne | Ancienne image (VP8) | Nouvelle (VP9) |
+|---|---|---|
+| 3 Mbit/s | 30 images/s, délai p90 93 ms | 42 images/s, p90 67 ms |
+| 8 Mbit/s | 50 images/s, p90 64 à 83 ms | 47 images/s, p90 75 à 95 ms |
+
+Coupures, avant puis après la surveillance plus rapide (un essai chacun), en secondes après le retour du réseau :
+
+| | Locataire 5 s | Locataire 15 s | Propriétaire 5 s | Propriétaire 15 s | Propriétaire 40 s |
+|---|---|---|---|---|---|
+| Avant | 3,2 | 3,0 | 9,4 | 2,6 | 1,5 |
+| Après | 2,6 | 2,6 | 2,0 | 4,3 | 2,0 |
+
+- Chaleur : même essai commencé juste après une carte à 94 °C, 12 à 29 images/s et 1 Mbit/s ; commencé à 71 °C, 48 à 58 images/s et 11 Mbit/s.
+- Mesures annulées : une série de 24 minutes et ses suites avaient été faites sur le menu de Muck, plus léger que la partie.
+- Une longue session en vraie partie n'est pas prouvée : lors d'un essai de 8 minutes le personnage est mort vers la troisième. Deux minutes valables, 58 et 62 images/s.
+
 ## Reste à faire
 
+- Longue session en vraie partie ; comportement quand la carte dépasse 90 °C.
 - Essai réel avec le second PC : images reçues, décodage, souris, son, reprise.
 - Avertir le propriétaire quand son PC est trop occupé ; diagnostic avant location ; modes de qualité.
 - Liaison directe : fragments de 8, 12 et 16 Kio, pertes, RTP natif comparé au canal de données.
