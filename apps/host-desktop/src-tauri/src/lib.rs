@@ -645,11 +645,12 @@ fn start_mining_thermal_monitor(app: tauri::AppHandle) {
         if process.status != miner_process::MinerProcessStatus::Running {
             continue;
         }
-        let Ok(temperature) = mining_thermal_guard::read_native_temperature() else {
-            continue;
-        };
         let thermal_safety = app.state::<MiningThermalSafetyState>();
-        if thermal_safety.observe(temperature) == Ok(true) {
+        let must_stop = match mining_thermal_guard::read_native_temperature() {
+            Ok(temperature) => thermal_safety.observe(temperature),
+            Err(_) => thermal_safety.unreadable(),
+        };
+        if must_stop == Ok(true) {
             let _ = mining.thermal_safety_stop();
         }
     });

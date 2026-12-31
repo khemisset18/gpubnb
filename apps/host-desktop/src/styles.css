@@ -109,6 +109,8 @@ h2 { margin-bottom: 0; font-size: 1.28rem; }
 .catalog-card-heading > div { display: flex; align-items: center; gap: 10px; }
 .catalog-validation { padding: 5px 8px; border-radius: 999px; background: #173b2b; color: #7be6ad; font-size: .68rem; font-weight: 900; white-space: nowrap; }
 .catalog-card h3 { margin: 0; font-size: 1.05rem; }
+.mining-notice { margin: 12px 0; color: #a9b6cc; font-size: .82rem; line-height: 1.45; }
+.mining-notice strong { color: #ffd78a; }
 .coin-symbol { display: grid; place-items: center; min-width: 45px; height: 34px; padding: 0 8px; border-radius: 10px; background: #263e6c; color: #d8e5ff; font-size: .75rem; font-weight: 900; }
 .catalog-state { padding: 5px 8px; border-radius: 999px; background: #263247; color: #bdc9dc; font-size: .7rem; font-weight: 900; white-space: nowrap; }
 .catalog-card.verified .catalog-state { background: #173b2b; color: #7be6ad; }

@@ -393,25 +393,37 @@ type MiningCatalogEntry = {
   name: string;
   profileId?: string;
   hardwareValidated?: boolean;
+  /** Share kept by the miner's author, in percent. GPUbnb takes nothing. */
+  minerFee?: number;
+  /** Network dominated by dedicated machines. */
+  asic?: boolean;
+  /** What the algorithm must hold in the memory of the card (31 December 2026; it grows). */
+  needsGigabytes?: number;
 };
 
 const MINING_CATALOG: MiningCatalogEntry[] = [
-  { symbol: 'XMR', name: 'Monero', profileId: 'xmrig_randomx', hardwareValidated: true },
+  { symbol: 'XMR', name: 'Monero', profileId: 'xmrig_randomx', hardwareValidated: true, minerFee: 1 },
   { symbol: 'PRL', name: 'Pearl' },
-  { symbol: 'ALPH', name: 'Alephium', profileId: 'lolminer_blake3', hardwareValidated: true },
+  { symbol: 'ALPH', name: 'Alephium', profileId: 'lolminer_blake3', hardwareValidated: true, minerFee: 0.75, asic: true },
   { symbol: 'KAS', name: 'Kaspa' },
-  { symbol: 'ETC', name: 'Ethereum Classic', profileId: 'lolminer_etchash' },
-  { symbol: 'CFX', name: 'Conflux', profileId: 'lolminer_octopus' },
+  { symbol: 'ETC', name: 'Ethereum Classic', profileId: 'lolminer_etchash', minerFee: 0.7, asic: true, needsGigabytes: 4.5 },
+  { symbol: 'CFX', name: 'Conflux', profileId: 'lolminer_octopus', minerFee: 2, needsGigabytes: 16.2 },
   { symbol: 'RVN', name: 'Ravencoin' },
   { symbol: 'NEOX', name: 'Neoxa' },
 ];
+
+const miningNotice = (entry: MiningCatalogEntry): string => {
+  if (typeof entry.minerFee !== 'number') return '';
+  const french = (value: number): string => String(value).replace('.', ',');
+  return `<p class="mining-notice"><span>Commission GPUbnb : 0 %.</span> <span>Frais de l’auteur du mineur : ${french(entry.minerFee)} %, pris par le mineur lui-même.</span>${entry.needsGigabytes ? ` <strong>Demande plus de ${french(entry.needsGigabytes)} Go de mémoire : sur une carte plus petite, très lent ou aucun résultat.</strong>` : ''}${entry.asic ? ' <span>Réseau dominé par des machines spécialisées : une carte graphique y gagne très peu, parfois moins que l’électricité.</span>' : ''}</p>`;
+};
 
 const renderMiningCatalog = (): string => `<section class="mining-catalog">
   <div class="catalog-heading"><div><p class="eyebrow">Catalogue multi-crypto</p><h2>Choisissez votre cryptomonnaie</h2></div>
     <label class="currency-selector">Devise<select id="mining-currency" aria-label="Devise d’affichage">${DISPLAY_CURRENCIES.map((currency) => `<option value="${currency}" ${currency === displayCurrency ? 'selected' : ''}>${currency}</option>`).join('')}</select></label></div>
   <div class="catalog-grid">${MINING_CATALOG.map((entry) => `<article class="catalog-card ${selectedMiningCoin === entry.symbol ? 'selected' : ''}">
     <div class="catalog-card-heading"><div><span class="coin-symbol">${escapeHtml(entry.symbol)}</span><h3>${escapeHtml(entry.name)}</h3></div>${entry.hardwareValidated ? '<span class="catalog-validation">✓ Test réel validé</span>' : ''}</div>
-    <div class="profit-estimate"><span>Rendement estimé</span><strong>— ${displayCurrency}/jour</strong><small>${entry.hardwareValidated ? 'Mesures disponibles · source de prix à raccorder' : 'Calculé après le test réel de cette carte'}</small></div>
+    <div class="profit-estimate"><span>Rendement estimé</span><strong>— ${displayCurrency}/jour</strong><small>${entry.hardwareValidated ? 'Mesures disponibles · source de prix à raccorder' : 'Calculé après le test réel de cette carte'}</small></div>${miningNotice(entry)}
     <button class="${selectedMiningCoin === entry.symbol ? 'primary' : 'secondary'} catalog-select" data-coin="${escapeHtml(entry.symbol)}">${selectedMiningCoin === entry.symbol ? 'Sélectionnée' : 'Sélectionner'}</button>
   </article>`).join('')}</div>
 </section>`;

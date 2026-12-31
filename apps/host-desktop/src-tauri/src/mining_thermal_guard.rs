@@ -12,6 +12,8 @@ pub const THERMAL_WARNING_CELSIUS: f64 = 80.0;
 pub const THERMAL_STOP_CELSIUS: f64 = 85.0;
 pub const THERMAL_REARM_CELSIUS: f64 = 75.0;
 pub const THERMAL_QUARANTINE_CELSIUS: f64 = 98.0;
+/// One sample every five seconds: mining stops after fifteen seconds without a temperature.
+const THERMAL_BLIND_SAMPLES: u8 = 3;
 #[cfg(target_os = "windows")]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
@@ -76,6 +78,7 @@ pub struct MiningThermalSafetySnapshot {
 #[derive(Debug, Default)]
 struct MiningThermalGuard {
     latched: bool,
+    blind_samples: u8,
     last_temperature_celsius: Option<f64>,
 }
 
@@ -85,6 +88,7 @@ impl MiningThermalGuard {
             return false;
         }
         self.last_temperature_celsius = Some(temperature_celsius);
+        self.blind_samples = 0;
 
         // Automatic hysteresis: after a protective stop, any subsequent real
         // sensor sample at/below the cool threshold clears the local latch.
@@ -99,6 +103,17 @@ impl MiningThermalGuard {
             return true;
         }
         false
+    }
+
+    /// A sensor that answered and no longer does: the card may overheat unseen. A machine
+    /// without this sensor (processor mining, no NVIDIA card) never answered and is not stopped.
+    fn unreadable(&mut self) -> bool {
+        if self.last_temperature_celsius.is_none() || self.latched {
+            return false;
+        }
+        self.blind_samples = self.blind_samples.saturating_add(1);
+        self.latched = self.blind_samples >= THERMAL_BLIND_SAMPLES;
+        self.latched
     }
 
     fn acknowledge(&mut self, temperature_celsius: f64) -> Result<(), &'static str> {
@@ -133,6 +148,13 @@ impl MiningThermalSafetyState {
             .lock()
             .map_err(|_| "mining_thermal_guard_unavailable")
             .map(|mut guard| guard.observe(temperature_celsius))
+    }
+
+    pub fn unreadable(&self) -> Result<bool, &'static str> {
+        self.guard
+            .lock()
+            .map_err(|_| "mining_thermal_guard_unavailable")
+            .map(|mut guard| guard.unreadable())
     }
 
     pub fn ensure_start_allowed(&self) -> Result<(), &'static str> {
@@ -215,6 +237,27 @@ mod tests {
             Err("miner_temperature_still_too_high")
         );
         assert_eq!(state.acknowledge(75.0), Ok(()));
+        assert_eq!(state.ensure_start_allowed(), Ok(()));
+    }
+
+    #[test]
+    fn a_lost_sensor_stops_mining_but_a_missing_one_does_not() {
+        let state = MiningThermalSafetyState::default();
+        for _ in 0..5 {
+            assert_eq!(state.unreadable(), Ok(false));
+        }
+        state.observe(70.0).unwrap();
+        assert_eq!(state.unreadable(), Ok(false));
+        assert_eq!(state.unreadable(), Ok(false));
+        state.observe(70.0).unwrap();
+        assert_eq!(state.unreadable(), Ok(false));
+        assert_eq!(state.unreadable(), Ok(false));
+        assert_eq!(state.unreadable(), Ok(true));
+        assert_eq!(
+            state.ensure_start_allowed(),
+            Err("thermal_safety_review_required")
+        );
+        state.observe(60.0).unwrap();
         assert_eq!(state.ensure_start_allowed(), Ok(()));
     }
 
