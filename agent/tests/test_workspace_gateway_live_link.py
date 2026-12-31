@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import base64
+import datetime
 import json
+import os
 import socket
 import ssl
+import tempfile
 import threading
 import time
 import unittest
@@ -196,6 +199,54 @@ class LiveLinkTests(unittest.TestCase):
             self.assertFalse(watch.is_alive())
         ours.close()
         site.close()
+
+    def test_a_silent_site_wakes_a_reader_that_waits_on_a_real_encrypted_link(self) -> None:
+        # Windows does not wake a waiting select() when its own side shuts the connection down.
+        with tempfile.TemporaryDirectory() as folder:
+            cert, key = os.path.join(folder, "c.pem"), os.path.join(folder, "k.pem")
+            self.certificate(cert, key)
+            server = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            server.load_cert_chain(cert, key)
+        client = ssl.create_default_context()
+        client.check_hostname, client.verify_mode = False, ssl.CERT_NONE  # this test only
+        left, right = socket.socketpair()
+        ends: list[ssl.SSLSocket] = []
+        shake = threading.Thread(target=lambda: ends.append(server.wrap_socket(right, server_side=True)))
+        shake.start()
+        ours = client.wrap_socket(left)
+        shake.join(5)
+        ours.settimeout(30)
+        link = websocket.WebSocket(enable_multithread=True)
+        link.sock, link.connected, link.gpubnb_heard = live.OneAtATime(ours), True, time.monotonic()
+        failed: list[Exception] = []
+        def read() -> None:
+            try:
+                self.gateway._live_read(link)
+            except Exception as error:
+                failed.append(error)
+        reader = threading.Thread(target=read, daemon=True)
+        reader.start()
+        with patch.object(live, "PING_SECONDS", 0.05), patch.object(live, "NO_ANSWER_SECONDS", 0.2):
+            self.gateway._live_watch(link, threading.Event())
+        reader.join(3)
+        self.assertFalse(reader.is_alive(), "the reader still waits")
+        self.assertEqual(len(failed), 1)
+        ours.close()
+        ends[0].close()
+
+    @staticmethod
+    def certificate(cert: str, key: str) -> None:
+        from cryptography import x509
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import ec
+        secret, name = ec.generate_private_key(ec.SECP256R1()), x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "localhost")])
+        now = datetime.datetime.now(datetime.timezone.utc)
+        made = x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(secret.public_key()).serial_number(1) \
+            .not_valid_before(now - datetime.timedelta(days=1)).not_valid_after(now + datetime.timedelta(days=1)).sign(secret, hashes.SHA256())
+        with open(cert, "wb") as file:
+            file.write(made.public_bytes(serialization.Encoding.PEM))
+        with open(key, "wb") as file:
+            file.write(secret.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
 
     def test_an_answer_to_a_ping_is_not_an_order(self) -> None:
         link = Link(order("ws_open"))

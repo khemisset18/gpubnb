@@ -45,11 +45,14 @@ class OneAtATime:
 
     def __init__(self, sock: ssl.SSLSocket) -> None:
         self._sock, self._lock, self._timeout = sock, threading.Lock(), sock.gettimeout()
+        self._ended = False
         sock.setblocking(False)
 
     def _do(self, action: Callable[[], Any]) -> Any:
         deadline = None if self._timeout is None else time.monotonic() + self._timeout
         while True:
+            if self._ended:
+                raise OSError("the connection was ended here")
             with self._lock:
                 try:
                     return action()
@@ -63,7 +66,8 @@ class OneAtATime:
             try:
                 with selectors.DefaultSelector() as ready:
                     ready.register(self._sock, event)
-                    ready.select(left)
+                    # Windows does not wake this wait when this side ends the connection: look twice a second.
+                    ready.select(0.5 if left is None else min(left, 0.5))
             except ValueError as exc:  # closed meanwhile by the other side of the gateway
                 raise OSError("the connection was closed") from exc
 
@@ -80,6 +84,7 @@ class OneAtATime:
         self._timeout = seconds
 
     def shutdown(self, how: int) -> None:
+        self._ended = True
         with self._lock:
             self._sock.shutdown(how)
 
