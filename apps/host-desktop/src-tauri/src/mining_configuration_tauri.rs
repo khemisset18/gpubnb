@@ -134,7 +134,17 @@ pub fn mining_configuration_test_connection(
     expected_revision: u64,
     state: tauri::State<'_, MiningConfigurationState>,
 ) -> Result<MiningConfigurationView, &'static str> {
-    state.test_connection(expected_revision)
+    let view = state.test_connection(expected_revision)?;
+    let backup = view
+        .configuration
+        .as_ref()
+        .and_then(|configuration| configuration.backup_pool_url.as_deref());
+    if let Some(backup) = backup {
+        // Only told to the owner who tests: mining works with the first pool alone.
+        crate::mining_pool_probe::probe_pool_connection(backup, 0)
+            .map_err(|_| "mining_backup_pool_unreachable")?;
+    }
+    Ok(view)
 }
 
 #[cfg(not(feature = "desktop-runtime"))]

@@ -418,12 +418,21 @@ fn build_approved_arguments(
     let pool_url = spec
         .pool_url
         .replacen("stratum+tls://", "stratum+ssl://", 1);
+    let backup_url = spec
+        .backup_pool_url
+        .as_deref()
+        .map(|url| url.replacen("stratum+tls://", "stratum+ssl://", 1));
+    if let Some(backup) = &backup_url {
+        validate_argument(backup)?;
+    }
     if spec.miner_profile_id.starts_with("xmrig_") {
-        return Ok(vec![
-            format!("--algo={algorithm}"),
-            format!("--url={pool_url}"),
-            format!("--user={user}"),
-        ]);
+        let mut arguments = vec![format!("--algo={algorithm}")];
+        for pool in std::iter::once(pool_url).chain(backup_url) {
+            arguments.extend([format!("--url={pool}"), format!("--user={user}")]);
+        }
+        // Keeps the line open through boxes that close silent ones, and changes pool sooner.
+        arguments.extend(["--keepalive".into(), "--retries=3".into()]);
+        return Ok(arguments);
     }
     let (stop, start) = pause_temperatures(spec.performance_mode, stop_celsius);
     let mut arguments = vec![
@@ -432,12 +441,15 @@ fn build_approved_arguments(
         "--pool".into(),
         pool_url,
         "--user".into(),
-        user,
+        user.clone(),
         "--tstop".into(),
         stop.to_string(),
         "--tstart".into(),
         start.to_string(),
     ];
+    if let Some(backup) = backup_url {
+        arguments.extend(["--pool".into(), backup, "--user".into(), user]);
+    }
     if let Some(custom) = &spec.custom {
         if !custom.personalization.is_empty() {
             arguments.extend(["--pers".into(), custom.personalization.clone()]);
@@ -563,6 +575,7 @@ mod tests {
             worker_name: "worker01".into(),
             pool_credential_ref: None,
             custom: None,
+            backup_pool_url: None,
         }
     }
 

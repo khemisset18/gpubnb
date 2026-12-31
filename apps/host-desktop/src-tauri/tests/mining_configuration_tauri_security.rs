@@ -29,6 +29,7 @@ fn configuration(pool_url: &str) -> MiningConfiguration {
         worker_name: "rig-01".into(),
         pool_credential_ref: Some("secret_pool_001".into()),
         custom: None,
+        backup_pool_url: None,
     }
 }
 

@@ -52,6 +52,20 @@ impl MiningPoolEndpoint {
     }
 }
 
+/// Milliseconds to reach the pool, or `None` when it does not answer.
+#[allow(dead_code)]
+pub fn latency_ms(pool_url: &str) -> Option<u32> {
+    let endpoint = MiningPoolEndpoint::parse(pool_url).ok()?;
+    resolve_addresses(&endpoint)
+        .ok()?
+        .iter()
+        .find_map(|address| {
+            let start = std::time::Instant::now();
+            TcpStream::connect_timeout(address, CONNECT_TIMEOUT).ok()?;
+            u32::try_from(start.elapsed().as_millis()).ok()
+        })
+}
+
 pub fn probe_pool_connection(
     pool_url: &str,
     now_unix_seconds: u64,

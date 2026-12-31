@@ -18,7 +18,8 @@ struct Settings {
     stop_celsius: u8,
 }
 
-fn path() -> Option<PathBuf> {
+/// Where this computer keeps what its owner chose.
+pub fn folder() -> Option<PathBuf> {
     let folder = std::env::var_os("GPUBNB_DATA_DIR")
         .filter(|value| !value.is_empty())
         .map(PathBuf::from);
@@ -31,11 +32,11 @@ fn path() -> Option<PathBuf> {
     let base = std::env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/state")));
-    Some(
-        folder
-            .or_else(|| base.map(|base| base.join("GPUbnb").join("Host")))?
-            .join(FILE_NAME),
-    )
+    folder.or_else(|| base.map(|base| base.join("GPUbnb").join("Host")))
+}
+
+fn path() -> Option<PathBuf> {
+    folder().map(|folder| folder.join(FILE_NAME))
 }
 
 /// The owner's limit, or 85 C when there is none or the file is damaged.

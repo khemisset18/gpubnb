@@ -29,6 +29,7 @@ pub struct MiningConfigurationPublic {
     pub worker_name: String,
     pub has_pool_credential: bool,
     pub custom: Option<CustomMiner>,
+    pub backup_pool_url: Option<String>,
 }
 
 impl From<&MiningConfiguration> for MiningConfigurationPublic {
@@ -45,6 +46,7 @@ impl From<&MiningConfiguration> for MiningConfigurationPublic {
             worker_name: configuration.worker_name.clone(),
             has_pool_credential: configuration.pool_credential_ref.is_some(),
             custom: configuration.custom.clone(),
+            backup_pool_url: configuration.backup_pool_url.clone(),
         }
     }
 }
@@ -191,6 +193,7 @@ mod tests {
             worker_name: worker_name.into(),
             pool_credential_ref: Some("secret_pool_001".into()),
             custom: None,
+            backup_pool_url: None,
         }
     }
 

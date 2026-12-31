@@ -30,7 +30,7 @@ test('GPUbnb Host offers exactly the enabled profiles, with their miner fees and
     assert.equal(/asic: true/.test(rest!), profile.asicDominated === true, profile.id);
   }
   // Every owner brings their own pool, and their own coins never enter the GPUbnb catalogue.
-  assert.deepEqual([...app.matchAll(/stratum\+\w+:\/\/[a-z0-9.-]+:\d+/g)].map(([url]) => url), ['stratum+tls://pool.example.com:443']);
+  assert.deepEqual([...app.matchAll(/stratum\+\w+:\/\/[a-z0-9.-]+:\d+/g)].map(([url]) => url), ['stratum+tls://pool.example.com:443', 'stratum+tcp://autre-pool.example.com:3333']);
   assert.match(app, /GPUbnb ne fournit aucun pool/);
   // Owner decision: the heat limit from 75 to 95 C stays in every Host. It was lost once.
   assert.match(app, /id="mining-thermal-limit" type="range" min="75" max="95"/);

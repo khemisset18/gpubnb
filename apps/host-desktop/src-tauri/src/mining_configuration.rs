@@ -51,6 +51,9 @@ pub struct MiningConfiguration {
     /// Only for a coin the owner added on this machine.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub custom: Option<CustomMiner>,
+    /// The owner's second pool, used by the miner when the first one no longer answers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub backup_pool_url: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -82,6 +85,8 @@ pub struct MiningLaunchSpec {
     pub worker_name: String,
     pub pool_credential_ref: Option<String>,
     pub custom: Option<CustomMiner>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub backup_pool_url: Option<String>,
 }
 
 impl MiningConfiguration {
@@ -124,6 +129,9 @@ impl MiningConfiguration {
                     .ok_or("custom_pool_url_required")?;
                 validate_pool_url(pool_url)?;
             }
+        }
+        if let Some(backup) = &self.backup_pool_url {
+            validate_pool_url(backup)?;
         }
         Ok(())
     }
@@ -194,6 +202,7 @@ impl MiningConfiguration {
             worker_name: self.worker_name.clone(),
             pool_credential_ref: self.pool_credential_ref.clone(),
             custom: self.custom.clone(),
+            backup_pool_url: self.backup_pool_url.clone(),
         }))
     }
 
@@ -335,6 +344,7 @@ mod tests {
             worker_name: "host_001".into(),
             pool_credential_ref: Some("secret_pool_001".into()),
             custom: None,
+            backup_pool_url: None,
         }
     }
 

@@ -13,6 +13,9 @@ const CLAIMS_FILE: &str = "gpu-resource-rental-v1.json";
 const FREE_SECONDS: u64 = 15;
 /// Wait before trying again when the pool cannot be reached.
 const RETRY_SECONDS: u64 = 60;
+/// A miner that stopped by itself is started again, but not for ever: a wrong command would loop.
+const RESTART_SECONDS: u64 = 15;
+const RESTARTS_PER_HOUR: usize = 5;
 
 pub fn claims_path(agent_data: &Path) -> PathBuf {
     agent_data.join(CLAIMS_FILE)
@@ -38,6 +41,7 @@ pub enum Waiting {
     Rental,
     Heat,
     Pool,
+    Restart,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,6 +58,7 @@ pub struct Handoff {
     waiting: Option<Waiting>,
     free_since: Option<u64>,
     retry_at: u64,
+    restarts: Vec<u64>,
 }
 
 impl Handoff {
@@ -91,8 +96,16 @@ impl Handoff {
             self.waiting = Some(Waiting::Heat);
             return Step::Nothing;
         }
-        // Only a pause decided here is resumed: a miner that crashed stays stopped.
-        if self.waiting.is_none() || now < free_since + FREE_SECONDS || now < self.retry_at {
+        if self.waiting.is_none() {
+            self.restarts.retain(|at| at + 3600 > now);
+            if self.restarts.len() < RESTARTS_PER_HOUR {
+                self.restarts.push(now);
+                self.waiting = Some(Waiting::Restart);
+                self.retry_at = now + RESTART_SECONDS;
+            }
+            return Step::Nothing;
+        }
+        if now < free_since + FREE_SECONDS || now < self.retry_at {
             return Step::Nothing;
         }
         Step::Start
@@ -131,7 +144,7 @@ mod tests {
     }
 
     #[test]
-    fn a_manual_stop_is_never_undone_and_a_crash_is_not_restarted() {
+    fn a_manual_stop_is_never_undone_and_a_crash_is_restarted_five_times_an_hour() {
         let mut handoff = Handoff::default();
         handoff.set_wanted(true);
         handoff.observe(0, true, true, false);
@@ -140,8 +153,20 @@ mod tests {
         assert_eq!(handoff.observe(200, false, false, false), Step::Nothing);
 
         handoff.set_wanted(true);
-        assert_eq!(handoff.observe(300, false, true, false), Step::Nothing);
-        assert_eq!(handoff.observe(400, false, false, false), Step::Nothing);
+        for crash in 0..5 {
+            let now = 300 + crash * 100;
+            assert_eq!(handoff.observe(now, false, true, false), Step::Nothing);
+            assert_eq!(handoff.observe(now + 2, false, false, false), Step::Nothing);
+            assert_eq!(handoff.waiting(), Some(Waiting::Restart));
+            assert_eq!(handoff.observe(now + 17, false, false, false), Step::Start);
+        }
+        handoff.observe(800, false, true, false);
+        assert_eq!(handoff.observe(802, false, false, false), Step::Nothing);
+        assert_eq!(handoff.waiting(), None);
+        assert_eq!(handoff.observe(900, false, false, false), Step::Nothing);
+        // An hour later it may try again.
+        handoff.observe(4000, false, false, false);
+        assert_eq!(handoff.waiting(), Some(Waiting::Restart));
     }
 
     #[test]

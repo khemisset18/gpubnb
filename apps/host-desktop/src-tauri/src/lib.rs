@@ -9,12 +9,14 @@ mod miner_installer;
 mod miner_paths;
 mod miner_process;
 mod miner_runtime_executor;
+mod mining_account;
 mod mining_configuration;
 mod mining_configuration_commands;
 mod mining_configuration_service;
 mod mining_configuration_store;
 mod mining_configuration_tauri;
 mod mining_handoff;
+mod mining_history;
 mod mining_pool_probe;
 mod mining_runtime_controller;
 mod mining_runtime_tauri;
@@ -682,6 +684,7 @@ fn rental_holds_card() -> bool {
 fn start_mining_handoff(app: tauri::AppHandle) {
     use tauri::Manager;
 
+    let mut seconds = 0;
     std::thread::spawn(move || loop {
         std::thread::sleep(Duration::from_secs(2));
         let mining = app.state::<MiningRuntimeState>();
@@ -690,6 +693,13 @@ fn start_mining_handoff(app: tauri::AppHandle) {
             continue;
         };
         let running = process.status == miner_process::MinerProcessStatus::Running;
+        if running {
+            seconds += 2;
+            if seconds >= HISTORY_SECONDS {
+                record_mining_history(&app, now, seconds);
+                seconds = 0;
+            }
+        }
         let rental = rental_holds_card();
         let too_hot = !running
             && app
@@ -722,6 +732,72 @@ fn start_mining_handoff(app: tauri::AppHandle) {
             }
         }
     });
+}
+
+#[cfg(feature = "desktop-runtime")]
+const HISTORY_SECONDS: u64 = 60;
+
+#[cfg(feature = "desktop-runtime")]
+fn record_mining_history(app: &tauri::AppHandle, now: u64, seconds: u64) {
+    use tauri::Manager;
+
+    let configuration = app.state::<MiningConfigurationState>();
+    let (Ok(spec), Some(folder)) = (
+        configuration.require_ready_launch_spec(),
+        miner_process::mining_thermal_settings::folder(),
+    ) else {
+        return;
+    };
+    let watts = mining_telemetry::read(&spec.miner_profile_id)
+        .ok()
+        .and_then(|telemetry| telemetry.power_watts);
+    mining_history::add(&folder, now, &spec.cryptocurrency, seconds, watts);
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn mining_history_days() -> Vec<mining_history::MiningDay> {
+    miner_process::mining_thermal_settings::folder()
+        .map(|folder| mining_history::read(&folder))
+        .unwrap_or_default()
+}
+
+/// What the pool of the saved configuration says about the owner's own address.
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn mining_account_status(
+    configuration: tauri::State<'_, MiningConfigurationState>,
+) -> Result<mining_account::MinerAccount, &'static str> {
+    let saved = configuration
+        .get()?
+        .configuration
+        .ok_or("mining_configuration_missing")?;
+    let pool = saved.custom_pool_url.ok_or("custom_pool_url_required")?;
+    mining_account::read(&pool, &saved.cryptocurrency, &saved.wallet_address)
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct MiningConnection {
+    pool_ms: Option<u32>,
+    backup_ms: Option<u32>,
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn mining_connection_status(
+    configuration: tauri::State<'_, MiningConfigurationState>,
+) -> Result<MiningConnection, &'static str> {
+    let saved = configuration
+        .get()?
+        .configuration
+        .ok_or("mining_configuration_missing")?;
+    let delay = |url: Option<String>| url.and_then(|url| mining_pool_probe::latency_ms(&url));
+    Ok(MiningConnection {
+        pool_ms: delay(saved.custom_pool_url),
+        backup_ms: delay(saved.backup_pool_url),
+    })
 }
 
 #[cfg(feature = "desktop-runtime")]
@@ -1025,6 +1101,9 @@ pub fn run() {
             mining_thermal_safety_status,
             acknowledge_mining_thermal_safety,
             set_mining_thermal_limit,
+            mining_history_days,
+            mining_account_status,
+            mining_connection_status,
             approved_miner_status,
             install_approved_miner,
             set_idle_mining_mode,

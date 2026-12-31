@@ -19,6 +19,7 @@ fn configuration(pool_mode: PoolMode) -> MiningConfiguration {
         worker_name: "gpu_host_001".into(),
         pool_credential_ref: Some("secret_pool_001".into()),
         custom: None,
+        backup_pool_url: None,
     }
 }
 
