@@ -130,7 +130,10 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
             if not link.lock.acquire(blocking=False):
                 continue  # a frame is leaving: a slow line is not a dead one
             try:
-                link.ping()
+                # Not link.ping(): it takes this same lock, and would wait for itself for ever.
+                ping = websocket.ABNF.create_frame(b"", websocket.ABNF.OPCODE_PING).format()
+                while ping:
+                    ping = ping[link._send(ping):]
                 asked = now if asked is None else asked
             except Exception:
                 return

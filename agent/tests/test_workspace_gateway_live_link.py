@@ -154,11 +154,12 @@ class LiveLinkTests(unittest.TestCase):
         """Runs the watch for 20 pings on a clock of its own."""
         now, turns, ended = [100.0], [0], threading.Event()
         link = SimpleNamespace(gpubnb_heard=100.0, lock=threading.Lock(), pings=0, stopped=0)
-        def ping() -> None:
+        def send(data: bytes) -> int:
             link.pings += 1
             if answers:
                 link.gpubnb_heard = now[0] + 0.1
-        link.ping = ping
+            return len(data)
+        link._send = send
         link.sock = SimpleNamespace(shutdown=lambda _how: setattr(link, "stopped", link.stopped + 1))
         def wait(delay: float) -> bool:
             now[0] += delay
@@ -176,6 +177,25 @@ class LiveLinkTests(unittest.TestCase):
         self.assertEqual(dead.stopped, 1)
         self.assertLessEqual(dead.seconds, 12)
         self.assertEqual((self.watch(answers=True).stopped, self.watch(answers=False, busy=True).stopped), (0, 0))
+
+    def test_the_watch_never_blocks_the_pictures_of_a_real_link(self) -> None:
+        ours, site = socket.socketpair()
+        link, ended = websocket.WebSocket(enable_multithread=True), threading.Event()
+        link.sock, link.connected, link.gpubnb_heard = ours, True, float("inf")
+        site.settimeout(5)
+        with patch.object(live, "PING_SECONDS", 0.01):
+            watch = threading.Thread(target=self.gateway._live_watch, args=(link, ended), daemon=True)
+            watch.start()
+            self.assertEqual(site.recv(1), b"\x89")  # a ping has left
+            picture = threading.Thread(target=link.send_binary, args=(b"picture",), daemon=True)
+            picture.start()
+            picture.join(3)
+            self.assertFalse(picture.is_alive(), "the watch keeps the lock")
+            ended.set()
+            watch.join(3)
+            self.assertFalse(watch.is_alive())
+        ours.close()
+        site.close()
 
     def test_an_answer_to_a_ping_is_not_an_order(self) -> None:
         link = Link(order("ws_open"))
