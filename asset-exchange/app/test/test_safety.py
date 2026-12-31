@@ -376,8 +376,40 @@ class NeverInTheWay(unittest.TestCase):
                 for c in ("litecoin", "dogecoin"):
                     stop.look_at_chain(c, Servers(), lambda _n: None)
                 self.assertTrue(e._may_expose(side["long"], side["short"]))
-        for name in ("_spend", "tick", "_resend_funding"):  # the only door is the one of a new deposit
+        for name in ("_spend", "tick"):  # claims and refunds still use the base engine
             self.assertIs(getattr(module.GuardedEngine, name), getattr(Engine, name))
+
+    @mock.patch.object(module, "REAL", True)
+    def test_stop_blocks_rebroadcast_but_allows_claim_and_refund(self):
+        for chain in ("dogecoin", "litecoin"):
+            with self.subTest(chain=chain), tempfile.TemporaryDirectory() as folder:
+                stop = safety.Safety(Path(folder) / "safety.json")
+                stop.latch(safety.ALL, "lost", "test")
+                node = Fake(spend=mock.Mock(return_value=b"recovery"))
+                side = Fake(chain=chain, spk=b"script", amount=1000000, is_account=False,
+                            send=mock.Mock(return_value={"ok": True}), views=[{"outputs": {}}],
+                            script=b"contract", spend_of=lambda _: None, live=[node], tip=120, cfg=CHAINS[chain])
+                e = module.GuardedEngine.__new__(module.GuardedEngine)
+                e.own, e.other, e.role = "long", "short", "alice"
+                e.side = {"long": side, "short": Fake(chain="bitcoin")}
+                e.wallet, e.notes = Fake(safety=stop), []
+                e.terms, e.dest, e.signer = {"longLock": 110}, {"long": b"home"}, object()
+                e.journal = Fake(last=lambda kind: {"raw": "00", "txid": SWAP} if kind == "FUND" else None,
+                                 append=mock.Mock())
+                e._look = mock.Mock()
+                e.before_broadcast = mock.Mock(return_value=True)
+                e.refund_current = mock.Mock(return_value=True)
+                decoded = {"txid": SWAP, "vout": [{"n": 0, "spk": side.spk.hex(), "value": side.amount}]}
+                with mock.patch.object(module, "read_transaction", return_value=decoded), \
+                        mock.patch.object(Engine, "_may_expose", return_value=True):
+                    e._resend_funding()
+                e.before_broadcast.assert_called_once()
+                side.send.assert_not_called()
+                for branch in ("claim", "refund"):
+                    e._spend("long", (SWAP, 0), branch)
+                    side.send.assert_called_once_with(b"recovery")
+                    side.send.reset_mock()
+                e.before_broadcast.assert_called_once()
 
 
 if __name__ == "__main__":
