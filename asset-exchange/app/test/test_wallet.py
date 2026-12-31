@@ -859,6 +859,10 @@ class LateDeposit(unittest.TestCase):
                         "proof": saved["refundDelivery"]["proof"],
                         "package": json.loads((folder / "package.json").read_text())}
                 del swap, engine, sign
+                damaged = request(2, {"long": LOCK, "short": point})
+                # Valid envelope signed by the owner, but refund signatures for a different transaction.
+                damaged["package"]["signed"] = dict.fromkeys(damaged["package"]["signed"], key.sign(b"x"*32).hex())
+                damaged["proof"] = key.sign(watching.proof_digest(name, 2, watching.digest(damaged["package"])))[:-1].hex()
                 partial = request(2, {"long": LOCK, "short": point}, incomplete=True)
                 conflict = request(1, {"long": LOCK, "short": point})
                 replacement = request(3, {"long": LOCK, "short": ("cc"*32, 0)})
@@ -870,6 +874,8 @@ class LateDeposit(unittest.TestCase):
                     watch.answer(late | {"proof": "00"})
                 with self.assertRaises(module.Fail):
                     watch.answer(partial)
+                with self.assertRaisesRegex(module.Fail, "invalid refund signature"):
+                    watch.answer(damaged)
                 self.assertEqual(over.read_text(), "nothing")
                 for node in nodes[short]:
                     node.view["outputs"][point] = {"height": 790, "value": terms["shortAmount"]}
