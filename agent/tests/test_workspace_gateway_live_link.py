@@ -26,7 +26,7 @@ class Link:
     def __init__(self, *orders: object) -> None:
         self.orders, self.sent, self.connected = list(orders), [], True
 
-    def recv_data(self) -> tuple[int, bytes]:
+    def recv_data(self, control_frame: bool = False) -> tuple[int, bytes]:
         if not self.orders:
             return websocket.ABNF.OPCODE_CLOSE, b""
         return websocket.ABNF.OPCODE_TEXT, json.dumps(self.orders.pop(0)).encode()
@@ -123,11 +123,66 @@ class LiveLinkTests(unittest.TestCase):
         def wait(delay: float) -> bool:
             waits.append(delay)
             return len(waits) == 6
-        with patch.object(self.gateway, "_live_connect", side_effect=lambda: SimpleNamespace(settimeout=lambda _s: None, close=lambda timeout: None)), \
-             patch.object(self.gateway, "_live_read"), patch.object(live.time, "monotonic", side_effect=lambda: next(clock)), \
+        with patch.object(self.gateway, "_live_connect", side_effect=lambda _timeout: SimpleNamespace(settimeout=lambda _s: None, close=lambda timeout: None)), \
+             patch.object(self.gateway, "_live_read"), patch.object(self.gateway, "_live_watch"), patch.object(live.time, "monotonic", side_effect=lambda: next(clock)), \
              patch.object(self.gateway.stop_event, "wait", side_effect=wait):
             self.gateway._live_loop()
         self.assertEqual(waits, [1.0] * 6)
+
+    def test_a_link_that_has_just_worked_is_asked_quickly_for_five_minutes(self) -> None:
+        now, waits, timeouts = [0.0], [], []
+        def connect(timeout: float) -> object:
+            timeouts.append(timeout)
+            if len(timeouts) > 1:
+                raise OSError("no network")
+            return SimpleNamespace(settimeout=lambda _s: None, close=lambda timeout: None)
+        def read(_link: object) -> None:
+            now[0] += 60
+        def wait(delay: float) -> bool:
+            waits.append(delay)
+            now[0] += 20
+            return len(waits) == 22
+        with patch.object(self.gateway, "_live_connect", side_effect=connect), patch.object(self.gateway, "_live_read", side_effect=read), \
+             patch.object(self.gateway, "_live_watch"), patch.object(live.time, "monotonic", side_effect=lambda: now[0]), \
+             patch.object(self.gateway.stop_event, "wait", side_effect=wait):
+            self.gateway._live_loop()
+        self.assertEqual(waits[:15], [1.0] * 15)
+        self.assertEqual(waits[-1], 30.0)
+        self.assertEqual((timeouts[0], timeouts[1], timeouts[-1]), (12.0, 4.0, 12.0))
+
+    def watch(self, answers: bool, busy: bool = False) -> SimpleNamespace:
+        """Runs the watch for 20 pings on a clock of its own."""
+        now, turns, ended = [100.0], [0], threading.Event()
+        link = SimpleNamespace(gpubnb_heard=100.0, lock=threading.Lock(), pings=0, stopped=0)
+        def ping() -> None:
+            link.pings += 1
+            if answers:
+                link.gpubnb_heard = now[0] + 0.1
+        link.ping = ping
+        link.sock = SimpleNamespace(shutdown=lambda _how: setattr(link, "stopped", link.stopped + 1))
+        def wait(delay: float) -> bool:
+            now[0] += delay
+            turns[0] += 1
+            return turns[0] > 20
+        if busy:
+            link.lock.acquire()
+        with patch.object(live.time, "monotonic", side_effect=lambda: now[0]), patch.object(ended, "wait", side_effect=wait):
+            self.gateway._live_watch(link, ended)
+        link.seconds = now[0] - 100
+        return link
+
+    def test_a_dead_link_is_ended_in_seconds_and_a_live_or_busy_one_is_kept(self) -> None:
+        dead = self.watch(answers=False)
+        self.assertEqual(dead.stopped, 1)
+        self.assertLessEqual(dead.seconds, 12)
+        self.assertEqual((self.watch(answers=True).stopped, self.watch(answers=False, busy=True).stopped), (0, 0))
+
+    def test_an_answer_to_a_ping_is_not_an_order(self) -> None:
+        link = Link(order("ws_open"))
+        first = [(websocket.ABNF.OPCODE_PONG, b"")]
+        usual = link.recv_data
+        link.recv_data = lambda control_frame=False: first.pop() if first else usual()
+        self.assertEqual(self.read(link), ["ws_open"])
 
     def test_an_older_site_is_asked_again_only_later(self) -> None:
         refusal = websocket.WebSocketBadStatusException("refused %s %s", 404, "Not Found")

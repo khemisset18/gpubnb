@@ -61,7 +61,7 @@ COPY --chmod=755 sound-and-mouse.py /usr/local/bin/gpubnb-sound-and-mouse
 COPY --chmod=755 picture.py /usr/local/bin/gpubnb-picture
 COPY --chmod=755 quiet-steam.py /usr/local/bin/gpubnb-quiet-steam
 COPY --chmod=644 gpubnb_flow.py /usr/local/bin/gpubnb_flow.py
-COPY --chmod=644 index.html page.js direct.js gamepad.js packets.js /usr/share/novnc/
+COPY --chmod=644 index.html page.js direct.js gamepad.js packets.js steady.js /usr/share/novnc/
 USER player
 ENV HOME=/home/player LANG=fr_FR.UTF-8 GALLIUM_DRIVER=d3d12 MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA LD_LIBRARY_PATH=/usr/lib/wsl/lib VK_DRIVER_FILES=/opt/mesa-vulkan/share/vulkan/icd.d/dzn_icd.x86_64.json
 # Steam: games see the driver of the card; Windows games use OpenGL, as DXVK asks for a newer Vulkan than the

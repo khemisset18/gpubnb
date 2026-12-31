@@ -8,7 +8,7 @@
 //
 // developer also needs DEVELOPER_IMAGE=ghcr.io/khemisset18/gpubnb-developer@sha256:… (pulled)
 // and STUDIO_IMAGE=ghcr.io/khemisset18/gpubnb-studio@sha256:… (every other work space; SPACES=ai,video to run only some;
-// UPLOAD_KBIT=4000 to give the agent a home upload link; SITE_MS=600 to make the site as slow to answer as the public one;
+// CUT_STUDY=1 to cut each side's network; UPLOAD_KBIT=4000 to give the agent a home upload link; SITE_MS=600 to make the site as slow to answer as the public one;
 // NO_LIVE=1 to refuse the Host's permanent connection, as an older site does),
 // and Chrome (CHROME_BIN). An installed Host removes the VS Code containers it does not know:
 // the agent of this run therefore names its own differently.
@@ -134,6 +134,8 @@ const siteMs = Number(process.env.SITE_MS ?? 0);
 let linkFreeAt = 0;
 // The owner's home upload link: one line shared by everything the agent sends.
 let uploaded = 0;
+// CUT_STUDY=1: a side loses its network without a word, as with a cable pulled out. Its open connections never speak again.
+const cut = { renter: false, owner: false }, wires = { renter: new Set<() => void>(), owner: new Set<() => void>() };
 const homeUpload = () => new Transform({ highWaterMark: 16_384, transform(chunk: Buffer, _encoding, done) {
   uploaded += chunk.length;
   if (!uploadKbit) { done(null, chunk); return; }
@@ -143,6 +145,7 @@ const homeUpload = () => new Transform({ highWaterMark: 16_384, transform(chunk:
   setTimeout(() => done(null, chunk), linkFreeAt - Date.now());
 } });
 const proxy = createServer({ key: readFileSync(join(workdir, 'tls/key.pem')), cert: readFileSync(join(workdir, 'tls/cert.pem')) }, (req, res) => {
+  if (cut[req.url!.startsWith('/agent/') ? 'owner' : 'renter']) return; // no answer at all
   const forward = httpRequest({ host: '127.0.0.1', port: API_PORT, method: req.method, path: req.url, headers: req.headers }, answer => {
     const reply = () => { res.writeHead(answer.statusCode!, answer.headers); answer.pipe(res); };
     if (siteMs && req.url!.startsWith('/agent/')) setTimeout(reply, siteMs); else reply();
@@ -152,6 +155,8 @@ const proxy = createServer({ key: readFileSync(join(workdir, 'tls/key.pem')), ce
 });
 proxy.on('upgrade', (req, socket, head) => {
   const live = req.url!.startsWith('/agent/');
+  const side = live ? 'owner' : 'renter';
+  if (cut[side]) return;
   if (live && process.env.NO_LIVE) { socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n'); return; }
   const upstream = connect(API_PORT, '127.0.0.1', () => {
     const headers = req.rawHeaders.reduce((text, value, index) => text + value + (index % 2 ? '\r\n' : ': '), '');
@@ -159,6 +164,8 @@ proxy.on('upgrade', (req, socket, head) => {
     upstream.write(head);
     upstream.pipe(socket);
     if (live) socket.pipe(homeUpload()).pipe(upstream); else socket.pipe(upstream);
+    const silence = () => { upstream.unpipe(socket); socket.unpipe(); socket.pause(); upstream.pause(); };
+    wires[side].add(silence); socket.on('close', () => wires[side].delete(silence));
   });
   upstream.on('error', () => socket.destroy()); socket.on('error', () => upstream.destroy());
 });
@@ -320,6 +327,22 @@ print(" ".join(str(round(x,1)) for x in r))`], { encoding: 'utf8' }, (error, out
         say(`  STUDY quality ${step.split('/').at(-1)}: ${sent} kbit/s sent | relay ${spread(relay)} | inside ${own.length > 1 ? spread(own) : 'none'} | processor ${((after[0]! - before[0]!) / 1e6 / seconds).toFixed(2)} cores, held back in ${after[2]! - before[2]!} of ${after[1]! - before[1]!} periods, ${Math.round((after[3]! - before[3]!) / 1000)} ms`);
         say(`    ${shown.map(text => text.replace(' images/s · ', '/')).join(' | ')}`);
         writeFileSync(join(workdir, `delay-${process.env.DELAY_STUDY.split(',').indexOf(step)}.json`), JSON.stringify({ relay, own }));
+      }
+    }
+    if (process.env.CUT_STUDY) {
+      // Only the pictures and the answers that really arrive count: the page is told nothing.
+      await page(`(() => { const old = CanvasRenderingContext2D.prototype.drawImage; window.pictures = [];
+        CanvasRenderingContext2D.prototype.drawImage = function (...all) { window.pictures.push(Date.now()); return old.apply(this, all); }; })()`);
+      for (const [side, seconds] of [['renter', 5], ['renter', 15], ['owner', 5], ['owner', 15], ['owner', 40]] as ['renter' | 'owner', number][]) {
+        await sleep(4000);
+        cut[side] = true; for (const silence of wires[side]) silence();
+        const cutAt = Date.now();
+        await sleep(seconds * 1000);
+        cut[side] = false;
+        const back = Date.now();
+        const first = () => page(`(() => { const p = window.pictures; for (let i = p.length - 1; i > 0; i--) if (p[i] - p[i - 1] > ${seconds * 1000 - 1500} && p[i] > ${cutAt}) return p[i]; return 0; })()`) as Promise<number>;
+        await until(`picture back after ${side} cut`, 90, async () => await first() > 0);
+        say(`  CUT ${side} ${seconds} s: picture back ${((await first() - back) / 1000).toFixed(1)} s after the network | ${await page("document.querySelector('#etat').hidden ? '' : document.querySelector('#etat').textContent")}`);
       }
     }
     if (process.env.DIRECT_LINK_LIB) { // folder with agent/requirements-direct.txt: the owner allows it, the renter accepts it

@@ -47,5 +47,5 @@ export async function openDirect(onLost) {
     one.addEventListener('close', () => { if (!wanted) lose(); });
     return one;
   };
-  return { open, get usable() { return !lost && peer.connectionState === 'connected'; } };
+  return { open, end: lose, get usable() { return !lost && peer.connectionState === 'connected'; } };
 }

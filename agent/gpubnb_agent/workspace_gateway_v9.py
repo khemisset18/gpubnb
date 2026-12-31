@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import json
 import selectors
+import socket
 import ssl
 import threading
 import time
@@ -27,6 +28,9 @@ CONNECT_TIMEOUT_SECONDS = 12.0
 SILENCE_SECONDS = 45.0  # the site asks `alive` every 10 seconds
 STABLE_SECONDS = 10.0  # a link that lasted this long is opened again at once
 RETRY_SECONDS = (1.0, 2.0, 5.0, 10.0, 30.0)
+PING_SECONDS, NO_ANSWER_SECONDS = 2.0, 8.0  # after a network cut, Windows alone needs over 20 seconds to notice
+# A link that worked less than five minutes ago is asked again quickly: the network has just gone.
+RECENT_SECONDS, RECENT_RETRY_SECONDS, RECENT_CONNECT_SECONDS = 300.0, 1.0, 4.0
 MISSING_RETRY_SECONDS = 300.0  # a site without this connection yet
 KINDS = {"ws_open", "ws_send", "ws_close"}
 
@@ -95,12 +99,12 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
         self._live_lock = threading.Lock()
         self._live_channels: dict[str, websocket.WebSocket] = {}
 
-    def _live_connect(self) -> websocket.WebSocket:
+    def _live_connect(self, timeout: float = CONNECT_TIMEOUT_SECONDS) -> websocket.WebSocket:
         path = f"/agent/workspace-gateway/{self.machine_id}/live"
         link = websocket.create_connection(
             "ws" + self.api.api_url[len("http"):] + path,
             header={**signed_headers(self.key, self.machine_id, "GET", path), "x-gpubnb-live-alive": "1"},
-            timeout=CONNECT_TIMEOUT_SECONDS,
+            timeout=timeout,
             enable_multithread=True,
             sslopt={"context": self.api.context},
             suppress_origin=True,
@@ -109,15 +113,42 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
             link.sock = OneAtATime(link.sock)
         return link
 
+    def _live_watch(self, link: websocket.WebSocket, ended: threading.Event) -> None:
+        """Ends a link whose other end no longer answers. The site's WebSocket answers a ping by itself."""
+        asked: float | None = None
+        while not ended.wait(PING_SECONDS):
+            now = time.monotonic()
+            if asked is not None and link.gpubnb_heard >= asked:
+                asked = None
+            if asked is not None and now - asked > NO_ANSWER_SECONDS:
+                self._report_error(RuntimeError("live_link_silent"))
+                try:
+                    link.sock.shutdown(socket.SHUT_RDWR)  # wakes the reader, which ends the link
+                except Exception:
+                    pass
+                return
+            if not link.lock.acquire(blocking=False):
+                continue  # a frame is leaving: a slow line is not a dead one
+            try:
+                link.ping()
+                asked = now if asked is None else asked
+            except Exception:
+                return
+            finally:
+                link.lock.release()
+
     def _live_loop(self) -> None:
-        failures = 0
+        failures, worked_at = 0, float("-inf")
         while not self.stop_event.is_set():
-            link, opened_at = None, time.monotonic()
+            link, opened_at, ended = None, time.monotonic(), threading.Event()
+            recent = opened_at - worked_at < RECENT_SECONDS
             delay = None
             try:
-                link = self._live_connect()
+                link = self._live_connect(RECENT_CONNECT_SECONDS if recent else CONNECT_TIMEOUT_SECONDS)
                 link.settimeout(SILENCE_SECONDS)
+                link.gpubnb_heard = time.monotonic()
                 self._trace("live_link_opened")
+                threading.Thread(target=self._live_watch, args=(link, ended), daemon=True, name="gpubnb-live-watch").start()
                 self._live_read(link)
             except websocket.WebSocketBadStatusException as exc:
                 if exc.status_code == 404:
@@ -126,17 +157,26 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
             except Exception as exc:
                 self._report_error(RuntimeError(f"live_link_lost:{type(exc).__name__}:{str(exc)[:160]}"))
             finally:
+                ended.set()
                 if link is not None:
                     self._live_end(link)
-            failures = 0 if link is not None and time.monotonic() - opened_at > STABLE_SECONDS else failures + 1
-            if self.stop_event.wait(delay or RETRY_SECONDS[min(failures, len(RETRY_SECONDS) - 1)]):
+            now = time.monotonic()
+            if link is not None and now - opened_at > STABLE_SECONDS:
+                failures, worked_at = 0, now
+            else:
+                failures += 1
+            usual = RETRY_SECONDS[min(failures, len(RETRY_SECONDS) - 1)]
+            if self.stop_event.wait(delay or (RECENT_RETRY_SECONDS if now - worked_at < RECENT_SECONDS else usual)):
                 return
 
     def _live_read(self, link: websocket.WebSocket) -> None:
         while not self.stop_event.is_set():
-            opcode, data = link.recv_data()
+            opcode, data = link.recv_data(control_frame=True)
+            link.gpubnb_heard = time.monotonic()
             if opcode == websocket.ABNF.OPCODE_CLOSE:
                 return
+            if opcode in (websocket.ABNF.OPCODE_PING, websocket.ABNF.OPCODE_PONG):
+                continue
             item = json.loads(data)
             if item == {"kind": "alive"}:
                 link.send_binary(bytes([ALIVE]) + bytes(16))

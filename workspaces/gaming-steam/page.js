@@ -2,6 +2,7 @@ import RFB from './core/rfb.js';
 import { WindowsNativeGamepadBridge } from './gamepad.js';
 import { PacketReader } from './packets.js';
 import { offered, openDirect } from './direct.js';
+import { Movement, Silence, SoundLine } from './steady.js';
 
 const element = id => document.getElementById(id);
 const status = element('etat');
@@ -29,7 +30,24 @@ function say(text, seconds) {
 // kept the browser too busy to play. noVNC is told to ask for none, and the video below shows it.
 RFB.messages.fbUpdateRequest = () => {};
 RFB.messages.enableContinuousUpdates = () => {};
-let screen;
+let screen, over = false;
+// Asked only when something was lost: the site refuses the page of a rental that has ended.
+async function finished() {
+  if (over) return true;
+  try {
+    const answer = await fetch('packets.js', { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(4000) });
+    if (!over && [401, 403, 409].includes(answer.status)) {
+      over = true; gamepad.release(); document.exitPointerLock?.();
+      say('Votre location est terminée. Merci d\'avoir joué avec GPUbnb !');
+    }
+  } catch { /* no network: the rental may still be there */ }
+  return over;
+}
+async function retry(text, open) {
+  if (over) return;
+  say(text);
+  if (!await finished()) setTimeout(() => { if (!over) open(); }, 2000);
+}
 function connect() {
   screen?._sock?.off?.('close');
   const own = screen = new RFB(element('ecran'), channel('ecran'));
@@ -38,7 +56,7 @@ function connect() {
   screen.addEventListener('disconnect', () => {
     gamepad.release();
     if (own !== screen) return;
-    say('Connexion perdue, nouvel essai…'); setTimeout(connect, 2000);
+    retry('Connexion perdue, nouvel essai…', () => { if (own === screen) connect(); });
   });
 }
 
@@ -69,12 +87,12 @@ function watch() {
   }, 4);
   const socket = video = channel('image'); socket.binaryType = 'arraybuffer';
   socket.onopen = () => applyFlow();
-  socket.onmessage = event => reader.push(new Uint8Array(event.data));
+  socket.onmessage = event => { silence.hear(); reader.push(new Uint8Array(event.data)); };
   stopVideo = () => { socket.onclose = null; socket.close(); if (decoder.state !== 'closed') decoder.close(); };
   socket.onclose = () => {
     if (decoder.state !== 'closed') decoder.close();
     if (socket !== video) return;
-    say('Image perdue, nouvel essai…'); setTimeout(() => { if (socket === video) watch(); }, 2000);
+    retry('Image perdue, nouvel essai…', () => { if (socket === video) watch(); });
   };
 }
 
@@ -82,8 +100,10 @@ function watch() {
 let mouse;
 function openMouse() {
   if (!isOver(mouse)) return;
+  if (over) return;
   mouse = channel('souris'); mouse.binaryType = 'arraybuffer';
   mouse.onmessage = event => {
+    silence.hear();
     for (const line of new TextDecoder().decode(event.data).split('\n')) {
       if (line.startsWith('p ')) delay = Math.round(performance.now() - Number(line.slice(2)));
     }
@@ -95,10 +115,11 @@ function sendMouse(kind, first, second) {
   mouse.send(encoder.encode(`${kind} ${Math.round(first)} ${Math.round(second)}\n`)); return true;
 }
 const capture = element('capture');
-let moveX = 0, moveY = 0;
-capture.addEventListener('mousemove', event => { moveX += event.movementX; moveY += event.movementY; });
+// Raw movement, up to 125 times a second: the usual event waits for the screen, which may show only 40 pictures a second.
+const movement = new Movement((x, y) => sendMouse('m', x, y));
+capture.addEventListener('onpointerrawupdate' in window ? 'pointerrawupdate' : 'mousemove', event => movement.add(event.movementX, event.movementY));
 for (const [name, down] of [['mousedown', 1], ['mouseup', 0]]) capture.addEventListener(name, event => {
-  event.preventDefault(); sendMouse('b', event.button + 1, down); screen.focus(); });
+  event.preventDefault(); movement.flush(); sendMouse('b', event.button + 1, down); screen.focus(); });
 capture.addEventListener('contextmenu', event => event.preventDefault());
 capture.addEventListener('wheel', event => { const button = event.deltaY < 0 ? 4 : 5; sendMouse('b', button, 1); sendMouse('b', button, 0); }, { passive: true });
 document.addEventListener('pointerlockchange', () => {
@@ -124,9 +145,22 @@ setInterval(() => {
   const connected = isOpen(mouse);
   element('mesure').textContent = `${frames > 4 ? `${Math.round(frames / 2)} images/s` : 'écran immobile'} · ${connected && delay !== null ? `${delay} ms` : '…'}${direct?.usable ? ' · direct' : ''}`;
   frames = 0;
-  if (!connected) { openMouse(); return; }
-  mouse.send(encoder.encode(`p ${Math.round(performance.now())}\n`));
 }, 2000);
+
+// After a network cut the browser alone notices only 20 seconds later or more. Here every second asks for an answer.
+const silence = new Silence();
+function again() {
+  if (over) return;
+  silence.restart(); say('Connexion coupée, reprise…'); finished();
+  if (direct) direct.end(); else move(); // the end of the direct link brings everything back to the relay
+}
+setInterval(() => {
+  if (over) return;
+  if (silence.lost) again();
+  else if (isOpen(mouse)) mouse.send(encoder.encode(`p ${Math.round(performance.now())}\n`));
+  else openMouse();
+}, 1000);
+addEventListener('online', () => { if (silence.heard !== null) again(); });
 
 // Gamepad, as keyboard and mouse.
 const gamepad = new WindowsNativeGamepadBridge({
@@ -137,7 +171,6 @@ const gamepad = new WindowsNativeGamepadBridge({
 addEventListener('gamepadconnected', () => { openMouse(); say('Manette connectée.', 4); });
 addEventListener('blur', () => gamepad.release());
 function frame(time) {
-  if (moveX || moveY) { sendMouse('m', moveX, moveY); moveX = 0; moveY = 0; }
   if (document.hasFocus()) gamepad.update(navigator.getGamepads?.() ?? [], time);
   requestAnimationFrame(frame);
 }
@@ -147,15 +180,15 @@ let audio;
 element('son').addEventListener('click', () => {
   if (audio) { audio.stop(); audio = null; element('son').textContent = 'Activer le son'; return; }
   const context = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' });
-  let next = 0, stopped = false;
+  const line = new SoundLine();
+  let stopped = false;
   const decoder = new AudioDecoder({ error: error => console.error('son', error), output: data => {
     const buffer = context.createBuffer(data.numberOfChannels, data.numberOfFrames, data.sampleRate);
     for (let channel = 0; channel < data.numberOfChannels; channel++) data.copyTo(buffer.getChannelData(channel), { planeIndex: channel, format: 'f32-planar' });
     data.close();
-    const now = context.currentTime;
-    if (next < now + 0.02 || next > now + 0.4) next = now + 0.08;
-    const source = context.createBufferSource(); source.buffer = buffer; source.connect(context.destination); source.start(next);
-    next += buffer.duration;
+    const at = line.place(context.currentTime, buffer.duration);
+    if (at === null) return;
+    const source = context.createBufferSource(); source.buffer = buffer; source.connect(context.destination); source.start(at);
   } });
   decoder.configure({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2 });
   let time = 0;
