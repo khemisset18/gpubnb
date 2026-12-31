@@ -160,8 +160,8 @@
             "nvidia-610.91"
           ],
           "evidence": {
-            "sha256": "d1f67007c8492784c838b47b5832a88285666655c821e98571ede92858a88a0b",
-            "uri": "Local run of the published image on the owner computer, 2026-12-30; Gaming and Compute"
+            "sha256": "28c9394b9d12e3152d81cdd0a3a8e15af02ec0c41b9f0790ef758962a2d00e52",
+            "uri": "Local run of the published image on the owner computer, 2026-12-31; Gaming and Compute"
           }
         }
       ],
@@ -296,18 +296,18 @@
           "id": "gaming-image-v1",
           "workspace": "gaming",
           "engine": "gaming-desktop-v1",
-          "digest": "sha256:34fba72f543ecb0b5ebb05d2185d2aaa9fd04719a366e5d3ce00081c121ebf02",
+          "digest": "sha256:eab4c3bafc2f5c1308f84c62ff2c7baec51842085fc8ec37aaeca1b67e20746f",
           "licences": {
             "policy": "evaluation",
             "report": {
-              "sha256": "281f78623a179ff1190de67aea7f5ed1c706d75f185ad44b40686780c2b4565d",
-              "uri": "Licence report written for this image, 2026-12-30"
+              "sha256": "235c095e92bf5ebb88926f3b497c27e652573904d5feee470e5b0951748939e0",
+              "uri": "Licence report written for this image, 2026-12-31"
             },
             "grants": []
           },
           "evidence": {
-            "sha256": "d1f67007c8492784c838b47b5832a88285666655c821e98571ede92858a88a0b",
-            "uri": "Local run of the published image on the owner computer, 2026-12-30; Gaming and Compute"
+            "sha256": "28c9394b9d12e3152d81cdd0a3a8e15af02ec0c41b9f0790ef758962a2d00e52",
+            "uri": "Local run of the published image on the owner computer, 2026-12-31; Gaming and Compute"
           }
         }
       ]

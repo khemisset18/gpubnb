@@ -120,6 +120,12 @@ Muck dans le monde (contrôle automatique chaque minute), sans limite d'images, 
 | VP9, 2 fils | 51,7 et 48,5 | 172 % | non mesurée |
 | VP8 | 75,2 et 70,1 | 130 à 135 % | 39,2 dB |
 
+## Publication
+
+Image publiée : `sha256:eab4c3ba…`. Location locale complète avec elle, ligne de 8 Mbit/s : 42 à 56 images/s en VP9, 9 réponses sur 10 sous 80 et 93 ms, carte rendue. Pas encore essayée par Internet.
+
+Avec elle, `ws` passe de 7.5.14 à 7.5.16 côté site : quatre failles publiées le 29 décembre (saturation de la mémoire ou arrêt du serveur).
+
 ## Reste à faire
 
 - Longue session avec déplacements et sur une ligne irrégulière.

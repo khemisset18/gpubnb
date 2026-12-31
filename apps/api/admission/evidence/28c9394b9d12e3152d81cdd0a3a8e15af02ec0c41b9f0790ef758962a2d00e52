@@ -1,7 +1,7 @@
 {
- "date": "2026-12-30",
- "image": "ghcr.io/khemisset18/gpubnb-gaming@sha256:34fba72f543ecb0b5ebb05d2185d2aaa9fd04719a366e5d3ce00081c121ebf02",
- "sourceCommit": "748b40853c91049aa48eb4d125b89305e22814dd",
+ "date": "2026-12-31",
+ "image": "ghcr.io/khemisset18/gpubnb-gaming@sha256:eab4c3bafc2f5c1308f84c62ff2c7baec51842085fc8ec37aaeca1b67e20746f",
+ "sourceCommit": "75d20912d283428a08523b6991d46fea1f196923",
  "gpu": "NVIDIA GeForce GTX 1650",
  "driver": "610.91",
  "vramMiB": 4096,
@@ -14,56 +14,57 @@
    "leasedCardDraws": true,
    "internetOpen": true,
    "homeNetworkClosed": true,
-   "browserSecondsToDesktop": 8,
+   "browserSecondsToDesktop": 6,
    "launcherWindowShown": true,
    "freeGameSecondsToScreen": 1,
    "relay": [
     {
      "imagesPerSecond": [
-      42,
-      54,
-      48,
-      40,
-      49,
-      52,
-      48,
-      35,
+      44,
+      56,
       43,
-      34
+      48,
+      50,
+      44,
+      48,
+      47,
+      48,
+      46
      ],
-     "kbitPerSecond": 6691,
+     "kbitPerSecond": 7405,
      "answerMs": {
-      "median": 29,
-      "p90": 72,
-      "p99": 216,
-      "max": 316
+      "median": 14,
+      "p90": 80,
+      "p99": 123,
+      "max": 224
      }
     },
     {
      "imagesPerSecond": [
-      36,
-      38,
+      54,
+      52,
       49,
-      50,
+      52,
+      52,
+      42,
       47,
-      47,
-      36,
-      35,
-      32,
+      49,
+      49,
       45
      ],
-     "kbitPerSecond": 6897,
+     "kbitPerSecond": 7315,
      "answerMs": {
-      "median": 34,
-      "p90": 104,
-      "p99": 237,
-      "max": 320
+      "median": 15,
+      "p90": 93,
+      "p99": 127,
+      "max": 261
      }
     }
    ],
    "soundStarted": true,
    "spaceGuardAndFilesErased": true,
-   "cardReleased": true
+   "cardReleased": true,
+   "pictureFormat": "VP9"
   },
   {
    "space": "compute",
@@ -71,7 +72,7 @@
    "cardReleased": true
   }
  ],
- "differenceWithPreviousImage": "same 592 packages and versions; only gpubnb_flow.py, picture.py, launcher.py and space.sh changed",
+ "differenceWithPreviousImage": "same 592 packages and versions; picture.py, gpubnb_flow.py, gpubnb-game-box.py, page.js, direct.js, index.html changed and steady.js added",
  "notTested": [
   "this image over the Internet",
   "the direct link with this image",
