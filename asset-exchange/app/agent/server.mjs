@@ -528,15 +528,18 @@ export class Exchange {
       case "/api/decline": this.decline(body.id); await this.sync(); return {};
       case "/api/swap/cancel": return (await this.askWallet({ op: "cancel", id: body.id })).value;
       case "/api/begin-payment": {
-        const { chain, amount, to, data, before } = body.expected ?? {};
+        const { chain, amount, to, data, before, outputScript } = body.expected ?? {};
+        const phone = REAL && body.payer === "trust-qr" && typeof outputScript === "string" && data === undefined &&
+          ((chain === "dogecoin" && /^a914[0-9a-f]{40}87$/.test(outputScript)) ||
+           (chain === "litecoin" && /^0020[0-9a-f]{64}$/.test(outputScript)));
         need(typeof body.id === "string" && body.realFunds === REAL && body.profile === PROFILE &&
           this.account && body.account === this.account.maker.slice(8, 20) &&
-          ["ethereum", "solana", "pearl"].includes(chain) && typeof amount === "string" && /^[1-9][0-9]{0,77}$/.test(amount) &&
+          (phone || ["ethereum", "solana", "pearl"].includes(chain)) && typeof amount === "string" && /^[1-9][0-9]{0,77}$/.test(amount) &&
           typeof to === "string" && Number.isSafeInteger(before) && before > Date.now() / 1000 &&
           typeof body.payer === "string" && body.payer.length > 0 && body.payer.length <= 160,
           "Demande périmée ou compte modifié. Actualisez cet échange.");
         return (await this.askWallet({ op: "begin-payment", id: number(body.id), payer: body.payer,
-          expected: { chain, amount, to, data, before } })).value;
+          expected: { chain, amount, to, data, before, ...(phone ? { outputScript } : {}) } })).value;
       }
       case "/api/refused-payment":
         need(typeof body.id === "string" && typeof body.attempt === "string", "Demande incorrecte.");

@@ -277,12 +277,20 @@ class Guardian:
             # forks. Keep watching until the funding output, inclusion height
             # and current tip agree. This never delays the refund broadcast.
             paired = side.chain in ("dogecoin", "litecoin")
-            if paired and (not side.agreed or not side.best.get("tipHash")):
+            leg = self.own if side is own else self.other
+            if paired and (not side.agreed or not side.best.get("tipHash")
+                           or list(point) != self.package["points"].get(leg)):
+                return False
+            funding = side.best["outputs"][point]
+            if paired and (funding.get("height") is None or spend.get("height") is None
+                           or spend["height"] < funding["height"]):
                 return False
             for view in side.views:
                 seen = view["spends"].get(point)
                 if paired and (not seen or seen.get("height") != spend.get("height")
-                               or view["outputs"].get(point, {}).get("value") != side.amount):
+                               or view["outputs"].get(point, {}).get("value") != side.amount
+                               or view["outputs"].get(point, {}).get("height") != funding["height"]
+                               or sum(o["value"] == side.amount for o in view["outputs"].values()) != 1):
                     return False
                 if (not seen or seen.get("txid") != spend["txid"] or claimed(seen) != claimed(spend)
                         or side.conf(view, seen["height"]) < final_conf(side.chain)):
@@ -293,6 +301,11 @@ class Guardian:
             return "watching"
         mine, theirs = own.lock(), other.lock()
         if mine is None:
+            # Losing sight of a known outpoint is not proof that no deposit was
+            # made. Keep the saved package across outages and reorganisations.
+            if own.chain in ("dogecoin", "litecoin") and (
+                    self.own in self.package["points"] or not own.agreed or not own.best.get("tipHash")):
+                return "watching"
             over = all(len(side.views) == len(side.nodes) and
                        all(v["tip"] >= self.terms[leg + "Lock"] for v in side.views)
                        for leg, side in ((self.own, own), (self.other, other)))
@@ -309,4 +322,3 @@ class Guardian:
         # Mirror Engine.state(). An opposite-leg refund is not a successful
         # exchange. Keep observing this exceptional outcome across restarts.
         return "settled" if claimed(other.spend_of(theirs)) else "LOST"
-

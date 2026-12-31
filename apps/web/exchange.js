@@ -426,9 +426,9 @@ function resetReceipt(clear) {
   receiptRevision++;
   stopTracking();
   $("receipt-result").textContent = "";
-  if (clear) $("receipt-id").value = $("receipt-height").value = "";
+  if (clear) $("receipt-id").value = $("receipt-height").value = $("receipt-address").value = $("receipt-amount").value = "";
 }
-for (const id of ["receipt-chain","receipt-id","receipt-height"]) $(id).addEventListener("input", () => resetReceipt(false));
+for (const id of ["receipt-chain","receipt-id","receipt-height","receipt-address","receipt-amount"]) $(id).addEventListener("input", () => resetReceipt(false));
 $("receipt-clear").addEventListener("click", () => resetReceipt(true));
 addEventListener("pagehide", () => {
   resetReceipt(true);
@@ -449,6 +449,27 @@ $("network-check").addEventListener("click", async () => {
     if (revision === networkRevision) result.textContent = rows.join("  /  ");
   } finally { button.disabled = false; }
 });
+async function expectedOutput(chain, address, amount) {
+  if (!address && !amount) return null;
+  if (!address || address.length > 96 || !/^[0-9]{1,19}([.,][0-9]{1,8})?$/.test(amount)) throw Error("fields");
+  const atoms = draftUnits(amount, chain);
+  const script = await GPUbnbWallets.nativeScript(chain, address);
+  if (!script || !atoms || atoms > 9223372036854775807n) throw Error("fields");
+  return { scriptHash: webHex(await crypto.subtle.digest("SHA-256", unhex(script))), amount: String(atoms) };
+}
+
+function outputStatus(outputs, expected) {
+  if (!Array.isArray(outputs) || !outputs.length || outputs.length > 256 ||
+      outputs.some(o => typeof o?.scriptHash !== "string" || !/^[a-f0-9]{64}$/.test(o.scriptHash) ||
+        typeof o.amount !== "string" || !/^(0|[1-9][0-9]{0,18})$/.test(o.amount) ||
+        BigInt(o.amount) > 9223372036854775807n)) throw Error("outputs");
+  const matches = outputs.filter(o => o.scriptHash === expected.scriptHash);
+  if (matches.length > 1) return "Plusieurs sorties vers cette adresse. Vérifiez le détail et ne payez pas à nouveau.";
+  if (!matches.length) return "Adresse absente de cette transaction. Ne renvoyez pas de fonds.";
+  if (matches[0].amount !== expected.amount) return "Montant différent à cette adresse. Ne renvoyez pas de fonds.";
+  return "Adresse et montant exacts sur une seule sortie.";
+}
+
 async function checkReceipt(repeat) {
   resetReceipt(false);
   const revision = receiptRevision, result = $("receipt-result");
@@ -464,6 +485,17 @@ async function checkReceipt(repeat) {
     $("receipt-track").textContent = "Arrêter le suivi";
     $("receipt-track").setAttribute("aria-pressed", "true");
   }
+  const address = $("receipt-address").value?.trim() || "", amount = $("receipt-amount").value?.trim() || "";
+  let expected = null;
+  if (address || amount) {
+    try { expected = await expectedOutput(chain, address, amount); }
+    catch {
+      if (revision !== receiptRevision) return;
+      result.textContent = "Vérifiez l’adresse, le réseau et le montant positif (8 décimales maximum).";
+      return stopTracking();
+    }
+    if (revision !== receiptRevision) return;
+  }
   const end = Date.now() + 600000;
   let previous, attempts = 0;
   async function poll() {
@@ -471,7 +503,7 @@ async function checkReceipt(repeat) {
     if (document.hidden || Date.now() >= end) return stopTracking();
     attempts++;
     try {
-      const r = await networkRead(chain, { txid, height });
+      const r = await networkRead(chain, { txid, height, ...(expected ? { outputs: true } : {}) });
       if (revision !== receiptRevision) return;
       if (previous && (previous.block !== r.block || previous.height > r.height ||
           (previous.height === r.height && previous.hash !== r.hash))) {
@@ -480,7 +512,8 @@ async function checkReceipt(repeat) {
       }
       previous = r;
       result.textContent = draftCoins[chain] + " · Transaction incluse au bloc " + height +
-        " · Confirmations observées à " + clock(r.checkedAt) + " : " + r.confirmations;
+        " · Confirmations observées à " + clock(r.checkedAt) + " : " + r.confirmations +
+        (expected ? " · " + outputStatus(r.outputs, expected) : " · Adresse et montant non vérifiés.");
     } catch {
       if (revision !== receiptRevision) return;
       result.textContent = "Inclusion non vérifiée. Contrôlez le réseau et le bloc. Ne renvoyez pas de fonds.";
@@ -789,6 +822,51 @@ function payBoxConnected(s) {
         : [el("button", { class: "button button-primary", onclick: () => $("connect").click() }, "Connecter mon portefeuille")])), phone,
     el("p", { class: "ex-alert" }, `À payer avant ${clock(s.pay.before * 1000)}, avec ce bouton${phone ? " ou ce code" : ""} seulement, une seule fois. Un envoi ordinaire vers le contrat ne marche pas.`));
 }
+// A phone cannot report a definitive refusal. Reserve once on disk before
+// revealing the QR and never release the reservation when the dialog closes.
+function currentPhonePayment(s, account, profile) {
+  const active = state?.swaps?.find(row => row.id === s.id);
+  return Boolean(localAgent() && isReal() && !failures && state.vault === "ready" &&
+    account && account === state.account?.id && profile === state.profile && profile === "main-private" &&
+    active?.phase === "run" && !active.cancelled && active.pay && trustLink(s.pay) &&
+    trustLink(active.pay) === trustLink(s.pay) && active.pay.outputScript === s.pay.outputScript);
+}
+async function requestPhonePayment(s, button) {
+  const account = state?.account?.id, profile = state?.profile;
+  const valid = () => currentPhonePayment(s, account, profile);
+  const free = () => valid() && !asked.has(s.id) && !state.swaps.find(row => row.id === s.id).paymentPending;
+  if (!free()) return say("Paiement déjà demandé ou indisponible.", "bad");
+  const amount = money(s.pay.amount, s.pay.chain);
+  const ok = await ask("Préparer un paiement réel de " + amount + " ?", [
+    el("p", {}, "Le code ne sera affiché qu’une fois. Ne continuez que si vous n’avez pas déjà payé. Gardez le moteur ouvert pour la surveillance du dépôt."),
+    el("p", {}, "Sans dossier de remboursement transmis après la détection du dépôt, un gardien ne peut pas récupérer vos fonds."),
+    el("p", {}, "Si la fenêtre se ferme ou si la connexion se coupe, la réservation peut rester bloquée jusqu’à la fin de l’échange.")
+  ], "Réserver et afficher le code");
+  if (!ok || !free()) return;
+  asked.add(s.id);
+  await run(button, async () => {
+    const qr = GPUbnbQr.svg(trustLink(s.pay));
+    const claim = await post("/api/begin-payment", { id:s.id, account, profile, realFunds:true, expected:s.pay, payer:"trust-qr" });
+    if (!/^[0-9a-f]{32}$/.test(claim?.attempt) || !valid()) throw Error("Demande non vérifiée. Ne payez pas à nouveau.");
+    const dialog = $("dialog");
+    const close = () => dialog.close();
+    const timer = setInterval(() => { if (!valid()) close(); }, 500);
+    addEventListener("pagehide", close);
+    try {
+      await ask("Trust Wallet · " + amount, [
+        el("p", {}, "Vérifiez le réseau, le montant exact et cette adresse avant de confirmer une seule fois dans Trust Wallet."),
+        el("code", { class:"ex-address" }, s.pay.to), qr,
+        el("p", {}, "Échéance à " + clock(s.pay.before * 1000) + ". En cas de doute, n’envoyez rien. Fermer cette fenêtre ne confirme aucun paiement.")
+      ]);
+    } finally {
+      clearInterval(timer);
+      removeEventListener("pagehide", close);
+      $("dialog-body").replaceChildren();
+    }
+  });
+  shown.delete("running");
+  await refresh();
+}
 function payBox(s) {
   if (s.paymentPending || asked.has(s.id)) return el("div", { class: "ex-pay" },
     el("p", { class: "wait-text" }, "Demande de paiement en attente. Vérifiez l’historique de votre portefeuille. Ne payez pas une deuxième fois."));
@@ -797,6 +875,11 @@ function payBox(s) {
     "Contrat ou délai de paiement non vérifié. N’envoyez aucun fonds.");
   if (failures || s.pay.before * 1000 <= Date.now()) return el("p", { class: "ex-alert" },
     "Délai dépassé ou moteur inaccessible. N’envoyez pas de fonds.");
+  if (isReal() && ["dogecoin","litecoin"].includes(s.pay.chain)) {
+    if (!currentPhonePayment(s, state.account?.id, state.profile)) return el("p", { class:"ex-alert" }, "Paiement local indisponible.");
+    return el("div", { class:"ex-pay" }, el("h2", {}, "Montant à vérifier · " + money(s.pay.amount, s.pay.chain)),
+      el("button", { type:"button", class:"button button-primary", onclick:e => requestPhonePayment(s, e.currentTarget) }, "Préparer le QR Trust Wallet"));
+  }
   if (["ethereum", "solana"].includes(s.pay.chain)) return payBoxConnected(s);
   const amount = units(s.pay.amount, s.pay.chain).replace(/\u202f/g, "");
   const copy = (text, label) => el("button", { type: "button", class: "button button-secondary", onclick: (e) => navigator.clipboard.writeText(text).then(() => { e.target.textContent = "Copié"; }, () => say("Copie impossible : sélectionnez le texte.", "bad")) }, label);
@@ -828,7 +911,7 @@ async function accept(o, button) {
   const ok = await ask("Accepter cette offre ?", [
     el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", money(o.wantAmount, o.want)], ["Vous recevez", money(o.giveAmount, o.give)], ["Taux", rate(o.giveAmount, o.give, o.wantAmount, o.want)],
       ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(o.want, o.give)]])),
-    el("label", {}, "Si l'autre personne disparaît, vos pièces reviennent après un délai ", plan), from.node, node,
+    el("label", {}, "Délai prévu avant de pouvoir demander un remboursement ", plan), from.node, node,
     el("p", {}, `L'autre personne doit confirmer. Elle dépose en premier, vous ensuite. Laissez cet ordinateur allumé. ${FEE_NOTE}`)], "Accepter l'offre");
   if (!ok) return;
   const where = await payoutOf(list, button);
@@ -970,7 +1053,7 @@ function card(s) {
   const guardLine = { active: "suivi actif", received: "dossier reçu, mais pas suivi en ce moment", over: "échange terminé pour lui", unknown: "état inconnu" };
   const why = /no coins for the network fee/.test(states.map((g) => g.why).join()) ? "Le gardien n'a plus de pièces pour payer les frais de réseau : envoyez-lui-en, son adresse est dans la fenêtre de démarrage."
     : /new link code/.test(states.map((g) => g.why).join()) ? "Ce portefeuille ne sait pas qui est le gardien : arrêtez puis relancez l'échange." : "";
-  const waits = s.phase === "run" && !mine?.deposit && active < states.length && states.some((g) => g.state) && "Aucun dépôt ne part de chez vous tant que chaque gardien n'a pas confirmé qu'il suit cet échange.";
+  const waits = s.phase === "run" && !mine?.deposit && active < states.length && states.some((g) => g.state) && "La surveillance de cet échange n’est pas confirmée par tous les gardiens. Gardez le moteur ouvert.";
   const risk = s.phase === "run" && mine?.deposit && !mine.spend && (s.role === "bob"
     ? "Risque qui reste : si cet ordinateur et tous les gardiens s'arrêtent en même temps, l'autre personne peut prendre vos pièces sans que vous receviez les siennes."
     : "Si cet ordinateur et tous les gardiens s'arrêtent, vos pièces attendent : le remboursement se fait au retour.");
@@ -984,7 +1067,7 @@ function card(s) {
     s.phase === "run" && states.length > 0 && el("p", { class: active === states.length ? "ex-note" : "ex-note wait-text" },
       states.map((g, i) => `Gardien${states.length > 1 ? ` ${i + 1}` : ""} : ${guardLine[g.state] ?? "pas encore interrogé"}`).join(" · ")),
     waits && el("p", { class: "ex-note wait-text" }, `${waits} ${why}`), risk && el("p", { class: "ex-note" }, risk),
-    mine?.deposit && !mine.spend && left !== null && el("p", { class: "ex-note" }, left > 0 ? `Si l'autre personne disparaît, vos pièces reviennent dans ${duration(Math.ceil(left / 60) * 60)} environ.` : "Le délai est passé : remboursement automatique en cours."),
+    mine?.deposit && !mine.spend && left !== null && el("p", { class: "ex-note" }, left > 0 ? `Remboursement possible dans environ ${duration(Math.ceil(left / 60) * 60)}, selon le réseau.` : "Délai atteint. Le remboursement reste à confirmer sur le réseau."),
     s.phase === "run" && late(s.notes) && el("p", { class: "ex-note wait-text" }, late(s.notes)),
     s.error && el("p", { class: "ex-note wait-text" }, `Attente : ${s.error}`),
     !mine?.deposit && !s.cancelled && !["sweep", "payout"].includes(s.phase) && el("div", { class: "ex-actions" }, el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/swap/cancel", { id: s.id }), "Annulation demandée. Vous ne déposerez rien.") }, "Annuler avant mon dépôt")));

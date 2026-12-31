@@ -824,6 +824,30 @@ class ExternalPrompt(unittest.TestCase):
             s.begin_payment(self.pay, "payer")
         self.assertNotIn("outsideAttempt", s.data)
 
+    def test_trust_qr_binds_contract_and_survives_restart(self):
+        for chain, script in (("dogecoin", "a914" + "42" * 20 + "87"), ("litecoin", "0020" + "42" * 32)):
+            with self.subTest(chain=chain), mock.patch.object(module, "REAL", True):
+                s = self.opened()
+                s.save(terms={"long": "litecoin" if chain == "dogecoin" else "dogecoin", "short": chain},
+                       role="bob", outsideAttempt=None)
+                s.engine.side = {"short": Fake(spk=bytes.fromhex(script), amount=123)}
+                pay = {"chain": chain, "to": destination.show(chain, script), "outputScript": script,
+                       "amount": "123", "before": int(time.time()) + 600}
+                s.live["pay"] = pay
+                for change in ({"outputScript": "00"}, {"amount": "124"}, {"data": "extra"}, {"to": "other"}):
+                    with self.assertRaises(module.Fail):
+                        s.begin_payment(pay | change, "trust-qr")
+                s.uncovered.return_value = "lost"
+                with self.assertRaises(module.Fail):
+                    s.begin_payment(pay, "trust-qr")
+                s.uncovered.return_value = None
+                attempt = s.begin_payment(pay, "trust-qr")["attempt"]
+                reopened = self.opened()
+                with self.assertRaises(module.Fail):
+                    reopened.refused_payment(attempt)
+                with self.assertRaises(module.Fail):
+                    reopened.begin_payment(pay, "trust-qr")
+
     def test_disk_failure_never_returns_a_prompt(self):
         s = self.opened()
         with mock.patch.object(module, "write_json", side_effect=OSError("disk full")):

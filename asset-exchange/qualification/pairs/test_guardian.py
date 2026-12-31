@@ -230,6 +230,20 @@ class GuardianTest(unittest.TestCase):
         views[1]["spends"][point] = paid | {"height": lock + 3}
         self.assertEqual(restart(), "watching")
         views[1]["spends"][point] = paid
+        views[1]["outputs"][point]["height"] = 102
+        self.assertEqual(restart(), "watching")
+        views[1]["outputs"][point]["height"] = 101
+        duplicate = ("dd" * 32, 2)
+        views[1]["outputs"][duplicate] = dict(views[1]["outputs"][point])
+        self.assertEqual(restart(), "watching")
+        del views[1]["outputs"][duplicate]
+        saved = [v["outputs"].pop(point) for v in views]
+        for group in nodes.values():
+            for node in group:
+                node.scan()["tip"] = max(terms["longLock"], terms["shortLock"]) + 100
+        self.assertEqual(restart(), "watching")
+        for view, output in zip(views, saved):
+            view["outputs"][point] = output
         self.assertEqual(restart(), "refunded")
         self.assertEqual(len(sent), 2)
 

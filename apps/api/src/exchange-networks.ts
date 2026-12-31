@@ -15,7 +15,7 @@ const chains = {
   },
 } as const;
 type Chain = keyof typeof chains;
-type Receipt = { txid: string; height: number };
+type Receipt = { txid: string; height: number; outputs?: true };
 type Call = (method: string, ...args: (number | string)[]) => Promise<unknown>;
 type Peer = { call: Call; close(): void };
 const hash = (b: Buffer) => createHash('sha256').update(b).digest();
@@ -79,6 +79,58 @@ export function checkBranch(tx: Receipt, block: Buffer, proof: unknown) {
   return !pos && node.equals(block.subarray(36,68));
 }
 
+// Read standard DOGE and transparent LTC outputs. Do not return input data or
+// scripts. Bind amounts to the non-witness transaction id used by the proof.
+export function receiptOutputs(chain: Chain, txid: string, raw: unknown) {
+  if (typeof raw !== 'string' || raw.length > 262144 || raw.length % 2 || !/^[a-f0-9]+$/i.test(raw)) throw Error('raw');
+  const bytes = Buffer.from(raw, 'hex');
+  let at = 0;
+  function take(n: number) {
+    if (at + n > bytes.length) throw Error('truncated');
+    at += n;
+    return bytes.subarray(at - n, at);
+  }
+  function size() {
+    const n = take(1)[0]!;
+    if (n < 253) return n;
+    if (n !== 253) throw Error('unsupported size');
+    const value = take(2).readUInt16LE();
+    if (value < 253) throw Error('noncanonical');
+    return value;
+  }
+  const version = take(4);
+  const witness = bytes[at] === 0;
+  if (witness && (chain !== 'litecoin' || take(2)[1] !== 1)) throw Error('unsupported flag');
+  const start = at, inputs = size();
+  if (!inputs || inputs > 1024) throw Error('inputs');
+  for (let i = 0; i < inputs; i++) {
+    take(36);
+    take(size());
+    take(4);
+  }
+  const count = size();
+  if (!count || count > 256) throw Error('outputs');
+  const outputs = [];
+  for (let index = 0; index < count; index++) {
+    const amount = take(8).readBigInt64LE();
+    if (amount < 0n) throw Error('amount');
+    outputs.push({ amount: amount.toString(), scriptHash: hash(take(size())).toString('hex') });
+  }
+  const body = bytes.subarray(start, at);
+  if (witness) {
+    let present = false;
+    for (let i = 0; i < inputs; i++) {
+      const items = size();
+      if (items) present = true;
+      for (let j = 0; j < items; j++) take(size());
+    }
+    if (!present) throw Error('empty witness');
+  }
+  const lock = take(4);
+  if (at !== bytes.length || id(Buffer.concat([version,body,lock])) !== txid) throw Error('transaction mismatch');
+  return outputs;
+}
+
 export async function inspect(chain: Chain, tx?: Receipt, dial = openPeer, now = Date.now) {
   const spec = chains[chain];
   const peers: Peer[] = [];
@@ -107,18 +159,21 @@ export async function compareViews(chain: Chain, peers: Peer[], tx?: Receipt, no
       const common = height === tip.height ? tip.block : await read(peer,height);
       const age = now() - common.readUInt32LE(68) * 1000;
       if (age > 3600000 || age < -600000) throw Error('stale');
-      if (!tx) return { common, block: common };
+      if (!tx) return { common, block: common, outputs: undefined };
       const block = tx.height === height ? common : await read(peer,tx.height);
       const proof = await peer.call('blockchain.transaction.get_merkle',tx.txid,tx.height);
       if (!checkBranch(tx,block,proof)) throw Error('proof');
+      const outputs = tx.outputs ? receiptOutputs(chain, tx.txid,
+        await peer.call('blockchain.transaction.get', tx.txid)) : undefined;
       if (!(await read(peer,height)).equals(common) || !(await read(peer,tx.height)).equals(block)) throw Error('reorg');
-      return { common, block };
+      return { common, block, outputs };
     }));
     const first = views[0]!;
-    if (views.length !== 2 || !views.every(v => v.common.equals(first.common) && v.block.equals(first.block))) throw Error('disagreement');
+    if (views.length !== 2 || !views.every(v => v.common.equals(first.common) && v.block.equals(first.block) &&
+      JSON.stringify(v.outputs) === JSON.stringify(first.outputs))) throw Error('disagreement');
     return { chain, height, hash: id(first.common), checkedAt: now(),
       ...(tx ? { receiptHash: hash(Buffer.from([chain,tx.height,tx.txid].join(':'))).toString('hex'),
-        block: id(first.block), confirmations: height - tx.height + 1 } : {}) };
+        ...(first.outputs ? { outputs: first.outputs } : {}), block: id(first.block), confirmations: height - tx.height + 1 } : {}) };
 }
 
 export function registerNetworkReads(app: FastifyInstance, probe = inspect) {
@@ -129,13 +184,13 @@ export function registerNetworkReads(app: FastifyInstance, probe = inspect) {
     const body = req.body as Record<string,unknown>;
     if (req.headers['x-exchange-read'] !== '1' || req.headers['sec-fetch-site'] !== 'same-origin' ||
         !body || (body.chain !== 'dogecoin' && body.chain !== 'litecoin') ||
-        Object.keys(body).some(k => !['chain','txid','height'].includes(k))) return reply.code(400).send({ error: 'invalid' });
+        Object.keys(body).some(k => !['chain','txid','height','outputs'].includes(k))) return reply.code(400).send({ error: 'invalid' });
     const chain = body.chain as Chain;
     let tx: Receipt | undefined;
-    if ('txid' in body || 'height' in body) {
-      if (!isHash(body.txid) || typeof body.height !== 'number' || !Number.isSafeInteger(body.height) || body.height < 1 ||
+    if ('txid' in body || 'height' in body || 'outputs' in body) {
+      if (('outputs' in body && body.outputs !== true) || !isHash(body.txid) || typeof body.height !== 'number' || !Number.isSafeInteger(body.height) || body.height < 1 ||
           body.height > 100000000) return reply.code(400).send({ error: 'invalid' });
-      tx = { txid: body.txid, height: body.height };
+      tx = { txid: body.txid, height: body.height, ...(body.outputs ? { outputs: true as const } : {}) };
     }
     try {
       const cached = recent.get(chain);

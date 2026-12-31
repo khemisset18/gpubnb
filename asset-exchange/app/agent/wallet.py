@@ -547,23 +547,32 @@ class Swap:
             require(not needs_cover or package == self.data.get("package"), "outside payment guardian unavailable")
             now = time.time()
             pay = self.live.get("pay")
+            phone = expected.get("chain") in ("dogecoin", "litecoin")
+            if phone:
+                require(REAL and self.engine is not None and payer == "trust-qr" and pay and expected["chain"] == self.terms[own]
+                        and pay.get("outputScript") and pay["outputScript"] == expected.get("outputScript")
+                        and pay["outputScript"] == self.engine.side[own].spk.hex()
+                        and pay["to"] == destination.show(self.terms[own], pay["outputScript"])
+                        and pay["amount"] == str(self.engine.side[own].amount)
+                        and "data" not in pay and "data" not in expected, "not the moment to pay this swap")
             require(self.engine is not None and self.data.get("phase") == "run" and self.data.get("outside")
                     and not self.data.get("cancelled") and not self.data.get("recovered")
                     and self.live.get("state") == "running" and pay and 0 <= now - self.live["at"] < 4 * TICK + 10
-                    and expected.get("chain") in ("ethereum", "solana", "pearl")
+                    and (phone or expected.get("chain") in ("ethereum", "solana", "pearl"))
                     and all(pay.get(k) == expected.get(k) for k in ("chain", "amount", "to", "data"))
                     and min(pay["before"], expected["before"]) > now, "not the moment to pay this swap")
             self.wallet.safety.require_open(self.terms[own], self.terms[other])
             result = self.outside_deposit(payer) if pay["chain"] == "solana" else {}
             require(min(pay["before"], expected["before"]) > time.time(), "not the moment to pay this swap")
             attempt = os.urandom(16).hex()
-            self.save(outsideAttempt=attempt)
+            # A scan has no reliable rejection callback and cannot be reissued.
+            self.save(outsideAttempt=attempt, outsideQr=phone)
             return {**result, "attempt": attempt}
 
     def refused_payment(self, attempt: str) -> dict:
         """Only the initiating prompt can release its reservation on a definite refusal."""
         with self.lock:
-            require(bool(attempt) and self.data.get("outsideAttempt") == attempt, "external payment already requested")
+            require(not self.data.get("outsideQr") and bool(attempt) and self.data.get("outsideAttempt") == attempt, "external payment already requested")
             self.save(outsideAttempt=None)
             return {}
 

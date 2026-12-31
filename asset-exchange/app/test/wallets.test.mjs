@@ -521,3 +521,61 @@ test("read-only confirmation tracking stops on changed blocks, edits, or the tim
   assert.equal(result.textContent,"");
   assert.equal(timers.size,0);
 });
+
+test("receipt destination and amount are compared locally without rounding or summing duplicates", async () => {
+  const ctx = await exchangePage();
+  for (const [chain, address] of [
+    ["dogecoin","9xUcdo2LAnFpZxzrkCSNq5vtVXJNdt2if3"],
+    ["litecoin","ltc1qgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpq6afjx4"]
+  ]) {
+    const target = await ctx.expectedOutput(chain,address,"90071992,54740993");
+    assert.equal(target.amount,"9007199254740993");
+    assert.match(ctx.outputStatus([target], target),/exacts/);
+    assert.match(ctx.outputStatus([target,target],target),/Plusieurs/);
+    assert.match(ctx.outputStatus([{...target,amount:"9007199254740992"}],target),/différent/);
+    assert.match(ctx.outputStatus([{...target,scriptHash:"0".repeat(64)}],target),/absente/);
+    assert.throws(() => ctx.outputStatus([{...target,amount:1}],target));
+    for (const amount of ["", "0", "1e3", "-1","0.000000001"]) await assert.rejects(ctx.expectedOutput(chain,address,amount));
+    await assert.rejects(ctx.expectedOutput(chain,address+"x","1"));
+  }
+});
+
+test("checking an expected output does not send its address or amount to the service", async () => {
+  const ctx = await exchangePage();
+  const nodes = {}, get = ctx.document.getElementById = id => nodes[id] ??= { setAttribute() {} };
+  ctx.location.protocol = "https:";
+  const txid = "f".repeat(64);
+  get("receipt-id").value = txid;
+  get("receipt-chain").value = "dogecoin";
+  get("receipt-height").value = "120";
+  get("receipt-address").value = "9xUcdo2LAnFpZxzrkCSNq5vtVXJNdt2if3";
+  get("receipt-amount").value = "1.01";
+  let payload;
+  ctx.fetch = async (_, opts) => { payload = JSON.parse(opts.body); return new Response(null,{status:503}); };
+  await ctx.checkReceipt(false);
+  assert.deepEqual(payload,{ chain:"dogecoin", txid, height:120, outputs:true });
+  assert.match(get("receipt-result").textContent,/non vérifiée/);
+  ctx.resetReceipt(true);
+  assert.equal(get("receipt-address").value,"");
+  assert.equal(get("receipt-amount").value,"");
+});
+
+test("phone QR is restricted to the active external contract on the real local engine", async () => {
+  const ctx = await exchangePage();
+  const { runInContext } = await import("node:vm");
+  const pay = {chain:"dogecoin",to:"9xUcdo2LAnFpZxzrkCSNq5vtVXJNdt2if3",amount:"123",
+    before:Math.floor(Date.now()/1000)+60,outputScript:"a914"+"42".repeat(20)+"87"};
+  assert.ok(await ctx.verifyTrustOutput(pay));
+  ctx.swap = {id:"1",phase:"run",pay};
+  runInContext('failures=0; state={account:{id:"a"},profile:"main-private",vault:"ready",realFunds:true,swaps:[swap]}',ctx);
+  const valid = () => ctx.currentPhonePayment(ctx.swap,"a","main-private");
+  Object.assign(ctx.location,{protocol:"https:",hostname:"gpubnb.netlify.app"});
+  assert.equal(valid(),false);
+  Object.assign(ctx.location,{protocol:"http:",hostname:"127.0.0.1"});
+  assert.equal(valid(),true);
+  assert.equal(ctx.currentPhonePayment(ctx.swap,"b","main-private"),false);
+  runInContext('state.swaps=[{...swap,pay:{...swap.pay,amount:"124"}}]',ctx);
+  assert.equal(valid(),false);
+  runInContext('state.swaps=[swap]; failures=1',ctx);
+  assert.equal(valid(),false);
+});

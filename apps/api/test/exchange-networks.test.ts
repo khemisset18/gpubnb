@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import Fastify from 'fastify';
-import { checkBranch, compareViews, inspect, registerNetworkReads } from '../src/exchange-networks.js';
+import { receiptOutputs, checkBranch, compareViews, inspect, registerNetworkReads } from '../src/exchange-networks.js';
 
 const tx = { txid: '12'.repeat(32), height: 100 };
 const now = () => 1800000000000;
@@ -99,4 +99,41 @@ test('temporary peer failure does not poison the tip cache', async t => {
   assert.equal((await post()).statusCode,200);
   assert.equal((await post()).statusCode,200);
   assert.equal(calls,2);
+});
+
+test('transparent outputs bind the exact atomic amount, script and non-witness txid', () => {
+  const script = 'a914' + '42'.repeat(20) + '87';
+  const vin = '01' + '11'.repeat(32) + '00000000' + '00ffffffff';
+  const value = Buffer.alloc(8);
+  value.writeBigUInt64LE(9007199254740993n);
+  const body = vin + '01' + value.toString('hex') + '17' + script;
+  const raw = '02000000' + body + '00000000';
+  const witness = '020000000001' + body + '01010100000000';
+  const txid = sha(sha(Buffer.from(raw,'hex'))).reverse().toString('hex');
+  const outputs = [{ amount:'9007199254740993', scriptHash:sha(Buffer.from(script,'hex')).toString('hex') }];
+  assert.deepEqual(receiptOutputs('dogecoin',txid,raw),outputs);
+  assert.deepEqual(receiptOutputs('litecoin',txid,witness),outputs);
+  assert.throws(() => receiptOutputs('dogecoin',txid,witness));
+  for (const bad of [raw.slice(0,-2),raw+'00',raw.replace('a914','a915'),witness.replace('0001'+body,'0009'+body),
+    raw.replace(value.toString('hex'),'ffffffffffffffff'), 'ff'.repeat(131073),null])
+    assert.throws(() => receiptOutputs('litecoin',txid,bad));
+});
+
+test('both observers must supply the transaction matching the proof before output comparison', async () => {
+  const raw = '0100000001'+'12'.repeat(32)+'0000000000ffffffff010100000000000000015100000000';
+  const root = sha(sha(Buffer.from(raw,'hex')));
+  const txid = Buffer.from(root).reverse().toString('hex');
+  const header = Buffer.from(block);
+  root.copy(header,36);
+  const source = (bytes: string) => ({ close() {}, async call(method:string) {
+    if (method === 'blockchain.headers.subscribe') return { height:100,hex:header.toString('hex') };
+    if (method === 'blockchain.block.header') return header.toString('hex');
+    if (method === 'blockchain.transaction.get_merkle') return {pos:0,block_height:100,merkle:[]};
+    if (method === 'blockchain.transaction.get') return bytes;
+    throw Error('unexpected');
+  } });
+  const request = { txid, height:100, outputs:true as const };
+  const result = await compareViews('dogecoin',[source(raw),source(raw)],request,now);
+  assert.equal(result.outputs?.[0]?.amount,'1');
+  await assert.rejects(compareViews('dogecoin',[source(raw),source(raw.slice(0,-2)+'01')],request,now));
 });

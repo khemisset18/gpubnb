@@ -100,6 +100,11 @@
           <input id="receipt-id" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="64 caractères hexadécimaux">
           <label for="receipt-height">Numéro de bloc</label>
           <input id="receipt-height" inputmode="numeric" autocomplete="off">
+          <label for="receipt-address">Adresse attendue (facultatif)</label>
+          <input id="receipt-address" maxlength="96" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <label for="receipt-amount">Montant attendu en DOGE ou LTC, hors frais</label>
+          <input id="receipt-amount" maxlength="30" inputmode="decimal" autocomplete="off" placeholder="0,00000001">
+          <p class="ex-note">Remplissez les deux champs pour comparer une sortie de la transaction. La comparaison se fait dans votre navigateur. Adresses DOGE et LTC ltc1 prises en charge.</p>
           <div class="ex-actions">
             <button type="button" class="button button-primary" id="receipt-check">Vérifier la transaction</button>
             <button type="button" class="button button-secondary" id="receipt-track" aria-pressed="false">Suivre les confirmations</button>
@@ -107,7 +112,7 @@
           </div>
           <p class="ex-note">Le suivi vérifie le TXID toutes les 30 secondes pendant 10 minutes maximum. Il s’arrête si vous quittez cet onglet. Aucun paiement ne sera envoyé.</p>
           <p id="receipt-result" role="status"></p>
-          <p class="ex-note">Le résultat indique la présence de la transaction dans un bloc. Il ne valide ni le montant, ni le destinataire, ni le règlement de l’échange.</p>
+          <p class="ex-note">Une sortie correspondante ne prouve ni le contrôle de l’adresse, ni le remboursement, ni le règlement complet de l’échange.</p>
         </details>
       </section>
       <section id="web-book" class="ex-card" hidden>
