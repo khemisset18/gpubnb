@@ -236,12 +236,13 @@ const pauses = new Pauses();
 let opening = false, later;
 function rescue() {
   if (over || relayed) return;
-  relayed = true; move();
+  relayed = true; move(); say('Secours par le site, image allégée, en attendant la liaison directe.', 8);
 }
 async function goDirect() {
   if (opening || over || direct?.usable) return;
   clearTimeout(later); opening = true; directly.disabled = true;
   if (!relayed) say('Ouverture de la liaison directe entre les deux ordinateurs…');
+  const relief = setTimeout(rescue, 8000); // the game must not wait: the site carries it meanwhile
   try {
     direct = await openDirect(() => {
       direct = null; relayed = false;
@@ -252,10 +253,9 @@ async function goDirect() {
     say('Liaison directe activée.', 4); move(); knock();
   } catch {
     if (await finished()) return;
-    const wait = pauses.next();
-    if (wait > 1000) { directly.hidden = false; rescue(); say('Liaison directe impossible pour le moment : image allégée par le site. Nouvel essai automatique.', 8); }
-    later = setTimeout(goDirect, wait);
-  } finally { opening = false; directly.disabled = false; }
+    directly.hidden = false; rescue();
+    later = setTimeout(goDirect, pauses.next());
+  } finally { clearTimeout(relief); opening = false; directly.disabled = false; }
 }
 directly.addEventListener('click', () => { if (agreed()) goDirect(); else { choice.hidden = false; } screen?.focus(); });
 element('accepter').addEventListener('click', () => {

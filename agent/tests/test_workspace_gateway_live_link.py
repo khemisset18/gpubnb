@@ -16,6 +16,8 @@ from unittest.mock import patch
 
 import websocket
 
+from gpubnb_agent.site_signal import SiteSignal
+
 from gpubnb_agent import workspace_gateway_v2 as transport
 from gpubnb_agent import workspace_gateway_v8 as previous
 from gpubnb_agent import workspace_gateway_v9 as live
@@ -58,6 +60,7 @@ class LiveLinkTests(unittest.TestCase):
         self.gateway.channels = {}
         self.gateway._live_lock = threading.Lock()
         self.gateway._live_channels = {}
+        self.gateway.site, self.gateway.runtimes, self.gateway.ends_at = SiteSignal(), {}, {}
         self.errors: list[str] = []
         self.gateway._report_error = lambda error: self.errors.append(str(error))
         self.gateway._trace = lambda *args, **kwargs: None
@@ -119,6 +122,25 @@ class LiveLinkTests(unittest.TestCase):
         link = Link({"kind": "alive"}, order("ws_open"))
         self.assertEqual(self.read(link), ["ws_open"])
         self.assertEqual(link.sent, [b"\x04" + bytes(16)])
+
+    def test_the_host_stops_asking_only_while_the_site_calls_it(self) -> None:
+        site = self.gateway.site
+        try:
+            self.assertEqual(self.gateway._reconcile_interval(), 10.0)
+            for one in (site.rentals, site.requests, site.compute):
+                one.clear()
+            self.read(Link({"kind": "wake", "active": True}))
+            self.assertTrue(site.active and site.rentals.is_set() and site.requests.is_set() and site.compute.is_set())
+            self.assertEqual(self.gateway._reconcile_interval(), 60.0)
+            self.assertFalse(site.freed.is_set())
+            site.called(False)
+            self.assertTrue(site.freed.is_set(), 'the end of a rental is reported at once')
+            self.gateway.runtimes["sess-1"] = object()
+            self.assertEqual(self.gateway._reconcile_interval(), 10.0)
+        finally:
+            self.gateway.runtimes.clear()
+            site.lost()
+        self.assertEqual(self.gateway._reconcile_interval(), 10.0)
 
     def test_a_link_that_worked_is_opened_again_at_once(self) -> None:
         clock = iter(range(0, 10_000, 20))

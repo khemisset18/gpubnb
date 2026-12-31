@@ -5,7 +5,16 @@ const ADDRESS = new URL('gpubnb-direct', location.href);
 
 export async function offered() {
   if (!window.RTCPeerConnection) return false;
-  try { return (await (await fetch(ADDRESS, { cache: 'no-store' })).json()).offered === true; } catch { return false; }
+  // A busy computer may answer late: only its own refusal (no such page) sends the picture through the site.
+  for (let turn = 0; turn < 6; turn++) {
+    try {
+      const answer = await fetch(ADDRESS, { cache: 'no-store', signal: AbortSignal.timeout(10_000) });
+      if (answer.status === 404) return false;
+      if (answer.ok) return (await answer.json()).offered === true;
+    } catch { /* asked again */ }
+    await new Promise(done => setTimeout(done, 1500));
+  }
+  return false;
 }
 
 function gathered(peer) {

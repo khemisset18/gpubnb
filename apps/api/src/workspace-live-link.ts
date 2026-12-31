@@ -16,6 +16,7 @@ const HOST_BUFFERED_LIMIT_BYTES = 32 * 1024 * 1024;
 const ALIVE_MS = 10_000;
 const SILENCE_MS = 45_000;
 const RECHECK_MS = 30_000;
+const RENTALS_MS = 3_000;
 
 export type LiveFrame = { kind: number; channelId: string; payload: Buffer };
 
@@ -42,6 +43,8 @@ export class LiveLink {
   private waiting = 0;
   private heardAt = Date.now();
   private ended = false;
+  private active = false;
+  private wakes = false;
 
   /** `answers`: this Host replies to `alive`. The first one with this link does not: its connection alone tells. */
   constructor(private readonly ws: WebSocket, answers: boolean, stillAllowed: () => Promise<boolean>, private readonly onEnd: (reason: string) => void) {
@@ -61,6 +64,25 @@ export class LiveLink {
     ];
     for (const timer of this.timers) timer.unref();
   }
+
+  /** The Host stops asking: it is called when a rental changes or a request waits for it. */
+  watch(rentals: () => Promise<string[]>): void {
+    let known: string | null = null, asking = false;
+    const look = async () => {
+      if (asking || this.ended) return;
+      asking = true;
+      try {
+        const now = await rentals(), text = JSON.stringify(now);
+        this.active = now.length > 0;
+        if (text !== known) { known = text; this.wake(); }
+      } catch { /* the database is away: ask again */ } finally { asking = false; }
+    };
+    void look();
+    const timer = setInterval(() => void look(), RENTALS_MS);
+    timer.unref(); this.timers.push(timer); this.wakes = true;
+  }
+
+  wake(): void { if (this.wakes && this.usable) this.ws.send(JSON.stringify({ kind: 'wake', active: this.active })); }
 
   get usable(): boolean { return !this.ended && this.ws.readyState === this.ws.OPEN; }
 

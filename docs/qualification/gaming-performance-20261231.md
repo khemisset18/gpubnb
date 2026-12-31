@@ -141,17 +141,19 @@ qui sort du site (essai local, sans les octets du chiffrement) :
 
 | | Avant | Après |
 |---|---|---|
-| Une heure de jeu | environ 5 Go à 12 Mbit/s (calcul) | 2,8 Mo |
-| Un Host allumé sans location, tout le mois | 7,31 Go (demandes toutes les 5 s et chaque seconde) | 1,25 Go |
+| Une heure de jeu | environ 5 Go à 12 Mbit/s (calcul) | 1,6 Mo |
+| Un Host allumé sans location, tout le mois | 7,31 Go (demandes toutes les 5 s et chaque seconde) | 0,31 Go |
 
 - La liaison directe s'ouvre d'elle-même après l'accord du locataire, et se rouvre seule. Le site présente les deux PC, puis
   une seule petite question par le site démarre la location.
-- Site arrêté pendant 21 s en pleine partie : 56 à 60 images/s, aucune interruption (deux essais). Liaison coupée exprès :
-  revenue en 9 s dans le premier essai, son compris.
+- Site arrêté pendant 21 s en pleine partie : 56 à 60 images/s, aucune interruption (cinq essais ; une mesure à 42, une à 51, une à 52). Liaison coupée exprès :
+  revenue en 8 à 9 s, son compris.
 - Si le site ne répond plus, le Host termine lui-même la location à son heure.
+- Si la liaison directe manque, le site prend le relais seul (au plus tard après 8 s), puis rend la main quand elle revient.
 - Secours par le site : 2,5 Mbit/s au plus, et 2,5 Go par mois au plus pour toutes les images.
-- Le Host interroge le site toutes les 10 s au lieu de chaque seconde, sauf pendant l'ouverture d'un espace : début et arrêt
-  d'une location peuvent donc prendre jusqu'à 10 s de plus.
+- Le Host ne demande plus sans arrêt : le site l'appelle, sur la connexion permanente, dès qu'une location change ou qu'une
+  page l'attend. Sans cette connexion, ou avec un ancien site, il redemande toutes les 10 s. Il se signale toutes les 30 s,
+  et tout de suite à la fin d'une location. À 60 s, une carte n'était plus publiée à temps au démarrage.
 
 Essais simulés : navigateur, jeu libre et site sur le même PC. Pas vérifié : deux PC sur deux connexions Internet
 différentes, ni Muck avec cette version. Certaines connexions (mobile, entreprise) refusent la liaison directe.

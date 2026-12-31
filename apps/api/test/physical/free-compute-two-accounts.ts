@@ -269,6 +269,7 @@ try {
     assert.equal(reach('store.steampowered.com/443'), 'open');
     for (const target of ['host.docker.internal/445', '172.17.0.1/80', '192.168.1.1/80', '192.168.1.254/80', '169.254.169.254/80']) assert.equal(reach(target), 'closed', target);
     say('  leased card draws; Internet open, home network closed');
+    rmSync(join(workdir, `chrome-${index}`), { recursive: true, force: true }); // a new renter: nothing is remembered
     const chrome = spawn(process.env.CHROME_BIN!, ['--headless=new', '--no-first-run', '--ignore-certificate-errors', '--window-size=1400,900',
       '--remote-debugging-port=9333', `--user-data-dir=${join(workdir, `chrome-${index}`)}`, link], { stdio: 'ignore' });
     children.push(chrome);
@@ -369,11 +370,19 @@ print(" ".join(str(round(x,1)) for x in r))`], { encoding: 'utf8' }, (error, out
       await healthy();
       await sleep(5000);
       // The link itself is lost: another one opens by itself.
-      await page("window.dispatchEvent(new Event('online'))");
-      await sleep(1000);
       const lostAt = Date.now();
-      await until('direct link again', 60, async () => /^\d+ images.*direct$/.test(await measure()));
-      say(`  direct link cut: back by itself after ${Math.round((Date.now() - lostAt) / 1000) + 1} s; sound: ${await page("document.querySelector('#son').textContent")}`);
+      await page("window.dispatchEvent(new Event('online'))");
+      await until('direct link lost', 10, async () => !/direct$/.test(await measure()));
+      await until('direct link and sound again', 60, async () => /^\d+ images.*direct$/.test(await measure()) && await page("document.querySelector('#son').textContent") === 'Couper le son');
+      say(`  direct link cut: back by itself after ${Math.round((Date.now() - lostAt) / 1000)} s; sound: ${await page("document.querySelector('#son').textContent")}`);
+      // The two computers can no longer reach each other: the site takes over alone, then gives back.
+      await page("window.realLink = RTCPeerConnection; window.RTCPeerConnection = function () { throw new Error('no way'); }; window.dispatchEvent(new Event('online'))");
+      const blockedAt = Date.now();
+      await until('rescue by the site', 60, async () => /^\d+ images.*secours$/.test(await measure()));
+      say(`  direct link impossible: rescue by the site after ${Math.round((Date.now() - blockedAt) / 1000)} s`);
+      await page("window.RTCPeerConnection = window.realLink; document.querySelector('#direct').click()");
+      await until('direct link after the rescue', 60, async () => /^\d+ images.*direct$/.test(await measure()));
+      say(`  direct link possible again: ${await measure()}`);
     }
     say(`  sound: ${await page("document.querySelector('#son').textContent")}`);
     writeFileSync(join(workdir, `space-${index}-gaming.png`), Buffer.from((await ask('Page.captureScreenshot')).data as string, 'base64'));
@@ -386,6 +395,7 @@ print(" ".join(str(round(x,1)) for x in r))`], { encoding: 'utf8' }, (error, out
     for (const command of [['ps', '-aq'], ['volume', 'ls', '-q'], ['network', 'ls', '-q']]) {
       assert.equal(execFileSync('docker', [...command, '--filter', 'name=^essai-gpubnb-'], { encoding: 'utf8' }).trim().split('\n').filter(Boolean).length <= (command[0] === 'network' ? 1 : 0), true, command.join(' '));
     }
+    await until('card rentable again', 10, async () => (await db.machine.findUniqueOrThrow({ where: { id: machine.id } })).operational === 'AVAILABLE');
     say('  space, guard and files erased, card rentable again');
   }
 

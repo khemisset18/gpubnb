@@ -672,6 +672,7 @@ class GatewaySupervisor(legacy.GatewaySupervisor):
     def _reconcile_loop(self) -> None:
         while not self.stop_event.is_set():
             started = time.monotonic()
+            self.site.rentals.clear()
             try:
                 self._reconcile_sessions()
             except Exception as exc:
@@ -682,8 +683,10 @@ class GatewaySupervisor(legacy.GatewaySupervisor):
                     self._report_error(stop_error)
             elapsed = time.monotonic() - started
             delay = max(0.0, self._reconcile_interval() - elapsed)
-            if self.stop_event.wait(delay):
-                return
+            until = time.monotonic() + delay
+            while (left := until - time.monotonic()) > 0 and not self.site.rentals.wait(min(left, 1.0)):
+                if self.stop_event.is_set():
+                    return
 
     def run(self) -> None:
         try:
@@ -699,8 +702,14 @@ class GatewaySupervisor(legacy.GatewaySupervisor):
         reconcile_thread.start()
         try:
             while not self.stop_event.is_set():
+                # The site calls when something waits: asking all day long would use up its free traffic.
+                if self.site.linked and not self.site.requests.wait(1.0):
+                    continue
+                self.site.requests.clear()
                 try:
                     items = self._next_items()
+                    if items:
+                        self.site.requests.set()  # perhaps more behind
                     for item in items:
                         self._handle(item)
                 except Exception as exc:

@@ -33,6 +33,7 @@ from .mining_guard import ProcessInspector, WindowsProcessInspector, miner_insta
 from .runner import DATA_HOME_TMPFS, DEVELOPER_HOME_TMPFS, MOBILE_HOME_TMPFS, gpu_passthrough_flags
 from .storage import load_config, load_key
 from . import direct_link, gaming_space, studio_space
+from .site_signal import QUIET_SECONDS, SiteSignal
 from .runtime_images import assert_admitted_image, workspace_image
 from .workspace_disk_guard import WorkspaceDiskGuard, reusable_bytes, storage_limit
 
@@ -217,6 +218,7 @@ class GatewaySupervisor:
         self._http_slots = threading.BoundedSemaphore(HTTP_RELAY_MAX_CONCURRENCY)
         self.host_tunnels = HostTunnelSupervisor(api, key, machine_id, config)
         self.ends_at: dict[str, object] = {}
+        self.site = SiteSignal()  # nobody calls until the permanent connection says so
         self.direct_links = direct_link.DirectLinks(lambda text: self._report_error(RuntimeError(text)))
         self._docker_runner: DockerRunner = docker_runner or _real_docker
         self.disk_guard = WorkspaceDiskGuard(self._docker, on_error=self._report_error)
@@ -873,7 +875,9 @@ class GatewaySupervisor:
                 self._report_running_usage(existing)
 
     def _reconcile_interval(self) -> float:
-        return STARTING_INTERVAL_SECONDS if any(one not in self.runtimes for one in self.ends_at) else RECONCILE_INTERVAL_SECONDS
+        if any(one not in self.runtimes for one in self.ends_at):
+            return STARTING_INTERVAL_SECONDS
+        return QUIET_SECONDS if self.site.linked and not self.runtimes else RECONCILE_INTERVAL_SECONDS
 
     def _end_expired_without_site(self) -> None:
         """The site is away: a rental still ends at its own time. The site learns it when it is back."""

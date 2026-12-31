@@ -26,11 +26,11 @@ const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 // The real routes on a real port; only the database and Redis are replaced.
 async function site(context: TestContext) {
   const keys = nacl.sign.keyPair(), values = new Map<string, string>();
-  const state = { activation: { activated: true, expiresAt: new Date(Date.now() + 600_000) } as object | null, activations: 0, queued: 0, relayed: 0, machine: {
+  const state = { activation: { activated: true, expiresAt: new Date(Date.now() + 600_000) } as object | null, activations: 0, queued: 0, relayed: 0, rentals: [] as object[], machine: {
     agentPublicKey: bs58.encode(keys.publicKey), keyRevokedAt: null as Date | null, moderationStatus: 'CLEAR' } };
   const db = {
     machine: { findUnique: async ({ where }: { where: { id: string } }) => where.id === MACHINE ? state.machine : null },
-    workspaceSession: { findFirst: async () => ({ id: SESSION, renterId: 'renter', machineId: MACHINE, bookingId: 'booking', jobId: 'job', expiresAt: new Date(Date.now() + 600_000) }) },
+    workspaceSession: { findMany: async () => state.rentals, findFirst: async () => ({ id: SESSION, renterId: 'renter', machineId: MACHINE, bookingId: 'booking', jobId: 'job', expiresAt: new Date(Date.now() + 600_000) }) },
     $transaction: async () => { state.activations++; await wait(20); return state.activation; },
   };
   const redis = {
@@ -125,6 +125,20 @@ test('a picture is not relayed once the monthly share of the site is spent', asy
   link.send(frame(1, channelId, 'picture'));
   assert.equal((await once(page, 'close'))[0], 4008);
   assert.equal(received, 0);
+});
+
+test('the Host is called when a rental changes, and never when it did not ask for it', async context => {
+  const { host, state } = await site(context);
+  const calls: any[] = [], old: any[] = [];
+  const { ws: silent } = host(); silent.on('message', data => old.push(String(data)));
+  await once(silent, 'open'); await wait(100); silent.terminate();
+  const { ws } = host({ 'x-gpubnb-live-wake': '1' }); ws.on('message', data => calls.push(JSON.parse(String(data))));
+  await once(ws, 'open'); await wait(200);
+  assert.deepEqual(calls, [{ kind: 'wake', active: false }]);
+  state.rentals = [{ id: SESSION, status: 'READY', expiresAt: new Date() }];
+  await wait(3300);
+  assert.deepEqual(calls.slice(1), [{ kind: 'wake', active: true }]);
+  assert.deepEqual(old, []);
 });
 
 test('an idle link stays open while the Host answers, and ends when it is silent', { concurrency: false }, async context => {

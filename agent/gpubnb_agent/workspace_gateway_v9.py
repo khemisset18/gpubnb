@@ -22,6 +22,7 @@ import websocket
 from . import workspace_gateway as legacy
 from . import workspace_gateway_v8 as vm_scoped
 from .client import signed_headers
+from .site_signal import SITE
 
 BINARY, TEXT, CLOSE, ALIVE = 1, 2, 3, 4
 CONNECT_TIMEOUT_SECONDS = 12.0
@@ -104,6 +105,7 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+        self.site = SITE
         self._live_lock = threading.Lock()
         self._live_channels: dict[str, websocket.WebSocket] = {}
 
@@ -111,7 +113,7 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
         path = f"/agent/workspace-gateway/{self.machine_id}/live"
         link = websocket.create_connection(
             "ws" + self.api.api_url[len("http"):] + path,
-            header={**signed_headers(self.key, self.machine_id, "GET", path), "x-gpubnb-live-alive": "1"},
+            header={**signed_headers(self.key, self.machine_id, "GET", path), "x-gpubnb-live-alive": "1", "x-gpubnb-live-wake": "1"},
             timeout=timeout,
             enable_multithread=True,
             sslopt={"context": self.api.context},
@@ -173,6 +175,7 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
                 self._report_error(RuntimeError(f"live_link_lost:{type(exc).__name__}:{str(exc)[:160]}"))
             finally:
                 ended.set()
+                self.site.lost()
                 if link is not None:
                     self._live_end(link)
             now = time.monotonic()
@@ -197,6 +200,9 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
             item = json.loads(data)
             if item == {"kind": "alive"}:
                 link.send_binary(bytes([ALIVE]) + bytes(16))
+                continue
+            if isinstance(item, dict) and item.get("kind") == "wake":
+                self.site.called(item.get("active") is True)
                 continue
             if not isinstance(item, dict) or item.get("kind") not in KINDS:
                 raise RuntimeError("live_link_order_invalid")
