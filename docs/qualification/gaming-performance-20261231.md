@@ -54,7 +54,25 @@ Un test automatique couvre chacun.
 | Priorité donnée à la compression | aucun gain |
 | File d'attente plus longue (0,3 s) | plus de délai (28 ms), pas plus d'images |
 | Préparer l'image suivante pendant la compression | 55,9 contre 56,1 images/s au calme ; 35,8 contre 35,6 en charge : aucun gain |
-| VP9 (cpu-used 9, 4 fils) | plus net de 0,8 dB avec environ 35 % de données en moins, mais pas plus rapide |
+| Limite de 60 images dans Muck | processeur 287 → 135 %, mais refusée par le propriétaire : aucune limite d'images |
+| VP8 sur 3 ou 4 fils, en vraie partie | égal au calme, 20 à 25 contre 34 images/s en charge |
+
+## Après-midi : VP9, envoi au-delà de 60, ouvriers Unity
+
+Muck, sans effets, Chrome fermé. Netteté mesurée sur 60 images de jeu enregistrées, pas en direct.
+
+| | VP8 avant | VP9 maintenant (12 000 demandés) |
+|---|---|---|
+| Débit réel | 17,7 à 18,2 Mbit/s | 11,9 à 12,1 Mbit/s |
+| Images/s envoyées, en mouvement (2 passages) | 57,8 et 55,2 | 54,3 et 62,6 |
+| Netteté au débit réel | 40,1 dB (17,4 Mbit/s) | 40,6 dB (12,7 Mbit/s) |
+| PC chargé (3 passages) | 34,7 à 39,5 images/s | 30,3 à 32,4 images/s |
+
+- Sur un PC chargé, l'envoi revient seul à VP8 pendant deux minutes. Ce retour est testé seul, pas encore vu dans une vraie partie.
+- « Très nette » passe de 12 000 à 15 000 : 41,2 dB sur les images enregistrées, pas encore mesuré dans Muck.
+- L'écran est regardé 90 fois par seconde. En VP8, à compression comparable (19 contre 22), 66 images/s au lieu de 53, pour 21,8 Mbit/s au lieu de 19,4 (un passage).
+- Muck lance 7 ouvriers Unity qui se réveillent 2 900 fois par seconde chacun. Avec un seul : processeur 287 → 220 % sans effets, 280 → 206 % avec. En charge, 1 à 3 images/s de plus seulement.
+- Banc complet, vrai navigateur, Extreme Tux Racer, VP9 : 40 à 53 images/s, délai médian 9 ms, p90 20 à 23 ms.
 
 ## Reste à faire
 
