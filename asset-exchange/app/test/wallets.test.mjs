@@ -450,26 +450,18 @@ test("public web uses the same-origin proxy and rejects incomplete or stale obse
   assert.equal(ctx.exchangePath("/exchange/board/sync"),"/api/exchange/board/sync");
 });
 
-test("Trust Wallet DOGE/LTC links bind the exact escrow output and atomic amount", async () => {
+test("no phone link to a DOGE or LTC escrow even with a valid script", async () => {
   const ctx = await exchangePage();
   const { runInContext } = await import("node:vm");
-  runInContext("state = { realFunds:true }", ctx);
-  const before = Math.floor(Date.now()/1000) + 60;
-  for (const [chain, to, outputScript, asset] of [
-    ["dogecoin","9xUcdo2LAnFpZxzrkCSNq5vtVXJNdt2if3","a914"+"42".repeat(20)+"87","c3"],
-    ["litecoin","ltc1qgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpq6afjx4","0020"+"42".repeat(32),"c2"]
+  Object.assign(ctx.location,{protocol:"http:",hostname:"127.0.0.1"});
+  for (const [chain, to, script] of [
+    ["dogecoin","9xUcdo2LAnFpZxzrkCSNq5vtVXJNdt2if3","a914"+"42".repeat(20)+"87"],
+    ["litecoin","ltc1qgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpq6afjx4","0020"+"42".repeat(32)]
   ]) {
-    const pay = { chain, to, outputScript, amount:"1500000001", before };
-    assert.equal(ctx.trustLink(pay),null);
-    assert.ok(await ctx.verifyTrustOutput(pay));
-    assert.equal(ctx.trustLink(pay),"https://link.trustwallet.com/send?asset="+asset+"&address="+to+"&amount=15.00000001");
-    assert.ok(Object.isFrozen(pay));
-    for (const change of [{amount:"-1"},{amount:"0"},{amount:"1e2"},{amount:1},{before:1},
-      {outputScript:"00"},{to:to+" "},{to:to+"a"},{data:"extra"}]) {
-      const bad = { ...pay, ...change };
-      assert.equal(await ctx.verifyTrustOutput(bad),false);
-      assert.equal(ctx.trustLink(bad),null);
-    }
+    ctx.testBalances = {[chain]:{ok:true,receive:to,receiveScript:script}};
+    runInContext('failures=0; state={account:{id:"a"},profile:"main-private",vault:"ready",realFunds:true,balances:testBalances}',ctx);
+    assert.equal(ctx.trustLink({chain,to,amount:"1500000001",before:Math.floor(Date.now()/1000)+60,outputScript:script}),null);
+    assert.equal(await ctx.localFundingAddress(chain,"a"),null);
   }
 });
 
@@ -560,24 +552,28 @@ test("checking an expected output does not send its address or amount to the ser
   assert.equal(get("receipt-amount").value,"");
 });
 
-test("phone QR is restricted to the active external contract on the real local engine", async () => {
+test("funding QR binds the local account and native wallet output on both chains", async () => {
   const ctx = await exchangePage();
   const { runInContext } = await import("node:vm");
-  const pay = {chain:"dogecoin",to:"9xUcdo2LAnFpZxzrkCSNq5vtVXJNdt2if3",amount:"123",
-    before:Math.floor(Date.now()/1000)+60,outputScript:"a914"+"42".repeat(20)+"87"};
-  assert.ok(await ctx.verifyTrustOutput(pay));
-  ctx.swap = {id:"1",phase:"run",pay};
-  runInContext('failures=0; state={account:{id:"a"},profile:"main-private",vault:"ready",realFunds:true,swaps:[swap]}',ctx);
-  const valid = () => ctx.currentPhonePayment(ctx.swap,"a","main-private");
-  Object.assign(ctx.location,{protocol:"https:",hostname:"gpubnb.netlify.app"});
-  assert.equal(valid(),false);
-  Object.assign(ctx.location,{protocol:"http:",hostname:"127.0.0.1"});
-  assert.equal(valid(),true);
-  assert.equal(ctx.currentPhonePayment(ctx.swap,"b","main-private"),false);
-  runInContext('state.swaps=[{...swap,pay:{...swap.pay,amount:"124"}}]',ctx);
-  assert.equal(valid(),false);
-  runInContext('state.swaps=[swap]; failures=1',ctx);
-  assert.equal(valid(),false);
+  for (const [chain, receive, receiveScript] of [
+    ["dogecoin","DBBSWfQdrDxq7S7YwZ6vi67BXZMvNKkAxe","76a914"+"42".repeat(20)+"88ac"],
+    ["litecoin","ltc1qgfpyysjzgfpyysjzgfpyysjzgfpyysjzsh0dcy","0014"+"42".repeat(20)]
+  ]) {
+    ctx.testBalances = {[chain]:{ok:true,receive,receiveScript}};
+    runInContext('failures=0; state={account:{id:"a"},profile:"main-private",vault:"ready",realFunds:true,balances:testBalances}',ctx);
+    Object.assign(ctx.location,{protocol:"https:",hostname:"gpubnb.netlify.app"});
+    assert.equal(await ctx.localFundingAddress(chain,"a"),null);
+    Object.assign(ctx.location,{protocol:"http:",hostname:"127.0.0.1"});
+    assert.equal(await ctx.localFundingAddress(chain,"a"),receive);
+    assert.equal(await ctx.localFundingAddress(chain,"b"),null);
+    for (const change of [{receive:receive+" "},{receiveScript:"00"},{ok:false}]) {
+      ctx.testBalances[chain] = {ok:true,receive,receiveScript,...change};
+      assert.equal(await ctx.localFundingAddress(chain,"a"),null);
+    }
+    ctx.testBalances[chain] = {ok:true,receive,receiveScript};
+    runInContext('failures=1',ctx);
+    assert.equal(await ctx.localFundingAddress(chain,"a"),null);
+  }
 });
 
 test("a previous guardian receipt never promises a refund after network loss", async () => {

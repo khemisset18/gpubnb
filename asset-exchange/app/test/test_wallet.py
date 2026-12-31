@@ -927,6 +927,109 @@ class LateDeposit(unittest.TestCase):
                 self.assertEqual(len(left.sent), 1)
 
 
+class PeerRescue(unittest.TestCase):
+    @mock.patch.object(module, "REAL", True)
+    def test_refund_precedes_send_and_second_peer_survives_primary_outage(self):
+        from hub.watch import Watch
+        from lab_nodes import DirectSigner, Node, CHAINS
+        from swap_engine import make_terms, scripts
+        from electrum_node import read_transaction
+
+        class PeerNode(Node):
+            def __init__(self, chain):
+                self.chain, self.cfg, self.sent = chain, CHAINS[chain], []
+                self.view = {"tip": 101, "tipHash": "tip", "outputs": {}, "spends": {}}
+
+            def scan(self, *_):
+                return self.view
+
+            def send(self, raw):
+                self.sent.append(raw)
+                return "accepted"
+
+        for chain, other, party in (("dogecoin", "litecoin", "alice"), ("litecoin", "dogecoin", "alice"),
+                                    ("dogecoin", "litecoin", "bob"), ("litecoin", "dogecoin", "bob")):
+            leg, opposite = ("long", "short") if party == "alice" else ("short", "long")
+            with self.subTest(chain=chain, party=party), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                key = vault.CoinKey(7)
+                chains = {leg: chain, opposite: other}
+                keys = {party: key.public, "bob" if party == "alice" else "alice": vault.CoinKey(6).public}
+                terms = make_terms(**chains, **keys, secret_hash=b"b" * 32,
+                                   long_height=100, short_height=100, long_blocks=2000, short_blocks=60)
+                nodes = {c: [PeerNode(c), PeerNode(c)] for c in (chain, other)}
+                (root / "primary").mkdir()
+                (root / "backup").mkdir()
+                primary, backup = [Watch(root / n, nodes) for n in ("primary", "backup")]
+                guards = [watching.Guard(w.answer, w.keeper.public, place)
+                          for w, place in ((primary, "primary"), (backup, "backup"))]
+                hub = Fake(guards=guards, needed=2)
+                with self.assertRaises(module.Fail):
+                    module.require_peers(Fake(guards=[guards[0], guards[0]], needed=2))
+                with self.assertRaises(module.Fail):
+                    module.require_peers(Fake(guards=[Fake(place="localhost:1", public=guards[0].public),
+                                                    Fake(place="127.0.0.1:2", public=guards[1].public)], needed=2))
+                folder = root / ID
+                folder.mkdir()
+                module.write_json(folder / "swap.json", {"phase":"run", "role":party, "terms":terms, "outside":False})
+                def sign(r):
+                    return key.sign(watching.proof_digest(ID+"-"+party, r["number"], r["package"]))[:-1].hex()
+                swap = module.Swap(Fake(hub=hub, vault=sign, safety=Fake(require_open=mock.Mock())), folder)
+                e = module.GuardedEngine.__new__(module.GuardedEngine)
+                e.own, e.other, e.role, e.terms = leg, opposite, party, terms
+                e.notes, e.signer, e.wallet, e.may_fund = [], DirectSigner(key), swap.wallet, True
+                e.side = {leg: Side(nodes[terms[leg]], script, terms[leg+"Amount"], 100)
+                          for leg, script in scripts(terms).items()}
+                e.dest = {leg: vault.own_spk(terms[leg], key.public) for leg in e.side}
+                e.cover = swap.uncovered
+                e.before_broadcast, e.refund_current = swap._before_broadcast, swap._refund_current
+                e._look = lambda: [s.look() for s in e.side.values()]
+                if party == "bob":
+                    for n in nodes[other]:
+                        n.view["outputs"][LOCK] = {"height": 80, "value": terms["longAmount"]}
+                e._look()
+                own = e.side[leg]
+                # Synthetic funding bytes. No network or real funds.
+                raw = (bytes.fromhex("0200000001"+"ab"*32+"0000000000ffffffff01") +
+                       own.amount.to_bytes(8, "little") + bytes([len(own.spk)]) + own.spk + bytes(4))
+                txid = read_transaction(raw)["txid"]
+                record = {"txid":txid, "raw":raw.hex()}
+                e.journal = Fake(last=lambda kind: record if kind == "FUND" else None)
+                record["txid"] = "ee"*32
+                with self.assertRaises(module.Fail):
+                    e._resend_funding()
+                record["txid"] = txid
+                e._resend_funding()
+                primary.round()
+                e._resend_funding()
+                self.assertFalse(nodes[chain][0].sent)
+                backup.round()
+                guards[0].ask = mock.Mock(side_effect=Unreachable("primary offline"))
+                e._resend_funding()
+                self.assertFalse(nodes[chain][0].sent)
+                guards[0].ask = primary.answer
+                nodes[chain][1].view["tipHash"] = "different"
+                e._resend_funding()
+                self.assertFalse(nodes[chain][0].sent)
+                nodes[chain][1].view["tipHash"] = "tip"
+                e._resend_funding()
+                self.assertEqual(nodes[chain][0].sent, [raw], e.notes)
+                del e, swap, guards, primary, backup, key, sign, hub
+                for n in nodes[chain]:
+                    n.view["outputs"][(txid, 0)] = {"height":102, "value":own.amount}
+                    n.view["tip"] = terms[leg+"Lock"] + 50
+                Watch(root / "backup", nodes).round()
+                for n in nodes[chain]:
+                    n.view["tip"] += 50
+                Watch(root / "backup", nodes).round()
+                left, right = nodes[chain]
+                self.assertEqual(left.sent, right.sent)
+                self.assertEqual(len(left.sent), 2)
+                refund = read_transaction(left.sent[-1])
+                self.assertEqual([(i["txid"], i["vout"]) for i in refund["vin"]], [(txid, 0)])
+                self.assertEqual(refund["vout"][0]["spk"], vault.own_spk(chain, vault.CoinKey(7).public).hex())
+
+
 class ExternalPrompt(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
@@ -1006,7 +1109,7 @@ class ExternalPrompt(unittest.TestCase):
             s.begin_payment(self.pay, "payer")
         self.assertNotIn("outsideAttempt", s.data)
 
-    def test_trust_qr_binds_contract_and_survives_restart(self):
+    def test_no_direct_contract_qr_and_legacy_reservation_survives_restart(self):
         for chain, script in (("dogecoin", "a914" + "42" * 20 + "87"), ("litecoin", "0020" + "42" * 32)):
             with self.subTest(chain=chain), mock.patch.object(module, "REAL", True):
                 s = self.opened()
@@ -1016,19 +1119,14 @@ class ExternalPrompt(unittest.TestCase):
                 pay = {"chain": chain, "to": destination.show(chain, script), "outputScript": script,
                        "amount": "123", "before": int(time.time()) + 600}
                 s.live["pay"] = pay
-                for change in ({"outputScript": "00"}, {"amount": "124"}, {"data": "extra"}, {"to": "other"}):
-                    with self.assertRaises(module.Fail):
-                        s.begin_payment(pay | change, "trust-qr")
-                s.uncovered.return_value = "lost"
-                with self.assertRaises(module.Fail):
+                with self.assertRaisesRegex(module.Fail, "local wallet"):
                     s.begin_payment(pay, "trust-qr")
-                s.uncovered.return_value = None
-                attempt = s.begin_payment(pay, "trust-qr")["attempt"]
+                s.save(outsideQr=True, outsideAttempt="reserved")
                 reopened = self.opened()
                 with self.assertRaises(module.Fail):
                     reopened.cancel()
                 with self.assertRaises(module.Fail):
-                    reopened.refused_payment(attempt)
+                    reopened.refused_payment("reserved")
                 with self.assertRaises(module.Fail):
                     reopened.begin_payment(pay, "trust-qr")
 

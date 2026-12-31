@@ -627,6 +627,8 @@ export function explain(text) {
   if ((m = /^([a-z-]+): amount outside/.exec(text))) return `Montant ${short(m[1])} hors des limites de l'essai.`;
   if (/too short for this coin/.test(text)) return "Délai « rapide » trop court pour cette monnaie : choisissez « normal ».";
   if (/too late: this swap/.test(text)) return "Trop tard pour changer l'adresse : l'échange a commencé.";
+  if (/two distinct refund guardians required/.test(text)) return "Ajoutez un deuxième gardien sur une autre machine avant de lancer un échange DOGE ou LTC.";
+  if (/fund the local wallet before swapping/.test(text)) return "Utilisez Recevoir dans le portefeuille local pour les DOGE et LTC. Ne payez pas directement le contrat.";
   if (/outside payment guardian unavailable/.test(text)) return "Suivi par les gardiens non confirmé. Paiement bloqué.";
   if (/external payment already requested/.test(text)) return "Une demande existe déjà. Vérifiez le portefeuille avant toute autre action.";
   if (/not the moment to pay/.test(text)) return "Ce n'est pas le moment de payer cet échange. Rien n'a été demandé à votre portefeuille.";

@@ -676,7 +676,7 @@ function listWallets() {
       el("li", {}, el("span", {}, el("b", {}, name), el("small", {}, coins)), el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Ouvrir le site"))))) || "",
     el("details", {}, el("summary", {}, "Portefeuilles pour le PRL (Pearl)"), el("p", { class: "ex-note" }, "Keshi et Oyster se connectent à cette page, en argent réel seulement. Les autres marchent par copie de l'adresse. GPUbnb ne les a pas essayés et n'est lié à aucun. Essayez d'abord avec une toute petite somme."),
       el("ul", { class: "ex-wallets" }, ...PEARL.map(([name, link, about]) => el("li", {}, el("span", {}, el("b", {}, name), el("small", {}, about)), el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Ouvrir le site"))))),
-    el("p", { class: "ex-note" }, "BTC, LTC, DOGE et BCH (Trust Wallet, Ledger…) : pas de connexion à faire. Au moment de payer, la page donne une adresse, un montant et un code à scanner. Pour recevoir, collez l'adresse de votre portefeuille."));
+    el("p", { class: "ex-note" }, "Pour DOGE et LTC, utilisez « Recevoir · Trust Wallet » dans le portefeuille local avant l’échange. BTC et BCH permettent un paiement par adresse. Vérifiez le réseau et les frais avant de confirmer."));
 }
 async function connect(w, button) {
   button.disabled = true;
@@ -717,6 +717,9 @@ async function payoutOf(list, button) {
 // Pay from the wallet of this computer, or straight from another one to the contract of the swap.
 function payFrom(chain) {
   const list = el("select", { id: "pay-from" }, el("option", { value: "here" }, "Mon portefeuille ici"));
+  if (isReal() && ["dogecoin","litecoin"].includes(chain)) {
+    return { list, node: el("p", { class:"ex-note" }, "Alimentez d’abord votre portefeuille local depuis Trust Wallet. Le dépôt attendra la confirmation de deux gardiens."), outside: () => false };
+  }
   if (isReal() && chain === "zcash") {
     return { list, node: el("p", { class: "ex-note" }, "ZEC : paiement depuis le portefeuille local uniquement."), outside: () => false };
   }
@@ -787,22 +790,44 @@ $("trust-coins").replaceChildren(...Object.keys(TRUST_COINS).filter(chain => cha
   el("button", { type: "button", class: "button button-secondary",
     "aria-label": "Simuler avec " + NAMES[chain], onclick: () => chooseTrustCoin(chain) }, draftCoins[chain])));
 
-const verifiedOutputs = new WeakSet();
-async function verifyTrustOutput(pay) {
-  if (!pay || !["dogecoin","litecoin"].includes(pay.chain) || typeof pay.to !== "string" ||
-      pay.to !== pay.to.trim() || typeof pay.amount !== "string" || !/^[1-9][0-9]{0,18}$/.test(pay.amount) ||
-      pay.data !== undefined || !Number.isSafeInteger(pay.before) || pay.before * 1000 <= Date.now()) return false;
-  const script = await GPUbnbWallets.nativeScript(pay.chain, pay.to);
-  const contract = pay.chain === "dogecoin" ? /^a914[0-9a-f]{40}87$/ : /^0020[0-9a-f]{64}$/;
-  if (!script || !contract.test(script) || script !== pay.outputScript) return false;
-  Object.freeze(pay);
-  verifiedOutputs.add(pay);
-  return true;
+// A phone may fund the user's local wallet, never the swap contract.
+async function localFundingAddress(chain, account) {
+  const b = state?.balances?.[chain];
+  const valid = () => localAgent() && isReal() && !failures && !state.walletProblem &&
+    state.profile === "main-private" && state.vault === "ready" && account && state.account?.id === account &&
+    state.balances?.[chain]?.ok && state.balances[chain].receive === b?.receive &&
+    state.balances[chain].receiveScript === b?.receiveScript;
+  if (!["dogecoin","litecoin"].includes(chain) || !valid() ||
+      typeof b.receive !== "string" || b.receive !== b.receive.trim()) return null;
+  const script = await GPUbnbWallets.nativeScript(chain, b.receive);
+  const own = chain === "dogecoin" ? /^76a914[0-9a-f]{40}88ac$/ : /^0014[0-9a-f]{40}$/;
+  return valid() && own.test(script) && script === b.receiveScript ? b.receive : null;
+}
+async function showFundingAddress(chain, account) {
+  const address = await localFundingAddress(chain, account);
+  if (!address) return say("Adresse locale indisponible. N’envoyez aucun fonds.", "bad");
+  const dialog = $("dialog");
+  const close = () => dialog.close();
+  const timer = setInterval(() => {
+    if (failures || state?.account?.id !== account || state?.balances?.[chain]?.receive !== address ||
+        !state.balances[chain].ok || state.vault !== "ready" || !isReal() || state.walletProblem) close();
+  }, 500);
+  addEventListener("pagehide", close);
+  try {
+    await ask("Alimenter mon portefeuille local · " + ticker(chain), [
+      el("p", {}, "Sauvegardez votre portefeuille local avant l’envoi. Scannez cette adresse dans Trust Wallet, vérifiez le réseau et choisissez le montant en tenant compte des frais."),
+      el("code", {class:"ex-address"}, address), GPUbnbQr.svg(address),
+      el("p", {}, "Ce transfert ne lance aucun échange. Attendez la confirmation du solde avant de créer une offre. Deux gardiens sont requis pour bloquer les fonds.")
+    ]);
+  } finally {
+    clearInterval(timer);
+    removeEventListener("pagehide", close);
+    $("dialog-body").replaceChildren();
+  }
 }
 function trustLink(pay) {
   const { chain, to, amount, data } = pay;
-  if (["dogecoin","litecoin"].includes(chain) && (!verifiedOutputs.has(pay) ||
-      pay.before * 1000 <= Date.now() || decimals(chain) !== 8)) return null;
+  if (["dogecoin","litecoin"].includes(chain)) return null;
   if (!isReal() || chain === "zcash" || !Object.hasOwn(TRUST_COINS, chain)) return null;
   if (!/^[1-9][0-9]{0,49}$/.test(String(amount))) return null;
   const plain = units(amount, chain).replace(/\u202f/g, "").replace(",", ".");
@@ -822,64 +847,13 @@ function payBoxConnected(s) {
         : [el("button", { class: "button button-primary", onclick: () => $("connect").click() }, "Connecter mon portefeuille")])), phone,
     el("p", { class: "ex-alert" }, `À payer avant ${clock(s.pay.before * 1000)}, avec ce bouton${phone ? " ou ce code" : ""} seulement, une seule fois. Un envoi ordinaire vers le contrat ne marche pas.`));
 }
-// A phone cannot report a definitive refusal. Reserve once on disk before
-// revealing the QR and never release the reservation when the dialog closes.
-function currentPhonePayment(s, account, profile) {
-  const active = state?.swaps?.find(row => row.id === s.id);
-  return Boolean(localAgent() && isReal() && !failures && state.vault === "ready" &&
-    account && account === state.account?.id && profile === state.profile && profile === "main-private" &&
-    active?.phase === "run" && !active.cancelled && active.pay && trustLink(s.pay) &&
-    trustLink(active.pay) === trustLink(s.pay) && active.pay.outputScript === s.pay.outputScript);
-}
-async function requestPhonePayment(s, button) {
-  const account = state?.account?.id, profile = state?.profile;
-  const valid = () => currentPhonePayment(s, account, profile);
-  const free = () => valid() && !asked.has(s.id) && !state.swaps.find(row => row.id === s.id).paymentPending;
-  if (!free()) return say("Paiement déjà demandé ou indisponible.", "bad");
-  const amount = money(s.pay.amount, s.pay.chain);
-  const ok = await ask("Préparer un paiement réel de " + amount + " ?", [
-    el("p", {}, "Le code ne sera affiché qu’une fois. Ne continuez que si vous n’avez pas déjà payé. Gardez le moteur ouvert pour la surveillance du dépôt."),
-    el("p", {}, "Vous pouvez fermer l’onglet si le moteur local reste actif et déverrouillé. Il doit détecter le dépôt et signer le dossier de remboursement."),
-    el("p", {}, "Si le moteur s’arrête avant la signature, relancez-le et déverrouillez le portefeuille dès que possible. Ne payez pas à nouveau. Le QR seul ne garantit aucun remboursement.")
-  ], "Réserver et afficher le code");
-  if (!ok || !free()) return;
-  asked.add(s.id);
-  await run(button, async () => {
-    const qr = GPUbnbQr.svg(trustLink(s.pay));
-    const claim = await post("/api/begin-payment", { id:s.id, account, profile, realFunds:true, expected:s.pay, payer:"trust-qr" });
-    if (!/^[0-9a-f]{32}$/.test(claim?.attempt) || !valid()) throw Error("Demande non vérifiée. Ne payez pas à nouveau.");
-    const dialog = $("dialog");
-    const close = () => dialog.close();
-    const timer = setInterval(() => { if (!valid()) close(); }, 500);
-    addEventListener("pagehide", close);
-    try {
-      await ask("Trust Wallet · " + amount, [
-        el("p", {}, "Vérifiez le réseau, le montant exact et cette adresse avant de confirmer une seule fois dans Trust Wallet."),
-        el("code", { class:"ex-address" }, s.pay.to), qr,
-        el("p", {}, "Échéance à " + clock(s.pay.before * 1000) + ". En cas de doute, n’envoyez rien. Fermer cette fenêtre ne confirme aucun paiement.")
-      ]);
-    } finally {
-      clearInterval(timer);
-      removeEventListener("pagehide", close);
-      $("dialog-body").replaceChildren();
-    }
-  });
-  shown.delete("running");
-  await refresh();
-}
 function payBox(s) {
   if (s.paymentPending || asked.has(s.id)) return el("div", { class: "ex-pay" },
     el("p", { class: "wait-text" }, "Demande de paiement en attente. Vérifiez l’historique de votre portefeuille. Ne payez pas une deuxième fois."));
-  if (isReal() && ["dogecoin","litecoin"].includes(s.pay.chain) &&
-      (s.phase !== "run" || s.cancelled || !trustLink(s.pay))) return el("p", { class: "ex-alert" },
-    "Contrat ou délai de paiement non vérifié. N’envoyez aucun fonds.");
+  if (isReal() && ["dogecoin","litecoin"].includes(s.pay.chain)) return el("p", { class:"ex-alert" },
+    "Paiement direct désactivé. Si vous avez déjà payé, laissez le moteur actif et ne renvoyez rien.");
   if (failures || s.pay.before * 1000 <= Date.now()) return el("p", { class: "ex-alert" },
     "Délai dépassé ou moteur inaccessible. N’envoyez pas de fonds.");
-  if (isReal() && ["dogecoin","litecoin"].includes(s.pay.chain)) {
-    if (!currentPhonePayment(s, state.account?.id, state.profile)) return el("p", { class:"ex-alert" }, "Paiement local indisponible.");
-    return el("div", { class:"ex-pay" }, el("h2", {}, "Montant à vérifier · " + money(s.pay.amount, s.pay.chain)),
-      el("button", { type:"button", class:"button button-primary", onclick:e => requestPhonePayment(s, e.currentTarget) }, "Préparer le QR Trust Wallet"));
-  }
   if (["ethereum", "solana"].includes(s.pay.chain)) return payBoxConnected(s);
   const amount = units(s.pay.amount, s.pay.chain).replace(/\u202f/g, "");
   const copy = (text, label) => el("button", { type: "button", class: "button button-secondary", onclick: (e) => navigator.clipboard.writeText(text).then(() => { e.target.textContent = "Copié"; }, () => say("Copie impossible : sélectionnez le texte.", "bad")) }, label);
@@ -1049,6 +1023,8 @@ function refundStatus(s) {
   if (s.phase !== "run" || !["litecoin", "dogecoin"].includes(s.give.chain)) return null;
   if (failures || s.error) return "Suivi interrompu. Gardez le moteur ouvert et ne répétez pas le paiement.";
   switch (s.refundMonitor) {
+    case "preparing": return "Dossier de remboursement en attente de confirmation. Ne payez pas manuellement.";
+    case "prepared": return "Dossier suivi par les gardiens. Confirmation du dépôt en attente.";
     case "awaiting": return "Paiement demandé. Aucun dépôt vérifié pour le moment. Gardez le moteur ouvert et ne payez pas une deuxième fois.";
     case "missing": return "Le dépôt connu n’est plus visible. La surveillance doit continuer. Ne renvoyez pas de fonds.";
     case "spend": return "Une dépense du dépôt a été détectée. Attendez la confirmation du réseau.";
@@ -1095,9 +1071,12 @@ function drawWallet() {
     el("tbody", {}, ...state.sent.map((s) => el("tr", {}, el("td", {}, clock(s.at * 1000)), el("td", {}, money(s.amount, s.chain)), el("td", {}, el("code", { class: "ex-address" }, s.to)),
       el("td", { class: s.state === "sent" ? "ok-text" : "wait-text" }, { sent: "Transmis au réseau", refused: "Refusé, rien n'est parti", expired: "Pas parti, et ne peut plus partir" }[s.state] ?? "Sans réponse, à vérifier",
         s.state === "unknown" && s.order && el("button", { class: "button button-secondary", onclick: (e) => follow(e.target, s.order) }, "Vérifier")))))))] : []));
-  put("balances", list, () => (list.length ? list.map(([c, b]) => el("tr", {}, el("td", {}, el("b", {}, ticker(c)), ` ${NAMES[c]}`), ...(b.ok ? [el("td", {}, units(b.free, c)), el("td", {}, units(b.pending, c))]
+  const account = state.account?.id;
+  put("balances", [list,account,isReal()], () => (list.length ? list.map(([c, b]) => el("tr", {}, el("td", {}, el("b", {}, ticker(c)), ` ${NAMES[c]}`), ...(b.ok ? [el("td", {}, units(b.free, c)), el("td", {}, units(b.pending, c))]
     : [el("td", { colspan: 2, class: "wait-text" }, "solde indisponible")]), el("td", {}, units(b.inSwaps, c)),
-  el("td", {}, isPublic() ? el("code", { class: "ex-address" }, b.receive ?? "") : el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/faucet", { chain: c }), `Pièces ${ticker(c)} de test envoyées. Elles arrivent dans quelques secondes.`) }, "Recevoir des pièces de test"), !isPublic() && el("details", {}, el("summary", {}, "Adresse"), el("code", { class: "ex-address" }, b.receive ?? ""))))) : [el("tr", {}, el("td", { colspan: 5 }, "Lecture des soldes…"))]));
+  el("td", {}, isReal() && ["dogecoin","litecoin"].includes(c) ?
+    (b.ok ? el("button", {type:"button", class:"button button-secondary", onclick:e => run(e.currentTarget, () => showFundingAddress(c,account))}, "Recevoir · Trust Wallet") : "Indisponible") :
+    isPublic() ? el("code", { class: "ex-address" }, b.receive ?? "") : el("button", { class: "button button-secondary", onclick: (e) => run(e.target, () => post("/api/faucet", { chain: c }), `Pièces ${ticker(c)} de test envoyées. Elles arrivent dans quelques secondes.`) }, "Recevoir des pièces de test"), !isPublic() && el("details", {}, el("summary", {}, "Adresse"), el("code", { class: "ex-address" }, b.receive ?? ""))))) : [el("tr", {}, el("td", { colspan: 5 }, "Lecture des soldes…"))]));
 }
 function drawNetworks() {
   const list = inOrder(state.networks ?? {});
@@ -1112,6 +1091,7 @@ function drawGuardians() {
     ...(g.fees ?? []).map((f) => el("p", { class: f.enough ? "ex-note" : "ex-alert" }, f.enough ? `Frais de réseau ${ticker(f.chain)} : il a ce qu'il faut. ` : `Il lui manque des ${ticker(f.chain)} pour payer les frais de réseau : tant qu'il n'en a pas, aucun échange en ${ticker(f.chain)} ne peut commencer. ${f.chain === "ethereum" ? "0,003 ETH" : "0,02 SOL"} suffisent. Il ne peut pas vous les rendre. `, el("code", { class: "ex-address" }, f.address))),
     i > 0 && el("button", { class: "button button-secondary ex-small", onclick: (e) => run(e.target, () => post("/api/guardian/remove", { guardian: g.id }), "Gardien retiré.") }, "Retirer"))));
   $("one-guardian").hidden = state.guardians.length > 1;
+  $("one-guardian").textContent = isReal() ? "DOGE et LTC nécessitent deux gardiens. Ajoutez un second ordinateur indépendant, alimenté et connecté même en cas de panne du premier." : "Ajoutez un second gardien sur une autre machine pour garder un relais en cas de panne.";
 }
 
 // --- page ------------------------------------------------------------------------------------
@@ -1169,13 +1149,6 @@ async function refresh() {
     const response = await fetch("/api/state", { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000) });
     const value = await response.json();
     if (!response.ok || value.mode !== (value.realFunds === true ? "REAL" : "TEST") || typeof value.realFunds !== "boolean") throw new Error("no local program");
-    if (value.realFunds) {
-      for (const swap of value.swaps ?? []) {
-        if (swap.pay && ["dogecoin","litecoin"].includes(swap.pay.chain)) {
-          swap.outputVerified = await verifyTrustOutput(swap.pay);
-        }
-      }
-    }
     outside.useRealNetworks(value.realFunds);
     if (!state && reader) {
       for (const session of reader.getSessions()) reader.disconnectWallet(session.key);
