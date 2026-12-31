@@ -2,7 +2,7 @@ import RFB from './core/rfb.js';
 import { WindowsNativeGamepadBridge } from './gamepad.js';
 import { PacketReader } from './packets.js';
 import { offered, openDirect } from './direct.js';
-import { Movement, Silence, SoundLine } from './steady.js';
+import { Movement, Pauses, Silence, SoundLine } from './steady.js';
 
 const element = id => document.getElementById(id);
 const status = element('etat');
@@ -15,8 +15,8 @@ function link(name) {
   url.searchParams.set('token', name);
   return url.href;
 }
-// Every channel takes the direct link when there is one, the GPUbnb relay otherwise.
-let direct = null;
+// Every channel takes the direct link when there is one, the relay of the site otherwise.
+let direct = null, relayed = false;
 const channel = name => (direct?.usable ? direct.open(name) : new WebSocket(link(name)));
 const isOpen = one => one?.readyState === WebSocket.OPEN || one?.readyState === 'open';
 const isOver = one => !one || one.readyState === 'closing' || one.readyState === 'closed' || one.readyState > WebSocket.OPEN;
@@ -46,13 +46,14 @@ async function finished() {
 async function retry(text, open) {
   if (over) return;
   say(text);
-  if (!await finished()) setTimeout(() => { if (!over) open(); }, 1000);
+  // Between two direct links nothing opens: it would silently go through the site.
+  if (!await finished()) setTimeout(() => { if (!over && (direct?.usable || relayed)) open(); }, 1000);
 }
 function connect() {
   screen?._sock?.off?.('close');
   const own = screen = new RFB(element('ecran'), channel('ecran'));
   screen.scaleViewport = true; screen.background = 'transparent';
-  screen.addEventListener('connect', () => { screen.focus(); openMouse(); });
+  screen.addEventListener('connect', () => { screen?.focus(); openMouse(); });
   screen.addEventListener('disconnect', () => {
     gamepad.release();
     if (own !== screen) return;
@@ -92,9 +93,10 @@ function watch() {
   socket.onopen = async () => { if (await readsNine && isOpen(socket)) socket.send(encoder.encode('c 9\n')); if (socket === video) applyFlow(); };
   socket.onmessage = event => { silence.hear(); reader.push(new Uint8Array(event.data)); };
   stopVideo = () => { socket.onclose = null; socket.close(); if (decoder.state !== 'closed') decoder.close(); };
-  socket.onclose = () => {
+  socket.onclose = event => {
     if (decoder.state !== 'closed') decoder.close();
     if (socket !== video) return;
+    if (event.code === SPENT) { relayed = false; say('Le site gratuit ne peut plus porter l\'image ce mois-ci : la liaison directe est nécessaire pour jouer.'); goDirect(); return; }
     retry('Image perdue, nouvel essai…', () => { if (socket === video) watch(); });
   };
 }
@@ -122,31 +124,37 @@ const capture = element('capture');
 const movement = new Movement((x, y) => sendMouse('m', x, y));
 capture.addEventListener('onpointerrawupdate' in window ? 'pointerrawupdate' : 'mousemove', event => movement.add(event.movementX, event.movementY));
 for (const [name, down] of [['mousedown', 1], ['mouseup', 0]]) capture.addEventListener(name, event => {
-  event.preventDefault(); movement.flush(); sendMouse('b', event.button + 1, down); screen.focus(); });
+  event.preventDefault(); movement.flush(); sendMouse('b', event.button + 1, down); screen?.focus(); });
 capture.addEventListener('contextmenu', event => event.preventDefault());
 capture.addEventListener('wheel', event => { const button = event.deltaY < 0 ? 4 : 5; sendMouse('b', button, 1); sendMouse('b', button, 0); }, { passive: true });
 document.addEventListener('pointerlockchange', () => {
   const active = document.pointerLockElement === capture;
   if (!active) { capture.hidden = true; for (const button of [1, 2, 3]) sendMouse('b', button, 0); }
   else say('Souris de jeu activée. Appuyez sur Échap pour la libérer.', 4);
-  screen.focus();
+  screen?.focus();
 });
 element('souris').addEventListener('click', () => { openMouse(); capture.hidden = false; capture.requestPointerLock(); });
-element('plein').addEventListener('click', () => { document.documentElement.requestFullscreen(); screen.focus(); });
+element('plein').addEventListener('click', () => { document.documentElement.requestFullscreen(); screen?.focus(); });
 
 // Picture settings, and what the renter really receives.
 let delay = null;
 const quality = element('qualite');
-function applyFlow() { sendVideo('b', quality.value === 'auto' ? 0 : Number(quality.value)); }
-quality.addEventListener('change', () => { applyFlow(); screen.focus(); });
+// The free site carries only a few gigabytes a month: through it, the picture stays light.
+const SPENT = 4008; // the site's own answer when its monthly share is used
+const RELAY_KBIT = 2500, DIRECT_KBIT = 15000;
+function applyFlow() {
+  sendVideo('l', direct?.usable ? DIRECT_KBIT : RELAY_KBIT);
+  sendVideo('b', quality.value === 'auto' ? 0 : Number(quality.value));
+}
+quality.addEventListener('change', () => { applyFlow(); screen?.focus(); });
 element('taille').addEventListener('change', event => {
   if (isOpen(mouse)) mouse.send(encoder.encode(`r ${event.target.value}\n`));
-  screen.focus();
+  screen?.focus();
 });
 // A screen that does not change is not sent again: few pictures then mean a still screen, not a slow one.
 setInterval(() => {
   const connected = isOpen(mouse);
-  element('mesure').textContent = `${frames > 4 ? `${Math.round(frames / 2)} images/s` : 'écran immobile'} · ${connected && delay !== null ? `${delay} ms` : '…'}${direct?.usable ? ' · direct' : ''}`;
+  element('mesure').textContent = `${frames > 4 ? `${Math.round(frames / 2)} images/s` : 'écran immobile'} · ${connected && delay !== null ? `${delay} ms` : '…'}${direct?.usable ? ' · direct' : relayed ? ' · secours' : ''}`;
   frames = 0;
 }, 2000);
 
@@ -155,19 +163,19 @@ const silence = new Silence();
 function again() {
   if (over) return;
   silence.restart(); say('Connexion coupée, reprise…'); finished();
-  if (direct) direct.end(); else move(); // the end of the direct link brings everything back to the relay
+  if (direct) direct.end(); else if (relayed) move(); // the end of the direct link opens another one
 }
 setInterval(() => {
   if (over) return;
   if (silence.lost) again();
   else if (isOpen(mouse)) mouse.send(encoder.encode(`p ${Math.round(performance.now())}\n`));
-  else openMouse();
+  else if (direct?.usable || relayed) openMouse();
 }, 1000);
 addEventListener('online', () => { if (silence.heard !== null) again(); });
 
 // Gamepad, as keyboard and mouse.
 const gamepad = new WindowsNativeGamepadBridge({
-  key: (code, up) => { screen.sendKey(KEYS[code], code, !up); return true; },
+  key: (code, up) => { screen?.sendKey(KEYS[code], code, !up); return true; },
   pointerButton: (button, up) => sendMouse('b', button + 1, up ? 0 : 1),
   mouseRelative: (x, y) => sendMouse('m', x, y),
 });
@@ -179,8 +187,9 @@ function frame(time) {
 }
 
 // Sound: Opus, a royalty-free format.
-let audio;
+let audio, soundLost = false;
 element('son').addEventListener('click', () => {
+  soundLost = false;
   if (audio) { audio.stop(); audio = null; element('son').textContent = 'Activer le son'; return; }
   const context = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' });
   const line = new SoundLine();
@@ -199,28 +208,63 @@ element('son').addEventListener('click', () => {
     if (decoder.state === 'configured') decoder.decode(new EncodedAudioChunk({ type: 'key', timestamp: time, data: packet })); time += 20000; });
   const socket = channel('son'); socket.binaryType = 'arraybuffer';
   socket.onmessage = event => reader.push(new Uint8Array(event.data));
-  socket.onclose = () => { if (!stopped) element('son').click(); };
+  socket.onclose = () => { if (!stopped) { element('son').click(); soundLost = true; } };
   audio = { stop() { stopped = true; socket.close(); decoder.close(); context.close(); } };
-  element('son').textContent = 'Couper le son'; screen.focus();
+  element('son').textContent = 'Couper le son'; screen?.focus();
 });
 
-// Direct link: moves every channel to it, and back to the relay when it ends.
+// The direct link is the normal way: the site only introduces the two computers. Its relay is a rescue.
 function move() {
   stopVideo(); watch(); mouse?.close(); mouse = null;
-  if (audio) { element('son').click(); element('son').click(); }
-  const old = screen; connect(); old.disconnect();
+  if (audio) { element('son').click(); element('son').click(); } else if (soundLost) element('son').click();
+  silence.restart();
+  const old = screen; connect(); old?.disconnect();
 }
-const directly = element('direct');
-offered().then(yes => { directly.hidden = !yes; });
-directly.addEventListener('click', async () => {
-  directly.disabled = true; say('Ouverture de la liaison directe…');
+// The rental starts when the site sees the space answer. Nothing else passes there: one question, once.
+let known = false;
+function knock() {
+  if (known || over || !direct?.usable) return;
+  const door = new WebSocket(link('souris'));
+  door.onopen = () => door.send(encoder.encode('p 0\n'));
+  door.onmessage = () => { known = true; door.close(); };
+  door.onclose = () => { if (!known) setTimeout(knock, 3000); };
+}
+const directly = element('direct'), choice = element('choix');
+const AGREED = 'gpubnb-liaison-directe';
+const agreed = () => { try { return localStorage.getItem(AGREED) === 'oui'; } catch { return false; } };
+const pauses = new Pauses();
+let opening = false, later;
+function rescue() {
+  if (over || relayed) return;
+  relayed = true; move();
+}
+async function goDirect() {
+  if (opening || over || direct?.usable) return;
+  clearTimeout(later); opening = true; directly.disabled = true;
+  if (!relayed) say('Ouverture de la liaison directe entre les deux ordinateurs…');
   try {
-    direct = await openDirect(() => { direct = null; directly.hidden = false; directly.disabled = false; say('Liaison directe terminée, retour au relais GPUbnb.', 6); move(); });
-    directly.hidden = true; say('Liaison directe activée.', 4); move();
-  } catch { directly.disabled = false; say('Liaison directe impossible ici. Le relais GPUbnb continue.', 6); }
-  screen.focus();
+    direct = await openDirect(() => {
+      direct = null; relayed = false;
+      if (over) return;
+      say('Liaison directe coupée, reprise…'); goDirect();
+    });
+    relayed = false; pauses.worked(); directly.hidden = true;
+    say('Liaison directe activée.', 4); move(); knock();
+  } catch {
+    if (await finished()) return;
+    const wait = pauses.next();
+    if (wait > 1000) { directly.hidden = false; rescue(); say('Liaison directe impossible pour le moment : image allégée par le site. Nouvel essai automatique.', 8); }
+    later = setTimeout(goDirect, wait);
+  } finally { opening = false; directly.disabled = false; }
+}
+directly.addEventListener('click', () => { if (agreed()) goDirect(); else { choice.hidden = false; } screen?.focus(); });
+element('accepter').addEventListener('click', () => {
+  try { localStorage.setItem(AGREED, 'oui'); } catch { /* asked again next time */ }
+  choice.hidden = true; goDirect();
 });
+element('refuser').addEventListener('click', () => { choice.hidden = true; directly.hidden = false; if (!direct?.usable) rescue(); });
 
 window.espacePret = true; // index.html loads the page again when this never comes
-connect(); requestAnimationFrame(frame);
-if (window.VideoDecoder) watch(); else say('Ce navigateur ne sait pas lire la vidéo. Utilisez Chrome, Edge ou Firefox à jour.');
+requestAnimationFrame(frame);
+if (window.VideoDecoder) offered().then(yes => { if (!yes) rescue(); else if (agreed()) goDirect(); else { say(''); choice.hidden = false; } });
+else say('Ce navigateur ne sait pas lire la vidéo. Utilisez Chrome, Edge ou Firefox à jour.');

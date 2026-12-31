@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Movement, Silence, SoundLine } from './steady.js';
+import { Movement, Pauses, Silence, SoundLine } from './steady.js';
 
 test('movement leaves at once, then at most every 8 ms, and nothing is lost', () => {
   let now = 0, timer = null; const sent = [];
@@ -40,4 +40,11 @@ test('sound stays 20 to 80 ms ahead, follows a rough link and never piles up', (
   let skipped = 0;
   for (let piece = 0; piece < 50; piece++) { const at = line.place(now, 0.02); if (at === null) skipped++; else assert.ok(at - now <= 0.16); }
   assert.ok(skipped > 40);
+});
+
+test('the direct link is tried again at once, then less and less often, and quickly again once it worked', () => {
+  const pauses = new Pauses();
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map(() => pauses.next()), [500, 30_000, 60_000, 120_000, 300_000, 300_000]);
+  pauses.worked();
+  assert.equal(pauses.next(), 500);
 });

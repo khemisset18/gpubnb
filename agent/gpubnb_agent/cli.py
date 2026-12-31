@@ -1477,7 +1477,7 @@ def parser() -> argparse.ArgumentParser:
     commands = root.add_subparsers(dest="command", required=True)
     setup = commands.add_parser("setup", help="préparer la machine et générer la clé")
     setup.add_argument("--api-url", default=DEFAULT_API)
-    setup.add_argument("--interval", type=int, default=10)
+    setup.add_argument("--interval", type=int, default=30)
     setup.add_argument("--diagnostic-image", help="image de diagnostic épinglée, au format registre/image@sha256:...")
     setup.set_defaults(handler=command_setup)
     login = commands.add_parser("login", help="ouvrir l'espace GPUbnb")

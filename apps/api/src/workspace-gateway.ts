@@ -11,6 +11,7 @@ import { consumeWorkspaceAccessGrant } from './workspace-access.js';
 import { enterQuarantine } from './quarantine-service.js';
 import { waitForGatewayQueueItem } from './gateway-queue.js';
 import { LIVE_HEADER_BYTES, LiveLinks } from './workspace-live-link.js';
+import { PICTURE_SHARE_SPENT, RelayShare } from './relay-share.js';
 import {
   BrowserPendingBudget,
   WS_BROWSER_BACKPRESSURE_TIMEOUT_MS,
@@ -395,7 +396,7 @@ export function registerWorkspaceGatewayRoutes(app:FastifyInstance,db:PrismaClie
   const wss=new WebSocketServer({noServer:true,maxPayload:WS_MAX_FRAME_BYTES});
   const healthWss=new WebSocketServer({noServer:true,maxPayload:1024});
   const liveWss=new WebSocketServer({noServer:true,maxPayload:WS_MAX_FRAME_BYTES+LIVE_HEADER_BYTES});
-  const liveLinks=new LiveLinks();
+  const liveLinks=new LiveLinks();const relayShare=new RelayShare(redis);
   app.addHook('onClose',async()=>liveLinks.end());
   app.server.on('upgrade',async(request,socket,head)=>{
     let url:URL;
@@ -509,13 +510,15 @@ export function registerWorkspaceGatewayRoutes(app:FastifyInstance,db:PrismaClie
         },20);
         if(live){
           let checkedAt=0;let checking:Promise<void>|null=null;let early:Array<[Buffer,boolean]>|null=[];let earlyBytes=0;let slow:Promise<void>|null=null;
-          const give=(payload:Buffer,binary:boolean)=>{if(ws.readyState===WebSocket.OPEN)ws.send(payload,{binary});};
+          const picture=/[?&]token=image(&|$)/.test(targetPath);
+          const give=(payload:Buffer,binary:boolean)=>{relayShare.add(payload.length);if(ws.readyState===WebSocket.OPEN)ws.send(payload,{binary});};
           const refuse=(code:number,reason:string)=>{browserClosed=true;early=null;if(ws.readyState===WebSocket.OPEN)ws.close(code,reason);};
           // Same start of the rental as the signed requests: a real frame of the space. Asked again
           // regularly, so that a stopped or finished rental closes its channels.
           const check=()=>{
             checking??=activateGatewaySession(db,sessionId,row.machineId).then(async activation=>{
               if(!activation){refuse(1008,'workspace not available');return;}
+              if(picture&&await relayShare.spent()){gatewayLog.warn({event:'workspace_relay_share_spent',sessionId},'monthly share of relayed pictures spent');refuse(PICTURE_SHARE_SPENT,'relay share spent');return;}
               if(checkedAt===0){
                 const ttl=Math.max(30,Math.min(SESSION_TTL_SECONDS,Math.ceil((activation.expiresAt.getTime()-Date.now())/1000)));
                 await redis.set(wsUpstreamReadyKey(channelId),'1','EX',ttl);await redis.expire(browserSessionKey,ttl);

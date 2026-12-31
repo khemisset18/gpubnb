@@ -81,6 +81,7 @@ class Viewer:
         self.reader, self.writer = reader, writer
         self.sent = self.shown = 0
         self.free = asyncio.Event()
+        self.most = MAX_KBIT  # the page asks for less when the picture passes through the site
         self.flow, self.automatic, self.kbit = Flow(), True, START
         self.sent_at: dict[int, float] = {}
         # Only the newest screen is kept, so a slow link loses pictures, not time.
@@ -92,7 +93,7 @@ class Viewer:
         self.coder, self.reads_vp9, self.effort = None, False, Effort()
 
     def set_flow(self, kbit: int) -> None:
-        kbit = max(MIN_KBIT, min(MAX_KBIT, kbit))
+        kbit = max(MIN_KBIT, min(self.most, kbit))
         if kbit != self.kbit:
             self.kbit = kbit
             if self.coder:
@@ -117,6 +118,9 @@ class Viewer:
             elif kind == b"b":
                 self.automatic = int(value) == 0
                 self.set_flow(int(value) or self.flow.kbit)
+            elif kind == b"l":
+                self.most = max(MIN_KBIT, min(MAX_KBIT, int(value)))
+                self.set_flow(self.kbit)
             elif kind == b"c":
                 self.reads_vp9 = value == b"9"
 

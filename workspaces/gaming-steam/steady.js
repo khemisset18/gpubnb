@@ -25,6 +25,14 @@ export class Movement {
 }
 
 /** Tells when a link that answers every second has gone silent: a browser alone notices after 20 seconds or more. */
+/** How long to wait before another try of the direct link: at once after a cut, then less and less often. */
+export class Pauses {
+  constructor() { this.tries = 0; }
+
+  worked() { this.tries = 0; }
+  next() { return [500, 30_000, 60_000, 120_000, 300_000][Math.min(this.tries++, 4)]; }
+}
+
 export class Silence {
   constructor(limit = 3000, clock = () => performance.now()) { this.limit = limit; this.clock = clock; this.began = this.heard = null; }
 

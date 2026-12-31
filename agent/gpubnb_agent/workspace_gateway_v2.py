@@ -676,8 +676,12 @@ class GatewaySupervisor(legacy.GatewaySupervisor):
                 self._reconcile_sessions()
             except Exception as exc:
                 self._report_error(exc)
+                try:
+                    self._end_expired_without_site()
+                except Exception as stop_error:
+                    self._report_error(stop_error)
             elapsed = time.monotonic() - started
-            delay = max(0.0, legacy.RECONCILE_INTERVAL_SECONDS - elapsed)
+            delay = max(0.0, self._reconcile_interval() - elapsed)
             if self.stop_event.wait(delay):
                 return
 

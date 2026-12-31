@@ -107,7 +107,10 @@ GATEWAY_NETWORK_NAME = "gpubnb-workspace-gateway"
 HEALTH_TIMEOUT_SECONDS = 30.0
 START_TIMEOUT_SECONDS = 120
 PORT_DISCOVERY_TIMEOUT_SECONDS = 10.0
-RECONCILE_INTERVAL_SECONDS = 1.0
+# Asked every second, day and night, the site sent about 7 GB a month to one idle computer: more than its
+# free host gives. Only a rental that is not ready yet needs a quick eye.
+RECONCILE_INTERVAL_SECONDS = 10.0
+STARTING_INTERVAL_SECONDS = 1.0
 USAGE_REPORT_INTERVAL_SECONDS = 10.0
 WS_MAX_FRAME_BYTES = 4 * 1024 * 1024
 HTTP_RELAY_MAX_CONCURRENCY = 12
@@ -213,6 +216,7 @@ class GatewaySupervisor:
         self._last_error_reported_at = 0.0
         self._http_slots = threading.BoundedSemaphore(HTTP_RELAY_MAX_CONCURRENCY)
         self.host_tunnels = HostTunnelSupervisor(api, key, machine_id, config)
+        self.ends_at: dict[str, object] = {}
         self.direct_links = direct_link.DirectLinks(lambda text: self._report_error(RuntimeError(text)))
         self._docker_runner: DockerRunner = docker_runner or _real_docker
         self.disk_guard = WorkspaceDiskGuard(self._docker, on_error=self._report_error)
@@ -810,6 +814,7 @@ class GatewaySupervisor:
         }
         self._sweep_orphaned_containers(keep_alive_ids)
         self.host_tunnels.stop_except(keep_alive_ids)
+        self.ends_at = {str(session.get("id") or ""): session.get("expiresAt") for session in sessions}
         for session in sessions:
             session_id = str(session.get("id") or "")
             status = str(session.get("status") or "")
@@ -866,6 +871,15 @@ class GatewaySupervisor:
                 self._request(f"/agent/workspace-gateway/{session_id}/register", "POST", {"machineId": self.machine_id, "runtimeId": existing.container_name, "localPort": existing.port})
             if status in {"READY", "RUNNING"}:
                 self._report_running_usage(existing)
+
+    def _reconcile_interval(self) -> float:
+        return STARTING_INTERVAL_SECONDS if any(one not in self.runtimes for one in self.ends_at) else RECONCILE_INTERVAL_SECONDS
+
+    def _end_expired_without_site(self) -> None:
+        """The site is away: a rental still ends at its own time. The site learns it when it is back."""
+        for session_id, expires_at in list(self.ends_at.items()):
+            if session_id in self.runtimes and self._expired(expires_at):
+                self._stop_runtime(session_id)
 
     def _runtime_for(self, session_id: str) -> Runtime:
         runtime = self.runtimes.get(session_id)
@@ -1084,7 +1098,7 @@ class GatewaySupervisor:
         last_reconcile = 0.0
         while not self.stop_event.is_set():
             try:
-                if time.monotonic() - last_reconcile >= RECONCILE_INTERVAL_SECONDS:
+                if time.monotonic() - last_reconcile >= self._reconcile_interval():
                     self._reconcile_sessions()
                     last_reconcile = time.monotonic()
                 item = self._request(f"/agent/workspace-gateway/{self.machine_id}/next")

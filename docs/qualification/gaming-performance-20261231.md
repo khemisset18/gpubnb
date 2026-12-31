@@ -133,3 +133,25 @@ Avec elle, `ws` passe de 7.5.14 à 7.5.16 côté site : quatre failles publiées
 - Avertir le propriétaire quand son PC est trop occupé ; diagnostic avant location ; modes de qualité.
 - Liaison directe : fragments de 8, 12 et 16 Kio, pertes, RTP natif comparé au canal de données.
 - 540p, 900p et 1080p, FPS Chess, un jeu plus lourd, longues sessions, P95, P99 et 1 % low.
+
+## 31 décembre, soir : jouer sans dépendre du site
+
+Render a suspendu le site : les 5 Go gratuits du mois étaient utilisés. Deux causes, mesurées sur PC 1 en comptant tout ce
+qui sort du site (essai local, sans les octets du chiffrement) :
+
+| | Avant | Après |
+|---|---|---|
+| Une heure de jeu | environ 5 Go à 12 Mbit/s (calcul) | 2,8 Mo |
+| Un Host allumé sans location, tout le mois | 7,31 Go (demandes toutes les 5 s et chaque seconde) | 1,25 Go |
+
+- La liaison directe s'ouvre d'elle-même après l'accord du locataire, et se rouvre seule. Le site présente les deux PC, puis
+  une seule petite question par le site démarre la location.
+- Site arrêté pendant 21 s en pleine partie : 56 à 60 images/s, aucune interruption (deux essais). Liaison coupée exprès :
+  revenue en 9 s dans le premier essai, son compris.
+- Si le site ne répond plus, le Host termine lui-même la location à son heure.
+- Secours par le site : 2,5 Mbit/s au plus, et 2,5 Go par mois au plus pour toutes les images.
+- Le Host interroge le site toutes les 10 s au lieu de chaque seconde, sauf pendant l'ouverture d'un espace : début et arrêt
+  d'une location peuvent donc prendre jusqu'à 10 s de plus.
+
+Essais simulés : navigateur, jeu libre et site sur le même PC. Pas vérifié : deux PC sur deux connexions Internet
+différentes, ni Muck avec cette version. Certaines connexions (mobile, entreprise) refusent la liaison directe.

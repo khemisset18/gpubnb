@@ -242,6 +242,30 @@ class SustainedOfflineTests(unittest.TestCase):
     between A and B is down" - both manifest identically as _request()
     raising on /desired)."""
 
+    def test_the_site_is_asked_rarely_except_while_a_rental_starts(self) -> None:
+        docker, api = FakeDocker(), FakeApi()
+        supervisor = make_supervisor(docker, api)
+        self.assertEqual(supervisor._reconcile_interval(), 10.0)
+        supervisor.ends_at["sess-1"] = _future()
+        self.assertEqual(supervisor._reconcile_interval(), 1.0)
+        api.sessions = [{"id": "sess-1", "status": "READY", "expiresAt": _future(), "connectionMetadata": {}}]
+        supervisor._reconcile_sessions()
+        self.assertEqual(supervisor._reconcile_interval(), 10.0)
+
+    def test_a_rental_still_ends_at_its_own_time_while_the_site_is_away(self) -> None:
+        docker, api = FakeDocker(), FakeApi()
+        api.sessions = [{"id": "sess-1", "status": "RUNNING", "expiresAt": _future(), "connectionMetadata": {}}]
+        supervisor = make_supervisor(docker, api)
+        supervisor._reconcile_sessions()
+        container, volume = names_for_session("sess-1")
+        supervisor._end_expired_without_site()
+        self.assertIn(container, docker.containers)
+        supervisor.ends_at["sess-1"] = _future(-1)
+        supervisor._end_expired_without_site()
+        self.assertNotIn(container, docker.containers)
+        self.assertNotIn(volume, docker.volumes)
+        self.assertNotIn("sess-1", supervisor.runtimes)
+
     def test_a_running_session_survives_multiple_consecutive_offline_reconciles(self) -> None:
         docker, api = FakeDocker(), FakeApi()
         api.sessions = [{"id": "sess-1", "status": "READY", "expiresAt": _future(), "connectionMetadata": {}}]

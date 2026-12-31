@@ -134,6 +134,9 @@ const siteMs = Number(process.env.SITE_MS ?? 0);
 let linkFreeAt = 0;
 // The owner's home upload link: one line shared by everything the agent sends.
 let uploaded = 0;
+// Everything that leaves the site, as its host counts it.
+let served = 0;
+const counted = () => new Transform({ transform(chunk: Buffer, _encoding, done) { served += chunk.length; done(null, chunk); } });
 // CUT_STUDY=1: a side loses its network without a word, as with a cable pulled out. Its open connections never speak again.
 const cut = { renter: false, owner: false }, wires = { renter: new Set<() => void>(), owner: new Set<() => void>() };
 const homeUpload = () => new Transform({ highWaterMark: 16_384, transform(chunk: Buffer, _encoding, done) {
@@ -147,7 +150,7 @@ const homeUpload = () => new Transform({ highWaterMark: 16_384, transform(chunk:
 const proxy = createServer({ key: readFileSync(join(workdir, 'tls/key.pem')), cert: readFileSync(join(workdir, 'tls/cert.pem')) }, (req, res) => {
   if (cut[req.url!.startsWith('/agent/') ? 'owner' : 'renter']) return; // no answer at all
   const forward = httpRequest({ host: '127.0.0.1', port: API_PORT, method: req.method, path: req.url, headers: req.headers }, answer => {
-    const reply = () => { res.writeHead(answer.statusCode!, answer.headers); answer.pipe(res); };
+    const reply = () => { served += answer.rawHeaders.join('').length + 2 * answer.rawHeaders.length + 20; res.writeHead(answer.statusCode!, answer.headers); answer.pipe(counted()).pipe(res); };
     if (siteMs && req.url!.startsWith('/agent/')) setTimeout(reply, siteMs); else reply();
   });
   forward.on('error', () => { res.writeHead(502); res.end(); });
@@ -162,7 +165,7 @@ proxy.on('upgrade', (req, socket, head) => {
     const headers = req.rawHeaders.reduce((text, value, index) => text + value + (index % 2 ? '\r\n' : ': '), '');
     upstream.write(`${req.method} ${req.url} HTTP/1.1\r\n${headers}\r\n`);
     upstream.write(head);
-    upstream.pipe(socket);
+    const out = counted(); upstream.pipe(out).pipe(socket);
     if (live) socket.pipe(homeUpload()).pipe(upstream); else socket.pipe(upstream);
     const silence = () => { upstream.unpipe(socket); socket.unpipe(); socket.pause(); upstream.pause(); };
     wires[side].add(silence); socket.on('close', () => wires[side].delete(silence));
@@ -200,14 +203,14 @@ try {
     const path = join(configDir, 'config.json');
     writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, 'utf8')), ...values }));
   };
-  patch({ apiUrl: base, caFile: join(workdir, 'tls/cert.pem'), intervalSeconds: 5, computeLifecycleEnabled: true, computeBatchImage: `${repository}@${digest}`, gamingDirectLink: Boolean(process.env.DIRECT_LINK_LIB),
+  patch({ apiUrl: base, caFile: join(workdir, 'tls/cert.pem'), intervalSeconds: process.env.IDLE_STUDY ? 30 : 5, computeLifecycleEnabled: true, computeBatchImage: `${repository}@${digest}`, gamingDirectLink: Boolean(process.env.DIRECT_LINK_LIB),
     ...(developerImage ? { workspaceImages: { developer: developerImage, ...Object.fromEntries(studioSpaces.map(space => [space, studioImage])), ...(gamingImage ? { gaming: gamingImage } : {}) } } : {}) });
   const { code } = await owner.call('POST', '/machines/link-code', {});
   await python(['link', code]);
   const machine = await db.machine.findFirstOrThrow({ where: { ownerId: owner.user.id } });
   first.kill();
   await new Promise(resolve => first.once('exit', resolve));
-  startApi(machine.id);
+  let site = startApi(machine.id);
   await healthy();
   startAgent();
   const accelerator = await until('GPU reported by the agent', 90, () => db.accelerator.findFirst({ where: { machineId: machine.id } }));
@@ -219,6 +222,8 @@ try {
   const listing = await until('listing published', 60, () => createExactGpuListing(db, { ownerId: owner.user.id, machineId: machine.id, acceleratorId: accelerator.id,
     title: 'GTX 1650 - essai local', description: 'Essai physique local de la location gratuite', hourlySol: 0.01, now: new Date(), heartbeatStaleAfterSeconds: 300 })
     .catch(error => { say(`publication: ${error.message} ${JSON.stringify(error.details ?? {})}`); return null; }));
+
+  if (process.env.IDLE_STUDY) { const before = served; await sleep(60_000); say(`site with an idle owner: ${((served - before) * 43_200 / 1e9).toFixed(2)} GB a month`); }
 
   const card = () => db.miningResource.findFirstOrThrow({ where: { machineId: machine.id, kind: 'GPU' }, select: { activeRentalId: true, quarantined: true } });
   const phase = async (id: string) => (await db.workspaceSession.findUniqueOrThrow({ where: { id } })).status;
@@ -280,7 +285,12 @@ try {
     const page = async (expression: string) => (await ask('Runtime.evaluate', { expression, returnByValue: true, userGesture: true })).result?.value;
     const measure = () => page("document.querySelector('#mesure')?.textContent ?? ''") as Promise<string>;
     const opened = Date.now();
-    await until('desktop and delay shown', 60, async () => /\d+ ms$/.test(await measure()));
+    if (process.env.DIRECT_LINK_LIB) { // folder with agent/requirements-direct.txt: the owner allows it, the renter accepts it
+      await until('choice shown', 60, async () => await page("document.querySelector('#choix')?.hidden === false"));
+      assert.equal(await phase(id), 'READY', 'nothing starts before the renter has chosen');
+      await page("document.querySelector('#accepter').click()");
+    }
+    await until('desktop and delay shown', 60, async () => (process.env.DIRECT_LINK_LIB ? /\d+ ms · direct$/ : /\d+ ms/).test(await measure()));
     say(`  desktop shown in a real browser after ${Math.round((Date.now() - opened) / 1000)} s`);
     await page("document.querySelector('#son').click()");
     say(`  menu: ${inside('DISPLAY=:1 xwininfo -name "Espace Gaming GPUbnb" | grep -E "Width|Map State" | tr -s " \\n" " "; true')}`); // sometimes never shown
@@ -345,13 +355,25 @@ print(" ".join(str(round(x,1)) for x in r))`], { encoding: 'utf8' }, (error, out
         say(`  CUT ${side} ${seconds} s: picture back ${((await first() - back) / 1000).toFixed(1)} s after the network | ${await page("document.querySelector('#etat').hidden ? '' : document.querySelector('#etat').textContent")}`);
       }
     }
-    if (process.env.DIRECT_LINK_LIB) { // folder with agent/requirements-direct.txt: the owner allows it, the renter accepts it
-      await page("document.querySelector('#direct').click()");
-      await until('direct link', 40, async () => /direct$/.test(await measure()));
-      const direct: string[] = [];
-      for (let turn = 0; turn < 8; turn++) { await sleep(2100); direct.push(await measure()); }
-      say(`  direct link: ${direct.join(' | ')}`);
-      assert.ok(direct.every(text => /direct$/.test(text)), 'the direct link did not hold');
+    if (process.env.DIRECT_LINK_LIB) {
+      await until('rental started', 20, async () => await phase(id) === 'RUNNING');
+      const before = served;
+      await sleep(20_000);
+      say(`  site while playing: ${((served - before) * 180 / 1e6).toFixed(1)} MB an hour`);
+      site.kill();
+      const alone: string[] = [];
+      for (let turn = 0; turn < 10; turn++) { await sleep(2100); alone.push(await measure()); }
+      say(`  site stopped for 21 s: ${alone.join(' | ')}`);
+      assert.ok(alone.every(text => /^\d+ images.*direct$/.test(text)), 'the game must go on without the site');
+      site = startApi(machine.id);
+      await healthy();
+      await sleep(5000);
+      // The link itself is lost: another one opens by itself.
+      await page("window.dispatchEvent(new Event('online'))");
+      await sleep(1000);
+      const lostAt = Date.now();
+      await until('direct link again', 60, async () => /^\d+ images.*direct$/.test(await measure()));
+      say(`  direct link cut: back by itself after ${Math.round((Date.now() - lostAt) / 1000) + 1} s; sound: ${await page("document.querySelector('#son').textContent")}`);
     }
     say(`  sound: ${await page("document.querySelector('#son').textContent")}`);
     writeFileSync(join(workdir, `space-${index}-gaming.png`), Buffer.from((await ask('Page.captureScreenshot')).data as string, 'base64'));
