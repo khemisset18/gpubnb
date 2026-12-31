@@ -435,6 +435,7 @@ test("public web uses the same-origin proxy and rejects incomplete or stale obse
     assert.equal(ctx.exchangePath(p), "/api"+p);
   const proof = { chain: "dogecoin", height: 100, checkedAt: Date.now(), hash: "a".repeat(64), block:"b".repeat(64), confirmations:2 };
   const receipt = { txid: "c".repeat(64), height: 99 };
+  proof.receiptHash = (await import("node:crypto")).createHash("sha256").update("dogecoin:99:"+receipt.txid).digest("hex");
   let override = {};
   ctx.fetch = async (url, opts) => {
     assert.equal(url, "/api/exchange/networks/check");
@@ -443,7 +444,7 @@ test("public web uses the same-origin proxy and rejects incomplete or stale obse
     return Response.json({ ...proof, ...override });
   };
   assert.equal((await ctx.networkRead("dogecoin",receipt)).confirmations,2);
-  for (override of [{ chain:"litecoin" }, { checkedAt:1 }, { confirmations:3 }, { block:"invalid" }])
+  for (override of [{ chain:"litecoin" }, { checkedAt:1 }, { confirmations:3 }, { block:"invalid" }, {receiptHash:"f".repeat(64)}, {receiptHash:undefined}, {height:99, confirmations:1}])
     await assert.rejects(ctx.networkRead("dogecoin",receipt),/unverified/);
   ctx.location.hostname = "direct.example";
   assert.equal(ctx.exchangePath("/exchange/board/sync"),"/api/exchange/board/sync");
@@ -470,4 +471,53 @@ test("Trust Wallet DOGE/LTC links bind the exact escrow output and atomic amount
       assert.equal(ctx.trustLink(bad),null);
     }
   }
+});
+
+test("read-only confirmation tracking stops on changed blocks, edits, or the time limit", async () => {
+  const ctx = await exchangePage();
+  const nodes = {}, timers = new Map(), txid = "f".repeat(64);
+  const get = ctx.document.getElementById = id => nodes[id] ??= { setAttribute() {} };
+  ctx.location.protocol = "https:";
+  get("receipt-chain").value = "litecoin";
+  get("receipt-id").value = txid;
+  get("receipt-height").value = "101";
+  ctx.setTimeout = (fn, delay) => { assert.equal(delay,30000); timers.set(fn,fn); return fn; };
+  ctx.clearTimeout = fn => timers.delete(fn);
+  const tick = async () => {
+    const [fn] = timers.keys();
+    timers.delete(fn);
+    await fn();
+  };
+  const receiptHash = (await import("node:crypto")).createHash("sha256").update("litecoin:101:"+txid).digest("hex");
+  let calls = 0, block = "b".repeat(64);
+  ctx.fetch = async (url, opts) => {
+    calls++;
+    assert.equal(url,"/api/exchange/networks/check");
+    assert.deepEqual(JSON.parse(opts.body), { chain:"litecoin", txid, height:101 });
+    return Response.json({chain:"litecoin",receiptHash,block,hash:"c".repeat(64),height:102,confirmations:2,checkedAt:Date.now()});
+  };
+  const result = get("receipt-result");
+  await ctx.checkReceipt(true);
+  assert.match(result.textContent,/Confirmations/);
+  block = "d".repeat(64);
+  await tick();
+  assert.match(result.textContent,/Suivi arrêté/);
+  assert.equal(timers.size,0);
+  await ctx.checkReceipt(true);
+  ctx.resetReceipt(true);
+  assert.equal(timers.size,0);
+  assert.equal(get("receipt-id").value,"");
+  get("receipt-id").value = txid;
+  get("receipt-height").value = "101";
+  calls = 0;
+  await ctx.checkReceipt(true);
+  for (let i=1;i<20;i++) await tick();
+  assert.equal(calls,20);
+  assert.equal(timers.size,0);
+  assert.equal(get("receipt-check").disabled,false);
+  const late = ctx.checkReceipt(true);
+  ctx.resetReceipt(false);
+  await late;
+  assert.equal(result.textContent,"");
+  assert.equal(timers.size,0);
 });

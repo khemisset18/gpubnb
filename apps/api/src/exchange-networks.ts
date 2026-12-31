@@ -117,7 +117,8 @@ export async function compareViews(chain: Chain, peers: Peer[], tx?: Receipt, no
     const first = views[0]!;
     if (views.length !== 2 || !views.every(v => v.common.equals(first.common) && v.block.equals(first.block))) throw Error('disagreement');
     return { chain, height, hash: id(first.common), checkedAt: now(),
-      ...(tx ? { block: id(first.block), confirmations: height - tx.height + 1 } : {}) };
+      ...(tx ? { receiptHash: hash(Buffer.from([chain,tx.height,tx.txid].join(':'))).toString('hex'),
+        block: id(first.block), confirmations: height - tx.height + 1 } : {}) };
 }
 
 export function registerNetworkReads(app: FastifyInstance, probe = inspect) {
@@ -143,7 +144,12 @@ export function registerNetworkReads(app: FastifyInstance, probe = inspect) {
       active++;
       const result = Promise.resolve().then(() => probe(chain,tx)).finally(() => { active--; });
       if (!tx) recent.set(chain, { until: Date.now()+30000, result });
-      return await result;
+      try { return await result; }
+      catch (error) {
+        // Keep concurrent reads coalesced, but never cache a failed probe.
+        if (!tx && recent.get(chain)?.result === result) recent.delete(chain);
+        throw error;
+      }
     } catch { return reply.code(503).send({ error: 'unverified' }); }
   });
 }

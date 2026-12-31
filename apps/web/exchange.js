@@ -404,15 +404,27 @@ async function networkRead(chain, receipt) {
   });
   if (!response.ok) throw Error("unavailable");
   const r = await response.json();
+  const validHash = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+  const binding = receipt && webHex(await crypto.subtle.digest("SHA-256", webBytes([chain, receipt.height, receipt.txid].join(":"))));
   if (r.chain !== chain || !Number.isSafeInteger(r.height) || r.height < 1 ||
       !Number.isSafeInteger(r.checkedAt) || Math.abs(Date.now()-r.checkedAt) > 60000 ||
-      !/^[a-f0-9]{64}$/.test(r.hash) || (receipt && (!/^[a-f0-9]{64}$/.test(r.block) ||
+      !validHash(r.hash) || (receipt && (r.receiptHash !== binding || !validHash(r.block) ||
+      (r.height === receipt.height && r.hash !== r.block) ||
       r.height < receipt.height || r.confirmations !== r.height - receipt.height + 1))) throw Error("unverified");
   return r;
 }
-let receiptRevision = 0, networkRevision = 0;
+let receiptRevision = 0, networkRevision = 0, receiptTimer, tracking = false;
+function stopTracking() {
+  if (receiptTimer !== undefined) clearTimeout(receiptTimer);
+  receiptTimer = undefined;
+  tracking = false;
+  $("receipt-track").textContent = "Suivre les confirmations";
+  $("receipt-track").setAttribute("aria-pressed", "false");
+  $("receipt-check").disabled = false;
+}
 function resetReceipt(clear) {
   receiptRevision++;
+  stopTracking();
   $("receipt-result").textContent = "";
   if (clear) $("receipt-id").value = $("receipt-height").value = "";
 }
@@ -437,24 +449,51 @@ $("network-check").addEventListener("click", async () => {
     if (revision === networkRevision) result.textContent = rows.join("  /  ");
   } finally { button.disabled = false; }
 });
-$("receipt-check").addEventListener("click", async () => {
+async function checkReceipt(repeat) {
+  resetReceipt(false);
+  const revision = receiptRevision, result = $("receipt-result");
   const chain = $("receipt-chain").value, txid = $("receipt-id").value.trim().toLowerCase();
   const raw = $("receipt-height").value.trim(), height = Number(raw);
-  const result = $("receipt-result"), button = $("receipt-check"), revision = ++receiptRevision;
   if (!/^[a-f0-9]{64}$/.test(txid) || !/^[1-9][0-9]{0,8}$/.test(raw) || height > 100000000) {
     result.textContent = "Vérifiez le TXID et le numéro de bloc.";
     return;
   }
-  button.disabled = true;
+  $("receipt-check").disabled = true;
+  if (repeat) {
+    tracking = true;
+    $("receipt-track").textContent = "Arrêter le suivi";
+    $("receipt-track").setAttribute("aria-pressed", "true");
+  }
+  const end = Date.now() + 600000;
+  let previous, attempts = 0;
+  async function poll() {
+    if (revision !== receiptRevision) return;
+    if (document.hidden || Date.now() >= end) return stopTracking();
+    attempts++;
+    try {
+      const r = await networkRead(chain, { txid, height });
+      if (revision !== receiptRevision) return;
+      if (previous && (previous.block !== r.block || previous.height > r.height ||
+          (previous.height === r.height && previous.hash !== r.hash))) {
+        result.textContent = "Les observations du réseau ont changé. Suivi arrêté. Vérifiez le bloc avant toute action et ne renvoyez pas de fonds.";
+        return stopTracking();
+      }
+      previous = r;
+      result.textContent = draftCoins[chain] + " · Transaction incluse au bloc " + height +
+        " · Confirmations observées à " + clock(r.checkedAt) + " : " + r.confirmations;
+    } catch {
+      if (revision !== receiptRevision) return;
+      result.textContent = "Inclusion non vérifiée. Contrôlez le réseau et le bloc. Ne renvoyez pas de fonds.";
+    }
+    if (repeat && attempts < 20 && Date.now() + 30000 < end) receiptTimer = setTimeout(poll, 30000);
+    else stopTracking();
+  }
   result.textContent = "Vérification en cours…";
-  try {
-    const r = await networkRead(chain,{ txid, height });
-    if (revision === receiptRevision) result.textContent = draftCoins[chain] + " · Transaction incluse au bloc " +
-      height + " · Confirmations observées au " + clock(r.checkedAt) + " : " + r.confirmations;
-  } catch {
-    if (revision === receiptRevision) result.textContent = "Inclusion non vérifiée. Contrôlez le réseau et le bloc. Ne renvoyez pas de fonds.";
-  } finally { button.disabled = false; }
-});
+  await poll();
+}
+$("receipt-check").addEventListener("click", () => checkReceipt(false));
+$("receipt-track").addEventListener("click", () => tracking ? resetReceipt(false) : checkReceipt(true));
+addEventListener("visibilitychange", () => { if (document.hidden) resetReceipt(false); });
 
 const addressFields = [
   ["native-doge","dogecoin"], ["native-ltc","litecoin"], ["native-zec","zcash"], ["native-prl","pearl"]

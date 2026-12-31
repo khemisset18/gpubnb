@@ -102,8 +102,10 @@
           <input id="receipt-height" inputmode="numeric" autocomplete="off">
           <div class="ex-actions">
             <button type="button" class="button button-primary" id="receipt-check">Vérifier la transaction</button>
+            <button type="button" class="button button-secondary" id="receipt-track" aria-pressed="false">Suivre les confirmations</button>
             <button type="button" class="button button-secondary" id="receipt-clear">Effacer</button>
           </div>
+          <p class="ex-note">Le suivi vérifie le TXID toutes les 30 secondes pendant 10 minutes maximum. Il s’arrête si vous quittez cet onglet. Aucun paiement ne sera envoyé.</p>
           <p id="receipt-result" role="status"></p>
           <p class="ex-note">Le résultat indique la présence de la transaction dans un bloc. Il ne valide ni le montant, ni le destinataire, ni le règlement de l’échange.</p>
         </details>

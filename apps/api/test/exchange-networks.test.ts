@@ -44,6 +44,7 @@ test('both mainnet peers must identify their network before any transaction look
 test('agree at lower tip, reject stale, divergent, unavailable and reorganised views', async () => {
   const result = await compareViews('dogecoin',[peer(),peer(102)],tx,now);
   assert.equal(result.confirmations,2);
+  assert.equal(result.receiptHash,createHash("sha256").update("dogecoin:100:"+tx.txid).digest("hex"));
   assert.equal(result.height,101);
   for (const second of [peer(105),peer(101,other),peer(101,block,true),{ close() {},async call(){throw Error('offline');} }])
     await assert.rejects(compareViews('dogecoin',[peer(),second],tx,now));
@@ -82,4 +83,20 @@ test('public endpoint coalesces tip checks, refuses extra input, never caches re
   }
   assert.equal(calls,3);
   assert.equal((await post({...body,...tx,height:300})).statusCode,503);
+});
+
+test('temporary peer failure does not poison the tip cache', async t => {
+  const app = Fastify();
+  t.after(() => app.close());
+  let calls = 0;
+  registerNetworkReads(app, async chain => {
+    if (++calls === 1) throw Error('offline');
+    return compareViews(chain,[peer(),peer()],undefined,now);
+  });
+  const post = () => app.inject({method:'POST',url:'/api/exchange/networks/check',
+    headers:{'sec-fetch-site':'same-origin','x-exchange-read':'1'},payload:{chain:'litecoin'}});
+  assert.equal((await post()).statusCode,503);
+  assert.equal((await post()).statusCode,200);
+  assert.equal((await post()).statusCode,200);
+  assert.equal(calls,2);
 });
