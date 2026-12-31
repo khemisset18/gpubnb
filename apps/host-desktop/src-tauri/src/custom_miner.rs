@@ -11,7 +11,9 @@ use serde::{Deserialize, Serialize};
 pub const LOLMINER_PROFILE: &str = "lolminer_custom";
 pub const XMRIG_PROFILE: &str = "xmrig_custom";
 pub const PERSONAL_PROFILE: &str = "personal_miner";
-const MAX_OPTIONS_LEN: usize = 512;
+const MAX_OPTIONS_LEN: usize = 2048;
+/// `personnel/rigel-1.23/rigel.exe`: miners are published as a folder.
+pub const MAX_FOLDER_DEPTH: usize = 4;
 
 /// `lolMiner --list-algos`, version 1.98a.
 pub const LOLMINER_ALGORITHMS: &[&str] = &[
@@ -77,7 +79,8 @@ pub struct CustomMiner {
     pub program: String,
     #[serde(default)]
     pub program_sha256: String,
-    /// Options of the owner's program, with `{pool}`, `{serveur}`, `{wallet}` and `{worker}`.
+    /// Options of the owner's program, as typed. `{pool}`, `{serveur}`, `{wallet}` and `{worker}`
+    /// are replaced when present.
     #[serde(default)]
     pub options: String,
 }
@@ -120,10 +123,7 @@ impl CustomMiner {
                 {
                     return Err("custom_options_invalid");
                 }
-                let has = |word: &str| self.options.contains(word);
-                (has("{wallet}") && (has("{pool}") || has("{serveur}")))
-                    .then_some(())
-                    .ok_or("custom_options_incomplete")
+                split_options(&self.options).map(|_| ())
             }
             _ => Err("mining_profile_not_approved"),
         }
@@ -133,8 +133,9 @@ impl CustomMiner {
     /// so a character of the address can never become a command.
     pub fn personal_arguments(&self, pool: &str, wallet: &str, worker: &str) -> Vec<String> {
         let server = pool.split_once("://").map_or(pool, |(_, server)| server);
-        self.options
-            .split_whitespace()
+        split_options(&self.options)
+            .unwrap_or_default()
+            .into_iter()
             .map(|option| {
                 option
                     .replace("{pool}", pool)
@@ -146,13 +147,45 @@ impl CustomMiner {
     }
 }
 
+/// Cuts a command line as PowerShell does for simple commands: spaces separate, quotes group.
+/// Pipes and chained commands are refused, since no command prompt runs here: a script does that.
+fn split_options(options: &str) -> Result<Vec<String>, &'static str> {
+    let mut words = Vec::new();
+    let mut word: Option<String> = None;
+    let mut quote = None;
+    for character in options.chars() {
+        match (quote, character) {
+            (Some(open), _) if open == character => quote = None,
+            (None, '"' | '\'') => {
+                quote = Some(character);
+                word.get_or_insert_with(String::new);
+            }
+            (None, '|' | '&' | '>' | '<' | '`') => return Err("custom_options_need_a_script"),
+            (None, _) if character.is_whitespace() => words.extend(word.take()),
+            _ => word.get_or_insert_with(String::new).push(character),
+        }
+    }
+    if quote.is_some() {
+        return Err("custom_options_invalid");
+    }
+    words.extend(word);
+    Ok(words)
+}
+
+pub fn is_powershell_script(name: &str) -> bool {
+    cfg!(target_os = "windows") && name.to_ascii_lowercase().ends_with(".ps1")
+}
+
 pub fn validate_program_name(name: &str) -> Result<(), &'static str> {
-    let right_kind = !cfg!(target_os = "windows") || name.to_ascii_lowercase().ends_with(".exe");
-    if name.is_empty()
-        || name.len() > 128
-        || name.starts_with('.')
-        || name.contains(['/', '\\', ':'])
+    let right_kind = !cfg!(target_os = "windows")
+        || name.to_ascii_lowercase().ends_with(".exe")
+        || is_powershell_script(name);
+    let mut parts = name.split(['/', '\\']);
+    if name.len() > 200
+        || name.contains(':')
         || name.chars().any(char::is_control)
+        || parts.clone().count() > MAX_FOLDER_DEPTH
+        || parts.any(|part| part.is_empty() || part.starts_with('.'))
         || !right_kind
     {
         return Err("custom_program_not_chosen");
@@ -195,10 +228,22 @@ mod tests {
     #[test]
     fn a_personal_program_cannot_leave_its_folder() {
         let hash = "a".repeat(64);
-        for name in ["", "..", "../x.exe", r"..\x.exe", "C:x.exe", ".x.exe"] {
+        for name in [
+            "",
+            "..",
+            "../x.exe",
+            r"..\x.exe",
+            "C:x.exe",
+            ".x.exe",
+            r"a\..\..\x.exe",
+            r"\\s\x.exe",
+            "/x.exe",
+        ] {
             let custom = personal(name, &hash, "{pool} {wallet}");
             assert!(custom.validate(PERSONAL_PROFILE).is_err(), "{name}");
         }
+        let inside = personal("rigel-1.2/rigel.exe", &hash, "");
+        assert!(inside.validate(PERSONAL_PROFILE).is_ok());
     }
 
     #[test]
@@ -220,10 +265,18 @@ mod tests {
                 "w&calc.pc"
             ]
         );
-        let missing = personal("m.exe", &"a".repeat(64), "-o {pool}");
-        assert_eq!(
-            missing.validate(PERSONAL_PROFILE),
-            Err("custom_options_incomplete")
+        let typed = personal(
+            "m.exe",
+            &"a".repeat(64),
+            r#"-u abc.pc --name "my pc" -p '' ;x"#,
         );
+        assert_eq!(
+            typed.personal_arguments("", "", ""),
+            ["-u", "abc.pc", "--name", "my pc", "-p", "", ";x"]
+        );
+        for options in ["-a x | more", "-a x && calc", "-a x > file", "-a \"x"] {
+            let custom = personal("m.exe", &"a".repeat(64), options);
+            assert!(custom.validate(PERSONAL_PROFILE).is_err(), "{options}");
+        }
     }
 }

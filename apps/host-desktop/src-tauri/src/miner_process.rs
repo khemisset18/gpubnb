@@ -1,3 +1,6 @@
+#[cfg(target_os = "windows")]
+#[path = "miner_job.rs"]
+mod miner_job;
 #[path = "personal_programs.rs"]
 pub mod personal_programs;
 
@@ -62,6 +65,8 @@ pub struct MinerProcessSnapshot {
 pub struct MinerProcessManager {
     approved_root: PathBuf,
     child: Option<Child>,
+    #[cfg(target_os = "windows")]
+    job: Option<miner_job::MinerJob>,
     log_threads: Vec<JoinHandle<()>>,
     profile_id: Option<String>,
     last_exit_code: Option<i32>,
@@ -82,6 +87,8 @@ impl MinerProcessManager {
         Ok(Self {
             approved_root: root,
             child: None,
+            #[cfg(target_os = "windows")]
+            job: None,
             log_threads: Vec::new(),
             profile_id: None,
             last_exit_code: None,
@@ -101,7 +108,14 @@ impl MinerProcessManager {
         // This workload is managed entirely through process handles and captured
         // logs. A Windows console is neither an operator interface nor part of
         // the stop protocol, so keep it detached from the provider desktop.
-        let mut child = background_command(&executable)
+        let (program, script) = if custom_miner::is_powershell_script(&executable.to_string_lossy())
+        {
+            powershell_script(&executable)
+        } else {
+            (executable.clone(), Vec::new())
+        };
+        let mut child = background_command(&program)
+            .args(&script)
             .args(&arguments)
             .current_dir(executable.parent().unwrap_or(&self.approved_root))
             .stdin(Stdio::null())
@@ -109,6 +123,10 @@ impl MinerProcessManager {
             .stderr(Stdio::piped())
             .spawn()
             .map_err(|_| "miner_process_spawn_failed")?;
+        #[cfg(target_os = "windows")]
+        {
+            self.job = miner_job::MinerJob::holding(&child);
+        }
 
         let Some(stdout) = child.stdout.take() else {
             let _ = child.kill();
@@ -243,6 +261,9 @@ impl MinerProcessManager {
     }
 
     fn finish_log_threads(&mut self) {
+        // Whatever the miner started still holds the card and the logs: end it first.
+        #[cfg(target_os = "windows")]
+        drop(self.job.take());
         for thread in self.log_threads.drain(..) {
             let _ = thread.join();
         }
@@ -335,6 +356,26 @@ fn wait_for_exit(
     }
 }
 
+/// The owner's own script. `RemoteSigned` keeps the Windows protection against a script that was
+/// downloaded and never unblocked by its owner.
+fn powershell_script(script: &Path) -> (PathBuf, Vec<String>) {
+    let windows = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
+    (
+        PathBuf::from(windows).join(r"System32\WindowsPowerShell\v1.0\powershell.exe"),
+        [
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "RemoteSigned",
+            "-File",
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .chain([personal_programs::plain_path(script)])
+        .collect(),
+    )
+}
+
 fn build_approved_arguments(spec: &MiningLaunchSpec) -> Result<Vec<String>, &'static str> {
     validate_argument(&spec.pool_url)?;
     validate_argument(&spec.wallet_address)?;
@@ -367,10 +408,14 @@ fn build_approved_arguments(spec: &MiningLaunchSpec) -> Result<Vec<String>, &'st
         ("lolminer_sha3x", None) => "SHA3X",
         _ => return Err("mining_profile_not_approved"),
     };
+    // Same meaning, but XMRig only knows the word `ssl`.
+    let pool_url = spec
+        .pool_url
+        .replacen("stratum+tls://", "stratum+ssl://", 1);
     if spec.miner_profile_id.starts_with("xmrig_") {
         return Ok(vec![
             format!("--algo={algorithm}"),
-            format!("--url={}", spec.pool_url),
+            format!("--url={pool_url}"),
             format!("--user={user}"),
         ]);
     }
@@ -379,7 +424,7 @@ fn build_approved_arguments(spec: &MiningLaunchSpec) -> Result<Vec<String>, &'st
         "--algo".into(),
         algorithm.into(),
         "--pool".into(),
-        spec.pool_url.clone(),
+        pool_url,
         "--user".into(),
         user,
         "--tstop".into(),

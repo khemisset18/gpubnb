@@ -240,11 +240,10 @@ pub fn approved_binary_paths(approved_root: &Path) -> Vec<(String, PathBuf)> {
     // Programs the owner added themselves would hold the card just the same after a crash.
     let personal = approved_root
         .parent()
-        .and_then(|miners| std::fs::read_dir(miners.join("personnel")).ok())
+        .and_then(|miners| miners.join("personnel").canonicalize().ok())
+        .map(|root| crate::miner_process::personal_programs::programs_in(&root))
+        .unwrap_or_default()
         .into_iter()
-        .flatten()
-        .filter_map(|entry| entry.ok()?.path().canonicalize().ok())
-        .filter(|path| path.is_file())
         .map(|path| ("personal_miner".to_string(), path));
     approved.chain(personal).collect()
 }

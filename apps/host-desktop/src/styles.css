@@ -118,7 +118,9 @@ h2 { margin-bottom: 0; font-size: 1.28rem; }
 #custom-coin-form select { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid #29364f; border-radius: 12px; background: #0b121e; color: inherit; }
 .mining-page .primary { min-height: 42px; padding: 8px 16px; }
 .thermal-alert[role="status"] strong { display: block; }
-.custom-coin-remove { margin-top: 8px; }
+.powershell { width: 100%; margin: 6px 0; padding: 12px; border: 1px solid #33435e; border-radius: 11px; background: #012456; color: #eef3ff; font: .85rem/1.5 Consolas, monospace; resize: vertical; }
+.miner-output { max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.custom-coin-edit, .custom-coin-remove { margin-top: 8px; }
 #custom-coin-form [hidden] { display: none; }
 .coin-symbol { display: grid; place-items: center; min-width: 45px; height: 34px; padding: 0 8px; border-radius: 10px; background: #263e6c; color: #d8e5ff; font-size: .75rem; font-weight: 900; }
 .catalog-state { padding: 5px 8px; border-radius: 999px; background: #263247; color: #bdc9dc; font-size: .7rem; font-weight: 900; white-space: nowrap; }

@@ -641,6 +641,30 @@ fn custom_miner_choices() -> Result<CustomMinerChoices, &'static str> {
 }
 
 #[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn choose_personal_miner(program: String) -> Result<String, &'static str> {
+    miner_process::personal_programs::choose(&program)
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn open_personal_script(symbol: String) -> Result<String, &'static str> {
+    miner_process::personal_programs::open_script(&symbol)
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn personal_miner_output() -> Result<String, &'static str> {
+    miner_process::personal_programs::last_lines()
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command]
+fn open_personal_miner_folder() -> Result<(), &'static str> {
+    miner_process::personal_programs::open_folder()
+}
+
+#[cfg(feature = "desktop-runtime")]
 fn rental_holds_card() -> bool {
     boot_switch::data_dir()
         .is_some_and(|dir| mining_handoff::rental_holds_card(&mining_handoff::claims_path(&dir)))
@@ -988,6 +1012,10 @@ pub fn run() {
             start_idle_mining,
             mining_waiting_reason,
             custom_miner_choices,
+            open_personal_miner_folder,
+            choose_personal_miner,
+            personal_miner_output,
+            open_personal_script,
             account_pairing_configuration,
             request_publish,
             set_idle_mining,

@@ -2,8 +2,14 @@
 mod approved_miner_manifest;
 #[path = "../src/miner_paths.rs"]
 mod miner_paths;
+#[path = "../src/miner_process.rs"]
+#[allow(dead_code)]
+mod miner_process;
 #[path = "../src/mining_catalog.rs"]
 mod mining_catalog;
+#[path = "../src/mining_configuration.rs"]
+#[allow(dead_code)]
+mod mining_configuration;
 #[path = "../src/mining_fee_policy.rs"]
 mod mining_fee_policy;
 #[path = "../src/mining_runtime_controller.rs"]

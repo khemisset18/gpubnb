@@ -1,7 +1,7 @@
 import './i18n';
 import { invoke } from '@tauri-apps/api/core';
 import {
-  bindCustomCoins, customCoins, customCoinFormIsOpen, isPersonalMiner, removeCustomCoin, renderCustomCoins,
+  bindCustomCoins, customCoins, customCoinFormIsOpen, editCustomCoin, isPersonalMiner, removeCustomCoin, renderCustomCoins,
   type CustomMiner,
 } from './custom-coins';
 import { openUrl } from '@tauri-apps/plugin-opener';
@@ -119,7 +119,7 @@ type HostStatus = {
 };
 
 type MessageTone = 'info' | 'success' | 'error';
-type AppView = 'host' | 'mining' | 'exchange';
+type AppView = 'host' | 'mining' | 'exchange' | 'custom';
 type DisplayCurrency = 'USD' | 'EUR' | 'JPY' | 'GBP' | 'CNY';
 
 const OFFICIAL_ORIGINS = new Set(['https://gpubnb.com', 'https://app.gpubnb.com', 'https://gpubnb.netlify.app']);
@@ -131,6 +131,7 @@ if (!root) throw new Error('missing_app_root');
 const app = root;
 let activeView: AppView = 'host';
 let selectedMiningCoin = 'XMR';
+let selectedCustomCoin = '';
 const DISPLAY_CURRENCIES: DisplayCurrency[] = ['USD', 'EUR', 'JPY', 'GBP', 'CNY'];
 const savedCurrency = window.localStorage.getItem('gpubnb-mining-currency');
 let displayCurrency: DisplayCurrency = DISPLAY_CURRENCIES.includes(savedCurrency as DisplayCurrency)
@@ -400,6 +401,7 @@ type MiningCatalogEntry = {
   hardwareValidated?: boolean;
   /** Added by the owner, on this machine only. */
   custom?: CustomMiner;
+  suggestedPool?: string;
   /** Share kept by the miner's author, in percent. GPUbnb takes nothing. */
   minerFee?: number;
   /** Network dominated by dedicated machines. */
@@ -418,7 +420,28 @@ const MINING_CATALOG: MiningCatalogEntry[] = [
   { symbol: 'XTM', name: 'Tari', profileId: 'lolminer_sha3x', minerFee: 1, asic: true },
 ];
 
-const allCoins = (): MiningCatalogEntry[] => [...MINING_CATALOG, ...customCoins()];
+// The owner's own coins live on their own page, never among the coins GPUbnb offers.
+const shownCoins = (): MiningCatalogEntry[] => (activeView === 'custom' ? customCoins() : MINING_CATALOG);
+const shownCoin = (): MiningCatalogEntry | undefined => (activeView === 'custom'
+  ? customCoins().find((entry) => entry.symbol === selectedCustomCoin) ?? customCoins()[0]
+  : MINING_CATALOG.find((entry) => entry.symbol === selectedMiningCoin));
+
+// Pool, address and computer name typed by the owner for each coin, kept on this computer.
+type OwnSettings = { pool: string; wallet: string; worker: string };
+const OWN_SETTINGS_KEY = 'gpubnb-mining-own-settings';
+const allOwnSettings = (): Record<string, OwnSettings | undefined> => {
+  try {
+    const saved: unknown = JSON.parse(window.localStorage.getItem(OWN_SETTINGS_KEY) ?? '{}');
+    return saved && typeof saved === 'object' ? saved as Record<string, OwnSettings | undefined> : {};
+  } catch {
+    return {};
+  }
+};
+const ownSettingsKey = (coin: MiningCatalogEntry): string => (coin.custom ? `custom:${coin.symbol}` : coin.symbol);
+const rememberOwnSettings = (coin: MiningCatalogEntry, settings: OwnSettings): void => window.localStorage
+  .setItem(OWN_SETTINGS_KEY, JSON.stringify({ ...allOwnSettings(), [ownSettingsKey(coin)]: settings }));
+/** The owner wrote the address inside the command: there is nothing more to ask. */
+const walletIsInCommand = (coin: MiningCatalogEntry): boolean => isPersonalMiner(coin.profileId) && !coin.custom?.options.includes('{wallet}');
 const minerLabel = (coin: MiningCatalogEntry): string => {
   if (isPersonalMiner(coin.profileId)) return coin.custom?.program ?? '';
   return coin.profileId?.startsWith('xmrig_') ? 'XMRig' : 'lolMiner';
@@ -438,17 +461,21 @@ const miningNotice = (entry: MiningCatalogEntry): string => {
   return `<p class="mining-notice"><span>Commission GPUbnb : 0 %.</span> <span>Frais de l’auteur du mineur : ${french(entry.minerFee)} %, pris par le mineur lui-même.</span>${entry.needsGigabytes ? ` <strong>Demande plus de ${french(entry.needsGigabytes)} Go de mémoire : sur une carte plus petite, très lent ou aucun résultat.</strong>` : ''}${entry.asic ? ' <span>Réseau dominé par des machines spécialisées : une carte graphique y gagne très peu, parfois moins que l’électricité.</span>' : ''}</p>`;
 };
 
-const renderMiningCatalog = (): string => `<section class="mining-catalog">
-  <div class="catalog-heading"><div><p class="eyebrow">Catalogue multi-crypto</p><h2>Choisissez votre cryptomonnaie</h2></div>
+const renderMiningCatalog = (): string => {
+  const selected = shownCoin()?.symbol;
+  const custom = activeView === 'custom';
+  return `<section class="mining-catalog">
+  <div class="catalog-heading"><div><p class="eyebrow">${custom ? 'Seulement sur cet ordinateur' : 'Catalogue multi-crypto'}</p><h2>${custom ? 'Vos cryptomonnaies' : 'Choisissez votre cryptomonnaie'}</h2></div>
     <label class="currency-selector">Devise<select id="mining-currency" aria-label="Devise d’affichage">${DISPLAY_CURRENCIES.map((currency) => `<option value="${currency}" ${currency === displayCurrency ? 'selected' : ''}>${currency}</option>`).join('')}</select></label></div>
-  ${renderCustomCoins()}
-  <div class="catalog-grid">${allCoins().map((entry) => `<article class="catalog-card ${selectedMiningCoin === entry.symbol ? 'selected' : ''}">
+  ${custom ? renderCustomCoins() : ''}
+  <div class="catalog-grid">${shownCoins().map((entry) => `<article class="catalog-card ${selected === entry.symbol ? 'selected' : ''}">
     <div class="catalog-card-heading"><div><span class="coin-symbol">${escapeHtml(entry.symbol)}</span><h3>${escapeHtml(entry.name)}</h3></div>${entry.hardwareValidated ? '<span class="catalog-validation">✓ Test réel validé</span>' : ''}</div>
-    <div class="profit-estimate"><span>Rendement estimé</span><strong>— ${displayCurrency}/jour</strong><small>${entry.hardwareValidated ? 'Mesures disponibles · source de prix à raccorder' : 'Calculé après le test réel de cette carte'}</small></div>${miningNotice(entry)}
-    <button class="${selectedMiningCoin === entry.symbol ? 'primary' : 'secondary'} catalog-select" data-coin="${escapeHtml(entry.symbol)}">${selectedMiningCoin === entry.symbol ? 'Sélectionnée' : 'Sélectionner'}</button>
-    ${entry.custom ? `<button class="secondary custom-coin-remove" data-coin="${escapeHtml(entry.symbol)}">Retirer</button>` : ''}
+    ${entry.custom ? '' : `<div class="profit-estimate"><span>Rendement estimé</span><strong>— ${displayCurrency}/jour</strong><small>${entry.hardwareValidated ? 'Mesures disponibles · source de prix à raccorder' : 'Calculé après le test réel de cette carte'}</small></div>`}${miningNotice(entry)}
+    <button class="${selected === entry.symbol ? 'primary' : 'secondary'} catalog-select" data-coin="${escapeHtml(entry.symbol)}">${selected === entry.symbol ? 'Sélectionnée' : 'Sélectionner'}</button>
+    ${entry.custom ? `<button class="secondary custom-coin-edit" data-coin="${escapeHtml(entry.symbol)}">Modifier</button><button class="secondary custom-coin-remove" data-coin="${escapeHtml(entry.symbol)}">Retirer</button>` : ''}
   </article>`).join('')}</div>
 </section>`;
+};
 
 const formatDuration = (seconds?: number | null): string => {
   if (typeof seconds !== 'number') return '—';
@@ -461,6 +488,12 @@ const formatDuration = (seconds?: number | null): string => {
 const formatMetric = (value: number | null | undefined, unit: string): string => (
   typeof value === 'number' && Number.isFinite(value) ? `${value.toFixed(value < 10 ? 1 : 0)} ${unit}` : '—'
 );
+
+let minerOutput = '';
+// The owner's miner has its own way of writing its speed: show its words, never guess a number.
+const renderMinerOutput = (output: string): string => `<section class="mining-performance">
+  <div class="performance-heading"><div><p class="eyebrow">Votre mineur</p><h2>Ce qu’il écrit</h2></div></div>
+  <pre class="powershell miner-output" translate="no">${escapeHtml(output || 'Rien pour le moment. Démarrez le minage.')}</pre></section>`;
 
 const renderMiningTelemetry = (telemetry: MiningTelemetry | null): string => {
   if (!telemetry?.available) return `<section class="mining-performance unavailable"><div class="performance-heading"><div><p class="eyebrow">Rendement réel</p><h2>Mesures en attente</h2></div><span class="badge">Aucune session mesurée</span></div>
@@ -518,6 +551,7 @@ const renderMiningRuntime = (
     && saved?.minerProfileId === coin.profileId
     && sameCustomMiner(saved?.custom, coin.custom);
   const configurationReady = configurationMatches && configuration?.status === 'ready';
+  const own = allOwnSettings()[ownSettingsKey(coin)];
   const gpuMining = coin.profileId?.startsWith('lolminer_') === true;
   const performanceMode = configurationMatches ? saved?.performanceMode ?? 'balanced' : 'balanced';
   const thermalLatched = thermalSafety?.latched === true;
@@ -529,15 +563,15 @@ const renderMiningRuntime = (
       <label><input type="radio" name="performance-mode" value="balanced" ${performanceMode === 'balanced' ? 'checked' : ''}><strong>Équilibré</strong><span>66 %</span></label>
       <label><input type="radio" name="performance-mode" value="full" ${performanceMode === 'full' ? 'checked' : ''}><strong>Pleine puissance</strong><span>100 %</span></label>
       <small>Le mineur fait une pause entre 75 et 81 °C selon le mode, puis repart seul quand la carte a refroidi. La protection thermique arrête toujours le mineur à 85 °C.</small></fieldset>` : isPersonalMiner(coin.profileId) ? '<p class="cpu-mining-note">Les modes de puissance GPUbnb ne s’appliquent pas à votre propre mineur. La protection thermique l’arrête à 85 °C sur une carte NVIDIA.</p>' : '<p class="cpu-mining-note">Cette crypto utilise le processeur sur cette machine ; les modes de puissance GPU ne s’appliquent pas.</p>'}
-    <div class="configuration-fields"><label>Adresse du pool<input id="mining-pool" value="${escapeHtml(configurationMatches ? saved?.customPoolUrl ?? '' : '')}" placeholder="stratum+tls://pool.example.com:443" required></label>
-    <label>Adresse du portefeuille ${escapeHtml(coin.symbol)}<input id="mining-wallet" value="${escapeHtml(configurationMatches ? saved?.walletAddress ?? '' : '')}" maxlength="192" required></label>
-    <label>Nom de ce PC<input id="mining-worker" value="${escapeHtml(configurationMatches ? saved?.workerName ?? 'gpubnb-host' : 'gpubnb-host')}" maxlength="96" required></label></div>
+    <div class="configuration-fields"><label>Adresse de votre pool<input id="mining-pool" value="${escapeHtml(configurationMatches ? saved?.customPoolUrl ?? '' : own?.pool ?? coin.suggestedPool ?? '')}" placeholder="stratum+tls://pool.example.com:443" required></label>
+    ${walletIsInCommand(coin) ? '' : `<label>Adresse du portefeuille ${escapeHtml(coin.symbol)}<input id="mining-wallet" value="${escapeHtml(configurationMatches ? saved?.walletAddress ?? '' : own?.wallet ?? '')}" maxlength="192" required></label>`}
+    <label>Nom de ce PC<input id="mining-worker" value="${escapeHtml(configurationMatches ? saved?.workerName ?? 'gpubnb-host' : own?.worker ?? 'gpubnb-host')}" maxlength="96" required></label></div>
     <div class="configuration-actions"><button id="save-mining" class="secondary" type="submit">Enregistrer</button><button id="test-mining" class="secondary" type="button" ${configurationMatches && configuration?.configured ? '' : 'disabled'}>Tester la connexion</button></div></form>` : '';
   return `<section class="mining-runtime ${running ? 'running' : ''}"><div class="runtime-heading"><div><p class="eyebrow">Minage personnel</p><h2>${escapeHtml(miningStateLabel(runtime.state))}</h2></div>
     <span class="status-pill ${running ? 'online' : ''}">${escapeHtml(processLabel)}</span></div>
     <dl class="runtime-details"><div><dt>Profil</dt><dd>${escapeHtml(process.profileId ?? 'Aucun')}</dd></div><div><dt>PID</dt><dd>${process.pid ?? '—'}</dd></div>
     <div><dt>Consentement</dt><dd>${escapeHtml(runtime.consent)}</dd></div><div><dt>Dernière sortie</dt><dd>${process.lastExitCode ?? '—'}</dd></div></dl>
-    ${runtime.lastError ? `<p class="runtime-error">${escapeHtml(runtime.lastError)}</p>` : ''}${waiting ? `<div class="thermal-alert" role="status"><strong>Minage en pause</strong><span>${WAITING_TEXT[waiting]}</span></div>` : ''}${thermalPanel}${renderMiningTelemetry(telemetry)}${installPanel}${configurationPanel}
+    ${runtime.lastError ? `<p class="runtime-error">${escapeHtml(runtime.lastError)}</p>` : ''}${waiting ? `<div class="thermal-alert" role="status"><strong>Minage en pause</strong><span>${WAITING_TEXT[waiting]}</span></div>` : ''}${thermalPanel}${isPersonalMiner(coin.profileId) ? renderMinerOutput(minerOutput) : renderMiningTelemetry(telemetry)}${installPanel}${configurationPanel}
     <div class="mining-controls"><button id="start-mining" class="primary" ${installReady && configurationReady && !running && !thermalLatched ? '' : 'disabled'}>Démarrer le minage</button><button id="stop-mining" class="secondary" ${running || waiting ? '' : 'disabled'}>Arrêter le minage</button><button id="emergency-mining" class="danger-button">Arrêt d’urgence</button></div></section>`;
 };
 
@@ -557,6 +591,10 @@ const miningErrorMessage = (error: unknown): string => {
   if (value.includes('mining_wallet_bad_checksum')) return 'Cette adresse contient une faute. Copiez-la de nouveau depuis votre portefeuille.';
   if (value.includes('mining_wallet_wrong_format')) return 'Cette adresse n’est pas une adresse de cette crypto. Vérifiez votre portefeuille.';
   if (value.includes('rental_has_priority')) return 'Une location utilise la carte. Le minage ne peut pas démarrer maintenant.';
+  if (value.includes('mining_pool_certificate_refused')) return 'Le certificat de sécurité de ce pool n’est pas reconnu par Windows. Utilisez une autre adresse de ce pool, ou un autre pool.';
+  if (value.includes('mining_pool_tls_probe_unavailable')) return 'Ce pool ne répond pas en mode sécurisé sur ce port. Vérifiez le port, ou utilisez stratum+tcp://.';
+  if (value.includes('mining_pool_scheme_not_allowed')) return 'L’adresse du pool doit commencer par stratum+tcp://, stratum+ssl:// ou stratum+tls://.';
+  if (value.includes('custom_options')) return 'La commande n’est pas comprise. Pour plusieurs commandes, utilisez un script .ps1 dans le dossier.';
   if (value.includes('custom_program_changed')) return 'Votre mineur a changé depuis que vous l’avez choisi. Retirez cette crypto puis ajoutez-la de nouveau.';
   if (value.includes('custom_program_missing')) return 'Votre mineur n’est plus dans le dossier « personnel ».';
   return `Opération refusée : ${value}`;
@@ -595,14 +633,15 @@ const bindMining = (
   document.querySelector<HTMLFormElement>('#mining-configuration')?.addEventListener('submit', (event) => {
     event.preventDefault();
     const pool = document.querySelector<HTMLInputElement>('#mining-pool')?.value.trim() ?? '';
-    const wallet = document.querySelector<HTMLInputElement>('#mining-wallet')?.value.trim() ?? '';
+    // The native side always expects an address; here it is already inside the command.
+    const wallet = walletIsInCommand(coin) ? 'dans-la-commande' : document.querySelector<HTMLInputElement>('#mining-wallet')?.value.trim() ?? '';
     const worker = document.querySelector<HTMLInputElement>('#mining-worker')?.value.trim() ?? '';
     const selectedMode = document.querySelector<HTMLInputElement>('input[name="performance-mode"]:checked')?.value;
     const performanceMode = selectedMode === 'eco' || selectedMode === 'full' ? selectedMode : 'balanced';
     const candidate: MiningConfiguration = { enabled: true, autoMineWhenIdle: true, performanceMode: coin.profileId?.startsWith('lolminer_') ? performanceMode : 'full', cryptocurrency: coin.symbol, minerProfileId: coin.profileId ?? '', poolMode: 'custom', customPoolUrl: pool, walletAddress: wallet, workerName: worker, poolCredentialRef: null, custom: coin.custom ?? null };
     setMessage('Enregistrement sécurisé de la configuration…');
     void invoke('mining_configuration_save', { expectedRevision: configuration?.revision ?? 0, configuration: candidate })
-      .then(() => { setMessage('Configuration enregistrée. Testez maintenant le pool.', 'success'); window.setTimeout(() => void refresh(), 400); })
+      .then(() => { rememberOwnSettings(coin, { pool, wallet, worker }); setMessage('Configuration enregistrée. Testez maintenant le pool.', 'success'); window.setTimeout(() => void refresh(), 400); })
       .catch((error: unknown) => setMessage(miningErrorMessage(error), 'error'));
   });
   document.querySelector<HTMLButtonElement>('#test-mining')?.addEventListener('click', () => {
@@ -626,6 +665,7 @@ const bindMining = (
   });
   document.querySelector<HTMLButtonElement>('#emergency-mining')?.addEventListener('click', () => {
     setMessage('Arrêt d’urgence en cours…', 'error');
+    lastHostStatus = null;
     void invoke('emergency_stop')
       .then(() => void refresh())
       .catch((error: unknown) => setMessage(miningErrorMessage(error), 'error'));
@@ -642,7 +682,7 @@ const bindMining = (
 const bindNavigation = (): void => {
   document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((button) => button.addEventListener('click', () => {
     const view = button.dataset.view;
-    if (view !== 'host' && view !== 'mining' && view !== 'exchange') return;
+    if (view !== 'host' && view !== 'mining' && view !== 'custom' && view !== 'exchange') return;
     activeView = view;
     void refresh();
   }));
@@ -658,19 +698,22 @@ const bindCatalog = (): void => {
   });
   document.querySelectorAll<HTMLButtonElement>('.catalog-select').forEach((button) => button.addEventListener('click', () => {
     const coin = button.dataset.coin;
-    if (!coin || !allCoins().some((entry) => entry.symbol === coin)) return;
-    selectedMiningCoin = coin;
+    if (!coin || !shownCoins().some((entry) => entry.symbol === coin)) return;
+    if (activeView === 'custom') selectedCustomCoin = coin;
+    else selectedMiningCoin = coin;
     void refresh();
+  }));
+  document.querySelectorAll<HTMLButtonElement>('.custom-coin-edit').forEach((button) => button.addEventListener('click', () => {
+    editCustomCoin(button.dataset.coin ?? '');
+    void refresh(false);
   }));
   document.querySelectorAll<HTMLButtonElement>('.custom-coin-remove').forEach((button) => button.addEventListener('click', () => {
     const coin = button.dataset.coin ?? '';
     removeCustomCoin(coin);
-    if (selectedMiningCoin === coin) selectedMiningCoin = MINING_CATALOG[0]!.symbol;
     void refresh();
   }));
   bindCustomCoins({
-    taken: () => allCoins().map((entry) => entry.symbol),
-    added: (symbol) => { selectedMiningCoin = symbol; void refresh(); },
+    added: (symbol) => { selectedCustomCoin = symbol; void refresh(); },
     redraw: () => void refresh(false),
     report: (text) => setMessage(text, 'error'),
     escapeHtml,
@@ -843,20 +886,29 @@ const bindGpuRelease = (): void => {
   }));
 };
 
+let lastHostStatus: HostStatus | null = null;
+let refreshNumber = 0;
+/** The full check of the computer takes seconds: the mining pages reuse the last one. */
+const hostStatus = (): Promise<HostStatus> => {
+  if (lastHostStatus && (activeView === 'mining' || activeView === 'custom')) return Promise.resolve(lastHostStatus);
+  return invoke<HostStatus>('host_status').then((status) => { lastHostStatus = status; return status; });
+};
+
 async function refresh(showLoading = true): Promise<void> {
+  const number = ++refreshNumber;
   if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
-  if (showLoading) {
+  if (showLoading && !((activeView === 'mining' || activeView === 'custom') && document.querySelector('.mining-page'))) {
     app.innerHTML = '<main class="loading"><div class="spinner"></div><p>Vérification sécurisée de votre ordinateur…</p></main>';
   }
   try {
-    const selectedProfileId = allCoins().find((entry) => entry.symbol === selectedMiningCoin)?.profileId;
+    const selectedProfileId = shownCoin()?.profileId;
     const [status, mining, installation, miningConfiguration, telemetry, thermalSafety, waiting] = await Promise.all([
-      invoke<HostStatus>('host_status'),
+      hostStatus(),
       invoke<MiningRuntimeStatus>('mining_runtime_status')
         .then((runtime): MiningRuntimeRead => ({ status: runtime, error: null }))
         .catch((error: unknown): MiningRuntimeRead => ({ status: null, error: String(error) })),
       (() => {
-        const profileId = allCoins().find((entry) => entry.symbol === selectedMiningCoin)?.profileId;
+        const profileId = shownCoin()?.profileId;
         if (!profileId) return Promise.resolve<MinerInstallationRead>({ status: null, error: 'miner_profile_not_integrated' });
         // The owner's program is checked by its own fingerprint each time it starts.
         if (isPersonalMiner(profileId)) return Promise.resolve<MinerInstallationRead>({ status: { profileId, version: '', archiveName: '', sourceUrl: '', installed: true, verified: true }, error: null });
@@ -871,29 +923,37 @@ async function refresh(showLoading = true): Promise<void> {
       invoke<MiningThermalSafety>('mining_thermal_safety_status').catch(() => null),
       invoke<MiningWaiting | null>('mining_waiting_reason').catch(() => null),
     ]);
+    // Also after it stopped: these words say why a command does not work.
+    minerOutput = isPersonalMiner(shownCoin()?.profileId) && mining.status?.process.status !== 'stopped'
+      ? await invoke<string>('personal_miner_output').catch(() => '') : '';
+    // A newer refresh is under way: its answer is the one to show.
+    if (number !== refreshNumber) return;
     const progress = Math.round(Math.min(100, Math.max(0, status.progress)));
     const online = status.lifecycle === 'online';
     const stopped = status.lifecycle === 'emergency_stopped';
     const sidebar = `<aside class="sidebar"><div class="brand"><span class="brand-mark">G</span><div><strong>GPUbnb Host</strong><small>Location, minage et échange</small></div></div>
       <nav class="app-navigation" aria-label="Sections principales"><button class="${activeView === 'host' ? 'active' : ''}" data-view="host"><span>01</span><div><strong>GPUbnb</strong><small>Préparation et location</small></div></button>
       <button class="${activeView === 'mining' ? 'active' : ''}" data-view="mining"><span>02</span><div><strong>Minage</strong><small>Cryptos et rendement</small></div></button>
-      <button class="${activeView === 'exchange' ? 'active' : ''}" data-view="exchange"><span>03</span><div><strong>Échange</strong><small>Direct, en mode test</small></div></button></nav></aside>`;
+      <button class="${activeView === 'custom' ? 'active' : ''}" data-view="custom"><span>03</span><div><strong>Ajouter une crypto</strong><small>La vôtre, sur ce PC</small></div></button>
+      <button class="${activeView === 'exchange' ? 'active' : ''}" data-view="exchange"><span>04</span><div><strong>Échange</strong><small>Direct, en mode test</small></div></button></nav></aside>`;
     const hostPage = `<section class="content"><header class="topbar"><div><p class="eyebrow">GPUbnb Host</p><h1>${online ? 'Votre machine est disponible.' : 'Préparez cet ordinateur.'}</h1><p class="lead">Cette page gère uniquement la préparation sécurisée et la location GPUbnb.</p></div>
       <div class="status-stack"><span class="status-pill ${status.lifecycle}">${lifecycleLabel(status.lifecycle)}</span><span class="badge">${escapeHtml(status.platform)} · ${escapeHtml(status.architecture)}</span></div></header>
       ${stopped ? '<section class="alert-card danger"><strong>Arrêt d’urgence actif</strong></section>' : ''}
       <section class="progress-card"><div class="progress-heading"><div><p class="eyebrow">État de préparation</p><h2>${escapeHtml(status.summary)}</h2></div><strong>${progress}%</strong></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span style="width:${progress}%"></span></div></section>
       ${renderPairing(status)}${renderGpuInventory(status)}${renderGpuRelease(status)}${renderBootSwitchCard()}<p id="action-status" class="action-status" aria-live="polite"></p><ul class="checks">${renderChecks(status.checks)}</ul>
       <div class="actions"><button id="refresh" class="secondary large">Revérifier</button><button id="publish" class="primary large" ${status.ready && !stopped && !online ? '' : 'disabled'}>${online ? 'Machine déjà en ligne' : 'Mettre en ligne'}</button></div></section>`;
-    const miningPage = `<section class="content mining-page"><header class="topbar"><div><p class="eyebrow">Minage personnel</p><h1>Choisissez une cryptomonnaie.</h1><p class="lead">Le minage personnel est indépendant de la publication GPUbnb. Le rendement sera calculé à partir du test réel de cette machine.</p></div>
+    const miningPage = `<section class="content mining-page"><header class="topbar"><div>${activeView === 'custom'
+      ? '<p class="eyebrow">Minage personnel</p><h1>Ajoutez votre cryptomonnaie.</h1><p class="lead">Vous choisissez tout : la crypto, le mineur, le pool et le portefeuille. Rien n’est envoyé au site GPUbnb.</p>'
+      : '<p class="eyebrow">Minage personnel</p><h1>Choisissez une cryptomonnaie.</h1><p class="lead">Vous utilisez votre propre pool et votre propre portefeuille. GPUbnb ne fournit aucun pool et ne prend rien.</p>'}</div>
       <div class="status-stack"><span class="badge">${escapeHtml(status.platform)} · ${escapeHtml(status.architecture)}</span></div></header>
       ${stopped ? '<section class="alert-card danger"><strong>Arrêt d’urgence actif — redémarrage interdit.</strong></section>' : ''}
       ${renderMiningCatalog()}${(() => {
-        const coin = allCoins().find((entry) => entry.symbol === selectedMiningCoin);
+        const coin = shownCoin();
         return coin?.profileId
           ? renderMiningRuntime(coin, mining, installation, miningConfiguration, telemetry, thermalSafety, waiting)
-          : `<section class="mining-runtime unavailable"><div><p class="eyebrow">${escapeHtml(selectedMiningCoin)}</p><h2>Profil sélectionné</h2></div><div class="mining-controls"><button class="primary" disabled>Démarrer le minage</button></div></section>`;
+          : '';
       })()}<p id="action-status" class="action-status" aria-live="polite"></p></section>`;
-    app.innerHTML = `<main class="layout">${sidebar}${activeView === 'host' ? hostPage : activeView === 'mining' ? miningPage : renderExchangePage()}</main>`;
+    app.innerHTML = `<main class="layout">${sidebar}${activeView === 'host' ? hostPage : activeView === 'mining' || activeView === 'custom' ? miningPage : renderExchangePage()}</main>`;
     bindNavigation();
     bindCatalog();
     if (activeView === 'host') {
@@ -904,11 +964,16 @@ async function refresh(showLoading = true): Promise<void> {
     } else if (activeView === 'exchange') {
       startExchangePage();
     } else {
-      const coin = allCoins().find((entry) => entry.symbol === selectedMiningCoin);
+      const coin = shownCoin();
       if (coin?.profileId) bindMining(coin, mining, installation, miningConfiguration);
     }
-    if (activeView === 'mining' && !customCoinFormIsOpen() && (mining.status?.process.status === 'running' || waiting)) {
-      refreshTimer = window.setTimeout(() => void refresh(false), 5_000);
+    if ((activeView === 'mining' || activeView === 'custom') && !customCoinFormIsOpen() && (mining.status?.process.status === 'running' || waiting)) {
+      const again = (): void => {
+        // Never redraw a field while the owner is typing in it.
+        if (document.activeElement?.closest('#mining-configuration')) refreshTimer = window.setTimeout(again, 2_000);
+        else void refresh(false);
+      };
+      refreshTimer = window.setTimeout(again, 5_000);
     }
   } catch (error: unknown) {
     app.innerHTML = `<main class="error-state"><h1>Votre ordinateur reste protégé.</h1><p>${escapeHtml(String(error))}</p><button id="retry" class="primary large">Relancer</button></main>`;

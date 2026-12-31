@@ -29,6 +29,10 @@ test('GPUbnb Host offers exactly the enabled profiles, with their miner fees and
     assert.match(rest!, new RegExp(`minerFee: ${profile.minerDevFeePercent}[, ]`), profile.id);
     assert.equal(/asic: true/.test(rest!), profile.asicDominated === true, profile.id);
   }
+  // Every owner brings their own pool, and their own coins never enter the GPUbnb catalogue.
+  assert.deepEqual([...app.matchAll(/stratum\+\w+:\/\/[a-z0-9.-]+:\d+/g)].map(([url]) => url), ['stratum+tls://pool.example.com:443']);
+  assert.match(app, /GPUbnb ne fournit aucun pool/);
+  assert.match(app, /activeView === 'custom' \? customCoins\(\) : MINING_CATALOG/);
   assert.match(app, /Commission GPUbnb : 0 %/);
   assert.doesNotMatch(app, /type=["']password["']/i);
 });
