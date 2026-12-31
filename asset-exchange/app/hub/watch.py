@@ -20,6 +20,10 @@ import threading
 import time
 from pathlib import Path
 
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import ec, utils
+
 APP = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(APP), str(APP / "agent")]
 if Path(sys.argv[0]).name == "watch.py" and len(sys.argv) == 3:  # the speed of the clock, before anything reads it
@@ -39,9 +43,38 @@ import eth_leg  # noqa: E402
 import sol_leg  # noqa: E402
 from account_terms import ACCOUNT_CHAINS  # noqa: E402
 from guardian import FINAL, Courier, Guardian, Presigned, check_package, legs_of, prepare  # noqa: E402
+from lab_nodes import bip143_digest, legacy_sighash  # noqa: E402
+from taproot import N as SECP256K1_ORDER  # noqa: E402
 from watching import NAME, Keeper, oldest  # noqa: E402
 
 KEEP = 60  # seconds an answer about a chain or a balance is used again
+
+
+class VerifiedRefund(Presigned):
+    """Check each stored signature against the exact DOGE or LTC refund being reconstructed."""
+
+    def __init__(self, package):
+        super().__init__(package["signed"])
+        public = bytes.fromhex(package["terms"][package["party"]])
+        self.key = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256K1(), public)
+
+    def sign_spend(self, **request):
+        signature = super().sign_spend(**request)
+        require(signature[-1:] == b"\x01" and request["branch"] == "refund", "invalid refund signature type")
+        inputs, script = request["inputs"], request["script"]
+        outputs, locktime = request["outputs"], request["locktime"]
+        if request["chain"] == "litecoin":
+            digest = bip143_digest(2, inputs, 0, script, request["amount"], outputs, locktime)
+        else:
+            require(request["chain"] == "dogecoin", "unsupported refund chain")
+            digest = legacy_sighash(1, inputs, 0, script, outputs, locktime)
+        try:
+            _, s = utils.decode_dss_signature(signature[:-1])
+            require(0 < s <= SECP256K1_ORDER // 2, "nonstandard refund signature")
+            self.key.verify(signature[:-1], digest, ec.ECDSA(utils.Prehashed(hashes.SHA256())))
+        except (ValueError, InvalidSignature) as error:
+            raise Fail("invalid refund signature") from error
+        return signature
 
 
 class Watch:
@@ -68,7 +101,7 @@ class Watch:
         if chain not in ("dogecoin", "litecoin") or own not in package["points"]:
             return False
         require(own in package["destinations"] and self.nodes[chain], "missing refund destination or node")
-        replay = prepare(package["terms"], package["party"], Presigned(package["signed"]),
+        replay = prepare(package["terms"], package["party"], VerifiedRefund(package),
                          {own: self.nodes[chain][0], other: None}, {own: package["points"][own]},
                          {own: bytes.fromhex(package["destinations"][own])})
         require(replay["signed"] and all(replay["signed"].values()), "missing refund signatures")
@@ -91,7 +124,9 @@ class Watch:
         self._open(folder)
 
     def _open(self, folder: Path):
-        terms = json.loads((folder / "package.json").read_text())["terms"]
+        package = json.loads((folder / "package.json").read_text())
+        self._refund_coverage(package)
+        terms = package["terms"]
         nodes = {leg: self.nodes[terms[leg]] for leg in ("long", "short")}
         self.guards[folder.name] = Guardian(folder, self.courier, nodes=nodes)
 
