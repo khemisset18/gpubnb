@@ -28,9 +28,9 @@ CONNECT_TIMEOUT_SECONDS = 12.0
 SILENCE_SECONDS = 45.0  # the site asks `alive` every 10 seconds
 STABLE_SECONDS = 10.0  # a link that lasted this long is opened again at once
 RETRY_SECONDS = (1.0, 2.0, 5.0, 10.0, 30.0)
-PING_SECONDS, NO_ANSWER_SECONDS = 2.0, 6.0  # after a network cut, Windows alone needs over 20 seconds to notice
+PING_SECONDS, NO_ANSWER_SECONDS = 1.0, 4.0  # after a network cut, Windows alone needs over 20 seconds to notice
 # A link that worked less than five minutes ago is asked again quickly: the network has just gone.
-RECENT_SECONDS, RECENT_RETRY_SECONDS, RECENT_CONNECT_SECONDS = 300.0, 1.0, 3.0
+AT_ONCE_SECONDS, RECENT_SECONDS, RECENT_RETRY_SECONDS, RECENT_CONNECT_SECONDS = 0.1, 300.0, 1.0, 3.0
 MISSING_RETRY_SECONDS = 300.0  # a site without this connection yet
 KINDS = {"ws_open", "ws_send", "ws_close"}
 
@@ -181,7 +181,9 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
             else:
                 failures += 1
             usual = RETRY_SECONDS[min(failures, len(RETRY_SECONDS) - 1)]
-            if self.stop_event.wait(delay or (RECENT_RETRY_SECONDS if now - worked_at < RECENT_SECONDS else usual)):
+            if now - worked_at < RECENT_SECONDS:
+                usual = RECENT_RETRY_SECONDS if failures else AT_ONCE_SECONDS  # a renter may be waiting
+            if self.stop_event.wait(delay or usual):
                 return
 
     def _live_read(self, link: websocket.WebSocket) -> None:

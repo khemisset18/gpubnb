@@ -46,7 +46,7 @@ async function finished() {
 async function retry(text, open) {
   if (over) return;
   say(text);
-  if (!await finished()) setTimeout(() => { if (!over) open(); }, 2000);
+  if (!await finished()) setTimeout(() => { if (!over) open(); }, 1000);
 }
 function connect() {
   screen?._sock?.off?.('close');

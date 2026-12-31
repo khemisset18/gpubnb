@@ -130,7 +130,7 @@ class LiveLinkTests(unittest.TestCase):
              patch.object(self.gateway, "_live_read"), patch.object(self.gateway, "_live_watch"), patch.object(live.time, "monotonic", side_effect=lambda: next(clock)), \
              patch.object(self.gateway.stop_event, "wait", side_effect=wait):
             self.gateway._live_loop()
-        self.assertEqual(waits, [1.0] * 6)
+        self.assertEqual(waits, [0.1] * 6)
 
     def test_a_link_that_has_just_worked_is_asked_quickly_for_five_minutes(self) -> None:
         now, waits, timeouts = [0.0], [], []
@@ -149,7 +149,7 @@ class LiveLinkTests(unittest.TestCase):
              patch.object(self.gateway, "_live_watch"), patch.object(live.time, "monotonic", side_effect=lambda: now[0]), \
              patch.object(self.gateway.stop_event, "wait", side_effect=wait):
             self.gateway._live_loop()
-        self.assertEqual(waits[:15], [1.0] * 15)
+        self.assertEqual(waits[:15], [0.1] + [1.0] * 14)
         self.assertEqual(waits[-1], 30.0)
         self.assertEqual((timeouts[0], timeouts[1], timeouts[-1]), (12.0, 3.0, 12.0))
 
