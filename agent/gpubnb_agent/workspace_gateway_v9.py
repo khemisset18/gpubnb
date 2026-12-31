@@ -28,9 +28,9 @@ CONNECT_TIMEOUT_SECONDS = 12.0
 SILENCE_SECONDS = 45.0  # the site asks `alive` every 10 seconds
 STABLE_SECONDS = 10.0  # a link that lasted this long is opened again at once
 RETRY_SECONDS = (1.0, 2.0, 5.0, 10.0, 30.0)
-PING_SECONDS, NO_ANSWER_SECONDS = 2.0, 8.0  # after a network cut, Windows alone needs over 20 seconds to notice
+PING_SECONDS, NO_ANSWER_SECONDS = 2.0, 6.0  # after a network cut, Windows alone needs over 20 seconds to notice
 # A link that worked less than five minutes ago is asked again quickly: the network has just gone.
-RECENT_SECONDS, RECENT_RETRY_SECONDS, RECENT_CONNECT_SECONDS = 300.0, 1.0, 4.0
+RECENT_SECONDS, RECENT_RETRY_SECONDS, RECENT_CONNECT_SECONDS = 300.0, 1.0, 3.0
 MISSING_RETRY_SECONDS = 300.0  # a site without this connection yet
 KINDS = {"ws_open", "ws_send", "ws_close"}
 
@@ -46,6 +46,7 @@ class OneAtATime:
     def __init__(self, sock: ssl.SSLSocket) -> None:
         self._sock, self._lock, self._timeout = sock, threading.Lock(), sock.gettimeout()
         self._ended = False
+        self.moved = time.monotonic()  # when the network last took something
         sock.setblocking(False)
 
     def _do(self, action: Callable[[], Any]) -> Any:
@@ -75,7 +76,9 @@ class OneAtATime:
         return self._do(lambda: self._sock.recv(size))
 
     def send(self, data: bytes) -> int:
-        return self._do(lambda: self._sock.send(data))
+        size = self._do(lambda: self._sock.send(data))
+        self.moved = time.monotonic()
+        return size
 
     def gettimeout(self) -> float | None:
         return self._timeout
@@ -125,14 +128,18 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
             now = time.monotonic()
             if asked is not None and link.gpubnb_heard >= asked:
                 asked = None
-            if asked is not None and now - asked > NO_ANSWER_SECONDS:
+            sending = not link.lock.acquire(blocking=False)
+            stuck = sending and now - getattr(link.sock, "moved", now) > NO_ANSWER_SECONDS
+            if stuck or (asked is not None and now - asked > NO_ANSWER_SECONDS):
+                if not sending:
+                    link.lock.release()
                 self._report_error(RuntimeError("live_link_silent"))
                 try:
                     link.sock.shutdown(socket.SHUT_RDWR)  # wakes the reader, which ends the link
                 except Exception:
                     pass
                 return
-            if not link.lock.acquire(blocking=False):
+            if sending:
                 continue  # a frame is leaving: a slow line is not a dead one
             try:
                 # Not link.ping(): it takes this same lock, and would wait for itself for ever.

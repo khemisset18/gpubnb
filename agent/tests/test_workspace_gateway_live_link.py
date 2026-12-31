@@ -151,9 +151,9 @@ class LiveLinkTests(unittest.TestCase):
             self.gateway._live_loop()
         self.assertEqual(waits[:15], [1.0] * 15)
         self.assertEqual(waits[-1], 30.0)
-        self.assertEqual((timeouts[0], timeouts[1], timeouts[-1]), (12.0, 4.0, 12.0))
+        self.assertEqual((timeouts[0], timeouts[1], timeouts[-1]), (12.0, 3.0, 12.0))
 
-    def watch(self, answers: bool, busy: bool = False) -> SimpleNamespace:
+    def watch(self, answers: bool, busy: bool = False, moves: bool = True) -> SimpleNamespace:
         """Runs the watch for 20 pings on a clock of its own."""
         now, turns, ended = [100.0], [0], threading.Event()
         link = SimpleNamespace(gpubnb_heard=100.0, lock=threading.Lock(), pings=0, stopped=0)
@@ -164,9 +164,12 @@ class LiveLinkTests(unittest.TestCase):
             return len(data)
         link._send = send
         link.sock = SimpleNamespace(shutdown=lambda _how: setattr(link, "stopped", link.stopped + 1))
+        link.sock.moved = now[0]
         def wait(delay: float) -> bool:
             now[0] += delay
             turns[0] += 1
+            if moves:
+                link.sock.moved = now[0]
             return turns[0] > 20
         if busy:
             link.lock.acquire()
@@ -178,7 +181,10 @@ class LiveLinkTests(unittest.TestCase):
     def test_a_dead_link_is_ended_in_seconds_and_a_live_or_busy_one_is_kept(self) -> None:
         dead = self.watch(answers=False)
         self.assertEqual(dead.stopped, 1)
-        self.assertLessEqual(dead.seconds, 12)
+        self.assertLessEqual(dead.seconds, 10)
+        stuck = self.watch(answers=False, busy=True, moves=False)
+        self.assertEqual(stuck.stopped, 1)
+        self.assertLessEqual(stuck.seconds, 10)
         self.assertEqual((self.watch(answers=True).stopped, self.watch(answers=False, busy=True).stopped), (0, 0))
 
     def test_the_watch_never_blocks_the_pictures_of_a_real_link(self) -> None:
