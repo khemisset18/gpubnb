@@ -1,3 +1,4 @@
+use crate::miner_process::mining_thermal_settings as settings;
 use serde::Serialize;
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
@@ -8,9 +9,9 @@ use std::sync::Mutex;
 // Mining is stopped conservatively before hardware reaches the platform's
 // separate 98 C quarantine boundary. The user never has to manually clear a
 // server quarantine just because this local protection fired.
-pub const THERMAL_WARNING_CELSIUS: f64 = 80.0;
-pub const THERMAL_STOP_CELSIUS: f64 = 85.0;
-pub const THERMAL_REARM_CELSIUS: f64 = 75.0;
+// The owner chooses the stop, from 75 to 95 C (85 C by default). Mining may start again 10 C below.
+const WARNING_MARGIN_CELSIUS: f64 = 5.0;
+const REARM_MARGIN_CELSIUS: f64 = 10.0;
 pub const THERMAL_QUARANTINE_CELSIUS: f64 = 98.0;
 /// One sample every five seconds: mining stops after fifteen seconds without a temperature.
 const THERMAL_BLIND_SAMPLES: u8 = 3;
@@ -75,14 +76,46 @@ pub struct MiningThermalSafetySnapshot {
     pub quarantine_celsius: f64,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug)]
 struct MiningThermalGuard {
+    stop_celsius: f64,
     latched: bool,
     blind_samples: u8,
     last_temperature_celsius: Option<f64>,
 }
 
+impl Default for MiningThermalGuard {
+    fn default() -> Self {
+        Self::stopping_at(settings::DEFAULT_STOP_CELSIUS)
+    }
+}
+
 impl MiningThermalGuard {
+    fn stopping_at(stop_celsius: u8) -> Self {
+        Self {
+            stop_celsius: stop_celsius.into(),
+            latched: false,
+            blind_samples: 0,
+            last_temperature_celsius: None,
+        }
+    }
+
+    fn rearm_celsius(&self) -> f64 {
+        self.stop_celsius - REARM_MARGIN_CELSIUS
+    }
+
+    /// The owner chose another limit: a card already under it by a real margin may mine again.
+    fn change_limit(&mut self, stop_celsius: u8, temperature_celsius: Option<f64>) {
+        self.stop_celsius = stop_celsius.into();
+        if let Some(temperature) = temperature_celsius.filter(|value| value.is_finite()) {
+            self.last_temperature_celsius = Some(temperature);
+            self.blind_samples = 0;
+            if temperature <= self.stop_celsius - WARNING_MARGIN_CELSIUS {
+                self.latched = false;
+            }
+        }
+    }
+
     fn observe(&mut self, temperature_celsius: f64) -> bool {
         if !temperature_celsius.is_finite() {
             return false;
@@ -93,12 +126,12 @@ impl MiningThermalGuard {
         // Automatic hysteresis: after a protective stop, any subsequent real
         // sensor sample at/below the cool threshold clears the local latch.
         // No acknowledgement button or PowerShell intervention is required.
-        if self.latched && temperature_celsius <= THERMAL_REARM_CELSIUS {
+        if self.latched && temperature_celsius <= self.rearm_celsius() {
             self.latched = false;
             return false;
         }
 
-        if temperature_celsius >= THERMAL_STOP_CELSIUS && !self.latched {
+        if temperature_celsius >= self.stop_celsius && !self.latched {
             self.latched = true;
             return true;
         }
@@ -117,7 +150,7 @@ impl MiningThermalGuard {
     }
 
     fn acknowledge(&mut self, temperature_celsius: f64) -> Result<(), &'static str> {
-        if !temperature_celsius.is_finite() || temperature_celsius > THERMAL_REARM_CELSIUS {
+        if !temperature_celsius.is_finite() || temperature_celsius > self.rearm_celsius() {
             return Err("miner_temperature_still_too_high");
         }
         self.last_temperature_celsius = Some(temperature_celsius);
@@ -129,9 +162,9 @@ impl MiningThermalGuard {
         MiningThermalSafetySnapshot {
             latched: self.latched,
             last_temperature_celsius: self.last_temperature_celsius,
-            warning_celsius: THERMAL_WARNING_CELSIUS,
-            stop_celsius: THERMAL_STOP_CELSIUS,
-            rearm_celsius: THERMAL_REARM_CELSIUS,
+            warning_celsius: self.stop_celsius - WARNING_MARGIN_CELSIUS,
+            stop_celsius: self.stop_celsius,
+            rearm_celsius: self.rearm_celsius(),
             quarantine_celsius: THERMAL_QUARANTINE_CELSIUS,
         }
     }
@@ -143,6 +176,22 @@ pub struct MiningThermalSafetyState {
 }
 
 impl MiningThermalSafetyState {
+    pub fn from_owner_settings() -> Self {
+        Self {
+            guard: Mutex::new(MiningThermalGuard::stopping_at(settings::stop_celsius())),
+        }
+    }
+
+    pub fn set_stop_celsius(&self, stop_celsius: u8) -> Result<(), &'static str> {
+        settings::save(stop_celsius)?;
+        let temperature = read_native_temperature().ok();
+        self.guard
+            .lock()
+            .map_err(|_| "mining_thermal_guard_unavailable")?
+            .change_limit(stop_celsius, temperature);
+        Ok(())
+    }
+
     pub fn observe(&self, temperature_celsius: f64) -> Result<bool, &'static str> {
         self.guard
             .lock()
@@ -217,6 +266,27 @@ mod tests {
             state.ensure_start_allowed(),
             Err("thermal_safety_review_required")
         );
+    }
+
+    #[test]
+    fn the_owner_limit_is_the_one_that_stops_mining() {
+        let mut guard = MiningThermalGuard::stopping_at(95);
+        assert!(!guard.observe(94.0));
+        assert!(guard.observe(95.0));
+        assert!(!guard.observe(86.0) && guard.latched);
+        assert!(!guard.observe(85.0) && !guard.latched);
+
+        // Stopped at 85, then the owner raises the limit.
+        let mut guard = MiningThermalGuard::default();
+        assert!(guard.observe(86.0));
+        guard.change_limit(88, Some(86.0));
+        assert!(guard.latched);
+        guard.change_limit(95, None);
+        assert!(guard.latched);
+        guard.change_limit(95, Some(86.0));
+        assert!(!guard.latched);
+        guard.change_limit(75, Some(80.0));
+        assert!(guard.observe(80.0));
     }
 
     #[test]

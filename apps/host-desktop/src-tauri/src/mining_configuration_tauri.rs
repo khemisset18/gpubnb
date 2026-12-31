@@ -103,7 +103,7 @@ impl MiningConfigurationState {
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 pub fn mining_configuration_get(
     state: tauri::State<'_, MiningConfigurationState>,
 ) -> Result<MiningConfigurationView, &'static str> {
@@ -115,7 +115,7 @@ pub fn mining_configuration_get(
 pub fn mining_configuration_get() {}
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 pub fn mining_configuration_save(
     expected_revision: u64,
     configuration: MiningConfiguration,
@@ -129,7 +129,7 @@ pub fn mining_configuration_save(
 pub fn mining_configuration_save() {}
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 pub fn mining_configuration_test_connection(
     expected_revision: u64,
     state: tauri::State<'_, MiningConfigurationState>,
@@ -142,7 +142,7 @@ pub fn mining_configuration_test_connection(
 pub fn mining_configuration_test_connection() {}
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 pub fn mining_configuration_clear(
     expected_revision: u64,
     state: tauri::State<'_, MiningConfigurationState>,

@@ -495,13 +495,17 @@ const renderMinerOutput = (output: string): string => `<section class="mining-pe
   <div class="performance-heading"><div><p class="eyebrow">Votre mineur</p><h2>Ce qu’il écrit</h2></div></div>
   <pre class="powershell miner-output" translate="no">${escapeHtml(output || 'Rien pour le moment. Démarrez le minage.')}</pre></section>`;
 
-const renderMiningTelemetry = (telemetry: MiningTelemetry | null): string => {
+const thermalAdvice = (limit: number): string => (limit > 90
+  ? 'Très chaud : beaucoup de cartes ralentissent toutes seules et s’usent plus vite. C’est votre choix.'
+  : limit > 85 ? 'Chaud : la carte peut s’user plus vite.' : 'Température prudente.');
+
+const renderMiningTelemetry = (telemetry: MiningTelemetry | null, limit: number): string => {
   if (!telemetry?.available) return `<section class="mining-performance unavailable"><div class="performance-heading"><div><p class="eyebrow">Rendement réel</p><h2>Mesures en attente</h2></div><span class="badge">Aucune session mesurée</span></div>
     <p>Le tableau sera alimenté automatiquement après le démarrage du mineur.</p></section>`;
   const temperature = telemetry.temperatureCelsius;
-  const thermalState = typeof temperature !== 'number' ? 'unknown' : temperature >= 85 ? 'danger' : temperature >= 80 ? 'warning' : 'safe';
+  const thermalState = typeof temperature !== 'number' ? 'unknown' : temperature >= limit ? 'danger' : temperature >= limit - 5 ? 'warning' : 'safe';
   return `<section class="mining-performance ${thermalState}"><div class="performance-heading"><div><p class="eyebrow">Rendement réel</p><h2>Tableau de minage</h2></div><span class="badge">Actualisation automatique</span></div>
-    ${thermalState === 'danger' ? '<div class="thermal-alert">Température excessive détectée. La protection native arrête automatiquement le minage à 85 °C.</div>' : ''}
+    ${thermalState === 'danger' ? '<div class="thermal-alert">Température excessive détectée. La protection native arrête automatiquement le minage à votre limite.</div>' : ''}
     <dl class="performance-grid">
       <div><dt>Matériel</dt><dd>${escapeHtml(telemetry.deviceName ?? '—')}</dd></div>
       <div><dt>Hashrate</dt><dd>${formatMetric(telemetry.hashrate, telemetry.hashrateUnit ?? 'H/s')}</dd></div>
@@ -555,6 +559,14 @@ const renderMiningRuntime = (
   const gpuMining = coin.profileId?.startsWith('lolminer_') === true;
   const performanceMode = configurationMatches ? saved?.performanceMode ?? 'balanced' : 'balanced';
   const thermalLatched = thermalSafety?.latched === true;
+  const thermalStop = Math.round(thermalSafety?.stopCelsius ?? 85);
+  const usesCard = gpuMining || isPersonalMiner(coin.profileId);
+  const thermalSettingsPanel = usesCard ? `<section id="mining-thermal" class="mining-configuration">
+    <div class="configuration-heading"><div><strong>Température de sécurité</strong><small>Vous choisissez la chaleur maximale de votre carte, de 75 à 95 °C.</small></div><span class="verification-badge ${thermalStop > 85 ? 'pending' : ''}">${thermalStop} °C</span></div>
+    <label for="mining-thermal-limit">Le minage s’arrête à <output id="mining-thermal-value">${thermalStop} °C</output></label>
+    <input id="mining-thermal-limit" type="range" min="75" max="95" step="1" value="${thermalStop}">
+    <p id="mining-thermal-advice" class="mining-notice">${thermalAdvice(thermalStop)}</p>
+    <div class="configuration-actions"><button id="save-mining-thermal" class="secondary" type="button">Enregistrer la température</button></div></section>` : '';
   const thermalPanel = thermalLatched ? `<div class="thermal-alert thermal-latched"><strong>Protection thermique déclenchée</strong><span>Le mineur a été arrêté automatiquement à ${formatMetric(thermalSafety?.lastTemperatureCelsius, '°C')}. Attendez que la carte descende à ${thermalSafety?.rearmCelsius ?? 75} °C maximum.</span><button id="acknowledge-thermal-safety" class="secondary" type="button">Vérifier et réarmer</button></div>` : '';
   const configurationPanel = installReady ? `<form id="mining-configuration" class="mining-configuration" novalidate>
     <div class="configuration-heading"><div><strong>Pool ${escapeHtml(coin.symbol)} personnel</strong><small>${configurationReady ? 'Connexion vérifiée. Le démarrage est autorisé.' : 'Enregistrez puis testez la connexion avant le démarrage.'}</small></div><span class="verification-badge ${configurationReady ? '' : 'pending'}">${configurationReady ? '✓ Prêt' : 'Test requis'}</span></div>
@@ -562,7 +574,7 @@ const renderMiningRuntime = (
       <label><input type="radio" name="performance-mode" value="eco" ${performanceMode === 'eco' ? 'checked' : ''}><strong>Éco</strong><span>33 %</span></label>
       <label><input type="radio" name="performance-mode" value="balanced" ${performanceMode === 'balanced' ? 'checked' : ''}><strong>Équilibré</strong><span>66 %</span></label>
       <label><input type="radio" name="performance-mode" value="full" ${performanceMode === 'full' ? 'checked' : ''}><strong>Pleine puissance</strong><span>100 %</span></label>
-      <small>Le mineur fait une pause entre 75 et 81 °C selon le mode, puis repart seul quand la carte a refroidi. La protection thermique arrête toujours le mineur à 85 °C.</small></fieldset>` : isPersonalMiner(coin.profileId) ? '<p class="cpu-mining-note">Les modes de puissance GPUbnb ne s’appliquent pas à votre propre mineur. La protection thermique l’arrête à 85 °C sur une carte NVIDIA.</p>' : '<p class="cpu-mining-note">Cette crypto utilise le processeur sur cette machine ; les modes de puissance GPU ne s’appliquent pas.</p>'}
+      <small>Le mineur fait une pause un peu avant votre limite de ${thermalStop} °C, puis repart seul quand la carte a refroidi. Plus le mode est fort, plus il s’en approche.</small></fieldset>` : isPersonalMiner(coin.profileId) ? `<p class="cpu-mining-note">Les modes de puissance GPUbnb ne s’appliquent pas à votre propre mineur. La protection thermique l’arrête à ${thermalStop} °C sur une carte NVIDIA.</p>` : '<p class="cpu-mining-note">Cette crypto utilise le processeur sur cette machine ; les modes de puissance GPU ne s’appliquent pas.</p>'}
     <div class="configuration-fields"><label>Adresse de votre pool<input id="mining-pool" value="${escapeHtml(configurationMatches ? saved?.customPoolUrl ?? '' : own?.pool ?? coin.suggestedPool ?? '')}" placeholder="stratum+tls://pool.example.com:443" required></label>
     ${walletIsInCommand(coin) ? '' : `<label>Adresse du portefeuille ${escapeHtml(coin.symbol)}<input id="mining-wallet" value="${escapeHtml(configurationMatches ? saved?.walletAddress ?? '' : own?.wallet ?? '')}" maxlength="192" required></label>`}
     <label>Nom de ce PC<input id="mining-worker" value="${escapeHtml(configurationMatches ? saved?.workerName ?? 'gpubnb-host' : own?.worker ?? 'gpubnb-host')}" maxlength="96" required></label></div>
@@ -571,7 +583,7 @@ const renderMiningRuntime = (
     <span class="status-pill ${running ? 'online' : ''}">${escapeHtml(processLabel)}</span></div>
     <dl class="runtime-details"><div><dt>Profil</dt><dd>${escapeHtml(process.profileId ?? 'Aucun')}</dd></div><div><dt>PID</dt><dd>${process.pid ?? '—'}</dd></div>
     <div><dt>Consentement</dt><dd>${escapeHtml(runtime.consent)}</dd></div><div><dt>Dernière sortie</dt><dd>${process.lastExitCode ?? '—'}</dd></div></dl>
-    ${runtime.lastError ? `<p class="runtime-error">${escapeHtml(runtime.lastError)}</p>` : ''}${waiting ? `<div class="thermal-alert" role="status"><strong>Minage en pause</strong><span>${WAITING_TEXT[waiting]}</span></div>` : ''}${thermalPanel}${isPersonalMiner(coin.profileId) ? renderMinerOutput(minerOutput) : renderMiningTelemetry(telemetry)}${installPanel}${configurationPanel}
+    ${runtime.lastError ? `<p class="runtime-error">${escapeHtml(runtime.lastError)}</p>` : ''}${waiting ? `<div class="thermal-alert" role="status"><strong>Minage en pause</strong><span>${WAITING_TEXT[waiting]}</span></div>` : ''}${thermalSettingsPanel}${thermalPanel}${isPersonalMiner(coin.profileId) ? renderMinerOutput(minerOutput) : renderMiningTelemetry(telemetry, thermalStop)}${installPanel}${configurationPanel}
     <div class="mining-controls"><button id="start-mining" class="primary" ${installReady && configurationReady && !running && !thermalLatched ? '' : 'disabled'}>Démarrer le minage</button><button id="stop-mining" class="secondary" ${running || waiting ? '' : 'disabled'}>Arrêter le minage</button><button id="emergency-mining" class="danger-button">Arrêt d’urgence</button></div></section>`;
 };
 
@@ -593,6 +605,7 @@ const miningErrorMessage = (error: unknown): string => {
   if (value.includes('rental_has_priority')) return 'Une location utilise la carte. Le minage ne peut pas démarrer maintenant.';
   if (value.includes('mining_pool_certificate_refused')) return 'Le certificat de sécurité de ce pool n’est pas reconnu par Windows. Utilisez une autre adresse de ce pool, ou un autre pool.';
   if (value.includes('mining_pool_tls_probe_unavailable')) return 'Ce pool ne répond pas en mode sécurisé sur ce port. Vérifiez le port, ou utilisez stratum+tcp://.';
+  if (value.includes('mining_thermal')) return 'La température n’a pas pu être enregistrée. Choisissez entre 75 et 95 °C.';
   if (value.includes('mining_pool_scheme_not_allowed')) return 'L’adresse du pool doit commencer par stratum+tcp://, stratum+ssl:// ou stratum+tls://.';
   if (value.includes('custom_options')) return 'La commande n’est pas comprise. Pour plusieurs commandes, utilisez un script .ps1 dans le dossier.';
   if (value.includes('custom_program_changed')) return 'Votre mineur a changé depuis que vous l’avez choisi. Retirez cette crypto puis ajoutez-la de nouveau.';
@@ -676,7 +689,20 @@ const bindMining = (
       .then(() => { setMessage('Protection thermique réarmée. Le démarrage manuel est de nouveau disponible.', 'success'); window.setTimeout(() => void refresh(), 400); })
       .catch((error: unknown) => setMessage(miningErrorMessage(error), 'error'));
   });
-  void runtime;
+  const thermalLimit = document.querySelector<HTMLInputElement>('#mining-thermal-limit');
+  thermalLimit?.addEventListener('input', () => {
+    document.querySelector('#mining-thermal-value')!.textContent = `${thermalLimit.value} °C`;
+    document.querySelector('#mining-thermal-advice')!.textContent = thermalAdvice(Number(thermalLimit.value));
+  });
+  document.querySelector<HTMLButtonElement>('#save-mining-thermal')?.addEventListener('click', () => {
+    void invoke('set_mining_thermal_limit', { stopCelsius: Number(thermalLimit?.value ?? 85) })
+      .then(() => {
+        setMessage(runtime.status?.process.status === 'running' ? 'Température enregistrée. Arrêtez puis redémarrez le minage pour l’utiliser entièrement.' : 'Température enregistrée.', 'success');
+        window.setTimeout(() => void refresh(), 1_500);
+      })
+      .catch((error: unknown) => setMessage(miningErrorMessage(error), 'error'));
+  });
+
 };
 
 const bindNavigation = (): void => {
@@ -970,7 +996,7 @@ async function refresh(showLoading = true): Promise<void> {
     if ((activeView === 'mining' || activeView === 'custom') && !customCoinFormIsOpen() && (mining.status?.process.status === 'running' || waiting)) {
       const again = (): void => {
         // Never redraw a field while the owner is typing in it.
-        if (document.activeElement?.closest('#mining-configuration')) refreshTimer = window.setTimeout(again, 2_000);
+        if (document.activeElement?.closest('#mining-configuration, #mining-thermal')) refreshTimer = window.setTimeout(again, 2_000);
         else void refresh(false);
       };
       refreshTimer = window.setTimeout(again, 5_000);

@@ -1,6 +1,8 @@
 #[cfg(target_os = "windows")]
 #[path = "miner_job.rs"]
 mod miner_job;
+#[path = "mining_thermal_settings.rs"]
+pub mod mining_thermal_settings;
 #[path = "personal_programs.rs"]
 pub mod personal_programs;
 
@@ -102,7 +104,8 @@ impl MinerProcessManager {
         }
 
         let executable = self.resolve_executable(spec)?;
-        let mut arguments = build_approved_arguments(spec)?;
+        let mut arguments =
+            build_approved_arguments(spec, mining_thermal_settings::stop_celsius())?;
         append_gpu_power_limit(&mut arguments, spec)?;
         let (stdout_log, stderr_log) = self.prepare_logs()?;
         // This workload is managed entirely through process handles and captured
@@ -376,7 +379,10 @@ fn powershell_script(script: &Path) -> (PathBuf, Vec<String>) {
     )
 }
 
-fn build_approved_arguments(spec: &MiningLaunchSpec) -> Result<Vec<String>, &'static str> {
+fn build_approved_arguments(
+    spec: &MiningLaunchSpec,
+    stop_celsius: u8,
+) -> Result<Vec<String>, &'static str> {
     validate_argument(&spec.pool_url)?;
     validate_argument(&spec.wallet_address)?;
     validate_argument(&spec.worker_name)?;
@@ -419,7 +425,7 @@ fn build_approved_arguments(spec: &MiningLaunchSpec) -> Result<Vec<String>, &'st
             format!("--user={user}"),
         ]);
     }
-    let (stop, start) = pause_temperatures(spec.performance_mode);
+    let (stop, start) = pause_temperatures(spec.performance_mode, stop_celsius);
     let mut arguments = vec![
         "--algo".into(),
         algorithm.into(),
@@ -440,15 +446,16 @@ fn build_approved_arguments(spec: &MiningLaunchSpec) -> Result<Vec<String>, &'st
     Ok(arguments)
 }
 
-/// lolMiner pauses at the first temperature and starts again at the second. No administrator
-/// right is needed, unlike a power limit, which many laptops refuse anyway. The thermal guard
-/// (85 C) stays above as the last protection.
-fn pause_temperatures(mode: MiningPerformanceMode) -> (u8, u8) {
-    match mode {
-        MiningPerformanceMode::Eco => (75, 70),
-        MiningPerformanceMode::Balanced => (80, 75),
-        MiningPerformanceMode::Full => (81, 77),
-    }
+/// lolMiner pauses at the first temperature and starts again at the second, always under the limit
+/// the owner chose. No administrator right is needed, unlike a power limit, which many laptops
+/// refuse anyway. The thermal guard stops the miner at that limit as the last protection.
+fn pause_temperatures(mode: MiningPerformanceMode, stop_celsius: u8) -> (u8, u8) {
+    let (stop, start) = match mode {
+        MiningPerformanceMode::Eco => (10, 15),
+        MiningPerformanceMode::Balanced => (5, 10),
+        MiningPerformanceMode::Full => (4, 8),
+    };
+    (stop_celsius - stop, stop_celsius - start)
 }
 
 fn append_gpu_power_limit(
@@ -560,6 +567,19 @@ mod tests {
     }
 
     #[test]
+    fn pauses_follow_the_limit_the_owner_chose() {
+        use MiningPerformanceMode::{Balanced, Eco, Full};
+        assert_eq!(pause_temperatures(Full, 85), (81, 77));
+        assert_eq!(pause_temperatures(Full, 95), (91, 87));
+        for limit in 75..=95 {
+            for mode in [Eco, Balanced, Full] {
+                let (stop, start) = pause_temperatures(mode, limit);
+                assert!(start < stop && stop < limit);
+            }
+        }
+    }
+
+    #[test]
     fn only_allowlisted_profiles_resolve_to_executables() {
         assert!(approved_miner_release("xmrig_randomx").is_ok());
         assert_eq!(
@@ -570,7 +590,7 @@ mod tests {
 
     #[test]
     fn arguments_are_structured_without_shell_fragments() {
-        let args = build_approved_arguments(&spec("lolminer_blake3")).unwrap();
+        let args = build_approved_arguments(&spec("lolminer_blake3"), 85).unwrap();
         assert_eq!(args[0], "--algo");
         assert!(args.contains(&"stratum+tcp://pool.example.com:3333".to_owned()));
         assert!(!args.iter().any(|argument| argument.contains("&&")));
@@ -583,7 +603,7 @@ mod tests {
             ("lolminer_etchash", "ETCHASH"),
             ("lolminer_octopus", "OCTOPUS"),
         ] {
-            let args = build_approved_arguments(&spec(profile)).unwrap();
+            let args = build_approved_arguments(&spec(profile), 85).unwrap();
             assert_eq!(args[0], "--algo");
             assert_eq!(args[1], algorithm);
             assert!(args.iter().any(|argument| argument == "--pool"));
@@ -628,7 +648,7 @@ mod tests {
         let mut launch = spec("lolminer_blake3");
         launch.pool_credential_ref = Some("secret_pool_001".into());
         assert_eq!(
-            build_approved_arguments(&launch),
+            build_approved_arguments(&launch, 85),
             Err("miner_secret_resolution_required")
         );
     }
@@ -637,7 +657,7 @@ mod tests {
     fn profiles_without_a_pinned_binary_have_no_arguments() {
         for profile in ["lolminer_kaspa", "lolminer_autolykos", "trex_kawpow"] {
             assert_eq!(
-                build_approved_arguments(&spec(profile)),
+                build_approved_arguments(&spec(profile), 85),
                 Err("mining_profile_not_approved")
             );
         }
