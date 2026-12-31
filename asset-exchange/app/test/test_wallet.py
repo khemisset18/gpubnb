@@ -775,6 +775,112 @@ class Present(unittest.TestCase):
                     step(r)
 
 
+class LateDeposit(unittest.TestCase):
+    """The browser and wallet disappear after delivering the signed refund package."""
+
+    def test_signed_late_deposit_restarts_an_empty_watch_only(self):
+        from hub.watch import Watch
+        from guardian import prepare, final_conf
+        from lab_nodes import DirectSigner, Node, CHAINS
+        from swap_engine import make_terms
+        from electrum_node import read_transaction
+
+        class Observer(Node):
+            def __init__(self, chain):
+                self.chain, self.cfg = chain, CHAINS[chain]
+                self.view = {"tip": 800, "tipHash": "agreed", "outputs": {}, "spends": {}}
+                self.sent = []
+
+            def scan(self, *_):
+                return self.view
+
+            def send(self, raw):
+                self.sent.append(raw)
+                return "accepted"
+
+        for short, long in (("dogecoin", "litecoin"), ("litecoin", "dogecoin")):
+            with self.subTest(short=short), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                key = vault.CoinKey(7)
+                terms = make_terms(long=long, short=short, secret_hash=b"b" * 32,
+                                   alice=vault.CoinKey(6).public, bob=key.public,
+                                   long_height=100, short_height=100, long_blocks=400, short_blocks=40)
+                nodes = {chain: [Observer(chain), Observer(chain)] for chain in (long, short)}
+                legs = {leg: nodes[terms[leg]][0] for leg in ("long", "short")}
+                destinations = {leg: (b"\x76\xa9\x14" + b"\x42"*20 + b"\x88\xac" if n.chain == "dogecoin"
+                                      else b"\x00\x14" + b"\x43"*20) for leg, n in legs.items()}
+                name = ID + "-bob"
+                point = ("bb"*32, 1)
+
+                def request(number, points, incomplete=False):
+                    package = prepare(terms, "bob", DirectSigner(key), legs, points, destinations)
+                    if incomplete:
+                        package["signed"] = initial["package"]["signed"]
+                    proof = key.sign(watching.proof_digest(name, number, watching.digest(package)))[:-1].hex()
+                    return {"op": "guard", "id": name, "number": number, "proof": proof, "nonce": "12"*16,
+                            "package": package}
+
+                initial = request(1, {"long": LOCK})
+                late = request(2, {"long": LOCK, "short": point})
+                partial = request(2, {"long": LOCK, "short": point}, incomplete=True)
+                conflict = request(1, {"long": LOCK, "short": point})
+                replacement = request(3, {"long": LOCK, "short": ("cc"*32, 0)})
+                del key
+                watch = Watch(root, nodes)
+                watch.answer(initial)
+                watch.round()
+                over = root / "guards" / name / "over"
+                self.assertEqual(over.read_text(), "nothing")
+                with self.assertRaises(module.Fail):
+                    watch.answer(late | {"proof": "00"})
+                with self.assertRaises(module.Fail):
+                    watch.answer(partial)
+                self.assertEqual(over.read_text(), "nothing")
+                for node in nodes[short]:
+                    node.view["outputs"][point] = {"height": 790, "value": terms["shortAmount"]}
+                with self.assertRaises(module.Fail):
+                    watch.answer(conflict)
+                if short == "litecoin":
+                    # Simulate termination after the signed package is durable,
+                    # before clearing the previous no-deposit result.
+                    with mock.patch.object(watch, "_resume", side_effect=InterruptedError):
+                        with self.assertRaises(InterruptedError):
+                            watch.answer(late)
+                    self.assertTrue(over.exists())
+                    watch = Watch(root, nodes)
+                    self.assertIn(name, watch.guards)
+                self.assertEqual(watch.answer(late)["receipt"]["body"]["status"], "received")
+                with self.assertRaises(module.Fail):
+                    watch.answer(conflict)
+                with self.assertRaises(module.Fail):
+                    watch.answer(initial)
+                self.assertFalse(over.exists())
+                watch = Watch(root, nodes)
+                watch.round()
+                self.assertFalse(nodes[short][0].sent)
+                for node in nodes[short]:
+                    node.view["tip"] += 50
+                Watch(root, nodes).round()
+                left, right = nodes[short]
+                self.assertEqual(len(left.sent), 1)
+                self.assertEqual(left.sent, right.sent)
+                tx = read_transaction(left.sent[0])
+                self.assertEqual([(i["txid"], i["vout"]) for i in tx["vin"]], [point])
+                self.assertEqual([o["spk"] for o in tx["vout"]], [destinations["short"].hex()])
+                self.assertIn(terms["shortAmount"] - tx["vout"][0]["value"], CHAINS[short]["fees"])
+                for node in nodes[short]:
+                    node.view["spends"][point] = {"height": 851, "txid": tx["txid"], "pushes": []}
+                    node.view["tip"] = 851 + final_conf(short)
+                Watch(root, nodes).round()
+                self.assertEqual(over.read_text(), "refunded")
+                again = Watch(root, nodes)
+                self.assertEqual(again.answer(late)["receipt"]["body"]["status"], "over")
+                with self.assertRaises(module.Fail):
+                    again.answer(replacement)
+                self.assertNotIn(name, again.guards)
+                self.assertEqual(len(left.sent), 1)
+
+
 class ExternalPrompt(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
