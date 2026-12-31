@@ -5,12 +5,12 @@
   "locks": [
     {
       "path": "package-lock.json",
-      "sha256": "6ac3f887c6bf6db017cd10856d9c00f409d16ba72f179bba32af2d8999ee10e4",
+      "sha256": "2591511b241b7ee10f7765ce450c97fd9e6bbb1695df6927226ac5d8dd575496",
       "entries": 185
     },
     {
       "path": "apps/api/package-lock.json",
-      "sha256": "2c44e8b61570aa3fa16544fbd71e0c5383a4c8b0bcf2124af76f9c8751075196",
+      "sha256": "ad31fe7a3861b2ead7175cec338645c8d31a5b74c2ba6c1b93625d36638076ad",
       "entries": 185
     },
     {
@@ -13982,11 +13982,11 @@
       }
     },
     {
-      "id": "ws@7.5.14",
+      "id": "ws@7.5.16",
       "name": "ws",
-      "version": "7.5.14",
-      "source": "https://registry.npmjs.org/ws/-/ws-7.5.14.tgz",
-      "integrity": "sha512-u9Oi2nQ8SZnTUAf6spLLKF5TyqoG3Nbbrd4ai6Sjo4P24bycDewhQqtNMIg4bFpnpH/TD4qk4IuAVhT0HIIqug==",
+      "version": "7.5.16",
+      "source": "https://registry.npmjs.org/ws/-/ws-7.5.16.tgz",
+      "integrity": "sha512-8CbXTtQSYrAg8TnuSFQ6ZDRN/hNd5hgzFIaB5M+qintUkMQdDJZ0tfKFUP7J4ZMpv4QKhSohzr+DJvxOJx75PQ==",
       "occurrences": [
         {
           "lock": "package-lock.json",
@@ -14002,9 +14002,9 @@
         }
       ],
       "archive": {
-        "sha256": "64e7e02ddd98d39a90ced6c9301a4b580102ee1849512fa6cf16c8a5506884bf",
+        "sha256": "47c6d8820c8477d0f525e03d1ab0e32728f3409761ee9fd4b0939b6a1f63ae59",
         "files": 17,
-        "treeSha256": "5bc6453a01cf6570e1e5a9188c6b0eeb4ddc7fb1e080aa1bc6c44694afc84bb0",
+        "treeSha256": "3c01245657ff9c2e7b31116790218a90270020c94c2bfa50fdcc4b4e50501647",
         "licenseFiles": [
           {
             "origin": "archive",
@@ -14029,7 +14029,7 @@
         "basis": "archive-license-text-matches-spdx-template",
         "reasons": [],
         "evidence": {
-          "notice": "aff4ae9fcd3e8acb2bdf927d85acf47136880859b88dbbcaed74814213f85ea9"
+          "notice": "ad4abff20367fcdf61f4908efd7ad13f576691fa988f364e2f8a0a869d2461ed"
         }
       }
     },

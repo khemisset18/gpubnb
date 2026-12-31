@@ -6664,8 +6664,8 @@
    ]
   },
   {
-   "id": "npm:ws@7.5.14",
-   "digest": "sha256:64e7e02ddd98d39a90ced6c9301a4b580102ee1849512fa6cf16c8a5506884bf",
+   "id": "npm:ws@7.5.16",
+   "digest": "sha256:47c6d8820c8477d0f525e03d1ab0e32728f3409761ee9fd4b0939b6a1f63ae59",
    "contexts": [
     "operator-service"
    ]

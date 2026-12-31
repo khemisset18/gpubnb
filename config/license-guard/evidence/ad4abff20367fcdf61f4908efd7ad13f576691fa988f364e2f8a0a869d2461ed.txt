@@ -1,6 +1,6 @@
-ws@7.5.14
-Archive: https://registry.npmjs.org/ws/-/ws-7.5.14.tgz
-Integrity: sha512-u9Oi2nQ8SZnTUAf6spLLKF5TyqoG3Nbbrd4ai6Sjo4P24bycDewhQqtNMIg4bFpnpH/TD4qk4IuAVhT0HIIqug== (verified)
+ws@7.5.16
+Archive: https://registry.npmjs.org/ws/-/ws-7.5.16.tgz
+Integrity: sha512-8CbXTtQSYrAg8TnuSFQ6ZDRN/hNd5hgzFIaB5M+qintUkMQdDJZ0tfKFUP7J4ZMpv4QKhSohzr+DJvxOJx75PQ== (verified)
 License: MIT
 
 --- package/LICENSE (sha256 3de284c8e6fa7e8437eff6f53695471e0332129a5b42a79361e17b7637de94b3)

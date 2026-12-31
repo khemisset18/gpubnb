@@ -2,7 +2,7 @@
  "bomFormat": "CycloneDX",
  "specVersion": "1.6",
  "version": 1,
- "serialNumber": "urn:uuid:cd3ca466-274b-5015-811e-8e33262e8f6c",
+ "serialNumber": "urn:uuid:d0fc6e8c-12af-5628-8b4f-67b6eb8dc305",
  "metadata": {
   "timestamp": "2026-12-13T00:00:00Z",
   "component": {
@@ -51658,14 +51658,14 @@
   },
   {
    "type": "library",
-   "bom-ref": "npm:ws@7.5.14",
+   "bom-ref": "npm:ws@7.5.16",
    "name": "ws",
-   "version": "7.5.14",
-   "purl": "pkg:npm/ws@7.5.14",
+   "version": "7.5.16",
+   "purl": "pkg:npm/ws@7.5.16",
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "64e7e02ddd98d39a90ced6c9301a4b580102ee1849512fa6cf16c8a5506884bf"
+     "content": "47c6d8820c8477d0f525e03d1ab0e32728f3409761ee9fd4b0939b6a1f63ae59"
     }
    ],
    "licenses": [
