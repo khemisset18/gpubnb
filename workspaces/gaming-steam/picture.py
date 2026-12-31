@@ -47,7 +47,7 @@ def opened(buffer: Gst.Buffer, flags: Gst.MapFlags):
 
 COMMON = "end-usage=cbr lag-in-frames=0 keyframe-max-dist=900 deadline=1 static-threshold=100 buffer-size=400 buffer-initial-size=200 buffer-optimal-size=300"
 CODERS = {8: "vp8enc cpu-used=16 threads=2 min-quantizer=4 max-quantizer=60",
-          9: "vp9enc cpu-used=9 threads=4 row-mt=true tile-columns=2 min-quantizer=2 max-quantizer=56"}
+          9: "vp9enc cpu-used=9 threads=4 tile-columns=2 min-quantizer=2 max-quantizer=56"}
 
 
 class Coder:

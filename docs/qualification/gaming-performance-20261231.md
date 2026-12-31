@@ -101,11 +101,28 @@ Coupures, avant puis après la surveillance plus rapide (un essai chacun), en se
 
 - Chaleur : même essai commencé juste après une carte à 94 °C, 12 à 29 images/s et 1 Mbit/s ; commencé à 71 °C, 48 à 58 images/s et 11 Mbit/s.
 - Mesures annulées : une série de 24 minutes et ses suites avaient été faites sur le menu de Muck, plus léger que la partie.
-- Une longue session en vraie partie n'est pas prouvée : lors d'un essai de 8 minutes le personnage est mort vers la troisième. Deux minutes valables, 58 et 62 images/s.
+- Lors d'un premier essai de 8 minutes le personnage est mort vers la troisième. Deux minutes valables, 58 et 62 images/s.
+
+## Longue partie et réglage de l'envoi (15 h à 15 h 35)
+
+Muck dans le monde (contrôle automatique chaque minute), sans limite d'images, regard qui tourne sans marcher, ligne régulière, 15 000 demandés.
+
+- **20 minutes : 63 à 69 images/s chaque minute, 1 % low 19 à 36, aucune pause de plus de 100 ms**, carte à 92 °C à la fin.
+- Limiter Muck à 90 images : 69 à 72 images/s et 87 à 88 °C, contre 67 à 71 et 88 à 89 °C sans limite. Écarté.
+- Au-dessus de 90 °C, la carte est bridée jusqu'à 300 MHz et le processeur passe de 117 à 82 % de sa vitesse de base.
+- L'envoi VP9 occupe plus le processeur (2,4 cœurs) que Muck (2,0).
+
+| Envoi à 15 000 | Images/s dans Muck | Processeur de l'envoi | Netteté (images enregistrées) |
+|---|---|---|---|
+| VP9, 4 fils, `row-mt` (avant) | 62,6 à 67,1 | 223 à 234 % | 41,2 dB |
+| **VP9, 4 fils, sans `row-mt` (gardé)** | 65,4 à 71,0 | 212 à 228 % | 41,3 dB |
+| VP9, 3 fils | 48,7 et 59,1 | 207 à 214 % | non mesurée |
+| VP9, 2 fils | 51,7 et 48,5 | 172 % | non mesurée |
+| VP8 | 75,2 et 70,1 | 130 à 135 % | 39,2 dB |
 
 ## Reste à faire
 
-- Longue session en vraie partie ; comportement quand la carte dépasse 90 °C.
+- Longue session avec déplacements et sur une ligne irrégulière.
 - Essai réel avec le second PC : images reçues, décodage, souris, son, reprise.
 - Avertir le propriétaire quand son PC est trop occupé ; diagnostic avant location ; modes de qualité.
 - Liaison directe : fragments de 8, 12 et 16 Kio, pertes, RTP natif comparé au canal de données.
