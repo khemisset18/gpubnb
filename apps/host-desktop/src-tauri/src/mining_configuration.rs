@@ -1,3 +1,9 @@
+#[path = "custom_miner.rs"]
+pub mod custom_miner;
+#[path = "mining_wallet.rs"]
+pub mod mining_wallet;
+
+use custom_miner::CustomMiner;
 use serde::{Deserialize, Serialize};
 
 const MAX_IDENTIFIER_LEN: usize = 96;
@@ -42,6 +48,9 @@ pub struct MiningConfiguration {
     pub wallet_address: String,
     pub worker_name: String,
     pub pool_credential_ref: Option<String>,
+    /// Only for a coin the owner added on this machine.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custom: Option<CustomMiner>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -72,9 +81,18 @@ pub struct MiningLaunchSpec {
     pub wallet_address: String,
     pub worker_name: String,
     pub pool_credential_ref: Option<String>,
+    pub custom: Option<CustomMiner>,
 }
 
 impl MiningConfiguration {
+    /// Checked when the owner saves, not when an older configuration is read back.
+    pub fn check_wallet(&self) -> Result<(), &'static str> {
+        if !self.enabled || self.custom.is_some() {
+            return Ok(());
+        }
+        mining_wallet::check(&self.cryptocurrency, &self.wallet_address)
+    }
+
     pub fn validate(&self) -> Result<(), &'static str> {
         if !self.enabled {
             if self.auto_mine_when_idle {
@@ -89,8 +107,12 @@ impl MiningConfiguration {
         validate_wallet(&self.wallet_address)?;
         validate_optional_secret_ref(self.pool_credential_ref.as_deref())?;
 
-        if !approved_profile(&self.cryptocurrency, &self.miner_profile_id) {
-            return Err("mining_profile_not_approved");
+        match &self.custom {
+            Some(custom) => custom.validate(&self.miner_profile_id)?,
+            None if !approved_profile(&self.cryptocurrency, &self.miner_profile_id) => {
+                return Err("mining_profile_not_approved");
+            }
+            None => {}
         }
 
         match self.pool_mode {
@@ -171,6 +193,7 @@ impl MiningConfiguration {
             wallet_address: self.wallet_address.clone(),
             worker_name: self.worker_name.clone(),
             pool_credential_ref: self.pool_credential_ref.clone(),
+            custom: self.custom.clone(),
         }))
     }
 
@@ -206,6 +229,9 @@ fn approved_profile(cryptocurrency: &str, profile_id: &str) -> bool {
         ("ALPH", "lolminer_blake3")
             | ("CFX", "lolminer_octopus")
             | ("ETC", "lolminer_etchash")
+            | ("NEXA", "lolminer_nexa")
+            | ("RXD", "lolminer_radiant")
+            | ("XTM", "lolminer_sha3x")
             | ("XMR", "xmrig_randomx")
     )
 }
@@ -308,6 +334,7 @@ mod tests {
             wallet_address: "0x52908400098527886E0F7030069857D2E4169EE7".into(),
             worker_name: "host_001".into(),
             pool_credential_ref: Some("secret_pool_001".into()),
+            custom: None,
         }
     }
 
@@ -378,12 +405,40 @@ mod tests {
             ("ALPH", "lolminer_blake3"),
             ("CFX", "lolminer_octopus"),
             ("ETC", "lolminer_etchash"),
+            ("NEXA", "lolminer_nexa"),
+            ("RXD", "lolminer_radiant"),
+            ("XTM", "lolminer_sha3x"),
         ] {
             let mut configuration = custom_configuration();
             configuration.cryptocurrency = coin.into();
             configuration.miner_profile_id = profile.into();
             assert!(configuration.validate().is_ok());
         }
+    }
+
+    #[test]
+    fn a_coin_added_by_the_owner_needs_a_known_way_to_mine_it() {
+        let mut configuration = custom_configuration();
+        configuration.cryptocurrency = "KLS".into();
+        configuration.miner_profile_id = "lolminer_custom".into();
+        assert_eq!(configuration.validate(), Err("mining_profile_not_approved"));
+        configuration.custom = Some(CustomMiner {
+            algorithm: "KARLSENV2".into(),
+            ..CustomMiner::default()
+        });
+        assert_eq!(configuration.validate(), Ok(()));
+        configuration.miner_profile_id = "lolminer_blake3".into();
+        assert_eq!(configuration.validate(), Err("mining_profile_not_approved"));
+    }
+
+    #[test]
+    fn a_configuration_saved_before_this_version_is_still_read() {
+        let mut saved = serde_json::to_value(custom_configuration()).unwrap();
+        assert!(saved.get("custom").is_none());
+        saved["walletAddress"] = "written_before_the_check".into();
+        let configuration: MiningConfiguration = serde_json::from_value(saved).unwrap();
+        assert_eq!(configuration.validate(), Ok(()));
+        assert!(configuration.check_wallet().is_err());
     }
 
     #[test]

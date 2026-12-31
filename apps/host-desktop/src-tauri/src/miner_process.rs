@@ -1,5 +1,9 @@
+#[path = "personal_programs.rs"]
+pub mod personal_programs;
+
 use crate::approved_miner_manifest::{approved_miner_release, validate_release_metadata};
 use crate::miner_paths;
+use crate::mining_configuration::custom_miner::{self, PERSONAL_PROFILE};
 use crate::mining_configuration::{MiningLaunchSpec, MiningPerformanceMode};
 use crate::secure_launcher;
 use serde::Serialize;
@@ -90,7 +94,7 @@ impl MinerProcessManager {
             return Err("miner_already_running");
         }
 
-        let executable = self.resolve_approved_executable(&spec.miner_profile_id)?;
+        let executable = self.resolve_executable(spec)?;
         let mut arguments = build_approved_arguments(spec)?;
         append_gpu_power_limit(&mut arguments, spec)?;
         let (stdout_log, stderr_log) = self.prepare_logs()?;
@@ -99,7 +103,7 @@ impl MinerProcessManager {
         // the stop protocol, so keep it detached from the provider desktop.
         let mut child = background_command(&executable)
             .args(&arguments)
-            .current_dir(&self.approved_root)
+            .current_dir(executable.parent().unwrap_or(&self.approved_root))
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -146,7 +150,14 @@ impl MinerProcessManager {
             }
         }
 
-        if let Err(error) = child.kill() {
+        // Some mining programs start a second one that would keep holding the card.
+        #[cfg(target_os = "windows")]
+        let _ = background_command("taskkill")
+            .args(["/PID", &child.id().to_string(), "/T", "/F"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+        if let (Ok(None), Err(error)) = (child.try_wait(), child.kill()) {
             self.child = Some(child);
             return Err(if error.kind() == io::ErrorKind::InvalidInput {
                 "miner_process_stop_invalid"
@@ -200,6 +211,15 @@ impl MinerProcessManager {
             profile_id: self.profile_id.clone(),
             last_exit_code: self.last_exit_code,
         }
+    }
+
+    fn resolve_executable(&self, spec: &MiningLaunchSpec) -> Result<PathBuf, &'static str> {
+        if spec.miner_profile_id != PERSONAL_PROFILE {
+            return self.resolve_approved_executable(&spec.miner_profile_id);
+        }
+        let custom = spec.custom.as_ref().ok_or("mining_profile_not_approved")?;
+        let root = personal_programs::personal_root(&self.approved_root)?;
+        personal_programs::personal_program(&root, custom)
     }
 
     fn resolve_approved_executable(&self, profile_id: &str) -> Result<PathBuf, &'static str> {
@@ -325,37 +345,64 @@ fn build_approved_arguments(spec: &MiningLaunchSpec) -> Result<Vec<String>, &'st
 
     let user = format!("{}.{}", spec.wallet_address, spec.worker_name);
     validate_argument(&user)?;
-    match spec.miner_profile_id.as_str() {
-        "lolminer_blake3" => Ok(vec![
-            "--algo".into(),
-            "ALEPH".into(),
-            "--pool".into(),
-            spec.pool_url.clone(),
-            "--user".into(),
-            user,
-        ]),
-        "lolminer_octopus" => Ok(vec![
-            "--algo".into(),
-            "OCTOPUS".into(),
-            "--pool".into(),
-            spec.pool_url.clone(),
-            "--user".into(),
-            user,
-        ]),
-        "lolminer_etchash" => Ok(vec![
-            "--algo".into(),
-            "ETCHASH".into(),
-            "--pool".into(),
-            spec.pool_url.clone(),
-            "--user".into(),
-            user,
-        ]),
-        "xmrig_randomx" => Ok(vec![
-            "--algo=randomx".into(),
+    if let Some(custom) = &spec.custom {
+        custom.validate(&spec.miner_profile_id)?;
+    }
+    let algorithm = match (spec.miner_profile_id.as_str(), &spec.custom) {
+        (PERSONAL_PROFILE, Some(custom)) => {
+            return Ok(custom.personal_arguments(
+                &spec.pool_url,
+                &spec.wallet_address,
+                &spec.worker_name,
+            ));
+        }
+        (custom_miner::XMRIG_PROFILE, Some(custom)) => custom.algorithm.as_str(),
+        (custom_miner::LOLMINER_PROFILE, Some(custom)) => custom.algorithm.as_str(),
+        ("xmrig_randomx", None) => "randomx",
+        ("lolminer_blake3", None) => "ALEPH",
+        ("lolminer_octopus", None) => "OCTOPUS",
+        ("lolminer_etchash", None) => "ETCHASH",
+        ("lolminer_nexa", None) => "NEXA",
+        ("lolminer_radiant", None) => "RADIANT",
+        ("lolminer_sha3x", None) => "SHA3X",
+        _ => return Err("mining_profile_not_approved"),
+    };
+    if spec.miner_profile_id.starts_with("xmrig_") {
+        return Ok(vec![
+            format!("--algo={algorithm}"),
             format!("--url={}", spec.pool_url),
             format!("--user={user}"),
-        ]),
-        _ => Err("mining_profile_not_approved"),
+        ]);
+    }
+    let (stop, start) = pause_temperatures(spec.performance_mode);
+    let mut arguments = vec![
+        "--algo".into(),
+        algorithm.into(),
+        "--pool".into(),
+        spec.pool_url.clone(),
+        "--user".into(),
+        user,
+        "--tstop".into(),
+        stop.to_string(),
+        "--tstart".into(),
+        start.to_string(),
+    ];
+    if let Some(custom) = &spec.custom {
+        if !custom.personalization.is_empty() {
+            arguments.extend(["--pers".into(), custom.personalization.clone()]);
+        }
+    }
+    Ok(arguments)
+}
+
+/// lolMiner pauses at the first temperature and starts again at the second. No administrator
+/// right is needed, unlike a power limit, which many laptops refuse anyway. The thermal guard
+/// (85 C) stays above as the last protection.
+fn pause_temperatures(mode: MiningPerformanceMode) -> (u8, u8) {
+    match mode {
+        MiningPerformanceMode::Eco => (75, 70),
+        MiningPerformanceMode::Balanced => (80, 75),
+        MiningPerformanceMode::Full => (81, 77),
     }
 }
 
@@ -366,6 +413,22 @@ fn append_gpu_power_limit(
     if !spec.miner_profile_id.starts_with("lolminer_") {
         return Ok(());
     }
+    // AMD cards and many laptops have no limit to read: the pause temperatures above remain.
+    let Ok(limits) = read_gpu_power_limits() else {
+        return Ok(());
+    };
+    let targets = limits
+        .into_iter()
+        .map(|(default, minimum)| {
+            calculate_gpu_power_limit(default, minimum, spec.performance_mode)
+                .map(|target| target.to_string())
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    arguments.extend(["--pl".into(), targets.join(",")]);
+    Ok(())
+}
+
+fn read_gpu_power_limits() -> Result<Vec<(f64, f64)>, &'static str> {
     let output = background_command("nvidia-smi")
         .args([
             "--query-gpu=power.default_limit,power.min_limit",
@@ -376,16 +439,7 @@ fn append_gpu_power_limit(
     if !output.status.success() {
         return Err("gpu_power_limit_unavailable");
     }
-    let limits = parse_gpu_power_limits(&String::from_utf8_lossy(&output.stdout))?;
-    let targets = limits
-        .into_iter()
-        .map(|(default, minimum)| {
-            calculate_gpu_power_limit(default, minimum, spec.performance_mode)
-                .map(|target| target.to_string())
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-    arguments.extend(["--pl".into(), targets.join(",")]);
-    Ok(())
+    parse_gpu_power_limits(&String::from_utf8_lossy(&output.stdout))
 }
 
 fn parse_gpu_power_limits(output: &str) -> Result<Vec<(f64, f64)>, &'static str> {
@@ -456,6 +510,7 @@ mod tests {
             wallet_address: "wallet123".into(),
             worker_name: "worker01".into(),
             pool_credential_ref: None,
+            custom: None,
         }
     }
 

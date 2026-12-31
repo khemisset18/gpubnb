@@ -14,6 +14,7 @@ mod mining_configuration_commands;
 mod mining_configuration_service;
 mod mining_configuration_store;
 mod mining_configuration_tauri;
+mod mining_handoff;
 mod mining_pool_probe;
 mod mining_runtime_controller;
 mod mining_runtime_tauri;
@@ -34,10 +35,13 @@ use miner_installer::{
     approved_miner_installation_status, install_approved_miner_from_downloads,
     MinerInstallationSnapshot, MinerInstallationStatus,
 };
+#[cfg(feature = "desktop-runtime")]
+use miner_process::personal_programs::CustomMinerChoices;
 use mining_configuration_tauri::{
     mining_configuration_clear, mining_configuration_get, mining_configuration_save,
     mining_configuration_test_connection, MiningConfigurationState,
 };
+use mining_handoff::{Handoff, Step};
 #[cfg(test)]
 use mining_runtime_controller::MiningRuntimeController;
 use mining_runtime_tauri::{MiningRuntimeExecution, MiningRuntimeSnapshot, MiningRuntimeState};
@@ -584,10 +588,15 @@ fn set_idle_mining_mode(
     state: tauri::State<'_, Mutex<AppState>>,
     mining: tauri::State<'_, MiningRuntimeState>,
     configuration: tauri::State<'_, MiningConfigurationState>,
+    handoff: tauri::State<'_, Mutex<Handoff>>,
 ) -> Result<MiningRuntimeExecution, &'static str> {
     let state = state.lock().map_err(|_| "state_unavailable")?;
     ensure_owner_mining_allowed(&state)?;
     drop(state);
+    let mut handoff = handoff.lock().map_err(|_| "state_unavailable")?;
+    if consent == MiningConsent::Disabled {
+        handoff.set_wanted(false);
+    }
     mining.set_owner_consent(consent, &configuration)
 }
 
@@ -598,12 +607,115 @@ fn start_idle_mining(
     mining: tauri::State<'_, MiningRuntimeState>,
     configuration: tauri::State<'_, MiningConfigurationState>,
     thermal_safety: tauri::State<'_, MiningThermalSafetyState>,
+    handoff: tauri::State<'_, Mutex<Handoff>>,
 ) -> Result<MiningRuntimeExecution, &'static str> {
     let state = state.lock().map_err(|_| "state_unavailable")?;
     ensure_owner_mining_allowed(&state)?;
     drop(state);
+    let mut handoff = handoff.lock().map_err(|_| "state_unavailable")?;
+    if rental_holds_card() {
+        return Err("rental_has_priority");
+    }
     thermal_safety.ensure_start_allowed()?;
-    mining.start_idle_mining(&configuration)
+    let execution = mining.start_idle_mining(&configuration)?;
+    handoff.set_wanted(true);
+    Ok(execution)
+}
+
+/// Why mining is paused on its own, if it is: a rental, the heat or an unreachable pool.
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command]
+fn mining_waiting_reason(
+    handoff: tauri::State<'_, Mutex<Handoff>>,
+) -> Result<Option<mining_handoff::Waiting>, &'static str> {
+    handoff
+        .lock()
+        .map_err(|_| "state_unavailable")
+        .map(|handoff| handoff.waiting())
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn custom_miner_choices() -> Result<CustomMinerChoices, &'static str> {
+    miner_process::personal_programs::choices()
+}
+
+#[cfg(feature = "desktop-runtime")]
+fn rental_holds_card() -> bool {
+    boot_switch::data_dir()
+        .is_some_and(|dir| mining_handoff::rental_holds_card(&mining_handoff::claims_path(&dir)))
+}
+
+/// Gives the card to a rental within two seconds and takes it back afterwards, on its own.
+#[cfg(feature = "desktop-runtime")]
+fn start_mining_handoff(app: tauri::AppHandle) {
+    use tauri::Manager;
+
+    std::thread::spawn(move || loop {
+        std::thread::sleep(Duration::from_secs(2));
+        let mining = app.state::<MiningRuntimeState>();
+        let handoff = app.state::<Mutex<Handoff>>();
+        let (Ok(now), Ok(process)) = (unix_seconds(), mining.process_snapshot()) else {
+            continue;
+        };
+        let running = process.status == miner_process::MinerProcessStatus::Running;
+        let rental = rental_holds_card();
+        let too_hot = !running
+            && app
+                .state::<MiningThermalSafetyState>()
+                .snapshot()
+                .map_or(true, |safety| safety.latched);
+        // Held until the order is carried out: a manual stop can then never be overtaken.
+        let Ok(mut handoff) = handoff.lock() else {
+            continue;
+        };
+        match handoff.observe(now, rental, running, too_hot) {
+            Step::Nothing => {}
+            Step::Stop => {
+                let _ = mining.thermal_safety_stop();
+            }
+            Step::Start => {
+                // Reaching the pool can take seconds: the window must stay usable meanwhile,
+                // so everything is looked at again before the miner really starts.
+                drop(handoff);
+                let reached = test_saved_pool(&app);
+                let handoff = app.state::<Mutex<Handoff>>();
+                let Ok(mut handoff) = handoff.lock() else {
+                    continue;
+                };
+                if handoff.observe(now, rental_holds_card(), false, false) == Step::Start
+                    && reached.and_then(|()| resume_mining(&app)).is_err()
+                {
+                    handoff.start_failed(now);
+                }
+            }
+        }
+    });
+}
+
+#[cfg(feature = "desktop-runtime")]
+fn test_saved_pool(app: &tauri::AppHandle) -> Result<(), &'static str> {
+    use tauri::Manager;
+
+    let configuration = app.state::<MiningConfigurationState>();
+    let revision = configuration.get()?.revision;
+    configuration.test_connection(revision).map(|_| ())
+}
+
+#[cfg(feature = "desktop-runtime")]
+fn resume_mining(app: &tauri::AppHandle) -> Result<(), &'static str> {
+    use tauri::Manager;
+
+    ensure_owner_mining_allowed(
+        &*app
+            .state::<Mutex<AppState>>()
+            .lock()
+            .map_err(|_| "state_unavailable")?,
+    )?;
+    let configuration = app.state::<MiningConfigurationState>();
+    let mining = app.state::<MiningRuntimeState>();
+    mining.set_owner_consent(MiningConsent::OwnerPool, &configuration)?;
+    mining.start_idle_mining(&configuration).map(|_| ())
 }
 
 #[cfg(feature = "desktop-runtime")]
@@ -720,10 +832,14 @@ fn emergency_stop(
     state: tauri::State<'_, Mutex<AppState>>,
     gateway: tauri::State<'_, Mutex<OrchestrationGateway>>,
     mining: tauri::State<'_, MiningRuntimeState>,
+    handoff: tauri::State<'_, Mutex<Handoff>>,
 ) -> Result<OrchestrationSnapshot, &'static str> {
     let mut state = state.lock().map_err(|_| "state_unavailable")?;
     state.lifecycle = HostLifecycle::EmergencyStopped;
     drop(state);
+    if let Ok(mut handoff) = handoff.lock() {
+        handoff.set_wanted(false);
+    }
     let execution = mining.emergency_stop();
     let mut gateway = gateway
         .lock()
@@ -842,8 +958,10 @@ pub fn run() {
         .manage(MiningRuntimeState::default())
         .manage(MiningConfigurationState::default())
         .manage(MiningThermalSafetyState::default())
+        .manage(Mutex::new(Handoff::default()))
         .setup(|app| {
             start_mining_thermal_monitor(app.handle().clone());
+            start_mining_handoff(app.handle().clone());
             start_boot_switch_presence(app.handle().clone());
             if std::env::args().any(|arg| arg == "--background") {
                 use tauri::Manager;
@@ -868,6 +986,8 @@ pub fn run() {
             install_approved_miner,
             set_idle_mining_mode,
             start_idle_mining,
+            mining_waiting_reason,
+            custom_miner_choices,
             account_pairing_configuration,
             request_publish,
             set_idle_mining,

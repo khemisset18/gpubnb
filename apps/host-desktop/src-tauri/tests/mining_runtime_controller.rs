@@ -143,3 +143,23 @@ fn emergency_stop_requires_confirmation_that_all_workloads_stopped() {
         CoordinatedGpuState::EmergencyStopped
     );
 }
+
+#[test]
+fn a_crashed_miner_can_be_started_again_by_the_owner_but_never_on_its_own() {
+    let mut controller = MiningRuntimeController::default();
+    controller
+        .set_owner_consent(MiningConsent::OwnerPool)
+        .unwrap();
+    let start = controller.request_idle_mining_start().unwrap();
+    assert_eq!(start.order, RuntimeOrder::StartApprovedMiner);
+    controller.mining_started().unwrap();
+    controller.unexpected_miner_exit().unwrap();
+    assert!(controller.request_idle_mining_start().is_err());
+    controller.recover_after_miner_exit();
+    let again = controller.request_idle_mining_start().unwrap();
+    assert_eq!(again.order, RuntimeOrder::StartApprovedMiner);
+
+    controller.emergency_stop(true).unwrap();
+    controller.recover_after_miner_exit();
+    assert!(controller.request_idle_mining_start().is_err());
+}

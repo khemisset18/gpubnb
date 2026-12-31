@@ -202,6 +202,7 @@ mod tests {
             wallet_address: "0x52908400098527886E0F7030069857D2E4169EE7".into(),
             worker_name: "host_001".into(),
             pool_credential_ref: Some("secret_pool_001".into()),
+            custom: None,
         }
     }
 
