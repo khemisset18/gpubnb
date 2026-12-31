@@ -60,13 +60,16 @@ function connect() {
   });
 }
 
-// Picture: VP8, a royalty-free format.
+// Picture: VP9 when this browser reads it, else VP8. Both are royalty-free formats.
+const colorSpace = { primaries: 'bt709', transfer: 'bt709', matrix: 'smpte170m', fullRange: false };
+const format = nine => ({ codec: nine ? 'vp09.00.41.08' : 'vp8', optimizeForLatency: true, colorSpace });
+let readsNine = window.VideoDecoder?.isConfigSupported(format(true)).then(answer => answer.supported === true, () => false);
 const picture = element('image'), canvas = picture.getContext('2d', { alpha: false, desynchronized: true });
 let video, stopVideo = () => {}, frames = 0;
 function sendVideo(kind, value) { if (isOpen(video)) video.send(encoder.encode(`${kind} ${value}\n`)); }
 function watch() {
-  let ready = false, shown = 0;
-  const decoder = new VideoDecoder({ error: () => video.close(), output: frame => {
+  let ready = false, shown = 0, nine = null;
+  const decoder = new VideoDecoder({ error: () => { if (nine) readsNine = Promise.resolve(false); video.close(); }, output: frame => {
     if (picture.width !== frame.displayWidth || picture.height !== frame.displayHeight) {
       // The keyboard link learns a new size only when it opens again.
       if (shown) { const old = screen; connect(); old.disconnect(); }
@@ -77,16 +80,16 @@ function watch() {
     if (!shown) say('');
     shown = number; frames++; sendVideo('a', number);
   } });
-  decoder.configure({ codec: 'vp8', optimizeForLatency: true,
-    colorSpace: { primaries: 'bt709', transfer: 'bt709', matrix: 'smpte170m', fullRange: false } });
   const reader = new PacketReader(packet => {
-    const whole = packet[0] === 1, number = new DataView(packet.buffer).getUint32(1);
+    const whole = (packet[0] & 1) === 1, number = new DataView(packet.buffer).getUint32(1);
     if (!whole && !ready) return;
     ready = true;
+    // The space may change format on a complete picture, when its owner's computer is busy.
+    if (whole && decoder.state !== 'closed' && nine !== packet[0] > 1) { nine = packet[0] > 1; decoder.configure(format(nine)); element('mesure').title = `Images reçues par seconde et retard aller-retour. Format ${nine ? 'VP9' : 'VP8'}.`; }
     if (decoder.state === 'configured') decoder.decode(new EncodedVideoChunk({ type: whole ? 'key' : 'delta', timestamp: number, data: packet.subarray(5) }));
   }, 4);
   const socket = video = channel('image'); socket.binaryType = 'arraybuffer';
-  socket.onopen = () => applyFlow();
+  socket.onopen = async () => { if (await readsNine && isOpen(socket)) socket.send(encoder.encode('c 9\n')); if (socket === video) applyFlow(); };
   socket.onmessage = event => { silence.hear(); reader.push(new Uint8Array(event.data)); };
   stopVideo = () => { socket.onclose = null; socket.close(); if (decoder.state !== 'closed') decoder.close(); };
   socket.onclose = () => {

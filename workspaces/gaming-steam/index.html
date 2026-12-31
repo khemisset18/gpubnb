@@ -16,7 +16,7 @@ html,body,#ecran{margin:0;width:100%;height:100%;background:#101820;overflow:hid
 <body>
 <canvas id="image"></canvas><div id="ecran"></div><div id="capture" hidden></div>
 <div id="barre"><span id="mesure" title="Images reçues par seconde et retard aller-retour">…</span>
-<select id="qualite" aria-label="Qualité de l'image"><option value="auto">Qualité automatique</option><option value="12000">Image très nette</option><option value="6000">Image nette</option><option value="2500">Image équilibrée</option><option value="800">Image légère</option></select>
+<select id="qualite" aria-label="Qualité de l'image"><option value="auto">Qualité automatique</option><option value="15000">Image très nette</option><option value="6000">Image nette</option><option value="2500">Image équilibrée</option><option value="800">Image légère</option></select>
 <select id="taille" aria-label="Taille de l'écran"><option value="720">1280 × 720</option><option value="1080">1920 × 1080</option></select><button id="direct" hidden title="Plus rapide : votre ordinateur et celui du propriétaire se parlent sans passer par GPUbnb. Chacun peut alors voir l'adresse Internet de l'autre.">Liaison directe (plus fluide)</button><button id="son">Activer le son</button><button id="souris">Souris de jeu</button><button id="plein">Plein écran</button></div>
 <div id="etat" role="status">Connexion à l'espace…</div>
 <script>setTimeout(() => { if (!window.espacePret) location.reload(); }, 45000);</script>

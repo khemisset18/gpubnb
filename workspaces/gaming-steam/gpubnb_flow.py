@@ -1,4 +1,6 @@
 """How many kbit/s of picture the link can take, learned from how late each picture is shown."""
+import time
+
 LEAST, MOST, START = 400, 12000, 1500
 STEP_SECONDS = 0.25
 # Keys and mouse share the link with the pictures: every picture in line makes them wait too.
@@ -55,3 +57,24 @@ class Still:
             self.sent_at = now
             return True
         return False
+
+
+class Effort:
+    """Whether VP9 costs this processor too much: a busy computer then shows more pictures with VP8."""
+    HEAVY, SECONDS, REST = 0.022, 5, 120  # a picture above 22 ms for five seconds; VP9 is tried again after two minutes
+
+    def __init__(self) -> None:
+        self.mean, self.heavy_since, self.until = 0.0, None, float("-inf")
+
+    def took(self, seconds: float, now: float) -> None:
+        self.mean += (seconds - self.mean) * 0.05
+        if self.mean < self.HEAVY:
+            self.heavy_since = None
+        elif self.heavy_since is None:
+            self.heavy_since = now
+        elif now - self.heavy_since > self.SECONDS:
+            self.mean, self.heavy_since, self.until = 0.0, None, now + self.REST
+
+    @property
+    def too_much(self) -> bool:
+        return time.monotonic() < self.until

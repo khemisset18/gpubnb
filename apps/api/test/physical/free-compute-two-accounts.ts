@@ -294,7 +294,7 @@ try {
     await sleep(5000);
     const seen: string[] = [];
     for (let turn = 0; turn < 8; turn++) { await sleep(2100); seen.push(await measure()); }
-    say(`  game running: ${seen.join(' | ')}`);
+    say(`  game running: ${seen.join(' | ')} | ${await page("document.querySelector('#mesure').title")}`);
     if (process.env.DELAY_STUDY) { // where the delay comes from: ten questions a second through the relay, and the same inside the space
       const outside = (...command: string[]) => new Promise<string>(resolve => execFile('docker', command, { encoding: 'utf8' }, (_error, out) => resolve(out))); // never blocks the line below
       const throttled = async () => (await outside('exec', container(), 'awk', "/nr_periods|nr_throttled|throttled_usec|usage_usec/{print $2}", '/sys/fs/cgroup/cpu.stat')).split(/\s+/).map(Number);
