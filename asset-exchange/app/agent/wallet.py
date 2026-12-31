@@ -368,6 +368,9 @@ class Swap:
         if engine.payable and state["state"] == "running":
             side = engine.side[engine.own]
             to, call = side.spk.hex(), {}
+            if side.chain in ("dogecoin", "litecoin"):
+                # The UI independently decodes the payment address before exposing the QR.
+                call["outputScript"] = to
             if side.chain == "solana":  # no address to send to: see outside_deposit
                 to = self.terms["contracts"]["solana"]["address"]
             elif side.chain == "ethereum":
@@ -408,6 +411,8 @@ class Swap:
             made = {"points": points, "hash": digest(package), "number": (made or {}).get("number", 0) + 1}
             write_json(self.dir / "package.json", package)
             self.save(package=made)
+            # Do not let the previous acknowledgement cover the new deposit.
+            self.asked = 0.0
         if made is None:
             return
         name, given = f"{self.id}-{self.role}", dict(self.data.get("given") or {})
@@ -450,15 +455,32 @@ class Swap:
         reasons = []
         for guard in guards:
             try:
-                state, why = guard.state(f"{self.id}-{self.role}", made["hash"])
+                state, why, until = guard.observation(f"{self.id}-{self.role}", made["hash"])
             except Fail as error:  # silent, or an answer that proves nothing
                 state, why = "unknown", str(error)[:200]
-            self.watched[guard.place] = {"state": state, "why": why, "at": time.time()}
+                until = 0.0
+            if self.data.get("package") != made:
+                return "guardian package changed"
+            self.watched[guard.place] = {"state": state, "why": why, "at": time.time(),
+                                         "hash": made["hash"], "until": until, "identity": guard.public}
             if state == "unknown" and why == "it does not have this package":
                 self.lost.add(guard.place)  # it is given again at the next look
             if state != "active":
                 reasons.append(f"{guard.place}: {state}{f' ({why})' if why else ''}")
+        if not reasons and not all(self._guardian_view(g)["state"] == "active" for g in guards):
+            return "guardian receipt expired during verification"
         return "; ".join(reasons) or None
+
+    def _guardian_view(self, guard) -> dict:
+        record = self.watched.get(guard.place) or {}
+        made = self.data.get("package") or {}
+        result = {"place": guard.place, "state": "unknown", "why": None, "at": None}
+        if not made or record.get("hash") != made["hash"] or record.get("identity") != guard.public:
+            return result
+        result.update({k: record[k] for k in ("state", "why", "at")})
+        if result["state"] == "active" and time.monotonic() >= record["until"]:
+            result.update(state="received", why="its last look at the chains is too old")
+        return result
 
     def _ask_guardians(self) -> None:
         """During the swap too: the user must know when nobody looks after it any more. Aside, so that a guardian that
@@ -475,7 +497,7 @@ class Swap:
                     "final": final_conf(side.chain), "deposit": None, "spend": None}
             if point:
                 seen = side.best["outputs"][point]["height"]
-                view["deposit"] = {"txid": point[0], "confirmations": self._depth(side, seen)}
+                view["deposit"] = {"txid": point[0], "vout": point[1], "confirmations": self._depth(side, seen)}
                 spend = side.spend_of(point)
                 if spend:
                     view["spend"] = {"txid": spend["txid"], "confirmations": self._depth(side, spend["height"]),
@@ -526,6 +548,53 @@ class Swap:
         self.save()
         return late or order.get("state") in ("sent", "failed")
 
+    def begin_payment(self, expected: dict, payer: str) -> dict:
+        """Reserve one external wallet prompt before returning anything signable."""
+        # Do not keep the swap lock while waiting for remote guardians. Claims
+        # and refunds must be able to proceed even if a guardian stops replying.
+        with self.lock:
+            require(not self.data.get("outsideAttempt"), "external payment already requested")
+            require(self.engine is not None and self.live.get("pay") and self.data.get("outside")
+                    and not self.data.get("cancelled"), "not the moment to pay this swap")
+            own, other = self.legs()
+            needs_cover = self.role == "bob" or self.terms[own] in ACCOUNT_CHAINS
+            package = self.data.get("package")
+        if needs_cover:
+            require(package and self.uncovered() is None, "outside payment guardian unavailable")
+        with self.lock:
+            require(not self.data.get("outsideAttempt"), "external payment already requested")
+            require(not needs_cover or package == self.data.get("package"), "outside payment guardian unavailable")
+            now = time.time()
+            pay = self.live.get("pay")
+            phone = expected.get("chain") in ("dogecoin", "litecoin")
+            if phone:
+                require(REAL and self.engine is not None and payer == "trust-qr" and pay and expected["chain"] == self.terms[own]
+                        and pay.get("outputScript") and pay["outputScript"] == expected.get("outputScript")
+                        and pay["outputScript"] == self.engine.side[own].spk.hex()
+                        and pay["to"] == destination.show(self.terms[own], pay["outputScript"])
+                        and pay["amount"] == str(self.engine.side[own].amount)
+                        and "data" not in pay and "data" not in expected, "not the moment to pay this swap")
+            require(self.engine is not None and self.data.get("phase") == "run" and self.data.get("outside")
+                    and not self.data.get("cancelled") and not self.data.get("recovered")
+                    and self.live.get("state") == "running" and pay and 0 <= now - self.live["at"] < 4 * TICK + 10
+                    and (phone or expected.get("chain") in ("ethereum", "solana", "pearl"))
+                    and all(pay.get(k) == expected.get(k) for k in ("chain", "amount", "to", "data"))
+                    and min(pay["before"], expected["before"]) > now, "not the moment to pay this swap")
+            self.wallet.safety.require_open(self.terms[own], self.terms[other])
+            result = self.outside_deposit(payer) if pay["chain"] == "solana" else {}
+            require(min(pay["before"], expected["before"]) > time.time(), "not the moment to pay this swap")
+            attempt = os.urandom(16).hex()
+            # A scan has no reliable rejection callback and cannot be reissued.
+            self.save(outsideAttempt=attempt, outsideQr=phone)
+            return {**result, "attempt": attempt}
+
+    def refused_payment(self, attempt: str) -> dict:
+        """Only the initiating prompt can release its reservation on a definite refusal."""
+        with self.lock:
+            require(not self.data.get("outsideQr") and bool(attempt) and self.data.get("outsideAttempt") == attempt, "external payment already requested")
+            self.save(outsideAttempt=None)
+            return {}
+
     def outside_deposit(self, payer: str) -> dict:
         """Solana: one transaction for the wallet of the user to sign and send, with our signature already in it. It takes the
         exact amount from that wallet and makes the deposit, both or neither, within about a minute. Never made when a
@@ -556,18 +625,40 @@ class Swap:
             self.save(cancelled=True)
             return self.view()
 
+    def _refund_monitor(self, own: str, guardians: list) -> str | None:
+        if self.terms[own] not in ("litecoin", "dogecoin") or self.data["phase"] != "run":
+            return None
+        leg = (self.live.get("legs") or {}).get(own) or {}
+        deposit = leg.get("deposit")
+        made = self.data.get("package") or {}
+        point = made.get("points", {}).get(own)
+        if not deposit:
+            if point:
+                return "missing"
+            return "awaiting" if self.data.get("outsideAttempt") else None
+        if self.live.get("error") or not 0 <= time.time() - self.live.get("at", 0) < 4 * TICK + 10:
+            return "pending"
+        if leg.get("spend"):
+            return "spend"
+        if point != [deposit["txid"], deposit.get("vout")] or not guardians:
+            return "pending"
+        if not all(g["state"] == "active" and not g["why"] and
+                   self.data.get("given", {}).get(g["place"]) == made["hash"] for g in guardians):
+            return "pending"
+        return "observed"
+
     def view(self) -> dict:
         d = self.data
         own, other = self.legs()
+        guardians = [self._guardian_view(g) for g in self.wallet.hub.guards]
         return {"id": self.id, "role": self.role, "phase": "done" if d["phase"] == "late" else d["phase"], "outside": bool(d.get("outside")),
-                "pay": self.live.get("pay"), "onContract": bool(d.get("onContract")), "state": self.live.get("state") or d.get("state") or "running",
+                "paymentPending": bool(d.get("outsideAttempt")), "pay": self.live.get("pay"), "onContract": bool(d.get("onContract")), "state": self.live.get("state") or d.get("state") or "running",
                 "createdAt": d["createdAt"], "endedAt": d.get("endedAt"), "cancelled": bool(d.get("cancelled")), "recovered": bool(d.get("recovered")),
                 "returning": bool(d.get("returning")), "payout": d.get("payout") and {k: d["payout"].get(k) for k in ("to", "state", "txid", "amount")},
                 "peer": d.get("peer"), "give": {"chain": self.terms[own], "amount": str(self.terms[own + "Amount"])},
                 "get": {"chain": self.terms[other], "amount": str(self.terms[other + "Amount"] - EXTRA.get(self.terms[other], 0))},
                 "own": own, "legs": self.live.get("legs") or d.get("legs") or {}, "guarded": sorted(d.get("guarded") or {}),
-                "guardians": [{"place": g.place, **{k: (self.watched.get(g.place) or {}).get(k) for k in ("state", "why", "at")}}
-                              for g in self.wallet.hub.guards],
+                "guardians": guardians, "refundMonitor": self._refund_monitor(own, guardians),
                 "notes": self.live.get("notes") or [], "error": self.live.get("error"),
                 "secondsPerBlock": {leg: CHAINS[self.terms[leg]]["seconds"] / SPEED if self.terms[leg] != "solana" else 1
                                     for leg in ("long", "short")}}
@@ -1104,8 +1195,10 @@ class Wallet:
             return self.check_terms_of_maker(r)
         if op == "start":
             return self.start(r)
-        if op == "outside-deposit":
-            return self.swaps[r["id"]].outside_deposit(r["payer"])
+        if op == "begin-payment":
+            return self.swaps[r["id"]].begin_payment(r["expected"], r["payer"])
+        if op == "refused-payment":
+            return self.swaps[r["id"]].refused_payment(r["attempt"])
         if op == "swaps":
             return sorted((s.view() for s in self.swaps.values()), key=lambda s: -s["createdAt"])
         if op == "cancel":

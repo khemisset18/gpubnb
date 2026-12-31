@@ -339,6 +339,39 @@ class VaultTest(unittest.TestCase):
         box.answer({"op": "create", "password": password, "code": code})
         return box
 
+    def test_verify_backup_read_only_and_restore_after_storage_loss(self):
+        first = self.locked("verify")
+        code = first.answer({"op": "backup", "password": PASSWORD})
+        before = first.answer({"op": "backup-file"})["text"]
+        terms = terms_for(first.vault.key("swap-" + SWAP).public.hex(), self.peer)
+        first.vault.open(SWAP, "alice", terms)
+        module.write_json(first.root / "payouts" / (SWAP + ".json"), {"to": "test-only"})
+        first.vault.keep_backup()
+        saved = first.answer({"op": "backup-file"})["text"]
+
+        def check(text):
+            return first.answer({"op": "check-backup", "file": text})
+
+        self.assertFalse(check(before)["matches"])
+        self.assertEqual(check(saved), {"matches": True, "damaged": False,
+                                        "counts": {"swaps": 1, "orders": 0, "payouts": 1}})
+        for bad in (saved[:-5], self.vault.answer({"op": "backup-file"})["text"]):
+            with self.assertRaises(Fail):
+                check(bad)
+        self.assertEqual(first.answer({"op": "backup-file"})["text"], saved)
+        first.vault.damaged.append("test")
+        self.assertFalse(check(saved)["matches"])
+        other = self.root.parent / "restored"
+        other.mkdir(mode=0o700)
+        restored = Locked(other)
+        self.addCleanup(forget_keys, other)
+        restored.answer({"op": "create", "password": PASSWORD, "code": code, "file": saved})
+        self.assertEqual(restored.answer({"op": "wallet"}), first.answer({"op": "wallet"}))
+        self.assertEqual(restored.vault.opened(SWAP)["terms"], terms)
+        self.assertTrue(restored.answer({"op": "check-backup", "file": saved})["matches"])
+        with self.assertRaises(Fail):
+            restored.vault.open(SWAP, "alice", terms | {"longAmount": 2 * 10**8})
+
     def test_backup_gives_back_the_same_wallet(self):
         first = self.locked("b")
         words = first.answer({"op": "backup", "password": PASSWORD})

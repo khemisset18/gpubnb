@@ -319,3 +319,38 @@ test("a locked wallet shows nothing, and cannot be locked during a swap", async 
   await u.act("/api/vault/lock", {});
   assert.equal(killed, 1);
 });
+
+test("outside payment binds the account, mode and deadline before asking the wallet", async () => {
+  const calls = [];
+  const u = new Exchange(temporary(), { wallet: async r => { calls.push(r); return { value: { attempt: "1".repeat(32) } }; } });
+  u.createAccount("Alice");
+  const { PROFILE, REAL } = await import("../agent/server.mjs");
+  const req = { id: "2".repeat(32), account: u.account.maker.slice(8, 20), profile: PROFILE, realFunds: REAL,
+    payer: "payer", expected: { chain: "pearl", to: "test", amount: "1", before: Math.floor(Date.now()/1000) + 60 } };
+  for (const bad of [{ account: "changed" }, { realFunds: !REAL }, { profile: "other" }, { expected: { ...req.expected, before: 1 } }]) {
+    await assert.rejects(u.act("/api/begin-payment", { ...req, ...bad }));
+  }
+  assert.equal(calls.length, 0);
+  const { attempt } = await u.act("/api/begin-payment", req);
+  assert.equal(calls[0].op, "begin-payment");
+  await u.act("/api/refused-payment", { id: req.id, attempt });
+  assert.equal(calls[1].op, "refused-payment");
+});
+
+test("Trust QR requires the real local profile and the correct contract format before reservation", async () => {
+  const calls = [];
+  const u = new Exchange(temporary(), { wallet: async r => { calls.push(r); return { value: { attempt: "1".repeat(32) } }; } });
+  u.createAccount("Alice");
+  const { PROFILE, REAL } = await import("../agent/server.mjs");
+  const req = { id:"2".repeat(32), account:u.account.maker.slice(8,20), profile:PROFILE, realFunds:REAL, payer:"trust-qr" };
+  for (const [chain, outputScript] of [["dogecoin","a914"+"42".repeat(20)+"87"],["litecoin","0020"+"43".repeat(32)]]) {
+    const expected = { chain, outputScript, amount:"1", to:"fixture", before:Math.floor(Date.now()/1000)+60 };
+    for (const bad of [{ payer:"other" }, { expected:{...expected,outputScript:"00"} }, { expected:{...expected,data:"extra"} }])
+      await assert.rejects(u.act("/api/begin-payment",{...req,expected,...bad}));
+    if (REAL) {
+      await u.act("/api/begin-payment",{...req,expected});
+      assert.equal(calls.at(-1).expected.outputScript,outputScript);
+    } else await assert.rejects(u.act("/api/begin-payment",{...req,expected}));
+  }
+  assert.equal(calls.length,REAL ? 2 : 0);
+});

@@ -527,7 +527,23 @@ export class Exchange {
       case "/api/confirm": await this.confirm(body); await this.sync(); return {};
       case "/api/decline": this.decline(body.id); await this.sync(); return {};
       case "/api/swap/cancel": return (await this.askWallet({ op: "cancel", id: body.id })).value;
-      case "/api/pay-solana": return (await this.askWallet({ op: "outside-deposit", id: number(body.id), payer: String(body.payer ?? "") })).value;
+      case "/api/begin-payment": {
+        const { chain, amount, to, data, before, outputScript } = body.expected ?? {};
+        const phone = REAL && body.payer === "trust-qr" && typeof outputScript === "string" && data === undefined &&
+          ((chain === "dogecoin" && /^a914[0-9a-f]{40}87$/.test(outputScript)) ||
+           (chain === "litecoin" && /^0020[0-9a-f]{64}$/.test(outputScript)));
+        need(typeof body.id === "string" && body.realFunds === REAL && body.profile === PROFILE &&
+          this.account && body.account === this.account.maker.slice(8, 20) &&
+          (phone || ["ethereum", "solana", "pearl"].includes(chain)) && typeof amount === "string" && /^[1-9][0-9]{0,77}$/.test(amount) &&
+          typeof to === "string" && Number.isSafeInteger(before) && before > Date.now() / 1000 &&
+          typeof body.payer === "string" && body.payer.length > 0 && body.payer.length <= 160,
+          "Demande périmée ou compte modifié. Actualisez cet échange.");
+        return (await this.askWallet({ op: "begin-payment", id: number(body.id), payer: body.payer,
+          expected: { chain, amount, to, data, before, ...(phone ? { outputScript } : {}) } })).value;
+      }
+      case "/api/refused-payment":
+        need(typeof body.id === "string" && typeof body.attempt === "string", "Demande incorrecte.");
+        return (await this.askWallet({ op: "refused-payment", id: number(body.id), attempt: number(body.attempt) })).value;
       case "/api/guard": return (await this.askWallet({ op: "guard-state", id: body.id })).value;
       case "/api/faucet": { const v = (await this.askWallet({ op: "faucet", chain: body.chain })).value; this.cache.balances && (this.cache.balances.at = 0); return v; }
       case "/api/quote": return (await this.askWallet({ op: "quote", chain: body.chain, to: String(body.to ?? ""), amount: amountOf(body) })).value;
@@ -543,6 +559,9 @@ export class Exchange {
         return value;
       }
       case "/api/vault/create": return this.askVault({ op: "create", password: String(body.password ?? ""), code: String(body.code ?? "").trim() || null, file: String(body.file ?? "") || null });
+      case "/api/check-backup":
+        need(typeof body.file === "string" && body.file.length > 0 && body.file.length <= 3 * 1024 * 1024, "Fichier absent ou trop volumineux.");
+        return this.askVault({ op: "check-backup", file: body.file });
       case "/api/backup-file": return this.askVault({ op: "backup-file" });
       case "/api/guardian": await this.addGuardian(body.code); return {};
       case "/api/guardian/remove": await this.removeGuardian(body.guardian); return {};
@@ -608,6 +627,8 @@ export function explain(text) {
   if ((m = /^([a-z-]+): amount outside/.exec(text))) return `Montant ${short(m[1])} hors des limites de l'essai.`;
   if (/too short for this coin/.test(text)) return "Délai « rapide » trop court pour cette monnaie : choisissez « normal ».";
   if (/too late: this swap/.test(text)) return "Trop tard pour changer l'adresse : l'échange a commencé.";
+  if (/outside payment guardian unavailable/.test(text)) return "Suivi par les gardiens non confirmé. Paiement bloqué.";
+  if (/external payment already requested/.test(text)) return "Une demande existe déjà. Vérifiez le portefeuille avant toute autre action.";
   if (/not the moment to pay/.test(text)) return "Ce n'est pas le moment de payer cet échange. Rien n'a été demandé à votre portefeuille.";
   if (/cannot be paid from another wallet yet/.test(text)) return "Cette monnaie ne peut pas encore être payée depuis un autre portefeuille.";
   if (/too late to cancel/.test(text)) return "Trop tard pour annuler : votre dépôt est déjà signé. Si l'autre disparaît, il vous revient automatiquement.";

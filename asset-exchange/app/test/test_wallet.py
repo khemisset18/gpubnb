@@ -163,6 +163,36 @@ class GuardianFirst(unittest.TestCase):
         self.assertEqual((said["status"], said["age"] > watching.FRESH), ("received", True), "the guardian does not claim it either")
         self.assertFalse(self.may(e), "the last good look is too old")
 
+    def test_external_payment_handoff_requires_fresh_receipt_for_exact_output(self):
+        s, e = self.swap("bob", "dogecoin", "litecoin", LOCK)
+        s.data.update(phase="run", outsideAttempt="reserved", createdAt=1)
+        s.terms.update(longAmount=100000000, shortAmount=200000000)
+        s.live = {"legs": {}, "at": time.time()}
+        self.hand(s, e)
+        self.assertIsNone(s.uncovered())
+        self.assertEqual(s.view()["refundMonitor"], "awaiting")
+        # Browser closed after payment. The wallet sees the deposit. The old
+        # active receipt only covers the other party's lock.
+        own = ("cc" * 32, 1)
+        s.live["legs"]["short"] = {"deposit": {"txid": own[0], "vout": 1}}
+        self.assertEqual(s.view()["refundMonitor"], "pending")
+        e.side["short"] = side(False, own)
+        self.hand(s, e, look=False)
+        self.assertEqual(s.view()["guardians"][0]["state"], "unknown")
+        self.assertIsNotNone(s.uncovered())
+        self.places[0].look()
+        self.assertIsNone(s.uncovered())
+        self.assertEqual(s.view()["refundMonitor"], "observed")
+        with mock.patch.object(module.time, "monotonic", return_value=time.monotonic() + watching.FRESH + 1):
+            self.assertEqual(s.view()["refundMonitor"], "pending")
+        s.live["legs"]["short"]["deposit"]["vout"] = 2
+        self.assertEqual(s.view()["refundMonitor"], "pending")
+        s.live["legs"].clear()
+        self.assertEqual(s.view()["refundMonitor"], "missing")
+        self.places[0].start()
+        self.assertIsNotNone(s.uncovered())
+        self.assertEqual(s.view()["guardians"][0]["state"], "received")
+
     def test_a_guardian_that_hangs_does_not_delay_the_swap(self):
         s, e = self.swap("bob", "bitcoin", "litecoin", LOCK)
         self.hand(s, e)
@@ -743,6 +773,116 @@ class Present(unittest.TestCase):
             for step in (w.make_terms, w.check_terms_of_maker):
                 with self.assertRaisesRegex(module.Fail, "out of date"):
                     step(r)
+
+
+class ExternalPrompt(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name) / ID
+        self.root.mkdir()
+        module.write_json(self.root / "swap.json", {"phase": "run", "outside": True, "role": "alice",
+                                                  "terms": {"long": "ethereum", "short": "litecoin"},
+                                                  "package": {"hash": "test"}})
+        self.pay = {"chain": "ethereum", "to": "test-contract", "data": "test-call", "amount": "10",
+                    "before": int(time.time()) + 600}
+
+    def opened(self):
+        s = module.Swap(Fake(safety=Fake(require_open=mock.Mock())), self.root)
+        s.uncovered = mock.Mock(return_value=None)
+        s.engine = Fake()
+        s.live = {"state": "running", "pay": self.pay.copy(), "at": time.time()}
+        return s
+
+    def test_only_one_prompt_across_threads_and_restart(self):
+        s = self.opened()
+        barrier = threading.Barrier(2)
+        results = []
+
+        def begin():
+            barrier.wait()
+            try:
+                results.append(s.begin_payment(self.pay, "payer")["attempt"])
+            except module.Fail:
+                results.append(None)
+
+        threads = [threading.Thread(target=begin) for _ in range(2)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(len(results), 2)
+        self.assertEqual(results.count(None), 1)
+        first = next(x for x in results if x)
+        s = self.opened()
+        with self.assertRaises(module.Fail):
+            s.begin_payment(self.pay, "payer")
+        with self.assertRaises(module.Fail):
+            s.refused_payment("invalid")
+        s.refused_payment(first)
+        second = s.begin_payment(self.pay, "payer")["attempt"]
+        self.assertNotEqual(first, second)
+        with self.assertRaises(module.Fail):
+            s.refused_payment(first)
+        with self.assertRaises(module.Fail):
+            self.opened().begin_payment(self.pay, "payer")
+
+    def test_stale_changed_and_cancelled_requests(self):
+        s = self.opened()
+        for change in ({"amount": "9"}, {"chain": "solana"}, {"data": "other"}, {"to": "other"}, {"before": 1}):
+            with self.assertRaises(module.Fail):
+                s.begin_payment(self.pay | change, "payer")
+        s.live["at"] = 0
+        with self.assertRaises(module.Fail):
+            s.begin_payment(self.pay, "payer")
+        s = self.opened()
+        s.data["cancelled"] = True
+        with self.assertRaises(module.Fail):
+            s.begin_payment(self.pay, "payer")
+
+    def test_guardian_loss_package_change_and_paused_pair(self):
+        s = self.opened()
+        s.uncovered.return_value = "lost"
+        with self.assertRaises(module.Fail):
+            s.begin_payment(self.pay, "payer")
+        s.uncovered.side_effect = lambda: s.data.update(package={"hash": "another"})
+        with self.assertRaises(module.Fail):
+            s.begin_payment(self.pay, "payer")
+        s.uncovered = mock.Mock(return_value=None)
+        s.wallet.safety.require_open.side_effect = module.Fail("closed")
+        with self.assertRaises(module.Fail):
+            s.begin_payment(self.pay, "payer")
+        self.assertNotIn("outsideAttempt", s.data)
+
+    def test_trust_qr_binds_contract_and_survives_restart(self):
+        for chain, script in (("dogecoin", "a914" + "42" * 20 + "87"), ("litecoin", "0020" + "42" * 32)):
+            with self.subTest(chain=chain), mock.patch.object(module, "REAL", True):
+                s = self.opened()
+                s.save(terms={"long": "litecoin" if chain == "dogecoin" else "dogecoin", "short": chain},
+                       role="bob", outsideAttempt=None)
+                s.engine.side = {"short": Fake(spk=bytes.fromhex(script), amount=123)}
+                pay = {"chain": chain, "to": destination.show(chain, script), "outputScript": script,
+                       "amount": "123", "before": int(time.time()) + 600}
+                s.live["pay"] = pay
+                for change in ({"outputScript": "00"}, {"amount": "124"}, {"data": "extra"}, {"to": "other"}):
+                    with self.assertRaises(module.Fail):
+                        s.begin_payment(pay | change, "trust-qr")
+                s.uncovered.return_value = "lost"
+                with self.assertRaises(module.Fail):
+                    s.begin_payment(pay, "trust-qr")
+                s.uncovered.return_value = None
+                attempt = s.begin_payment(pay, "trust-qr")["attempt"]
+                reopened = self.opened()
+                with self.assertRaises(module.Fail):
+                    reopened.refused_payment(attempt)
+                with self.assertRaises(module.Fail):
+                    reopened.begin_payment(pay, "trust-qr")
+
+    def test_disk_failure_never_returns_a_prompt(self):
+        s = self.opened()
+        with mock.patch.object(module, "write_json", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                s.begin_payment(self.pay, "payer")
 
 
 if __name__ == "__main__":
