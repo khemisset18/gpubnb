@@ -176,6 +176,12 @@ class GatewaySupervisor(vm_scoped.GatewaySupervisor):
         with self._live_lock:
             self._live_channels.pop(channel_id, None)
 
+    def _coalesce_seconds(self, channel_id: str) -> float:
+        # Nothing to share on the permanent connection, and Windows turns this 4 ms wait into about 16.
+        with self._live_lock:
+            live = channel_id in self._live_channels
+        return 0.0 if live else super()._coalesce_seconds(channel_id)
+
     def _post_ws_frames(self, frames: list[dict[str, Any]]) -> None:
         channel_id = str(frames[0].get("channelId") or "") if frames else ""
         with self._live_lock:

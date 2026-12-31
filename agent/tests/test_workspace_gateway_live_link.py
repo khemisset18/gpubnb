@@ -81,6 +81,11 @@ class LiveLinkTests(unittest.TestCase):
             self.gateway._post_ws_frames([frame(b"picture")])
         post.assert_called_once()
 
+    def test_a_picture_waits_for_no_other_on_the_link_only(self) -> None:
+        self.assertGreater(self.gateway._coalesce_seconds(CHANNEL), 0)
+        self.gateway._live_channels[CHANNEL] = Link()
+        self.assertEqual(self.gateway._coalesce_seconds(CHANNEL), 0)
+
     def test_a_lost_link_never_turns_into_signed_requests(self) -> None:
         link, local = Link(order("ws_open")), Link()
         self.read(link)

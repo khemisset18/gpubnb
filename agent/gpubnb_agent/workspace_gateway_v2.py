@@ -473,6 +473,10 @@ class GatewaySupervisor(legacy.GatewaySupervisor):
                 name=f"gpubnb-ws-ack-{channel_id[:8]}",
             ).start()
 
+    def _coalesce_seconds(self, channel_id: str) -> float:
+        """How long a frame waits for others to share its signed request."""
+        return WS_FRAME_BATCH_COALESCE_SECONDS
+
     def _ws_reader(self, session_id: str, channel_id: str, ws: websocket.WebSocket) -> None:
         """Drain code-server immediately while a sender batches Internet writes."""
         outbound = _FrameBuffer(
@@ -516,7 +520,7 @@ class GatewaySupervisor(legacy.GatewaySupervisor):
                     batch = [make_frame(raw, bool(binary))]
                     encoded_bytes = self._encoded_size(raw)
                     close_after_batch = False
-                    deadline = time.monotonic() + WS_FRAME_BATCH_COALESCE_SECONDS
+                    deadline = time.monotonic() + self._coalesce_seconds(channel_id)
 
                     while len(batch) < WS_FRAME_BATCH_MAX_ITEMS:
                         remaining = deadline - time.monotonic()
