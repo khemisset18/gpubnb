@@ -183,3 +183,6 @@ Vrai programme d'image sur PC 1 (qui minait), ligne **imitée** de 6 Mbit/s rend
 | 1,5 Mbit/s par paquets, un essai | 30 images/s, 117 ms | 29, 129 ms |
 
 Que les paquets viennent du téléphone est une hypothèse : l'imitation redonne les chiffres de PC 2, la cause n'a pas été observée directement. Pas encore essayé : ces corrections dans une vraie location.
+
+Image publiée avec ces corrections : `sha256:32e2dd6f8d995f9d893a1fedaa79ddd3de62211353e2c07948e71dbe1d45f982` (fabrication 53144071050). Location locale complète réussie, PC encore chaud du minage : ancienne image
+51 images/s en moyenne, nouvelle 54 (un essai chacune).
