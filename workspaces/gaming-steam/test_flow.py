@@ -60,6 +60,28 @@ class FlowTests(unittest.TestCase):
         with mock.patch("gpubnb_flow.time.monotonic", return_value=now + 121):
             self.assertFalse(effort.too_much)
 
+    def test_a_phone_that_gives_pictures_in_bunches_is_not_taken_for_a_full_link(self):
+        """Measured on 1 January 2027: pictures held for 140 ms kept a link of 6 Mbit/s at 1.2 Mbit/s and 30 pictures a second."""
+        flow, waiting = Flow(), 0.0
+        for picture in range(60 * 30):
+            now = picture / 30
+            waiting = max(0.0, waiting + (flow.kbit - 6000) / 30)
+            arrives = now + 0.025 + waiting / 6000
+            opens = max(arrives, (arrives // 0.14) * 0.14 + 0.126)  # the phone gives them 14 ms out of 140
+            flow.shown(opens + 0.025 - now, now)
+        self.assertGreater(flow.kbit, 4000)
+        self.assertLess(waiting / 6000, 0.2)
+
+    def test_the_choice_of_the_renter_is_a_limit_and_still_follows_the_link(self):
+        flow = Flow()
+        flow.choose(15000)
+        self.assertEqual(play(40000, 60, flow)[-1][1], 15000)
+        self.assertLess(play(6000, 40, flow)[-1][1], 8000)
+        self.assertEqual(flow.choose(3000), 3000)
+        self.assertEqual(play(40000, 30, flow)[-1][1], 3000)
+        flow.choose(0)
+        self.assertEqual(play(40000, 60, flow)[-1][1], MOST)
+
     def test_limits(self):
         flow = Flow()
         self.assertEqual(flow.kbit, START)

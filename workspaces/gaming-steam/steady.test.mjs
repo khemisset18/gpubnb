@@ -13,6 +13,16 @@ test('movement leaves at once, then at most every 8 ms, and nothing is lost', ()
   assert.equal(sent.reduce((sum, [, , y]) => sum + y, 0), -1000);
 });
 
+test('the end of a movement leaves with the timer of a real browser, which refuses to be called on another object', () => {
+  const real = globalThis.setTimeout; let run = null; const sent = [];
+  globalThis.setTimeout = function (job) { if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation'); run = job; };
+  try {
+    const mouse = new Movement((x, y) => { sent.push([x, y]); }, 8, () => 0);
+    mouse.add(1, 0); mouse.add(2, 0); run();
+  } finally { globalThis.setTimeout = real; }
+  assert.deepEqual(sent, [[1, 0], [2, 0]]);
+});
+
 test('movement refused by a full link leaves later; parts of a point add up', () => {
   let open = false, now = 0; const sent = [];
   const mouse = new Movement((x, y) => { if (!open) return false; sent.push([x, y]); }, 8, () => now, () => {});

@@ -2,7 +2,7 @@
 
 /** Movement leaves at once, then at most once every `gap` ms: never slower than the screen, never lost. */
 export class Movement {
-  constructor(send, gap = 8, clock = () => performance.now(), later = setTimeout) {
+  constructor(send, gap = 8, clock = () => performance.now(), later = (run, wait) => setTimeout(run, wait)) { // a browser refuses setTimeout called on another object
     this.send = send; this.gap = gap; this.clock = clock; this.later = later;
     this.x = this.y = 0; this.last = -Infinity; this.waiting = false;
   }

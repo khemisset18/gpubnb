@@ -2,7 +2,7 @@
 """The picture of the Gaming space as VP9 or VP8 video, two royalty-free formats (local port only).
 
 Out: four bytes of length, one byte (1 = complete picture, +2 = VP9), four bytes of picture number, video data.
-In:  "a NUMBER" the page has shown this picture, "b KBIT" the wanted flow, 0 to follow the link,
+In:  "a NUMBER" the page has shown this picture, "b KBIT" the most to send, 0 for the usual limit,
      "c 9" the page reads VP9: a sharper picture than VP8 with a third less data, for a little more processor.
 """
 import asyncio
@@ -21,7 +21,7 @@ from gpubnb_flow import START, Effort, Flow, Still  # noqa: E402
 
 # Looking 90 times a second loses fewer pictures between two looks than 60. The coder shares its flow for 60.
 FPS, CODED_FPS = int(os.environ.get("GPUBNB_FPS", "90")), 60
-CALM_FPS, SMOOTH_KBIT = 30, 2500  # a narrow link shows fewer, cleaner pictures
+CALM_FPS, SMOOTH_KBIT = 30, 2000  # a narrow link shows fewer, cleaner pictures
 MIN_KBIT, MAX_KBIT = 300, 15000
 MAX_WAITING = 24  # pictures sent but not shown yet: beyond, older screens are skipped, never queued
 
@@ -82,7 +82,7 @@ class Viewer:
         self.sent = self.shown = 0
         self.free = asyncio.Event()
         self.most = MAX_KBIT  # the page asks for less when the picture passes through the site
-        self.flow, self.automatic, self.kbit = Flow(), True, START
+        self.flow, self.kbit = Flow(), START
         self.sent_at: dict[int, float] = {}
         # Only the newest screen is kept, so a slow link loses pictures, not time.
         self.pipeline = Gst.parse_launch(
@@ -109,15 +109,12 @@ class Viewer:
                 self.shown = max(self.shown, min(int(value), self.sent))
                 now, sent_at = time.monotonic(), self.sent_at.pop(int(value), None)
                 if sent_at is not None:
-                    kbit = self.flow.shown(now - sent_at, now)
-                    if self.automatic:
-                        self.set_flow(kbit)
+                    self.set_flow(self.flow.shown(now - sent_at, now))
                 for old in [number for number in self.sent_at if number < self.shown]:
                     del self.sent_at[old]
                 self.free.set()
             elif kind == b"b":
-                self.automatic = int(value) == 0
-                self.set_flow(int(value) or self.flow.kbit)
+                self.set_flow(self.flow.choose(min(MAX_KBIT, int(value))))
             elif kind == b"l":
                 self.most = max(MIN_KBIT, min(MAX_KBIT, int(value)))
                 self.set_flow(self.kbit)
