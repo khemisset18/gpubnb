@@ -82,7 +82,7 @@ class StoreTest(unittest.TestCase):
             store.find({"source": source}, pages.__getitem__)
 
     def test_install_open_and_remove(self) -> None:
-        program = {"id": "outil", "name": "Outil", "spaces": ["bureau"], "source": {}, "open": "outil/outil", "options": ["-a"]}
+        program = {"id": "outil", "name": "Outil", "spaces": ["bureau"], "source": {}, "open": "outil/outil", "options": ["-a"], "env": {"X": "0"}}
         listing = self.folder / "programs.json"
         listing.write_text(json.dumps({"programs": [program]}), encoding="utf-8")
         one, data = store.Store(listing, self.folder), archive()
@@ -94,7 +94,7 @@ class StoreTest(unittest.TestCase):
             install(SUM)
         self.assertIsNone(one.command(program))
         install(hashlib.sha256(data).hexdigest())
-        self.assertEqual(one.command(program), [str(one.home / "outil" / "outil" / "outil"), "-a"])
+        self.assertEqual(one.command(program), ["env", "X=0", str(one.home / "outil" / "outil" / "outil"), "-a"])
         self.assertEqual([path.name for path in one.home.iterdir()], ["outil"])
         one.remove(program)
         self.assertIsNone(one.command(program))

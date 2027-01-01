@@ -14,7 +14,10 @@
     "kind": "mozilla",
     "product": "firefox"
    },
-   "open": "firefox/firefox"
+   "open": "firefox/firefox",
+   "env": {
+    "MOZ_ASSUME_USER_NS": "0"
+   }
   },
   {
    "id": "libreoffice",
@@ -67,7 +70,10 @@
     "kind": "mozilla",
     "product": "thunderbird"
    },
-   "open": "thunderbird/thunderbird"
+   "open": "thunderbird/thunderbird",
+   "env": {
+    "MOZ_ASSUME_USER_NS": "0"
+   }
   },
   {
    "id": "drawio",

@@ -159,7 +159,9 @@ class Store:
         """How to open it, once it is installed."""
         for path in sorted((self.home / program["id"]).glob(program["open"])):
             if path.is_file() and os.access(path, os.X_OK):
-                return [str(path), *program.get("options", [])]
+                # Mozilla's programs: the space allows namespaces (Steam) but not chroot, so they use their sandbox without them.
+                settings = [f"{name}={value}" for name, value in program.get("env", {}).items()]
+                return [*(["env", *settings] if settings else []), str(path), *program.get("options", [])]
         return None
 
     def install(self, program: dict[str, Any], tell: Callable[[str, int, int], None], stopped: Callable[[], bool],

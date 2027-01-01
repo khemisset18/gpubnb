@@ -35,6 +35,8 @@ RUN dpkg --add-architecture i386 \
     libx11-6:i386 libxext6:i386 libxinerama1:i386 libxrandr2:i386 libxtst6:i386 libpulse0:i386 \
     gstreamer1.0-plugins-good gstreamer1.0-plugins-base python3-gi gir1.2-gst-plugins-base-1.0 \
     extremetuxracer \
+    libgtk-3-0t64 libdbus-glib-1-2 libxt6t64 libcups2t64 libxslt1.1 libsm6 libxi6 libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-render-util0 \
+    libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libopengl0 libglu1-mesa libgomp1 libxss1 libnotify4 libsecret-1-0 libatspi2.0-0t64 adwaita-icon-theme \
  && dpkg --purge --force-depends libasound2-plugins libavcodec60 libx264-164 libx265-199 \
  && ! dpkg-query -W -f '${Package}\n' | grep -E '^(libx26[45]|libavcodec|libde265|libopenh264|libfdk-aac|steam)' \
  && ! dpkg-query -W -f '${Section}\n' | grep -E 'restricted|multiverse|non-free' \
