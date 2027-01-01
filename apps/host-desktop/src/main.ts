@@ -536,6 +536,18 @@ const WAITING_TEXT: Record<MiningWaiting, string> = {
   restart: 'Le mineur s’est arrêté tout seul. Il redémarre dans quelques secondes.',
 };
 
+const releaseButton = '<button class="secondary release-emergency" type="button">Enlever l’arrêt d’urgence</button>';
+const bindRelease = (): void => {
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.release-emergency')) button.addEventListener('click', () => {
+    setMessage('Vérification que tout est bien arrêté…');
+    lastHostStatus = null;
+    void invoke('release_emergency_stop')
+      .then(() => refresh())
+      .then(() => setMessage('Arrêt d’urgence enlevé. Rien ne redémarre seul : cliquez sur « Démarrer le minage » quand vous voulez.', 'success'))
+      .catch((error: unknown) => setMessage(miningErrorMessage(error), 'error'));
+  });
+};
+
 const renderMiningRuntime = (
   coin: MiningCatalogEntry,
   read: MiningRuntimeRead,
@@ -544,6 +556,7 @@ const renderMiningRuntime = (
   telemetry: MiningTelemetry | null,
   thermalSafety: MiningThermalSafety | null,
   waiting: MiningWaiting | null,
+  stopped: boolean,
 ): string => {
   const installation = installationRead.status;
   const minerName = minerLabel(coin);
@@ -604,11 +617,13 @@ const renderMiningRuntime = (
     <dl class="runtime-details"><div><dt>Profil</dt><dd>${escapeHtml(process.profileId ?? 'Aucun')}</dd></div><div><dt>PID</dt><dd>${process.pid ?? '—'}</dd></div>
     <div><dt>Consentement</dt><dd>${escapeHtml(runtime.consent)}</dd></div><div><dt>Dernière sortie</dt><dd>${process.lastExitCode ?? '—'}</dd></div></dl>
     ${runtime.lastError ? `<p class="runtime-error">${escapeHtml(runtime.lastError)}</p>` : ''}${waiting ? `<div class="thermal-alert" role="status"><strong>Minage en pause</strong><span>${WAITING_TEXT[waiting]}</span></div>` : ''}${thermalSettingsPanel}${thermalPanel}${dashboard}${isPersonalMiner(coin.profileId) ? renderMinerOutput(minerOutput) : ''}${installPanel}${configurationPanel}
-    <div class="mining-controls"><button id="start-mining" class="primary" ${installReady && configurationReady && !running && !thermalLatched ? '' : 'disabled'}>Démarrer le minage</button><button id="stop-mining" class="secondary" ${running || waiting ? '' : 'disabled'}>Arrêter le minage</button><button id="emergency-mining" class="danger-button">Arrêt d’urgence</button></div></section>`;
+    <div class="mining-controls"><button id="start-mining" class="primary" ${installReady && configurationReady && !running && !thermalLatched && !stopped ? '' : 'disabled'}>Démarrer le minage</button><button id="stop-mining" class="secondary" ${running || waiting ? '' : 'disabled'}>Arrêter le minage</button><button id="emergency-mining" class="danger-button" ${stopped ? 'disabled' : ''}>Arrêt d’urgence</button>${stopped ? releaseButton : ''}</div></section>`;
 };
 
 const miningErrorMessage = (error: unknown): string => {
   const value = String(error);
+  if (value.includes('emergency_stop_requires_review')) return 'L’arrêt d’urgence est actif. Cliquez d’abord sur « Enlever l’arrêt d’urgence ».';
+  if (value.includes('emergency_stop_not_releasable')) return 'L’arrêt d’urgence n’a pas pu confirmer que tout est arrêté. Fermez puis rouvrez GPUbnb Host.';
   if (value.includes('miner_installation_consent_required')) return 'Confirmez explicitement l’installation du mineur.';
   if (value.includes('miner_archive_unavailable')) return 'L’archive attendue est absente du dossier Téléchargements.';
   if (value.includes('miner_archive_hash_mismatch')) return 'L’archive téléchargée ne correspond pas à la version officielle approuvée.';
@@ -1020,7 +1035,7 @@ async function refresh(showLoading = true): Promise<void> {
       <button class="${activeView === 'exchange' ? 'active' : ''}" data-view="exchange"><span>04</span><div><strong>Échange</strong><small>Direct, en mode test</small></div></button></nav></aside>`;
     const hostPage = `<section class="content"><header class="topbar"><div><p class="eyebrow">GPUbnb Host</p><h1>${online ? 'Votre machine est disponible.' : 'Préparez cet ordinateur.'}</h1><p class="lead">Cette page gère uniquement la préparation sécurisée et la location GPUbnb.</p></div>
       <div class="status-stack"><span class="status-pill ${status.lifecycle}">${lifecycleLabel(status.lifecycle)}</span><span class="badge">${escapeHtml(status.platform)} · ${escapeHtml(status.architecture)}</span></div></header>
-      ${stopped ? '<section class="alert-card danger"><strong>Arrêt d’urgence actif</strong></section>' : ''}
+      ${stopped ? '<section class="alert-card danger"><strong>Arrêt d’urgence actif</strong>' + releaseButton + '</section>' : ''}
       <section class="progress-card"><div class="progress-heading"><div><p class="eyebrow">État de préparation</p><h2>${escapeHtml(status.summary)}</h2></div><strong>${progress}%</strong></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span style="width:${progress}%"></span></div></section>
       ${renderPairing(status)}${renderGpuInventory(status)}${renderGpuRelease(status)}${renderBootSwitchCard()}<p id="action-status" class="action-status" aria-live="polite"></p><ul class="checks">${renderChecks(status.checks)}</ul>
       <div class="actions"><button id="refresh" class="secondary large">Revérifier</button><button id="publish" class="primary large" ${status.ready && !stopped && !online ? '' : 'disabled'}>${online ? 'Machine déjà en ligne' : 'Mettre en ligne'}</button></div></section>`;
@@ -1028,15 +1043,16 @@ async function refresh(showLoading = true): Promise<void> {
       ? '<p class="eyebrow">Minage personnel</p><h1>Ajoutez votre cryptomonnaie.</h1><p class="lead">Vous choisissez tout : la crypto, le mineur, le pool et le portefeuille. Rien n’est envoyé au site GPUbnb.</p>'
       : '<p class="eyebrow">Minage personnel</p><h1>Choisissez une cryptomonnaie.</h1><p class="lead">Vous utilisez votre propre pool et votre propre portefeuille. GPUbnb ne fournit aucun pool et ne prend rien.</p>'}</div>
       <div class="status-stack"><span class="badge">${escapeHtml(status.platform)} · ${escapeHtml(status.architecture)}</span></div></header>
-      ${stopped ? '<section class="alert-card danger"><strong>Arrêt d’urgence actif — redémarrage interdit.</strong></section>' : ''}
+      ${stopped ? '<section class="alert-card danger"><strong>Arrêt d’urgence actif : le minage est bloqué. Cliquez sur « Enlever l’arrêt d’urgence », puis sur « Démarrer le minage ».</strong>' + releaseButton + '</section>' : ''}
       ${renderMiningCatalog()}${(() => {
         const coin = shownCoin();
         return coin?.profileId
-          ? renderMiningRuntime(coin, mining, installation, miningConfiguration, telemetry, thermalSafety, waiting)
+          ? renderMiningRuntime(coin, mining, installation, miningConfiguration, telemetry, thermalSafety, waiting, stopped)
           : '';
       })()}<p id="action-status" class="action-status" aria-live="polite"></p></section>`;
     app.innerHTML = `<main class="layout">${sidebar}${activeView === 'host' ? hostPage : activeView === 'mining' || activeView === 'custom' ? miningPage : renderExchangePage()}</main>`;
     bindNavigation();
+    bindRelease();
     bindCatalog();
     if (activeView === 'host') {
       bindPairing();

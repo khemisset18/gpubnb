@@ -52,7 +52,36 @@ def _library() -> Any:
                      "av.video.codeccontext", "av.video.frame"):
             sys.modules[name] = _NoCodec(name)
     import aiortc
+    from aioice import ice
+    if ice.get_host_addresses is not _useful_addresses:
+        _every_address.append(ice.get_host_addresses)
+        ice.get_host_addresses = _useful_addresses
     return aiortc
+
+
+_every_address: list[Callable[[bool, bool], list[str]]] = []
+
+
+def _useful_addresses(use_ipv4: bool, use_ipv6: bool) -> list[str]:
+    """Every address of this computer but those of networks that lead nowhere, such as Docker and WSL.
+
+    The library asked its question to the Internet from them too and waited 5 seconds for nothing, each time
+    a link opened: also in the middle of a game, when the renter's network had changed.
+    """
+    every = _every_address[-1](use_ipv4, use_ipv6)
+    useful = {address for address in every if ":" not in address and _leads_outside(address)}
+    return [address for address in every if ":" in address or address in useful] if useful else every
+
+
+def _leads_outside(address: str) -> bool:
+    """Asks the system for a route from this address. Nothing is sent."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        try:
+            probe.bind((address, 0))
+            probe.connect(("192.0.2.1", 9))
+        except OSError:
+            return False
+    return True
 
 
 def ready() -> bool:

@@ -39,6 +39,15 @@ class DirectLinkTest(unittest.TestCase):
         assert "172.20" not in answer
         assert "192.168.1.20" in answer and "8.8.4.4" in answer
 
+    def test_networks_that_lead_nowhere_are_not_asked(self) -> None:
+        every = ["169.254.1.1", "192.168.1.20", "172.20.0.1", "10.8.0.2", "fd00::1"]
+        with mock.patch.object(direct_link, "_every_address", [lambda _four, _six: list(every)]):
+            with mock.patch.object(direct_link, "_leads_outside", lambda address: address in ("192.168.1.20", "10.8.0.2")):
+                assert direct_link._useful_addresses(True, True) == ["192.168.1.20", "10.8.0.2", "fd00::1"]
+            with mock.patch.object(direct_link, "_leads_outside", lambda _address: False):
+                assert direct_link._useful_addresses(True, False) == every  # never worse than before
+        assert not direct_link._leads_outside("203.0.113.7")  # not an address of this computer
+
     def test_a_wrong_offer_is_refused(self) -> None:
         for body in (b"no", b"{}", b"[]", b'{"sdp":1}', b'{"sdp":"m=video 9"}', b'{"sdp":"m=application\\nm=audio"}',
                      b"x" * (direct_link.MAX_OFFER_BYTES + 1)):

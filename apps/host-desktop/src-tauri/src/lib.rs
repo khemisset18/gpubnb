@@ -977,6 +977,32 @@ fn emergency_stop(
     }
 }
 
+/// Lifts an emergency stop that had really stopped everything. Mining and publication stay off: the
+/// owner starts them again.
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn release_emergency_stop(
+    state: tauri::State<'_, Mutex<AppState>>,
+    gateway: tauri::State<'_, Mutex<OrchestrationGateway>>,
+    mining: tauri::State<'_, MiningRuntimeState>,
+) -> Result<OrchestrationSnapshot, &'static str> {
+    let mut state = state.lock().map_err(|_| "state_unavailable")?;
+    if state.lifecycle != HostLifecycle::EmergencyStopped {
+        return Err("emergency_stop_not_releasable");
+    }
+    let mut gateway = gateway
+        .lock()
+        .map_err(|_| "orchestration_state_unavailable")?;
+    mining.release_emergency_stop()?;
+    let result = execute_local(
+        &mut gateway,
+        ActorRole::LocalAdministrator,
+        OrchestrationCommand::ReleaseEmergencyStop,
+    )?;
+    *state = AppState::default();
+    Ok(result.snapshot)
+}
+
 #[cfg(feature = "desktop-runtime")]
 #[tauri::command(async)]
 fn run_setup_action(action_id: String) -> Result<String, String> {
@@ -1118,6 +1144,7 @@ pub fn run() {
             request_publish,
             set_idle_mining,
             emergency_stop,
+            release_emergency_stop,
             run_setup_action,
             mining_configuration_get,
             mining_configuration_save,
@@ -1257,6 +1284,7 @@ mod tests {
             "request_publish",
             "set_idle_mining",
             "emergency_stop",
+            "release_emergency_stop",
             "run_setup_action",
             "mining_configuration_get",
             "mining_configuration_save",

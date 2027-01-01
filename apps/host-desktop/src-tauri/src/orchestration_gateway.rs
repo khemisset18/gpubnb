@@ -54,6 +54,7 @@ pub enum OrchestrationCommand {
     EmergencyStop {
         all_processes_stopped: bool,
     },
+    ReleaseEmergencyStop,
     ClearQuarantine {
         host_recertified: bool,
     },
@@ -152,6 +153,9 @@ impl OrchestrationGateway {
             OrchestrationCommand::EmergencyStop {
                 all_processes_stopped,
             } => self.orchestrator.emergency_stop(all_processes_stopped)?,
+            OrchestrationCommand::ReleaseEmergencyStop => {
+                self.orchestrator.release_emergency_stop()?
+            }
             OrchestrationCommand::ClearQuarantine { host_recertified } => self
                 .orchestrator
                 .clear_quarantine_after_local_review(host_recertified)?,
@@ -195,6 +199,7 @@ fn authorize(role: ActorRole, command: &OrchestrationCommand) -> Result<(), &'st
                 | OrchestrationCommand::CertifyHost
                 | OrchestrationCommand::SetMiningEnabled { .. }
                 | OrchestrationCommand::EmergencyStop { .. }
+                | OrchestrationCommand::ReleaseEmergencyStop
                 | OrchestrationCommand::ClearQuarantine { .. }
         ),
         ActorRole::HostService => matches!(
@@ -263,6 +268,41 @@ mod tests {
             gateway.execute(ctx, OrchestrationCommand::ReadStatus, 1_000),
             Err("orchestration_request_replayed")
         );
+    }
+
+    #[test]
+    fn only_the_owner_lifts_an_emergency_stop() {
+        let mut gateway =
+            OrchestrationGateway::new("install_001".into(), "machine_001".into()).unwrap();
+        gateway
+            .execute(
+                context(ActorRole::LocalAdministrator, "request_001"),
+                OrchestrationCommand::EmergencyStop {
+                    all_processes_stopped: true,
+                },
+                1_000,
+            )
+            .unwrap();
+        for (role, request) in [
+            (ActorRole::ControlPlane, "request_002"),
+            (ActorRole::HostService, "request_003"),
+        ] {
+            assert_eq!(
+                gateway.execute(
+                    context(role, request),
+                    OrchestrationCommand::ReleaseEmergencyStop,
+                    1_000,
+                ),
+                Err("orchestration_command_forbidden")
+            );
+        }
+        assert!(gateway
+            .execute(
+                context(ActorRole::LocalAdministrator, "request_004"),
+                OrchestrationCommand::ReleaseEmergencyStop,
+                1_000,
+            )
+            .is_ok());
     }
 
     #[test]
