@@ -23,7 +23,7 @@ NOTICE = ("{name} est un logiciel de {publisher}, pas de GPUbnb.\n\n"
           "• Tout est effacé à la fin de la location : enregistrez votre travail ailleurs avant.\n\n"
           "Installer {name} ?")
 
-store = Store(Path(os.environ.get("GPUBNB_PROGRAMS", "/usr/local/share/gpubnb/programs.json")), HOME)
+store = Store(Path(os.environ.get("GPUBNB_PROGRAMS", "/usr/local/share/gpubnb-programs.json")), HOME)
 told: "queue.Queue[tuple[str, str, int, int]]" = queue.Queue()
 stop = threading.Event()
 working: str | None = None

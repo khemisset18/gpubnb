@@ -64,7 +64,7 @@ COPY --chmod=755 picture.py /usr/local/bin/gpubnb-picture
 COPY --chmod=755 quiet-steam.py /usr/local/bin/gpubnb-quiet-steam
 COPY --chmod=644 gpubnb_flow.py gpubnb_store.py /usr/local/bin/
 COPY --chmod=755 desk.py /usr/local/bin/gpubnb-desk
-COPY --chmod=644 programs.json /usr/local/share/gpubnb/programs.json
+COPY --chmod=644 programs.json /usr/local/share/gpubnb-programs.json
 COPY --chmod=644 index.html page.js direct.js gamepad.js packets.js steady.js /usr/share/novnc/
 USER player
 ENV HOME=/home/player LANG=fr_FR.UTF-8 GALLIUM_DRIVER=d3d12 MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA LD_LIBRARY_PATH=/usr/lib/wsl/lib VK_DRIVER_FILES=/opt/mesa-vulkan/share/vulkan/icd.d/dzn_icd.x86_64.json
