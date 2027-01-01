@@ -186,3 +186,19 @@ Que les paquets viennent du téléphone est une hypothèse : l'imitation redonne
 
 Image publiée avec ces corrections : `sha256:32e2dd6f8d995f9d893a1fedaa79ddd3de62211353e2c07948e71dbe1d45f982` (fabrication 53144071050). Location locale complète réussie, PC encore chaud du minage : ancienne image
 51 images/s en moyenne, nouvelle 54 (un essai chacune).
+
+### Vraie location avec cette image
+
+Muck, 15 h 12 à 15 h 33, PC 1 sur la box, PC 2 en 4G par le téléphone, 1280 × 720, mesures prises dans Chrome sur PC 2 :
+
+| | Avant, 13 h 33 | Après, 15 h 29 |
+|---|---|---|
+| Automatique | 28 à 29 images/s, retard 53 à 59 ms | 47 images/s (67 s), 61 ms, maximum 121 |
+| Très nette | 23 images/s (27 s), 136 ms, maximum 282 | 48 images/s (177 s), 71 ms, maximum 328 |
+| Débit en très nette | 6,9 Mbit/s | 2,8 Mbit/s |
+
+Aucune image perdue détectée sur environ 34 300. `Illegal invocation` n'est plus apparue. L'écran de PC 2 n'en montre qu'environ 39 par seconde. Scène et réseau diffèrent entre les deux essais : la part exacte due aux corrections n'est pas isolée.
+
+Reste : 13 secondes sur 177 sous 20 images/s en très nette, dont une partie sur un écran sans doute fixe ; `ID3D12DeviceFactory::CreateDevice failed` vu au démarrage dans le terminal du workspace, jeu pourtant affiché en 3D, usage de la carte non mesuré pendant la partie ; environ 1,2 Go par heure.
+
+PC 2 a changé de réseau à 15 h 21 : 12 s sans image, puis reprise seule. PC 1 en perdait 5 à interroger Internet depuis un réseau interne (WSL ou Docker) sans issue : réponse en 5,02 s avant, 0,02 s après correction (trois mesures chacune). Cette correction demande une nouvelle version du Host, pas encore installée.
