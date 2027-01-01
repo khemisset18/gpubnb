@@ -409,8 +409,10 @@ print(" ".join(str(round(x,1)) for x in r))`], { encoding: 'utf8' }, (error, out
       await sleep(5000);
       // The link itself is lost: another one opens by itself.
       const lostAt = Date.now();
-      await page("window.dispatchEvent(new Event('online'))");
-      await until('direct link lost', 10, async () => !/direct$/.test(await measure()));
+      // The page writes its state every two seconds and the link can come back sooner: the new link itself is counted.
+      await page("window.links = 0; const Link = RTCPeerConnection; window.RTCPeerConnection = function (...given) { window.links += 1; return new Link(...given); }; window.dispatchEvent(new Event('online'))");
+      await until('a new direct link', 15, async () => await page('window.links') > 0);
+      await sleep(2500);
       await until('direct link and sound again', 60, async () => /^\d+ images.*direct$/.test(await measure()) && await page("document.querySelector('#son').textContent") === 'Couper le son');
       say(`  direct link cut: back by itself after ${Math.round((Date.now() - lostAt) / 1000)} s; sound: ${await page("document.querySelector('#son').textContent")}`);
       // The two computers can no longer reach each other: the site takes over alone, then gives back.
