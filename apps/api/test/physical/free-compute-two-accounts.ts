@@ -8,7 +8,7 @@
 //
 // developer also needs DEVELOPER_IMAGE=ghcr.io/khemisset18/gpubnb-developer@sha256:… (pulled)
 // and STUDIO_IMAGE=ghcr.io/khemisset18/gpubnb-studio@sha256:… (every other work space; SPACES=ai,video to run only some;
-// UPLOAD_KBIT=4000 to give the agent a home upload link; SITE_MS=600 to make the site as slow to answer as the public one;
+// CUT_STUDY=1 to cut each side's network; UPLOAD_KBIT=4000 to give the agent a home upload link; SITE_MS=600 to make the site as slow to answer as the public one;
 // NO_LIVE=1 to refuse the Host's permanent connection, as an older site does),
 // and Chrome (CHROME_BIN). An installed Host removes the VS Code containers it does not know:
 // the agent of this run therefore names its own differently.
@@ -133,14 +133,24 @@ const uploadKbit = Number(process.env.UPLOAD_KBIT ?? 0);
 const siteMs = Number(process.env.SITE_MS ?? 0);
 let linkFreeAt = 0;
 // The owner's home upload link: one line shared by everything the agent sends.
+let uploaded = 0;
+// Everything that leaves the site, as its host counts it.
+let served = 0;
+const counted = () => new Transform({ transform(chunk: Buffer, _encoding, done) { served += chunk.length; done(null, chunk); } });
+// CUT_STUDY=1: a side loses its network without a word, as with a cable pulled out. Its open connections never speak again.
+const cut = { renter: false, owner: false }, wires = { renter: new Set<() => void>(), owner: new Set<() => void>() };
 const homeUpload = () => new Transform({ highWaterMark: 16_384, transform(chunk: Buffer, _encoding, done) {
+  uploaded += chunk.length;
   if (!uploadKbit) { done(null, chunk); return; }
-  linkFreeAt = Math.max(linkFreeAt, Date.now()) + chunk.length * 8 / uploadKbit;
+  // A timer that rings late (15 ms on Windows) must not make the line slower than asked.
+  linkFreeAt = Math.max(linkFreeAt, Date.now() - 30) + chunk.length * 8 / uploadKbit;
+  if (linkFreeAt <= Date.now()) { done(null, chunk); return; }
   setTimeout(() => done(null, chunk), linkFreeAt - Date.now());
 } });
 const proxy = createServer({ key: readFileSync(join(workdir, 'tls/key.pem')), cert: readFileSync(join(workdir, 'tls/cert.pem')) }, (req, res) => {
+  if (cut[req.url!.startsWith('/agent/') ? 'owner' : 'renter']) return; // no answer at all
   const forward = httpRequest({ host: '127.0.0.1', port: API_PORT, method: req.method, path: req.url, headers: req.headers }, answer => {
-    const reply = () => { res.writeHead(answer.statusCode!, answer.headers); answer.pipe(res); };
+    const reply = () => { served += answer.rawHeaders.join('').length + 2 * answer.rawHeaders.length + 20; res.writeHead(answer.statusCode!, answer.headers); answer.pipe(counted()).pipe(res); };
     if (siteMs && req.url!.startsWith('/agent/')) setTimeout(reply, siteMs); else reply();
   });
   forward.on('error', () => { res.writeHead(502); res.end(); });
@@ -148,13 +158,17 @@ const proxy = createServer({ key: readFileSync(join(workdir, 'tls/key.pem')), ce
 });
 proxy.on('upgrade', (req, socket, head) => {
   const live = req.url!.startsWith('/agent/');
+  const side = live ? 'owner' : 'renter';
+  if (cut[side]) return;
   if (live && process.env.NO_LIVE) { socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n'); return; }
   const upstream = connect(API_PORT, '127.0.0.1', () => {
     const headers = req.rawHeaders.reduce((text, value, index) => text + value + (index % 2 ? '\r\n' : ': '), '');
     upstream.write(`${req.method} ${req.url} HTTP/1.1\r\n${headers}\r\n`);
     upstream.write(head);
-    upstream.pipe(socket);
+    const out = counted(); upstream.pipe(out).pipe(socket);
     if (live) socket.pipe(homeUpload()).pipe(upstream); else socket.pipe(upstream);
+    const silence = () => { upstream.unpipe(socket); socket.unpipe(); socket.pause(); upstream.pause(); };
+    wires[side].add(silence); socket.on('close', () => wires[side].delete(silence));
   });
   upstream.on('error', () => socket.destroy()); socket.on('error', () => upstream.destroy());
 });
@@ -189,14 +203,14 @@ try {
     const path = join(configDir, 'config.json');
     writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, 'utf8')), ...values }));
   };
-  patch({ apiUrl: base, caFile: join(workdir, 'tls/cert.pem'), intervalSeconds: 5, computeLifecycleEnabled: true, computeBatchImage: `${repository}@${digest}`, gamingDirectLink: Boolean(process.env.DIRECT_LINK_LIB),
+  patch({ apiUrl: base, caFile: join(workdir, 'tls/cert.pem'), intervalSeconds: process.env.IDLE_STUDY ? 30 : 5, computeLifecycleEnabled: true, computeBatchImage: `${repository}@${digest}`, gamingDirectLink: Boolean(process.env.DIRECT_LINK_LIB),
     ...(developerImage ? { workspaceImages: { developer: developerImage, ...Object.fromEntries(studioSpaces.map(space => [space, studioImage])), ...(gamingImage ? { gaming: gamingImage } : {}) } } : {}) });
   const { code } = await owner.call('POST', '/machines/link-code', {});
   await python(['link', code]);
   const machine = await db.machine.findFirstOrThrow({ where: { ownerId: owner.user.id } });
   first.kill();
   await new Promise(resolve => first.once('exit', resolve));
-  startApi(machine.id);
+  let site = startApi(machine.id);
   await healthy();
   startAgent();
   const accelerator = await until('GPU reported by the agent', 90, () => db.accelerator.findFirst({ where: { machineId: machine.id } }));
@@ -208,6 +222,8 @@ try {
   const listing = await until('listing published', 60, () => createExactGpuListing(db, { ownerId: owner.user.id, machineId: machine.id, acceleratorId: accelerator.id,
     title: 'GTX 1650 - essai local', description: 'Essai physique local de la location gratuite', hourlySol: 0.01, now: new Date(), heartbeatStaleAfterSeconds: 300 })
     .catch(error => { say(`publication: ${error.message} ${JSON.stringify(error.details ?? {})}`); return null; }));
+
+  if (process.env.IDLE_STUDY) { const before = served; await sleep(60_000); say(`site with an idle owner: ${((served - before) * 43_200 / 1e9).toFixed(2)} GB a month`); }
 
   const card = () => db.miningResource.findFirstOrThrow({ where: { machineId: machine.id, kind: 'GPU' }, select: { activeRentalId: true, quarantined: true } });
   const phase = async (id: string) => (await db.workspaceSession.findUniqueOrThrow({ where: { id } })).status;
@@ -247,11 +263,13 @@ try {
   // The Gaming space: the leased card draws, Internet passes, the owner's network does not, and a
   // real browser receives picture, sound and measurements through the whole relay.
   async function gaming(id: string, bookingId: string, link: string, inside: (command: string) => string, index: number) {
+    const container = () => execFileSync('docker', ['ps', '--filter', 'name=^essai-gpubnb-dev-', '--format', '{{.Names}}'], { encoding: 'utf8' }).split(/\s+/).find(name => name && !name.includes('proxy'))!;
     const reach = (target: string) => inside(`timeout 4 bash -c '</dev/tcp/${target}' 2>/dev/null && echo open || echo closed`);
     assert.match(inside('DISPLAY=:1 glxinfo -B | grep "renderer string"'), /D3D12 \(NVIDIA/);
     assert.equal(reach('store.steampowered.com/443'), 'open');
     for (const target of ['host.docker.internal/445', '172.17.0.1/80', '192.168.1.1/80', '192.168.1.254/80', '169.254.169.254/80']) assert.equal(reach(target), 'closed', target);
     say('  leased card draws; Internet open, home network closed');
+    rmSync(join(workdir, `chrome-${index}`), { recursive: true, force: true }); // a new renter: nothing is remembered
     const chrome = spawn(process.env.CHROME_BIN!, ['--headless=new', '--no-first-run', '--ignore-certificate-errors', '--window-size=1400,900',
       '--remote-debugging-port=9333', `--user-data-dir=${join(workdir, `chrome-${index}`)}`, link], { stdio: 'ignore' });
     children.push(chrome);
@@ -268,9 +286,15 @@ try {
     const page = async (expression: string) => (await ask('Runtime.evaluate', { expression, returnByValue: true, userGesture: true })).result?.value;
     const measure = () => page("document.querySelector('#mesure')?.textContent ?? ''") as Promise<string>;
     const opened = Date.now();
-    await until('desktop and delay shown', 60, async () => /\d+ ms$/.test(await measure()));
+    if (process.env.DIRECT_LINK_LIB) { // folder with agent/requirements-direct.txt: the owner allows it, the renter accepts it
+      await until('choice shown', 60, async () => await page("document.querySelector('#choix')?.hidden === false"));
+      assert.equal(await phase(id), 'READY', 'nothing starts before the renter has chosen');
+      await page("document.querySelector('#accepter').click()");
+    }
+    await until('desktop and delay shown', 60, async () => (process.env.DIRECT_LINK_LIB ? /\d+ ms · direct$/ : /\d+ ms/).test(await measure()));
     say(`  desktop shown in a real browser after ${Math.round((Date.now() - opened) / 1000)} s`);
     await page("document.querySelector('#son').click()");
+    say(`  menu: ${inside('DISPLAY=:1 xwininfo -name "Espace Gaming GPUbnb" | grep -E "Width|Map State" | tr -s " \\n" " "; true')}`); // sometimes never shown
     // As a person does: the free game's button, on the space's own desktop (window at 41,60; second button).
     inside('cd /tmp && DISPLAY=:1 python3 -c "import ctypes as c,time;x=c.CDLL(\'libX11.so.6\');t=c.CDLL(\'libXtst.so.6\');x.XOpenDisplay.restype=c.c_void_p;d=c.c_void_p(x.XOpenDisplay(None));t.XTestFakeMotionEvent(d,0,250,265,0);x.XSync(d,0);time.sleep(0.3);t.XTestFakeButtonEvent(d,1,1,0);t.XTestFakeButtonEvent(d,1,0,50);x.XSync(d,0)"');
     // The game is refused its window about every second time and is started again; a slow computer needs longer.
@@ -281,14 +305,84 @@ try {
     await sleep(5000);
     const seen: string[] = [];
     for (let turn = 0; turn < 8; turn++) { await sleep(2100); seen.push(await measure()); }
-    say(`  game running: ${seen.join(' | ')}`);
-    if (process.env.DIRECT_LINK_LIB) { // folder with agent/requirements-direct.txt: the owner allows it, the renter accepts it
-      await page("document.querySelector('#direct').click()");
-      await until('direct link', 40, async () => /direct$/.test(await measure()));
-      const direct: string[] = [];
-      for (let turn = 0; turn < 8; turn++) { await sleep(2100); direct.push(await measure()); }
-      say(`  direct link: ${direct.join(' | ')}`);
-      assert.ok(direct.every(text => /direct$/.test(text)), 'the direct link did not hold');
+    say(`  game running: ${seen.join(' | ')} | ${await page("document.querySelector('#mesure').title")}`);
+    if (process.env.DELAY_STUDY) { // where the delay comes from: ten questions a second through the relay, and the same inside the space
+      const outside = (...command: string[]) => new Promise<string>(resolve => execFile('docker', command, { encoding: 'utf8' }, (_error, out) => resolve(out))); // never blocks the line below
+      const throttled = async () => (await outside('exec', container(), 'awk', "/nr_periods|nr_throttled|throttled_usec|usage_usec/{print $2}", '/sys/fs/cgroup/cpu.stat')).split(/\s+/).map(Number);
+      await page(`(() => { const u = new URL('websockify?token=souris', location.href); u.protocol = 'wss:'; const w = new WebSocket(u); w.binaryType = 'arraybuffer';
+        window.study = []; w.onmessage = e => { for (const l of new TextDecoder().decode(e.data).split('\\n')) if (l.startsWith('p ')) window.study.push(Math.round(performance.now()) - Number(l.slice(2))); };
+        setInterval(() => { if (w.readyState === 1) w.send(new TextEncoder().encode('p ' + Math.round(performance.now()) + '\\n')); }, 100); })()`);
+      const spread = (values: number[]) => { const v = [...values].sort((x, y) => x - y), at = (part: number) => v[Math.floor((v.length - 1) * part)]; return `n=${v.length} median ${at(0.5)} p90 ${at(0.9)} p99 ${at(0.99)} max ${at(1)} ms`; };
+      for (const step of process.env.DELAY_STUDY.split(',')) { // "auto", "6000", or "auto@FOLDER" to try another gpubnb_flow.py and picture.py in the same game
+        const [setting, file] = step.split('@') as [string, string?];
+        if (file) {
+          // The space is read-only: the other version runs from /tmp in place of the one that was kept alive.
+          execFileSync('docker', ['exec', '-i', container(), 'bash', '-c', `mkdir -p /tmp/essai; tar xf - -C /tmp/essai; mv /tmp/essai/picture.py /tmp/essai/gpubnb-picture
+for p in $(pgrep -f '^python3 .*/gpubnb-picture$'); do q=$(ps -o ppid= -p $p | tr -d ' '); [ "$q" = 1 ] || kill $q; kill $p; done
+sleep 1; cd /tmp/essai; DISPLAY=:1 setsid nohup python3 /tmp/essai/gpubnb-picture >/tmp/essai/log 2>&1 </dev/null &`], { input: execFileSync('tar', ['cf', '-', '-C', file, 'gpubnb_flow.py', 'picture.py']) });
+          await sleep(6000);
+        }
+        await page(`(() => { const q = document.querySelector('#qualite'); if (![...q.options].some(o => o.value === '${setting}')) q.add(new Option('${setting}', '${setting}')); q.value = '${setting}'; q.dispatchEvent(new Event('change')); })()`);
+        await sleep(3000);
+        await page('window.study.length = 0');
+        const before = await throttled(), sentBefore = uploaded, shown: string[] = [], at = Date.now();
+        const local = new Promise<string>(resolve => execFile('docker', ['exec', container(), 'python3', '-c', `
+import socket,time
+s=socket.create_connection(("127.0.0.1",5903));f=s.makefile("rb");r=[]
+for _ in range(200):
+    a=time.monotonic();s.sendall(b"p 1\\n");f.readline();r.append((time.monotonic()-a)*1000);time.sleep(.1)
+print(" ".join(str(round(x,1)) for x in r))`], { encoding: 'utf8' }, (error, out) => resolve(error ? '' : out)));
+        for (let turn = 0; turn < 10; turn++) { await sleep(2100); shown.push(await measure()); }
+        const relay = JSON.parse(await page('JSON.stringify(window.study)')) as number[], after = await throttled(), seconds = (Date.now() - at) / 1000, sent = Math.round((uploaded - sentBefore) * 8 / 1000 / seconds);
+        const own = (await local).trim().split(/\s+/).map(Number);
+        say(`  STUDY quality ${step.split('/').at(-1)}: ${sent} kbit/s sent | relay ${spread(relay)} | inside ${own.length > 1 ? spread(own) : 'none'} | processor ${((after[0]! - before[0]!) / 1e6 / seconds).toFixed(2)} cores, held back in ${after[2]! - before[2]!} of ${after[1]! - before[1]!} periods, ${Math.round((after[3]! - before[3]!) / 1000)} ms`);
+        say(`    ${shown.map(text => text.replace(' images/s · ', '/')).join(' | ')}`);
+        writeFileSync(join(workdir, `delay-${process.env.DELAY_STUDY.split(',').indexOf(step)}.json`), JSON.stringify({ relay, own }));
+      }
+    }
+    if (process.env.CUT_STUDY) {
+      // Only the pictures and the answers that really arrive count: the page is told nothing.
+      await page(`(() => { const old = CanvasRenderingContext2D.prototype.drawImage; window.pictures = [];
+        CanvasRenderingContext2D.prototype.drawImage = function (...all) { window.pictures.push(Date.now()); return old.apply(this, all); }; })()`);
+      for (const [side, seconds] of [['renter', 5], ['renter', 15], ['owner', 5], ['owner', 15], ['owner', 40]] as ['renter' | 'owner', number][]) {
+        await sleep(4000);
+        cut[side] = true; for (const silence of wires[side]) silence();
+        const cutAt = Date.now();
+        await sleep(seconds * 1000);
+        cut[side] = false;
+        const back = Date.now();
+        const first = () => page(`(() => { const p = window.pictures; for (let i = p.length - 1; i > 0; i--) if (p[i] - p[i - 1] > ${seconds * 1000 - 1500} && p[i] > ${cutAt}) return p[i]; return 0; })()`) as Promise<number>;
+        await until(`picture back after ${side} cut`, 90, async () => await first() > 0);
+        say(`  CUT ${side} ${seconds} s: picture back ${((await first() - back) / 1000).toFixed(1)} s after the network | ${await page("document.querySelector('#etat').hidden ? '' : document.querySelector('#etat').textContent")}`);
+      }
+    }
+    if (process.env.DIRECT_LINK_LIB) {
+      await until('rental started', 20, async () => await phase(id) === 'RUNNING');
+      const before = served;
+      await sleep(20_000);
+      say(`  site while playing: ${((served - before) * 180 / 1e6).toFixed(1)} MB an hour`);
+      site.kill();
+      const alone: string[] = [];
+      for (let turn = 0; turn < 10; turn++) { await sleep(2100); alone.push(await measure()); }
+      say(`  site stopped for 21 s: ${alone.join(' | ')}`);
+      assert.ok(alone.every(text => /^\d+ images.*direct$/.test(text)), 'the game must go on without the site');
+      site = startApi(machine.id);
+      await healthy();
+      await sleep(5000);
+      // The link itself is lost: another one opens by itself.
+      const lostAt = Date.now();
+      await page("window.dispatchEvent(new Event('online'))");
+      await until('direct link lost', 10, async () => !/direct$/.test(await measure()));
+      await until('direct link and sound again', 60, async () => /^\d+ images.*direct$/.test(await measure()) && await page("document.querySelector('#son').textContent") === 'Couper le son');
+      say(`  direct link cut: back by itself after ${Math.round((Date.now() - lostAt) / 1000)} s; sound: ${await page("document.querySelector('#son').textContent")}`);
+      // The two computers can no longer reach each other: the site takes over alone, then gives back.
+      await page("window.realLink = RTCPeerConnection; window.RTCPeerConnection = function () { throw new Error('no way'); }; window.dispatchEvent(new Event('online'))");
+      const blockedAt = Date.now();
+      await until('rescue by the site', 60, async () => /^\d+ images.*secours$/.test(await measure()));
+      say(`  direct link impossible: rescue by the site after ${Math.round((Date.now() - blockedAt) / 1000)} s`);
+      await page("window.RTCPeerConnection = window.realLink; document.querySelector('#direct').click()");
+      await until('direct link after the rescue', 60, async () => /^\d+ images.*direct$/.test(await measure()));
+      say(`  direct link possible again: ${await measure()}`);
     }
     say(`  sound: ${await page("document.querySelector('#son').textContent")}`);
     writeFileSync(join(workdir, `space-${index}-gaming.png`), Buffer.from((await ask('Page.captureScreenshot')).data as string, 'base64'));
@@ -301,6 +395,7 @@ try {
     for (const command of [['ps', '-aq'], ['volume', 'ls', '-q'], ['network', 'ls', '-q']]) {
       assert.equal(execFileSync('docker', [...command, '--filter', 'name=^essai-gpubnb-'], { encoding: 'utf8' }).trim().split('\n').filter(Boolean).length <= (command[0] === 'network' ? 1 : 0), true, command.join(' '));
     }
+    await until('card rentable again', 10, async () => (await db.machine.findUniqueOrThrow({ where: { id: machine.id } })).operational === 'AVAILABLE');
     say('  space, guard and files erased, card rentable again');
   }
 

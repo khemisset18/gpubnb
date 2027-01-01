@@ -2,6 +2,12 @@
 mod approved_miner_manifest;
 #[path = "../src/miner_paths.rs"]
 mod miner_paths;
+#[path = "../src/miner_process.rs"]
+#[allow(dead_code)]
+mod miner_process;
+#[path = "../src/mining_configuration.rs"]
+#[allow(dead_code)]
+mod mining_configuration;
 #[path = "../src/mining_runtime_controller.rs"]
 mod mining_runtime_controller;
 #[path = "../src/rental_mining_coordinator.rs"]
@@ -142,4 +148,24 @@ fn emergency_stop_requires_confirmation_that_all_workloads_stopped() {
         coordinator.snapshot().state,
         CoordinatedGpuState::EmergencyStopped
     );
+}
+
+#[test]
+fn a_crashed_miner_can_be_started_again_by_the_owner_but_never_on_its_own() {
+    let mut controller = MiningRuntimeController::default();
+    controller
+        .set_owner_consent(MiningConsent::OwnerPool)
+        .unwrap();
+    let start = controller.request_idle_mining_start().unwrap();
+    assert_eq!(start.order, RuntimeOrder::StartApprovedMiner);
+    controller.mining_started().unwrap();
+    controller.unexpected_miner_exit().unwrap();
+    assert!(controller.request_idle_mining_start().is_err());
+    controller.recover_after_miner_exit();
+    let again = controller.request_idle_mining_start().unwrap();
+    assert_eq!(again.order, RuntimeOrder::StartApprovedMiner);
+
+    controller.emergency_stop(true).unwrap();
+    controller.recover_after_miner_exit();
+    assert!(controller.request_idle_mining_start().is_err());
 }

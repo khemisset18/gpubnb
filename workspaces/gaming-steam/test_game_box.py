@@ -87,6 +87,23 @@ class GameBox(unittest.TestCase):
         box.tell_launcher("FPS Chess", "../x", str(note))
         self.assertFalse(note.exists())
 
+    def test_only_unity_games_get_fewer_workers_and_the_player_decides(self) -> None:
+        folder = Path(self.folder.name, "steamapps/common/Some Game")
+        folder.mkdir(parents=True)
+        game = folder / "game.x86_64"
+        game.touch()
+        entry = folder.parent / "SteamLinuxRuntime" / "scout-on-soldier-entry-point-v2"  # Steam's own, before the game
+        entry.parent.mkdir()
+        entry.touch()
+        command = ["--args", "9", str(entry), "--", str(game), "-windowed"]
+        self.assertEqual(box.with_fewer_workers(command, "7"), command)  # another engine
+        (folder / "UnityPlayer.so").touch()
+        self.assertEqual(box.with_fewer_workers(command, "7"), [*command, "-job-worker-count", "2"])
+        self.assertEqual(box.with_fewer_workers(command, "1625450")[-1], "1")
+        chosen = [*command, "-job-worker-count", "6"]
+        self.assertEqual(box.with_fewer_workers(chosen, "7"), chosen)
+        self.assertEqual(box.with_fewer_workers(["--version"], ""), ["--version"])
+
     def test_proton_is_chosen_once_and_nothing_else_changes(self) -> None:
         plain = '"InstallConfigStore"\n{\n"Software"\n{\n"Valve"\n{\n"Steam"\n{\n"a"\t\t"1"\n}\n}\n}\n}\n'
         once = proton.with_proton(plain, "2021910")

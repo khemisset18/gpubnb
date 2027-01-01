@@ -224,13 +224,8 @@ fn paths_match(approved: &Path, observed: &Path) -> bool {
 /// are not installed, or whose binary is missing or tampered, are silently skipped:
 /// they cannot be the source of a running orphan if we cannot even verify them.
 pub fn approved_binary_paths(approved_root: &Path) -> Vec<(String, PathBuf)> {
-    const APPROVED_PROFILE_IDS: [&str; 4] = [
-        "xmrig_randomx",
-        "lolminer_blake3",
-        "lolminer_etchash",
-        "lolminer_octopus",
-    ];
-    APPROVED_PROFILE_IDS
+    // Every lolMiner profile shares one binary, and so does every XMRig profile.
+    let approved = ["xmrig_randomx", "lolminer_blake3"]
         .iter()
         .filter_map(|profile_id| {
             let release =
@@ -241,8 +236,16 @@ pub fn approved_binary_paths(approved_root: &Path) -> Vec<(String, PathBuf)> {
             )
             .ok()?;
             Some((profile_id.to_string(), verified.canonical_path))
-        })
-        .collect()
+        });
+    // Programs the owner added themselves would hold the card just the same after a crash.
+    let personal = approved_root
+        .parent()
+        .and_then(|miners| miners.join("personnel").canonicalize().ok())
+        .map(|root| crate::miner_process::personal_programs::programs_in(&root))
+        .unwrap_or_default()
+        .into_iter()
+        .map(|path| ("personal_miner".to_string(), path));
+    approved.chain(personal).collect()
 }
 
 #[derive(Default)]
@@ -322,13 +325,37 @@ impl SystemInspector for RealSystemInspector {
     }
 }
 
+/// Mining needs no Docker, and rental spaces cannot run while it is closed. The Host opens with
+/// Windows, usually before Docker Desktop. A rental that comes later is announced by the agent
+/// (see `mining_handoff`). Any other failure still means "unknown".
+fn docker_is_closed(message: &str) -> bool {
+    let message = message.to_ascii_lowercase();
+    [
+        "error during connect",
+        "failed to connect to the docker api",
+        "cannot connect to the docker daemon",
+        "docker desktop is unable to start",
+    ]
+    .iter()
+    .any(|known| message.contains(known))
+        && !message.contains("permission denied")
+        && !message.contains("access is denied")
+}
+
 fn list_running_containers() -> Result<Vec<String>, &'static str> {
-    let output = background_command("docker")
+    let output = match background_command("docker")
         .args(["ps", "--format", "{{.Names}}"])
         .output()
-        .map_err(|_| "container_enumeration_failed")?;
+    {
+        Ok(output) => output,
+        // Docker is not installed: no rental space can exist here.
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(_) => return Err("container_enumeration_failed"),
+    };
     if !output.status.success() {
-        return Err("container_enumeration_failed");
+        return docker_is_closed(&String::from_utf8_lossy(&output.stderr))
+            .then(Vec::new)
+            .ok_or("container_enumeration_failed");
     }
     Ok(String::from_utf8_lossy(&output.stdout)
         .lines()
@@ -563,6 +590,21 @@ mod tests {
             crate::rental_mining_coordinator::CoordinatedGpuState::Quarantined
         );
         assert!(inspector.terminated.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_closed_docker_is_told_apart_from_an_unknown_failure() {
+        assert!(docker_is_closed(
+            "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine"
+        ));
+        assert!(docker_is_closed(
+            "Cannot connect to the Docker daemon at unix:///var/run/docker.sock."
+        ));
+        assert!(!docker_is_closed(""));
+        assert!(!docker_is_closed("request returned Internal Server Error"));
+        assert!(!docker_is_closed(
+            "error during connect: open //./pipe/docker_engine: Access is denied."
+        ));
     }
 
     #[test]

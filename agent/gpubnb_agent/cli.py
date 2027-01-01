@@ -21,6 +21,7 @@ from typing import Any, Callable
 from . import __version__
 from ._build_info import BUILD_COMMIT
 from .client import ApiClient, agent_request, heartbeat
+from .site_signal import QUIET_SECONDS, SITE
 from .compute_assignment_poll import POLL_INTERVAL_SECONDS, poll_compute_assignments
 from .compute_batch import MAX_JOB_SECONDS, run_compute_batch, validate_vector_add
 from .compute_rental_lifecycle import COMPUTE_RUNTIME_LOCK, ComputeRentalLifecycle
@@ -490,8 +491,11 @@ def heartbeat_loop(
                 poll_compute_assignments(client(config), key, machine_id, config, emit, stopping=compute_stopping)
             except Exception as exc:
                 emit({"event": "compute_assignment_poll_error", "type": type(exc).__name__})
-            if compute_stop.wait(POLL_INTERVAL_SECONDS):
-                return
+            SITE.compute.clear()
+            until = time.monotonic() + (QUIET_SECONDS if SITE.linked and not SITE.active else POLL_INTERVAL_SECONDS)
+            while (left := until - time.monotonic()) > 0 and not SITE.compute.wait(min(left, 1.0)):
+                if compute_stop.is_set():
+                    return
 
     def gateway_error(exc: Exception) -> None:
         message = str(exc)[:300]
@@ -639,10 +643,14 @@ def heartbeat_loop(
                 failures = min(failures + 1, 8)
                 emit({"event": "heartbeat_error", "type": type(exc).__name__, "message": str(exc)[:300]})
             delay = min(300, interval * (2 ** failures)) if failures else interval
-            if stop_event is not None:
-                stop_event.wait(delay)
-            else:
-                time.sleep(delay)
+            for _second in range(delay):
+                if failures == 0 and SITE.freed.is_set():
+                    break
+                if stop_event is None:
+                    time.sleep(1)
+                elif stop_event.wait(1):
+                    break
+            SITE.freed.clear()
     except KeyboardInterrupt:
         print("Agent arrêté.")
         return 0
@@ -1477,7 +1485,7 @@ def parser() -> argparse.ArgumentParser:
     commands = root.add_subparsers(dest="command", required=True)
     setup = commands.add_parser("setup", help="préparer la machine et générer la clé")
     setup.add_argument("--api-url", default=DEFAULT_API)
-    setup.add_argument("--interval", type=int, default=10)
+    setup.add_argument("--interval", type=int, default=30)
     setup.add_argument("--diagnostic-image", help="image de diagnostic épinglée, au format registre/image@sha256:...")
     setup.set_defaults(handler=command_setup)
     login = commands.add_parser("login", help="ouvrir l'espace GPUbnb")

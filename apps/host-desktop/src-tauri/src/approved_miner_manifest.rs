@@ -35,7 +35,22 @@ impl ApprovedMinerRelease {
 
 pub fn approved_miner_release(profile_id: &str) -> Result<ApprovedMinerRelease, &'static str> {
     match profile_id {
-        "xmrig_randomx" => platform_xmrig_release().ok_or("approved_miner_platform_unsupported"),
+        "xmrig_randomx" => {
+            platform_xmrig_release("xmrig_randomx").ok_or("approved_miner_platform_unsupported")
+        }
+        "xmrig_custom" => {
+            platform_xmrig_release("xmrig_custom").ok_or("approved_miner_platform_unsupported")
+        }
+        "lolminer_nexa" => {
+            platform_lolminer_release("lolminer_nexa").ok_or("approved_miner_platform_unsupported")
+        }
+        "lolminer_radiant" => platform_lolminer_release("lolminer_radiant")
+            .ok_or("approved_miner_platform_unsupported"),
+        "lolminer_sha3x" => {
+            platform_lolminer_release("lolminer_sha3x").ok_or("approved_miner_platform_unsupported")
+        }
+        "lolminer_custom" => platform_lolminer_release("lolminer_custom")
+            .ok_or("approved_miner_platform_unsupported"),
         "lolminer_blake3" => platform_lolminer_release("lolminer_blake3")
             .ok_or("approved_miner_platform_unsupported"),
         "lolminer_etchash" => platform_lolminer_release("lolminer_etchash")
@@ -47,9 +62,9 @@ pub fn approved_miner_release(profile_id: &str) -> Result<ApprovedMinerRelease, 
 }
 
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-fn platform_xmrig_release() -> Option<ApprovedMinerRelease> {
+fn platform_xmrig_release(profile_id: &'static str) -> Option<ApprovedMinerRelease> {
     Some(ApprovedMinerRelease {
-        profile_id: "xmrig_randomx",
+        profile_id,
         version: XMRIG_VERSION,
         archive_name: "xmrig-6.26.0-linux-static-x64.tar.gz",
         archive_sha256: "fc6f8ae5f64e4f17481f7e3be29a1c56949f216a998414188003eae1db20c9e5",
@@ -63,9 +78,9 @@ fn platform_xmrig_release() -> Option<ApprovedMinerRelease> {
 }
 
 #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
-fn platform_xmrig_release() -> Option<ApprovedMinerRelease> {
+fn platform_xmrig_release(profile_id: &'static str) -> Option<ApprovedMinerRelease> {
     Some(ApprovedMinerRelease {
-        profile_id: "xmrig_randomx",
+        profile_id,
         version: XMRIG_VERSION,
         archive_name: "xmrig-6.26.0-macos-x64.tar.gz",
         archive_sha256: "1da924b358c0089e361540c4a9e6f8b09538b29efeafa2379590e0f6db358ff4",
@@ -79,9 +94,9 @@ fn platform_xmrig_release() -> Option<ApprovedMinerRelease> {
 }
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-fn platform_xmrig_release() -> Option<ApprovedMinerRelease> {
+fn platform_xmrig_release(profile_id: &'static str) -> Option<ApprovedMinerRelease> {
     Some(ApprovedMinerRelease {
-        profile_id: "xmrig_randomx",
+        profile_id,
         version: XMRIG_VERSION,
         archive_name: "xmrig-6.26.0-macos-arm64.tar.gz",
         archive_sha256: "6ae4eb4216e99a201ae9a3d2c3a7c275207c5165cfc25da1f3d735d6c4829c18",
@@ -95,9 +110,9 @@ fn platform_xmrig_release() -> Option<ApprovedMinerRelease> {
 }
 
 #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
-fn platform_xmrig_release() -> Option<ApprovedMinerRelease> {
+fn platform_xmrig_release(profile_id: &'static str) -> Option<ApprovedMinerRelease> {
     Some(ApprovedMinerRelease {
-        profile_id: "xmrig_randomx",
+        profile_id,
         version: XMRIG_VERSION,
         archive_name: "xmrig-6.26.0-windows-x64.zip",
         archive_sha256: "bba8097cb37d9b458a1cb1137876b27cde6740d17fe4ccbc086ba07d87d9e147",
@@ -156,14 +171,14 @@ fn platform_lolminer_release(_profile_id: &'static str) -> Option<ApprovedMinerR
     all(target_os = "macos", target_arch = "aarch64"),
     all(target_os = "windows", target_arch = "x86_64")
 )))]
-fn platform_xmrig_release() -> Option<ApprovedMinerRelease> {
+fn platform_xmrig_release(_profile_id: &'static str) -> Option<ApprovedMinerRelease> {
     None
 }
 
 pub fn validate_release_metadata(release: &ApprovedMinerRelease) -> Result<(), &'static str> {
     let (expected_version, expected_base_url) = match release.profile_id {
-        "xmrig_randomx" => (XMRIG_VERSION, XMRIG_RELEASE_BASE_URL),
-        "lolminer_blake3" | "lolminer_etchash" | "lolminer_octopus" => {
+        "xmrig_randomx" | "xmrig_custom" => (XMRIG_VERSION, XMRIG_RELEASE_BASE_URL),
+        profile if profile.starts_with("lolminer_") => {
             (LOLMINER_VERSION, LOLMINER_RELEASE_BASE_URL)
         }
         _ => return Err("approved_miner_release_invalid"),

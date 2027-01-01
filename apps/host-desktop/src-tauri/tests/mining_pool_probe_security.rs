@@ -50,6 +50,18 @@ fn tls_probe_is_fail_closed_before_network_access() {
     // without a certificate-verifying transport.
     let endpoint = MiningPoolEndpoint::parse("stratum+ssl://localhost:1").unwrap();
     assert!(endpoint.requires_tls);
+
+    // A server that does not speak TLS is reachable, yet never accepted as a TLS pool.
+    let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = server.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        use std::io::Write;
+        for mut stream in server.incoming().flatten() {
+            let _ = stream.write_all(b"not a certificate");
+        }
+    });
+    assert!(probe_pool_connection(&format!("stratum+tcp://127.0.0.1:{port}"), 1_000).is_ok());
+    assert!(probe_pool_connection(&format!("stratum+ssl://127.0.0.1:{port}"), 1_000).is_err());
 }
 
 #[test]

@@ -3,7 +3,7 @@
  "dataLicense": "CC0-1.0",
  "SPDXID": "SPDXRef-DOCUMENT",
  "name": "gpubnb-zero-royalty-registry",
- "documentNamespace": "https://github.com/khemisset18/gpubnb/compliance/license-registry/cd3ca466-274b-5015-811e-8e33262e8f6c",
+ "documentNamespace": "https://github.com/khemisset18/gpubnb/compliance/license-registry/d0fc6e8c-12af-5628-8b4f-67b6eb8dc305",
  "creationInfo": {
   "created": "2026-12-13T00:00:00Z",
   "creators": [
@@ -21517,8 +21517,8 @@
   {
    "SPDXID": "SPDXRef-C1297",
    "name": "ws",
-   "versionInfo": "7.5.14",
-   "downloadLocation": "https://registry.npmjs.org/ws/-/ws-7.5.14.tgz",
+   "versionInfo": "7.5.16",
+   "downloadLocation": "https://registry.npmjs.org/ws/-/ws-7.5.16.tgz",
    "filesAnalyzed": false,
    "licenseConcluded": "NOASSERTION",
    "licenseDeclared": "MIT",
@@ -21526,7 +21526,7 @@
    "checksums": [
     {
      "algorithm": "SHA256",
-     "checksumValue": "64e7e02ddd98d39a90ced6c9301a4b580102ee1849512fa6cf16c8a5506884bf"
+     "checksumValue": "47c6d8820c8477d0f525e03d1ab0e32728f3409761ee9fd4b0939b6a1f63ae59"
     }
    ],
    "comment": "GPUbnb OPEN_ZERO_ROYALTY: ALLOWED"

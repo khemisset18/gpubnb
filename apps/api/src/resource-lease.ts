@@ -31,6 +31,16 @@ export type LeaseMutationResult =
   | { accepted: true; ttlMs: number }
   | { accepted: false; reason: 'MISSING' | 'STALE_LEASE' };
 
+// Hosts remember the highest fence they have seen and refuse anything lower. The free
+// Redis keeps nothing when it restarts, so a plain counter would begin again at 1 and
+// every Host would refuse its rentals. The fence therefore never stays below the clock
+// (seconds), which needs no storage; INCR still separates two leases of one second.
+export const FENCE_FLOOR_SCRIPT = `
+local fenceFloor = redis.call('TIME')[1]
+if tonumber(redis.call('GET', KEYS[2])) < tonumber(fenceFloor) then
+  redis.call('SET', KEYS[2], fenceFloor)
+end`;
+
 const ACQUIRE_SCRIPT = `
 local currentLeaseId = redis.call('HGET', KEYS[1], 'leaseId')
 if currentLeaseId then
@@ -44,6 +54,7 @@ if currentLeaseId then
   return {0, currentLeaseId, currentFence, redis.call('PTTL', KEYS[1])}
 end
 redis.call('INCR', KEYS[2])
+${FENCE_FLOOR_SCRIPT}
 local fencingToken = redis.call('GET', KEYS[2])
 redis.call('HSET', KEYS[1],
   'holderId', ARGV[1],

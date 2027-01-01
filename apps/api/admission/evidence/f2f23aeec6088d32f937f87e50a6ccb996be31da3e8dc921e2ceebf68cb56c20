@@ -1,0 +1,132 @@
+{
+ "date": "2027-01-01",
+ "image": "ghcr.io/khemisset18/gpubnb-gaming@sha256:32e2dd6f8d995f9d893a1fedaa79ddd3de62211353e2c07948e71dbe1d45f982",
+ "sourceCommit": "4e806f343194e401debf6f30603457efea5b7f61",
+ "gpu": "NVIDIA GeForce GTX 1650",
+ "driver": "610.91",
+ "vramMiB": 4096,
+ "script": "apps/api/test/physical/free-compute-two-accounts.ts developer (SPACES=gaming; UPLOAD_KBIT=15000; DIRECT_LINK_LIB)",
+ "scope": "local API, database, agent and browser all on the owner computer; two test accounts; direct link between two programs of the same computer; not over the Internet",
+ "runs": [
+  {
+   "space": "gaming",
+   "rental": "first, accepted by the owner",
+   "leasedCardDraws": true,
+   "internetOpen": true,
+   "homeNetworkClosed": true,
+   "browserSecondsToDesktop": 19,
+   "launcherWindowShown": true,
+   "freeGameSecondsToScreen": 0,
+   "soundStarted": true,
+   "spaceGuardAndFilesErased": true,
+   "cardReleased": true,
+   "pictureFormat": "VP9",
+   "direct": {
+    "imagesPerSecond": [
+     51,
+     51,
+     55,
+     42,
+     42,
+     53,
+     56,
+     54
+    ],
+    "answerMs": [
+     7,
+     8,
+     8,
+     12,
+     15,
+     7,
+     9,
+     27
+    ],
+    "siteMegabytesAnHour": 3.8
+   },
+   "siteStopped21Seconds": {
+    "imagesPerSecond": [
+     43,
+     48,
+     47,
+     36,
+     46,
+     31,
+     48,
+     50,
+     52,
+     49
+    ]
+   },
+   "directLinkCutBackAfterSeconds": 9,
+   "rescueBySiteAfterSeconds": 2,
+   "directLinkAfterRescue": "opened again by the page's button"
+  },
+  {
+   "space": "compute",
+   "exampleResult": "4096 additions computed on the GPU and verified",
+   "cardReleased": true
+  }
+ ],
+ "differenceWithPreviousImage": "same 592 packages and versions; steady.js, picture.py and gpubnb_flow.py changed",
+ "notTested": [
+  "this image over the Internet",
+  "the direct link between two computers with this image",
+  "Steam and Muck with this image",
+  "the larger game storage in a rental",
+  "real gamepad",
+  "Windows games with this image"
+ ],
+ "payments": 0,
+ "comparison": {
+  "note": "computer still hot from mining; previous image then this one, one run each",
+  "previousImage": {
+   "imagesPerSecond": [
+    27,
+    57,
+    55,
+    57,
+    54,
+    53,
+    50,
+    55
+   ],
+   "siteStopped": [
+    36,
+    50,
+    33,
+    36,
+    37,
+    38,
+    44,
+    56,
+    44,
+    53
+   ]
+  },
+  "thisImage": {
+   "imagesPerSecond": [
+    57,
+    40,
+    57,
+    58,
+    56,
+    53,
+    55,
+    55
+   ],
+   "siteStopped": [
+    52,
+    44,
+    53,
+    53,
+    56,
+    53,
+    37,
+    51,
+    55,
+    58
+   ]
+  }
+ }
+}

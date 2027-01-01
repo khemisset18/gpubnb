@@ -30,8 +30,9 @@ espace est parfois refusé ; le bouton du jeu libre réessaie. Carte refusée si
 
 ## Liaison directe
 
-Éteinte par défaut. Le propriétaire l'autorise avec `"gamingDirectLink": true` dans la configuration du Host ; le locataire
-clique ensuite sur « Liaison directe ». Chacun peut alors voir l'adresse Internet de l'autre. L'offre et la réponse passent
+C'est le mode normal pour jouer. Le propriétaire l'autorise avec `"gamingDirectLink": true` dans la configuration du Host ; le
+locataire l'accepte une fois, à l'ouverture. Chacun peut alors voir l'adresse Internet de l'autre. Si elle est refusée ou
+impossible, l'image passe par le site, allégée à 2,5 Mbit/s et dans la limite d'une part mensuelle. L'offre et la réponse passent
 par le relais, qui sait déjà qui est le locataire ; les adresses privées du propriétaire (box, Docker, VPN) sont refusées
 dans l'offre et retirées de la réponse, sauf celle du PC lui-même, utile entre deux PC de la même maison. Un serveur STUN
 public (Cloudflare) indique à chacun son adresse. `aiortc` (BSD) est installé sans PyAV, donc sans FFmpeg ni x264.
