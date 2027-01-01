@@ -1,59 +1,41 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { MINING_PROFILE_CATALOG } from '../src/mining-profile-catalog.js';
 
 const webRoot = path.resolve(process.cwd(), '../web');
 
-test('owner mining page exposes rental-first controls', async () => {
-  const html = await readFile(path.join(webRoot, 'mining.html'), 'utf8');
-  assert.match(html, /Location avant minage/);
-  assert.match(html, /data-mining-machine/);
-  assert.match(html, /data-mining-resources/);
-  assert.match(html, /Commission GPUbnb\s*:\s*0 %/i);
-  assert.doesNotMatch(html, /commission\s*1 %/i);
-  assert.match(html, /Pool personnel\s*:\s*aucune commission GPUbnb/i);
-  assert.match(html, /Reprise automatique désactivée par défaut/);
-  assert.match(html, /mining\.js/);
-});
-
-test('mining UI uses owner-only API routes and optimistic concurrency', async () => {
-  const script = await readFile(path.join(webRoot, 'mining.js'), 'utf8');
-  assert.match(script, /request\('\/machines\/mine'\)/);
-  assert.match(script, /\/mining-resources/);
-  assert.match(script, /expectedVersion/);
-  assert.match(script, /method:'PUT'/);
-  assert.match(script, /activeRentalId\|\|resource\.quarantined/);
-  assert.match(script, /autoResumeAfterRental:mode==='DISABLED'\?false/);
-});
-
-test('mining UI never asks owners for a raw pool password', async () => {
-  const html = await readFile(path.join(webRoot, 'mining.html'), 'utf8');
-  const script = await readFile(path.join(webRoot, 'mining.js'), 'utf8');
-  assert.doesNotMatch(html, /type=["']password["']/i);
-  assert.match(script, /Référence du secret/);
-  assert.match(script, /Ne saisissez jamais un mot de passe brut/);
-  assert.match(script, /ownerPoolSecretRef/);
-});
-
-test('dashboard links to mining without claiming the runtime is production-ready', async () => {
+test('the web site has no mining page: mining is set in GPUbnb Host only', async () => {
+  await assert.rejects(access(path.join(webRoot, 'mining.html')));
+  await assert.rejects(access(path.join(webRoot, 'mining.js')));
+  for (const file of (await readdir(webRoot)).filter((name) => /\.(html|js)$/.test(name))) {
+    assert.doesNotMatch(await readFile(path.join(webRoot, file), 'utf8'), /mining\.(html|js)/, file);
+  }
   const dashboard = await readFile(path.join(webRoot, 'dashboard.html'), 'utf8');
-  assert.match(dashboard, /href="mining\.html"/);
   assert.match(dashboard, /Expérimental sécurisé/);
   assert.match(dashboard, /désactivé par défaut/);
   assert.doesNotMatch(dashboard, /Minage.*Fonctionnel/s);
 });
 
-test('mining UI offers exactly the API-enabled profiles, with their miner fees', async () => {
-  const { MINING_PROFILE_CATALOG } = await import('../src/mining-profile-catalog.js');
-  const script = await readFile(path.join(webRoot, 'mining.js'), 'utf8');
-  const offered = [...script.matchAll(/\{id:'([a-z0-9_]+)'/g)].map((match) => match[1]).sort();
-  const enabled = MINING_PROFILE_CATALOG.filter((profile) => profile.enabled).map((profile) => profile.id).sort();
-  assert.deepEqual(offered, enabled);
-  for (const profile of MINING_PROFILE_CATALOG.filter((p) => p.enabled)) {
-    assert.match(script, new RegExp(`id:'${profile.id}'[^}]*fee:${profile.minerDevFeePercent}[,}]`), profile.id);
+test('GPUbnb Host offers exactly the enabled profiles, with their miner fees and the ASIC warning', async () => {
+  const app = await readFile(path.resolve(process.cwd(), '../host-desktop/src/main.ts'), 'utf8');
+  const offered = [...app.matchAll(/^  \{ symbol: '([A-Z]+)'.*?profileId: '([a-z0-9_]+)'(.*)\},$/gm)];
+  const enabled = MINING_PROFILE_CATALOG.filter((profile) => profile.enabled);
+  assert.deepEqual(offered.map((row) => row[2]).sort(), enabled.map((profile) => profile.id).sort());
+  for (const profile of enabled) {
+    const [, symbol, , rest] = offered.find((row) => row[2] === profile.id)!;
+    assert.equal(symbol, profile.cryptocurrency);
+    assert.match(rest!, new RegExp(`minerFee: ${profile.minerDevFeePercent}[, ]`), profile.id);
+    assert.equal(/asic: true/.test(rest!), profile.asicDominated === true, profile.id);
   }
-  assert.doesNotMatch(script, /GPUBNB_MANAGED'\?' selected':''}>Pool GPUbnb/);
-  assert.doesNotMatch(script, /commission 1 %/);
-  assert.doesNotMatch(script, /FLUX/);
+  // Every owner brings their own pool, and their own coins never enter the GPUbnb catalogue.
+  assert.deepEqual([...app.matchAll(/stratum\+\w+:\/\/[a-z0-9.-]+:\d+/g)].map(([url]) => url), ['stratum+tls://pool.example.com:443', 'stratum+tcp://autre-pool.example.com:3333']);
+  assert.match(app, /GPUbnb ne fournit aucun pool/);
+  // Owner decision: the heat limit from 75 to 95 C stays in every Host. It was lost once.
+  assert.match(app, /id="mining-thermal-limit" type="range" min="75" max="95"/);
+  assert.match(app, /invoke\('set_mining_thermal_limit'/);
+  assert.match(app, /activeView === 'custom' \? customCoins\(\) : MINING_CATALOG/);
+  assert.match(app, /Commission GPUbnb : 0 %/);
+  assert.doesNotMatch(app, /type=["']password["']/i);
 });

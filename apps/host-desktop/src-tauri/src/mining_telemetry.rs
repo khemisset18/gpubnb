@@ -13,6 +13,13 @@ pub struct MiningTelemetry {
     pub device_name: Option<String>,
     pub hashrate: Option<f64>,
     pub hashrate_unit: Option<String>,
+    /// Mean of the last ten minutes or so, heat pauses included.
+    pub average_hashrate: Option<f64>,
+    /// Work per watt, in `hashrate_unit` per watt.
+    pub efficiency: Option<f64>,
+    pub fan_percent: Option<f64>,
+    pub rejected_shares: Option<u64>,
+    pub pool_latency_ms: Option<u64>,
     pub accepted_shares: Option<u64>,
     pub stale_shares: Option<u64>,
     pub hardware_errors: Option<u64>,
@@ -25,13 +32,19 @@ pub struct MiningTelemetry {
 pub fn read(profile_id: &str) -> Result<MiningTelemetry, &'static str> {
     let root = miner_paths::approved_miner_root()?;
     let log = read_tail(&root.join("logs").join("miner-stdout.log"))?;
-    Ok(if profile_id == "xmrig_randomx" {
-        parse_xmrig(&log)
-    } else if profile_id.starts_with("lolminer_") {
-        parse_lolminer(&log)
-    } else {
-        MiningTelemetry::default()
-    })
+    // An owner's own program may be one of the two miners understood here.
+    let personal = profile_id == "personal_miner";
+    Ok(
+        if profile_id.starts_with("xmrig_") || (personal && log.contains("* ABOUT")) {
+            parse_xmrig(&log)
+        } else if profile_id.starts_with("lolminer_")
+            || (personal && log.contains("Setup Miner..."))
+        {
+            parse_lolminer(&log)
+        } else {
+            MiningTelemetry::default()
+        },
+    )
 }
 
 fn read_tail(path: &Path) -> Result<String, &'static str> {
@@ -61,14 +74,40 @@ fn parse_lolminer(log: &str) -> MiningTelemetry {
         pool_connected: session.contains("Authorized worker:") || session.contains("Connected to:"),
         ..MiningTelemetry::default()
     };
+    let mut unit = "MH/s".to_owned();
+    let mut averages = Vec::new();
     for line in session.lines() {
         let clean = strip_ansi(line);
+        if let Some(value) = clean.trim().strip_prefix("Average speed (15s):") {
+            averages.extend(
+                value
+                    .split_whitespace()
+                    .next()
+                    .and_then(|v| v.parse::<f64>().ok()),
+            );
+        }
+        if clean.contains("A/S/Hw") {
+            if let Some(name) = clean.split_whitespace().next() {
+                unit = name.replace("h/s", "H/s");
+            }
+        }
+        // With several cards the line `Total` replaces what the first card alone gave.
+        let total: Vec<&str> = clean.split_whitespace().collect();
+        if let ["Total", speed, _, shares, _, _, power, ..] = total.as_slice() {
+            telemetry.hashrate = speed.parse().ok().or(telemetry.hashrate);
+            telemetry.power_watts = power.parse().ok().or(telemetry.power_watts);
+            if let Some((accepted, stale, hardware)) = parse_shares(shares) {
+                telemetry.accepted_shares = Some(accepted);
+                telemetry.stale_shares = Some(stale);
+                telemetry.hardware_errors = Some(hardware);
+            }
+        }
         if let Some(value) = clean.strip_prefix("Statistics (") {
             if let Some((_, uptime)) = value.split_once("Uptime:") {
                 telemetry.uptime_seconds = parse_uptime(uptime.trim());
             }
         }
-        if !clean.trim_start().starts_with("GPU 0 ") {
+        if total.len() < 2 || total[0] != "GPU" || total[1].parse::<u8>().is_err() {
             continue;
         }
         let fields: Vec<&str> = clean.split_whitespace().collect();
@@ -83,16 +122,31 @@ fn parse_lolminer(log: &str) -> MiningTelemetry {
         }
         telemetry.device_name = Some(fields[2..share_index - 2].join(" "));
         telemetry.hashrate = fields[share_index - 2].parse().ok();
-        telemetry.hashrate_unit = Some("MH/s".into());
+        telemetry.hashrate_unit = Some(unit.clone());
         if let Some((accepted, stale, hardware)) = parse_shares(fields[share_index]) {
             telemetry.accepted_shares = Some(accepted);
             telemetry.stale_shares = Some(stale);
             telemetry.hardware_errors = Some(hardware);
         }
         telemetry.power_watts = fields[share_index + 3].parse().ok();
-        telemetry.temperature_celsius = fields[share_index + 6].parse().ok();
+        // The hottest card decides.
+        telemetry.temperature_celsius = fields[share_index + 6]
+            .parse()
+            .ok()
+            .into_iter()
+            .chain(telemetry.temperature_celsius.filter(|_| fields[1] != "0"))
+            .reduce(f64::max);
+        telemetry.fan_percent = fields.get(share_index + 7).and_then(|fan| fan.parse().ok());
         telemetry.available = telemetry.hashrate.is_some();
     }
+    let recent = &averages[averages.len().saturating_sub(40)..];
+    if !recent.is_empty() {
+        telemetry.average_hashrate = Some(recent.iter().sum::<f64>() / recent.len() as f64);
+    }
+    telemetry.efficiency = telemetry
+        .hashrate
+        .zip(telemetry.power_watts.filter(|watts| *watts > 0.0))
+        .map(|(speed, watts)| speed / watts);
     telemetry
 }
 
@@ -108,19 +162,29 @@ fn parse_xmrig(log: &str) -> MiningTelemetry {
             telemetry.device_name = cpu.split(" (1)").next().map(str::trim).map(str::to_owned);
         }
         if clean.contains("accepted (") {
-            if let Some(value) = clean
+            if let Some((accepted, rest)) = clean
                 .split("accepted (")
                 .nth(1)
-                .and_then(|part| part.split('/').next())
+                .and_then(|part| part.split_once('/'))
             {
-                telemetry.accepted_shares = value.parse().ok();
+                telemetry.accepted_shares = accepted.parse().ok();
+                telemetry.rejected_shares =
+                    rest.split(')').next().and_then(|value| value.parse().ok());
             }
+            telemetry.pool_latency_ms = clean
+                .rsplit_once('(')
+                .and_then(|(_, part)| part.split_once(" ms"))
+                .and_then(|(value, _)| value.trim().parse().ok());
         }
         if let Some(speed) = clean.split("speed 10s/60s/15m").nth(1) {
-            telemetry.hashrate = speed
+            let speeds: Vec<Option<f64>> = speed
                 .split_whitespace()
-                .next()
-                .and_then(|value| value.parse().ok());
+                .take(3)
+                .map(|value| value.parse().ok())
+                .collect();
+            telemetry.hashrate = speeds.first().copied().flatten();
+            // The longest mean available: fifteen minutes, then one.
+            telemetry.average_hashrate = speeds.iter().skip(1).rev().find_map(|speed| *speed);
             telemetry.hashrate_unit = Some("H/s".into());
             telemetry.available = telemetry.hashrate.is_some();
         }
@@ -186,6 +250,31 @@ mod tests {
         assert_eq!(telemetry.power_watts, Some(19.7));
         assert_eq!(telemetry.uptime_seconds, Some(420));
         assert!(telemetry.pool_connected);
+    }
+
+    #[test]
+    fn reads_units_totals_and_means_of_several_cards() {
+        let log = "Setup Miner...\nAverage speed (15s): 10.0 Sol/s\nAverage speed (15s): 20.0 Sol/s\n      Name  Speed  Pool  Shares   Best    Eff.  Power  CCLK  MCLK  Core  Fan\n      Sol/s  Sol/s  A/S/Hw  Share  Sol/s/W      W   MHz   MHz  Temp  Pct\nGPU 0 A 10.0 0.00 1/0/0 0.0 1.0 10.0 300 6000 60 40\nGPU 1 B 30.0 0.00 2/1/0 0.0 1.0 30.0 300 6000 70 50\nTotal 40.0 0.00 3/1/0 0.0 1.0 40.0\n";
+        let telemetry = parse_lolminer(log);
+        assert_eq!(telemetry.hashrate_unit.as_deref(), Some("Sol/s"));
+        assert_eq!(telemetry.hashrate, Some(40.0));
+        assert_eq!(telemetry.accepted_shares, Some(3));
+        assert_eq!(telemetry.power_watts, Some(40.0));
+        assert_eq!(telemetry.average_hashrate, Some(15.0));
+        assert_eq!(telemetry.efficiency, Some(1.0));
+        assert_eq!(telemetry.fan_percent, Some(50.0));
+    }
+
+    #[test]
+    fn reads_rejected_shares_and_delay_of_xmrig() {
+        let log = "* ABOUT XMRig\ncpu accepted (9/1) diff 20000 (85 ms)\nminer speed 10s/60s/15m 716.0 651.5 640.0 H/s max 800 H/s\n";
+        let telemetry = parse_xmrig(log);
+        assert_eq!(
+            (telemetry.accepted_shares, telemetry.rejected_shares),
+            (Some(9), Some(1))
+        );
+        assert_eq!(telemetry.pool_latency_ms, Some(85));
+        assert_eq!(telemetry.average_hashrate, Some(640.0));
     }
 
     #[test]

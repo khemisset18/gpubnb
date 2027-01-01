@@ -80,6 +80,12 @@ const RULES: Readonly<Record<string, Rule>> = {
   ALPH: structural(/^[1-9A-HJ-NP-Za-km-z]{40,120}$/),
   // Conflux CIP-37 base32 address on the main network.
   CFX: structural(/^cfx:(?:type\.[a-z]+:)?[abcdefghjkmnprstuvwxyz0-9]{42}$/i),
+  // Radiant kept Bitcoin's format: Base58Check, version 0 (1…) or 5 (3…).
+  RXD: base58Check([0, 5], /^[13]/),
+  // Nexa: CashAddr on the main network. GPUbnb Host verifies its checksum.
+  NEXA: structural(/^nexa:[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{40,}$/),
+  // Tari: Base58, main network (first character 1). GPUbnb Host verifies its checksum.
+  XTM: structural(/^1[1-9A-HJ-NP-Za-km-z]{44,442}$/),
   // Ravencoin: Base58Check, P2PKH version 60 (R…) or P2SH version 122 (r…).
   RVN: base58Check([60, 122], /^[Rr]/),
   // Ergo: Base58, main-network P2PK addresses start with 9 (51 characters).

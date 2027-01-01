@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const webRoot=path.resolve(process.cwd(),'../web');
 const repoRoot=path.resolve(process.cwd(),'../..');
-const pages=['dashboard.html','host-install.html','machines.html','listings.html','bookings.html','revenues.html','mining.html'];
+const pages=['dashboard.html','host-install.html','machines.html','listings.html','bookings.html','revenues.html'];
 
 test('portal pages expose accessible navigation and real targets',async()=>{
   for(const page of pages){

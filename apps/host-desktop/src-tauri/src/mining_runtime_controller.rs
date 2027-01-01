@@ -68,6 +68,17 @@ impl MiningRuntimeController {
         Self::from_coordinator(coordinator)
     }
 
+    /// True when mining was locked because of what was found, or could not be checked, when the
+    /// application opened: worth looking again before telling the owner to restart it.
+    #[cfg_attr(not(feature = "desktop-runtime"), allow(dead_code))]
+    pub fn locked_at_startup(&self) -> bool {
+        let snapshot = self.coordinator.snapshot();
+        snapshot.state == CoordinatedGpuState::Quarantined
+            && snapshot
+                .last_error
+                .is_some_and(|error| error.starts_with("reconciliation_"))
+    }
+
     pub fn set_owner_consent(
         &mut self,
         consent: MiningConsent,
@@ -119,6 +130,13 @@ impl MiningRuntimeController {
         self.coordinator
             .confirm_owner_mining_stopped(process_exited)?;
         Ok(self.reconcile("owner_mining_stopped_and_verified"))
+    }
+
+    #[cfg_attr(not(feature = "desktop-runtime"), allow(dead_code))]
+    pub fn recover_after_miner_exit(&mut self) {
+        self.coordinator.recover_after_miner_exit();
+        // The stopped miner's order must not hide the new one.
+        self.last_emitted = None;
     }
 
     #[cfg_attr(not(feature = "desktop-runtime"), allow(dead_code))]

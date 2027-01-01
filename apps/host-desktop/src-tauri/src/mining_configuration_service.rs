@@ -40,6 +40,7 @@ impl MiningConfigurationService {
     ) -> Result<MiningConfigurationView, &'static str> {
         authorize_configuration_change(actor)?;
         self.require_revision(expected_revision)?;
+        configuration.check_wallet()?;
         self.store.save(configuration)?;
         self.view(0)
     }

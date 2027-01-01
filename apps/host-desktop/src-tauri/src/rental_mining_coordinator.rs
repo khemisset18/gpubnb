@@ -231,6 +231,17 @@ impl RentalMiningCoordinator {
         Ok(())
     }
 
+    /// The miner crashed, its process is proven gone and the owner asks for mining again.
+    #[cfg_attr(not(feature = "desktop-runtime"), allow(dead_code))]
+    pub fn recover_after_miner_exit(&mut self) {
+        if self.state == CoordinatedGpuState::Quarantined
+            && self.last_error == Some("miner_process_exited_unexpectedly")
+        {
+            self.state = CoordinatedGpuState::Idle;
+            self.last_error = None;
+        }
+    }
+
     pub fn confirm_rental_ready(
         &mut self,
         exclusive_gpu_access: bool,

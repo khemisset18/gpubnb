@@ -9,11 +9,14 @@ mod miner_installer;
 mod miner_paths;
 mod miner_process;
 mod miner_runtime_executor;
+mod mining_account;
 mod mining_configuration;
 mod mining_configuration_commands;
 mod mining_configuration_service;
 mod mining_configuration_store;
 mod mining_configuration_tauri;
+mod mining_handoff;
+mod mining_history;
 mod mining_pool_probe;
 mod mining_runtime_controller;
 mod mining_runtime_tauri;
@@ -34,10 +37,13 @@ use miner_installer::{
     approved_miner_installation_status, install_approved_miner_from_downloads,
     MinerInstallationSnapshot, MinerInstallationStatus,
 };
+#[cfg(feature = "desktop-runtime")]
+use miner_process::personal_programs::CustomMinerChoices;
 use mining_configuration_tauri::{
     mining_configuration_clear, mining_configuration_get, mining_configuration_save,
     mining_configuration_test_connection, MiningConfigurationState,
 };
+use mining_handoff::{Handoff, Step};
 #[cfg(test)]
 use mining_runtime_controller::MiningRuntimeController;
 use mining_runtime_tauri::{MiningRuntimeExecution, MiningRuntimeSnapshot, MiningRuntimeState};
@@ -149,7 +155,7 @@ impl Readiness {
     }
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct AppState {
     lifecycle: HostLifecycle,
 }
@@ -278,10 +284,16 @@ fn build_status(
     orchestration: OrchestrationSnapshot,
     mining_runtime: CoordinatorSnapshot,
 ) -> HostStatus {
-    let diagnostic = collect_native_diagnostic();
     let pairing = pairing_configuration();
-    let agent = agent_bridge::status();
-    let protections = agent_bridge::protections();
+    // Each of these starts programs and can take seconds, more just after Windows opens.
+    let (diagnostic, agent, protections) = std::thread::scope(|scope| {
+        let diagnostic = scope.spawn(collect_native_diagnostic);
+        let agent = scope.spawn(agent_bridge::status);
+        let protections = agent_bridge::protections();
+        (diagnostic.join(), agent.join(), protections)
+    });
+    let diagnostic = diagnostic.unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+    let agent = agent.unwrap_or_else(|panic| std::panic::resume_unwind(panic));
     let readiness = Readiness::from_evidence(&diagnostic, &protections);
     let account_detail = if let Some(machine_id) = agent.machine_id.as_deref() {
         format!("Machine associée : {machine_id}")
@@ -432,46 +444,47 @@ fn ensure_owner_mining_allowed(state: &AppState) -> Result<(), &'static str> {
     Ok(())
 }
 
+// Every command below is `(async)`: it runs outside the thread that draws the window, which would
+// otherwise freeze while a program is started.
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn host_status(
     state: tauri::State<'_, Mutex<AppState>>,
     gateway: tauri::State<'_, Mutex<OrchestrationGateway>>,
     mining: tauri::State<'_, MiningRuntimeState>,
 ) -> Result<HostStatus, &'static str> {
-    let state = state.lock().map_err(|_| "state_unavailable")?;
-    let mut gateway = gateway
-        .lock()
-        .map_err(|_| "orchestration_state_unavailable")?;
-    Ok(build_status(
-        &state,
-        read_orchestration(&mut gateway)?,
-        mining.snapshot()?,
-    ))
+    // The checks below are slow: nothing else (an emergency stop, above all) may wait for them.
+    let state = state.lock().map_err(|_| "state_unavailable")?.clone();
+    let orchestration = read_orchestration(
+        &mut *gateway
+            .lock()
+            .map_err(|_| "orchestration_state_unavailable")?,
+    )?;
+    Ok(build_status(&state, orchestration, mining.snapshot()?))
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn local_agent_status() -> AgentStatus {
     agent_bridge::status()
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn link_local_agent(code: String) -> Result<AgentStatus, String> {
     agent_bridge::link(&code)
 }
 
 /// Windows <-> GPUbnb OS switch (boot_switch.rs): the owner's choices.
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn boot_switch_settings_get() -> Result<boot_switch::BootSwitchSettings, &'static str> {
     let dir = boot_switch::data_dir().ok_or("boot_switch_unavailable")?;
     Ok(boot_switch::load_settings(&dir))
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn boot_switch_settings_save(
     settings: boot_switch::BootSwitchSettings,
 ) -> Result<(), &'static str> {
@@ -482,7 +495,7 @@ fn boot_switch_settings_save(
 /// Called every few seconds by the UI: reports the person's presence to the
 /// agent service and returns the switch it is asking about, if any.
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn boot_switch_tick() -> Result<Option<boot_switch::BootSwitchRequest>, &'static str> {
     let dir = boot_switch::data_dir().ok_or("boot_switch_unavailable")?;
     boot_switch::tick(&dir, std::time::SystemTime::now())
@@ -518,7 +531,7 @@ fn start_boot_switch_presence(app: tauri::AppHandle) {
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn boot_switch_answer(key: String, value: String) -> Result<(), &'static str> {
     boot_switch::set_answer(&key, &value)?;
     let dir = boot_switch::data_dir().ok_or("boot_switch_unavailable")?;
@@ -529,7 +542,7 @@ fn boot_switch_answer(key: String, value: String) -> Result<(), &'static str> {
 /// the agent (system/GPUbnb/user application/unknown). Read-only: this never
 /// closes anything on its own.
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn gpu_release_list() -> Result<serde_json::Value, String> {
     agent_bridge::gpu_release_list()
 }
@@ -538,13 +551,13 @@ fn gpu_release_list() -> Result<serde_json::Value, String> {
 /// escalates to a forced termination - see gpu_process_release.py for the
 /// full protection and revalidation logic this delegates to.
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn gpu_release_close(pid: u32) -> Result<serde_json::Value, String> {
     agent_bridge::gpu_release_close(pid)
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn orchestration_status(
     gateway: tauri::State<'_, Mutex<OrchestrationGateway>>,
 ) -> Result<OrchestrationSnapshot, &'static str> {
@@ -555,7 +568,7 @@ fn orchestration_status(
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn mining_runtime_status(
     mining: tauri::State<'_, MiningRuntimeState>,
 ) -> Result<MiningRuntimeSnapshot, &'static str> {
@@ -563,13 +576,13 @@ fn mining_runtime_status(
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn approved_miner_status(profile_id: String) -> Result<MinerInstallationStatus, &'static str> {
     approved_miner_installation_status(&profile_id)
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn install_approved_miner(
     profile_id: String,
     consent_confirmed: bool,
@@ -578,36 +591,242 @@ fn install_approved_miner(
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn set_idle_mining_mode(
     consent: MiningConsent,
     state: tauri::State<'_, Mutex<AppState>>,
     mining: tauri::State<'_, MiningRuntimeState>,
     configuration: tauri::State<'_, MiningConfigurationState>,
+    handoff: tauri::State<'_, Mutex<Handoff>>,
 ) -> Result<MiningRuntimeExecution, &'static str> {
     let state = state.lock().map_err(|_| "state_unavailable")?;
     ensure_owner_mining_allowed(&state)?;
     drop(state);
+    let mut handoff = handoff.lock().map_err(|_| "state_unavailable")?;
+    if consent == MiningConsent::Disabled {
+        handoff.set_wanted(false);
+    }
     mining.set_owner_consent(consent, &configuration)
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn start_idle_mining(
     state: tauri::State<'_, Mutex<AppState>>,
     mining: tauri::State<'_, MiningRuntimeState>,
     configuration: tauri::State<'_, MiningConfigurationState>,
     thermal_safety: tauri::State<'_, MiningThermalSafetyState>,
+    handoff: tauri::State<'_, Mutex<Handoff>>,
 ) -> Result<MiningRuntimeExecution, &'static str> {
     let state = state.lock().map_err(|_| "state_unavailable")?;
     ensure_owner_mining_allowed(&state)?;
     drop(state);
+    let mut handoff = handoff.lock().map_err(|_| "state_unavailable")?;
+    if rental_holds_card() {
+        return Err("rental_has_priority");
+    }
     thermal_safety.ensure_start_allowed()?;
-    mining.start_idle_mining(&configuration)
+    let execution = mining.start_idle_mining(&configuration)?;
+    handoff.set_wanted(true);
+    Ok(execution)
+}
+
+/// Why mining is paused on its own, if it is: a rental, the heat or an unreachable pool.
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn mining_waiting_reason(
+    handoff: tauri::State<'_, Mutex<Handoff>>,
+) -> Result<Option<mining_handoff::Waiting>, &'static str> {
+    handoff
+        .lock()
+        .map_err(|_| "state_unavailable")
+        .map(|handoff| handoff.waiting())
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
+fn custom_miner_choices() -> Result<CustomMinerChoices, &'static str> {
+    miner_process::personal_programs::choices()
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn choose_personal_miner(program: String) -> Result<String, &'static str> {
+    miner_process::personal_programs::choose(&program)
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn open_personal_script(symbol: String) -> Result<String, &'static str> {
+    miner_process::personal_programs::open_script(&symbol)
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn personal_miner_output() -> Result<String, &'static str> {
+    miner_process::personal_programs::last_lines()
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn open_personal_miner_folder() -> Result<(), &'static str> {
+    miner_process::personal_programs::open_folder()
+}
+
+#[cfg(feature = "desktop-runtime")]
+fn rental_holds_card() -> bool {
+    boot_switch::data_dir()
+        .is_some_and(|dir| mining_handoff::rental_holds_card(&mining_handoff::claims_path(&dir)))
+}
+
+/// Gives the card to a rental within two seconds and takes it back afterwards, on its own.
+#[cfg(feature = "desktop-runtime")]
+fn start_mining_handoff(app: tauri::AppHandle) {
+    use tauri::Manager;
+
+    let mut seconds = 0;
+    std::thread::spawn(move || loop {
+        std::thread::sleep(Duration::from_secs(2));
+        let mining = app.state::<MiningRuntimeState>();
+        let handoff = app.state::<Mutex<Handoff>>();
+        let (Ok(now), Ok(process)) = (unix_seconds(), mining.process_snapshot()) else {
+            continue;
+        };
+        let running = process.status == miner_process::MinerProcessStatus::Running;
+        if running {
+            seconds += 2;
+            if seconds >= HISTORY_SECONDS {
+                record_mining_history(&app, now, seconds);
+                seconds = 0;
+            }
+        }
+        let rental = rental_holds_card();
+        let too_hot = !running
+            && app
+                .state::<MiningThermalSafetyState>()
+                .snapshot()
+                .map_or(true, |safety| safety.latched);
+        // Held until the order is carried out: a manual stop can then never be overtaken.
+        let Ok(mut handoff) = handoff.lock() else {
+            continue;
+        };
+        match handoff.observe(now, rental, running, too_hot) {
+            Step::Nothing => {}
+            Step::Stop => {
+                let _ = mining.thermal_safety_stop();
+            }
+            Step::Start => {
+                // Reaching the pool can take seconds: the window must stay usable meanwhile,
+                // so everything is looked at again before the miner really starts.
+                drop(handoff);
+                let reached = test_saved_pool(&app);
+                let handoff = app.state::<Mutex<Handoff>>();
+                let Ok(mut handoff) = handoff.lock() else {
+                    continue;
+                };
+                if handoff.observe(now, rental_holds_card(), false, false) == Step::Start
+                    && reached.and_then(|()| resume_mining(&app)).is_err()
+                {
+                    handoff.start_failed(now);
+                }
+            }
+        }
+    });
+}
+
+#[cfg(feature = "desktop-runtime")]
+const HISTORY_SECONDS: u64 = 60;
+
+#[cfg(feature = "desktop-runtime")]
+fn record_mining_history(app: &tauri::AppHandle, now: u64, seconds: u64) {
+    use tauri::Manager;
+
+    let configuration = app.state::<MiningConfigurationState>();
+    let (Ok(spec), Some(folder)) = (
+        configuration.require_ready_launch_spec(),
+        miner_process::mining_thermal_settings::folder(),
+    ) else {
+        return;
+    };
+    let watts = mining_telemetry::read(&spec.miner_profile_id)
+        .ok()
+        .and_then(|telemetry| telemetry.power_watts);
+    mining_history::add(&folder, now, &spec.cryptocurrency, seconds, watts);
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn mining_history_days() -> Vec<mining_history::MiningDay> {
+    miner_process::mining_thermal_settings::folder()
+        .map(|folder| mining_history::read(&folder))
+        .unwrap_or_default()
+}
+
+/// What the pool of the saved configuration says about the owner's own address.
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn mining_account_status(
+    configuration: tauri::State<'_, MiningConfigurationState>,
+) -> Result<mining_account::MinerAccount, &'static str> {
+    let saved = configuration
+        .get()?
+        .configuration
+        .ok_or("mining_configuration_missing")?;
+    let pool = saved.custom_pool_url.ok_or("custom_pool_url_required")?;
+    mining_account::read(&pool, &saved.cryptocurrency, &saved.wallet_address)
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct MiningConnection {
+    pool_ms: Option<u32>,
+    backup_ms: Option<u32>,
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn mining_connection_status(
+    configuration: tauri::State<'_, MiningConfigurationState>,
+) -> Result<MiningConnection, &'static str> {
+    let saved = configuration
+        .get()?
+        .configuration
+        .ok_or("mining_configuration_missing")?;
+    let delay = |url: Option<String>| url.and_then(|url| mining_pool_probe::latency_ms(&url));
+    Ok(MiningConnection {
+        pool_ms: delay(saved.custom_pool_url),
+        backup_ms: delay(saved.backup_pool_url),
+    })
+}
+
+#[cfg(feature = "desktop-runtime")]
+fn test_saved_pool(app: &tauri::AppHandle) -> Result<(), &'static str> {
+    use tauri::Manager;
+
+    let configuration = app.state::<MiningConfigurationState>();
+    let revision = configuration.get()?.revision;
+    configuration.test_connection(revision).map(|_| ())
+}
+
+#[cfg(feature = "desktop-runtime")]
+fn resume_mining(app: &tauri::AppHandle) -> Result<(), &'static str> {
+    use tauri::Manager;
+
+    ensure_owner_mining_allowed(
+        &*app
+            .state::<Mutex<AppState>>()
+            .lock()
+            .map_err(|_| "state_unavailable")?,
+    )?;
+    let configuration = app.state::<MiningConfigurationState>();
+    let mining = app.state::<MiningRuntimeState>();
+    mining.set_owner_consent(MiningConsent::OwnerPool, &configuration)?;
+    mining.start_idle_mining(&configuration).map(|_| ())
+}
+
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
 fn mining_telemetry_status(
     profile_id: String,
 ) -> Result<mining_telemetry::MiningTelemetry, &'static str> {
@@ -615,7 +834,7 @@ fn mining_telemetry_status(
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn mining_thermal_safety_status(
     state: tauri::State<'_, MiningThermalSafetyState>,
 ) -> Result<MiningThermalSafetySnapshot, &'static str> {
@@ -623,12 +842,23 @@ fn mining_thermal_safety_status(
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn acknowledge_mining_thermal_safety(
     state: tauri::State<'_, MiningThermalSafetyState>,
 ) -> Result<MiningThermalSafetySnapshot, &'static str> {
     let temperature = mining_thermal_guard::read_native_temperature()?;
     state.acknowledge(temperature)?;
+    state.snapshot()
+}
+
+/// The owner of the card decides at which temperature mining stops, from 75 to 95 C.
+#[cfg(feature = "desktop-runtime")]
+#[tauri::command(async)]
+fn set_mining_thermal_limit(
+    stop_celsius: u8,
+    state: tauri::State<'_, MiningThermalSafetyState>,
+) -> Result<MiningThermalSafetySnapshot, &'static str> {
+    state.set_stop_celsius(stop_celsius)?;
     state.snapshot()
 }
 
@@ -645,24 +875,25 @@ fn start_mining_thermal_monitor(app: tauri::AppHandle) {
         if process.status != miner_process::MinerProcessStatus::Running {
             continue;
         }
-        let Ok(temperature) = mining_thermal_guard::read_native_temperature() else {
-            continue;
-        };
         let thermal_safety = app.state::<MiningThermalSafetyState>();
-        if thermal_safety.observe(temperature) == Ok(true) {
+        let must_stop = match mining_thermal_guard::read_native_temperature() {
+            Ok(temperature) => thermal_safety.observe(temperature),
+            Err(_) => thermal_safety.unreadable(),
+        };
+        if must_stop == Ok(true) {
             let _ = mining.thermal_safety_stop();
         }
     });
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn account_pairing_configuration() -> PairingConfiguration {
     pairing_configuration()
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn request_publish(
     state: tauri::State<'_, Mutex<AppState>>,
     gateway: tauri::State<'_, Mutex<OrchestrationGateway>>,
@@ -690,7 +921,7 @@ fn request_publish(
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn set_idle_mining(
     enabled: bool,
     state: tauri::State<'_, Mutex<AppState>>,
@@ -714,15 +945,19 @@ fn set_idle_mining(
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn emergency_stop(
     state: tauri::State<'_, Mutex<AppState>>,
     gateway: tauri::State<'_, Mutex<OrchestrationGateway>>,
     mining: tauri::State<'_, MiningRuntimeState>,
+    handoff: tauri::State<'_, Mutex<Handoff>>,
 ) -> Result<OrchestrationSnapshot, &'static str> {
     let mut state = state.lock().map_err(|_| "state_unavailable")?;
     state.lifecycle = HostLifecycle::EmergencyStopped;
     drop(state);
+    if let Ok(mut handoff) = handoff.lock() {
+        handoff.set_wanted(false);
+    }
     let execution = mining.emergency_stop();
     let mut gateway = gateway
         .lock()
@@ -743,7 +978,7 @@ fn emergency_stop(
 }
 
 #[cfg(feature = "desktop-runtime")]
-#[tauri::command]
+#[tauri::command(async)]
 fn run_setup_action(action_id: String) -> Result<String, String> {
     if action_id.len() > 32 || !action_id.bytes().all(|byte| byte.is_ascii_lowercase()) {
         return Err("invalid_setup_action".into());
@@ -840,9 +1075,11 @@ pub fn run() {
         .manage(Mutex::new(create_gateway()))
         .manage(MiningRuntimeState::default())
         .manage(MiningConfigurationState::default())
-        .manage(MiningThermalSafetyState::default())
+        .manage(MiningThermalSafetyState::from_owner_settings())
+        .manage(Mutex::new(Handoff::default()))
         .setup(|app| {
             start_mining_thermal_monitor(app.handle().clone());
+            start_mining_handoff(app.handle().clone());
             start_boot_switch_presence(app.handle().clone());
             if std::env::args().any(|arg| arg == "--background") {
                 use tauri::Manager;
@@ -863,10 +1100,20 @@ pub fn run() {
             mining_telemetry_status,
             mining_thermal_safety_status,
             acknowledge_mining_thermal_safety,
+            set_mining_thermal_limit,
+            mining_history_days,
+            mining_account_status,
+            mining_connection_status,
             approved_miner_status,
             install_approved_miner,
             set_idle_mining_mode,
             start_idle_mining,
+            mining_waiting_reason,
+            custom_miner_choices,
+            open_personal_miner_folder,
+            choose_personal_miner,
+            personal_miner_output,
+            open_personal_script,
             account_pairing_configuration,
             request_publish,
             set_idle_mining,

@@ -2,7 +2,7 @@
  "schema": 1,
  "ecosystem": "cargo",
  "lock": "Cargo.lock",
- "lockSha256": "7eab89d15e587b2858b77b52d3ddf5316606bb68d1c1db7ce12567168e662301",
+ "lockSha256": "fb3bc018075b48082e2e59a31a1435f451a884fc943cfd5f515b821e7c84bf65",
  "roots": [
   "gpu_escrow"
  ],

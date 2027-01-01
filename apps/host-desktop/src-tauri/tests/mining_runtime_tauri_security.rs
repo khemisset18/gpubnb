@@ -78,26 +78,28 @@ fn emergency_stop_confirms_no_process_is_running() {
 }
 
 #[test]
-fn failed_start_quarantines_the_runtime_without_a_process() {
+fn a_refused_start_leaves_the_card_free_and_can_be_tried_again() {
     let manager = MinerProcessManager::from_approved_root(std::env::temp_dir())
         .expect("temporary directory must be a valid approved root");
     let state =
         MiningRuntimeState::from_executor(MinerRuntimeExecutor::from_process_manager(manager));
     let configuration = MiningConfigurationState::in_memory();
 
-    state
-        .set_owner_consent(
-            rental_mining_coordinator::MiningConsent::OwnerPool,
-            &configuration,
-        )
-        .unwrap();
-    assert!(matches!(
-        state.start_idle_mining(&configuration),
-        Err("mining_configuration_missing")
-    ));
-    assert_eq!(
-        state.snapshot().unwrap().state,
-        rental_mining_coordinator::CoordinatedGpuState::Quarantined
-    );
-    assert!(state.process_snapshot().unwrap().pid.is_none());
+    for _ in 0..2 {
+        state
+            .set_owner_consent(
+                rental_mining_coordinator::MiningConsent::OwnerPool,
+                &configuration,
+            )
+            .unwrap();
+        assert!(matches!(
+            state.start_idle_mining(&configuration),
+            Err("mining_configuration_missing")
+        ));
+        assert_eq!(
+            state.snapshot().unwrap().state,
+            rental_mining_coordinator::CoordinatedGpuState::Idle
+        );
+        assert!(state.process_snapshot().unwrap().pid.is_none());
+    }
 }

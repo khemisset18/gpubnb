@@ -95,11 +95,16 @@ impl MiningRuntimeState {
         consent: MiningConsent,
         configuration: &MiningConfigurationState,
     ) -> Result<MiningRuntimeExecution, &'static str> {
-        let decision = self
-            .controller
-            .lock()
-            .map_err(|_| "mining_runtime_state_unavailable")?
-            .set_owner_consent(consent)?;
+        let decision = {
+            let mut controller = self
+                .controller
+                .lock()
+                .map_err(|_| "mining_runtime_state_unavailable")?;
+            if consent != MiningConsent::Disabled && controller.locked_at_startup() {
+                *controller = MiningRuntimeController::reconciled_at_startup();
+            }
+            controller.set_owner_consent(consent)?
+        };
         let execution = self.execute_decision(decision, configuration)?;
         if consent == MiningConsent::Disabled
             && execution.decision.order == RuntimeOrder::StopMinerForRental
@@ -123,9 +128,7 @@ impl MiningRuntimeState {
             RuntimeOrder::StartApprovedMiner => match configuration.require_ready_launch_spec() {
                 Ok(spec) => Some(spec),
                 Err(error) => {
-                    if let Ok(mut controller) = self.controller.lock() {
-                        let _ = controller.emergency_stop(false);
-                    }
+                    self.settle_failed_start();
                     return Err(error);
                 }
             },
@@ -137,6 +140,10 @@ impl MiningRuntimeState {
         );
         let process = match process_result {
             Ok(process) => process,
+            Err(error) if decision.order == RuntimeOrder::StartApprovedMiner => {
+                self.settle_failed_start();
+                return Err(error);
+            }
             Err(error) => {
                 if let Ok(mut controller) = self.controller.lock() {
                     let _ = controller.emergency_stop(false);
@@ -147,10 +154,35 @@ impl MiningRuntimeState {
         Ok(MiningRuntimeExecution { decision, process })
     }
 
+    /// A start was refused (pool not tested, miner missing...). When no miner process exists the
+    /// card is simply free, and the owner can correct the problem and try again. Otherwise the
+    /// runtime stays locked, as before.
+    fn settle_failed_start(&self) {
+        let no_process = self.process_snapshot().is_ok_and(|process| {
+            process.status != MinerProcessStatus::Running && process.pid.is_none()
+        });
+        if let Ok(mut controller) = self.controller.lock() {
+            let settled = no_process
+                && controller
+                    .set_owner_consent(MiningConsent::Disabled)
+                    .and_then(|_| controller.owner_mining_stopped(true))
+                    .is_ok();
+            if !settled {
+                let _ = controller.emergency_stop(false);
+            }
+        }
+    }
+
     pub fn start_idle_mining(
         &self,
         configuration: &MiningConfigurationState,
     ) -> Result<MiningRuntimeExecution, &'static str> {
+        if self.process_snapshot()?.status != MinerProcessStatus::Running {
+            self.controller
+                .lock()
+                .map_err(|_| "mining_runtime_state_unavailable")?
+                .recover_after_miner_exit();
+        }
         let decision = self
             .controller
             .lock()

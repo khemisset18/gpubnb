@@ -63,12 +63,27 @@ APPROVED_BINARIES: dict[str, dict[str, tuple[str, str]]] = {
         "Windows": ("lolMiner.exe", "45d54e54e0bfcae4f983a8c5db88d1e3fed1618b26d4461c76af8027c4ec4616"),
         "Linux": ("lolMiner", "23c3719c7f949d6074fd3505928116df52de0e95e18a0a9e8c966b276b08e4ee"),
     },
+    "lolminer_nexa": {
+        "Windows": ("lolMiner.exe", "45d54e54e0bfcae4f983a8c5db88d1e3fed1618b26d4461c76af8027c4ec4616"),
+        "Linux": ("lolMiner", "23c3719c7f949d6074fd3505928116df52de0e95e18a0a9e8c966b276b08e4ee"),
+    },
+    "lolminer_radiant": {
+        "Windows": ("lolMiner.exe", "45d54e54e0bfcae4f983a8c5db88d1e3fed1618b26d4461c76af8027c4ec4616"),
+        "Linux": ("lolMiner", "23c3719c7f949d6074fd3505928116df52de0e95e18a0a9e8c966b276b08e4ee"),
+    },
+    "lolminer_sha3x": {
+        "Windows": ("lolMiner.exe", "45d54e54e0bfcae4f983a8c5db88d1e3fed1618b26d4461c76af8027c4ec4616"),
+        "Linux": ("lolMiner", "23c3719c7f949d6074fd3505928116df52de0e95e18a0a9e8c966b276b08e4ee"),
+    },
 }
 
 LOL_ALGORITHMS = {
     "lolminer_blake3": "ALEPH",
     "lolminer_etchash": "ETCHASH",
     "lolminer_octopus": "OCTOPUS",
+    "lolminer_nexa": "NEXA",
+    "lolminer_radiant": "RADIANT",
+    "lolminer_sha3x": "SHA3X",
 }
 
 

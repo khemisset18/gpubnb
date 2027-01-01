@@ -109,6 +109,19 @@ h2 { margin-bottom: 0; font-size: 1.28rem; }
 .catalog-card-heading > div { display: flex; align-items: center; gap: 10px; }
 .catalog-validation { padding: 5px 8px; border-radius: 999px; background: #173b2b; color: #7be6ad; font-size: .68rem; font-weight: 900; white-space: nowrap; }
 .catalog-card h3 { margin: 0; font-size: 1.05rem; }
+.mining-notice { margin: 12px 0; color: #a9b6cc; font-size: .82rem; line-height: 1.45; }
+.mining-notice strong { color: #ffd78a; }
+.mining-notice code { overflow-wrap: anywhere; color: #d7e0f0; }
+.custom-coin-open { margin: 0 0 16px; }
+#custom-coin-form { margin-bottom: 18px; }
+#custom-coin-form .configuration-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+#custom-coin-form select { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid #29364f; border-radius: 12px; background: #0b121e; color: inherit; }
+.mining-page .primary { min-height: 42px; padding: 8px 16px; }
+.thermal-alert[role="status"] strong { display: block; }
+.powershell { width: 100%; margin: 6px 0; padding: 12px; border: 1px solid #33435e; border-radius: 11px; background: #012456; color: #eef3ff; font: .85rem/1.5 Consolas, monospace; resize: vertical; }
+.miner-output { max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.custom-coin-edit, .custom-coin-remove { margin-top: 8px; }
+#custom-coin-form [hidden] { display: none; }
 .coin-symbol { display: grid; place-items: center; min-width: 45px; height: 34px; padding: 0 8px; border-radius: 10px; background: #263e6c; color: #d8e5ff; font-size: .75rem; font-weight: 900; }
 .catalog-state { padding: 5px 8px; border-radius: 999px; background: #263247; color: #bdc9dc; font-size: .7rem; font-weight: 900; white-space: nowrap; }
 .catalog-card.verified .catalog-state { background: #173b2b; color: #7be6ad; }
@@ -252,3 +265,16 @@ h2 { margin-bottom: 0; font-size: 1.28rem; }
 }
 .exchange-page .actions { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 .exchange-log { max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }
+
+.miner-dashboard h3 { margin: 22px 0 0; font-size: 1rem; }
+.miner-advice, .miner-payments { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.miner-advice li { padding: 11px 14px; border-left: 4px solid #4ec98a; border-radius: 10px; background: #101a2a; font-size: .88rem; line-height: 1.45; }
+.miner-advice li.warning { border-color: #e0b45a; }
+.miner-advice li.danger { border-color: #e0705a; }
+.miner-dashboard details { margin-top: 12px; }
+.payout-progress { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: .82rem; }
+.payout-progress progress { flex: 1; height: 10px; accent-color: #6f7dff; }
+#miner-money { align-items: end; margin-top: 14px; }
+.miner-dashboard .performance-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.miner-dashboard .performance-grid dd { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.miner-dashboard .performance-grid small { overflow-wrap: anywhere; }

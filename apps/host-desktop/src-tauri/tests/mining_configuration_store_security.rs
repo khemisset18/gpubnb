@@ -30,6 +30,8 @@ fn configuration(worker_name: &str) -> MiningConfiguration {
         wallet_address: "0x52908400098527886E0F7030069857D2E4169EE7".into(),
         worker_name: worker_name.into(),
         pool_credential_ref: Some("secret_pool_001".into()),
+        custom: None,
+        backup_pool_url: None,
     }
 }
 

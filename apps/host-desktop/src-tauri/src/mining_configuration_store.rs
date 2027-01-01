@@ -1,3 +1,4 @@
+use crate::mining_configuration::custom_miner::CustomMiner;
 use crate::mining_configuration::{
     MiningConfiguration, MiningConfigurationStatus, MiningPerformanceMode, PoolConnectionEvidence,
     PoolMode,
@@ -27,6 +28,8 @@ pub struct MiningConfigurationPublic {
     pub wallet_address: String,
     pub worker_name: String,
     pub has_pool_credential: bool,
+    pub custom: Option<CustomMiner>,
+    pub backup_pool_url: Option<String>,
 }
 
 impl From<&MiningConfiguration> for MiningConfigurationPublic {
@@ -42,6 +45,8 @@ impl From<&MiningConfiguration> for MiningConfigurationPublic {
             wallet_address: configuration.wallet_address.clone(),
             worker_name: configuration.worker_name.clone(),
             has_pool_credential: configuration.pool_credential_ref.is_some(),
+            custom: configuration.custom.clone(),
+            backup_pool_url: configuration.backup_pool_url.clone(),
         }
     }
 }
@@ -187,6 +192,8 @@ mod tests {
             wallet_address: "0x52908400098527886E0F7030069857D2E4169EE7".into(),
             worker_name: worker_name.into(),
             pool_credential_ref: Some("secret_pool_001".into()),
+            custom: None,
+            backup_pool_url: None,
         }
     }
 
