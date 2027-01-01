@@ -160,8 +160,38 @@
             "nvidia-610.91"
           ],
           "evidence": {
-            "sha256": "f2f23aeec6088d32f937f87e50a6ccb996be31da3e8dc921e2ceebf68cb56c20",
-            "uri": "Local run of the published image on the owner computer, 2027-01-01; Gaming and Compute"
+            "sha256": "e3ad1e6769378e61b2b26681be670b949de33163eb37c4b9ee0d74d8353f1f77",
+            "uri": "Local run of the published image on the owner computer, 2027-01-01; Bureau, Creation, Gaming and Compute"
+          }
+        },
+        {
+          "id": "cloud-desktop-desktop-v1",
+          "workspace": "cloud-desktop",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "e3ad1e6769378e61b2b26681be670b949de33163eb37c4b9ee0d74d8353f1f77",
+            "uri": "Local run of the published image on the owner computer, 2027-01-01; Bureau, Creation, Gaming and Compute"
+          }
+        },
+        {
+          "id": "creator-desktop-v1",
+          "workspace": "creator",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "e3ad1e6769378e61b2b26681be670b949de33163eb37c4b9ee0d74d8353f1f77",
+            "uri": "Local run of the published image on the owner computer, 2027-01-01; Bureau, Creation, Gaming and Compute"
           }
         }
       ],
@@ -296,18 +326,54 @@
           "id": "gaming-image-v1",
           "workspace": "gaming",
           "engine": "gaming-desktop-v1",
-          "digest": "sha256:32e2dd6f8d995f9d893a1fedaa79ddd3de62211353e2c07948e71dbe1d45f982",
+          "digest": "sha256:b966f42b0a3c99294c6c1e307bebb0f8ea2f945c33eed1ca73571f1156179c86",
           "licences": {
             "policy": "evaluation",
             "report": {
-              "sha256": "21959cddd8d1561a7ecbfe9fd2ebe4a185dc40a92c29a739ef38b7e441b83937",
+              "sha256": "35221eb14102b1b78da0040b98b179f7392b43c279c2a3ddd7f7bbee3ed6a96f",
               "uri": "Licence report written for this image, 2027-01-01"
             },
             "grants": []
           },
           "evidence": {
-            "sha256": "f2f23aeec6088d32f937f87e50a6ccb996be31da3e8dc921e2ceebf68cb56c20",
-            "uri": "Local run of the published image on the owner computer, 2027-01-01; Gaming and Compute"
+            "sha256": "e3ad1e6769378e61b2b26681be670b949de33163eb37c4b9ee0d74d8353f1f77",
+            "uri": "Local run of the published image on the owner computer, 2027-01-01; Bureau, Creation, Gaming and Compute"
+          }
+        },
+        {
+          "id": "cloud-desktop-image-v1",
+          "workspace": "cloud-desktop",
+          "engine": "cloud-desktop-desktop-v1",
+          "digest": "sha256:b966f42b0a3c99294c6c1e307bebb0f8ea2f945c33eed1ca73571f1156179c86",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "35221eb14102b1b78da0040b98b179f7392b43c279c2a3ddd7f7bbee3ed6a96f",
+              "uri": "Licence report written for this image, 2027-01-01"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "e3ad1e6769378e61b2b26681be670b949de33163eb37c4b9ee0d74d8353f1f77",
+            "uri": "Local run of the published image on the owner computer, 2027-01-01; Bureau, Creation, Gaming and Compute"
+          }
+        },
+        {
+          "id": "creator-image-v1",
+          "workspace": "creator",
+          "engine": "creator-desktop-v1",
+          "digest": "sha256:b966f42b0a3c99294c6c1e307bebb0f8ea2f945c33eed1ca73571f1156179c86",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "35221eb14102b1b78da0040b98b179f7392b43c279c2a3ddd7f7bbee3ed6a96f",
+              "uri": "Licence report written for this image, 2027-01-01"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "e3ad1e6769378e61b2b26681be670b949de33163eb37c4b9ee0d74d8353f1f77",
+            "uri": "Local run of the published image on the owner computer, 2027-01-01; Bureau, Creation, Gaming and Compute"
           }
         }
       ]

@@ -1,0 +1,100 @@
+{
+ "date": "2027-01-01",
+ "image": "ghcr.io/khemisset18/gpubnb-gaming@sha256:b966f42b0a3c99294c6c1e307bebb0f8ea2f945c33eed1ca73571f1156179c86",
+ "sourceCommit": "8fb9becedb66335c994f3c6fdb34e8184077eddd",
+ "gpu": "NVIDIA GeForce GTX 1650",
+ "driver": "610.91",
+ "vramMiB": 4096,
+ "script": "apps/api/test/physical/free-compute-two-accounts.ts developer (SPACES=cloud-desktop,creator then SPACES=gaming; UPLOAD_KBIT=15000; DIRECT_LINK_LIB)",
+ "scope": "local API, database, agent and browser all on the owner computer; two test accounts; direct link between two programs of the same computer; not over the Internet",
+ "runs": [
+  {
+   "space": "cloud-desktop",
+   "rental": "first, accepted by the owner",
+   "leasedCardDraws": true,
+   "internetOpen": true,
+   "homeNetworkClosed": true,
+   "spaceGuardAndFilesErased": true,
+   "cardReleased": true,
+   "browserSecondsToDesktop": 18,
+   "firefoxInstalledFromMozillaByClicksSeconds": 48,
+   "firefoxShown": true,
+   "link": "direct",
+   "answerMs": 41
+  },
+  {
+   "space": "creator",
+   "rental": "first, accepted by the owner",
+   "leasedCardDraws": true,
+   "internetOpen": true,
+   "homeNetworkClosed": true,
+   "spaceGuardAndFilesErased": true,
+   "cardReleased": true,
+   "browserSecondsToDesktop": 15,
+   "firefoxInstalledFromMozillaByClicksSeconds": 46,
+   "firefoxShown": true,
+   "link": "direct",
+   "answerMs": 13
+  },
+  {
+   "space": "gaming",
+   "rental": "first, accepted by the owner",
+   "leasedCardDraws": true,
+   "internetOpen": true,
+   "homeNetworkClosed": true,
+   "spaceGuardAndFilesErased": true,
+   "cardReleased": true,
+   "browserSecondsToDesktop": 15,
+   "launcherWindowShown": true,
+   "soundStarted": true,
+   "pictureFormat": "VP9",
+   "cardTemperatureCelsius": 87,
+   "direct": {
+    "imagesPerSecond": [
+     21,
+     37,
+     41,
+     42,
+     31,
+     30,
+     24,
+     39
+    ],
+    "siteMegabytesAnHour": 3.8
+   },
+   "siteStopped21Seconds": {
+    "imagesPerSecond": [
+     39,
+     37,
+     37,
+     37,
+     41,
+     35,
+     49,
+     42,
+     42,
+     41
+    ]
+   },
+   "directLinkCutBackAfterSeconds": 3,
+   "rescueBySiteAfterSeconds": 2,
+   "directLinkAfterRescue": "opened again by the page's button"
+  },
+  {
+   "space": "compute",
+   "exampleResult": "4096 additions computed on the GPU and verified",
+   "cardReleased": true
+  }
+ ],
+ "otherAttempts": [
+  "Gaming, same image, cooler card: 14, 52, 59, 52, 49, 46, 51 pictures a second; stopped later because the script looked too seldom to see the link come back (script corrected), twice",
+  "Gaming: the trial program itself ended without a message (exit 127) while the space went on; cause unknown; passed when started again"
+ ],
+ "programs": "before publication, in spaces with the same list and libraries: Firefox, LibreOffice, OnlyOffice, Thunderbird, Draw.io, GIMP, Krita, Blender, FreeCAD, Audacity, Shotcut and Kdenlive were each downloaded, checked and seen open",
+ "notTested": [
+  "these spaces over the Internet or between two computers",
+  "real work in each program (saving, printing, exporting, video playback)",
+  "Steam and its games with this image"
+ ],
+ "payments": 0
+}
