@@ -731,7 +731,7 @@ GAMING_IMAGE = "gpubnb-gaming-workspace@sha256:" + ("b" * 64)
 
 
 class DesktopWorkspaceFamilyLaunchTests(unittest.TestCase):
-    """Creator / Cloud Desktop / CAD / Gaming - NOT REAL_WORKING, NOT
+    """CAD - NOT REAL_WORKING, NOT
     bookable (not in GATEWAY_WORKSPACE_SLUGS/executableWorkspaceSlugs).
     These tests prove the shared launch code this session prepared ahead
     of a future Linux GPU host is real and correct in isolation - they do
@@ -751,8 +751,6 @@ class DesktopWorkspaceFamilyLaunchTests(unittest.TestCase):
 
     def test_each_desktop_slug_launches_its_own_image_with_the_shared_reduced_hardening_profile(self) -> None:
         for slug, image in (
-            ("cloud-desktop", CLOUD_DESKTOP_IMAGE),
-            ("creator", CREATOR_IMAGE),
             ("cad", CAD_IMAGE),
         ):
             with self.subTest(slug=slug):
@@ -780,33 +778,33 @@ class DesktopWorkspaceFamilyLaunchTests(unittest.TestCase):
                     "--env=NVIDIA_DRIVER_CAPABILITIES=graphics,display,utility,compute", run,
                 )
 
-    def test_the_older_gaming_image_is_never_started(self) -> None:
-        docker, api = FakeDocker(), FakeApi()
-        with self.assertRaisesRegex(RuntimeError, "gaming_workspace_image_must_be_official"):
-            self._supervisor(docker, api)._start_runtime("sess-gaming-1", "gaming")
-        self.assertFalse([call for call in docker.calls if call[0] == "run"])
+    def test_the_older_images_of_the_spaces_with_a_screen_are_never_started(self) -> None:
+        for slug in ("gaming", "cloud-desktop", "creator"):
+            with self.subTest(slug=slug):
+                docker, api = FakeDocker(), FakeApi()
+                with self.assertRaisesRegex(RuntimeError, f"{slug}_workspace_image_must_be_official"):
+                    self._supervisor(docker, api)._start_runtime(f"sess-{slug}-1", slug)
+                self.assertFalse([call for call in docker.calls if call[0] == "run"])
 
     def test_desktop_workspace_proxy_still_uses_the_trusted_developer_image(self) -> None:
         docker, api = FakeDocker(), FakeApi()
         supervisor = self._supervisor(docker, api)
 
-        supervisor._start_runtime("sess-creator-1", "creator")
+        supervisor._start_runtime("sess-cad-1", "cad")
 
-        proxy = proxy_name_for_session("sess-creator-1")
+        proxy = proxy_name_for_session("sess-cad-1")
         run = next(call for call in docker.calls if call[0] == "run" and call[call.index("--name") + 1] == proxy)
         self.assertIn(OFFICIAL_IMAGE, run)
-        self.assertNotIn(CREATOR_IMAGE, run)
+        self.assertNotIn(CAD_IMAGE, run)
 
     def test_reconcile_does_not_yet_launch_any_desktop_workspace_slug(self) -> None:
         # The deliberate, current-session "prepare but don't enable" gate:
-        # none of these four slugs is in GATEWAY_WORKSPACE_SLUGS yet, so a
+        # this slug is not in GATEWAY_WORKSPACE_SLUGS yet, so a
         # session claiming one must silently fall back to "developer" via
         # the exact same unrecognized-slug path every other unknown slug
         # takes - not be launched with its own image. This is what actually
-        # keeps these four workspaces non-bookable in production right now.
+        # keeps this workspace non-bookable in production right now.
         for slug, image in (
-            ("cloud-desktop", CLOUD_DESKTOP_IMAGE),
-            ("creator", CREATOR_IMAGE),
             ("cad", CAD_IMAGE),
         ):
             with self.subTest(slug=slug):

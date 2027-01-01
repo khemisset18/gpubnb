@@ -96,6 +96,12 @@ class StoreTest(unittest.TestCase):
         install(hashlib.sha256(data).hexdigest())
         self.assertEqual(one.command(program), ["env", "X=0", str(one.home / "outil" / "outil" / "outil"), "-a"])
         self.assertEqual([path.name for path in one.home.iterdir()], ["outil"])
+        boxed = {**program, "env": {}, "open": "squashfs-root/AppRun"}
+        run = one.home / "outil" / "squashfs-root" / "AppRun"
+        run.parent.mkdir()
+        run.write_bytes(b"#!/bin/sh\n")
+        run.chmod(0o755)
+        self.assertEqual(one.command(boxed), ["env", f"APPDIR={run.parent}", str(run), "-a"])
         one.remove(program)
         self.assertIsNone(one.command(program))
 

@@ -155,7 +155,11 @@
     ],
     "sums": "{release}.sha256"
    },
-   "open": "blender-*/blender"
+   "open": "blender-*/blender",
+   "options": [
+    "--gpu-backend",
+    "opengl"
+   ]
   },
   {
    "id": "freecad",

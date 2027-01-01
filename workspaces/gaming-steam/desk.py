@@ -142,4 +142,7 @@ show()
 listen()
 measure()
 root.after(3000, forgotten)
+# The programs live as long as this window: closing it puts it behind them, and it never disappears for good.
+root.protocol("WM_DELETE_WINDOW", root.lower)
+root.bind("<Unmap>", lambda event: event.widget is root and root.after(200, lambda: (root.deiconify(), root.lower())))
 root.mainloop()

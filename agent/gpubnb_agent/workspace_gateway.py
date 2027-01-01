@@ -67,15 +67,13 @@ PINNED_SECURITY_LAB_IMAGE = re.compile(r"^gpubnb-security-lab-workspace@sha256:[
 # Same "local-only, never pushed" status again. NOT REAL_WORKING, NOT
 # bookable - see runtime_images.DEFAULT_CLOUD_DESKTOP_IMAGE/
 # DEFAULT_CREATOR_IMAGE and docs/SESSION_RESUME.md section 8/9.
-PINNED_CLOUD_DESKTOP_IMAGE = re.compile(r"^gpubnb-cloud-desktop-workspace@sha256:[a-f0-9]{64}$")
-PINNED_CREATOR_IMAGE = re.compile(r"^gpubnb-creator-workspace@sha256:[a-f0-9]{64}$")
 PINNED_CAD_IMAGE = re.compile(r"^gpubnb-cad-workspace@sha256:[a-f0-9]{64}$")
 # Every workspace surface this gateway runs listens on this port inside its
 # container; the loopback proxy (workspaces/developer/loopback-proxy.js, reused
 # unmodified for every slug) forwards to exactly this port, so a new workspace
 # surface must be configured to bind here rather than its tool's own default.
 WORKSPACE_ENTRY_PORT = 3000
-GATEWAY_WORKSPACE_SLUGS = frozenset({"developer", "data", "ai", "video", "audio", "api", "mobile", "security-lab", "gaming"})
+GATEWAY_WORKSPACE_SLUGS = frozenset({"developer", "data", "ai", "video", "audio", "api", "mobile", "security-lab", *gaming_space.SCREENS})
 # Workspaces whose container genuinely needs the GPU attached (--gpus), scoped
 # to the exact hardware UUID the rental resource authority leased for that
 # session - never a fixed device index. Data, Audio, API, Mobile and
@@ -90,9 +88,9 @@ GATEWAY_WORKSPACE_SLUGS = frozenset({"developer", "data", "ai", "video", "audio"
 # workspace on this platform (see rental-resource-authority.ts) - the
 # renter is still renting the whole machine.
 #
-# Creator/Cloud Desktop/CAD/Gaming ARE included here (real GPU-accelerated
-# desktop rendering genuinely needs the device attached) even though none
-# of the four is REAL_WORKING or in GATEWAY_WORKSPACE_SLUGS yet - this is
+# CAD IS included here (real GPU-accelerated desktop rendering genuinely
+# needs the device attached) even though it is not REAL_WORKING nor in
+# GATEWAY_WORKSPACE_SLUGS yet - this is
 # prepared, unit-tested-with-mocks code, unreachable in production until a
 # real Linux GPU host validates it and that slug is deliberately added to
 # GATEWAY_WORKSPACE_SLUGS too. See docs/SESSION_RESUME.md section 8/9.
@@ -291,26 +289,18 @@ class GatewaySupervisor:
             if not PINNED_SECURITY_LAB_IMAGE.fullmatch(image):
                 raise RuntimeError("security_lab_workspace_image_must_be_locally_built_and_digest_pinned")
             return image
-        # Creator / Cloud Desktop / CAD - NOT REAL_WORKING, NOT
+        # CAD - NOT REAL_WORKING, NOT
         # bookable (not in GATEWAY_WORKSPACE_SLUGS - see that constant's
         # comment). This branch exists only so the launch logic below is
         # real and unit-testable with mocks ahead of a future Linux GPU
         # host validating it - see docs/SESSION_RESUME.md section 8/9.
-        if workspace_slug == "cloud-desktop":
-            if not PINNED_CLOUD_DESKTOP_IMAGE.fullmatch(image):
-                raise RuntimeError("cloud_desktop_workspace_image_must_be_locally_built_and_digest_pinned")
-            return image
-        if workspace_slug == "creator":
-            if not PINNED_CREATOR_IMAGE.fullmatch(image):
-                raise RuntimeError("creator_workspace_image_must_be_locally_built_and_digest_pinned")
-            return image
         if workspace_slug == "cad":
             if not PINNED_CAD_IMAGE.fullmatch(image):
                 raise RuntimeError("cad_workspace_image_must_be_locally_built_and_digest_pinned")
             return image
-        if workspace_slug == "gaming":
-            # The earlier local image had fewer protections and is never started.
-            raise RuntimeError("gaming_workspace_image_must_be_official_and_digest_pinned")
+        if workspace_slug in gaming_space.SCREENS:
+            # The earlier local images had fewer protections and are never started.
+            raise RuntimeError(f"{workspace_slug}_workspace_image_must_be_official_and_digest_pinned")
         raise RuntimeError(f"unsupported_gateway_workspace_slug:{workspace_slug}")
 
     def _container_running(self, container: str) -> bool:
@@ -347,7 +337,7 @@ class GatewaySupervisor:
             limit = self.disk_guard.limits[container] = storage_limit(
                 self.config, workspace_slug, reusable=lambda: reusable_bytes(self._docker, self._developer_image()))
             gaming_space.launch(self._docker, container, volume, internal_network, image, self._leased_gpu_uuids(),
-                                storage_bytes=limit)
+                                storage_bytes=limit, workspace_slug=workspace_slug)
             return
         if studio_space.is_studio(image, workspace_slug):
             self._docker(studio_space.run_args(
@@ -472,11 +462,11 @@ class GatewaySupervisor:
                 "--bind-addr", f"0.0.0.0:{WORKSPACE_ENTRY_PORT}", "--auth", "none", "/workspace",
             ], timeout=START_TIMEOUT_SECONDS)
             return
-        if workspace_slug in ("cloud-desktop", "creator", "cad", "gaming"):
+        if workspace_slug == "cad":
             # NOT REAL_WORKING, NOT bookable - unreachable in production
-            # because none of these four slugs is in
+            # because this slug is not in
             # GATEWAY_WORKSPACE_SLUGS. Prepared ahead of a future Linux GPU
-            # host per docs/SESSION_RESUME.md section 8/9. All four share
+            # host per docs/SESSION_RESUME.md section 8/9. It uses
             # one real, live-confirmed launch profile (linuxserver/webtop,
             # ubuntu-xfce base): deliberately NO --read-only and NO
             # --cap-drop=ALL - both confirmed live to break this image (it
@@ -498,8 +488,8 @@ class GatewaySupervisor:
                 "--network", internal_network,
                 "--security-opt=no-new-privileges",
                 "--pids-limit=1024",
-                "--memory=8g" if workspace_slug in ("creator", "cad", "gaming") else "--memory=4g",
-                "--cpus=4" if workspace_slug in ("creator", "cad", "gaming") else "--cpus=2",
+                "--memory=8g",
+                "--cpus=4",
                 "--tmpfs=/tmp:rw,exec,nosuid,size=1024m",
                 "--mount", f"type=volume,source={volume},target=/config",
                 "--env", "PUID=1000", "--env", "PGID=1000",
@@ -656,8 +646,8 @@ class GatewaySupervisor:
                     pass
 
     def _direct_link(self, runtime: Runtime, method: str, body: bytes) -> tuple[int, dict[str, str], bytes] | None:
-        """Answers the page of a Gaming space that asks for a link without the relay; None: not offered here."""
-        if runtime.workspace_slug != gaming_space.GAMING_SLUG or not direct_link.available(self.config):
+        """Answers the page of a space with a screen that asks for a link without the relay; None: not offered here."""
+        if runtime.workspace_slug not in gaming_space.SCREENS or not direct_link.available(self.config):
             return None
         reply = b'{"offered":true}'
         if method == "POST":

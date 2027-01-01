@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from . import __version__
+from . import __version__, gaming_space
 from ._build_info import BUILD_COMMIT
 from .client import ApiClient, agent_request, heartbeat
 from .site_signal import QUIET_SECONDS, SITE
@@ -1046,7 +1046,7 @@ def run_next_job(
             )
         elif job.get("type") == "WORKSPACE_PREPARE":
             developer_gpu_uuid: str | None = None
-            if workspace_slug in ("developer", "ai", "video", "gaming"):
+            if workspace_slug in ("developer", "ai", "video", *gaming_space.SCREENS):
                 # AI and Video Workspaces are renter-billed and GPU-compute
                 # just like Developer - same rationale, same resolver: never
                 # fall back to a fixed device index for a workload the renter

@@ -209,6 +209,8 @@ def workspace_image(config: dict, slug: str) -> str:
     configured = images.get(slug) if isinstance(images, dict) else None
     if configured and str(configured) not in LEGACY_DEVELOPER_IMAGES:
         return str(configured)
+    if slug in ("cloud-desktop", "creator") and isinstance(images, dict) and images.get("gaming"):
+        return str(images["gaming"])  # one image for every space with a screen
     if slug == "developer":
         return DEFAULT_DEVELOPER_IMAGE
     if slug == "compute":

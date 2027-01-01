@@ -14,10 +14,12 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+from .gaming_space import SCREENS
+
 GIB = 1024 ** 3
 MAX_GROWTH_BYTES = 10 * GIB
 MIN_HOST_FREE_BYTES = 5 * GIB
-# Games are large: the owner may give them more, never the last part of the disk, which Windows needs.
+# Games and the programs of the spaces with a screen are large: the owner may give them more, never the last part of the disk, which Windows needs.
 GAMING_SETTING, GAMING_MAX_GIB = "gamingStorageGiB", 2000
 GAMING_RESERVE_BYTES = 30 * GIB
 CHECK_INTERVAL_SECONDS = 2.0
@@ -56,7 +58,7 @@ def storage_limit(config: dict[str, Any], workspace_slug: str, host_free: Callab
                   reusable: Callable[[], int] = lambda: 0) -> int:
     """How much a space may write: 10 GiB, or for games what the owner chose and the disk really has."""
     chosen = config.get(GAMING_SETTING)
-    if workspace_slug != "gaming" or type(chosen) is not int or not 10 < chosen <= GAMING_MAX_GIB:
+    if workspace_slug not in SCREENS or type(chosen) is not int or not 10 < chosen <= GAMING_MAX_GIB:
         return MAX_GROWTH_BYTES
     return max(MAX_GROWTH_BYTES, min(chosen * GIB, host_free() + reusable() - GAMING_RESERVE_BYTES))
 

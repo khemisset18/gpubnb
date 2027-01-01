@@ -1,6 +1,6 @@
-"""Gaming space: a desktop with the leased card, where the renter installs their own games.
+"""Spaces with a screen: a desktop with the leased card, where the renter installs their own games or programs.
 
-It is the only space with Internet. A small guard container owns its network and refuses every
+They share one image, and are the only spaces with Internet. A small guard container owns its network and refuses every
 private address (the owner's box, computers, Docker). The space has no privilege and cannot
 change those rules.
 """
@@ -16,7 +16,8 @@ from typing import Any, Callable
 from .gaming_seccomp import PROFILE
 from .platform_info import gpu_inventory
 
-GAMING_SLUG = "gaming"
+# What the renter rented, and the window the shared image then opens.
+SCREENS = {"gaming": "gaming", "cloud-desktop": "bureau", "creator": "creation"}
 GAMING_IMAGE = re.compile(r"^ghcr\.io/(?:khemisset18|gpubnb)/gpubnb-gaming@sha256:[a-f0-9]{64}$")
 GUARD_PREFIX = "gpubnb-guard-"
 EGRESS_PREFIX = "gpubnb-workspace-egress-"
@@ -29,7 +30,7 @@ _CARD = ["--device=/dev/dxg", "--volume=/usr/lib/wsl:/usr/lib/wsl:ro"]
 
 
 def is_gaming(image: str, workspace_slug: str) -> bool:
-    return workspace_slug == GAMING_SLUG and GAMING_IMAGE.fullmatch(image) is not None
+    return workspace_slug in SCREENS and GAMING_IMAGE.fullmatch(image) is not None
 
 
 def _card(gpu_uuids: list[str] | None, installed: list[dict[str, Any]] | None = None) -> list[str]:
@@ -52,7 +53,8 @@ def names(container: str) -> tuple[str, str]:
 
 
 def launch(docker: Callable[..., Any], container: str, volume: str, internal_network: str, image: str,
-           gpu_uuids: list[str] | None, installed: list[dict[str, Any]] | None = None, storage_bytes: int = 10 * 2**30) -> None:
+           gpu_uuids: list[str] | None, installed: list[dict[str, Any]] | None = None, storage_bytes: int = 10 * 2**30,
+           workspace_slug: str = "gaming") -> None:
     card = _card(gpu_uuids, installed)
     guard, egress = names(container)
     docker(["network", "create", egress])
@@ -74,7 +76,8 @@ def launch(docker: Callable[..., Any], container: str, volume: str, internal_net
         docker(["run", "-d", "--name", container, "--network", f"container:{guard}", *_HARDENING,
                 f"--security-opt=seccomp={profile}", "--pids-limit=2048", "--memory=4500m", "--cpus=6", "--shm-size=1g",
                 "--mount", f"type=volume,source={volume},target=/home/player",
-                f"--label={CARD_LABEL}={gpu_uuids[0]}", f"--env=GPUBNB_SPACE_MB={storage_bytes // 2**20}", *card, image], timeout=120)
+                f"--label={CARD_LABEL}={gpu_uuids[0]}", f"--env=GPUBNB_SPACE_MB={storage_bytes // 2**20}",
+                f"--env=GPUBNB_SPACE={SCREENS[workspace_slug]}", *card, image], timeout=120)
     finally:
         os.unlink(profile)
 
