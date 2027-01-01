@@ -22,7 +22,12 @@ pulseaudio --daemonize=yes --exit-idle-time=-1 -n --load="module-native-protocol
 keep() { while true; do "$@" >>"/tmp/$(basename "$1").log" 2>&1 || true; sleep 1; done; }
 keep gpubnb-sound-and-mouse &
 keep gpubnb-picture &
-keep gpubnb-launcher &
-keep gpubnb-quiet-steam &
+# One image for every space with a screen: the owner's computer says which one was rented.
+if [ "${GPUBNB_SPACE:-gaming}" = gaming ]; then
+  keep gpubnb-launcher &
+  keep gpubnb-quiet-steam &
+else
+  keep gpubnb-desk &
+fi
 printf 'ecran: 127.0.0.1:5901\nson: 127.0.0.1:5902\nsouris: 127.0.0.1:5903\nimage: 127.0.0.1:5904\n' >/tmp/liaisons
 exec websockify --web /usr/share/novnc --token-plugin TokenFile --token-source /tmp/liaisons 0.0.0.0:3000

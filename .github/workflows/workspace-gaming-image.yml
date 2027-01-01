@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - name: Flow and game box tests
         working-directory: workspaces/gaming-steam
-        run: python3 -m unittest -v test_flow test_game_box && node --test packets.test.mjs steady.test.mjs
+        run: python3 -m unittest -v test_flow test_game_box test_store && node --test packets.test.mjs steady.test.mjs
       - name: Build immutable candidate (free packages and royalty-free codecs checked inside)
         run: docker build --pull=false --tag gpubnb-gaming:candidate workspaces/gaming-steam
       - name: Refuse to start without the leased card, and never present the processor as a card
