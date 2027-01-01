@@ -151,7 +151,7 @@ export function registerWorkspaceRenterRoutes(app: FastifyInstance, db: PrismaCl
     // genuinely still be worth re-running (e.g. after a transient server error, not
     // a real hardware problem).
     const row=await db.workspaceSession.findFirst({
-      where:{bookingId,renterId:session.userId,status:{in:retryableSessions},OR:[{connectionType:null},{connectionType:{not:COMPUTE_BATCH_CONNECTION}}],machineWorkspace:{workspace:{slug:{in:['compute','developer','data','ai','video','audio','api','mobile','security-lab','gaming','vm-gpu']}}},booking:{status:{in:activeBookings},endsAt:{gt:new Date()}}},
+      where:{bookingId,renterId:session.userId,status:{in:retryableSessions},OR:[{connectionType:null},{connectionType:{not:COMPUTE_BATCH_CONNECTION}}],machineWorkspace:{workspace:{slug:{in:['compute','developer','data','ai','video','audio','api','mobile','security-lab','gaming','cloud-desktop','creator','vm-gpu']}}},booking:{status:{in:activeBookings},endsAt:{gt:new Date()}}},
       select:{id:true,machineId:true,machineWorkspaceId:true,booking:{select:{endsAt:true,expectedSeconds:true}},machineWorkspace:{select:{workspace:{select:{slug:true}}}}},
     });
     if(!row)return reply.code(409).send({error:'workspace_retry_not_available'});

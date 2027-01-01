@@ -1,7 +1,7 @@
 import { admitBooking, admitLaunch, AdmissionDeniedError } from './admission-authority.js';
 import { COMPUTE_BATCH_CONNECTION, computeStagingGate } from './compute-batch-contract.js';
 import { JobType } from '@prisma/client';
-import { FREE_COMPUTE_ACTIVATION_GRACE_MS, FreeRentalPersistenceError, type AdmitAndAllocateFreeCompute } from './free-rental-request-service.js';
+import { FREE_COMPUTE_ACTIVATION_GRACE_MS, FreeRentalPersistenceError, INTERNET_SPACES, type AdmitAndAllocateFreeCompute } from './free-rental-request-service.js';
 import { allocateBookingResourcesInTransaction, ResourceAllocationError } from './resource-allocation-service.js';
 
 /**
@@ -79,8 +79,8 @@ export function buildFreeComputeStagingAllocator(
           bookingId: booking.id, renterId: input.renterId, machineId: gate.machineId,
           machineWorkspaceId: workspace.id, admissionDecisionId: launch,
           status: 'PREPARING', isolationType: 'DOCKER', connectionType: 'GPUBNB_GATEWAY',
-          // Gaming is the only space with Internet; its guard refuses the owner's home network.
-          resourceLimits: { storageQuotaMiB: 10240, autoStopMinutes: 60, ...(input.workspaceSlug === 'gaming'
+          // Only the spaces with a screen have Internet; their guard refuses the owner's home network.
+          resourceLimits: { storageQuotaMiB: 10240, autoStopMinutes: 60, ...(INTERNET_SPACES.includes(input.workspaceSlug)
             ? { maxRamMiB: 4500, maxCpuCores: 6, networkAccess: 'RESTRICTED' } : { maxRamMiB: 4096, maxCpuCores: 2, networkAccess: 'NONE' }) },
           preparationProgress: 5, preparationStep: 'FREE_RENTAL_ACCEPTED', preparationRequestedAt: now, preparationAttempts: 1,
           expiresAt: new Date(startsAt.getTime() + FREE_COMPUTE_ACTIVATION_GRACE_MS),
