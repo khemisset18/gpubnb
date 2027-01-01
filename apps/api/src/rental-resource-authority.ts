@@ -11,6 +11,7 @@ import {
 import type { Redis } from 'ioredis';
 
 import {
+  FENCE_FLOOR_SCRIPT,
   RESOURCE_LEASE_DEFAULT_TTL_SECONDS,
   resourceFenceKey,
   resourceLeaseKey,
@@ -64,6 +65,7 @@ if currentLeaseId then
   end
 end
 redis.call('INCR', KEYS[2])
+${FENCE_FLOOR_SCRIPT}
 local fencingToken = redis.call('GET', KEYS[2])
 redis.call('HSET', KEYS[1],
   'holderId', ARGV[1],
