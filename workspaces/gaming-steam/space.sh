@@ -17,7 +17,8 @@ xset s off -dpms || true
 # Office and creation programs open on the whole screen; the window with the list stays as it is.
 RULES=/etc/xdg/openbox/rc.xml
 if [ "${GPUBNB_SPACE:-gaming}" != gaming ]; then
-  sed 's#</applications>#<application type="normal"><maximized>yes</maximized></application><application class="Tk"><maximized>no</maximized></application></applications>#' "$RULES" >/tmp/openbox.xml && RULES=/tmp/openbox.xml
+  # The page's own buttons lie over the top of the picture: windows start below them.
+  sed -e 's#<top>0</top>#<top>34</top>#' -e 's#</applications>#<application type="normal"><maximized>yes</maximized></application><application class="Tk"><maximized>no</maximized></application></applications>#' "$RULES" >/tmp/openbox.xml && RULES=/tmp/openbox.xml
 fi
 openbox --config-file "$RULES" >/tmp/openbox.log 2>&1 &
 # A window that asks to be shown while openbox starts can be forgotten: the renter then saw a black screen.
