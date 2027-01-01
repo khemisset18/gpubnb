@@ -67,7 +67,7 @@ const spaceNote = {
   'security-lab':'Analyse de trafic, de fichiers et de programmes que vous apportez. Utilise le processeur.',
   gaming:'Un bureau de jeu avec la carte graphique et un jeu libre. Vous pouvez y installer Steam vous-même, avec votre compte et vos jeux (moins de 5 Go par jeu).',
   'cloud-desktop':'Un bureau avec Firefox, LibreOffice, OnlyOffice, Thunderbird, Draw.io et GIMP. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
-  creator:'Blender, Krita, GIMP, FreeCAD, Audacity, Shotcut et Kdenlive, avec la carte graphique pour la 3D. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
+  creator:'Blender, Krita, GIMP, FreeCAD, Audacity, Shotcut, Kdenlive et Firefox, avec la carte graphique pour la 3D. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   compute:'Un calcul de vérification sur la carte graphique, sans programme à écrire.',
 };
 const usesInternet = space => ['gaming', 'cloud-desktop', 'creator'].includes(space);

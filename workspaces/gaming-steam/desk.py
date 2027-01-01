@@ -119,15 +119,15 @@ def forgotten() -> None:
 root = tk.Tk()
 root.title(f"{TITLES.get(SPACE, 'Espace')} GPUbnb")
 root.configure(bg=BACKGROUND, padx=24, pady=18)
-root.geometry("760x640+30+30")
+root.geometry("760x660+30+20")
 tk.Label(root, text=TITLES.get(SPACE, "Espace"), font=("DejaVu Sans", 22, "bold"), fg=TEXT, bg=BACKGROUND).pack(anchor="w")
 tk.Label(root, text="Choisissez vos logiciels. Chacun vient du site officiel de son éditeur.", font=("DejaVu Sans", 11),
          fg=TEXT, bg=BACKGROUND).pack(anchor="w", pady=(2, 10))
 place = tk.Label(root, font=("DejaVu Sans", 10), fg=SOFT, bg=BACKGROUND)
 place.pack(side="bottom", anchor="w", pady=(8, 0))
 for one in store.of(SPACE):
-    card = tk.Frame(root, bg=CARD, padx=14, pady=8)
-    card.pack(fill="x", pady=3)
+    card = tk.Frame(root, bg=CARD, padx=14, pady=5)
+    card.pack(fill="x", pady=2)
     words = tk.Frame(card, bg=CARD)
     words.pack(side="left", fill="x", expand=True)
     tk.Label(words, text=one["name"], font=("DejaVu Sans", 13, "bold"), fg=TEXT, bg=CARD).pack(anchor="w")

@@ -8,7 +8,8 @@
    "publisher": "Mozilla",
    "licence": "MPL-2.0",
    "spaces": [
-    "bureau"
+    "bureau",
+    "creation"
    ],
    "source": {
     "kind": "mozilla",
