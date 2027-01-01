@@ -1,6 +1,7 @@
 import unittest
+from unittest import mock
 
-from gpubnb_flow import LEAST, MOST, START, Flow, Still
+from gpubnb_flow import LEAST, MOST, START, Effort, Flow, Still
 
 
 def play(link_kbit: float, seconds: float, flow: Flow, distance: float = 0.08, fps: int = 30):
@@ -41,6 +42,23 @@ class FlowTests(unittest.TestCase):
         flow.shown(0.05, 1.0)
         self.assertFalse(flow.crowded(0.12))
         self.assertTrue(flow.crowded(0.2))
+
+    def test_a_busy_computer_leaves_vp9_for_two_minutes_and_a_calm_one_keeps_it(self):
+        effort, now = Effort(), 100.0
+        def play_pictures(cost, seconds):
+            nonlocal now
+            end = now + seconds
+            while now < end:
+                effort.took(cost, now)
+                now += 0.03
+            with mock.patch("gpubnb_flow.time.monotonic", return_value=now):
+                return effort.too_much
+        self.assertFalse(play_pictures(0.012, 60))
+        self.assertFalse(play_pictures(0.035, 3))  # a short effort, as when a game loads
+        self.assertFalse(play_pictures(0.012, 10))
+        self.assertTrue(play_pictures(0.035, 10))
+        with mock.patch("gpubnb_flow.time.monotonic", return_value=now + 121):
+            self.assertFalse(effort.too_much)
 
     def test_limits(self):
         flow = Flow()

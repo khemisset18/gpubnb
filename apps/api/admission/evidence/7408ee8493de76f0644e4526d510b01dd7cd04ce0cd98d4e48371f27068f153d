@@ -1,0 +1,81 @@
+{
+ "date": "2026-12-31",
+ "image": "ghcr.io/khemisset18/gpubnb-gaming@sha256:304071feea529ab6a133c760115979dd47812e7e523dce7409d310cb16baf2ee",
+ "sourceCommit": "9335a9f355a75c6900b257bffd38da270c540a2e",
+ "gpu": "NVIDIA GeForce GTX 1650",
+ "driver": "610.91",
+ "vramMiB": 4096,
+ "script": "apps/api/test/physical/free-compute-two-accounts.ts developer (SPACES=gaming; UPLOAD_KBIT=15000; DIRECT_LINK_LIB)",
+ "scope": "local API, database, agent and browser all on the owner computer; two test accounts; direct link between two programs of the same computer; not over the Internet",
+ "runs": [
+  {
+   "space": "gaming",
+   "rental": "first, accepted by the owner",
+   "leasedCardDraws": true,
+   "internetOpen": true,
+   "homeNetworkClosed": true,
+   "browserSecondsToDesktop": 17,
+   "launcherWindowShown": true,
+   "freeGameSecondsToScreen": 0,
+   "soundStarted": true,
+   "spaceGuardAndFilesErased": true,
+   "cardReleased": true,
+   "pictureFormat": "VP9",
+   "direct": {
+    "imagesPerSecond": [
+     59,
+     60,
+     60,
+     59,
+     60,
+     59,
+     60,
+     60
+    ],
+    "answerMs": [
+     3,
+     5,
+     4,
+     4,
+     3,
+     7,
+     4,
+     6
+    ],
+    "siteMegabytesAnHour": 4.7
+   },
+   "siteStopped21Seconds": {
+    "imagesPerSecond": [
+     60,
+     60,
+     60,
+     59,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60
+    ]
+   },
+   "directLinkCutBackAfterSeconds": 7,
+   "rescueBySiteAfterSeconds": 2,
+   "directLinkAfterRescue": "opened again by the page's button"
+  },
+  {
+   "space": "compute",
+   "exampleResult": "4096 additions computed on the GPU and verified",
+   "cardReleased": true
+  }
+ ],
+ "differenceWithPreviousImage": "same 592 packages and versions; page.js, direct.js, steady.js, index.html and picture.py changed",
+ "notTested": [
+  "this image over the Internet",
+  "the direct link between two computers with this image",
+  "Steam and Muck with this image",
+  "the larger game storage in a rental",
+  "real gamepad",
+  "Windows games with this image"
+ ],
+ "payments": 0
+}

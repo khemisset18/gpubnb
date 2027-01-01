@@ -2,6 +2,7 @@ import RFB from './core/rfb.js';
 import { WindowsNativeGamepadBridge } from './gamepad.js';
 import { PacketReader } from './packets.js';
 import { offered, openDirect } from './direct.js';
+import { Movement, Pauses, Silence, SoundLine } from './steady.js';
 
 const element = id => document.getElementById(id);
 const status = element('etat');
@@ -14,8 +15,8 @@ function link(name) {
   url.searchParams.set('token', name);
   return url.href;
 }
-// Every channel takes the direct link when there is one, the GPUbnb relay otherwise.
-let direct = null;
+// Every channel takes the direct link when there is one, the relay of the site otherwise.
+let direct = null, relayed = false;
 const channel = name => (direct?.usable ? direct.open(name) : new WebSocket(link(name)));
 const isOpen = one => one?.readyState === WebSocket.OPEN || one?.readyState === 'open';
 const isOver = one => !one || one.readyState === 'closing' || one.readyState === 'closed' || one.readyState > WebSocket.OPEN;
@@ -29,26 +30,47 @@ function say(text, seconds) {
 // kept the browser too busy to play. noVNC is told to ask for none, and the video below shows it.
 RFB.messages.fbUpdateRequest = () => {};
 RFB.messages.enableContinuousUpdates = () => {};
-let screen;
+let screen, over = false;
+// Asked only when something was lost: the site refuses the page of a rental that has ended.
+async function finished() {
+  if (over) return true;
+  try {
+    const answer = await fetch('packets.js', { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(4000) });
+    if (!over && [401, 403, 409].includes(answer.status)) {
+      over = true; gamepad.release(); document.exitPointerLock?.();
+      say('Votre location est terminée. Merci d\'avoir joué avec GPUbnb !');
+    }
+  } catch { /* no network: the rental may still be there */ }
+  return over;
+}
+async function retry(text, open) {
+  if (over) return;
+  say(text);
+  // Between two direct links nothing opens: it would silently go through the site.
+  if (!await finished()) setTimeout(() => { if (!over && (direct?.usable || relayed)) open(); }, 1000);
+}
 function connect() {
   screen?._sock?.off?.('close');
   const own = screen = new RFB(element('ecran'), channel('ecran'));
   screen.scaleViewport = true; screen.background = 'transparent';
-  screen.addEventListener('connect', () => { screen.focus(); openMouse(); });
+  screen.addEventListener('connect', () => { screen?.focus(); openMouse(); });
   screen.addEventListener('disconnect', () => {
     gamepad.release();
     if (own !== screen) return;
-    say('Connexion perdue, nouvel essai…'); setTimeout(connect, 2000);
+    retry('Connexion perdue, nouvel essai…', () => { if (own === screen) connect(); });
   });
 }
 
-// Picture: VP8, a royalty-free format.
+// Picture: VP9 when this browser reads it, else VP8. Both are royalty-free formats.
+const colorSpace = { primaries: 'bt709', transfer: 'bt709', matrix: 'smpte170m', fullRange: false };
+const format = nine => ({ codec: nine ? 'vp09.00.41.08' : 'vp8', optimizeForLatency: true, colorSpace });
+let readsNine = window.VideoDecoder?.isConfigSupported(format(true)).then(answer => answer.supported === true, () => false);
 const picture = element('image'), canvas = picture.getContext('2d', { alpha: false, desynchronized: true });
 let video, stopVideo = () => {}, frames = 0;
 function sendVideo(kind, value) { if (isOpen(video)) video.send(encoder.encode(`${kind} ${value}\n`)); }
 function watch() {
-  let ready = false, shown = 0;
-  const decoder = new VideoDecoder({ error: () => video.close(), output: frame => {
+  let ready = false, shown = 0, nine = null;
+  const decoder = new VideoDecoder({ error: () => { if (nine) readsNine = Promise.resolve(false); video.close(); }, output: frame => {
     if (picture.width !== frame.displayWidth || picture.height !== frame.displayHeight) {
       // The keyboard link learns a new size only when it opens again.
       if (shown) { const old = screen; connect(); old.disconnect(); }
@@ -59,22 +81,23 @@ function watch() {
     if (!shown) say('');
     shown = number; frames++; sendVideo('a', number);
   } });
-  decoder.configure({ codec: 'vp8', optimizeForLatency: true,
-    colorSpace: { primaries: 'bt709', transfer: 'bt709', matrix: 'smpte170m', fullRange: false } });
   const reader = new PacketReader(packet => {
-    const whole = packet[0] === 1, number = new DataView(packet.buffer).getUint32(1);
+    const whole = (packet[0] & 1) === 1, number = new DataView(packet.buffer).getUint32(1);
     if (!whole && !ready) return;
     ready = true;
+    // The space may change format on a complete picture, when its owner's computer is busy.
+    if (whole && decoder.state !== 'closed' && nine !== packet[0] > 1) { nine = packet[0] > 1; decoder.configure(format(nine)); element('mesure').title = `Images reçues par seconde et retard aller-retour. Format ${nine ? 'VP9' : 'VP8'}.`; }
     if (decoder.state === 'configured') decoder.decode(new EncodedVideoChunk({ type: whole ? 'key' : 'delta', timestamp: number, data: packet.subarray(5) }));
   }, 4);
   const socket = video = channel('image'); socket.binaryType = 'arraybuffer';
-  socket.onopen = () => applyFlow();
-  socket.onmessage = event => reader.push(new Uint8Array(event.data));
+  socket.onopen = async () => { if (await readsNine && isOpen(socket)) socket.send(encoder.encode('c 9\n')); if (socket === video) applyFlow(); };
+  socket.onmessage = event => { silence.hear(); reader.push(new Uint8Array(event.data)); };
   stopVideo = () => { socket.onclose = null; socket.close(); if (decoder.state !== 'closed') decoder.close(); };
-  socket.onclose = () => {
+  socket.onclose = event => {
     if (decoder.state !== 'closed') decoder.close();
     if (socket !== video) return;
-    say('Image perdue, nouvel essai…'); setTimeout(() => { if (socket === video) watch(); }, 2000);
+    if (event.code === SPENT) { relayed = false; say('Le site gratuit ne peut plus porter l\'image ce mois-ci : la liaison directe est nécessaire pour jouer.'); goDirect(); return; }
+    retry('Image perdue, nouvel essai…', () => { if (socket === video) watch(); });
   };
 }
 
@@ -82,8 +105,10 @@ function watch() {
 let mouse;
 function openMouse() {
   if (!isOver(mouse)) return;
+  if (over) return;
   mouse = channel('souris'); mouse.binaryType = 'arraybuffer';
   mouse.onmessage = event => {
+    silence.hear();
     for (const line of new TextDecoder().decode(event.data).split('\n')) {
       if (line.startsWith('p ')) delay = Math.round(performance.now() - Number(line.slice(2)));
     }
@@ -95,67 +120,87 @@ function sendMouse(kind, first, second) {
   mouse.send(encoder.encode(`${kind} ${Math.round(first)} ${Math.round(second)}\n`)); return true;
 }
 const capture = element('capture');
-let moveX = 0, moveY = 0;
-capture.addEventListener('mousemove', event => { moveX += event.movementX; moveY += event.movementY; });
+// Raw movement, up to 125 times a second: the usual event waits for the screen, which may show only 40 pictures a second.
+const movement = new Movement((x, y) => sendMouse('m', x, y));
+capture.addEventListener('onpointerrawupdate' in window ? 'pointerrawupdate' : 'mousemove', event => movement.add(event.movementX, event.movementY));
 for (const [name, down] of [['mousedown', 1], ['mouseup', 0]]) capture.addEventListener(name, event => {
-  event.preventDefault(); sendMouse('b', event.button + 1, down); screen.focus(); });
+  event.preventDefault(); movement.flush(); sendMouse('b', event.button + 1, down); screen?.focus(); });
 capture.addEventListener('contextmenu', event => event.preventDefault());
 capture.addEventListener('wheel', event => { const button = event.deltaY < 0 ? 4 : 5; sendMouse('b', button, 1); sendMouse('b', button, 0); }, { passive: true });
 document.addEventListener('pointerlockchange', () => {
   const active = document.pointerLockElement === capture;
   if (!active) { capture.hidden = true; for (const button of [1, 2, 3]) sendMouse('b', button, 0); }
   else say('Souris de jeu activée. Appuyez sur Échap pour la libérer.', 4);
-  screen.focus();
+  screen?.focus();
 });
 element('souris').addEventListener('click', () => { openMouse(); capture.hidden = false; capture.requestPointerLock(); });
-element('plein').addEventListener('click', () => { document.documentElement.requestFullscreen(); screen.focus(); });
+element('plein').addEventListener('click', () => { document.documentElement.requestFullscreen(); screen?.focus(); });
 
 // Picture settings, and what the renter really receives.
 let delay = null;
 const quality = element('qualite');
-function applyFlow() { sendVideo('b', quality.value === 'auto' ? 0 : Number(quality.value)); }
-quality.addEventListener('change', () => { applyFlow(); screen.focus(); });
+// The free site carries only a few gigabytes a month: through it, the picture stays light.
+const SPENT = 4008; // the site's own answer when its monthly share is used
+const RELAY_KBIT = 2500, DIRECT_KBIT = 15000;
+function applyFlow() {
+  sendVideo('l', direct?.usable ? DIRECT_KBIT : RELAY_KBIT);
+  sendVideo('b', quality.value === 'auto' ? 0 : Number(quality.value));
+}
+quality.addEventListener('change', () => { applyFlow(); screen?.focus(); });
 element('taille').addEventListener('change', event => {
   if (isOpen(mouse)) mouse.send(encoder.encode(`r ${event.target.value}\n`));
-  screen.focus();
+  screen?.focus();
 });
 // A screen that does not change is not sent again: few pictures then mean a still screen, not a slow one.
 setInterval(() => {
   const connected = isOpen(mouse);
-  element('mesure').textContent = `${frames > 4 ? `${Math.round(frames / 2)} images/s` : 'écran immobile'} · ${connected && delay !== null ? `${delay} ms` : '…'}${direct?.usable ? ' · direct' : ''}`;
+  element('mesure').textContent = `${frames > 4 ? `${Math.round(frames / 2)} images/s` : 'écran immobile'} · ${connected && delay !== null ? `${delay} ms` : '…'}${direct?.usable ? ' · direct' : relayed ? ' · secours' : ''}`;
   frames = 0;
-  if (!connected) { openMouse(); return; }
-  mouse.send(encoder.encode(`p ${Math.round(performance.now())}\n`));
 }, 2000);
+
+// After a network cut the browser alone notices only 20 seconds later or more. Here every second asks for an answer.
+const silence = new Silence();
+function again() {
+  if (over) return;
+  silence.restart(); say('Connexion coupée, reprise…'); finished();
+  if (direct) direct.end(); else if (relayed) move(); // the end of the direct link opens another one
+}
+setInterval(() => {
+  if (over) return;
+  if (silence.lost) again();
+  else if (isOpen(mouse)) mouse.send(encoder.encode(`p ${Math.round(performance.now())}\n`));
+  else if (direct?.usable || relayed) openMouse();
+}, 1000);
+addEventListener('online', () => { if (silence.heard !== null) again(); });
 
 // Gamepad, as keyboard and mouse.
 const gamepad = new WindowsNativeGamepadBridge({
-  key: (code, up) => { screen.sendKey(KEYS[code], code, !up); return true; },
+  key: (code, up) => { screen?.sendKey(KEYS[code], code, !up); return true; },
   pointerButton: (button, up) => sendMouse('b', button + 1, up ? 0 : 1),
   mouseRelative: (x, y) => sendMouse('m', x, y),
 });
 addEventListener('gamepadconnected', () => { openMouse(); say('Manette connectée.', 4); });
 addEventListener('blur', () => gamepad.release());
 function frame(time) {
-  if (moveX || moveY) { sendMouse('m', moveX, moveY); moveX = 0; moveY = 0; }
   if (document.hasFocus()) gamepad.update(navigator.getGamepads?.() ?? [], time);
   requestAnimationFrame(frame);
 }
 
 // Sound: Opus, a royalty-free format.
-let audio;
+let audio, soundLost = false;
 element('son').addEventListener('click', () => {
+  soundLost = false;
   if (audio) { audio.stop(); audio = null; element('son').textContent = 'Activer le son'; return; }
   const context = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' });
-  let next = 0, stopped = false;
+  const line = new SoundLine();
+  let stopped = false;
   const decoder = new AudioDecoder({ error: error => console.error('son', error), output: data => {
     const buffer = context.createBuffer(data.numberOfChannels, data.numberOfFrames, data.sampleRate);
     for (let channel = 0; channel < data.numberOfChannels; channel++) data.copyTo(buffer.getChannelData(channel), { planeIndex: channel, format: 'f32-planar' });
     data.close();
-    const now = context.currentTime;
-    if (next < now + 0.02 || next > now + 0.4) next = now + 0.08;
-    const source = context.createBufferSource(); source.buffer = buffer; source.connect(context.destination); source.start(next);
-    next += buffer.duration;
+    const at = line.place(context.currentTime, buffer.duration);
+    if (at === null) return;
+    const source = context.createBufferSource(); source.buffer = buffer; source.connect(context.destination); source.start(at);
   } });
   decoder.configure({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2 });
   let time = 0;
@@ -163,28 +208,63 @@ element('son').addEventListener('click', () => {
     if (decoder.state === 'configured') decoder.decode(new EncodedAudioChunk({ type: 'key', timestamp: time, data: packet })); time += 20000; });
   const socket = channel('son'); socket.binaryType = 'arraybuffer';
   socket.onmessage = event => reader.push(new Uint8Array(event.data));
-  socket.onclose = () => { if (!stopped) element('son').click(); };
+  socket.onclose = () => { if (!stopped) { element('son').click(); soundLost = true; } };
   audio = { stop() { stopped = true; socket.close(); decoder.close(); context.close(); } };
-  element('son').textContent = 'Couper le son'; screen.focus();
+  element('son').textContent = 'Couper le son'; screen?.focus();
 });
 
-// Direct link: moves every channel to it, and back to the relay when it ends.
+// The direct link is the normal way: the site only introduces the two computers. Its relay is a rescue.
 function move() {
   stopVideo(); watch(); mouse?.close(); mouse = null;
-  if (audio) { element('son').click(); element('son').click(); }
-  const old = screen; connect(); old.disconnect();
+  if (audio) { element('son').click(); element('son').click(); } else if (soundLost) element('son').click();
+  silence.restart();
+  const old = screen; connect(); old?.disconnect();
 }
-const directly = element('direct');
-offered().then(yes => { directly.hidden = !yes; });
-directly.addEventListener('click', async () => {
-  directly.disabled = true; say('Ouverture de la liaison directe…');
+// The rental starts when the site sees the space answer. Nothing else passes there: one question, once.
+let known = false;
+function knock() {
+  if (known || over || !direct?.usable) return;
+  const door = new WebSocket(link('souris'));
+  door.onopen = () => door.send(encoder.encode('p 0\n'));
+  door.onmessage = () => { known = true; door.close(); };
+  door.onclose = () => { if (!known) setTimeout(knock, 3000); };
+}
+const directly = element('direct'), choice = element('choix');
+const AGREED = 'gpubnb-liaison-directe';
+const agreed = () => { try { return localStorage.getItem(AGREED) === 'oui'; } catch { return false; } };
+const pauses = new Pauses();
+let opening = false, later;
+function rescue() {
+  if (over || relayed) return;
+  relayed = true; move(); say('Secours par le site, image allégée, en attendant la liaison directe.', 8);
+}
+async function goDirect() {
+  if (opening || over || direct?.usable) return;
+  clearTimeout(later); opening = true; directly.disabled = true;
+  if (!relayed) say('Ouverture de la liaison directe entre les deux ordinateurs…');
+  const relief = setTimeout(rescue, 8000); // the game must not wait: the site carries it meanwhile
   try {
-    direct = await openDirect(() => { direct = null; directly.hidden = false; directly.disabled = false; say('Liaison directe terminée, retour au relais GPUbnb.', 6); move(); });
-    directly.hidden = true; say('Liaison directe activée.', 4); move();
-  } catch { directly.disabled = false; say('Liaison directe impossible ici. Le relais GPUbnb continue.', 6); }
-  screen.focus();
+    direct = await openDirect(() => {
+      direct = null; relayed = false;
+      if (over) return;
+      say('Liaison directe coupée, reprise…'); goDirect();
+    });
+    relayed = false; pauses.worked(); directly.hidden = true;
+    say('Liaison directe activée.', 4); move(); knock();
+  } catch {
+    if (await finished()) return;
+    directly.hidden = false; rescue();
+    later = setTimeout(goDirect, pauses.next());
+  } finally { clearTimeout(relief); opening = false; directly.disabled = false; }
+}
+directly.addEventListener('click', () => { if (agreed()) goDirect(); else { choice.hidden = false; } screen?.focus(); });
+element('accepter').addEventListener('click', () => {
+  try { localStorage.setItem(AGREED, 'oui'); } catch { /* asked again next time */ }
+  choice.hidden = true; goDirect();
 });
+element('refuser').addEventListener('click', () => { choice.hidden = true; directly.hidden = false; if (!direct?.usable) rescue(); });
 
 window.espacePret = true; // index.html loads the page again when this never comes
-connect(); requestAnimationFrame(frame);
-if (window.VideoDecoder) watch(); else say('Ce navigateur ne sait pas lire la vidéo. Utilisez Chrome, Edge ou Firefox à jour.');
+requestAnimationFrame(frame);
+if (window.VideoDecoder) offered().then(yes => { if (!yes) rescue(); else if (agreed()) goDirect(); else { say(''); choice.hidden = false; } });
+else say('Ce navigateur ne sait pas lire la vidéo. Utilisez Chrome, Edge ou Firefox à jour.');

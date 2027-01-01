@@ -473,6 +473,10 @@ class GatewaySupervisor(legacy.GatewaySupervisor):
                 name=f"gpubnb-ws-ack-{channel_id[:8]}",
             ).start()
 
+    def _coalesce_seconds(self, channel_id: str) -> float:
+        """How long a frame waits for others to share its signed request."""
+        return WS_FRAME_BATCH_COALESCE_SECONDS
+
     def _ws_reader(self, session_id: str, channel_id: str, ws: websocket.WebSocket) -> None:
         """Drain code-server immediately while a sender batches Internet writes."""
         outbound = _FrameBuffer(
@@ -516,7 +520,7 @@ class GatewaySupervisor(legacy.GatewaySupervisor):
                     batch = [make_frame(raw, bool(binary))]
                     encoded_bytes = self._encoded_size(raw)
                     close_after_batch = False
-                    deadline = time.monotonic() + WS_FRAME_BATCH_COALESCE_SECONDS
+                    deadline = time.monotonic() + self._coalesce_seconds(channel_id)
 
                     while len(batch) < WS_FRAME_BATCH_MAX_ITEMS:
                         remaining = deadline - time.monotonic()
@@ -668,14 +672,21 @@ class GatewaySupervisor(legacy.GatewaySupervisor):
     def _reconcile_loop(self) -> None:
         while not self.stop_event.is_set():
             started = time.monotonic()
+            self.site.rentals.clear()
             try:
                 self._reconcile_sessions()
             except Exception as exc:
                 self._report_error(exc)
+                try:
+                    self._end_expired_without_site()
+                except Exception as stop_error:
+                    self._report_error(stop_error)
             elapsed = time.monotonic() - started
-            delay = max(0.0, legacy.RECONCILE_INTERVAL_SECONDS - elapsed)
-            if self.stop_event.wait(delay):
-                return
+            delay = max(0.0, self._reconcile_interval() - elapsed)
+            until = time.monotonic() + delay
+            while (left := until - time.monotonic()) > 0 and not self.site.rentals.wait(min(left, 1.0)):
+                if self.stop_event.is_set():
+                    return
 
     def run(self) -> None:
         try:
@@ -691,8 +702,14 @@ class GatewaySupervisor(legacy.GatewaySupervisor):
         reconcile_thread.start()
         try:
             while not self.stop_event.is_set():
+                # The site calls when something waits: asking all day long would use up its free traffic.
+                if self.site.linked and not self.site.requests.wait(1.0):
+                    continue
+                self.site.requests.clear()
                 try:
                     items = self._next_items()
+                    if items:
+                        self.site.requests.set()  # perhaps more behind
                     for item in items:
                         self._handle(item)
                 except Exception as exc:

@@ -3,7 +3,8 @@
 
 Steam's own setting PRESSURE_VESSEL_BWRAP starts this program in place of bwrap. It adds the driver folder,
 read-only, and hands everything else on unchanged. Without the folder, Vulkan games find no card at all.
-It also reports when Steam starts a Windows game without Proton, which only closes at once.
+It also reports when Steam starts a Windows game without Proton, which only closes at once,
+and asks Unity games for fewer helper threads.
 """
 import glob
 import os
@@ -56,6 +57,22 @@ def tell_launcher(game: str, app: str, note: str = "/tmp/gpubnb-windows-game") -
         os.replace(note + ".new", note)
 
 
+# Unity starts one helper per processor thread. In Muck seven of them woke 20,000 times a second for tiny
+# jobs: with one, the same 60 pictures a second cost 220 % of a processor core instead of 287 %.
+WORKERS, WORKERS_OF = 2, {"1625450": 1}  # Muck was measured; other games keep some room
+WORKER_OPTION = "-job-worker-count"
+
+
+def with_fewer_workers(args: list[str], app: str) -> list[str]:
+    # Programs of Steam itself come first on the line: the game is the one next to the engine.
+    unity = any("/steamapps/common/" in word and os.path.isfile(word) and
+                any(os.path.isfile(os.path.join(os.path.dirname(word), name)) for name in ("UnityPlayer.so", "UnityPlayer.dll"))
+                for word in args)
+    if not unity or WORKER_OPTION in args:  # the player's own choice stays
+        return args
+    return [*args, WORKER_OPTION, str(WORKERS_OF.get(app, WORKERS))]
+
+
 OWN = "steam-runtime-tools-0/srt-bwrap"
 
 
@@ -93,7 +110,7 @@ if __name__ == "__main__":
             system = box_system(int(arguments[arguments.index("--args") + 1]))
         if windows_game := windows_game_without_proton(arguments):
             tell_launcher(windows_game, os.environ.get("SteamAppId", ""))
-        arguments = with_driver(arguments)
+        arguments = with_fewer_workers(with_driver(arguments), os.environ.get("SteamAppId", ""))
     except (OSError, ValueError) as error:  # the game still starts, as Steam meant it
         print(f"gpubnb_game_box: {error}", file=sys.stderr)
     program = real_bwrap(os.path.realpath(f"/proc/{os.getppid()}/exe"), system)
