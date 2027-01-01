@@ -307,6 +307,19 @@ impl RentalMiningCoordinator {
         }
     }
 
+    /// The owner lifts their own emergency stop, which had proven that nothing runs any more.
+    /// A stop that failed stays locked. Nothing starts again until the owner asks for it.
+    #[cfg_attr(not(feature = "desktop-runtime"), allow(dead_code))]
+    pub fn release_emergency_stop(&mut self) -> Result<(), &'static str> {
+        if self.state != CoordinatedGpuState::EmergencyStopped {
+            return Err("emergency_stop_not_releasable");
+        }
+        self.state = CoordinatedGpuState::Idle;
+        self.consent = MiningConsent::Disabled;
+        self.last_error = None;
+        Ok(())
+    }
+
     /// Used only by startup reconciliation, before any operator interaction: lands a
     /// freshly-constructed (therefore `Idle`-by-default) coordinator in `Quarantined`
     /// instead, because this process has no memory of whether whatever ran before it

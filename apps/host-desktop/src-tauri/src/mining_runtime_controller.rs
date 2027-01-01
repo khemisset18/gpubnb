@@ -186,6 +186,14 @@ impl MiningRuntimeController {
         Ok(self.reconcile("emergency_stop_verified"))
     }
 
+    #[cfg_attr(not(feature = "desktop-runtime"), allow(dead_code))]
+    pub fn release_emergency_stop(&mut self) -> Result<(), &'static str> {
+        self.coordinator.release_emergency_stop()?;
+        // The stopped miner's order must not hide the next one.
+        self.last_emitted = None;
+        Ok(())
+    }
+
     pub fn snapshot(&self) -> CoordinatorSnapshot {
         self.coordinator.snapshot()
     }
@@ -226,5 +234,44 @@ impl MiningRuntimeController {
             consent: snapshot.consent,
             reason,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_lifted_emergency_stop_starts_nothing_but_lets_the_owner_mine_again() {
+        let mut runtime =
+            MiningRuntimeController::from_coordinator(RentalMiningCoordinator::default());
+        runtime.set_owner_consent(MiningConsent::OwnerPool).unwrap();
+        assert_eq!(
+            runtime.request_idle_mining_start().unwrap().order,
+            RuntimeOrder::StartApprovedMiner
+        );
+        runtime.mining_started().unwrap();
+        assert!(runtime.release_emergency_stop().is_err());
+
+        runtime.emergency_stop(true).unwrap();
+        runtime.set_owner_consent(MiningConsent::OwnerPool).unwrap();
+        assert!(runtime.request_idle_mining_start().is_err());
+
+        runtime.release_emergency_stop().unwrap();
+        assert_eq!(runtime.snapshot().consent, MiningConsent::Disabled);
+        assert_eq!(runtime.reconcile("check").order, RuntimeOrder::Noop);
+        runtime.set_owner_consent(MiningConsent::OwnerPool).unwrap();
+        assert_eq!(
+            runtime.request_idle_mining_start().unwrap().order,
+            RuntimeOrder::StartApprovedMiner
+        );
+    }
+
+    #[test]
+    fn an_emergency_stop_that_failed_cannot_be_lifted() {
+        let mut runtime =
+            MiningRuntimeController::from_coordinator(RentalMiningCoordinator::default());
+        assert!(runtime.emergency_stop(false).is_err());
+        assert!(runtime.release_emergency_stop().is_err());
     }
 }

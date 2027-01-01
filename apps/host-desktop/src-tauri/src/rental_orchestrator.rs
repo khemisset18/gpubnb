@@ -223,6 +223,14 @@ impl RentalOrchestrator {
         }
     }
 
+    /// Back to the state of a freshly opened application: the host is certified again before any rental.
+    pub fn release_emergency_stop(&mut self) -> Result<(), &'static str> {
+        self.require_state(HostWorkloadState::EmergencyStopped)?;
+        self.last_error = None;
+        self.state = HostWorkloadState::Offline;
+        Ok(())
+    }
+
     pub fn clear_quarantine_after_local_review(
         &mut self,
         host_recertified: bool,
@@ -410,6 +418,18 @@ mod tests {
 
         let snapshot = orchestrator.snapshot();
         assert_eq!(snapshot.state, HostWorkloadState::EmergencyStopped);
+
+        orchestrator.release_emergency_stop().unwrap();
+        assert_eq!(orchestrator.snapshot().state, HostWorkloadState::Offline);
+        assert_eq!(
+            orchestrator.set_mining_enabled(true),
+            Err("mining_transition_not_allowed")
+        );
+        orchestrator.certify_host().unwrap();
+        assert_eq!(
+            orchestrator.release_emergency_stop(),
+            Err("orchestration_transition_not_allowed")
+        );
         assert!(!snapshot.mining_enabled);
         assert!(snapshot.active_reservation_id.is_none());
         assert!(snapshot.active_gpu_id.is_none());

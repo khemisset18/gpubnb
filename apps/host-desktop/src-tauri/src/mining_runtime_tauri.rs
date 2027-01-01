@@ -230,6 +230,17 @@ impl MiningRuntimeState {
         Ok(MiningRuntimeExecution { decision, process })
     }
 
+    pub fn release_emergency_stop(&self) -> Result<(), &'static str> {
+        let process = self.process_snapshot()?;
+        if process.status == MinerProcessStatus::Running || process.pid.is_some() {
+            return Err("emergency_stop_not_releasable");
+        }
+        self.controller
+            .lock()
+            .map_err(|_| "mining_runtime_state_unavailable")?
+            .release_emergency_stop()
+    }
+
     pub fn thermal_safety_stop(&self) -> Result<MiningRuntimeExecution, &'static str> {
         let decision = self
             .controller
