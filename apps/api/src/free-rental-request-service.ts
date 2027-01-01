@@ -6,9 +6,11 @@ import {
 } from './free-rental-request.js';
 
 type Db = Pick<PrismaClient, '$transaction'>;
-export const FREE_RENTAL_SPACES = ['compute', 'developer', 'data', 'ai', 'video', 'audio', 'security-lab', 'gaming'] as const;
+export const FREE_RENTAL_SPACES = ['compute', 'developer', 'data', 'ai', 'video', 'audio', 'security-lab', 'gaming', 'cloud-desktop', 'creator'] as const;
 // Spaces that open in the browser and run the renter's own programs.
-export const FREE_EDITOR_SPACES = ['developer', 'data', 'ai', 'video', 'audio', 'security-lab', 'gaming'] as const;
+export const FREE_EDITOR_SPACES = ['developer', 'data', 'ai', 'video', 'audio', 'security-lab', 'gaming', 'cloud-desktop', 'creator'] as const;
+// The same image with a screen; only these reach the Internet, through the owner's connection.
+export const INTERNET_SPACES: readonly string[] = ['gaming', 'cloud-desktop', 'creator'];
 export type FreeRentalSpace = typeof FREE_RENTAL_SPACES[number];
 const transaction = {isolationLevel: Prisma.TransactionIsolationLevel.Serializable} as const;
 const listingSelect = {

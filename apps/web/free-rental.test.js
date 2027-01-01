@@ -149,7 +149,7 @@ test('VS Code opens by itself once its gateway answers, and only on the gateway'
 });
 
 test('every other work space is offered with its own note and opens like VS Code',async()=>{
-  const all=['compute','developer','data','ai','video','audio','security-lab','gaming'];
+  const all=['compute','developer','data','ai','video','audio','security-lab','gaming','cloud-desktop','creator'];
   const ui=await page({data:{spaces:all}});
   assert.deepEqual(ui.nodes['#freeSpace'].children.map(option=>option.value).sort(),[...all].sort());
   const notes=new Set();
@@ -158,8 +158,8 @@ test('every other work space is offered with its own note and opens like VS Code
     ui.nodes['#freeSpace'].handlers.change();
     const note=ui.nodes['#freeSpaceNote'].textContent;
     assert.doesNotMatch(note,/undefined/);
-    assert.equal(/avec Internet/.test(note),space==='gaming');
-    assert.equal(/sans accès à Internet/.test(note),!['gaming','compute'].includes(space));
+    assert.equal(/avec Internet/.test(note),['gaming','cloud-desktop','creator'].includes(space));
+    assert.equal(/sans accès à Internet/.test(note),!['gaming','cloud-desktop','creator','compute'].includes(space));
     assert.equal(/propriétaire doit vous accepter/.test(note),space!=='compute');
     notes.add(note);
   }

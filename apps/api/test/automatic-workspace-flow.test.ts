@@ -135,8 +135,10 @@ test('the catalogue only marks a workspace bookable when it is both compatible a
   assert.equal(bySlug.mobile.bookable,true);
   assert.equal(bySlug['security-lab'].bookable,true);
   assert.equal(bySlug.gaming.bookable,true);
+  assert.equal(bySlug['cloud-desktop'].bookable,true);
+  assert.equal(bySlug.creator.bookable,true);
   assert.equal(bySlug['vm-gpu'].bookable,true);
-  for(const slug of catalogue.map(item=>item.slug))if(slug!=='compute'&&slug!=='developer'&&slug!=='data'&&slug!=='ai'&&slug!=='video'&&slug!=='audio'&&slug!=='api'&&slug!=='mobile'&&slug!=='security-lab'&&slug!=='gaming'&&slug!=='vm-gpu')assert.equal(bySlug[slug].bookable,false,`${slug} must not be bookable yet even though it is compatible`);
+  for(const slug of catalogue.map(item=>item.slug))if(slug!=='compute'&&slug!=='developer'&&slug!=='data'&&slug!=='ai'&&slug!=='video'&&slug!=='audio'&&slug!=='api'&&slug!=='mobile'&&slug!=='security-lab'&&slug!=='gaming'&&slug!=='cloud-desktop'&&slug!=='creator'&&slug!=='vm-gpu')assert.equal(bySlug[slug].bookable,false,`${slug} must not be bookable yet even though it is compatible`);
 });
 
 test('an incompatible workspace in the full catalogue is explained, not silently hidden',()=>{
@@ -181,14 +183,14 @@ test('retry is not scoped to a single workspace slug, and re-enqueues using the 
   // 'compute' joined this list once a failed GPU_PROOF session was found to have no
   // recovery path at all (real live incident, 2026-09-02) - see workspace-preparation-recovery.test.ts
   // for the compute-specific job-type branching this required.
-  assert.match(body,/slug:\{in:\['compute','developer','data','ai','video','audio','api','mobile','security-lab','gaming','vm-gpu'\]\}/);
+  assert.match(body,/slug:\{in:\['compute','developer','data','ai','video','audio','api','mobile','security-lab','gaming','cloud-desktop','creator','vm-gpu'\]\}/);
   assert.match(body,/workspaceSlug=row\.machineWorkspace\.workspace\.slug/);
   assert.doesNotMatch(body,/workspaceSlug:'developer'/);
 });
 
 test('the workspace-gateway route filters and the executable-slug gate all agree on which slugs run through the persistent gateway',async()=>{
   const gateway=await readFile(path.join(sourceRoot,'workspace-gateway.ts'),'utf8');
-  assert.match(gateway,/GATEWAY_WORKSPACE_SLUGS.*=.*\['developer','data','ai','video','audio','api','mobile','security-lab','gaming','vm-gpu'\]/);
+  assert.match(gateway,/GATEWAY_WORKSPACE_SLUGS.*=.*\['developer','data','ai','video','audio','api','mobile','security-lab','gaming','cloud-desktop','creator','vm-gpu'\]/);
   const matches=gateway.match(/slug:\{in:GATEWAY_WORKSPACE_SLUGS\}/g)??[];
   assert.equal(matches.length,5,'all five agent-facing gateway routes (activate, desired, data-plane-host, register, usage) must use the shared slug list');
   const { executableWorkspaceSlugs }=await import('../src/machine-workspace-catalog.js');

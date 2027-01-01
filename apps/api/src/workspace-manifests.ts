@@ -26,7 +26,7 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // production (Developer Workspace's own code-server terminal). Requires
  // a real /dev/dri render node + the NVIDIA Container Toolkit - see
  // `desktopGpuRendering` below and platform_info.desktop_gpu_rendering_available().
- manifest({slug:'cloud-desktop',name:'Cloud Desktop',icon:'☁️',category:'DESKTOP',release:'UPCOMING',summary:'Bureau Linux distant avec rendu GPU réel (architecture prête, aucun hôte Linux GPU disponible pour le valider)',technologies:['Selkies-GStreamer','WebSocket'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:40960,vramMiB:2048,docker:true,nvidiaRuntime:true,desktopGpuRendering:true},recommended:{ramMiB:16384,diskMiB:81920,vramMiB:4096}}),
+ manifest({slug:'cloud-desktop',name:'Espace Bureau',icon:'🖥️',category:'DESKTOP',release:'BETA',summary:'Bureau dans le navigateur : Internet, textes, tableaux, courrier et schémas, avec des logiciels libres installés depuis leur éditeur',technologies:['noVNC','OpenGL','Opus'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:2048,docker:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:81920,vramMiB:4096}}),
  manifest({slug:'compute',name:'Compute Workspace',icon:'⚡',category:'COMPUTE',release:'BETA',summary:'Tâches contrôlées sans bureau',technologies:['Docker','GPU','Batch','Logs'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:4096,diskMiB:10240,docker:true},recommended:{ramMiB:16384,diskMiB:51200,vramMiB:8192}}),
  // 'SDK' and 'Webhooks' intentionally absent from `technologies`: GPUbnb
  // ships no SDK and no webhook mechanism. What's real: the official
@@ -45,7 +45,7 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // session - only Blender itself was verified). Same Selkies-based
  // architecture as Cloud Desktop, not yet buildable/testable here - see
  // docs/SESSION_RESUME.md section 8.
- manifest({slug:'creator',name:'Creator Workspace',icon:'🎨',category:'CREATION',release:'UPCOMING',summary:'Blender avec rendu GPU réel en environnement isolé (architecture prête, aucun hôte Linux GPU disponible pour le valider)',technologies:['Blender','Selkies-GStreamer','WebSocket'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:16384,diskMiB:40960,vramMiB:6144,docker:true,nvidiaRuntime:true,desktopGpuRendering:true},recommended:{ramMiB:32768,diskMiB:102400,vramMiB:12288}}),
+ manifest({slug:'creator',name:'Espace Création',icon:'🎨',category:'CREATION',release:'BETA',summary:'Images, 3D, vidéo et son dans le navigateur, avec des logiciels libres installés depuis leur éditeur',technologies:['noVNC','OpenGL','Opus'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:3072,docker:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:102400,vramMiB:8192}}),
  // DaVinci Resolve and an interactive Blender desktop are intentionally
  // absent from `technologies`: no official freely-redistributable Linux
  // container exists for DaVinci, and a GPU-accelerated Blender desktop needs

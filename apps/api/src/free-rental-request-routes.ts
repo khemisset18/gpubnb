@@ -6,7 +6,7 @@ import { COMPUTE_BATCH_CONNECTION } from './compute-batch-contract.js';
 import { ensureCompatibleMachineWorkspace } from './machine-workspace-catalog.js';
 import { admissionRegistry } from './admission-authority.js';
 import {
-  FREE_EDITOR_SPACES, FREE_RENTAL_SPACES, FreeRentalPersistenceError, type FreeRentalSpace, persistFreeRentalDecision, persistFreeRentalRequest, setFreeRentalOptIn,
+  FREE_EDITOR_SPACES, FREE_RENTAL_SPACES, INTERNET_SPACES, FreeRentalPersistenceError, type FreeRentalSpace, persistFreeRentalDecision, persistFreeRentalRequest, setFreeRentalOptIn,
   type AdmitAndAllocateFreeCompute,
 } from './free-rental-request-service.js';
 
@@ -82,11 +82,11 @@ export function registerFreeRentalRequestRoutes(app: FastifyInstance, db: Prisma
       });
     } catch (error) { return failure(reply,error); }
     // Every space but Compute runs the renter's own programs on the owner's computer: the owner
-    // accepts each renter once by hand, then their next short rentals are automatic. Gaming also
-    // uses the owner's Internet connection, so it needs a yes given for Gaming itself.
+    // accepts each renter once by hand, then their next short rentals are automatic. A space that
+    // uses the owner's Internet connection needs a yes given for that very space.
     const trusted = space === 'compute' || await db.freeGpuRentalRequest.count({where:{
       ownerId:created.ownerId,renterId:created.renterId,status:'ACCEPTED',acceptedAutomatically:false,
-      ...(space === 'gaming' ? {workspaceSlug:space} : {})}}) > 0;
+      ...(INTERNET_SPACES.includes(space) ? {workspaceSlug:space} : {})}}) > 0;
     if (!qualifiedAllocator || !startsOnAcceptance || !trusted || created.durationMinutes > AUTOMATIC_ACCEPTANCE_MAX_MINUTES) {
       return reply.code(201).send(created);
     }

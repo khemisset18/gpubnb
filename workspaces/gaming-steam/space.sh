@@ -14,7 +14,13 @@ if [ "${1:-}" = --check ]; then
   grep 'renderer string' <<<"$drawn"; echo gpubnb_space_ok:gaming; exit 0
 fi
 xset s off -dpms || true
-openbox >/tmp/openbox.log 2>&1 &
+# Office and creation programs open on the whole screen; the window with the list stays as it is.
+RULES=/etc/xdg/openbox/rc.xml
+if [ "${GPUBNB_SPACE:-gaming}" != gaming ]; then
+  # The page's own buttons lie over the top of the picture: windows start below them.
+  sed -e 's#<top>0</top>#<top>34</top>#' -e 's#</applications>#<application type="normal"><maximized>yes</maximized></application><application class="Tk"><maximized>no</maximized></application></applications>#' "$RULES" >/tmp/openbox.xml && RULES=/tmp/openbox.xml
+fi
+openbox --config-file "$RULES" >/tmp/openbox.log 2>&1 &
 # A window that asks to be shown while openbox starts can be forgotten: the renter then saw a black screen.
 for _ in $(seq 50); do xprop -root _NET_SUPPORTING_WM_CHECK 2>/dev/null | grep -q 'window id' && break; sleep 0.1; done
 pulseaudio --daemonize=yes --exit-idle-time=-1 -n --load="module-native-protocol-unix" \
@@ -22,7 +28,13 @@ pulseaudio --daemonize=yes --exit-idle-time=-1 -n --load="module-native-protocol
 keep() { while true; do "$@" >>"/tmp/$(basename "$1").log" 2>&1 || true; sleep 1; done; }
 keep gpubnb-sound-and-mouse &
 keep gpubnb-picture &
-keep gpubnb-launcher &
-keep gpubnb-quiet-steam &
+# One image for every space with a screen: the owner's computer says which one was rented.
+if [ "${GPUBNB_SPACE:-gaming}" = gaming ]; then
+  keep gpubnb-launcher &
+  keep gpubnb-quiet-steam &
+else
+  # Several programs, Kdenlive among them, close at once without a session bus.
+  keep dbus-run-session -- gpubnb-desk &
+fi
 printf 'ecran: 127.0.0.1:5901\nson: 127.0.0.1:5902\nsouris: 127.0.0.1:5903\nimage: 127.0.0.1:5904\n' >/tmp/liaisons
 exec websockify --web /usr/share/novnc --token-plugin TokenFile --token-source /tmp/liaisons 0.0.0.0:3000

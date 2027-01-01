@@ -64,6 +64,11 @@ class GamingSpaceTests(unittest.TestCase):
 
     def test_only_the_pinned_official_image_is_a_gaming_space(self) -> None:
         self.assertTrue(gaming_space.is_gaming(IMAGE, "gaming"))
+        for slug, window in (("gaming", "gaming"), ("cloud-desktop", "bureau"), ("creator", "creation")):
+            self.assertTrue(gaming_space.is_gaming(IMAGE, slug))
+            docker = Docker()
+            gaming_space.launch(docker, SPACE, "volume", "internal", IMAGE, [GPU], ONE, workspace_slug=slug)
+            self.assertIn(f"--env=GPUBNB_SPACE={window}", docker.runs()[1])
         for image, slug in ((IMAGE, "data"), (IMAGE.replace("khemisset18", "someone"), "gaming"),
                             ("ghcr.io/khemisset18/gpubnb-gaming:latest", "gaming")):
             self.assertFalse(gaming_space.is_gaming(image, slug))

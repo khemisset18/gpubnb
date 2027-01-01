@@ -1,9 +1,9 @@
-Licence report, image ghcr.io/khemisset18/gpubnb-gaming@sha256:32e2dd6f8d995f9d893a1fedaa79ddd3de62211353e2c07948e71dbe1d45f982
-Built from workspaces/gaming-steam at 4e806f343194e401debf6f30603457efea5b7f61 by .github/workflows/workspace-gaming-image.yml
-(run 53144071050), whose scan step for HIGH and CRITICAL vulnerabilities passed.
+Licence report, image ghcr.io/khemisset18/gpubnb-gaming@sha256:b966f42b0a3c99294c6c1e307bebb0f8ea2f945c33eed1ca73571f1156179c86
+Built from workspaces/gaming-steam at 8fb9becedb66335c994f3c6fdb34e8184077eddd by .github/workflows/workspace-gaming-image.yml
+(run 53187165901), whose scan step for HIGH and CRITICAL vulnerabilities passed.
 
 Content, read in the published image on 2027-01-01:
-- Ubuntu 24.04.5: 592 packages (amd64 and i386), none from multiverse, restricted, non-free or contrib.
+- Ubuntu 24.04.5: 608 packages (amd64 and i386), none from multiverse, restricted, non-free or contrib.
   Every package has its copyright file.
 - Mesa (MIT), built from source by the Dockerfile with the four patches of this folder: Vulkan driver dzn and
   OpenGL driver d3d12.
@@ -12,6 +12,10 @@ Content, read in the published image on 2027-01-01:
 - MP3 libraries are present as dependencies of GStreamer: LAME, mpg123 and TwoLAME (LGPL). The MP3 licensing
   programme ended in 2017 when its patents expired. libavutil is present, without any codec.
 - gpubnb-game-box, gpubnb-proton, gpubnb-quiet-steam, direct.js: own code. They add no package.
+- gpubnb-desk, gpubnb_store.py and gpubnb-programs.json: own code for the Bureau and Creation spaces. None of the listed
+  programs is in the image. The renter chooses one, sees its publisher and licence, and downloads it from that publisher;
+  the file is refused unless it matches the SHA-256 published there. The licence names in the list are those the
+  publishers announce. Some of these programs bring their own video codecs: they were not reviewed here.
 - No NVIDIA file, no Steam file and no commercial game. The only related file is the installer script
   gpubnb-install-steam: the renter starts it, downloads Steam from Valve, signs in with their own account and
   accepts Valve's terms, which allow personal, non-commercial use.

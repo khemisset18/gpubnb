@@ -20,13 +20,22 @@ jobs:
           persist-credentials: false
       - name: Flow and game box tests
         working-directory: workspaces/gaming-steam
-        run: python3 -m unittest -v test_flow test_game_box && node --test packets.test.mjs steady.test.mjs
+        run: python3 -m unittest -v test_flow test_game_box test_store && node --test packets.test.mjs steady.test.mjs
       - name: Build immutable candidate (free packages and royalty-free codecs checked inside)
         run: docker build --pull=false --tag gpubnb-gaming:candidate workspaces/gaming-steam
       - name: Refuse to start without the leased card, and never present the processor as a card
         run: |
           if docker run --rm --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges \
             --tmpfs=/tmp:exec,mode=1777 --tmpfs=/home/player:exec,uid=1001,gid=1001 gpubnb-gaming:candidate --check; then exit 1; fi
+      - name: The window of the Bureau and Creation spaces opens with its programs
+        run: |
+          for space in bureau creation; do
+            docker run -d --name "$space" --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges --init --env=GPUBNB_SPACE=$space \
+              --tmpfs=/tmp:exec,mode=1777 --tmpfs=/home/player:exec,uid=1001,gid=1001 gpubnb-gaming:candidate
+            for _ in $(seq 30); do docker exec --env=DISPLAY=:1 "$space" xwininfo -root -tree | grep -q '"Espace .* GPUbnb"' && break; sleep 1; done
+            docker exec --env=DISPLAY=:1 "$space" xwininfo -root -tree | grep '"Espace .* GPUbnb"' || { docker exec "$space" cat /tmp/dbus-run-session.log; exit 1; }
+            docker rm -f "$space"
+          done
       - name: Scan high and critical vulnerabilities
         run: |
           docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.66.0 image \

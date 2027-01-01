@@ -158,12 +158,12 @@ class WorkspaceGatewayV5Tests(unittest.TestCase):
         self.assertIn("start-notebook.py", command)
 
     def test_desktop_workspace_family_attaches_only_the_exact_leased_gpu_uuids(self) -> None:
-        # Creator / Cloud Desktop / CAD / Gaming - NOT REAL_WORKING, NOT
+        # CAD - NOT REAL_WORKING, NOT
         # bookable (not in GATEWAY_WORKSPACE_SLUGS). Proves only that the
         # exact-leased-GPU-UUID override this session prepared is real and
         # correct in isolation - not that GPU desktop rendering works. See
         # docs/SESSION_RESUME.md section 8/9.
-        for slug in ("cloud-desktop", "creator", "cad", "gaming"):
+        for slug in ("cad",):
             with self.subTest(slug=slug):
                 supervisor = GatewaySupervisor.__new__(GatewaySupervisor)
                 supervisor._resource_start_context = [

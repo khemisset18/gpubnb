@@ -35,6 +35,8 @@ RUN dpkg --add-architecture i386 \
     libx11-6:i386 libxext6:i386 libxinerama1:i386 libxrandr2:i386 libxtst6:i386 libpulse0:i386 \
     gstreamer1.0-plugins-good gstreamer1.0-plugins-base python3-gi gir1.2-gst-plugins-base-1.0 \
     extremetuxracer \
+    libgtk-3-0t64 libdbus-glib-1-2 libxt6t64 libcups2t64 libxslt1.1 libsm6 libxi6 libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-render-util0 \
+    libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libopengl0 libglu1-mesa libgomp1 libxss1 libnotify4 libsecret-1-0 libatspi2.0-0t64 adwaita-icon-theme \
  && dpkg --purge --force-depends libasound2-plugins libavcodec60 libx264-164 libx265-199 \
  && ! dpkg-query -W -f '${Package}\n' | grep -E '^(libx26[45]|libavcodec|libde265|libopenh264|libfdk-aac|steam)' \
  && ! dpkg-query -W -f '${Section}\n' | grep -E 'restricted|multiverse|non-free' \
@@ -60,7 +62,9 @@ COPY --chmod=755 launcher.py /usr/local/bin/gpubnb-launcher
 COPY --chmod=755 sound-and-mouse.py /usr/local/bin/gpubnb-sound-and-mouse
 COPY --chmod=755 picture.py /usr/local/bin/gpubnb-picture
 COPY --chmod=755 quiet-steam.py /usr/local/bin/gpubnb-quiet-steam
-COPY --chmod=644 gpubnb_flow.py /usr/local/bin/gpubnb_flow.py
+COPY --chmod=644 gpubnb_flow.py gpubnb_store.py /usr/local/bin/
+COPY --chmod=755 desk.py /usr/local/bin/gpubnb-desk
+COPY --chmod=644 programs.json /usr/local/share/gpubnb-programs.json
 COPY --chmod=644 index.html page.js direct.js gamepad.js packets.js steady.js /usr/share/novnc/
 USER player
 ENV HOME=/home/player LANG=fr_FR.UTF-8 GALLIUM_DRIVER=d3d12 MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA LD_LIBRARY_PATH=/usr/lib/wsl/lib VK_DRIVER_FILES=/opt/mesa-vulkan/share/vulkan/icd.d/dzn_icd.x86_64.json

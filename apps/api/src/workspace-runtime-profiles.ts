@@ -41,8 +41,8 @@ export const workspaceRuntimeProfiles:Readonly<Record<string,WorkspaceRuntimePro
   // via --gpus like every other GPU-attached workspace here) needs none.
   // entrypoint corrected from the fictional 'desktop-gateway' to what would
   // actually run.
-  'cloud-desktop':{slug:'cloud-desktop',runtime:'CONTAINER',surface:'DESKTOP',category:'DESKTOP',entrypoint:'selkies-gstreamer',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
-  creator:{slug:'creator',runtime:'CONTAINER',surface:'DESKTOP',category:'CREATION',entrypoint:'selkies-gstreamer',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
+  'cloud-desktop':{slug:'cloud-desktop',runtime:'CONTAINER',surface:'STREAM',category:'DESKTOP',entrypoint:'novnc',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
+  creator:{slug:'creator',runtime:'CONTAINER',surface:'STREAM',category:'CREATION',entrypoint:'novnc',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
   // Delivered as CONTAINER/NOTEBOOK (JupyterLab + real GPU-accelerated FFmpeg/
   // NVENC), not the DESKTOP_VM this originally assumed: no VM/hypervisor
   // infrastructure exists in this codebase, and no official DaVinci Resolve
