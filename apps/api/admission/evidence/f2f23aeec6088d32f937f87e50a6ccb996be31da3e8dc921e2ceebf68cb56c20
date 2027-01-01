@@ -1,7 +1,7 @@
 {
- "date": "2026-12-31",
- "image": "ghcr.io/khemisset18/gpubnb-gaming@sha256:304071feea529ab6a133c760115979dd47812e7e523dce7409d310cb16baf2ee",
- "sourceCommit": "9335a9f355a75c6900b257bffd38da270c540a2e",
+ "date": "2027-01-01",
+ "image": "ghcr.io/khemisset18/gpubnb-gaming@sha256:32e2dd6f8d995f9d893a1fedaa79ddd3de62211353e2c07948e71dbe1d45f982",
+ "sourceCommit": "4e806f343194e401debf6f30603457efea5b7f61",
  "gpu": "NVIDIA GeForce GTX 1650",
  "driver": "610.91",
  "vramMiB": 4096,
@@ -14,7 +14,7 @@
    "leasedCardDraws": true,
    "internetOpen": true,
    "homeNetworkClosed": true,
-   "browserSecondsToDesktop": 17,
+   "browserSecondsToDesktop": 19,
    "launcherWindowShown": true,
    "freeGameSecondsToScreen": 0,
    "soundStarted": true,
@@ -23,42 +23,42 @@
    "pictureFormat": "VP9",
    "direct": {
     "imagesPerSecond": [
-     59,
-     60,
-     60,
-     59,
-     60,
-     59,
-     60,
-     60
+     51,
+     51,
+     55,
+     42,
+     42,
+     53,
+     56,
+     54
     ],
     "answerMs": [
-     3,
-     5,
-     4,
-     4,
-     3,
      7,
-     4,
-     6
+     8,
+     8,
+     12,
+     15,
+     7,
+     9,
+     27
     ],
-    "siteMegabytesAnHour": 4.7
+    "siteMegabytesAnHour": 3.8
    },
    "siteStopped21Seconds": {
     "imagesPerSecond": [
-     60,
-     60,
-     60,
-     59,
-     60,
-     60,
-     60,
-     60,
-     60,
-     60
+     43,
+     48,
+     47,
+     36,
+     46,
+     31,
+     48,
+     50,
+     52,
+     49
     ]
    },
-   "directLinkCutBackAfterSeconds": 7,
+   "directLinkCutBackAfterSeconds": 9,
    "rescueBySiteAfterSeconds": 2,
    "directLinkAfterRescue": "opened again by the page's button"
   },
@@ -68,7 +68,7 @@
    "cardReleased": true
   }
  ],
- "differenceWithPreviousImage": "same 592 packages and versions; page.js, direct.js, steady.js, index.html and picture.py changed",
+ "differenceWithPreviousImage": "same 592 packages and versions; steady.js, picture.py and gpubnb_flow.py changed",
  "notTested": [
   "this image over the Internet",
   "the direct link between two computers with this image",
@@ -77,5 +77,56 @@
   "real gamepad",
   "Windows games with this image"
  ],
- "payments": 0
+ "payments": 0,
+ "comparison": {
+  "note": "computer still hot from mining; previous image then this one, one run each",
+  "previousImage": {
+   "imagesPerSecond": [
+    27,
+    57,
+    55,
+    57,
+    54,
+    53,
+    50,
+    55
+   ],
+   "siteStopped": [
+    36,
+    50,
+    33,
+    36,
+    37,
+    38,
+    44,
+    56,
+    44,
+    53
+   ]
+  },
+  "thisImage": {
+   "imagesPerSecond": [
+    57,
+    40,
+    57,
+    58,
+    56,
+    53,
+    55,
+    55
+   ],
+   "siteStopped": [
+    52,
+    44,
+    53,
+    53,
+    56,
+    53,
+    37,
+    51,
+    55,
+    58
+   ]
+  }
+ }
 }

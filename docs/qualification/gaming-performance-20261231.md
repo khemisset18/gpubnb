@@ -160,3 +160,29 @@ différentes, ni Muck avec cette version. Certaines connexions (mobile, entrepri
 
 Image publiée avec ce fonctionnement : `sha256:304071feea529ab6a133c760115979dd47812e7e523dce7409d310cb16baf2ee` (fabrication 53000895254). Location locale complète avec elle : 59 à 60
 images/s en direct, 59 à 60 avec le site arrêté, secours en 2 s, liaison revenue en 7 s.
+
+## 1er janvier 2027 : locataire sur un téléphone
+
+Location réelle de Muck, PC 1 sur la box, PC 2 en partage de téléphone : liaison directe tenue 15 min 18 s sans coupure. Mesures prises sur PC 2 :
+
+| Qualité | Images/s | Débit | Retard moyen / maximum |
+|---|---|---|---|
+| Automatique | 28 à 29 | 1,1 à 1,3 Mbit/s | 53 à 59 / 135 ms |
+| Très nette (15000) | 23 | 6,9 Mbit/s | 136 / 282 ms |
+
+Corrigé : une qualité choisie devient une limite et suit la ligne ; un retard par paquets n'est plus pris pour une ligne pleine ; 60 images/s dès 2 Mbit/s au lieu de 2,5 ; la fin d'un geste de souris ne reste plus bloquée (`Illegal invocation`).
+
+Vrai programme d'image sur PC 1 (qui minait), ligne **imitée** de 6 Mbit/s rendant ses images toutes les 140 ms, 24 s par essai (30 s pour « très nette ») :
+
+| | Avant | Après |
+|---|---|---|
+| Automatique | 30 images/s (6 essais sur 6), retard médian 113 à 119 ms | 56 à 61 (8 sur 8), 117 à 123 ms |
+| Très nette, un essai | 17 images/s, 702 ms | 59 images/s, 117 ms (avant le dernier réglage des seuils) |
+| Ligne régulière de 3 Mbit/s, un essai | 30 images/s, 91 ms | 58, 85 ms |
+| Ligne régulière de 20 Mbit/s, un essai | 65 images/s, 67 ms | 68, 68 ms |
+| 1,5 Mbit/s par paquets, un essai | 30 images/s, 117 ms | 29, 129 ms |
+
+Que les paquets viennent du téléphone est une hypothèse : l'imitation redonne les chiffres de PC 2, la cause n'a pas été observée directement. Pas encore essayé : ces corrections dans une vraie location.
+
+Image publiée avec ces corrections : `sha256:32e2dd6f8d995f9d893a1fedaa79ddd3de62211353e2c07948e71dbe1d45f982` (fabrication 53144071050). Location locale complète réussie, PC encore chaud du minage : ancienne image
+51 images/s en moyenne, nouvelle 54 (un essai chacune).
