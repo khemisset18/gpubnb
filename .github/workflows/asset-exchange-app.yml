@@ -60,4 +60,4 @@ jobs:
       - name: Swap engine and readers of public networks
         working-directory: asset-exchange/qualification/pairs
         run: |
-          for f in test_steady_dns test_esplora_node test_electrum_node test_zcash_node test_pearl_node test_guardian test_swap_engine; do env -u LAB_SOLANA_SECONDS python3 "$f.py" || exit 1; done
+          for f in test_steady_dns test_esplora_node test_electrum_node test_zcash_node test_pearl_node test_guardian test_swap_engine test_accounts test_public_swap test_all_pairs_contracts; do env -u LAB_SOLANA_SECONDS python3 "$f.py" || exit 1; done

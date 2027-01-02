@@ -210,7 +210,9 @@ class Side:
         self.tip = self.best["tip"]
         # A lagging, partitioned or stopped observer shows as a different tip or a missing view.
         tips = [v["tip"] for v in self.views]
-        self.agreed = len(self.views) == len(self.nodes) and len({v["tipHash"] for v in self.views}) == 1 \
+        self.agreed = len(self.views) == len(self.nodes) and isinstance(self.best.get("tipHash"), str) \
+            and bool(self.best["tipHash"]) \
+            and len({v.get("tipHash") for v in self.views}) == 1 \
             and max(tips) - min(tips) <= self.cfg.get("slack", 0)
 
     def conf(self, view, height) -> int:
@@ -226,16 +228,51 @@ class Side:
                  if o["value"] == self.amount]
         return max(found)[1] if found else None
 
+    def confirmed_lock(self, point, depth: int) -> bool:
+        """Every observer must attest the same unique exact deposit and inclusion height.
+
+        Only for new exposure or declaring finality; recovery may still use one live node.
+        An ambiguous repeated deposit is not automatic authority to expose funds or stop watching.
+        """
+        if point is None or not self.agreed or not self.views:
+            return False
+        funding = self.best["outputs"].get(point)
+        if not funding or type(funding.get("height")) is not int:
+            return False
+        height = funding["height"]
+        for view in self.views:
+            out = view["outputs"].get(point)
+            if (not out or type(out.get("value")) is not int or out["value"] != self.amount
+                    or type(out.get("height")) is not int or out["height"] != height
+                    or sum(o["value"] == self.amount for o in view["outputs"].values()) != 1
+                    or (self.chain == "ethereum" and type(view.get("final")) is not int)
+                    or self.conf(view, height) < depth):
+                return False
+        return True
+
     def safe_lock(self):
-        """The lock, only if every observer agrees on the tip and shows it unspent at min_conf()."""
+        """The lock only when all observers confirm the exact, unique and unspent deposit."""
         point = self.lock()
-        if point is None or not self.agreed:
+        if not self.confirmed_lock(point, min_conf(self.chain)):
             return None
-        for v in self.views:
-            o = v["outputs"].get(point)
-            if o is None or self.conf(v, o["height"]) < min_conf(self.chain) or point in v["spends"]:
+        return point if all(point not in v["spends"] for v in self.views) else None
+
+    def confirmed_spend(self, point):
+        """Final agreement on the spend, not merely one observer reporting success."""
+        if not self.confirmed_lock(point, min_conf(self.chain)):
+            return None
+        spend = self.best["spends"].get(point)
+        if (not spend or not spend.get("txid") or type(spend.get("height")) is not int
+                or spend["height"] < self.best["outputs"][point]["height"]):
+            return None
+        for view in self.views:
+            seen = view["spends"].get(point)
+            if (not seen or seen.get("txid") != spend["txid"] or type(seen.get("height")) is not int
+                    or seen["height"] != spend["height"]
+                    or seen.get("pushes") != spend.get("pushes")
+                    or self.conf(view, spend["height"]) < final_conf(self.chain)):
                 return None
-        return point
+        return spend
 
     def spend_of(self, point):
         """Best known spend of the lock: confirmed on the best chain, else seen anywhere."""
@@ -381,7 +418,9 @@ class Engine:
         if self.secret and other_point and (other_spend is None or other_spend["height"] is None):
             # Alice publishes the secret by claiming. Once it is out, or for Bob, claim without conditions.
             if claiming or self.role == "bob" or (
-                    other.safe_lock() and other.tip + other.margin < self.terms[self.other + "Lock"]):
+                    own.safe_lock() and other.safe_lock()
+                    and own.tip + own.margin < self.terms[self.own + "Lock"]
+                    and other.tip + other.margin < self.terms[self.other + "Lock"]):
                 if not (other_spend and self._is_refund(other_spend)):
                     try:
                         self._spend(self.other, other_point, "claim", self.secret)
@@ -424,6 +463,9 @@ class Engine:
         if not (own.agreed and other.agreed):
             self.notes.append("observers disagree or are missing: no new exposure")
             return False
+        if any(view["outputs"] for view in own.views):
+            self.notes.append("an observer sees a deposit already: no new exposure")
+            return False
         left = {leg: self.terms[leg + "Lock"] - self.side[leg].tip for leg in ("long", "short")}
         if not safe_order(self.terms["long"], left["long"], self.terms["short"],
                           left["short"]) or left["short"] <= self.side["short"].margin + min_conf(self.terms["short"]):
@@ -453,24 +495,23 @@ class Engine:
         self.notes = list(dict.fromkeys(self.notes))
         own_point, other_point = own.lock(), other.lock()
 
-        def final(side, spend):
-            return spend is not None and side.conf(side.best, spend["height"]) >= final_conf(side.chain)
-
-        own_spend = own.spend_of(own_point) if own_point else None
-        other_spend = other.spend_of(other_point) if other_point else None
+        own_spend = own.confirmed_spend(own_point)
+        other_spend = other.confirmed_spend(other_point)
         name = "running"
-        if own_point is None and not (own.views and other.views):
+        if own_point is None and (not (own.agreed and other.agreed)
+                                  or any(v["outputs"] for v in own.views)
+                                  or self.journal.last("FUND") is not None):
             pass  # unknown is not the same as unexposed
         elif own_point is None:
             over = min(own.tip - self.terms[self.own + "Lock"], other.tip - self.terms[self.other + "Lock"]) >= 0
             if over or not (self.may_fund or self.observers_disagree()):
                 name = "unexposed"
-        elif final(own, own_spend):
+        elif own_spend:
             if self._is_refund(own_spend):
                 name = "refunded"
-            elif other_spend and final(other, other_spend) and not self._is_refund(other_spend):
+            elif other_spend and not self._is_refund(other_spend):
                 name = "settled"
-            elif other_spend and final(other, other_spend):
+            elif other_spend:
                 name = "LOST"  # the other side took both: must never happen
         return {"role": self.role, "state": name, "ownLock": own_point, "notes": self.notes,
                 "tips": {self.own: own.tip, self.other: other.tip}}

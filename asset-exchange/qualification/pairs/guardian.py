@@ -268,34 +268,11 @@ class Guardian:
 
         def closed(side):
             point = side.lock()
-            spend = side.spend_of(point) if point else None
-            # A final state stops the watch. Keep monitoring until every configured
-            # observer independently confirms the same spend at final depth.
-            if not spend or not spend.get("txid") or len(side.views) != len(side.nodes):
-                return False
-            # UTXO observers can report the same transaction on competing
-            # forks. Keep watching until the funding output, inclusion height
-            # and current tip agree. This never delays the refund broadcast.
-            paired = side.chain in ("dogecoin", "litecoin")
             leg = self.own if side is own else self.other
-            if paired and (not side.agreed or not side.best.get("tipHash")
-                           or list(point) != self.package["points"].get(leg)):
+            # UTXO recovery authority is tied to one presigned outpoint.
+            if not side.is_account and (point is None or list(point) != self.package["points"].get(leg)):
                 return False
-            funding = side.best["outputs"][point]
-            if paired and (funding.get("height") is None or spend.get("height") is None
-                           or spend["height"] < funding["height"]):
-                return False
-            for view in side.views:
-                seen = view["spends"].get(point)
-                if paired and (not seen or seen.get("height") != spend.get("height")
-                               or view["outputs"].get(point, {}).get("value") != side.amount
-                               or view["outputs"].get(point, {}).get("height") != funding["height"]
-                               or sum(o["value"] == side.amount for o in view["outputs"].values()) != 1):
-                    return False
-                if (not seen or seen.get("txid") != spend["txid"] or claimed(seen) != claimed(spend)
-                        or side.conf(view, seen["height"]) < final_conf(side.chain)):
-                    return False
-            return True
+            return side.confirmed_spend(point) is not None
 
         if not (own.views and other.views):
             return "watching"
@@ -303,8 +280,7 @@ class Guardian:
         if mine is None:
             # Losing sight of a known outpoint is not proof that no deposit was
             # made. Keep the saved package across outages and reorganisations.
-            if own.chain in ("dogecoin", "litecoin") and (
-                    self.own in self.package["points"] or not own.agreed or not own.best.get("tipHash")):
+            if self.own in self.package["points"] or not (own.agreed and other.agreed):
                 return "watching"
             over = all(len(side.views) == len(side.nodes) and
                        all(v["tip"] >= self.terms[leg + "Lock"] for v in side.views)
