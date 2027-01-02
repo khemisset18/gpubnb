@@ -8,6 +8,7 @@
 // ("Maximum call stack size exceeded") instead of a fail-closed model error.
 // dataHash() is byte-identical to that former digest for plain JSON data, so
 // existing persisted replay digests stay valid.
+import {createHash} from 'node:crypto';
 import {canonical, dataHash, freeze, requireThat} from './offline-data.mjs';
 
 // A trade in this model has fewer than twenty legitimate lifecycle events. A
@@ -16,6 +17,109 @@ import {canonical, dataHash, freeze, requireThat} from './offline-data.mjs';
 // events took ~16 s because every event structuredClones the whole state.
 // The bound fails closed and never silently forgets a replay digest.
 export const MAX_RECORDED_EVENTS = 4096;
+
+// Persistent replay index. Copying the `seen` plain object on each event is
+// quadratic (4,096 events cost ~4.7 s of property copying alone). Instead the
+// index is a copy-on-write bucket spine plus an insertion-order chain:
+//   - `spine[hash(id) % 64]` is a frozen bucket object of id -> digest;
+//   - `last` is a frozen {id, prev} chain giving O(1) append and insertion
+//     order when the plain view is materialised.
+// A transition copies the 64-slot spine and exactly one bucket, so per-event
+// cost is independent of the number of recorded events. `state.seen` remains a
+// lazily materialised, frozen plain object so JSON persistence, `Object.keys`
+// and direct lookups by existing consumers are byte-for-byte unchanged.
+const BUCKETS = 64;
+const INDEX = new WeakMap();
+const EVENT_ID = /^[a-zA-Z0-9:-]{8,128}$/;
+const REPLAY_DIGEST = /^[a-f0-9]{64}$/;
+const bucketOf = id => createHash('sha256').update(id).digest()[0] % BUCKETS;
+
+function emptyIndex() {
+  return Object.freeze({spine: Object.freeze(new Array(BUCKETS).fill(null)), last: null, size: 0});
+}
+
+function attachSeen(state, index) {
+  let memo;
+  Object.defineProperty(state, 'seen', {
+    enumerable: true,
+    get() {
+      if (!memo) {
+        const ids = [];
+        for (let node = index.last; node; node = node.prev) ids.push(node.id);
+        ids.reverse();
+        const view = {};
+        for (const id of ids) {
+          Object.defineProperty(view, id, {value: index.spine[bucketOf(id)][id], enumerable: true, writable: true, configurable: true});
+        }
+        memo = Object.freeze(view);
+      }
+      return memo;
+    },
+  });
+  INDEX.set(state, index);
+  return state;
+}
+
+// A state restored from JSON (or built by a fixture) has no persistent index:
+// rebuild it once, strictly validating every recorded identity and digest.
+function replayIndex(state) {
+  const cached = INDEX.get(state);
+  if (cached) return cached;
+  const seen = state?.seen;
+  requireThat(seen && typeof seen === 'object' && !Array.isArray(seen), 'replay history required');
+  const spine = new Array(BUCKETS).fill(null);
+  let last = null, size = 0;
+  for (const id of Object.keys(seen)) {
+    requireThat(EVENT_ID.test(id) && !(id in Object.prototype), 'recorded event identity invalid');
+    const digest = seen[id];
+    requireThat(typeof digest === 'string' && REPLAY_DIGEST.test(digest), 'recorded replay digest invalid');
+    const slot = bucketOf(id);
+    spine[slot] = {...(spine[slot] || {}), [id]: digest};
+    last = {id, prev: last};
+    size += 1;
+  }
+  const index = Object.freeze({spine: Object.freeze(spine.map(bucket => bucket && Object.freeze(bucket))), last, size});
+  INDEX.set(state, index);
+  return index;
+}
+
+function nextState(current, index, event, digest) {
+  const slot = bucketOf(event.id);
+  const spine = index.spine.slice();
+  spine[slot] = Object.freeze({...index.spine[slot], [event.id]: digest});
+  const nextIndex = Object.freeze({
+    spine: Object.freeze(spine),
+    last: Object.freeze({id: event.id, prev: index.last}),
+    size: index.size + 1,
+  });
+  const next = {
+    simulationOnly: true,
+    qualified: false,
+    executableOperations: Object.freeze([]),
+    tradeId: current.tradeId,
+    termsDigest: current.termsDigest,
+    networks: Object.isFrozen(current.networks) ? current.networks : freeze(canonical(current.networks)),
+    state: current.state,
+    seen: undefined,
+    funded: {...current.funded},
+    resolutions: {...current.resolutions},
+  };
+  // A state restored from JSON is not frozen: isolate its incident snapshot too
+  // instead of sharing a container the caller could still mutate.
+  if (Object.hasOwn(current, 'invalidatedResolutions')) {
+    next.invalidatedResolutions = Object.isFrozen(current.invalidatedResolutions)
+      ? current.invalidatedResolutions : {...current.invalidatedResolutions};
+  }
+  return attachSeen(next, nextIndex);
+}
+
+// Shallow freeze only: the replay index and networks are already frozen; the
+// remaining containers hold primitives or frozen references.
+function freezeState(next) {
+  Object.freeze(next.funded); Object.freeze(next.resolutions);
+  if (Object.hasOwn(next, 'invalidatedResolutions')) Object.freeze(next.invalidatedResolutions);
+  return Object.freeze(next);
+}
 
 function integer(value, name) {
   requireThat(typeof value === 'string' && /^(0|[1-9][0-9]{0,77})$/.test(value), `${name}: canonical unsigned integer string required`);
@@ -76,8 +180,10 @@ export function createOfflineTrade({tradeId, termsDigest, networks}) {
   requireThat(networks?.A && networks?.B && networks.A !== networks.B, 'two explicit distinct leg identities required');
   // Bounded first: a cyclic graph would make structuredClone()/deepFreeze()
   // recurse forever and would also make the resulting state unjournalable.
-  canonical(networks);
-  return freeze({simulationOnly: true, qualified: false, executableOperations: [], tradeId, termsDigest, networks: structuredClone(networks), state: 'OFFER_CREATED', seen: {}, funded: {}, resolutions: {}});
+  // canonical() returns a bounded plain-data copy; freeze() makes it the
+  // immutable network identity shared by every later state revision.
+  const networkIdentities = freeze(canonical(networks));
+  return freeze({simulationOnly: true, qualified: false, executableOperations: Object.freeze([]), tradeId, termsDigest, networks: networkIdentities, state: 'OFFER_CREATED', seen: {}, funded: {}, resolutions: {}});
 }
 
 function trustedModelEvidence(current, event) {
@@ -101,7 +207,7 @@ export function applyOfflineEvent(current, event) {
   requireThat(Object.keys(current.seen).length < MAX_RECORDED_EVENTS, 'recorded event history exceeds bound; explicit checkpoint required');
   const chainAlert = ['REORG', 'UNCERTAIN'].includes(event.type);
   requireThat(!['COMPLETED', 'REFUNDED', 'CANCELLED', 'FAILED'].includes(current.state) || (chainAlert && ['COMPLETED', 'REFUNDED'].includes(current.state)), 'terminal state');
-  const next = structuredClone(current); next.seen[event.id] = digest;
+  const next = nextState(current, event, digest);
   const move = (from, to) => { requireThat(from.includes(current.state), 'out-of-order model event'); next.state = to; };
   switch (event.type) {
     case 'ACCEPT': move(['OFFER_CREATED'], 'OFFER_ACCEPTED'); break;
@@ -128,7 +234,7 @@ export function applyOfflineEvent(current, event) {
       else next.state = 'RECOVERY_INCIDENT';
       break;
     case 'UNCERTAIN': case 'REORG':
-      next.invalidatedResolutions = structuredClone(current.resolutions);
+      next.invalidatedResolutions = {...current.resolutions};
       next.resolutions = {};
       next.state = ['COMPLETED', 'REFUNDED'].includes(current.state) ? 'RECOVERY_INCIDENT' : 'UNKNOWN_REQUIRES_RECONCILIATION';
       break;
@@ -137,7 +243,7 @@ export function applyOfflineEvent(current, event) {
       requireThat(Object.keys(current.funded).length > 0, 'pre-lock uncertainty cannot bypass preconditions and recovery');
       for (const leg of Object.keys(current.funded)) trustedModelEvidence(current, {leg, proof: event.proofs?.[leg]});
       requireThat(event.reviewedAfterIncident === true, 'incident review required');
-      next.invalidatedResolutions = structuredClone(current.resolutions);
+      next.invalidatedResolutions = {...current.resolutions};
       next.resolutions = {};
       next.state = current.funded.B ? 'B_CONFIRMED' : current.funded.A ? 'A_CONFIRMED' : 'RECOVERY_PREPARED';
       break;
@@ -145,5 +251,5 @@ export function applyOfflineEvent(current, event) {
     case 'FAIL': requireThat(!current.funded.A && !current.funded.B, 'cannot abandon recovery after lock'); next.state = 'FAILED'; break;
     default: throw new Error('unknown model event');
   }
-  return deepFreeze(next);
+  return freezeState(next);
 }
