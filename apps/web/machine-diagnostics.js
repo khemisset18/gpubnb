@@ -97,7 +97,7 @@ async function loadAndRender(machineId){
   if(quarantined){
     resolveButton.textContent=data.runningDiagnostic?'Résolution en cours…':'Résoudre automatiquement';
     resolveButton.disabled=Boolean(data.runningDiagnostic);
-    resolveButton.title=data.repair?.description||'GPUbnb lance automatiquement les contrôles nécessaires et lève la quarantaine uniquement si les preuves sont bonnes.';
+    resolveButton.title=data.repair?.description||'GPUunion lance automatiquement les contrôles nécessaires et lève la quarantaine uniquement si les preuves sont bonnes.';
   }else{
     rerunButton.disabled=false;
     resolveButton.disabled=false;
@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const button=event.currentTarget;button.disabled=true;const original=button.textContent;button.textContent='Résolution…';
     try{
       await startAutomaticResolution(machineId);
-      document.querySelector('[data-md-body]').insertAdjacentHTML('afterbegin','<div class="form-message success">Résolution lancée. GPUbnb effectue les vérifications et lèvera automatiquement la quarantaine seulement si tout est sûr.</div>');
+      document.querySelector('[data-md-body]').insertAdjacentHTML('afterbegin','<div class="form-message success">Résolution lancée. GPUunion effectue les vérifications et lèvera automatiquement la quarantaine seulement si tout est sûr.</div>');
     }catch(error){
       document.querySelector('[data-md-body]').insertAdjacentHTML('afterbegin',`<div class="form-message error">Résolution impossible : ${mdEscape(error.data?.error||error.message)}</div>`);
     }finally{button.disabled=false;button.textContent=original}

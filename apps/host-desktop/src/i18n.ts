@@ -1,4 +1,4 @@
-// Choix de la langue dans GPUbnb Host : même moteur et mêmes traductions que le site web
+// Choix de la langue dans GPUunion Host : même moteur et mêmes traductions que le site web
 // (apps/web/i18n.js + apps/web/locales/*.json), embarqués dans l'application au build.
 // Aucun téléchargement à l'exécution : les dictionnaires sont inclus par Vite.
 import '../../web/i18n.js';

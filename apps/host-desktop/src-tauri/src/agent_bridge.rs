@@ -248,15 +248,15 @@ pub fn status() -> AgentStatus {
         .unwrap_or(false);
 
     let detail = if !installed {
-        "L’agent GPUbnb n’est pas encore installé sur cet ordinateur".to_owned()
+        "L’agent GPUunion n’est pas encore installé sur cet ordinateur".to_owned()
     } else if !linked {
         "L’agent est installé, mais cette machine n’est pas encore liée".to_owned()
     } else if running {
         "La machine est liée et l’agent fonctionne en arrière-plan".to_owned()
     } else if service_installed {
-        "La machine est liée, mais le service GPUbnb doit encore être démarré".to_owned()
+        "La machine est liée, mais le service GPUunion doit encore être démarré".to_owned()
     } else {
-        "La machine est liée, mais le service Windows GPUbnb n’est pas encore installé".to_owned()
+        "La machine est liée, mais le service Windows GPUunion n’est pas encore installé".to_owned()
     };
 
     AgentStatus {

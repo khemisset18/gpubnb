@@ -90,7 +90,7 @@ export const renderCustomCoins = (): string => {
       <div class="configuration-actions"><button id="custom-coin-script" class="secondary" type="button">Écrire un script PowerShell</button></div>
       <p class="mining-notice">Le script sert pour lancer plusieurs mineurs à la fois, par exemple carte graphique et processeur. Il s’ouvre dans le Bloc-notes.</p>
       <p class="mining-notice"><span>Dans le dossier :</span> <code id="custom-coin-programs"></code><br>
-        <strong>GPUbnb n’a pas vérifié ce programme : prenez-le seulement sur le site officiel de son auteur.</strong></p>
+        <strong>GPUunion n’a pas vérifié ce programme : prenez-le seulement sur le site officiel de son auteur.</strong></p>
     </div>
     <div class="configuration-actions"><button class="primary" type="submit">${coin ? 'Enregistrer' : 'Ajouter'}</button><button id="custom-coin-cancel" class="secondary" type="button">Annuler</button></div>
   </form>`;

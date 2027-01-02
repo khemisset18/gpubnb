@@ -140,8 +140,8 @@ async function loadAccount(){
     machineSelect.replaceChildren();
     if(!machines.length){
       machineSelect.add(new Option('Aucune machine reliée',''));
-      machineState.textContent='Aucune machine reliée. Installez GPUbnb Host puis créez un code de liaison.';
-      show('Reliez d’abord une machine avec GPUbnb Host.',true);
+      machineState.textContent='Aucune machine reliée. Installez GPUunion Host puis créez un code de liaison.';
+      show('Reliez d’abord une machine avec GPUunion Host.',true);
       return;
     }
     machineSelect.add(new Option('Choisir une machine',''));

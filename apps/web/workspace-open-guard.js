@@ -74,7 +74,7 @@
 
     const reserved = window.open('about:blank', '_blank');
     if (!reserved) {
-      window.alert('Le navigateur a bloqué l’ouverture de l’espace. Autorisez les fenêtres pour GPUbnb puis réessayez.');
+      window.alert('Le navigateur a bloqué l’ouverture de l’espace. Autorisez les fenêtres pour GPUunion puis réessayez.');
       return;
     }
 

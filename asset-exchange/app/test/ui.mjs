@@ -137,7 +137,7 @@ try {
   await a.type("give-amount", "0,5"); await a.type("want-amount", "250"); await a.shot("creer");
   await a.click("Vérifier et publier"); await a.has("Rien n'est déposé maintenant", 5, "dialog"); await a.shot("confirmer-offre");
   await a.click("Publier l'offre", "dialog"); await a.has("Offre publiée");
-  await b.click("Carnet d'offres"); await b.click("Accepter", "#offers"); await b.has("Commission GPUbnb", 5, "dialog"); await b.shot("accepter");
+  await b.click("Carnet d'offres"); await b.click("Accepter", "#offers"); await b.has("Commission GPUunion", 5, "dialog"); await b.shot("accepter");
   await b.click("Accepter l'offre", "dialog"); await b.has("Rien n'est encore déposé");
   await a.click("Mes échanges1").catch(() => a.js('location.hash="echanges"')); await a.has("accepte votre offre"); await a.shot("demande");
   // What A receives goes on to another wallet: here the address of B, which is one like any other.

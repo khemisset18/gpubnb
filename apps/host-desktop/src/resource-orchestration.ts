@@ -25,7 +25,7 @@ export const resourceAutomationView = (
     return {
       mode: 'idle',
       label: 'GPU disponible',
-      detail: 'GPUbnb attend une réservation. Le minage optionnel pourra utiliser le GPU uniquement lorsqu’il est libre.',
+      detail: 'GPUunion attend une réservation. Le minage optionnel pourra utiliser le GPU uniquement lorsqu’il est libre.',
       activeStep: 1,
     };
   }

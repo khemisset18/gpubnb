@@ -105,7 +105,7 @@ export const QUARANTINE_REASON_REGISTRY: Record<QuarantineReasonCode, Quarantine
     impact: "La machine est bloquée (publication et réservation impossibles) jusqu'à preuve qu'aucune donnée ni processus du précédent locataire ne subsiste.",
     triggerConditions: "POST /agent/workspace-gateway/:sessionId/stopped est reçu avec cleaned !== true.",
     evidenceRequired: "WorkspaceSession.status=QUARANTINED sur la session concernée, corrélée par sessionId dans l'historique de quarantaine.",
-    recommendedAction: "Vérifiez sur la machine qu'aucun conteneur GPUbnb résiduel ne tourne (docker ps), nettoyez-le manuellement si besoin, puis relancez un diagnostic.",
+    recommendedAction: "Vérifiez sur la machine qu'aucun conteneur GPUunion résiduel ne tourne (docker ps), nettoyez-le manuellement si besoin, puis relancez un diagnostic.",
     diagnosticRequired: true,
     repairPossible: false,
     autoExitPossible: true,

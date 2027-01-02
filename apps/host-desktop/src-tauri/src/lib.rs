@@ -322,7 +322,7 @@ fn build_status(
         },
         Check {
             id: "account",
-            label: "Compte GPUbnb connecté",
+            label: "Compte GPUunion connecté",
             ok: agent.linked,
             blocking: true,
             detail: account_detail,
@@ -330,7 +330,7 @@ fn build_status(
         },
         Check {
             id: "agent",
-            label: "Service GPUbnb actif",
+            label: "Service GPUunion actif",
             ok: agent.running,
             blocking: true,
             detail: agent.detail.clone(),
