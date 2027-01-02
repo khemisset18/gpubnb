@@ -51,10 +51,10 @@ async function until<T>(label: string, seconds: number, probe: () => Promise<T |
 const developerImage = process.env.DEVELOPER_IMAGE ?? '';
 if (scenarios.includes('developer') && !/@sha256:[a-f0-9]{64}$/.test(developerImage)) throw new Error('DEVELOPER_IMAGE required');
 const studioImage = process.env.STUDIO_IMAGE ?? '';
-const studioSpaces = studioImage ? ['data', 'ai', 'security-lab'] : [];
+const studioSpaces = studioImage && !process.env.GAMING_IMAGE ? ['data', 'ai', 'security-lab'] : [];
 const gamingImage = process.env.GAMING_IMAGE ?? '';
 // One image for every space with a screen.
-const screens = ['gaming', 'cloud-desktop', 'creator', 'video', 'audio'], screenSpaces = gamingImage ? screens : [];
+const screens = gamingImage ? ['gaming', 'cloud-desktop', 'creator', 'video', 'audio', 'developer', 'data', 'ai', 'security-lab', 'mobile', 'cad'] : [], screenSpaces = gamingImage ? screens : [];
 const digest = execFileSync('docker', ['image', 'ls', '--digests', '--no-trunc', '--format', '{{.Digest}}', repository], { encoding: 'utf8' }).trim().split(/\s+/)[0]!;
 const [gpuName, gpuDriver, gpuUuid] = execFileSync('nvidia-smi', ['--query-gpu=name,driver_version,uuid', '--format=csv,noheader'], { encoding: 'utf8' }).trim().split(/\s*,\s*/);
 
@@ -71,11 +71,11 @@ writeFileSync(join(admission, 'registry.json'), JSON.stringify({ schema: 1, revo
     drivers: [{ id: 'drv', vendor: 'NVIDIA', version: gpuDriver, hardware: ['hw'], evidence }],
     engines: [...screenSpaces.map(workspace => ({ id: workspace, workspace, version: '1', hardware: ['hw'], drivers: ['drv'], evidence })),
       { id: 'engine', workspace: 'compute', version: '1', hardware: ['hw'], drivers: ['drv'], evidence },
-      ...(developerImage ? [{ id: 'editor', workspace: 'developer', version: '1', hardware: ['hw'], drivers: ['drv'], evidence }] : []),
+      ...(developerImage && !gamingImage ? [{ id: 'editor', workspace: 'developer', version: '1', hardware: ['hw'], drivers: ['drv'], evidence }] : []),
       ...studioSpaces.map(workspace => ({ id: `studio-${workspace}`, workspace, version: '1', hardware: ['hw'], drivers: ['drv'], evidence }))],
     images: [...screenSpaces.map(workspace => ({ id: `${workspace}-image`, workspace, engine: workspace, digest: gamingImage.split('@')[1], evidence, licences: { policy: 'open', report: evidence, grants: [] } })),
       { id: 'image', workspace: 'compute', engine: 'engine', digest, evidence, licences: { policy: 'open', report: evidence, grants: [] } },
-      ...(developerImage ? [{ id: 'editor-image', workspace: 'developer', engine: 'editor', digest: developerImage.split('@')[1], evidence, licences: { policy: 'open', report: evidence, grants: [] } }] : []),
+      ...(developerImage && !gamingImage ? [{ id: 'editor-image', workspace: 'developer', engine: 'editor', digest: developerImage.split('@')[1], evidence, licences: { policy: 'open', report: evidence, grants: [] } }] : []),
       ...studioSpaces.map(workspace => ({ id: `studio-image-${workspace}`, workspace, engine: `studio-${workspace}`, digest: studioImage.split('@')[1], evidence, licences: { policy: 'open', report: evidence, grants: [] } }))] },
 } }));
 
@@ -317,8 +317,9 @@ try {
       // As a person does, with real clicks: install Firefox, the first of the list, accept the notice, open it.
       const click = (x: number, y: number) => inside(`cd /tmp && DISPLAY=:1 python3 -c "import ctypes as c,time;x=c.CDLL('libX11.so.6');t=c.CDLL('libXtst.so.6');x.XOpenDisplay.restype=c.c_void_p;d=c.c_void_p(x.XOpenDisplay(None));t.XTestFakeMotionEvent(d,0,${x},${y},0);x.XSync(d,0);time.sleep(0.3);t.XTestFakeButtonEvent(d,1,1,0);t.XTestFakeButtonEvent(d,1,0,50);x.XSync(d,0)"`);
       const windows = () => inside('DISPLAY=:1 xwininfo -root -tree');
-      const title = `Espace ${{ creator: 'Création', video: 'Vidéo', audio: 'Audio' }[space] ?? 'Bureau'} GPUunion`;
+      const title = `Espace ${{ creator: 'Création', video: 'Vidéo', audio: 'Audio', developer: 'Code', data: 'Données', ai: 'IA', 'security-lab': 'Sécurité', mobile: 'Mobile', cad: 'Plans 3D' }[space] ?? 'Bureau'} GPUunion`;
       await until('list of programs', 30, async () => windows().includes(title));
+      if (process.env.DIRECT_LINK_LIB) assert.equal(await page("document.querySelector('#telephone').hidden"), space !== 'mobile', 'the phone is for the Mobile space');
       click(689, 171);
       const notice = await until('notice', 10, async () => /"Installer Firefox".*?(\d+)x(\d+)\+\d+\+\d+\s+\+(\d+)\+(\d+)/.exec(windows()));
       const [, width, height, left, top] = notice.map(Number);
