@@ -54,7 +54,7 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // way under Windows/WSL2 Docker Desktop - see docs/SESSION_RESUME.md).
  // What's real: JupyterLab with an ffmpeg build that has genuine hardware
  // h264_nvenc/hevc_nvenc/av1_nvenc encoders, GPU-passthrough-verified live.
- manifest({slug:'video',name:'Video Workspace',icon:'🎬',category:'VIDEO',release:'BETA',summary:'Montage et conversion vidéo par script, en formats sans redevance (processeur)',technologies:['FFmpeg','VP9','AV1','VS Code'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,docker:true},recommended:{ramMiB:16384,diskMiB:102400}}),
+ manifest({slug:'video',name:'Espace Vidéo',icon:'🎬',category:'VIDEO',release:'BETA',summary:'Montage vidéo dans le navigateur, avec des logiciels libres installés depuis leur éditeur',technologies:['noVNC','OpenGL','Opus'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:2048,docker:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:102400,vramMiB:4096}}),
  // PostgreSQL intentionally absent from `technologies`: the real runtime is the
  // official quay.io/jupyter/datascience-notebook image used as-is (no
  // GPUbnb-built/published image exists to add psycopg2/postgresql-client to -
@@ -114,7 +114,7 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // over the same Gateway as every Workspace. No Docker on such a host; VRAM is not
  // measured by a driver there, so it is not a minimum.
  manifest({slug:'vm-gpu',name:'Machine virtuelle GPU',icon:'🖥️',category:'DESKTOP',release:'BETA',summary:'Machine virtuelle avec la carte graphique entière (VFIO) : votre système, vos pilotes, écran dans le navigateur',technologies:['KVM','QEMU','VFIO','noVNC'],license:'USER_LICENSE_REQUIRED',minimum:{ramMiB:16384,diskMiB:102400,virtualization:true},recommended:{ramMiB:32768,diskMiB:262144}}),
- manifest({slug:'audio',name:'Audio Workspace',icon:'🎧',category:'AUDIO',release:'BETA',summary:'Traitement et normalisation audio par script',technologies:['FFmpeg','Opus','FLAC','VS Code'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,docker:true},recommended:{ramMiB:16384,diskMiB:51200}}),
+ manifest({slug:'audio',name:'Espace Audio',icon:'🎧',category:'AUDIO',release:'BETA',summary:'Son, musique et partitions dans le navigateur, avec des logiciels libres installés depuis leur éditeur',technologies:['noVNC','OpenGL','Opus'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:2048,docker:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:102400,vramMiB:4096}}),
 ]);
 
 export function workspaceManifest(slug:string){return workspaceManifests.find(item=>item.slug===slug);}

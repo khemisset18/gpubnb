@@ -13,7 +13,7 @@ MAX_WAITING = 16384  # on a slow link, skip sound rather than fall behind the pi
 MAX_STEP = 400
 SCREENS = {b"720": "1280x720", b"1080": "1920x1080"}
 BUTTONS = (1, 2, 3, 4, 5, 8, 9)  # 4 and 5 are the wheel, 8 and 9 the side buttons
-NAME = {"bureau": "Espace Bureau", "creation": "Espace Création"}.get(os.environ.get("GPUBNB_SPACE", ""), "Espace Gaming")
+NAME = {"bureau": "Espace Bureau", "creation": "Espace Création", "video": "Espace Vidéo", "audio": "Espace Audio"}.get(os.environ.get("GPUBNB_SPACE", ""), "Espace Gaming")
 
 
 class Sound:

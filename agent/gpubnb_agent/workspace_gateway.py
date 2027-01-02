@@ -95,7 +95,7 @@ GATEWAY_WORKSPACE_SLUGS = frozenset({"developer", "data", "ai", "video", "audio"
 # real Linux GPU host validates it and that slug is deliberately added to
 # GATEWAY_WORKSPACE_SLUGS too. See docs/SESSION_RESUME.md section 8/9.
 GPU_ATTACHED_WORKSPACE_SLUGS = frozenset({
-    "developer", "ai", "video",
+    "developer", "ai", "video", "audio",
     "creator", "cloud-desktop", "cad", "gaming",
 })
 CONTAINER_PREFIX = "gpubnb-dev-"
@@ -217,7 +217,8 @@ class GatewaySupervisor:
         self.host_tunnels = HostTunnelSupervisor(api, key, machine_id, config)
         self.ends_at: dict[str, object] = {}
         self.site = SiteSignal()  # nobody calls until the permanent connection says so
-        self.direct_links = direct_link.DirectLinks(lambda text: self._report_error(RuntimeError(text)))
+        self.direct_links = direct_link.DirectLinks(
+            lambda text: self._report_error(RuntimeError(text)), on_used=self._rental_in_use)
         self._docker_runner: DockerRunner = docker_runner or _real_docker
         self.disk_guard = WorkspaceDiskGuard(self._docker, on_error=self._report_error)
         self._process_inspector: ProcessInspector = process_inspector or WindowsProcessInspector()
@@ -653,6 +654,17 @@ class GatewaySupervisor:
         if method == "POST":
             reply = self.direct_links.answer(runtime.session_id, runtime.port, body)
         return 200, {"Content-Type": "application/json", "Cache-Control": "no-store"}, reply
+
+    def _rental_in_use(self, session_id: str) -> bool:
+        """The renter receives the space through the direct link, which the site cannot see: this computer says so."""
+        if session_id not in self.runtimes:
+            return True
+        try:
+            self._request(f"/agent/workspace-gateway/{session_id}/in-use", "POST", {"machineId": self.machine_id})
+            return True
+        except Exception as error:
+            self._report_error(RuntimeError(f"rental_start_not_told:{type(error).__name__}:{str(error)[:120]}"))
+            return False
 
     def _stop_runtime(self, session_id: str) -> bool:
         self.host_tunnels.stop(session_id)

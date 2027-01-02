@@ -56,21 +56,21 @@ const statusLabel = {
   PENDING:'En attente du propriétaire', ACCEPTED:'Acceptée', REFUSED:'Refusée',
 };
 const spaceLabel = { developer:'VS Code (programmer)', ai:'Intelligence artificielle', data:'Données et graphiques',
-  video:'Vidéo', audio:'Audio', 'security-lab':'Laboratoire de sécurité', gaming:'Jeux',
+  video:'Vidéo (montage)', audio:'Audio (son, musique)', 'security-lab':'Laboratoire de sécurité', gaming:'Jeux',
   'cloud-desktop':'Bureau (Internet, textes, tableaux)', creator:'Création (images, 3D, vidéo, son)', compute:'Calcul simple' };
 const spaceNote = {
   developer:'Un éditeur VS Code avec la carte graphique, pour écrire vos programmes.',
   ai:'Entraînez une petite IA sur la carte graphique, avec un exemple prêt à lancer.',
   data:'Python pour analyser des données et dessiner des graphiques. Utilise le processeur.',
-  video:'Montage et conversion par commandes, en VP9 et AV1 (pas de MP4 H.264). Utilise le processeur.',
-  audio:'Réglage du volume et conversion de sons en Opus, FLAC ou WAV. Utilise le processeur.',
+  video:'Kdenlive, Shotcut, OpenShot, LosslessCut, Audacity, GIMP et Firefox pour monter vos vidéos. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
+  audio:'Audacity, MuseScore, Hydrogen, Sonic Visualiser et Firefox pour le son et la musique. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   'security-lab':'Analyse de trafic, de fichiers et de programmes que vous apportez. Utilise le processeur.',
   gaming:'Un bureau de jeu avec la carte graphique et un jeu libre. Vous pouvez y installer Steam vous-même, avec votre compte et vos jeux (moins de 5 Go par jeu).',
   'cloud-desktop':'Un bureau avec Firefox, LibreOffice, OnlyOffice, Thunderbird, Draw.io et GIMP. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   creator:'Blender, Krita, GIMP, FreeCAD, Audacity, Shotcut, Kdenlive et Firefox, avec la carte graphique pour la 3D. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   compute:'Un calcul de vérification sur la carte graphique, sans programme à écrire.',
 };
-const usesInternet = space => ['gaming', 'cloud-desktop', 'creator'].includes(space);
+const usesInternet = space => ['gaming', 'cloud-desktop', 'creator', 'video', 'audio'].includes(space);
 const opensEditor = space => Boolean(space) && space !== 'compute';
 const sessionLabel = {
   PREPARING:'Le GPU se prépare (environ une minute).', READY:'Le GPU est prêt.', RUNNING:'Session en cours.',

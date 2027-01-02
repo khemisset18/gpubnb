@@ -216,9 +216,12 @@ class RuntimeImageDefaultsTests(unittest.TestCase):
 
     def test_the_spaces_with_a_screen_share_the_gaming_image(self):
         shared, own = "ghcr.io/x/gpubnb-gaming@sha256:" + "7" * 64, "ghcr.io/x/gpubnb-gaming@sha256:" + "8" * 64
-        for slug in ("cloud-desktop", "creator"):
+        for slug in ("cloud-desktop", "creator", "video", "audio"):
             self.assertEqual(workspace_image({"workspaceImages": {"gaming": shared}}, slug), shared)
             self.assertEqual(workspace_image({"workspaceImages": {"gaming": shared, slug: own}}, slug), own)
+        studio = "ghcr.io/x/gpubnb-studio@sha256:" + "9" * 64
+        for slug, image in (("video", shared), ("audio", shared), ("data", studio)):
+            self.assertEqual(workspace_image({"workspaceImages": {"gaming": shared, slug: studio}}, slug), image)
         self.assertEqual(workspace_image({"workspaceImages": {"gaming": shared}}, "cad"), DEFAULT_CAD_IMAGE)
 
     def test_explicit_gaming_pin_remains_supported(self):
