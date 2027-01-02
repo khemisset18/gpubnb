@@ -749,78 +749,21 @@ class DesktopWorkspaceFamilyLaunchTests(unittest.TestCase):
             },
         })
 
-    def test_each_desktop_slug_launches_its_own_image_with_the_shared_reduced_hardening_profile(self) -> None:
-        for slug, image in (
-            ("cad", CAD_IMAGE),
-        ):
-            with self.subTest(slug=slug):
-                docker, api = FakeDocker(), FakeApi()
-                supervisor = self._supervisor(docker, api)
-
-                supervisor._start_runtime(f"sess-{slug}-1", slug)
-
-                workspace = names_for_session(f"sess-{slug}-1")[0]
-                run = next(call for call in docker.calls if call[0] == "run" and call[call.index("--name") + 1] == workspace)
-                self.assertIn(image, run)
-                # Confirmed live this exact base image tolerates neither flag
-                # (self-configures nginx/SSL/web assets at startup; s6-overlay
-                # needs real capabilities to remap PUID/PGID) - see
-                # workspaces/cloud-desktop/NOT_YET_WORKING.md.
-                self.assertNotIn("--read-only", run)
-                self.assertNotIn("--cap-drop=ALL", run)
-                self.assertIn("--security-opt=no-new-privileges", run)
-                mount_arg = run[run.index("--mount") + 1]
-                self.assertIn("target=/config", mount_arg)
-                self.assertIn("PUID=1000", run)
-                self.assertIn("PGID=1000", run)
-                self.assertIn("--gpus=device=0", run)
-                self.assertIn(
-                    "--env=NVIDIA_DRIVER_CAPABILITIES=graphics,display,utility,compute", run,
-                )
-
     def test_the_older_images_of_the_spaces_with_a_screen_are_never_started(self) -> None:
-        for slug in ("gaming", "cloud-desktop", "creator"):
+        for slug in ("gaming", "cloud-desktop", "creator", "cad"):
             with self.subTest(slug=slug):
                 docker, api = FakeDocker(), FakeApi()
                 with self.assertRaisesRegex(RuntimeError, f"{slug}_workspace_image_must_be_official"):
                     self._supervisor(docker, api)._start_runtime(f"sess-{slug}-1", slug)
                 self.assertFalse([call for call in docker.calls if call[0] == "run"])
 
-    def test_desktop_workspace_proxy_still_uses_the_trusted_developer_image(self) -> None:
-        docker, api = FakeDocker(), FakeApi()
-        supervisor = self._supervisor(docker, api)
-
-        supervisor._start_runtime("sess-cad-1", "cad")
-
-        proxy = proxy_name_for_session("sess-cad-1")
-        run = next(call for call in docker.calls if call[0] == "run" and call[call.index("--name") + 1] == proxy)
-        self.assertIn(OFFICIAL_IMAGE, run)
-        self.assertNotIn(CAD_IMAGE, run)
-
-    def test_reconcile_does_not_yet_launch_any_desktop_workspace_slug(self) -> None:
-        # The deliberate, current-session "prepare but don't enable" gate:
-        # this slug is not in GATEWAY_WORKSPACE_SLUGS yet, so a
-        # session claiming one must silently fall back to "developer" via
-        # the exact same unrecognized-slug path every other unknown slug
-        # takes - not be launched with its own image. This is what actually
-        # keeps this workspace non-bookable in production right now.
-        for slug, image in (
-            ("cad", CAD_IMAGE),
-        ):
-            with self.subTest(slug=slug):
-                docker, api = FakeDocker(), FakeApi()
-                api.sessions = [{
-                    "id": f"sess-{slug}-2", "status": "READY", "expiresAt": _future(),
-                    "connectionMetadata": {}, "workspaceSlug": slug,
-                }]
-                supervisor = self._supervisor(docker, api)
-
-                supervisor._reconcile_sessions()
-
-                workspace = names_for_session(f"sess-{slug}-2")[0]
-                run = next(call for call in docker.calls if call[0] == "run" and call[call.index("--name") + 1] == workspace)
-                self.assertIn(OFFICIAL_IMAGE, run)
-                self.assertNotIn(image, run)
+    def test_the_relay_keeps_its_own_image_when_the_code_space_has_a_screen(self) -> None:
+        shared = "ghcr.io/khemisset18/gpubnb-gaming@sha256:" + "7" * 64
+        supervisor = make_supervisor(FakeDocker(), FakeApi(), {"workspaceImages": {"developer": OFFICIAL_IMAGE, "gaming": shared}})
+        self.assertEqual(supervisor._workspace_image("developer"), shared)
+        self.assertEqual(supervisor._developer_image(), OFFICIAL_IMAGE)
+        for slug in ("developer", "data", "ai", "security-lab", "mobile", "cad"):
+            self.assertTrue(supervisor._attaches_gpu(slug), slug)  # the leased card is then checked
 
 
 class ProxyCrashTests(unittest.TestCase):

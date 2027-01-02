@@ -9,7 +9,7 @@ from tkinter import messagebox
 BACKGROUND, TEXT, ACCENT = "#101820", "#f2f5f7", "#2bb673"
 SPACE_MB = int(os.environ.get("GPUBNB_SPACE_MB", 10 * 1024))  # the owner's computer stops the space beyond
 NOTICE = (
-    "Steam est un logiciel de Valve, pas de GPUbnb.\n\n"
+    "Steam est un logiciel de Valve, pas de GPUunion.\n\n"
     "• Il sera téléchargé depuis le site officiel de Valve.\n"
     "• Vous acceptez vous-même les règles de Steam : usage personnel et non commercial.\n"
     "• Utilisez seulement votre propre compte et vos propres jeux.\n"
@@ -50,7 +50,7 @@ def install_steam() -> None:
 
 
 root = tk.Tk()
-root.title("Espace Gaming GPUbnb")
+root.title("Espace Gaming GPUunion")
 root.configure(bg=BACKGROUND, padx=36, pady=28)
 root.geometry("+40+40")
 tk.Label(root, text="Espace Gaming", font=("DejaVu Sans", 24, "bold"), fg=TEXT, bg=BACKGROUND).pack(anchor="w")

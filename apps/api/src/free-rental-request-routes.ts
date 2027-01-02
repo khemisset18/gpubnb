@@ -6,7 +6,7 @@ import { COMPUTE_BATCH_CONNECTION } from './compute-batch-contract.js';
 import { ensureCompatibleMachineWorkspace } from './machine-workspace-catalog.js';
 import { admissionRegistry } from './admission-authority.js';
 import {
-  FREE_EDITOR_SPACES, FREE_RENTAL_SPACES, INTERNET_SPACES, FreeRentalPersistenceError, type FreeRentalSpace, persistFreeRentalDecision, persistFreeRentalRequest, setFreeRentalOptIn,
+  FREE_EDITOR_SPACES, FREE_RENTAL_SPACES, FreeRentalPersistenceError, type FreeRentalSpace, persistFreeRentalDecision, persistFreeRentalRequest, setFreeRentalOptIn,
   type AdmitAndAllocateFreeCompute,
 } from './free-rental-request-service.js';
 
@@ -15,7 +15,7 @@ const ids = z.object({ id: z.string().cuid() });
 const rateLimit = { max: 10, timeWindow: '1 minute' } as const;
 // How long the owner may take to accept a request that starts on acceptance.
 const IMMEDIATE_REQUEST_TTL_MS = 60 * 60_000;
-// Opening the listing is the owner's standing consent for short rentals that start now.
+// Once accepted by the owner, a person's short rentals that start now need no other click.
 // Longer or scheduled ones hold the card away from its owner, who still decides on them.
 export const AUTOMATIC_ACCEPTANCE_MAX_MINUTES = 60;
 
@@ -66,7 +66,9 @@ export function registerFreeRentalRequestRoutes(app: FastifyInstance, db: Prisma
     if (!user) return;
     const { id } = ids.parse(request.params);
     const payload = z.object({ durationMinutes:z.number().int().min(FREE_RENTAL_MIN_MINUTES).max(FREE_RENTAL_MAX_MINUTES),
-      startsAt:z.string().datetime().optional(), space:z.enum(FREE_RENTAL_SPACES).default('compute') }).strict().safeParse(request.body);
+      startsAt:z.string().datetime().optional(), space:z.enum(FREE_RENTAL_SPACES).default('compute'),
+      // Said by the renter and never checked: the owner also sees the account's own name.
+      name:z.string().trim().min(1).max(40).regex(/^[^\p{C}]+$/u).optional() }).strict().safeParse(request.body);
     if (!payload.success) return reply.code(400).send({error:'invalid_free_rental_request'});
     const { space } = payload.data;
     const listing = await db.gpuListing.findFirst({where:{id,machineId},select:{id:true}});
@@ -78,15 +80,13 @@ export function registerFreeRentalRequestRoutes(app: FastifyInstance, db: Prisma
     let created;
     try {
       created = await persistFreeRentalRequest(db,{
-        listingId:id,renterId:user.userId,startsAtMs,expiresAtMs,nowMs,startsOnAcceptance,durationMinutes:payload.data.durationMinutes,workspaceSlug:space,
+        listingId:id,renterId:user.userId,startsAtMs,expiresAtMs,nowMs,startsOnAcceptance,durationMinutes:payload.data.durationMinutes,workspaceSlug:space,renterLabel:payload.data.name,
       });
     } catch (error) { return failure(reply,error); }
-    // Every space but Compute runs the renter's own programs on the owner's computer: the owner
-    // accepts each renter once by hand, then their next short rentals are automatic. A space that
-    // uses the owner's Internet connection needs a yes given for that very space.
-    const trusted = space === 'compute' || await db.freeGpuRentalRequest.count({where:{
-      ownerId:created.ownerId,renterId:created.renterId,status:'ACCEPTED',acceptedAutomatically:false,
-      ...(INTERNET_SPACES.includes(space) ? {workspaceSlug:space} : {})}}) > 0;
+    // The owner lends the card to people they know: they accept each person once by hand for each
+    // space, then the next short rentals of that person in that space are automatic.
+    const trusted = await db.freeGpuRentalRequest.count({where:{
+      ownerId:created.ownerId,renterId:created.renterId,status:'ACCEPTED',acceptedAutomatically:false,workspaceSlug:space}}) > 0;
     if (!qualifiedAllocator || !startsOnAcceptance || !trusted || created.durationMinutes > AUTOMATIC_ACCEPTANCE_MAX_MINUTES) {
       return reply.code(201).send(created);
     }
@@ -107,7 +107,7 @@ export function registerFreeRentalRequestRoutes(app: FastifyInstance, db: Prisma
     const rows = await db.freeGpuRentalRequest.findMany({
       where:{listing:{machineId},OR:[{renterId:user.userId},{ownerId:user.userId}]},
       orderBy:{requestedAt:'desc'},take:60,
-      select:{id:true,renterId:true,ownerId:true,listingId:true,status:true,durationMinutes:true,startsAt:true,expiresAt:true,startsOnAcceptance:true,bookingId:true,workspaceSlug:true,
+      select:{id:true,renterId:true,ownerId:true,listingId:true,status:true,durationMinutes:true,startsAt:true,expiresAt:true,startsOnAcceptance:true,bookingId:true,workspaceSlug:true,renterLabel:true,
         listing:{select:{title:true}},renter:{select:{pseudonym:true}},
         booking:{select:{workspaceSessions:{where:{OR:[{connectionType:COMPUTE_BATCH_CONNECTION},{machineWorkspace:{workspace:{slug:{in:[...FREE_EDITOR_SPACES]}}}}]},select:{id:true,status:true},take:1}}}},
     });

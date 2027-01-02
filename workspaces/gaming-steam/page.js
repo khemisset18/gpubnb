@@ -1,8 +1,9 @@
 import RFB from './core/rfb.js';
 import { WindowsNativeGamepadBridge } from './gamepad.js';
 import { PacketReader } from './packets.js';
-import { filesOffered, offered, openDirect } from './direct.js';
+import { filesOffered, offered, openDirect, phoneOffered } from './direct.js';
 import { Receiver, offer } from './files.js';
+import { ANDROID, Phone, fromSpace } from './phone.js';
 import { Movement, Pauses, Silence, SoundLine } from './steady.js';
 
 const element = id => document.getElementById(id);
@@ -39,7 +40,7 @@ async function finished() {
     const answer = await fetch('packets.js', { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(4000) });
     if (!over && [401, 403, 409].includes(answer.status)) {
       over = true; gamepad.release(); document.exitPointerLock?.();
-      say('Votre location est terminée. Merci d\'avoir utilisé GPUbnb !');
+      say('Votre location est terminée. Merci d\'avoir utilisé GPUunion !');
     }
   } catch { /* no network: the rental may still be there */ }
   return over;
@@ -119,7 +120,7 @@ function openMouse() {
   mouse.onmessage = event => {
     silence.hear();
     for (const line of new TextDecoder().decode(event.data).split('\n')) {
-      if (line.startsWith('n ')) document.title = `${line.slice(2)} GPUbnb`;
+      if (line.startsWith('n ')) document.title = `${line.slice(2)} GPUunion`;
       if (line.startsWith('p ')) delay = Math.round(performance.now() - Number(line.slice(2)));
     }
   };
@@ -142,6 +143,48 @@ function openParcels() {
   own.onclose = () => setTimeout(() => { if (own === parcels && (direct?.usable || relayed)) openParcels(); }, 5000);
   own.onmessage = event => { silence.hear(); parcel.push(new Uint8Array(event.data)); };
 }
+// The renter's phone: on the direct link only, and only while this page is open.
+const phoneButton = element('telephone'), phonePanel = element('lien-telephone');
+let phone, cable;
+const PHONE = { accept: ['Regardez votre téléphone et acceptez le débogage USB.', 0], ready: ['Téléphone connecté. Choisissez-le dans Android Studio, puis lancez votre application.', 10],
+  lost: ['Téléphone déconnecté.', 6] };
+function endPhone() {
+  phone?.close(); phone = null; cable?.close(); cable = null;
+  phoneButton.textContent = 'Connecter mon téléphone';
+}
+function openCable() {
+  if (!phone) return;
+  cable?.close();
+  if (over || !direct?.usable) { cable = null; return; }
+  const own = cable = channel('telephone'), using = phone; own.binaryType = 'arraybuffer';
+  const reader = fromSpace(using, () => say('Téléphone prêt. Ouvrez Android Studio et terminez son installation : il le trouvera tout seul.', 10));
+  own.onopen = () => own.send(encoder.encode('h\n'));
+  own.onmessage = event => { silence.hear(); reader.push(new Uint8Array(event.data)); };
+  own.onclose = () => setTimeout(() => { if (own === cable && phone) openCable(); }, 3000);
+}
+function showPhone() { phoneButton.hidden = !(direct?.usable && phoneOffered()); }
+phoneButton.addEventListener('click', () => {
+  if (phone) { endPhone(); say(PHONE.lost[0], 4); screen?.focus(); }
+  else if (!navigator.usb) say('Pour connecter un téléphone, ouvrez cet espace avec Chrome ou Edge sur un ordinateur.', 10);
+  else phonePanel.hidden = false;
+});
+element('fermer-telephone').addEventListener('click', () => { phonePanel.hidden = true; screen?.focus(); });
+element('choisir-telephone').addEventListener('click', async () => {
+  let device;
+  try { device = await navigator.usb.requestDevice({ filters: [ANDROID] }); } catch { return; } // closed, or the phone is not in the list: the steps stay
+  const own = phone = new Phone(device, bytes => { if (isOpen(cable)) cable.send(bytes); }, what => {
+    if (own !== phone) return;
+    say(...PHONE[what]); if (what === 'lost') endPhone();
+  });
+  try { await own.open(); } catch {
+    endPhone(); phonePanel.hidden = true;
+    say('Le téléphone est déjà utilisé par un autre programme de cet ordinateur (Android Studio, adb). Fermez-le, débranchez et rebranchez le téléphone.', 12);
+    return;
+  }
+  phonePanel.hidden = true; phoneButton.textContent = 'Déconnecter mon téléphone';
+  say('Connexion du téléphone…'); openCable(); screen?.focus();
+});
+addEventListener('pagehide', endPhone);
 function sendMouse(kind, first, second) {
   // On a full link movement may be dropped, never the release of a button: it would stay down.
   const release = kind === 'b' && !second;
@@ -246,7 +289,7 @@ element('son').addEventListener('click', () => {
 
 // The direct link is the normal way: the site only introduces the two computers. Its relay is a rescue.
 function move() {
-  stopVideo(); watch(); mouse?.close(); mouse = null; openParcels();
+  stopVideo(); watch(); mouse?.close(); mouse = null; openParcels(); showPhone(); openCable();
   if (audio) { element('son').click(); element('son').click(); } else if (soundLost) element('son').click();
   silence.restart();
   const old = screen; connect(); old?.disconnect();

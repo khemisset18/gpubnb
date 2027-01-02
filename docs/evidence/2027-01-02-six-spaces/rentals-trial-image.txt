@@ -1,0 +1,68 @@
+[  36.4s] agent linked, reports NVIDIA GeForce GTX 1650 driver 610.91
+[  43.9s] SCENARIO mobile, first time
+[  71.7s]   READY, the renter has an opening link
+[  95.0s]   leased card draws; Internet open, home network closed
+[ 118.6s]   desktop shown in a real browser after 22 s
+[ 180.3s]   Espace Mobile GPUunion: Firefox downloaded from Mozilla, checked and installed in 59 s
+[ 199.7s]   file of 30 MB received in 11.3 s; link: écran immobile · 71 ms · direct
+[ 201.8s]   file found whole on the disk of the renter
+[ 231.0s]   Firefox open; link: écran immobile · 6 ms · direct
+[ 248.6s]   cleaned, card released
+[ 254.9s]   space, guard and files erased, card rentable again
+[ 254.9s] SCENARIO developer, first time
+[ 278.7s]   READY, the renter has an opening link
+[ 302.6s]   leased card draws; Internet open, home network closed
+[ 326.7s]   desktop shown in a real browser after 23 s
+[ 370.8s]   Espace Code GPUunion: Firefox downloaded from Mozilla, checked and installed in 42 s
+[ 395.2s]   file of 30 MB received in 15.4 s; link: écran immobile · 128 ms · direct
+[ 397.2s]   file found whole on the disk of the renter
+[ 428.4s]   Firefox open; link: écran immobile · 10 ms · direct
+[ 449.1s]   cleaned, card released
+[ 450.4s]   space, guard and files erased, card rentable again
+[ 450.4s] SCENARIO data, first time
+[ 482.3s]   READY, the renter has an opening link
+[ 506.8s]   leased card draws; Internet open, home network closed
+[ 527.4s]   desktop shown in a real browser after 20 s
+[ 585.8s]   Espace Données GPUunion: Firefox downloaded from Mozilla, checked and installed in 55 s
+[ 615.1s]   file of 30 MB received in 19.8 s; link: écran immobile · 157 ms · direct
+[ 617.2s]   file found whole on the disk of the renter
+[ 655.3s]   Firefox open; link: écran immobile · 13 ms · direct
+[ 679.0s]   cleaned, card released
+[ 683.6s]   space, guard and files erased, card rentable again
+[ 683.6s] SCENARIO ai, first time
+[ 723.9s]   READY, the renter has an opening link
+[ 750.1s]   leased card draws; Internet open, home network closed
+[ 776.3s]   desktop shown in a real browser after 25 s
+[ 863.4s]   Espace IA GPUunion: Firefox downloaded from Mozilla, checked and installed in 83 s
+[ 892.2s]   file of 30 MB received in 18.7 s; link: écran immobile · 104 ms · direct
+[ 894.3s]   file found whole on the disk of the renter
+[ 930.0s]   Firefox open; link: écran immobile · 9 ms · direct
+[ 949.0s]   cleaned, card released
+[ 949.4s]   space, guard and files erased, card rentable again
+[ 949.4s] SCENARIO security-lab, first time
+[ 985.4s]   READY, the renter has an opening link
+[1010.9s]   leased card draws; Internet open, home network closed
+[1034.8s]   desktop shown in a real browser after 22 s
+[1071.0s]   Espace Sécurité GPUunion: Firefox downloaded from Mozilla, checked and installed in 34 s
+[1091.5s]   file of 30 MB received in 12.2 s; link: écran immobile · 79 ms · direct
+[1093.6s]   file found whole on the disk of the renter
+[1122.5s]   Firefox open; link: écran immobile · 6 ms · direct
+[1139.7s]   cleaned, card released
+[1139.9s]   space, guard and files erased, card rentable again
+[1139.9s] SCENARIO cad, first time
+[1163.5s]   READY, the renter has an opening link
+[1186.9s]   leased card draws; Internet open, home network closed
+[1205.8s]   desktop shown in a real browser after 18 s
+[1235.6s]   Espace Plans 3D GPUunion: Firefox downloaded from Mozilla, checked and installed in 28 s
+[1255.3s]   file of 30 MB received in 11.2 s; link: écran immobile · 97 ms · direct
+[1256.3s]   file found whole on the disk of the renter
+[1285.0s]   Firefox open; link: écran immobile · 15 ms · direct
+[1300.0s]   cleaned, card released
+[1303.3s]   space, guard and files erased, card rentable again
+[1303.3s] SCENARIO calculation right after VS Code
+[1303.6s]   request accepted, session created
+[1314.7s]   READY (proof computed on the card)
+[1314.8s]   RUNNING, full five minutes granted
+[1328.3s]   4096 additions computed on the GPU and verified (49152 bytes of GPU buffers)
+[1338.6s]   cleaned, card released
+[1338.6s] PASS: no payment, no deposit, every scenario released the card

@@ -1187,6 +1187,7 @@
  "Partager uniquement le suivi de cette session avec cet agent ?": "仅与此代理共享此会话的跟踪信息？",
  "Participant": "参与者",
  "Parts A/S/Hw": "份额 A/S/Hw",
+ "En création": "创建中",
  "Pas prêt — en développement": "未就绪 — 开发中",
  "Pas prêt — pilote AgentOS non activé.": "未就绪 — AgentOS 试点未启用。",
  "Pays (code ISO) *": "国家/地区（ISO 代码）*",

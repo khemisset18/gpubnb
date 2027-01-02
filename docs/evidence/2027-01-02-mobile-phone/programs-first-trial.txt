@@ -1,0 +1,39 @@
+vscodium installe en 20 s ['612'] Mo ['/home/player/logiciels/vscodium/codium', '--no-sandbox']
+ code None
+ fenetres: ['tint2', 'Welcome - VSCodium', 'Espace Code GPUunion']
+ carte: 0 MiB  memoire: 1581 Mo
+dbeaver installe en 13 s ['223'] Mo ['/home/player/logiciels/dbeaver/dbeaver/dbeaver']
+ code None
+ fenetres: ['tint2', 'Product Configuration ', 'DBeaver ', 'Espace Code GPUunion']
+ carte: 0 MiB  memoire: 1427 Mo
+jupyterlab installe en 59 s ['637'] Mo ['/home/player/logiciels/jupyterlab/opt/JupyterLab/jupyterlab-desktop', '--no-sandbox']
+ code None
+ fenetres: ['tint2', 'Welcome', 'Espace Données GPUunion']
+ carte: 0 MiB  memoire: 1091 Mo
+cutter installe en 13 s ['371'] Mo ['env', 'APPDIR=/home/player/logiciels/cutter/squashfs-root', '/home/player/logiciels/cutter/squashfs-root/AppRun']
+ code None
+ fenetres: ['Qt Selection Owner for cutter', 'tint2', 'Welcome to Cutter', 'Espace Sécurité GPUunion']
+ carte: 0 MiB  memoire: 540 Mo
+imhex installe en 20 s ['617'] Mo ['env', 'APPDIR=/home/player/logiciels/imhex/squashfs-root', '/home/player/logiciels/imhex/squashfs-root/AppRun']
+ code None
+ fenetres: ['tint2', 'Error', 'Espace Sécurité GPUunion']
+ carte: 0 MiB  memoire: 1166 Mo
+cyberchef installe en 24 s ['414'] Mo ['env', 'MOZ_ASSUME_USER_NS=0', '/home/player/logiciels/cyberchef/firefox/firefox', 'file:///home/player/logiciels/cyberchef/CyberChef_v11.7.0.html']
+ code None
+ fenetres: ['tint2', 'CyberChef — Mozilla Firefox', 'Espace Sécurité GPUunion']
+ carte: 0 MiB  memoire: 2550 Mo
+ghidra installe en 81 s ['1231'] Mo ['env', 'JAVA_HOME=/home/player/logiciels/ghidra/jdk-21.0.13.1+2', '/home/player/logiciels/ghidra/ghidra_12.2_PUBLIC/ghidraRun']
+ code 1
+ fenetres: ['tint2', 'Espace Sécurité GPUunion']
+ carte: 0 MiB  memoire: 2875 Mo
+koboldcpp installe en 51 s ['670'] Mo ['/home/player/logiciels/koboldcpp/programme/programme']
+jan installe en 80 s ['2283'] Mo ['env', 'APPDIR=/home/player/logiciels/jan/squashfs-root', '/home/player/logiciels/jan/squashfs-root/AppRun']
+cura installe en 41 s ['1094'] Mo ['env', 'APPDIR=/home/player/logiciels/cura/squashfs-root', '/home/player/logiciels/cura/squashfs-root/AppRun']
+ code None
+ fenetres: ['Qt Selection Owner for UltiMaker-Cura', 'tint2', 'UltiMaker Cura', 'Espace Plans 3D GPUunion']
+ carte: 0 MiB  memoire: 4478 Mo
+androidstudio installe en 179 s ['3586'] Mo ['/home/player/logiciels/androidstudio/android-studio/bin/studio']
+dbus-daemon[74]: [session uid=1001 pid=74] Connection :1.3 (uid=1001 pid=280 comm="dbus-monitor --profile --session type='signal',int" label="kernel") became a monitor.
+ code None
+ fenetres: ['studio', 'tint2', ' ', 'Content window', 'Espace Mobile GPUunion']
+ carte: 0 MiB  memoire: 4386 Mo

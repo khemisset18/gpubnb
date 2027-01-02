@@ -23,7 +23,7 @@ from typing import Any, Callable
 import websocket
 
 PATH = "/gpubnb-direct"
-CHANNELS = frozenset({"ecran", "fichiers", "image", "son", "souris"})
+CHANNELS = frozenset({"ecran", "fichiers", "image", "son", "souris", "telephone"})
 STUN = "stun:stun.cloudflare.com:3478"
 SETTING = "gamingDirectLink"
 MAX_OFFER_BYTES = 32_768

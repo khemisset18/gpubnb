@@ -53,6 +53,7 @@ class GamingSpaceTests(unittest.TestCase):
             self.assertFalse(any("docker.sock" in part for part in command))
             self.assertLessEqual({part for part in command if part.startswith(("--volume=", "-v"))}, {"--volume=/usr/lib/wsl:/usr/lib/wsl:ro"})
         self.assertIn("--cap-add=NET_ADMIN", guard)
+        self.assertEqual([part for part in guard if part.startswith("--dns")], ["--dns=1.1.1.1", "--dns=9.9.9.9"])
         self.assertFalse(any("cap-add" in part for part in space))
 
     def test_the_card_is_given_only_when_it_is_the_leased_one_and_alone(self) -> None:
@@ -64,12 +65,13 @@ class GamingSpaceTests(unittest.TestCase):
 
     def test_only_the_pinned_official_image_is_a_gaming_space(self) -> None:
         self.assertTrue(gaming_space.is_gaming(IMAGE, "gaming"))
-        for slug, window in (("gaming", "gaming"), ("cloud-desktop", "bureau"), ("creator", "creation"), ("video", "video"), ("audio", "audio")):
+        for slug, window in (("gaming", "gaming"), ("cloud-desktop", "bureau"), ("creator", "creation"), ("video", "video"), ("audio", "audio"),
+                             ("developer", "code"), ("data", "donnees"), ("ai", "ia"), ("security-lab", "securite"), ("mobile", "mobile"), ("cad", "plans")):
             self.assertTrue(gaming_space.is_gaming(IMAGE, slug))
             docker = Docker()
             gaming_space.launch(docker, SPACE, "volume", "internal", IMAGE, [GPU], ONE, workspace_slug=slug)
             self.assertIn(f"--env=GPUBNB_SPACE={window}", docker.runs()[1])
-        for image, slug in ((IMAGE, "data"), (IMAGE.replace("khemisset18", "someone"), "gaming"),
+        for image, slug in ((IMAGE, "compute"), (IMAGE.replace("khemisset18", "someone"), "gaming"),
                             ("ghcr.io/khemisset18/gpubnb-gaming:latest", "gaming")):
             self.assertFalse(gaming_space.is_gaming(image, slug))
 

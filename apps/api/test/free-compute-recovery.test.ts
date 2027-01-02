@@ -46,8 +46,8 @@ async function open() {
   async function accept(durationMinutes = 5) {
     const asked = await call('POST', `/staging/free-rental-listings/${s.listing.id}/requests`, s.renter.id, { durationMinutes });
     assert.equal(asked.status, 201, JSON.stringify(asked.body));
-    // Short requests that start now need no click from the owner; longer ones do.
-    assert.equal(asked.body.status, durationMinutes <= AUTOMATIC_ACCEPTANCE_MAX_MINUTES ? 'ACCEPTED' : 'PENDING');
+    // A short request that starts now needs no click once the owner has accepted this person; a longer one does.
+    if (durationMinutes > AUTOMATIC_ACCEPTANCE_MAX_MINUTES) assert.equal(asked.body.status, 'PENDING');
     const decided = asked.body.status === 'ACCEPTED' ? asked
       : await call('POST', `/staging/free-rental-requests/${asked.body.id}/decision`, s.host.id, { decision: 'ACCEPT' });
     assert.ok(decided.status < 300, JSON.stringify(decided.body));
@@ -83,10 +83,12 @@ test('a request without a date starts at the acceptance, with its full duration 
   assert.equal(renter.body.requests[0].role, 'renter');
   assert.deepEqual(renter.body.listings, []);
   assert.deepEqual((await c.call('GET', '/staging/free-rental-requests', c.s.other.id)).body.requests, []);
-  // The card is taken: a second immediate request is refused at once and leaves nothing behind.
+  // The card is taken: a second immediate request reaches the owner, whose yes is refused and books nothing.
   const late = await c.call('POST', `/staging/free-rental-listings/${c.s.listing.id}/requests`, c.s.other.id, { durationMinutes: 5 });
-  assert.deepEqual(late, { status: 409, body: { error: 'time_slot_unavailable' } });
-  assert.equal(await c.db.freeGpuRentalRequest.count({ where: { renterId: c.s.other.id } }), 0);
+  assert.equal(late.body.status, 'PENDING');
+  const lateYes = await c.call('POST', `/staging/free-rental-requests/${late.body.id}/decision`, c.s.host.id, { decision: 'ACCEPT' });
+  assert.deepEqual(lateYes, { status: 409, body: { error: 'time_slot_unavailable' } });
+  assert.equal(await c.db.booking.count({ where: { listingId: c.s.listing.id } }), 1);
   // A long one waits for the owner; refusing its acceptance leaves it pending, unmoved.
   const second = await c.call('POST', `/staging/free-rental-listings/${c.s.listing.id}/requests`, c.s.other.id, { durationMinutes: 61 });
   assert.equal(second.body.status, 'PENDING');

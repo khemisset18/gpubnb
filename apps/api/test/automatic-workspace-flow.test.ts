@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { allWorkspaceCompatibility, compatibleWorkspaceChoices } from '../src/machine-workspace-catalog.js';
+import { allWorkspaceCompatibility, compatibleWorkspaceChoices, ensureCompatibleMachineWorkspace } from '../src/machine-workspace-catalog.js';
 
 const apiRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const webRoot=path.resolve(apiRoot,'../web');
@@ -137,8 +137,14 @@ test('the catalogue only marks a workspace bookable when it is both compatible a
   assert.equal(bySlug.gaming.bookable,true);
   assert.equal(bySlug['cloud-desktop'].bookable,true);
   assert.equal(bySlug.creator.bookable,true);
-  assert.equal(bySlug['vm-gpu'].bookable,true);
-  for(const slug of catalogue.map(item=>item.slug))if(slug!=='compute'&&slug!=='developer'&&slug!=='data'&&slug!=='ai'&&slug!=='video'&&slug!=='audio'&&slug!=='api'&&slug!=='mobile'&&slug!=='security-lab'&&slug!=='gaming'&&slug!=='cloud-desktop'&&slug!=='creator'&&slug!=='vm-gpu')assert.equal(bySlug[slug].bookable,false,`${slug} must not be bookable yet even though it is compatible`);
+  assert.equal(bySlug.cad.bookable,true);
+  assert.equal(bySlug['vm-gpu'].release,'UPCOMING');
+  assert.equal(bySlug['vm-gpu'].bookable,false);
+  for(const slug of catalogue.map(item=>item.slug))if(slug!=='cad'&&slug!=='compute'&&slug!=='developer'&&slug!=='data'&&slug!=='ai'&&slug!=='video'&&slug!=='audio'&&slug!=='api'&&slug!=='mobile'&&slug!=='security-lab'&&slug!=='gaming'&&slug!=='cloud-desktop'&&slug!=='creator'&&slug!=='vm-gpu')assert.equal(bySlug[slug].bookable,false,`${slug} must not be bookable yet even though it is compatible`);
+});
+
+test('a space that is still being made is refused before anything is read or written',async()=>{
+  await assert.rejects(ensureCompatibleMachineWorkspace(null as never,'machine','vm-gpu'),/vm-gpu_workspace_incompatible/);
 });
 
 test('an incompatible workspace in the full catalogue is explained, not silently hidden',()=>{
@@ -183,14 +189,14 @@ test('retry is not scoped to a single workspace slug, and re-enqueues using the 
   // 'compute' joined this list once a failed GPU_PROOF session was found to have no
   // recovery path at all (real live incident, 2026-09-02) - see workspace-preparation-recovery.test.ts
   // for the compute-specific job-type branching this required.
-  assert.match(body,/slug:\{in:\['compute','developer','data','ai','video','audio','api','mobile','security-lab','gaming','cloud-desktop','creator','vm-gpu'\]\}/);
+  assert.match(body,/slug:\{in:\['compute','developer','data','ai','video','audio','api','mobile','security-lab','gaming','cloud-desktop','creator','cad','vm-gpu'\]\}/);
   assert.match(body,/workspaceSlug=row\.machineWorkspace\.workspace\.slug/);
   assert.doesNotMatch(body,/workspaceSlug:'developer'/);
 });
 
 test('the workspace-gateway route filters and the executable-slug gate all agree on which slugs run through the persistent gateway',async()=>{
   const gateway=await readFile(path.join(sourceRoot,'workspace-gateway.ts'),'utf8');
-  assert.match(gateway,/GATEWAY_WORKSPACE_SLUGS.*=.*\['developer','data','ai','video','audio','api','mobile','security-lab','gaming','cloud-desktop','creator','vm-gpu'\]/);
+  assert.match(gateway,/GATEWAY_WORKSPACE_SLUGS.*=.*\['developer','data','ai','video','audio','api','mobile','security-lab','gaming','cloud-desktop','creator','cad','vm-gpu'\]/);
   const matches=gateway.match(/slug:\{in:GATEWAY_WORKSPACE_SLUGS\}/g)??[];
   assert.equal(matches.length,5,'all five agent-facing gateway routes (activate, desired, data-plane-host, register, usage) must use the shared slug list');
   const { executableWorkspaceSlugs }=await import('../src/machine-workspace-catalog.js');
@@ -292,7 +298,7 @@ test('Mobile Workspace has its own real booking, status and access routes, paral
 });
 
 test('Mobile Workspace no longer requires virtualization - it is a plain container, not a VM',()=>{
-  const noVirtualizationMachine={ramTotalMiB:32768,diskTotalMiB:200000,vramMiB:0,cudaVersion:null,dockerAvailable:true,nvidiaRuntimeAvailable:false,operatingSystem:'Windows',virtualizationAvailable:false,desktopGpuRenderingAvailable:false};
+  const noVirtualizationMachine={ramTotalMiB:32768,diskTotalMiB:200000,vramMiB:4096,cudaVersion:null,dockerAvailable:true,nvidiaRuntimeAvailable:true,operatingSystem:'Windows',virtualizationAvailable:false,desktopGpuRenderingAvailable:false};
   const catalogue=allWorkspaceCompatibility(noVirtualizationMachine);
   const mobile=catalogue.find(item=>item.slug==='mobile')!;
   assert.equal(mobile.compatible,true,'a real headless Android build container needs no hardware virtualization at all');
@@ -322,7 +328,7 @@ test('Security Lab Workspace has its own real booking, status and access routes,
 });
 
 test('Security Lab Workspace no longer requires virtualization - it is a plain container, not a VM',()=>{
-  const noVirtualizationMachine={ramTotalMiB:16384,diskTotalMiB:100000,vramMiB:0,cudaVersion:null,dockerAvailable:true,nvidiaRuntimeAvailable:false,operatingSystem:'Windows',virtualizationAvailable:false,desktopGpuRenderingAvailable:false};
+  const noVirtualizationMachine={ramTotalMiB:16384,diskTotalMiB:100000,vramMiB:4096,cudaVersion:null,dockerAvailable:true,nvidiaRuntimeAvailable:true,operatingSystem:'Windows',virtualizationAvailable:false,desktopGpuRenderingAvailable:false};
   const catalogue=allWorkspaceCompatibility(noVirtualizationMachine);
   const securityLab=catalogue.find(item=>item.slug==='security-lab')!;
   assert.equal(securityLab.compatible,true,'a real defensive analysis container needs no hardware virtualization at all');
@@ -355,7 +361,7 @@ test('vm-gpu Workspace has its own booking, status and access routes: KVM/VFIO s
   assert.match(renterRoutes.slice(accessStart,developerStatusStart),/issueWorkspaceAccessGrant/);
 });
 
-test('vm-gpu is the one ISOLATED_VM profile, bookable on a VM host without Docker or a GPU driver',async()=>{
+test('vm-gpu is the one ISOLATED_VM profile, compatible with a VM host without Docker or a GPU driver',async()=>{
   const { workspaceRuntimeProfile }=await import('../src/workspace-runtime-profiles.js');
   const profile=workspaceRuntimeProfile('vm-gpu')!;
   assert.equal(profile.runtime,'ISOLATED_VM');
@@ -365,7 +371,7 @@ test('vm-gpu is the one ISOLATED_VM profile, bookable on a VM host without Docke
   const vmHost={ramTotalMiB:65536,diskTotalMiB:2_000_000,vramMiB:null,cudaVersion:null,dockerAvailable:false,nvidiaRuntimeAvailable:false,operatingSystem:'Linux',virtualizationAvailable:true,desktopGpuRenderingAvailable:false};
   const entry=allWorkspaceCompatibility(vmHost).find(item=>item.slug==='vm-gpu')!;
   assert.equal(entry.compatible,true);
-  assert.equal(entry.bookable,true);
+  assert.equal(entry.bookable,false); // still being made: shown, not rented
   // A container Workspace is not offered on such a host.
   assert.equal(allWorkspaceCompatibility(vmHost).find(item=>item.slug==='developer')!.bookable,false);
 });

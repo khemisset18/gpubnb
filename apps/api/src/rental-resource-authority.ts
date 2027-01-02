@@ -283,7 +283,7 @@ export async function buildRentalResourceAuthority(
       // Compute session and always answered
       // rental_resource_authority_missing_for_session for the one path renters
       // actually use.
-      machineWorkspace: { workspace: { slug: { in: ['developer', 'compute', 'data', 'ai', 'video', 'audio', 'api', 'mobile', 'security-lab', 'gaming', 'cloud-desktop', 'creator', 'vm-gpu'] } } },
+      machineWorkspace: { workspace: { slug: { in: ['developer', 'compute', 'data', 'ai', 'video', 'audio', 'api', 'mobile', 'security-lab', 'gaming', 'cloud-desktop', 'creator', 'cad', 'vm-gpu'] } } },
     },
     select: {
       id: true,

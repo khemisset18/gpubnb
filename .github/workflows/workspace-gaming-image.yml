@@ -20,7 +20,22 @@ jobs:
           persist-credentials: false
       - name: Flow and game box tests
         working-directory: workspaces/gaming-steam
-        run: python3 -m unittest -v test_flow test_game_box test_store test_files && node --test packets.test.mjs steady.test.mjs files.test.mjs gamepad.test.mjs
+        run: python3 -m unittest -v test_flow test_game_box test_store test_files test_phone && node --test packets.test.mjs steady.test.mjs files.test.mjs gamepad.test.mjs phone.test.mjs
+      - name: Sources of Mesa, kept after the first download
+        id: mesa
+        uses: actions/cache@v4
+        with:
+          path: workspaces/gaming-steam/mesa.tar.gz
+          key: mesa-5ebf
+      - name: Download the sources of Mesa (its site refuses when it is asked too often)
+        if: steps.mesa.outputs.cache-hit != 'true'
+        working-directory: workspaces/gaming-steam
+        run: |
+          for _ in $(seq 12); do
+            if curl -fsSL --speed-limit 20000 --speed-time 30 https://gitlab.freedesktop.org/mesa/mesa/-/archive/5ebfd870b9c3fd5b1abe573ad9e7e99df1d08346/mesa-5ebfd870b9c3fd5b1abe573ad9e7e99df1d08346.tar.gz -o mesa.part; then mv mesa.part mesa.tar.gz; break; fi
+            sleep 60
+          done
+          echo "5ec61e39a1f5c617e7752bc2845ec219fe7ac5794d0da3009075b0778a57ed5c  mesa.tar.gz" | sha256sum -c -
       - name: Build immutable candidate (free packages and royalty-free codecs checked inside)
         run: docker build --pull=false --tag gpubnb-gaming:candidate workspaces/gaming-steam
       - name: Refuse to start without the leased card, and never present the processor as a card
@@ -29,11 +44,11 @@ jobs:
             --tmpfs=/tmp:exec,mode=1777 --tmpfs=/home/player:exec,uid=1001,gid=1001 gpubnb-gaming:candidate --check; then exit 1; fi
       - name: The window of each space with programs opens with its programs
         run: |
-          for space in bureau creation video audio; do
+          for space in bureau creation video audio code donnees ia securite mobile plans; do
             docker run -d --name "$space" --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges --init --env=GPUBNB_SPACE=$space \
               --tmpfs=/tmp:exec,mode=1777 --tmpfs=/home/player:exec,uid=1001,gid=1001 gpubnb-gaming:candidate
-            for _ in $(seq 30); do docker exec --env=DISPLAY=:1 "$space" xwininfo -root -tree | grep -q '"Espace .* GPUbnb"' && break; sleep 1; done
-            docker exec --env=DISPLAY=:1 "$space" xwininfo -root -tree | grep '"Espace .* GPUbnb"' || { docker exec "$space" cat /tmp/dbus-run-session.log; exit 1; }
+            for _ in $(seq 30); do docker exec --env=DISPLAY=:1 "$space" xwininfo -root -tree | grep -q '"Espace .* GPUunion"' && break; sleep 1; done
+            docker exec --env=DISPLAY=:1 "$space" xwininfo -root -tree | grep '"Espace .* GPUunion"' || { docker exec "$space" cat /tmp/dbus-run-session.log; exit 1; }
             docker rm -f "$space"
           done
       - name: Scan high and critical vulnerabilities

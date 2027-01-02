@@ -1,25 +1,30 @@
-Licence report, image ghcr.io/khemisset18/gpubnb-gaming@sha256:03883b7f9aaa987be18957a2c60efdfb8513cf010aa158cca4f37ec183fe18b8
-Built from workspaces/gaming-steam at 1a01224aa928cd6d21e5031600d631acf0aa295f by .github/workflows/workspace-gaming-image.yml
-(run 53292803606), whose scan step for HIGH and CRITICAL vulnerabilities passed.
+Licence report, image ghcr.io/khemisset18/gpubnb-gaming@sha256:8d392773df6586fde960f62ae39d1287ffd95ae2bea3dbf611a4b744b13a5854
+Built from workspaces/gaming-steam at 1c65d317375384b393df821b2e96c190c51f533a by .github/workflows/workspace-gaming-image.yml
+(run 53309475349), whose scan step for HIGH and CRITICAL vulnerabilities passed.
 
 Content, read in the published image on 2027-01-02:
-- Ubuntu 24.04.5: 609 packages (amd64 and i386), none from multiverse, restricted, non-free or contrib.
+- Ubuntu 24.04.5: 672 packages (amd64 and i386), none from multiverse, restricted, non-free or contrib.
   Every package has its copyright file.
 - Mesa (MIT), built from source by the Dockerfile with the four patches of this folder: Vulkan driver dzn and
   OpenGL driver d3d12.
-- No H.264, H.265 or AAC codec library: libavcodec, x264, x265, libde265, openh264 and fdk-aac are absent.
+- No H.264, H.265, AAC, AMR or G.729 codec library: libavcodec, x264, x265, libde265, openh264, fdk-aac, opencore-amr and bcg729 are absent.
   The picture is VP9 or VP8 (libvpx) and the sound Opus.
 - MP3 libraries are present as dependencies of GStreamer: LAME, mpg123 and TwoLAME (LGPL). The MP3 licensing
   programme ended in 2017 when its patents expired. libavutil is present, without any codec.
 - gpubnb-game-box, gpubnb-proton, gpubnb-quiet-steam, direct.js: own code. They add no package.
-- gpubnb-desk, gpubnb_store.py and gpubnb-programs.json: own code for the Bureau, Creation, Video and Audio spaces. None of the listed
+- gpubnb-desk, gpubnb_store.py and gpubnb-programs.json: own code for every space with programs. None of the listed
   programs is in the image. The renter chooses one, sees its publisher and licence, and downloads it from that publisher;
   the file is refused unless it matches the SHA-256 published there. The licence names in the list are those the
   publishers announce. Some of these programs bring their own video codecs: they were not reviewed here.
 - tint2 17.0.1 (GPL-2, parts GPL-2+ and ISC), from Ubuntu universe: the bar of open windows.
 - libasound_module_pcm_pulse.so, ctl and conf (LGPL-2.1+), three files taken from the Ubuntu package libasound2-plugins,
   with its copyright file: programs that know only ALSA reach the sound of the space. The rest of that package, which
-  needs libavcodec, is not in the image. The 609 installed packages are the same as in the previous image.
+  needs libavcodec, is not in the image.
+- New Ubuntu packages for the Code, Data, AI, Security and Mobile spaces, each with its copyright file: git (GPL-2), build-essential
+  with GCC (GPL-3 with the runtime library exception), python3-venv and pip, unzip, tcpdump (BSD), YARA (BSD), radare2 (LGPL-3 and
+  others), GLFW (zlib), Mbed TLS (Apache-2.0 or GPL-2+), and what they need.
+- gpubnb-terminal, gpubnb-phone and phone.js: own code. The last two carry the messages between the renter's phone and the Android
+  tools, which the renter downloads from Google and whose terms they accept; no Google file is in the image.
 - gpubnb-files and files.js: own code that sends the renter's saved files to their browser. They add no package.
 - No NVIDIA file, no Steam file and no commercial game. The only related file is the installer script
   gpubnb-install-steam: the renter starts it, downloads Steam from Valve, signs in with their own account and

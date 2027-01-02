@@ -1,0 +1,16 @@
+0 Recherche de la version officielle… 0 0
+63 Préparation… 0 0
+['env', 'TMPDIR=/home/player/logiciels/koboldcpp/programme', '/home/player/logiciels/koboldcpp/programme/programme']
+-rw-r--r-- 1 player player 1117320736 janv.  2 15:14 m.gguf
+== --usecuda --gpulayers 99 pret en 154 s
+156 [15:16:41] CtxLimit:160/4096, Init:0.02s, Processed:10 in 0.01s (666.67T/s), Generated:150/150 in 2.47s (60.83T/s), Total:2.50s
+1415 MiB, 86
+attente 19 s avant: 19 ***
+attente 132 s avant: 154 Load Text Model OK: True
+== --gpulayers 0 pret en 39 s
+49 [15:17:37] CtxLimit:160/4096, Init:0.04s, Processed:10 in 0.40s (25.32T/s), Generated:150/150 in 9.07s (16.54T/s), Total:9.50s
+0 MiB, 79
+attente 26 s avant: 26 ***
+attente 10 s avant: 37 ........................................................................
+attente 9 s avant: 49 Generating (1 / 150 tokens)Generating (2 / 150 tokens)Generating (3 / 150 tokens)Generating (4 / 150 tokens)Generating (5 / 150 toke
+attente 9 s avant: 58 Generating (1 / 150 tokens)Generating (2 / 150 tokens)Generating (3 / 150 tokens)Generating (4 / 150 tokens)Generating (5 / 150 toke

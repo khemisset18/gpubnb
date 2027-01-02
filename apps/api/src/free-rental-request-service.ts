@@ -6,11 +6,11 @@ import {
 } from './free-rental-request.js';
 
 type Db = Pick<PrismaClient, '$transaction'>;
-export const FREE_RENTAL_SPACES = ['compute', 'developer', 'data', 'ai', 'video', 'audio', 'security-lab', 'gaming', 'cloud-desktop', 'creator'] as const;
+export const FREE_RENTAL_SPACES = ['compute', 'developer', 'data', 'ai', 'video', 'audio', 'security-lab', 'gaming', 'cloud-desktop', 'creator', 'mobile', 'cad'] as const;
 // Spaces that open in the browser and run the renter's own programs.
-export const FREE_EDITOR_SPACES = ['developer', 'data', 'ai', 'video', 'audio', 'security-lab', 'gaming', 'cloud-desktop', 'creator'] as const;
+export const FREE_EDITOR_SPACES = ['developer', 'data', 'ai', 'video', 'audio', 'security-lab', 'gaming', 'cloud-desktop', 'creator', 'mobile', 'cad'] as const;
 // The same image with a screen; only these reach the Internet, through the owner's connection.
-export const INTERNET_SPACES: readonly string[] = ['gaming', 'cloud-desktop', 'creator', 'video', 'audio'];
+export const INTERNET_SPACES: readonly string[] = FREE_EDITOR_SPACES;
 export type FreeRentalSpace = typeof FREE_RENTAL_SPACES[number];
 const transaction = {isolationLevel: Prisma.TransactionIsolationLevel.Serializable} as const;
 const listingSelect = {
@@ -47,7 +47,7 @@ export function setFreeRentalOptIn(db: Db, input: {listingId: string; actorId: s
 export function persistFreeRentalRequest(db: Db, input: {
   listingId: string; renterId: string; durationMinutes: number;
   startsAtMs: number; expiresAtMs: number; nowMs: number; startsOnAcceptance?: boolean;
-  workspaceSlug?: FreeRentalSpace;
+  workspaceSlug?: FreeRentalSpace; renterLabel?: string | undefined;
 }) {
   return runBookingTransaction(db, async tx => {
     const listing = await tx.gpuListing.findUnique({where: {id: input.listingId}, select: listingSelect});
@@ -61,7 +61,7 @@ export function persistFreeRentalRequest(db: Db, input: {
       durationMinutes: request.durationMinutes, requestedAt: new Date(request.requestedAtMs),
       startsAt: new Date(request.startsAtMs), endsAt: new Date(request.endsAtMs),
       expiresAt: new Date(request.expiresAtMs), startsOnAcceptance: input.startsOnAcceptance === true,
-      workspaceSlug: input.workspaceSlug ?? 'compute',
+      workspaceSlug: input.workspaceSlug ?? 'compute', renterLabel: input.renterLabel ?? null,
     }});
   }, transaction);
 }

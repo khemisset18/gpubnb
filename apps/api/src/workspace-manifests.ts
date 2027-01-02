@@ -9,8 +9,8 @@ export type WorkspaceManifest = {
 
 const manifest=(value:WorkspaceManifest)=>Object.freeze(value);
 export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
- manifest({slug:'ai',name:'AI Workspace',icon:'🤖',category:'AI',release:'BETA',summary:'IA sur la carte graphique, avec des outils libres',technologies:['Python','tinygrad','NumPy','VS Code'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:3072,cuda:true,docker:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:51200,vramMiB:8192}}),
- manifest({slug:'developer',name:'Developer Workspace',icon:'💻',category:'DEVELOPMENT',release:'BETA',summary:'Développement complet à distance',technologies:['VS Code','Git','Node.js','Python'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,docker:true,cuda:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:51200}}),
+ manifest({slug:'ai',name:'Espace IA',icon:'🤖',category:'AI',release:'BETA',summary:'Discuter avec une IA et calculer sur la carte graphique, avec des logiciels libres installés depuis leur éditeur',technologies:['noVNC','OpenGL','Opus'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:3072,cuda:true,docker:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:51200,vramMiB:8192}}),
+ manifest({slug:'developer',name:'Espace Code',icon:'💻',category:'DEVELOPMENT',release:'BETA',summary:'Programmer dans le navigateur : éditeur, bases de données, Git, Python et C, avec la carte graphique',technologies:['noVNC','OpenGL','Opus'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,docker:true,cuda:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:51200}}),
  // 'RDP', 'noVNC' and 'Guacamole' intentionally absent from `technologies`:
  // none is the real planned architecture. What's real (see
  // docs/SESSION_RESUME.md section 8): a Selkies-GStreamer-based image
@@ -60,7 +60,7 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // GPUbnb-built/published image exists to add psycopg2/postgresql-client to -
  // see runtime_images.DEFAULT_DATA_IMAGE and docs/SESSION_RESUME.md). Never
  // re-add it here without a real client library actually present in the image.
- manifest({slug:'data',name:'Data Workspace',icon:'📊',category:'DATA',release:'BETA',summary:'Analyse de données',technologies:['Python','pandas','scikit-learn','VS Code'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,docker:true},recommended:{ramMiB:16384,diskMiB:102400}}),
+ manifest({slug:'data',name:'Espace Données',icon:'📊',category:'DATA',release:'BETA',summary:'Calculs, graphiques, tableaux et bases de données, avec des logiciels libres installés depuis leur éditeur',technologies:['noVNC','OpenGL','Opus'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:2048,docker:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:102400}}),
  // 'Android Studio', 'Flutter' and 'React Native' intentionally absent from
  // `technologies`: none is installed. What's real: a custom GPUbnb image
  // (workspaces/mobile/Dockerfile, built FROM the already-proven Developer
@@ -73,7 +73,7 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // (real measured requirement, not the assumed-but-never-built VM this
  // manifest originally specified) - see docs/SESSION_RESUME.md for why a
  // graphical emulator specifically stays unavailable (/dev/kvm).
- manifest({slug:'mobile',name:'Mobile Workspace',icon:'📱',category:'MOBILE',release:'BETA',summary:'Développement et build Android en environnement headless (sans émulateur graphique)',technologies:['Android SDK','Gradle','ADB','VS Code'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:16384,diskMiB:61440,docker:true},recommended:{ramMiB:32768,diskMiB:122880}}),
+ manifest({slug:'mobile',name:'Espace Mobile',icon:'📱',category:'MOBILE',release:'BETA',summary:'Créer des applications Android avec Android Studio, sans émulateur de téléphone. Pas encore testé en conditions réelles',technologies:['noVNC','OpenGL','Opus'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:2048,docker:true,nvidiaRuntime:true},recommended:{ramMiB:32768,diskMiB:122880}}),
  // 'Kali', 'Burp Suite' and 'CTF' intentionally absent from `technologies`:
  // none is installed or installable as claimed. What's real: a custom
  // GPUbnb image (workspaces/security-lab/Dockerfile, built FROM the
@@ -89,7 +89,7 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // tshark, a real YARA rule match, and a real radare2 analysis of an actual
  // ELF binary. `virtualization` dropped from `minimum` too - this runs as a
  // plain container, not a VM - see docs/SESSION_RESUME.md.
- manifest({slug:'security-lab',name:'Security Lab',icon:'🛡️',category:'SECURITY',release:'BETA',summary:'Analyse forensique et rétro-ingénierie en environnement isolé (pas d\'accès réseau live)',technologies:['Wireshark','YARA','radare2','VS Code'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,docker:true},recommended:{ramMiB:16384,diskMiB:51200}}),
+ manifest({slug:'security-lab',name:'Espace Sécurité',icon:'🛡️',category:'SECURITY',release:'BETA',summary:'Étudier des fichiers et des programmes que vous apportez, avec des logiciels libres installés depuis leur éditeur',technologies:['noVNC','OpenGL','Opus'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:2048,docker:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:51200}}),
  // 'AutoCAD' and 'Fusion 360' intentionally absent from `technologies`:
  // both are proprietary, Windows/licensed-cloud software with no real
  // redistributable Linux container path - never actually plannable here.
@@ -98,7 +98,7 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // pattern already proven twice this session (Mobile: Android SDK onto
  // Developer; Security Lab: tshark/YARA/radare2 onto Developer). Not yet
  // buildable/testable here - see docs/SESSION_RESUME.md section 8.
- manifest({slug:'cad',name:'CAD Workspace',icon:'📐',category:'CAD',release:'UPCOMING',summary:'FreeCAD avec rendu GPU réel en environnement isolé (architecture prête, aucun hôte Linux GPU disponible pour le valider)',technologies:['FreeCAD','Selkies-GStreamer','WebSocket'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:16384,diskMiB:61440,vramMiB:6144,docker:true,nvidiaRuntime:true,desktopGpuRendering:true},recommended:{ramMiB:32768,diskMiB:122880,vramMiB:12288}}),
+ manifest({slug:'cad',name:'Espace Plans 3D',icon:'📐',category:'CAD',release:'BETA',summary:'Dessin technique et impression 3D dans le navigateur, avec des logiciels libres installés depuis leur éditeur',technologies:['noVNC','OpenGL','Opus'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:2048,docker:true,nvidiaRuntime:true},recommended:{ramMiB:32768,diskMiB:122880,vramMiB:12288}}),
  manifest({slug:'gaming',name:'Gaming Workspace',icon:'🎮',category:'GAMING',release:'BETA',summary:'Bureau de jeu dans le navigateur : jeu libre fourni, jeux du locataire installés avec son propre compte',technologies:['noVNC','OpenGL','Vulkan 1.2','Opus'],license:'USER_ACCOUNT_REQUIRED',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:3072,docker:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:102400,vramMiB:8192}}),
  // An interactive Ardour/Audacity GUI and VST plugin hosting are
  // intentionally absent from `technologies`: both need the same
@@ -113,7 +113,8 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // (gpubnb-os/vm-gpu). Screen in the browser through noVNC (MPL-2.0, Debian main)
  // over the same Gateway as every Workspace. No Docker on such a host; VRAM is not
  // measured by a driver there, so it is not a minimum.
- manifest({slug:'vm-gpu',name:'Machine virtuelle GPU',icon:'🖥️',category:'DESKTOP',release:'BETA',summary:'Machine virtuelle avec la carte graphique entière (VFIO) : votre système, vos pilotes, écran dans le navigateur',technologies:['KVM','QEMU','VFIO','noVNC'],license:'USER_LICENSE_REQUIRED',minimum:{ramMiB:16384,diskMiB:102400,virtualization:true},recommended:{ramMiB:32768,diskMiB:262144}}),
+ // Shown, never rented: it needs an owner's computer that starts on Linux, and none has been tried.
+ manifest({slug:'vm-gpu',name:'Machine virtuelle GPU',icon:'🖥️',category:'DESKTOP',release:'UPCOMING',summary:'Machine virtuelle avec la carte graphique entière (VFIO) : votre système, vos pilotes, écran dans le navigateur',technologies:['KVM','QEMU','VFIO','noVNC'],license:'USER_LICENSE_REQUIRED',minimum:{ramMiB:16384,diskMiB:102400,virtualization:true},recommended:{ramMiB:32768,diskMiB:262144}}),
  manifest({slug:'audio',name:'Espace Audio',icon:'🎧',category:'AUDIO',release:'BETA',summary:'Son, musique et partitions dans le navigateur, avec des logiciels libres installés depuis leur éditeur',technologies:['noVNC','OpenGL','Opus'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:2048,docker:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:102400,vramMiB:4096}}),
 ]);
 

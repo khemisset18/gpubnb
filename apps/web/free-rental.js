@@ -55,22 +55,24 @@ const errors = {
 const statusLabel = {
   PENDING:'En attente du propriétaire', ACCEPTED:'Acceptée', REFUSED:'Refusée',
 };
-const spaceLabel = { developer:'VS Code (programmer)', ai:'Intelligence artificielle', data:'Données et graphiques',
-  video:'Vidéo (montage)', audio:'Audio (son, musique)', 'security-lab':'Laboratoire de sécurité', gaming:'Jeux',
-  'cloud-desktop':'Bureau (Internet, textes, tableaux)', creator:'Création (images, 3D, vidéo, son)', compute:'Calcul simple' };
+const spaceLabel = { developer:'Code (programmer)', ai:'Intelligence artificielle', data:'Données (calculs, graphiques)',
+  video:'Vidéo (montage)', audio:'Audio (son, musique)', 'security-lab':'Sécurité (étudier des fichiers)', gaming:'Jeux',
+  'cloud-desktop':'Bureau (Internet, textes, tableaux)', creator:'Création (images, 3D, vidéo, son)',
+  mobile:'Mobile (applications Android) — pas encore testé en conditions réelles', cad:'Plans 3D (dessin, impression 3D)', compute:'Calcul simple' };
 const spaceNote = {
-  developer:'Un éditeur VS Code avec la carte graphique, pour écrire vos programmes.',
-  ai:'Entraînez une petite IA sur la carte graphique, avec un exemple prêt à lancer.',
-  data:'Python pour analyser des données et dessiner des graphiques. Utilise le processeur.',
+  developer:'VSCodium, DBeaver, Firefox et un terminal avec Git, Python et C, pour écrire vos programmes. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
+  ai:'Jan, KoboldCpp, JupyterLab et VSCodium, pour discuter avec une IA qui calcule sur la carte graphique. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
+  data:'JupyterLab, LibreOffice, DBeaver et VSCodium, pour analyser des données et dessiner des graphiques. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   video:'Kdenlive, Shotcut, OpenShot, LosslessCut, Audacity, GIMP et Firefox pour monter vos vidéos. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   audio:'Audacity, MuseScore, Hydrogen, Sonic Visualiser et Firefox pour le son et la musique. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
-  'security-lab':'Analyse de trafic, de fichiers et de programmes que vous apportez. Utilise le processeur.',
+  'security-lab':'Ghidra, Cutter, ImHex et CyberChef, pour étudier des fichiers et des programmes que vous apportez. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   gaming:'Un bureau de jeu avec la carte graphique et un jeu libre. Vous pouvez y installer Steam vous-même, avec votre compte et vos jeux (moins de 5 Go par jeu).',
   'cloud-desktop':'Un bureau avec Firefox, LibreOffice, OnlyOffice, Thunderbird, Draw.io et GIMP. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   creator:'Blender, Krita, GIMP, FreeCAD, Audacity, Shotcut, Kdenlive et Firefox, avec la carte graphique pour la 3D. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
+  mobile:'Android Studio et VSCodium, pour créer des applications Android. Sans émulateur de téléphone. Cet espace n’a pas encore été testé en conditions réelles, surtout la connexion de votre téléphone : il peut y avoir des problèmes. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
+  cad:'FreeCAD, UltiMaker Cura et Blender, pour dessiner des pièces et préparer une impression 3D. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   compute:'Un calcul de vérification sur la carte graphique, sans programme à écrire.',
 };
-const usesInternet = space => ['gaming', 'cloud-desktop', 'creator', 'video', 'audio'].includes(space);
 const opensEditor = space => Boolean(space) && space !== 'compute';
 const sessionLabel = {
   PREPARING:'Le GPU se prépare (environ une minute).', READY:'Le GPU est prêt.', RUNNING:'Session en cours.',
@@ -107,8 +109,8 @@ function requestRow(req, acceptanceAvailable) {
   const expired = req.status === 'PENDING' && Date.parse(req.expiresAt) <= Date.now();
   row.append(node('h3', `${req.durationMinutes} min · 0 SOL · ${req.listingTitle}`));
   row.append(node('p', spaceLabel[req.space] || req.space));
-  if (req.role === 'owner') row.append(node('p', `Demandé par ${req.renterName}`));
-  if (req.role === 'owner' && usesInternet(req.space) && req.status === 'PENDING') {
+  if (req.role === 'owner') row.append(node('p', req.renterLabel ? `Demandé par « ${req.renterLabel} » (compte ${req.renterName}). Ce nom est écrit par la personne : en cas de doute, demandez-lui.` : `Demandé par ${req.renterName}`));
+  if (req.role === 'owner' && opensEditor(req.space) && req.status === 'PENDING') {
     row.append(node('p', 'Cette personne utilisera votre connexion Internet pour télécharger, naviguer ou jouer. N’acceptez que quelqu’un en qui vous avez confiance.'));
   }
   row.append(node('p', expired ? 'Expirée' : statusLabel[req.status] || req.status));
@@ -124,7 +126,7 @@ function requestRow(req, acceptanceAvailable) {
   }
   const live = req.session && ['PREPARING','READY','RUNNING'].includes(req.session.status);
   if (live && req.role === 'renter' && opensEditor(req.space)) {
-    if (req.session.status !== 'PREPARING') row.append(button(req.space === 'developer' ? 'Ouvrir VS Code' : 'Ouvrir mon espace', () => openEditor(req), 'Ouverture de votre espace…'));
+    if (req.session.status !== 'PREPARING') row.append(button('Ouvrir mon espace', () => openEditor(req), 'Ouverture de votre espace…'));
   } else if (live && req.role === 'renter') {
     const open = node('a', 'Ouvrir mon espace', 'button button-primary');
     open.href = sessionUrl(req.session.id);
@@ -139,7 +141,7 @@ function requestRow(req, acceptanceAvailable) {
 function listingRow(listing) {
   const row = node('article', undefined, 'card');
   row.append(node('h3', listing.title), node('p', listing.freeRentalEnabled
-    ? 'Ouverte : toute personne connectée peut louer votre carte jusqu’à 60 minutes, sans vous demander. Les espaces de travail (VS Code, IA, vidéo…) font tourner les programmes du locataire dans un espace isolé de votre ordinateur : vous acceptez chaque personne la première fois. Au-delà de 60 minutes, ou pour plus tard, vous décidez.' : 'Fermée : personne ne peut louer votre carte gratuitement.'));
+    ? 'Ouverte : toute personne connectée peut vous envoyer une demande. Vous voyez son nom et vous l’acceptez la première fois, pour chaque espace. Ensuite, ses locations du même espace jusqu’à 60 minutes démarrent sans vous demander. Ses programmes tournent dans un espace isolé de votre ordinateur.' : 'Fermée : personne ne peut louer votre carte gratuitement.'));
   const enabled = !listing.freeRentalEnabled;
   row.append(button(enabled ? 'Ouvrir à la location gratuite' : 'Fermer la location gratuite',
     () => call(`${listingEndpoint(listing.id)}/opt-in`, 'PUT', { enabled }), 'Préférence enregistrée.', enabled));
@@ -175,8 +177,8 @@ function openWhenReady(requests) {
 let shownSpaces = '';
 function explainSpace() {
   const space = find('freeSpace').value;
-  find('freeSpaceNote').textContent = spaceNote[space] + (opensEditor(space)
-    ? ` L’espace s’ouvre dans votre navigateur en une minute environ, ${usesInternet(space) ? 'avec Internet, mais sans accès au réseau du propriétaire' : 'sans accès à Internet'}. La première fois, le propriétaire doit vous accepter. Enregistrez votre travail chez vous : tout est effacé à la fin.` : '');
+  find('freeSpaceNote').textContent = spaceNote[space] + ' La première fois, le propriétaire doit vous accepter.' + (opensEditor(space)
+    ? ' L’espace s’ouvre dans votre navigateur en une minute environ, avec Internet, mais sans accès au réseau du propriétaire. Enregistrez votre travail chez vous : tout est effacé à la fin.' : '');
 }
 function render(result) {
   const own = result.listings.some(listing => listing.id === listingId);
@@ -188,7 +190,8 @@ function render(result) {
   const spaces = Object.keys(spaceLabel).filter(space => (result.spaces || ['compute']).includes(space));
   if (spaces.join() !== shownSpaces) {
     shownSpaces = spaces.join();
-    find('freeSpace').replaceChildren(...spaces.map(space => Object.assign(node('option', spaceLabel[space]), { value:space })));
+    find('freeSpace').replaceChildren(...spaces.map(space => Object.assign(node('option', spaceLabel[space]), { value:space })),
+      Object.assign(node('option', 'Machine virtuelle GPU — en création'), { value:'', disabled:true }));
     find('freeSpace').value = spaces[0];
     explainSpace();
   }
@@ -243,9 +246,9 @@ find('freeRequest').addEventListener('submit', event => {
   event.preventDefault();
   const start = find('freeStart').value;
   void run(() => call(`${listingEndpoint(listingId)}/requests`, 'POST', {
-    durationMinutes:Number(find('freeDuration').value), space:find('freeSpace').value,
+    durationMinutes:Number(find('freeDuration').value), space:find('freeSpace').value, name:find('freeName').value.trim(),
     ...(start ? { startsAt:new Date(start).toISOString() } : {}),
-  }), 'C’est noté. Gardez cette page ouverte : votre espace s’ouvrira tout seul quand il sera prêt (environ une minute).');
+  }), 'Demande envoyée. Gardez cette page ouverte : après l’accord du propriétaire, votre espace s’ouvrira tout seul (environ une minute).');
 });
 // Both sides wait on each other; the page follows without a manual reload.
 setInterval(() => { if (!busy && !stopped && !document.hidden) refresh().catch(() => {}); }, 5000);

@@ -1,0 +1,152 @@
+# Run 1 (Host before the name service fix): nine spaces passed, then Mobile failed (Firefox not installed: slow name service)
+[  31.3s] agent linked, reports NVIDIA GeForce GTX 1650 driver 610.91
+[  31.3s] publication: machine_not_publishable {"state":"DIAGNOSTIC_RUNNING","blockingReason":null}
+[  32.3s] publication: machine_not_publishable {"state":"DIAGNOSTIC_RUNNING","blockingReason":null}
+[  33.4s] publication: machine_not_publishable {"state":"DIAGNOSTIC_RUNNING","blockingReason":null}
+[  34.4s] publication: machine_not_publishable {"state":"DIAGNOSTIC_RUNNING","blockingReason":null}
+[  35.4s] publication: machine_not_publishable {"state":"DIAGNOSTIC_RUNNING","blockingReason":null}
+[  36.4s] publication: machine_not_publishable {"state":"DIAGNOSTIC_RUNNING","blockingReason":null}
+[  37.6s] SCENARIO gaming, first time
+[  61.1s]   READY, the renter has an opening link
+[  66.7s]   no Internet yet (1)
+[  94.6s]   leased card draws; Internet open, home network closed
+[ 116.3s]   desktop shown in a real browser after 21 s
+[ 117.4s]   menu: Width: 611 Map State: IsViewable
+[ 118.2s]   free game shown after 0 s
+[ 140.1s]   game running: 60 images/s · 4 ms · direct | 60 images/s · 3 ms · direct | 53 images/s · 12 ms · direct | 58 images/s · 5 ms · direct | 56 images/s · 8 ms · direct | 60 images/s · 4 ms · direct | 59 images/s · 10 ms · direct | 54 images/s · 29 ms · direct | Images reçues par seconde et retard aller-retour. Format VP9.
+[ 160.1s]   site while playing: 4.0 MB an hour
+[ 181.3s]   site stopped for 21 s: 52 images/s · 7 ms · direct | 45 images/s · 26 ms · direct | 40 images/s · 27 ms · direct | 55 images/s · 7 ms · direct | 56 images/s · 7 ms · direct | 58 images/s · 6 ms · direct | 59 images/s · 9 ms · direct | 58 images/s · 5 ms · direct | 54 images/s · 10 ms · direct | 56 images/s · 5 ms · direct
+[ 200.2s]   direct link cut: back by itself after 8 s; sound: Couper le son
+[ 202.3s]   direct link impossible: rescue by the site after 2 s
+[ 210.4s]   direct link possible again: 45 images/s · 7 ms · direct
+[ 210.4s]   sound: Couper le son
+[ 227.3s]   cleaned, card released
+[ 232.6s]   space, guard and files erased, card rentable again
+[ 232.6s] SCENARIO cloud-desktop, first time
+[ 256.0s]   READY, the renter has an opening link
+[ 261.4s]   no Internet yet (1)
+[ 287.5s]   leased card draws; Internet open, home network closed
+[ 306.4s]   desktop shown in a real browser after 18 s
+[ 340.3s]   Espace Bureau GPUunion: Firefox downloaded from Mozilla, checked and installed in 32 s
+[ 355.3s]   file of 30 MB received in 7.2 s; link: écran immobile · 39 ms · direct
+[ 362.4s]   file found whole on the disk of the renter
+[ 389.2s]   Firefox open; link: écran immobile · 5 ms · direct
+[ 407.0s]   cleaned, card released
+[ 410.3s]   space, guard and files erased, card rentable again
+[ 410.3s] SCENARIO creator, first time
+[ 433.7s]   READY, the renter has an opening link
+[ 438.7s]   no Internet yet (1)
+[ 466.5s]   leased card draws; Internet open, home network closed
+[ 482.4s]   desktop shown in a real browser after 15 s
+[ 505.0s]   Espace Création GPUunion: Firefox downloaded from Mozilla, checked and installed in 21 s
+[ 520.2s]   file of 30 MB received in 7.1 s; link: écran immobile · 43 ms · direct
+[ 521.2s]   file found whole on the disk of the renter
+[ 548.2s]   Firefox open; link: écran immobile · 7 ms · direct
+[ 567.0s]   cleaned, card released
+[ 568.2s]   space, guard and files erased, card rentable again
+[ 568.2s] SCENARIO video, first time
+[ 591.7s]   READY, the renter has an opening link
+[ 597.1s]   no Internet yet (1)
+[ 625.1s]   leased card draws; Internet open, home network closed
+[ 641.2s]   desktop shown in a real browser after 15 s
+[ 662.0s]   Espace Vidéo GPUunion: Firefox downloaded from Mozilla, checked and installed in 19 s
+[ 677.0s]   file of 30 MB received in 7.1 s; link: 4 images/s · 43 ms · direct
+[ 678.0s]   file found whole on the disk of the renter
+[ 704.8s]   Firefox open; link: écran immobile · 3 ms · direct
+[ 717.6s]   cleaned, card released
+[ 717.8s]   space, guard and files erased, card rentable again
+[ 717.8s] SCENARIO audio, first time
+[ 737.2s]   READY, the renter has an opening link
+[ 742.5s]   no Internet yet (1)
+[ 770.3s]   leased card draws; Internet open, home network closed
+[ 786.5s]   desktop shown in a real browser after 15 s
+[ 807.9s]   Espace Audio GPUunion: Firefox downloaded from Mozilla, checked and installed in 19 s
+[ 823.3s]   file of 30 MB received in 7.1 s; link: écran immobile · 69 ms · direct
+[ 824.3s]   file found whole on the disk of the renter
+[ 851.5s]   Firefox open; link: écran immobile · 8 ms · direct
+[ 867.6s]   cleaned, card released
+[ 871.8s]   space, guard and files erased, card rentable again
+[ 871.8s] SCENARIO developer, first time
+[ 895.2s]   READY, the renter has an opening link
+[ 900.6s]   no Internet yet (1)
+[ 928.4s]   leased card draws; Internet open, home network closed
+[ 944.1s]   desktop shown in a real browser after 15 s
+[ 966.3s]   Espace Code GPUunion: Firefox downloaded from Mozilla, checked and installed in 21 s
+[ 981.3s]   file of 30 MB received in 7.1 s; link: écran immobile · 43 ms · direct
+[ 988.4s]   file found whole on the disk of the renter
+[1015.5s]   Firefox open; link: écran immobile · 7 ms · direct
+[1027.4s]   cleaned, card released
+[1027.6s]   space, guard and files erased, card rentable again
+[1027.6s] SCENARIO data, first time
+[1043.1s]   READY, the renter has an opening link
+[1048.6s]   no Internet yet (1)
+[1076.5s]   leased card draws; Internet open, home network closed
+[1092.6s]   desktop shown in a real browser after 15 s
+[1121.7s]   Espace Données GPUunion: Firefox downloaded from Mozilla, checked and installed in 27 s
+[1136.6s]   file of 30 MB received in 7.1 s; link: écran immobile · 38 ms · direct
+[1144.7s]   file found whole on the disk of the renter
+[1171.9s]   Firefox open; link: écran immobile · 4 ms · direct
+[1187.7s]   cleaned, card released
+[1187.9s]   space, guard and files erased, card rentable again
+[1187.9s] SCENARIO ai, first time
+[1207.6s]   READY, the renter has an opening link
+[1213.3s]   no Internet yet (1)
+[1241.3s]   leased card draws; Internet open, home network closed
+[1260.5s]   desktop shown in a real browser after 18 s
+[1282.6s]   Espace IA GPUunion: Firefox downloaded from Mozilla, checked and installed in 20 s
+[1298.8s]   file of 30 MB received in 8.2 s; link: écran immobile · 120 ms · direct
+[1305.9s]   file found whole on the disk of the renter
+[1332.9s]   Firefox open; link: écran immobile · 4 ms · direct
+[1347.7s]   cleaned, card released
+[1353.0s]   space, guard and files erased, card rentable again
+[1353.0s] SCENARIO security-lab, first time
+[1376.5s]   READY, the renter has an opening link
+[1398.9s]   leased card draws; Internet open, home network closed
+[1417.1s]   desktop shown in a real browser after 17 s
+[1443.2s]   Espace Sécurité GPUunion: Firefox downloaded from Mozilla, checked and installed in 24 s
+[1458.3s]   file of 30 MB received in 7.1 s; link: écran immobile · 47 ms · direct
+[1466.3s]   file found whole on the disk of the renter
+[1493.3s]   Firefox open; link: écran immobile · 10 ms · direct
+[1507.9s]   cleaned, card released
+[1513.2s]   space, guard and files erased, card rentable again
+[1513.2s] SCENARIO mobile, first time
+[1536.6s]   READY, the renter has an opening link
+[1542.1s]   no Internet yet (1)
+[1568.1s]   leased card draws; Internet open, home network closed
+[1583.6s]   desktop shown in a real browser after 14 s
+
+# Run 2 (same image, Host with the fix): Mobile and Plans 3D
+[  29.0s] agent linked, reports NVIDIA GeForce GTX 1650 driver 610.91
+[  29.1s] publication: machine_not_publishable {"state":"DIAGNOSTIC_RUNNING","blockingReason":null}
+[  30.1s] publication: machine_not_publishable {"state":"DIAGNOSTIC_RUNNING","blockingReason":null}
+[  31.1s] publication: machine_not_publishable {"state":"DIAGNOSTIC_RUNNING","blockingReason":null}
+[  32.2s] publication: machine_not_publishable {"state":"DIAGNOSTIC_RUNNING","blockingReason":null}
+[  33.2s] publication: machine_not_publishable {"state":"DIAGNOSTIC_RUNNING","blockingReason":null}
+[  34.2s] publication: machine_not_publishable {"state":"DIAGNOSTIC_RUNNING","blockingReason":null}
+[  35.4s] SCENARIO mobile, first time
+[  58.8s]   READY, the renter has an opening link
+[  77.3s]   leased card draws; Internet open, home network closed
+[  89.5s]   desktop shown in a real browser after 11 s
+[ 111.6s]   Espace Mobile GPUunion: Firefox downloaded from Mozilla, checked and installed in 20 s
+[ 126.7s]   file of 30 MB received in 7.1 s; link: écran immobile · 27 ms · direct
+[ 134.7s]   file found whole on the disk of the renter
+[ 161.5s]   Firefox open; link: écran immobile · 4 ms · direct
+[ 172.2s]   cleaned, card released
+[ 175.4s]   space, guard and files erased, card rentable again
+[ 175.4s] SCENARIO cad, first time
+[ 194.9s]   READY, the renter has an opening link
+[ 212.9s]   leased card draws; Internet open, home network closed
+[ 224.9s]   desktop shown in a real browser after 11 s
+[ 247.0s]   Espace Plans 3D GPUunion: Firefox downloaded from Mozilla, checked and installed in 19 s
+[ 263.0s]   file of 30 MB received in 8.1 s; link: 3 images/s · 54 ms · direct
+[ 271.1s]   file found whole on the disk of the renter
+[ 298.0s]   Firefox open; link: écran immobile · 4 ms · direct
+[ 311.7s]   cleaned, card released
+[ 319.0s]   space, guard and files erased, card rentable again
+[ 319.0s] SCENARIO calculation right after VS Code
+[ 319.2s]   request accepted, session created
+[ 334.4s]   READY (proof computed on the card)
+[ 334.5s]   RUNNING, full five minutes granted
+[ 344.8s]   4096 additions computed on the GPU and verified (49152 bytes of GPU buffers)
+[ 354.0s]   cleaned, card released
+[ 354.0s] PASS: no payment, no deposit, every scenario released the card

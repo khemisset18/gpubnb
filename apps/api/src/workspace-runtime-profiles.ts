@@ -26,14 +26,14 @@ export type WorkspaceRuntimeProfile = {
  */
 export const workspaceRuntimeProfiles:Readonly<Record<string,WorkspaceRuntimeProfile>>=Object.freeze({
   compute:{slug:'compute',runtime:'CONTAINER',surface:'BATCH',category:'COMPUTE',entrypoint:'job',network:'NONE',persistentWorkspace:false,hostAccess:false,dockerSocket:false,privileged:false},
-  developer:{slug:'developer',runtime:'CONTAINER',surface:'CODE',category:'DEVELOPMENT',entrypoint:'code-server',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
-  ai:{slug:'ai',runtime:'CONTAINER',surface:'NOTEBOOK',category:'AI',entrypoint:'jupyterlab',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
+  developer:{slug:'developer',runtime:'CONTAINER',surface:'STREAM',category:'DEVELOPMENT',entrypoint:'novnc',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
+  ai:{slug:'ai',runtime:'CONTAINER',surface:'STREAM',category:'AI',entrypoint:'novnc',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
   // Real entrypoint: the official jupyter/docker-stacks image launched
   // headless (jupyter_server with every notebook/lab UI extension disabled),
   // exposing only its REST + WebSocket kernel API - see workspace-manifests.ts
   // and docs/SESSION_RESUME.md.
   api:{slug:'api',runtime:'CONTAINER',surface:'API',category:'API',entrypoint:'jupyter-server-api',network:'GATEWAY_ONLY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
-  data:{slug:'data',runtime:'CONTAINER',surface:'NOTEBOOK',category:'DATA',entrypoint:'jupyterlab',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
+  data:{slug:'data',runtime:'CONTAINER',surface:'STREAM',category:'DATA',entrypoint:'novnc',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
   // Planned architecture, NOT built/tested yet - no Linux GPU host available
   // (see docs/SESSION_RESUME.md section 8). CONTAINER, not DESKTOP_VM: no
   // VM/hypervisor infrastructure exists in this codebase, and the planned
@@ -52,21 +52,21 @@ export const workspaceRuntimeProfiles:Readonly<Record<string,WorkspaceRuntimePro
   video:{slug:'video',runtime:'CONTAINER',surface:'STREAM',category:'VIDEO',entrypoint:'novnc',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
   // Same correction as Cloud Desktop/Creator above - planned CONTAINER, not
   // built/tested yet.
-  cad:{slug:'cad',runtime:'CONTAINER',surface:'DESKTOP',category:'CAD',entrypoint:'selkies-gstreamer',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
+  cad:{slug:'cad',runtime:'CONTAINER',surface:'STREAM',category:'CAD',entrypoint:'novnc',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
   // Delivered as CONTAINER/CODE (code-server + a real Android SDK/Gradle
   // install, same surface as Developer), not the ISOLATED_VM/DESKTOP this
   // originally assumed: no VM/hypervisor infrastructure exists in this
   // codebase, and a graphical emulator specifically needs /dev/kvm, which is
   // confirmed absent on this host - see docs/SESSION_RESUME.md. This profile
   // is corrected to match what's actually real, not what was first envisioned.
-  mobile:{slug:'mobile',runtime:'CONTAINER',surface:'CODE',category:'MOBILE',entrypoint:'code-server',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
+  mobile:{slug:'mobile',runtime:'CONTAINER',surface:'STREAM',category:'MOBILE',entrypoint:'novnc',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
   // Delivered as CONTAINER/CODE (code-server + real tshark/YARA/radare2,
   // same surface as Developer/Mobile), not the ISOLATED_VM/DESKTOP this
   // originally assumed: no VM/hypervisor infrastructure exists in this
   // codebase. persistentWorkspace is now true - a renter's uploaded pcaps/
   // samples/binaries live on the same real mounted volume every other
   // workspace here uses - see docs/SESSION_RESUME.md.
-  'security-lab':{slug:'security-lab',runtime:'CONTAINER',surface:'CODE',category:'SECURITY',entrypoint:'code-server',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
+  'security-lab':{slug:'security-lab',runtime:'CONTAINER',surface:'STREAM',category:'SECURITY',entrypoint:'novnc',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
   // One container and its network guard: see agent/gpubnb_agent/gaming_space.py.
   gaming:{slug:'gaming',runtime:'CONTAINER',surface:'STREAM',category:'GAMING',entrypoint:'novnc',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
   // Delivered as CONTAINER/NOTEBOOK (JupyterLab + real ffmpeg audio DSP -

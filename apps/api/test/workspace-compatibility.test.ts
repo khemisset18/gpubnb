@@ -110,43 +110,11 @@ test('a workspace with no GPU requirement at all is never blocked by GPU fields,
   assert.ok(!result.missing.some(x=>x.includes('VRAM')||x.includes('CUDA')));
 });
 
-// CAD Workspace - real, evidence-grounded gate for
-// GPU-accelerated Linux desktop rendering (docs/SESSION_RESUME.md section 8).
-// Deliberately independent of CUDA/nvidiaRuntime: this exact platform's own
-// dev host has real, working CUDA compute (AI/Video/Developer's --gpus
-// works) but NO /dev/dri, confirmed live throughout this project - proving
-// desktop-GPU-rendering capability must never be inferred from CUDA/compute
-// capability, only measured on its own terms.
-for(const slug of ['cad'] as const){
-  test(`${slug} Workspace requires desktopGpuRendering - a real CUDA-compute-capable machine without /dev/dri is never READY`,()=>{
-    // Mirrors this exact real dev host: real CUDA compute, real NVIDIA
-    // Container Toolkit, but no /dev/dri render node. Same assertion style
-    // as the existing CUDA/Docker negative-path tests above (a single
-    // missing hard requirement scores INSTALL_REQUIRED, not INCOMPATIBLE,
-    // in this engine's existing 4-state model - not redesigned here).
-    const cudaCapableButNoDesktopGpu={...capable,desktopGpuRenderingAvailable:false};
-    const result=analyzeWorkspace(cudaCapableButNoDesktopGpu,workspaceManifest(slug)!);
-    assert.notEqual(result.state,'READY',`${slug} must not be reachable via CUDA capability alone`);
-    assert.ok(result.missing.some(x=>x.includes('Rendu GPU desktop')));
-  });
-
-  test(`${slug} Workspace is compatible on a machine with a real /dev/dri render node + NVIDIA Container Toolkit`,()=>{
-    const realLinuxGpuDesktopHost={...capable,operatingSystem:'Linux',desktopGpuRenderingAvailable:true};
-    const result=analyzeWorkspace(realLinuxGpuDesktopHost,workspaceManifest(slug)!);
-    assert.notEqual(result.state,'INCOMPATIBLE');
-  });
-}
-
-// Hardware compatibility is not release authorization. Deferred workspaces stay
-// visible in the catalogue but cannot become bookable on a capable host.
-test('deferred desktop workspaces remain visible and non-bookable', async()=>{
-  const {allWorkspaceCompatibility}=await import('../src/machine-workspace-catalog.js');
-  const entries=allWorkspaceCompatibility({...capable,operatingSystem:'Linux'});
-  for(const slug of ['cad']){
-    const entry=entries.find(item=>item.slug===slug);
-    assert.ok(entry,slug);
-    assert.notEqual(entry.release,'BETA',slug);
-    assert.equal(entry.bookable,false,slug);
+// The spaces with a screen draw through the card of the owner's Windows, without /dev/dri; without a card none is offered.
+test('every space with a screen needs a card and its container runtime, and no Linux display',()=>{
+  for(const slug of ['cad','mobile','data','security-lab','creator','video'] as const){
+    const windows={...capable,desktopGpuRenderingAvailable:false};
+    assert.equal(analyzeWorkspace(windows,workspaceManifest(slug)!).state,'READY',slug);
+    assert.notEqual(analyzeWorkspace({...windows,vramMiB:null,nvidiaRuntimeAvailable:false},workspaceManifest(slug)!).state,'READY',slug);
   }
-  assert.equal(entries.find(item=>item.slug==='compute')?.bookable,true);
 });

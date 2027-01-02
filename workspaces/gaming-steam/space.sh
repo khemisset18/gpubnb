@@ -29,6 +29,7 @@ keep() { while true; do "$@" >>"/tmp/$(basename "$1").log" 2>&1 || true; sleep 1
 keep gpubnb-sound-and-mouse &
 keep gpubnb-picture &
 keep gpubnb-files &
+[ "${GPUBNB_SPACE:-gaming}" != mobile ] || keep gpubnb-phone &
 # The bar at the bottom. In the Gaming space it stays under the windows: a game that fills the screen covers it.
 cp /usr/local/share/gpubnb-taskbar.tint2 /tmp/taskbar.tint2
 [ "${GPUBNB_SPACE:-gaming}" != gaming ] || sed -i 's/^panel_layer = .*/panel_layer = bottom/' /tmp/taskbar.tint2
@@ -46,5 +47,5 @@ else
   # Several programs, Kdenlive among them, close at once without a session bus.
   keep dbus-run-session -- gpubnb-desk &
 fi
-printf 'ecran: 127.0.0.1:5901\nson: 127.0.0.1:5902\nsouris: 127.0.0.1:5903\nimage: 127.0.0.1:5904\nfichiers: 127.0.0.1:5905\n' >/tmp/liaisons
+printf 'ecran: 127.0.0.1:5901\nson: 127.0.0.1:5902\nsouris: 127.0.0.1:5903\nimage: 127.0.0.1:5904\nfichiers: 127.0.0.1:5905\ntelephone: 127.0.0.1:5906\n' >/tmp/liaisons
 exec websockify --web /usr/share/novnc --token-plugin TokenFile --token-source /tmp/liaisons 0.0.0.0:3000

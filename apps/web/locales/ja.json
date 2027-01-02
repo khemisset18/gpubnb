@@ -1187,6 +1187,7 @@
  "Partager uniquement le suivi de cette session avec cet agent ?": "このセッションの追跡情報のみをこのエージェントと共有しますか？",
  "Participant": "参加者",
  "Parts A/S/Hw": "シェア A/S/Hw",
+ "En création": "作成中",
  "Pas prêt — en développement": "未対応 — 開発中",
  "Pas prêt — pilote AgentOS non activé.": "未対応 — AgentOS パイロットが有効化されていません。",
  "Pays (code ISO) *": "国（ISO コード） *",

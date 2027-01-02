@@ -37,26 +37,14 @@ test('the shipped registry allows only the free experiment on the exact card, dr
   assert.equal(launch.allowed && launch.bound.imageDigest, configured);
   deny(decideBooking(installed, 'EXPERIMENTAL', { ...zero, accelerators: [{ ...gpu, driverVersion: '611.00' }] }, NOW), 'driver_not_qualified');
   deny(decideBooking(installed, 'EXPERIMENTAL', { ...zero, accelerators: [{ ...gpu, model: 'NVIDIA GeForce GTX 1660' }] }, NOW), 'hardware_not_qualified');
-  // VS Code: only the image without Copilot that was read and run, and only for free.
-  const editor = decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug: 'developer' }, NOW);
-  assert.equal(editor.allowed && editor.bound.imageDigest, 'sha256:d0030e51ed51cf763f821f5d0c8ca6a3a73ff4c9010d2f5a350318a07f3a4181');
-  assert.equal(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, quotedLamports: 1n, workspaceSlug: 'developer' }, NOW).allowed, false);
-  assert.equal(decideLaunch(installed, 'OPEN', { ...zero, workspaceSlug: 'developer' }, NOW).allowed, false);
-  // The three spaces of the free-software image that was read and run: only for free too.
-  for (const workspaceSlug of ['data', 'ai', 'security-lab']) {
-    const space = decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug }, NOW);
-    assert.equal(space.allowed && space.bound.imageDigest, 'sha256:1dd16037ab350299e05713e2056f381871ca8816d24f64f5fe9e0f8ab23462f1');
-    assert.equal(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, quotedLamports: 1n, workspaceSlug }, NOW).allowed, false);
-    assert.equal(decideLaunch(installed, 'OPEN', { ...zero, workspaceSlug }, NOW).allowed, false);
-  }
   // Spaces with a screen: only the published image that was read and run, and only for free.
-  for (const workspaceSlug of ['gaming', 'cloud-desktop', 'creator', 'video', 'audio']) {
+  for (const workspaceSlug of ['gaming', 'cloud-desktop', 'creator', 'video', 'audio', 'developer', 'data', 'ai', 'security-lab', 'mobile', 'cad']) {
     const space = decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug }, NOW);
-    assert.equal(space.allowed && space.bound.imageDigest, 'sha256:03883b7f9aaa987be18957a2c60efdfb8513cf010aa158cca4f37ec183fe18b8');
+    assert.equal(space.allowed && space.bound.imageDigest, 'sha256:8d392773df6586fde960f62ae39d1287ffd95ae2bea3dbf611a4b744b13a5854');
     assert.equal(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, quotedLamports: 1n, workspaceSlug }, NOW).allowed, false);
     assert.equal(decideLaunch(installed, 'OPEN', { ...zero, workspaceSlug }, NOW).allowed, false);
   }
-  for (const workspaceSlug of ['api', 'mobile', 'cad', 'vm-gpu']) {
+  for (const workspaceSlug of ['api', 'vm-gpu']) {
     deny(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug }, NOW), 'engine_not_qualified');
   }
 });

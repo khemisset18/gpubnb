@@ -16,11 +16,13 @@
   </header>
   <main class="section shell">
     <h1>Location gratuite</h1>
-    <p>0 SOL : ni dépôt, ni transaction, ni signature de paiement. Jusqu’à 60 minutes, la location démarre tout de suite. Au-delà, ou pour plus tard, le propriétaire décide.</p>
+    <p>0 SOL : ni dépôt, ni transaction, ni signature de paiement. Envoyez votre demande : le propriétaire voit votre nom et vous accepte. Ensuite, vos locations du même espace jusqu’à 60 minutes démarrent tout de suite.</p>
     <div id="freeMessage" class="status-strip" aria-live="polite">Vérification de votre compte…</div>
     <section id="freeRequestSection" hidden>
       <h2>Louer la carte</h2>
       <form id="freeRequest">
+        <label for="freeName">Votre nom ou surnom, pour que le propriétaire vous reconnaisse</label>
+        <input id="freeName" required maxlength="40" autocomplete="name">
         <label for="freeSpace">Que voulez-vous ouvrir ?</label>
         <select id="freeSpace"><option value="compute">Calcul simple</option></select>
         <p id="freeSpaceNote" class="muted"></p>
@@ -28,7 +30,8 @@
         <input id="freeDuration" required type="number" step="1" min="5" max="1600" value="30">
         <label for="freeStart">Début (laissez vide pour commencer maintenant)</label>
         <input id="freeStart" type="datetime-local">
-        <button id="freeSend" class="button button-primary" disabled>Louer gratuitement</button>
+        <button id="freeSend" class="button button-primary" disabled>Demander gratuitement</button>
+        <button id="freePay" class="button button-secondary" type="button" disabled>Payer (bientôt)</button>
       </form>
     </section>
     <section id="freeOwnerSection" hidden>
