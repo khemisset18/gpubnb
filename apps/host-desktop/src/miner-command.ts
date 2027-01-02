@@ -27,7 +27,7 @@ export const readCommand = (text: string): MinerCommand | null => {
   const options = match[4] ?? '';
   const pool = /(?:([a-z][a-z0-9+]*):\/\/)?((?:[a-z0-9_-]+\.)+[a-z0-9-]+|localhost)(?::(\d{2,5}))?(?![\w.@-])/gi;
   for (const [, scheme, server, port] of options.matchAll(pool)) {
-    // The miner chooses its own protocol: GPUbnb only checks that this server answers.
+    // The miner chooses its own protocol: GPUunion only checks that this server answers.
     const known = port ?? (/^(?:https|wss)$/i.test(scheme ?? '') ? '443' : /^(?:http|ws)$/i.test(scheme ?? '') ? '80' : '');
     if (known) return { program, options, pool: `stratum+tcp://${server}:${known}` };
   }

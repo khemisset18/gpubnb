@@ -52,8 +52,8 @@ pub fn choose(program: &str) -> Result<String, &'static str> {
     secure_launcher::sha256_file(&locate(&root, program)?).map_err(|_| "custom_program_missing")
 }
 
-const SCRIPT_TEMPLATE: &str = "\u{feff}# Votre script de minage. Enregistrez-le (Ctrl + S) avant de revenir dans GPUbnb.\r\n\
-    # Tout ce qui s'\u{e9}crit dans PowerShell marche ici. GPUbnb arr\u{ea}te tout quand une location arrive.\r\n\
+const SCRIPT_TEMPLATE: &str = "\u{feff}# Votre script de minage. Enregistrez-le (Ctrl + S) avant de revenir dans GPUunion.\r\n\
+    # Tout ce qui s'\u{e9}crit dans PowerShell marche ici. GPUunion arr\u{ea}te tout quand une location arrive.\r\n\
     #\r\n\
     # Un seul mineur :\r\n\
     # .\\mineur.exe -a algorithme -o votre-pool:port -u votre-portefeuille\r\n\

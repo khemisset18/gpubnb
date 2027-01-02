@@ -10,7 +10,7 @@ export function walletKey(wallet:string){ return new PublicKey(wallet).toBase58(
 const tokenHash=(token:string)=>crypto.createHmac('sha256',config.SESSION_SECRET).update(token).digest('hex');
 export async function createNonce(redis:Redis,wallet:string,domain:string){
  const canonical=walletKey(wallet); const nonce=crypto.randomBytes(32).toString('base64url'); const issuedAt=new Date().toISOString();
- const message=['GPUbnb authentication',`Domain: ${domain}`,`Wallet: ${canonical}`,`Nonce: ${nonce}`,`Issued At: ${issuedAt}`,`Cluster: ${config.SOLANA_CLUSTER}`].join('\n');
+ const message=['GPUunion authentication',`Domain: ${domain}`,`Wallet: ${canonical}`,`Nonce: ${nonce}`,`Issued At: ${issuedAt}`,`Cluster: ${config.SOLANA_CLUSTER}`].join('\n');
  await redis.set(`nonce:${canonical}:${nonce}`,crypto.createHash('sha256').update(message).digest('hex'),'EX',300,'NX'); return {message,nonce,expiresIn:300};
 }
 export async function consumeNonce(redis:Redis,wallet:string,message:string,signature:string){

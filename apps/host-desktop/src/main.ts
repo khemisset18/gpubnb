@@ -179,15 +179,15 @@ const diagnosticDetail = (reason: string): string => ({
 const pairingErrorMessage = (error: unknown): string => {
   const value = String(error);
   if (value.includes('invalid_link_code')) return 'Le code doit contenir exactement 10 caractères hexadécimaux.';
-  if (value.includes('agent_not_installed')) return 'Le service GPUbnb n’est pas présent dans cette version. Réinstallez le paquet Windows complet.';
-  if (value.includes('agent_setup_required')) return 'Préparation locale requise : installez le service GPUbnb, puis réessayez.';
-  if (value.includes('agent_not_linked')) return 'Cette machine doit d’abord être reliée avec un code GPUbnb valide.';
+  if (value.includes('agent_not_installed')) return 'Le service GPUunion n’est pas présent dans cette version. Réinstallez le paquet Windows complet.';
+  if (value.includes('agent_setup_required')) return 'Préparation locale requise : installez le service GPUunion, puis réessayez.';
+  if (value.includes('agent_not_linked')) return 'Cette machine doit d’abord être reliée avec un code GPUunion valide.';
   if (value.includes('agent_link_not_persisted')) return 'La liaison n’a pas été sauvegardée par le service local.';
   if (value.includes('agent_key_already_registered')) return 'Cette clé agent est déjà reliée à un autre compte. Réinitialisez la clé puis recréez un code.';
   if (value.includes('agent_link_failed')) return 'Le code a été refusé, a expiré ou a déjà été utilisé.';
   if (value.includes('storage_protection_unverified')) return 'Docker n’a pas confirmé le stockage isolé et sans montage hôte. La mise en ligne reste bloquée.';
   if (value.includes('network_filter_unverified')) return 'Docker n’a pas confirmé la coupure réseau du conteneur de contrôle. La mise en ligne reste bloquée.';
-  if (value.includes('agent_command_failed')) return 'Le service GPUbnb n’a pas pu exécuter la commande demandée.';
+  if (value.includes('agent_command_failed')) return 'Le service GPUunion n’a pas pu exécuter la commande demandée.';
   return 'La liaison ou la configuration n’a pas abouti. La machine reste hors ligne.';
 };
 
@@ -270,7 +270,7 @@ const renderPairing = (status: HostStatus): string => {
     <div class="machine-identity"><span>Identifiant machine</span><code>${escapeHtml(status.agent.machineId)}</code></div></section>`;
 
   return `<section class="explanation pairing-guide"><p class="eyebrow">Connexion sécurisée</p><h2>Reliez cet ordinateur à votre compte</h2>
-    <p>${status.pairing.configured ? 'Connectez-vous sur GPUbnb, générez un code temporaire puis saisissez-le ci-dessous.' : 'Le service officiel de liaison n’est pas configuré dans cette version.'}</p>
+    <p>${status.pairing.configured ? 'Connectez-vous sur GPUunion, générez un code temporaire puis saisissez-le ci-dessous.' : 'Le service officiel de liaison n’est pas configuré dans cette version.'}</p>
     ${status.pairing.configured ? `<form id="pairing-form" class="pairing-form" novalidate><label for="pairing-code">Code de liaison</label><div class="pairing-controls">
       <input id="pairing-code" autocomplete="one-time-code" inputmode="text" maxlength="10" pattern="[A-Fa-f0-9]{10}" placeholder="A1B2C3D4E5" required>
       <button id="pairing-submit" class="primary large" type="submit">Relier cette machine</button></div><small>Le mot de passe du compte n’est jamais transmis à l’application.</small></form>` : ''}
@@ -302,7 +302,7 @@ const renderGpuInventory = (status: HostStatus): string => {
 
 const gpuClassificationLabel = (classification: GpuProcessClassification): string => ({
   SYSTEM_PROTECTED: 'Protégé · système Windows',
-  GPUBNB_PROTECTED: 'Protégé · GPUbnb',
+  GPUBNB_PROTECTED: 'Protégé · GPUunion',
   USER_APPLICATION: 'Application utilisateur',
   UNKNOWN: 'Inconnu · protégé par prudence',
 })[classification];
@@ -321,7 +321,7 @@ const gpuReleaseErrorMessage = (error: unknown): string => {
   if (value.includes('rental_gpu_compute_process_query_failed')) return 'La requête GPU a échoué. Réessayez.';
   if (value.includes('invalid_pid')) return 'Identifiant de processus invalide.';
   if (value.includes('no_gpu_detected')) return 'Aucun GPU n’a été détecté sur cette machine.';
-  if (value.includes('agent_not_installed') || value.includes('agent_not_linked')) return 'Le service GPUbnb doit être installé et relié avant de vérifier le GPU.';
+  if (value.includes('agent_not_installed') || value.includes('agent_not_linked')) return 'Le service GPUunion doit être installé et relié avant de vérifier le GPU.';
   return `La vérification du GPU a échoué : ${value}`;
 };
 
@@ -394,7 +394,7 @@ type MiningCatalogEntry = {
   /** Added by the owner, on this machine only. */
   custom?: CustomMiner;
   suggestedPool?: string;
-  /** Share kept by the miner's author, in percent. GPUbnb takes nothing. */
+  /** Share kept by the miner's author, in percent. GPUunion takes nothing. */
   minerFee?: number;
   /** Network dominated by dedicated machines. */
   asic?: boolean;
@@ -412,7 +412,7 @@ const MINING_CATALOG: MiningCatalogEntry[] = [
   { symbol: 'XTM', name: 'Tari', profileId: 'lolminer_sha3x', minerFee: 1, asic: true },
 ];
 
-// The owner's own coins live on their own page, never among the coins GPUbnb offers.
+// The owner's own coins live on their own page, never among the coins GPUunion offers.
 const shownCoins = (): MiningCatalogEntry[] => (activeView === 'custom' ? customCoins() : MINING_CATALOG);
 const shownCoin = (): MiningCatalogEntry | undefined => (activeView === 'custom'
   ? customCoins().find((entry) => entry.symbol === selectedCustomCoin) ?? customCoins()[0]
@@ -447,10 +447,10 @@ const sameCustomMiner = (left?: CustomMiner | null, right?: CustomMiner | null):
 );
 
 const miningNotice = (entry: MiningCatalogEntry): string => {
-  if (isPersonalMiner(entry.profileId)) return '<p class="mining-notice"><span>Commission GPUbnb : 0 %.</span> <strong>Votre propre mineur : GPUbnb ne l’a pas vérifié.</strong></p>';
+  if (isPersonalMiner(entry.profileId)) return '<p class="mining-notice"><span>Commission GPUunion : 0 %.</span> <strong>Votre propre mineur : GPUunion ne l’a pas vérifié.</strong></p>';
   if (typeof entry.minerFee !== 'number') return '';
   const french = (value: number): string => String(value).replace('.', ',');
-  return `<p class="mining-notice"><span>Commission GPUbnb : 0 %.</span> <span>Frais de l’auteur du mineur : ${french(entry.minerFee)} %, pris par le mineur lui-même.</span>${entry.needsGigabytes ? ` <strong>Demande plus de ${french(entry.needsGigabytes)} Go de mémoire : sur une carte plus petite, très lent ou aucun résultat.</strong>` : ''}${entry.asic ? ' <span>Réseau dominé par des machines spécialisées : une carte graphique y gagne très peu, parfois moins que l’électricité.</span>' : ''}</p>`;
+  return `<p class="mining-notice"><span>Commission GPUunion : 0 %.</span> <span>Frais de l’auteur du mineur : ${french(entry.minerFee)} %, pris par le mineur lui-même.</span>${entry.needsGigabytes ? ` <strong>Demande plus de ${french(entry.needsGigabytes)} Go de mémoire : sur une carte plus petite, très lent ou aucun résultat.</strong>` : ''}${entry.asic ? ' <span>Réseau dominé par des machines spécialisées : une carte graphique y gagne très peu, parfois moins que l’électricité.</span>' : ''}</p>`;
 };
 
 const renderMiningCatalog = (): string => {
@@ -561,7 +561,7 @@ const renderMiningRuntime = (
   const installation = installationRead.status;
   const minerName = minerLabel(coin);
   const installReady = Boolean(installation?.verified);
-  const installPanel = isPersonalMiner(coin.profileId) ? `<div class="miner-installation required"><div><strong>${escapeHtml(minerName)}</strong><small>Votre propre mineur. GPUbnb vérifie seulement que le fichier n’a pas changé depuis votre choix.</small></div></div>` : installation ? `<div class="miner-installation ${installReady ? 'verified' : 'required'}">
+  const installPanel = isPersonalMiner(coin.profileId) ? `<div class="miner-installation required"><div><strong>${escapeHtml(minerName)}</strong><small>Votre propre mineur. GPUunion vérifie seulement que le fichier n’a pas changé depuis votre choix.</small></div></div>` : installation ? `<div class="miner-installation ${installReady ? 'verified' : 'required'}">
     <div><strong>${escapeHtml(minerName)} ${escapeHtml(installation.version)}</strong><small>${installReady ? 'Exécutable installé et empreinte vérifiée.' : installation.installed ? 'Installation présente mais non valide.' : 'Téléchargez l’archive officielle avant l’installation.'}</small></div>
     <div class="miner-install-actions">${installReady ? '<span class="verification-badge">✓ Vérifié</span>' : `<button id="download-miner" class="secondary">Télécharger</button><label class="consent-check"><input id="miner-consent" type="checkbox"> J’autorise l’installation de ${escapeHtml(minerName)}</label><button id="install-miner" class="primary" disabled>Installer depuis Téléchargements</button>`}</div>
     ${installation.verificationError && installation.installed ? `<code>${escapeHtml(installation.verificationError)}</code>` : ''}</div>`
@@ -606,7 +606,7 @@ const renderMiningRuntime = (
       <label><input type="radio" name="performance-mode" value="eco" ${performanceMode === 'eco' ? 'checked' : ''}><strong>Éco</strong><span>33 %</span></label>
       <label><input type="radio" name="performance-mode" value="balanced" ${performanceMode === 'balanced' ? 'checked' : ''}><strong>Équilibré</strong><span>66 %</span></label>
       <label><input type="radio" name="performance-mode" value="full" ${performanceMode === 'full' ? 'checked' : ''}><strong>Pleine puissance</strong><span>100 %</span></label>
-      <small>Le mineur fait une pause un peu avant votre limite de ${thermalStop} °C, puis repart seul quand la carte a refroidi. Plus le mode est fort, plus il s’en approche.</small></fieldset>` : isPersonalMiner(coin.profileId) ? `<p class="cpu-mining-note">Les modes de puissance GPUbnb ne s’appliquent pas à votre propre mineur. La protection thermique l’arrête à ${thermalStop} °C sur une carte NVIDIA.</p>` : '<p class="cpu-mining-note">Cette crypto utilise le processeur sur cette machine ; les modes de puissance GPU ne s’appliquent pas.</p>'}
+      <small>Le mineur fait une pause un peu avant votre limite de ${thermalStop} °C, puis repart seul quand la carte a refroidi. Plus le mode est fort, plus il s’en approche.</small></fieldset>` : isPersonalMiner(coin.profileId) ? `<p class="cpu-mining-note">Les modes de puissance GPUunion ne s’appliquent pas à votre propre mineur. La protection thermique l’arrête à ${thermalStop} °C sur une carte NVIDIA.</p>` : '<p class="cpu-mining-note">Cette crypto utilise le processeur sur cette machine ; les modes de puissance GPU ne s’appliquent pas.</p>'}
     <div class="configuration-fields"><label>Adresse de votre pool<input id="mining-pool" value="${escapeHtml(configurationMatches ? saved?.customPoolUrl ?? '' : own?.pool ?? coin.suggestedPool ?? '')}" placeholder="stratum+tls://pool.example.com:443" required></label>
     ${walletIsInCommand(coin) ? '' : `<label>Adresse du portefeuille ${escapeHtml(coin.symbol)}<input id="mining-wallet" value="${escapeHtml(configurationMatches ? saved?.walletAddress ?? '' : own?.wallet ?? '')}" maxlength="192" required></label>`}
     ${isPersonalMiner(coin.profileId) ? '' : `<label>Pool de secours (facultatif)<input id="mining-backup" value="${escapeHtml(configurationMatches ? saved?.backupPoolUrl ?? '' : own?.backup ?? '')}" placeholder="stratum+tcp://autre-pool.example.com:3333"></label>`}
@@ -623,7 +623,7 @@ const renderMiningRuntime = (
 const miningErrorMessage = (error: unknown): string => {
   const value = String(error);
   if (value.includes('emergency_stop_requires_review')) return 'L’arrêt d’urgence est actif. Cliquez d’abord sur « Enlever l’arrêt d’urgence ».';
-  if (value.includes('emergency_stop_not_releasable')) return 'L’arrêt d’urgence n’a pas pu confirmer que tout est arrêté. Fermez puis rouvrez GPUbnb Host.';
+  if (value.includes('emergency_stop_not_releasable')) return 'L’arrêt d’urgence n’a pas pu confirmer que tout est arrêté. Fermez puis rouvrez GPUunion Host.';
   if (value.includes('miner_installation_consent_required')) return 'Confirmez explicitement l’installation du mineur.';
   if (value.includes('miner_archive_unavailable')) return 'L’archive attendue est absente du dossier Téléchargements.';
   if (value.includes('miner_archive_hash_mismatch')) return 'L’archive téléchargée ne correspond pas à la version officielle approuvée.';
@@ -837,7 +837,7 @@ const bindPairing = (): void => {
 const verifyAgentSetup = async (): Promise<void> => {
   const agent = await invoke<AgentStatus>('local_agent_status');
   if (!agent.installed) throw new Error('agent_not_installed');
-  setMessage('Service GPUbnb installé. Créez ou collez maintenant le code de liaison.', 'success');
+  setMessage('Service GPUunion installé. Créez ou collez maintenant le code de liaison.', 'success');
 };
 
 const handleSetupResult = async (result: string): Promise<void> => {
@@ -860,11 +860,11 @@ const handleSetupResult = async (result: string): Promise<void> => {
   if (result === 'agent_started') {
     const agent = await invoke<AgentStatus>('local_agent_status');
     if (!agent.running) throw new Error('agent_command_failed');
-    setMessage('Service GPUbnb démarré. Vérification en cours…', 'success');
+    setMessage('Service GPUunion démarré. Vérification en cours…', 'success');
     return;
   }
   if (result === 'open_secure_pairing') {
-    setMessage('Ouvrez GPUbnb dans le navigateur pour créer le code.', 'success');
+    setMessage('Ouvrez GPUunion dans le navigateur pour créer le code.', 'success');
     return;
   }
   throw new Error('agent_command_failed');
@@ -903,7 +903,7 @@ const bindActions = (status: HostStatus): void => {
         setMessage('L’adresse officielle de connexion est invalide ou absente.', 'error');
         return;
       }
-      openOfficialUrl(target, 'Le site officiel GPUbnb a été ouvert.');
+      openOfficialUrl(target, 'Le site officiel GPUunion a été ouvert.');
       return;
     }
     button.disabled = true;
@@ -1028,20 +1028,20 @@ async function refresh(showLoading = true): Promise<void> {
     const progress = Math.round(Math.min(100, Math.max(0, status.progress)));
     const online = status.lifecycle === 'online';
     const stopped = status.lifecycle === 'emergency_stopped';
-    const sidebar = `<aside class="sidebar"><div class="brand"><span class="brand-mark">G</span><div><strong>GPUbnb Host</strong><small>Location, minage et échange</small></div></div>
-      <nav class="app-navigation" aria-label="Sections principales"><button class="${activeView === 'host' ? 'active' : ''}" data-view="host"><span>01</span><div><strong>GPUbnb</strong><small>Préparation et location</small></div></button>
+    const sidebar = `<aside class="sidebar"><div class="brand"><span class="brand-mark">G</span><div><strong>GPUunion Host</strong><small>Location, minage et échange</small></div></div>
+      <nav class="app-navigation" aria-label="Sections principales"><button class="${activeView === 'host' ? 'active' : ''}" data-view="host"><span>01</span><div><strong>GPUunion</strong><small>Préparation et location</small></div></button>
       <button class="${activeView === 'mining' ? 'active' : ''}" data-view="mining"><span>02</span><div><strong>Minage</strong><small>Cryptos et rendement</small></div></button>
       <button class="${activeView === 'custom' ? 'active' : ''}" data-view="custom"><span>03</span><div><strong>Ajouter une crypto</strong><small>La vôtre, sur ce PC</small></div></button>
       <button class="${activeView === 'exchange' ? 'active' : ''}" data-view="exchange"><span>04</span><div><strong>Échange</strong><small>Direct, en mode test</small></div></button></nav></aside>`;
-    const hostPage = `<section class="content"><header class="topbar"><div><p class="eyebrow">GPUbnb Host</p><h1>${online ? 'Votre machine est disponible.' : 'Préparez cet ordinateur.'}</h1><p class="lead">Cette page gère uniquement la préparation sécurisée et la location GPUbnb.</p></div>
+    const hostPage = `<section class="content"><header class="topbar"><div><p class="eyebrow">GPUunion Host</p><h1>${online ? 'Votre machine est disponible.' : 'Préparez cet ordinateur.'}</h1><p class="lead">Cette page gère uniquement la préparation sécurisée et la location GPUunion.</p></div>
       <div class="status-stack"><span class="status-pill ${status.lifecycle}">${lifecycleLabel(status.lifecycle)}</span><span class="badge">${escapeHtml(status.platform)} · ${escapeHtml(status.architecture)}</span></div></header>
       ${stopped ? '<section class="alert-card danger"><strong>Arrêt d’urgence actif</strong>' + releaseButton + '</section>' : ''}
       <section class="progress-card"><div class="progress-heading"><div><p class="eyebrow">État de préparation</p><h2>${escapeHtml(status.summary)}</h2></div><strong>${progress}%</strong></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span style="width:${progress}%"></span></div></section>
       ${renderPairing(status)}${renderGpuInventory(status)}${renderGpuRelease(status)}${renderBootSwitchCard()}<p id="action-status" class="action-status" aria-live="polite"></p><ul class="checks">${renderChecks(status.checks)}</ul>
       <div class="actions"><button id="refresh" class="secondary large">Revérifier</button><button id="publish" class="primary large" ${status.ready && !stopped && !online ? '' : 'disabled'}>${online ? 'Machine déjà en ligne' : 'Mettre en ligne'}</button></div></section>`;
     const miningPage = `<section class="content mining-page"><header class="topbar"><div>${activeView === 'custom'
-      ? '<p class="eyebrow">Minage personnel</p><h1>Ajoutez votre cryptomonnaie.</h1><p class="lead">Vous choisissez tout : la crypto, le mineur, le pool et le portefeuille. Rien n’est envoyé au site GPUbnb.</p>'
-      : '<p class="eyebrow">Minage personnel</p><h1>Choisissez une cryptomonnaie.</h1><p class="lead">Vous utilisez votre propre pool et votre propre portefeuille. GPUbnb ne fournit aucun pool et ne prend rien.</p>'}</div>
+      ? '<p class="eyebrow">Minage personnel</p><h1>Ajoutez votre cryptomonnaie.</h1><p class="lead">Vous choisissez tout : la crypto, le mineur, le pool et le portefeuille. Rien n’est envoyé au site GPUunion.</p>'
+      : '<p class="eyebrow">Minage personnel</p><h1>Choisissez une cryptomonnaie.</h1><p class="lead">Vous utilisez votre propre pool et votre propre portefeuille. GPUunion ne fournit aucun pool et ne prend rien.</p>'}</div>
       <div class="status-stack"><span class="badge">${escapeHtml(status.platform)} · ${escapeHtml(status.architecture)}</span></div></header>
       ${stopped ? '<section class="alert-card danger"><strong>Arrêt d’urgence actif : le minage est bloqué. Cliquez sur « Enlever l’arrêt d’urgence », puis sur « Démarrer le minage ».</strong>' + releaseButton + '</section>' : ''}
       ${renderMiningCatalog()}${(() => {
@@ -1089,7 +1089,7 @@ const startBootSwitchOnce = (): void => {
 startBootSwitchOnce();
 if (readOnboardingState().introductionCompleted) void refresh();
 else {
-  app.innerHTML = '<main class="welcome-shell"><section class="welcome-card"><div class="brand"><span class="brand-mark">G</span><strong>GPUbnb Host</strong></div><h1>Préparons votre ordinateur.</h1><p>La configuration reste bloquée tant qu’une protection obligatoire manque.</p><button id="start-onboarding" class="primary large">Commencer</button></section></main>';
+  app.innerHTML = '<main class="welcome-shell"><section class="welcome-card"><div class="brand"><span class="brand-mark">G</span><strong>GPUunion Host</strong></div><h1>Préparons votre ordinateur.</h1><p>La configuration reste bloquée tant qu’une protection obligatoire manque.</p><button id="start-onboarding" class="primary large">Commencer</button></section></main>';
   document.querySelector<HTMLButtonElement>('#start-onboarding')?.addEventListener('click', () => {
     completeIntroduction();
     void refresh();

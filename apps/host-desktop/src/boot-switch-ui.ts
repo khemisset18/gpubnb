@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 
-// Windows <-> GPUbnb OS switch: the owner's settings card and the warning
+// Windows <-> GPUunion OS switch: the owner's settings card and the warning
 // shown before the PC restarts for a rental. The agent (a Windows service)
 // decides; this app only reports whether someone is using the PC and relays
 // the owner's answer (accept / postpone / refuse / cancel).
@@ -40,7 +40,7 @@ export const refusalLabel = (reason: string | null | undefined): string => ({
   user_cancel: 'Redémarrage annulé. Votre PC reste sous Windows.',
   auto_switch_disabled: 'La bascule automatique est désactivée.',
   outside_availability: 'En dehors de vos horaires de disponibilité.',
-  boot_entry_missing: 'GPUbnb OS n’est pas installé sur ce PC (entrée de démarrage introuvable).',
+  boot_entry_missing: 'GPUunion OS n’est pas installé sur ce PC (entrée de démarrage introuvable).',
 }[reason ?? ''] ?? 'Bascule refusée.');
 
 const formatLocal = (iso: string | null | undefined): string => {
@@ -62,8 +62,8 @@ export const renderBootSwitchCard = (): string => {
   const always = settings.availability.length === 0;
   const days = DAY_LABELS.map((label, index) => `<label class="day"><input type="checkbox" name="bs-day" value="${index}" ${window.days.includes(index) ? 'checked' : ''} ${always ? 'disabled' : ''}>${label}</label>`).join('');
   return `<section class="boot-switch-card" id="boot-switch-card">
-    <div><p class="eyebrow">Location quand vous n’utilisez pas le PC</p><h2>Bascule automatique vers GPUbnb OS</h2>
-    <p>Votre PC reste sous Windows. Quand quelqu’un loue votre carte, GPUbnb vous prévient. Si vous n’êtes pas devant le PC (10 minutes sans clavier ni souris, ou personne connecté), il redémarre tout seul sur GPUbnb OS, puis revient sur Windows après la location. Vos fichiers Windows ne sont jamais touchés.</p></div>
+    <div><p class="eyebrow">Location quand vous n’utilisez pas le PC</p><h2>Bascule automatique vers GPUunion OS</h2>
+    <p>Votre PC reste sous Windows. Quand quelqu’un loue votre carte, GPUunion vous prévient. Si vous n’êtes pas devant le PC (10 minutes sans clavier ni souris, ou personne connecté), il redémarre tout seul sur GPUunion OS, puis revient sur Windows après la location. Vos fichiers Windows ne sont jamais touchés.</p></div>
     <form id="boot-switch-form" class="boot-switch-form">
       <label class="toggle"><input type="checkbox" id="bs-auto" ${settings.autoSwitch ? 'checked' : ''}> Autoriser la bascule automatique</label>
       <fieldset><legend>Quand ?</legend>
@@ -126,7 +126,7 @@ const answer = (value: 'accept' | 'postpone' | 'refuse' | 'cancel'): void => {
   const key = currentRequest.key;
   document.querySelectorAll<HTMLButtonElement>('#boot-switch-dialog button').forEach((button) => { button.disabled = true; });
   const note = document.querySelector<HTMLElement>('#boot-switch-dialog .note');
-  if (note) note.textContent = 'Réponse envoyée. GPUbnb la prend en compte dans quelques secondes.';
+  if (note) note.textContent = 'Réponse envoyée. GPUunion la prend en compte dans quelques secondes.';
   void invoke('boot_switch_answer', { key, value }).catch(() => {
     if (note) note.textContent = 'La réponse n’a pas pu être enregistrée.';
   });
@@ -148,11 +148,11 @@ const showDialog = (request: BootSwitchRequest): void => {
   dialog.setAttribute('aria-modal', 'true');
   dialog.innerHTML = asking
     ? `<div class="panel"><h2>Quelqu’un veut louer votre carte graphique</h2>
-      <p>${starts ? `La location commence le ${escapeHtml(starts)}. ` : ''}Pour cela, le PC doit redémarrer sur GPUbnb OS. Enregistrez votre travail.</p>
+      <p>${starts ? `La location commence le ${escapeHtml(starts)}. ` : ''}Pour cela, le PC doit redémarrer sur GPUunion OS. Enregistrez votre travail.</p>
       <p>Sans réponse, le PC redémarrera dans <strong class="countdown"></strong>.</p>
       <div class="actions"><button class="primary" data-answer="accept">Redémarrer maintenant</button><button class="secondary" data-answer="postpone">Pas maintenant</button><button class="secondary" data-answer="refuse">Refuser cette location</button></div>
       <p class="note"></p></div>`
-    : `<div class="panel"><h2>Le PC va redémarrer sur GPUbnb OS</h2>
+    : `<div class="panel"><h2>Le PC va redémarrer sur GPUunion OS</h2>
       <p>Une location commence. Enregistrez votre travail. Le PC reviendra sur Windows à la fin de la location.</p>
       <p>Redémarrage dans <strong class="countdown"></strong>.</p>
       <div class="actions"><button class="secondary" data-answer="cancel">Annuler le redémarrage</button></div>
