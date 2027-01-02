@@ -174,6 +174,17 @@ class GuardianFirst(unittest.TestCase):
         self.assertIsNone(s.uncovered())
         self.assertIsNone(s._refund_monitor("long", []))
 
+    def test_doge_ltc_refuses_active_receipt_with_problem_from_older_guardian(self):
+        s, e = self.swap("bob", "dogecoin", "litecoin", LOCK)
+        self.hand(s, e)
+        self.assertIsNone(s.uncovered())
+        guard = s.wallet.hub.guards[0]
+        with mock.patch.object(guard, "observation",
+                               return_value=("active", "observer unavailable", time.monotonic() + 30)):
+            reason = s.uncovered()
+            self.assertIsNotNone(reason)
+            self.assertIn("observer unavailable", reason)
+
     def test_external_payment_handoff_requires_fresh_receipt_for_exact_output(self):
         s, e = self.swap("bob", "dogecoin", "litecoin", LOCK)
         s.data.update(phase="run", outsideAttempt="reserved", createdAt=1)
@@ -1035,6 +1046,173 @@ class PeerRescue(unittest.TestCase):
                 self.assertEqual([(i["txid"], i["vout"]) for i in refund["vin"]], [(txid, 0)])
                 self.assertEqual(refund["vout"][0]["spk"], vault.own_spk(chain, vault.CoinKey(7).public).hex())
 
+
+def guardian_process(root, chains, channel):
+    """Isolate a real Watch in an OS process, with deterministic chain views.
+    No wallet, RPC connection or real coins exist in this worker.
+    """
+    from hub.watch import Watch
+    from lab_nodes import Node, CHAINS
+
+    class Observer(Node):
+        def __init__(self, chain):
+            self.chain, self.cfg, self.sent = chain, CHAINS[chain], []
+            self.view = {"tip": 101, "tipHash": "tip", "outputs": {}, "spends": {}}
+
+        def scan(self, *_):
+            if self.view is None:
+                raise Unreachable("synthetic observer offline")
+            return self.view
+
+        def send(self, raw):
+            self.sent.append(raw)
+            return "accepted"
+
+    nodes = {chain: [Observer(chain), Observer(chain)] for chain in chains}
+    watch = Watch(Path(root), nodes)
+    channel.send(watch.keeper.public)
+    try:
+        while True:
+            op, payload = channel.recv()
+            if op == "answer":
+                result = watch.answer(payload)
+            elif op == "view":
+                chain, index, view = payload
+                nodes[chain][index].view = view
+                result = None
+            elif op == "round":
+                watch.round()
+                result = {c: [list(n.sent) for n in group] for c, group in nodes.items()}
+            elif op == "stop":
+                return
+            else:
+                raise AssertionError(op)
+            channel.send(result)
+    except EOFError:
+        pass
+    finally:
+        channel.close()
+
+
+class GuardianProcesses(unittest.TestCase):
+    def test_two_processes_lose_coverage_then_refund_after_forced_exit(self):
+        import multiprocessing
+        from guardian import prepare, final_conf
+        from lab_nodes import DirectSigner, Node, CHAINS
+        from swap_engine import make_terms
+        from electrum_node import read_transaction
+
+        context = multiprocessing.get_context("spawn")
+
+        def start(root, chains):
+            root.mkdir(exist_ok=True)
+            parent, child = context.Pipe()
+            process = context.Process(target=guardian_process, args=(root, chains, child))
+            process.start()
+            child.close()
+
+            def cleanup():
+                if process.is_alive():
+                    process.kill()
+                process.join(10)
+                parent.close()
+
+            self.addCleanup(cleanup)
+            self.assertTrue(parent.poll(15), "guardian failed to start")
+            identity = parent.recv()
+
+            def call(op, payload=None):
+                parent.send((op, payload))
+                self.assertTrue(parent.poll(15), f"guardian did not answer {op}")
+                return parent.recv()
+
+            return process, identity, call
+
+        for own, other in (("dogecoin", "litecoin"), ("litecoin", "dogecoin")):
+            with self.subTest(chain=own), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                key = vault.CoinKey(7)
+                terms = make_terms(long=other, short=own, secret_hash=b"b" * 32,
+                                   alice=vault.CoinKey(6).public, bob=key.public,
+                                   long_height=100, short_height=100, long_blocks=2000, short_blocks=60)
+                point = ("bb" * 32, 0)
+                class SigningNode(Node):
+                    def __init__(self, chain):
+                        self.chain, self.cfg = chain, CHAINS[chain]
+                dest = vault.own_spk(own, key.public)
+                package = prepare(terms, "bob", DirectSigner(key),
+                                  {"short": SigningNode(own), "long": None},
+                                  {"short": point}, {"short": dest})
+                name = ID + "-bob"
+                digest = watching.digest(package)
+                proof = key.sign(watching.proof_digest(name, 1, digest))[:-1].hex()
+                primary, first, call1 = start(root / "primary", (own, other))
+                backup, second, call2 = start(root / "backup", (own, other))
+                self.assertNotEqual(first, second)
+                self.assertNotEqual(primary.pid, backup.pid)
+                guards = [watching.Guard(lambda r, c=c: c("answer", r), identity, place)
+                          for c, identity, place in ((call1, first, "primary"), (call2, second, "backup"))]
+                for guard, call in zip(guards, (call1, call2)):
+                    guard.give(name, package, 1, proof)
+                    self.assertEqual(guard.state(name, digest)[0], "received")
+                    call("round")
+                    self.assertEqual(guard.state(name, digest), ("active", None))
+
+                normal = {"tip": 101, "tipHash": "tip", "outputs": {}, "spends": {}}
+                # Each of these failures revokes new-funding coverage immediately,
+                # even though the last healthy round is still inside FRESH.
+                for view in (None, normal | {"tipHash": "fork"},
+                             normal | {"outputs": {point: {"height": None, "value": terms["shortAmount"]}}}):
+                    call2("view", (own, 1, view))
+                    call2("round")
+                    state, reason = guards[1].state(name, digest)
+                    self.assertEqual(state, "received")
+                    self.assertIn("observer", reason)
+                    call2("view", (own, 1, normal))
+                    call2("round")
+                    self.assertEqual(guards[1].state(name, digest), ("active", None))
+
+                # No wallet survives. Kill both processes, leaving only the
+                # durable package on the backup's own storage, then restart it.
+                primary.kill()
+                primary.join(10)
+                self.assertIsNotNone(primary.exitcode)
+                backup.kill()
+                backup.join(10)
+                self.assertIsNotNone(backup.exitcode)
+                del key, proof, package, guards, call1, call2
+                restarted, identity, call = start(root / "backup", (own, other))
+                self.assertEqual(identity, second)
+                guard = watching.Guard(lambda r: call("answer", r), identity, "backup")
+                self.assertEqual(guard.state(name, digest)[0], "received")
+                locked = {"tip": terms["shortLock"] + 50, "tipHash": "agreed",
+                          "outputs": {point: {"height": 102, "value": terms["shortAmount"]}}, "spends": {}}
+                for index in (0, 1):
+                    call("view", (own, index, locked))
+                call("round")
+                later = locked | {"tip": locked["tip"] + 50}
+                for index in (0, 1):
+                    call("view", (own, index, later))
+                sent = call("round")[own]
+                self.assertEqual(sent[0], sent[1])
+                self.assertEqual(len(sent[0]), 1)
+                tx = read_transaction(sent[0][0])
+                self.assertEqual([(i["txid"], i["vout"]) for i in tx["vin"]], [point])
+                self.assertEqual([o["spk"] for o in tx["vout"]], [dest.hex()])
+                self.assertIn(terms["shortAmount"] - tx["vout"][0]["value"], CHAINS[own]["fees"])
+                confirmed = later | {"tip": later["tip"] + final_conf(own) + 1,
+                                     "spends": {point: {"height": later["tip"] + 1,
+                                                        "txid": tx["txid"], "pushes": []}}}
+                # A single confirmation source is insufficient.
+                call("view", (own, 0, confirmed))
+                call("round")
+                self.assertFalse((root / "backup" / "guards" / name / "over").exists())
+                call("view", (own, 1, confirmed))
+                call("round")
+                self.assertEqual((root / "backup" / "guards" / name / "over").read_text(), "refunded")
+                self.assertEqual(guard.state(name, digest)[0], "over")
+                restarted.kill()
+                restarted.join(10)
 
 class ExternalPrompt(unittest.TestCase):
     def setUp(self):

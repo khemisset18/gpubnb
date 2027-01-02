@@ -89,7 +89,11 @@ class Keeper:
         """After each round of the guardian on this package."""
         with self.lock:
             # A confirmed adverse outcome invalidates even a recent healthy receipt.
-            before = None if invalidate else self.seen.get(name)
+            terms = package.get("terms", {})
+            protected = {terms.get("long"), terms.get("short")} == {"dogecoin", "litecoin"}
+            # For DOGE/LTC, do not extend a healthy receipt through a known
+            # failure. The wallet may be just about to broadcast its funding.
+            before = None if invalidate or (protected and problem is not None) else self.seen.get(name)
             at = time.monotonic() if problem is None else before[1] if before and before[0] == digest(package) else None
             self.seen[name] = (digest(package), at, problem)
 

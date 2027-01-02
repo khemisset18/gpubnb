@@ -230,6 +230,16 @@ class Watch:
         for side in guardian.side.values():
             if not side.views:
                 return f"{side.chain}: no server answers"
+            if side.chain in ("dogecoin", "litecoin"):
+                # Coverage is permission to risk new funds, not permission to
+                # stop recovering old funds. Never acknowledge it from a split
+                # or incomplete view, even when a previous round was healthy.
+                if (len(side.nodes) < 2 or len(side.views) != len(side.nodes)
+                        or not side.agreed or not side.best.get("tipHash")):
+                    return f"{side.chain}: observers disagree or are unavailable"
+                if any(v["tip"] != side.tip or v["outputs"] != side.best["outputs"]
+                       or v["spends"] != side.best["spends"] for v in side.views):
+                    return f"{side.chain}: observers disagree on the swap history"
             if self._once(("old", side.chain), lambda c=side.chain: self._old(c)):
                 return f"{side.chain}: no recent block"
             if side.chain in ACCOUNT_CHAINS and self._once(("poor", side.chain), lambda c=side.chain: self._poor(c)):

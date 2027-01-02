@@ -538,7 +538,10 @@ class Swap:
                                          "hash": made["hash"], "until": until, "identity": guard.public}
             if state == "unknown" and why == "it does not have this package":
                 self.lost.add(guard.place)  # it is given again at the next look
-            if state != "active":
+            protected = {self.terms["long"], self.terms["short"]} == set(PROTECTED)
+            if state != "active" or (protected and why is not None):
+                # Older guardian versions can still report "active" along with
+                # an observation failure. Fail closed for DOGE/LTC.
                 reasons.append(f"{guard.place}: {state}{f' ({why})' if why else ''}")
         if not reasons and not all(self._guardian_view(g)["state"] == "active" for g in guards):
             return "guardian receipt expired during verification"
