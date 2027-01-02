@@ -43,6 +43,14 @@ RUN dpkg --add-architecture i386 \
  && rm -rf /var/lib/apt/lists/* \
  && locale-gen fr_FR.UTF-8 en_US.UTF-8 \
  && useradd --uid 1001 --create-home --shell /bin/bash player
+# Many sound programs know only ALSA. These three files (LGPL) lead it to the sound of the space; the rest of
+# their package, which asks for the codecs refused above, stays out.
+RUN apt-get update -qq && cd /tmp && apt-get download -qq libasound2-plugins && dpkg-deb -x libasound2-plugins_*.deb plugins \
+ && mkdir -p /usr/lib/x86_64-linux-gnu/alsa-lib /usr/share/doc/libasound2-plugins \
+ && cp plugins/usr/lib/x86_64-linux-gnu/alsa-lib/libasound_module_*_pulse.so /usr/lib/x86_64-linux-gnu/alsa-lib/ \
+ && cp plugins/usr/share/doc/libasound2-plugins/copyright /usr/share/doc/libasound2-plugins/ \
+ && ! ldd /usr/lib/x86_64-linux-gnu/alsa-lib/*.so | grep -E 'not found|avcodec' \
+ && rm -rf /tmp/* /var/lib/apt/lists/*
 COPY --from=mesa /opt/mesa-vulkan /opt/mesa-vulkan
 # 64-bit games find this OpenGL first; the 32-bit one stays the one of Ubuntu.
 COPY --from=mesa /opt/mesa-gl/ /usr/lib/x86_64-linux-gnu/
