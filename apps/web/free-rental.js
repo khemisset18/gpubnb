@@ -58,7 +58,7 @@ const statusLabel = {
 const spaceLabel = { developer:'Code (programmer)', ai:'Intelligence artificielle', data:'Données (calculs, graphiques)',
   video:'Vidéo (montage)', audio:'Audio (son, musique)', 'security-lab':'Sécurité (étudier des fichiers)', gaming:'Jeux',
   'cloud-desktop':'Bureau (Internet, textes, tableaux)', creator:'Création (images, 3D, vidéo, son)',
-  mobile:'Mobile (applications Android)', cad:'Plans 3D (dessin, impression 3D)', compute:'Calcul simple' };
+  mobile:'Mobile (applications Android) — pas encore testé en conditions réelles', cad:'Plans 3D (dessin, impression 3D)', compute:'Calcul simple' };
 const spaceNote = {
   developer:'VSCodium, DBeaver, Firefox et un terminal avec Git, Python et C, pour écrire vos programmes. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   ai:'Jan, KoboldCpp, JupyterLab et VSCodium, pour discuter avec une IA qui calcule sur la carte graphique. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
@@ -69,7 +69,7 @@ const spaceNote = {
   gaming:'Un bureau de jeu avec la carte graphique et un jeu libre. Vous pouvez y installer Steam vous-même, avec votre compte et vos jeux (moins de 5 Go par jeu).',
   'cloud-desktop':'Un bureau avec Firefox, LibreOffice, OnlyOffice, Thunderbird, Draw.io et GIMP. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   creator:'Blender, Krita, GIMP, FreeCAD, Audacity, Shotcut, Kdenlive et Firefox, avec la carte graphique pour la 3D. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
-  mobile:'Android Studio et VSCodium, pour créer des applications Android. Sans émulateur de téléphone. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
+  mobile:'Android Studio et VSCodium, pour créer des applications Android. Sans émulateur de téléphone. Cet espace n’a pas encore été testé en conditions réelles, surtout la connexion de votre téléphone : il peut y avoir des problèmes. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   cad:'FreeCAD, UltiMaker Cura et Blender, pour dessiner des pièces et préparer une impression 3D. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   compute:'Un calcul de vérification sur la carte graphique, sans programme à écrire.',
 };

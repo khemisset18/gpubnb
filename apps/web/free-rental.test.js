@@ -168,6 +168,7 @@ test('every other work space is offered with its own note and opens like VS Code
     assert.equal(/avec Internet/.test(note),space!=='compute');
     assert.doesNotMatch(note,/sans accès à Internet/);
     assert.match(note,/propriétaire doit vous accepter/);
+    assert.equal(/pas encore été testé/.test(note),space==='mobile');
     notes.add(note);
   }
   assert.equal(notes.size,all.length);

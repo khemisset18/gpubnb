@@ -73,7 +73,7 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // (real measured requirement, not the assumed-but-never-built VM this
  // manifest originally specified) - see docs/SESSION_RESUME.md for why a
  // graphical emulator specifically stays unavailable (/dev/kvm).
- manifest({slug:'mobile',name:'Espace Mobile',icon:'📱',category:'MOBILE',release:'BETA',summary:'Créer des applications Android avec Android Studio, sans émulateur de téléphone',technologies:['noVNC','OpenGL','Opus'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:2048,docker:true,nvidiaRuntime:true},recommended:{ramMiB:32768,diskMiB:122880}}),
+ manifest({slug:'mobile',name:'Espace Mobile',icon:'📱',category:'MOBILE',release:'BETA',summary:'Créer des applications Android avec Android Studio, sans émulateur de téléphone. Pas encore testé en conditions réelles',technologies:['noVNC','OpenGL','Opus'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:2048,docker:true,nvidiaRuntime:true},recommended:{ramMiB:32768,diskMiB:122880}}),
  // 'Kali', 'Burp Suite' and 'CTF' intentionally absent from `technologies`:
  // none is installed or installable as claimed. What's real: a custom
  // GPUbnb image (workspaces/security-lab/Dockerfile, built FROM the
