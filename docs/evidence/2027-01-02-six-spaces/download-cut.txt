@@ -1,0 +1,15 @@
+reseau coupe 20 s pendant un telechargement de 669 Mo :
+0 Recherche de la version officielle… 0 0
+6 Téléchargement… 64 669
+reseau coupe
+reseau revenu
+40 Téléchargement… 128 669
+45 Téléchargement… 192 669
+50 Téléchargement… 256 669
+55 Téléchargement… 320 669
+60 Téléchargement… 384 669
+65 Téléchargement… 448 669
+71 Téléchargement… 512 669
+76 Téléchargement… 576 669
+82 Téléchargement… 640 669
+84 Préparation… 0 0
