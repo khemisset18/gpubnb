@@ -207,13 +207,17 @@ class KeyTests(unittest.TestCase):
                 # the local Users group read access. Query the real, actual ACL icacls
                 # applied (not a mock) and confirm it excludes any broad Users/Everyone
                 # grant and includes the current user or SYSTEM.
+                # icacls writes in the OEM console codepage. On localized Windows a
+                # wrong charmap based decode crashes and leaves stdout=None, so read
+                # bytes and replace undecodable chars; the assertions only need the
+                # ASCII structure of the ACL output.
                 import subprocess
                 result = subprocess.run(
                     ["icacls", str(Path(directory, "agent.key"))],
-                    capture_output=True, text=True, shell=False, check=False,
+                    capture_output=True, shell=False, check=False,
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
-                output = result.stdout
+                output = (result.stdout or b"").decode("utf-8", "replace")
                 self.assertNotIn("BUILTIN\\Users", output)
                 self.assertNotIn(":(R)", output)  # no bare broad read-only grant left over
                 self.assertTrue("SYSTEM" in output or os.environ.get("USERNAME", "") in output)
