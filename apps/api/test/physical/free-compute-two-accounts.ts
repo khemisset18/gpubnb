@@ -291,6 +291,8 @@ try {
     if (process.env.DIRECT_LINK_LIB) { // folder with agent/requirements-direct.txt: the owner allows it, the renter accepts it
       await until('choice shown', 60, async () => await page("document.querySelector('#choix')?.hidden === false"));
       assert.equal(await phase(id), 'READY', 'nothing starts before the renter has chosen');
+      // A renter who stops their page from telling the site that the rental starts: the owner's computer tells it.
+      if (space === 'audio') await page('window.WebSocket = class { static OPEN = 1; send() {} close() {} }; 1');
       await page("document.querySelector('#accepter').click()");
     }
     await until('desktop and delay shown', 60, async () => (process.env.DIRECT_LINK_LIB ? /\d+ ms · direct$/ : /\d+ ms/).test(await measure()));
