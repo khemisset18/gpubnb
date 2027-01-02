@@ -1,0 +1,8 @@
+koboldcpp installe en 72 s ['670'] Mo ['env', 'TMPDIR=/home/player/logiciels/koboldcpp/programme', '/home/player/logiciels/koboldcpp/programme/programme']
+ code None
+ fenetres: ['CTkToplevel', 'tint2', 'KoboldCpp v1.127.1', 'Espace IA GPUunion']
+ carte: 0 MiB  memoire: 2111 Mo
+jan installe en 109 s ['2283'] Mo ['env', 'APPDIR=/home/player/logiciels/jan/squashfs-root', '/home/player/logiciels/jan/squashfs-root/AppRun']
+ code None
+ fenetres: ['tint2', 'Jan', 'Espace IA GPUunion']
+ carte: 113 MiB  memoire: 2856 Mo

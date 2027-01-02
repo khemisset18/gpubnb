@@ -604,7 +604,8 @@ class GatewaySupervisor:
         """Answers the page of a space with a screen that asks for a link without the relay; None: not offered here."""
         if not self._has_screen(runtime.workspace_slug) or not direct_link.available(self.config):
             return None
-        reply = b'{"offered":true,"files":true}'
+        # The renter may lend their own phone, plugged into their computer, to test what they create here.
+        reply = b'{"offered":true,"files":true,"phone":true}' if runtime.workspace_slug == "mobile" else b'{"offered":true,"files":true}'
         if method == "POST":
             reply = self.direct_links.answer(runtime.session_id, runtime.port, body)
         return 200, {"Content-Type": "application/json", "Cache-Control": "no-store"}, reply

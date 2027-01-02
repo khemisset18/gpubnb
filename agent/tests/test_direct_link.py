@@ -63,6 +63,8 @@ class DirectLinkTest(unittest.TestCase):
         allowed = supervisor(True)
         assert allowed._direct_link(Runtime("s", "c", "p", "v", "n", 4000, "api"), "POST", b"x") is None
         assert allowed._direct_link(game, "GET", b"")[2] == b'{"offered":true,"files":true}'
+        phone = allowed._direct_link(Runtime("s", "c", "p", "v", "n", 4000, "mobile"), "GET", b"")[2]
+        assert json.loads(phone)["phone"] is True
         assert allowed._direct_link(game, "POST", b"x")[2] == b'["s", 4000, "x"]'
 
     @unittest.skipIf(importlib.util.find_spec("aiortc") is None, "agent/requirements-direct.txt is not installed")

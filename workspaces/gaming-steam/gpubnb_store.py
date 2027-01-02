@@ -201,7 +201,8 @@ class Store:
         for path in sorted((self.home / program["id"]).glob(program["open"])):
             if path.is_file() and os.access(path, os.X_OK):
                 # Mozilla's programs: the space allows namespaces (Steam) but not chroot, so they use their sandbox without them.
-                settings = [f"{name}={found(value)}" for name, value in program.get("env", {}).items()]
+                settings = [f"{name}={found(value)}" + (f":{os.environ.get(name, '')}" if name == "LD_LIBRARY_PATH" else "")  # the card's own stay
+                            for name, value in program.get("env", {}).items()]
                 if path.name == "AppRun":  # what an AppImage that runs unpacked is told of its own place: Krita needs it
                     settings.append(f"APPDIR={path.parent}")
                 return [*(["env", *settings] if settings else []), str(path), *map(found, program.get("options", []))]
