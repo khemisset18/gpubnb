@@ -60,36 +60,6 @@
           }
         },
         {
-          "id": "developer-gateway-v1",
-          "workspace": "developer",
-          "version": "1",
-          "hardware": [
-            "gtx1650-4g"
-          ],
-          "drivers": [
-            "nvidia-610.91"
-          ],
-          "evidence": {
-            "sha256": "46fd1dceb957c91cc049ce70ed78f26465d0fbab98481f96dfe89fa4d637980f",
-            "uri": "Local run of the published image on the owner computer, 2026-12-28; two VS Code rentals and one calculation"
-          }
-        },
-        {
-          "id": "studio-ai-v1",
-          "workspace": "ai",
-          "version": "1",
-          "hardware": [
-            "gtx1650-4g"
-          ],
-          "drivers": [
-            "nvidia-610.91"
-          ],
-          "evidence": {
-            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
-            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
-          }
-        },
-        {
           "id": "audio-desktop-v1",
           "workspace": "audio",
           "version": "1",
@@ -100,38 +70,8 @@
             "nvidia-610.91"
           ],
           "evidence": {
-            "sha256": "e9f083042ad7eaa03431207d742f3f74886dae05b53134728f4d6aa57c0b6d5a",
-            "uri": "Local run of the published image on the owner computer, 2027-01-02; Video, Audio, Bureau, Creation and Gaming"
-          }
-        },
-        {
-          "id": "studio-data-v1",
-          "workspace": "data",
-          "version": "1",
-          "hardware": [
-            "gtx1650-4g"
-          ],
-          "drivers": [
-            "nvidia-610.91"
-          ],
-          "evidence": {
-            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
-            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
-          }
-        },
-        {
-          "id": "studio-security-lab-v1",
-          "workspace": "security-lab",
-          "version": "1",
-          "hardware": [
-            "gtx1650-4g"
-          ],
-          "drivers": [
-            "nvidia-610.91"
-          ],
-          "evidence": {
-            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
-            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
           }
         },
         {
@@ -145,8 +85,8 @@
             "nvidia-610.91"
           ],
           "evidence": {
-            "sha256": "e9f083042ad7eaa03431207d742f3f74886dae05b53134728f4d6aa57c0b6d5a",
-            "uri": "Local run of the published image on the owner computer, 2027-01-02; Video, Audio, Bureau, Creation and Gaming"
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
           }
         },
         {
@@ -160,8 +100,8 @@
             "nvidia-610.91"
           ],
           "evidence": {
-            "sha256": "e9f083042ad7eaa03431207d742f3f74886dae05b53134728f4d6aa57c0b6d5a",
-            "uri": "Local run of the published image on the owner computer, 2027-01-02; Video, Audio, Bureau, Creation and Gaming"
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
           }
         },
         {
@@ -175,8 +115,8 @@
             "nvidia-610.91"
           ],
           "evidence": {
-            "sha256": "e9f083042ad7eaa03431207d742f3f74886dae05b53134728f4d6aa57c0b6d5a",
-            "uri": "Local run of the published image on the owner computer, 2027-01-02; Video, Audio, Bureau, Creation and Gaming"
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
           }
         },
         {
@@ -190,8 +130,98 @@
             "nvidia-610.91"
           ],
           "evidence": {
-            "sha256": "e9f083042ad7eaa03431207d742f3f74886dae05b53134728f4d6aa57c0b6d5a",
-            "uri": "Local run of the published image on the owner computer, 2027-01-02; Video, Audio, Bureau, Creation and Gaming"
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
+          }
+        },
+        {
+          "id": "ai-desktop-v1",
+          "workspace": "ai",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
+          }
+        },
+        {
+          "id": "cad-desktop-v1",
+          "workspace": "cad",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
+          }
+        },
+        {
+          "id": "data-desktop-v1",
+          "workspace": "data",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
+          }
+        },
+        {
+          "id": "developer-desktop-v1",
+          "workspace": "developer",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
+          }
+        },
+        {
+          "id": "mobile-desktop-v1",
+          "workspace": "mobile",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
+          }
+        },
+        {
+          "id": "security-lab-desktop-v1",
+          "workspace": "security-lab",
+          "version": "1",
+          "hardware": [
+            "gtx1650-4g"
+          ],
+          "drivers": [
+            "nvidia-610.91"
+          ],
+          "evidence": {
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
           }
         }
       ],
@@ -215,165 +245,201 @@
           }
         },
         {
-          "id": "developer-image-v1",
-          "workspace": "developer",
-          "engine": "developer-gateway-v1",
-          "digest": "sha256:d0030e51ed51cf763f821f5d0c8ca6a3a73ff4c9010d2f5a350318a07f3a4181",
-          "licences": {
-            "policy": "evaluation",
-            "report": {
-              "sha256": "4bbb34b1100aae5ae95db3dbc9a8f8f231af1de55412dce49496457d55705134",
-              "uri": "Licence report written for this image, 2026-12-28"
-            },
-            "grants": []
-          },
-          "evidence": {
-            "sha256": "46fd1dceb957c91cc049ce70ed78f26465d0fbab98481f96dfe89fa4d637980f",
-            "uri": "Local run of the published image on the owner computer, 2026-12-28; two VS Code rentals and one calculation"
-          }
-        },
-        {
-          "id": "studio-ai-image-v1",
-          "workspace": "ai",
-          "engine": "studio-ai-v1",
-          "digest": "sha256:1dd16037ab350299e05713e2056f381871ca8816d24f64f5fe9e0f8ab23462f1",
-          "licences": {
-            "policy": "evaluation",
-            "report": {
-              "sha256": "dabfccd00957a1ab5f432155975c67073407d623bf6827ccfd716b4881647ec5",
-              "uri": "Licence report written for this image, 2026-12-28"
-            },
-            "grants": []
-          },
-          "evidence": {
-            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
-            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
-          }
-        },
-        {
           "id": "audio-image-v1",
           "workspace": "audio",
           "engine": "audio-desktop-v1",
-          "digest": "sha256:03883b7f9aaa987be18957a2c60efdfb8513cf010aa158cca4f37ec183fe18b8",
+          "digest": "sha256:8d392773df6586fde960f62ae39d1287ffd95ae2bea3dbf611a4b744b13a5854",
           "licences": {
             "policy": "evaluation",
             "report": {
-              "sha256": "379016786f447e8e5a9b13d3235b5f4df8da0967a9528e36978a9f060728e922",
+              "sha256": "07ab732f614efd28ebb393734ebd078c458e1d6c544ebaa6eac2aea22a2e711d",
               "uri": "Licence report written for this image, 2027-01-02"
             },
             "grants": []
           },
           "evidence": {
-            "sha256": "e9f083042ad7eaa03431207d742f3f74886dae05b53134728f4d6aa57c0b6d5a",
-            "uri": "Local run of the published image on the owner computer, 2027-01-02; Video, Audio, Bureau, Creation and Gaming"
-          }
-        },
-        {
-          "id": "studio-data-image-v1",
-          "workspace": "data",
-          "engine": "studio-data-v1",
-          "digest": "sha256:1dd16037ab350299e05713e2056f381871ca8816d24f64f5fe9e0f8ab23462f1",
-          "licences": {
-            "policy": "evaluation",
-            "report": {
-              "sha256": "dabfccd00957a1ab5f432155975c67073407d623bf6827ccfd716b4881647ec5",
-              "uri": "Licence report written for this image, 2026-12-28"
-            },
-            "grants": []
-          },
-          "evidence": {
-            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
-            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
-          }
-        },
-        {
-          "id": "studio-security-lab-image-v1",
-          "workspace": "security-lab",
-          "engine": "studio-security-lab-v1",
-          "digest": "sha256:1dd16037ab350299e05713e2056f381871ca8816d24f64f5fe9e0f8ab23462f1",
-          "licences": {
-            "policy": "evaluation",
-            "report": {
-              "sha256": "dabfccd00957a1ab5f432155975c67073407d623bf6827ccfd716b4881647ec5",
-              "uri": "Licence report written for this image, 2026-12-28"
-            },
-            "grants": []
-          },
-          "evidence": {
-            "sha256": "8080c54e3303773ef4e1889c627c39f889999823c63c1e189964023040f6e367",
-            "uri": "Local run of the published image on the owner computer, 2026-12-28; five work spaces"
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
           }
         },
         {
           "id": "video-image-v1",
           "workspace": "video",
           "engine": "video-desktop-v1",
-          "digest": "sha256:03883b7f9aaa987be18957a2c60efdfb8513cf010aa158cca4f37ec183fe18b8",
+          "digest": "sha256:8d392773df6586fde960f62ae39d1287ffd95ae2bea3dbf611a4b744b13a5854",
           "licences": {
             "policy": "evaluation",
             "report": {
-              "sha256": "379016786f447e8e5a9b13d3235b5f4df8da0967a9528e36978a9f060728e922",
+              "sha256": "07ab732f614efd28ebb393734ebd078c458e1d6c544ebaa6eac2aea22a2e711d",
               "uri": "Licence report written for this image, 2027-01-02"
             },
             "grants": []
           },
           "evidence": {
-            "sha256": "e9f083042ad7eaa03431207d742f3f74886dae05b53134728f4d6aa57c0b6d5a",
-            "uri": "Local run of the published image on the owner computer, 2027-01-02; Video, Audio, Bureau, Creation and Gaming"
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
           }
         },
         {
           "id": "gaming-image-v1",
           "workspace": "gaming",
           "engine": "gaming-desktop-v1",
-          "digest": "sha256:03883b7f9aaa987be18957a2c60efdfb8513cf010aa158cca4f37ec183fe18b8",
+          "digest": "sha256:8d392773df6586fde960f62ae39d1287ffd95ae2bea3dbf611a4b744b13a5854",
           "licences": {
             "policy": "evaluation",
             "report": {
-              "sha256": "379016786f447e8e5a9b13d3235b5f4df8da0967a9528e36978a9f060728e922",
+              "sha256": "07ab732f614efd28ebb393734ebd078c458e1d6c544ebaa6eac2aea22a2e711d",
               "uri": "Licence report written for this image, 2027-01-02"
             },
             "grants": []
           },
           "evidence": {
-            "sha256": "e9f083042ad7eaa03431207d742f3f74886dae05b53134728f4d6aa57c0b6d5a",
-            "uri": "Local run of the published image on the owner computer, 2027-01-02; Video, Audio, Bureau, Creation and Gaming"
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
           }
         },
         {
           "id": "cloud-desktop-image-v1",
           "workspace": "cloud-desktop",
           "engine": "cloud-desktop-desktop-v1",
-          "digest": "sha256:03883b7f9aaa987be18957a2c60efdfb8513cf010aa158cca4f37ec183fe18b8",
+          "digest": "sha256:8d392773df6586fde960f62ae39d1287ffd95ae2bea3dbf611a4b744b13a5854",
           "licences": {
             "policy": "evaluation",
             "report": {
-              "sha256": "379016786f447e8e5a9b13d3235b5f4df8da0967a9528e36978a9f060728e922",
+              "sha256": "07ab732f614efd28ebb393734ebd078c458e1d6c544ebaa6eac2aea22a2e711d",
               "uri": "Licence report written for this image, 2027-01-02"
             },
             "grants": []
           },
           "evidence": {
-            "sha256": "e9f083042ad7eaa03431207d742f3f74886dae05b53134728f4d6aa57c0b6d5a",
-            "uri": "Local run of the published image on the owner computer, 2027-01-02; Video, Audio, Bureau, Creation and Gaming"
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
           }
         },
         {
           "id": "creator-image-v1",
           "workspace": "creator",
           "engine": "creator-desktop-v1",
-          "digest": "sha256:03883b7f9aaa987be18957a2c60efdfb8513cf010aa158cca4f37ec183fe18b8",
+          "digest": "sha256:8d392773df6586fde960f62ae39d1287ffd95ae2bea3dbf611a4b744b13a5854",
           "licences": {
             "policy": "evaluation",
             "report": {
-              "sha256": "379016786f447e8e5a9b13d3235b5f4df8da0967a9528e36978a9f060728e922",
+              "sha256": "07ab732f614efd28ebb393734ebd078c458e1d6c544ebaa6eac2aea22a2e711d",
               "uri": "Licence report written for this image, 2027-01-02"
             },
             "grants": []
           },
           "evidence": {
-            "sha256": "e9f083042ad7eaa03431207d742f3f74886dae05b53134728f4d6aa57c0b6d5a",
-            "uri": "Local run of the published image on the owner computer, 2027-01-02; Video, Audio, Bureau, Creation and Gaming"
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
+          }
+        },
+        {
+          "id": "ai-image-v2",
+          "workspace": "ai",
+          "engine": "ai-desktop-v1",
+          "digest": "sha256:8d392773df6586fde960f62ae39d1287ffd95ae2bea3dbf611a4b744b13a5854",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "07ab732f614efd28ebb393734ebd078c458e1d6c544ebaa6eac2aea22a2e711d",
+              "uri": "Licence report written for this image, 2027-01-02"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
+          }
+        },
+        {
+          "id": "cad-image-v2",
+          "workspace": "cad",
+          "engine": "cad-desktop-v1",
+          "digest": "sha256:8d392773df6586fde960f62ae39d1287ffd95ae2bea3dbf611a4b744b13a5854",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "07ab732f614efd28ebb393734ebd078c458e1d6c544ebaa6eac2aea22a2e711d",
+              "uri": "Licence report written for this image, 2027-01-02"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
+          }
+        },
+        {
+          "id": "data-image-v2",
+          "workspace": "data",
+          "engine": "data-desktop-v1",
+          "digest": "sha256:8d392773df6586fde960f62ae39d1287ffd95ae2bea3dbf611a4b744b13a5854",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "07ab732f614efd28ebb393734ebd078c458e1d6c544ebaa6eac2aea22a2e711d",
+              "uri": "Licence report written for this image, 2027-01-02"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
+          }
+        },
+        {
+          "id": "developer-image-v2",
+          "workspace": "developer",
+          "engine": "developer-desktop-v1",
+          "digest": "sha256:8d392773df6586fde960f62ae39d1287ffd95ae2bea3dbf611a4b744b13a5854",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "07ab732f614efd28ebb393734ebd078c458e1d6c544ebaa6eac2aea22a2e711d",
+              "uri": "Licence report written for this image, 2027-01-02"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
+          }
+        },
+        {
+          "id": "mobile-image-v2",
+          "workspace": "mobile",
+          "engine": "mobile-desktop-v1",
+          "digest": "sha256:8d392773df6586fde960f62ae39d1287ffd95ae2bea3dbf611a4b744b13a5854",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "07ab732f614efd28ebb393734ebd078c458e1d6c544ebaa6eac2aea22a2e711d",
+              "uri": "Licence report written for this image, 2027-01-02"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
+          }
+        },
+        {
+          "id": "security-lab-image-v2",
+          "workspace": "security-lab",
+          "engine": "security-lab-desktop-v1",
+          "digest": "sha256:8d392773df6586fde960f62ae39d1287ffd95ae2bea3dbf611a4b744b13a5854",
+          "licences": {
+            "policy": "evaluation",
+            "report": {
+              "sha256": "07ab732f614efd28ebb393734ebd078c458e1d6c544ebaa6eac2aea22a2e711d",
+              "uri": "Licence report written for this image, 2027-01-02"
+            },
+            "grants": []
+          },
+          "evidence": {
+            "sha256": "4fb99ba1c88c243af26b8b315c5306dabe0715287db87676e744858c7a6b72d3",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; the eleven spaces with a screen"
           }
         }
       ]
