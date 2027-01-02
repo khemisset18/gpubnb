@@ -52,7 +52,7 @@ test('the shipped registry allows only the free experiment on the exact card, dr
   // Spaces with a screen: only the published image that was read and run, and only for free.
   for (const workspaceSlug of ['gaming', 'cloud-desktop', 'creator']) {
     const space = decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug }, NOW);
-    assert.equal(space.allowed && space.bound.imageDigest, 'sha256:b966f42b0a3c99294c6c1e307bebb0f8ea2f945c33eed1ca73571f1156179c86');
+    assert.equal(space.allowed && space.bound.imageDigest, 'sha256:ce8603e31a12b48f5e561194045721a56ad4ae44a5a10702f65b8f42566699c1');
     assert.equal(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, quotedLamports: 1n, workspaceSlug }, NOW).allowed, false);
     assert.equal(decideLaunch(installed, 'OPEN', { ...zero, workspaceSlug }, NOW).allowed, false);
   }

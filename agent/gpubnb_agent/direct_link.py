@@ -2,7 +2,7 @@
 
 The picture of a game loses most of its speed on the relay, so the browser may open one encrypted WebRTC
 data link to this computer instead. The offer and the answer travel through the relay, which already knows
-who the renter is: nobody else can ask. The link reaches the four local channels of that one space, nothing
+who the renter is: nobody else can ask. The link reaches the few local channels of that one space, nothing
 else. Each side learns the other's Internet address, so the owner allows it first ("gamingDirectLink" in the
 Host settings) and the renter accepts it on the page. Whenever it fails, the relay goes on.
 """
@@ -22,7 +22,7 @@ from typing import Any, Callable
 import websocket
 
 PATH = "/gpubnb-direct"
-CHANNELS = frozenset({"ecran", "image", "son", "souris"})
+CHANNELS = frozenset({"ecran", "fichiers", "image", "son", "souris"})
 STUN = "stun:stun.cloudflare.com:3478"
 SETTING = "gamingDirectLink"
 MAX_OFFER_BYTES = 32_768

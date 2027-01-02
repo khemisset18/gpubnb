@@ -3,6 +3,9 @@
 const STUN = [{ urls: 'stun:stun.cloudflare.com:3478' }];
 const ADDRESS = new URL('gpubnb-direct', location.href);
 
+let files = false;
+export const filesOffered = () => files;
+
 export async function offered() {
   if (!window.RTCPeerConnection) return false;
   // A busy computer may answer late: only its own refusal (no such page) sends the picture through the site.
@@ -10,7 +13,7 @@ export async function offered() {
     try {
       const answer = await fetch(ADDRESS, { cache: 'no-store', signal: AbortSignal.timeout(10_000) });
       if (answer.status === 404) return false;
-      if (answer.ok) return (await answer.json()).offered === true;
+      if (answer.ok) { const reply = await answer.json(); files = reply.files === true; return reply.offered === true; }
     } catch { /* asked again */ }
     await new Promise(done => setTimeout(done, 1500));
   }
@@ -49,11 +52,12 @@ export async function openDirect(onLost) {
     else if (peer.connectionState === 'disconnected') resting = setTimeout(lose, 5000);
   });
   // A channel that ends without this page closing it means that the link is ending: no need to wait for more.
+  // Except for the files: the picture goes on without them.
   const open = name => {
     const one = peer.createDataChannel(name), close = one.close.bind(one);
     let wanted = false;
     one.close = () => { wanted = true; close(); };
-    one.addEventListener('close', () => { if (!wanted) lose(); });
+    one.addEventListener('close', () => { if (!wanted && name !== 'fichiers') lose(); });
     return one;
   };
   return { open, end: lose, get usable() { return !lost && peer.connectionState === 'connected'; } };

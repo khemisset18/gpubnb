@@ -159,6 +159,7 @@ class Viewer:
 
     async def send(self) -> None:
         self.pipeline.set_state(Gst.State.PLAYING)
+        spoke = time.monotonic()
         while True:
             while self.sent - self.shown >= MAX_WAITING:
                 self.free.clear()
@@ -173,12 +174,15 @@ class Viewer:
             if ready is None:
                 if self.screen.is_eos() or self.pipeline.get_state(0)[1] != Gst.State.PLAYING:
                     raise RuntimeError("picture_stopped")
+                if time.monotonic() - spoke > 1:  # an empty packet: the screen is still, the picture is not frozen
+                    spoke = time.monotonic()
+                    self.writer.write(bytes(4))
                 continue
             data, kind = ready
             whole = (not data.has_flags(Gst.BufferFlags.DELTA_UNIT)) + 2 * (kind == 9)
             body = data.extract_dup(0, data.get_size())
             self.sent += 1
-            self.sent_at[self.sent] = time.monotonic()
+            self.sent_at[self.sent] = spoke = time.monotonic()
             self.writer.write((len(body) + 5).to_bytes(4, "big") + bytes([whole]) + self.sent.to_bytes(4, "big") + body)
             await self.writer.drain()
 

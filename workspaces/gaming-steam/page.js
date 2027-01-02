@@ -1,7 +1,8 @@
 import RFB from './core/rfb.js';
 import { WindowsNativeGamepadBridge } from './gamepad.js';
 import { PacketReader } from './packets.js';
-import { offered, openDirect } from './direct.js';
+import { filesOffered, offered, openDirect } from './direct.js';
+import { Receiver } from './files.js';
 import { Movement, Pauses, Silence, SoundLine } from './steady.js';
 
 const element = id => document.getElementById(id);
@@ -38,7 +39,7 @@ async function finished() {
     const answer = await fetch('packets.js', { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(4000) });
     if (!over && [401, 403, 409].includes(answer.status)) {
       over = true; gamepad.release(); document.exitPointerLock?.();
-      say('Votre location est terminée. Merci d\'avoir joué avec GPUbnb !');
+      say('Votre location est terminée. Merci d\'avoir utilisé GPUbnb !');
     }
   } catch { /* no network: the rental may still be there */ }
   return over;
@@ -67,6 +68,8 @@ const format = nine => ({ codec: nine ? 'vp09.00.41.08' : 'vp8', optimizeForLate
 let readsNine = window.VideoDecoder?.isConfigSupported(format(true)).then(answer => answer.supported === true, () => false);
 const picture = element('image'), canvas = picture.getContext('2d', { alpha: false, desynchronized: true });
 let video, stopVideo = () => {}, frames = 0;
+let seen = null; // when the picture last gave a sign: it gives one every second, even when the screen is still
+const FROZEN = 6000;
 function sendVideo(kind, value) { if (isOpen(video)) video.send(encoder.encode(`${kind} ${value}\n`)); }
 function watch() {
   let ready = false, shown = 0, nine = null;
@@ -91,12 +94,17 @@ function watch() {
   }, 4);
   const socket = video = channel('image'); socket.binaryType = 'arraybuffer';
   socket.onopen = async () => { if (await readsNine && isOpen(socket)) socket.send(encoder.encode('c 9\n')); if (socket === video) applyFlow(); };
-  socket.onmessage = event => { silence.hear(); reader.push(new Uint8Array(event.data)); };
+  seen = null;
+  socket.onmessage = event => { silence.hear(); seen = performance.now(); reader.push(new Uint8Array(event.data)); };
   stopVideo = () => { socket.onclose = null; socket.close(); if (decoder.state !== 'closed') decoder.close(); };
   socket.onclose = event => {
     if (decoder.state !== 'closed') decoder.close();
     if (socket !== video) return;
-    if (event.code === SPENT) { relayed = false; say('Le site gratuit ne peut plus porter l\'image ce mois-ci : la liaison directe est nécessaire pour jouer.'); goDirect(); return; }
+    if (event.code === SPENT) {
+      spent = true; relayed = false; say('Le site gratuit ne peut plus porter l\'image ce mois-ci : la liaison directe est nécessaire.');
+      if (agreed()) goDirect(); else choice.hidden = false;
+      return;
+    }
     retry('Image perdue, nouvel essai…', () => { if (socket === video) watch(); });
   };
 }
@@ -106,17 +114,41 @@ let mouse;
 function openMouse() {
   if (!isOver(mouse)) return;
   if (over) return;
-  mouse = channel('souris'); mouse.binaryType = 'arraybuffer';
+  const own = mouse = channel('souris'); own.binaryType = 'arraybuffer';
+  own.onopen = () => own.send(encoder.encode('n 0\n'));
   mouse.onmessage = event => {
     silence.hear();
     for (const line of new TextDecoder().decode(event.data).split('\n')) {
+      if (line.startsWith('n ')) document.title = `${line.slice(2)} GPUbnb`;
       if (line.startsWith('p ')) delay = Math.round(performance.now() - Number(line.slice(2)));
     }
   };
 }
 const encoder = new TextEncoder();
+
+// Files the renter asks for in the window of the space: they come here, then go to the computer's own downloads.
+let parcels, parcel;
+const SITE_BYTES = 20e6; // through the free site, small files only
+function openParcels() {
+  parcel?.cut(); parcels?.close(); parcels = null;
+  if (over || (direct?.usable && !filesOffered())) return; // an older Host would end the whole link
+  const own = parcels = channel('fichiers'); own.binaryType = 'arraybuffer';
+  parcel = new Receiver({
+    answer: text => { if (isOpen(own)) own.send(encoder.encode(text)); }, tell: say,
+    most: () => (direct?.usable ? Infinity : SITE_BYTES),
+    save: (name, blob) => {
+      const way = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+      way.click(); setTimeout(() => URL.revokeObjectURL(way.href), 60000);
+    },
+  });
+  own.onopen = () => own.send(encoder.encode('h\n'));
+  own.onclose = () => setTimeout(() => { if (own === parcels && (direct?.usable || relayed)) openParcels(); }, 5000);
+  own.onmessage = event => { silence.hear(); parcel.push(new Uint8Array(event.data)); };
+}
 function sendMouse(kind, first, second) {
-  if (!isOpen(mouse) || mouse.bufferedAmount > 4096) return false;
+  // On a full link movement may be dropped, never the release of a button: it would stay down.
+  const release = kind === 'b' && !second;
+  if (!isOpen(mouse) || (mouse.bufferedAmount > 4096 && !release)) return false;
   mouse.send(encoder.encode(`${kind} ${Math.round(first)} ${Math.round(second)}\n`)); return true;
 }
 const capture = element('capture');
@@ -124,12 +156,13 @@ const capture = element('capture');
 const movement = new Movement((x, y) => sendMouse('m', x, y));
 capture.addEventListener('onpointerrawupdate' in window ? 'pointerrawupdate' : 'mousemove', event => movement.add(event.movementX, event.movementY));
 for (const [name, down] of [['mousedown', 1], ['mouseup', 0]]) capture.addEventListener(name, event => {
-  event.preventDefault(); movement.flush(); sendMouse('b', event.button + 1, down); screen?.focus(); });
+  event.preventDefault(); movement.flush(); sendMouse('b', event.button > 2 ? event.button + 5 : event.button + 1, down); // 4 to 7 are the wheel
+  screen?.focus(); });
 capture.addEventListener('contextmenu', event => event.preventDefault());
 capture.addEventListener('wheel', event => { const button = event.deltaY < 0 ? 4 : 5; sendMouse('b', button, 1); sendMouse('b', button, 0); }, { passive: true });
 document.addEventListener('pointerlockchange', () => {
   const active = document.pointerLockElement === capture;
-  if (!active) { capture.hidden = true; for (const button of [1, 2, 3]) sendMouse('b', button, 0); }
+  if (!active) { capture.hidden = true; for (const button of [1, 2, 3, 8, 9]) sendMouse('b', button, 0); }
   else say('Souris de jeu activée. Appuyez sur Échap pour la libérer.', 4);
   screen?.focus();
 });
@@ -168,6 +201,7 @@ function again() {
 setInterval(() => {
   if (over) return;
   if (silence.lost) again();
+  else if (isOpen(video) && seen !== null && performance.now() - seen > FROZEN) { say('Image figée, reprise…'); stopVideo(); watch(); }
   else if (isOpen(mouse)) mouse.send(encoder.encode(`p ${Math.round(performance.now())}\n`));
   else if (direct?.usable || relayed) openMouse();
 }, 1000);
@@ -209,13 +243,13 @@ element('son').addEventListener('click', () => {
   const socket = channel('son'); socket.binaryType = 'arraybuffer';
   socket.onmessage = event => reader.push(new Uint8Array(event.data));
   socket.onclose = () => { if (!stopped) { element('son').click(); soundLost = true; } };
-  audio = { stop() { stopped = true; socket.close(); decoder.close(); context.close(); } };
+  audio = { stop() { stopped = true; socket.close(); if (decoder.state !== 'closed') decoder.close(); context.close(); } };
   element('son').textContent = 'Couper le son'; screen?.focus();
 });
 
 // The direct link is the normal way: the site only introduces the two computers. Its relay is a rescue.
 function move() {
-  stopVideo(); watch(); mouse?.close(); mouse = null;
+  stopVideo(); watch(); mouse?.close(); mouse = null; openParcels();
   if (audio) { element('son').click(); element('son').click(); } else if (soundLost) element('son').click();
   silence.restart();
   const old = screen; connect(); old?.disconnect();
@@ -230,12 +264,13 @@ function knock() {
   door.onclose = () => { if (!known) setTimeout(knock, 3000); };
 }
 const directly = element('direct'), choice = element('choix');
-const AGREED = 'gpubnb-liaison-directe';
-const agreed = () => { try { return localStorage.getItem(AGREED) === 'oui'; } catch { return false; } };
+// Agreed for this rental only: the next one may be with another owner.
+const AGREED = 'gpubnb-liaison-directe', RENTAL = location.pathname;
+const agreed = () => { try { return localStorage.getItem(AGREED) === RENTAL; } catch { return false; } };
 const pauses = new Pauses();
-let opening = false, later;
+let opening = false, later, spent = false; // spent: the site carries no more picture this month
 function rescue() {
-  if (over || relayed) return;
+  if (over || relayed || spent) return;
   relayed = true; move(); say('Secours par le site, image allégée, en attendant la liaison directe.', 8);
 }
 async function goDirect() {
@@ -259,12 +294,14 @@ async function goDirect() {
 }
 directly.addEventListener('click', () => { if (agreed()) goDirect(); else { choice.hidden = false; } screen?.focus(); });
 element('accepter').addEventListener('click', () => {
-  try { localStorage.setItem(AGREED, 'oui'); } catch { /* asked again next time */ }
+  try { localStorage.setItem(AGREED, RENTAL); } catch { /* asked again next time */ }
   choice.hidden = true; goDirect();
 });
 element('refuser').addEventListener('click', () => { choice.hidden = true; directly.hidden = false; if (!direct?.usable) rescue(); });
 
 window.espacePret = true; // index.html loads the page again when this never comes
 requestAnimationFrame(frame);
-if (window.VideoDecoder) offered().then(yes => { if (!yes) rescue(); else if (agreed()) goDirect(); else { say(''); choice.hidden = false; } });
-else say('Ce navigateur ne sait pas lire la vidéo. Utilisez Chrome, Edge ou Firefox à jour.');
+if (window.VideoDecoder) {
+  const slow = setTimeout(rescue, 8000); // the owner's computer is slow to answer: the site carries the picture meanwhile
+  offered().then(yes => { clearTimeout(slow); if (!yes) rescue(); else if (agreed()) goDirect(); else { if (!relayed) say(''); choice.hidden = false; } });
+} else say('Ce navigateur ne sait pas lire la vidéo. Utilisez Chrome, Edge ou Firefox à jour.');
