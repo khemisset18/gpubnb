@@ -2,7 +2,7 @@ import RFB from './core/rfb.js';
 import { WindowsNativeGamepadBridge } from './gamepad.js';
 import { PacketReader } from './packets.js';
 import { filesOffered, offered, openDirect } from './direct.js';
-import { Receiver } from './files.js';
+import { Receiver, offer } from './files.js';
 import { Movement, Pauses, Silence, SoundLine } from './steady.js';
 
 const element = id => document.getElementById(id);
@@ -136,10 +136,7 @@ function openParcels() {
   parcel = new Receiver({
     answer: text => { if (isOpen(own)) own.send(encoder.encode(text)); }, tell: say,
     most: () => (direct?.usable ? Infinity : SITE_BYTES),
-    save: (name, blob) => {
-      const way = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
-      way.click(); setTimeout(() => URL.revokeObjectURL(way.href), 60000);
-    },
+    save: (name, blob) => offer(element('fichiers'), name, blob, () => screen?.focus()),
   });
   own.onopen = () => own.send(encoder.encode('h\n'));
   own.onclose = () => setTimeout(() => { if (own === parcels && (direct?.usable || relayed)) openParcels(); }, 5000);

@@ -23,7 +23,7 @@ KEEP_MB = 500  # unpacking and the renter's own files need room too
 HOME = Path(os.environ["HOME"])
 SAVED = HOME / "Enregistrer"
 ALL = HOME / ".gpubnb-Mes fichiers GPUbnb.zip"  # the page drops the hidden part of the name
-SENT = {"ok": "Envoyé vers votre ordinateur.", "page": "La page de l'espace n'est pas prête. Réessayez dans un instant.",
+SENT = {"ok": "Envoyé. Cliquez sur « Enregistrer sur cet ordinateur », en haut à droite.", "page": "La page de l'espace n'est pas prête. Réessayez dans un instant.",
         "refused": "Trop gros sans la liaison directe. Réessayez quand elle est revenue.",
         "absent": "Ce fichier n'existe plus.", "changed": "Ce fichier est en cours d'enregistrement. Réessayez."}
 NOTICE = ("{name} est un logiciel de {publisher}, pas de GPUbnb.\n\n"

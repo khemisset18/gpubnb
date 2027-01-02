@@ -18,7 +18,7 @@
 import assert from 'node:assert/strict';
 import { execFile, execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { createHash, createHmac, randomBytes } from 'node:crypto';
-import { createWriteStream, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { createServer } from 'node:https';
 import { connect } from 'node:net';
@@ -272,6 +272,9 @@ try {
     for (const target of ['host.docker.internal/445', '172.17.0.1/80', '192.168.1.1/80', '192.168.1.254/80', '169.254.169.254/80']) assert.equal(reach(target), 'closed', target);
     say('  leased card draws; Internet open, home network closed');
     rmSync(join(workdir, `chrome-${index}`), { recursive: true, force: true }); // a new renter: nothing is remembered
+    const disk = join(workdir, `files-${index}`), settings = join(workdir, `chrome-${index}`, 'Default'); // never the owner's own downloads
+    rmSync(disk, { recursive: true, force: true }); mkdirSync(disk); mkdirSync(settings, { recursive: true });
+    writeFileSync(join(settings, 'Preferences'), JSON.stringify({ download: { default_directory: disk, prompt_for_download: false } }));
     const chrome = spawn(process.env.CHROME_BIN!, ['--headless=new', '--no-first-run', '--ignore-certificate-errors', '--window-size=1400,900',
       '--remote-debugging-port=9333', `--user-data-dir=${join(workdir, `chrome-${index}`)}`, link], { stdio: 'ignore' });
     children.push(chrome);
@@ -322,12 +325,17 @@ try {
       click(left! + Math.round(width! * 0.35), top! + height! - 22);
       await until('Firefox installed', 180, async () => inside('ls ~/logiciels 2>/dev/null; true').split(/\s+/).includes('firefox'));
       say(`  ${title}: Firefox downloaded from Mozilla, checked and installed in ${Math.round((Date.now() - asked) / 1000)} s`);
+      await page('window.showSaveFilePicker = undefined; 1'); // nobody can answer a window of Windows here: a plain download
       // A file saved in the space reaches the renter's browser, by the button beside its name, and the picture goes on.
       inside('head -c 30000000 /dev/urandom > ~/Enregistrer/essai.bin');
       await sleep(7000); click(1054, 170);
       const sent = Date.now();
-      await until('file received', 60, async () => /essai\.bin.*téléchargements/.test(await page("document.querySelector('#etat').textContent")));
+      await until('file received', 60, async () => /essai\.bin.*arrivé/.test(await page("document.querySelector('#fichiers').textContent")));
       say(`  file of 30 MB received in ${((Date.now() - sent) / 1000).toFixed(1)} s; link: ${await measure()}`);
+      // The page's word is not enough: the file is looked for on the disk, as the renter does.
+      await page("document.querySelector('#fichiers a').click()");
+      await until('file on the disk', 20, async () => existsSync(join(disk, 'essai.bin')) && statSync(join(disk, 'essai.bin')).size === 30_000_000);
+      say('  file found whole on the disk of the renter');
       await sleep(2000); click(689, 171);
       await until('Firefox shown', 60, async () => /"[^"]*Mozilla Firefox": \("Navigator"/.test(windows()));
       const rates: string[] = [];

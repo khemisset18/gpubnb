@@ -1,0 +1,48 @@
+[  41.4s] agent linked, reports NVIDIA GeForce GTX 1650 driver 610.91
+[  48.9s] SCENARIO video, first time
+[  76.7s]   READY, the renter has an opening link
+[  99.9s]   leased card draws; Internet open, home network closed
+[ 121.7s]   desktop shown in a real browser after 21 s
+[ 164.5s]   Espace Vidéo GPUbnb: Firefox downloaded from Mozilla, checked and installed in 39 s
+[ 184.9s]   file of 30 MB received in 12.3 s; link: écran immobile · 67 ms · direct
+[ 185.9s]   file found whole on the disk of the renter
+[ 218.0s]   Firefox open; link: écran immobile · 8 ms · direct
+[ 236.2s]   cleaned, card released
+[ 236.5s]   space, guard and files erased, card rentable again
+[ 236.5s] SCENARIO audio, first time
+[ 260.2s]   READY, the renter has an opening link
+[ 284.5s]   leased card draws; Internet open, home network closed
+[ 303.9s]   desktop shown in a real browser after 18 s
+[ 345.3s]   Espace Audio GPUbnb: Firefox downloaded from Mozilla, checked and installed in 38 s
+[ 364.9s]   file of 30 MB received in 11.3 s; link: écran immobile · 80 ms · direct
+[ 365.9s]   file found whole on the disk of the renter
+[ 398.9s]   Firefox open; link: écran immobile · 8 ms · direct
+[ 426.3s]   cleaned, card released
+[ 427.6s]   space, guard and files erased, card rentable again
+[ 427.6s] SCENARIO cloud-desktop, first time
+[ 455.5s]   READY, the renter has an opening link
+[ 478.5s]   leased card draws; Internet open, home network closed
+[ 494.9s]   desktop shown in a real browser after 15 s
+[ 542.0s]   Espace Bureau GPUbnb: Firefox downloaded from Mozilla, checked and installed in 46 s
+[ 563.9s]   file of 30 MB received in 13.3 s; link: écran immobile · 113 ms · direct
+[ 564.9s]   file found whole on the disk of the renter
+[ 596.2s]   Firefox open; link: écran immobile · 4 ms · direct
+[ 616.4s]   cleaned, card released
+[ 620.7s]   space, guard and files erased, card rentable again
+[ 620.7s] SCENARIO creator, first time
+[ 650.3s]   READY, the renter has an opening link
+[ 673.8s]   leased card draws; Internet open, home network closed
+[ 691.4s]   desktop shown in a real browser after 16 s
+[ 731.0s]   Espace Création GPUbnb: Firefox downloaded from Mozilla, checked and installed in 38 s
+[ 753.4s]   file of 30 MB received in 13.3 s; link: écran immobile · 102 ms · direct
+[ 754.4s]   file found whole on the disk of the renter
+[ 785.8s]   Firefox open; link: écran immobile · 4 ms · direct
+[ 806.2s]   cleaned, card released
+[ 806.7s]   space, guard and files erased, card rentable again
+[ 806.7s] SCENARIO calculation right after VS Code
+[ 807.5s]   request accepted, session created
+[ 824.8s]   READY (proof computed on the card)
+[ 824.9s]   RUNNING, full five minutes granted
+[ 837.4s]   4096 additions computed on the GPU and verified (49152 bytes of GPU buffers)
+[ 849.6s]   cleaned, card released
+[ 849.6s] PASS: no payment, no deposit, every scenario released the card

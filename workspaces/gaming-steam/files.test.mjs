@@ -23,7 +23,7 @@ test('a file cut in any way arrives whole, and each piece is answered', async ()
   assert.equal(saved[0][0], 'Été.odt');
   assert.deepEqual(new Uint8Array(await saved[0][1].arrayBuffer()), data);
   assert.deepEqual(answers, ['a 40000\n', 'a 70000\n']);
-  assert.match(told.at(-1), /téléchargements de votre ordinateur/);
+  assert.equal(told.at(-1), '');
 });
 
 test('a failure or a lost link saves nothing, and the next file works', () => {

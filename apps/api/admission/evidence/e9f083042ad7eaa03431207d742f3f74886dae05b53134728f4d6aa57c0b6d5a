@@ -1,0 +1,138 @@
+{
+ "date": "2027-01-02",
+ "image": "ghcr.io/khemisset18/gpubnb-gaming@sha256:03883b7f9aaa987be18957a2c60efdfb8513cf010aa158cca4f37ec183fe18b8",
+ "sourceCommit": "1a01224aa928cd6d21e5031600d631acf0aa295f",
+ "gpu": "NVIDIA GeForce GTX 1650",
+ "driver": "610.91",
+ "vramMiB": 4096,
+ "script": "apps/api/test/physical/free-compute-two-accounts.ts developer (UPLOAD_KBIT=15000; DIRECT_LINK_LIB), in two runs: gaming, then video,audio,cloud-desktop,creator",
+ "scope": "local API, database, agent and browser all on the owner computer; two test accounts; direct link between two programs of the same computer; not over the Internet",
+ "runs": [
+  {
+   "space": "video",
+   "rental": "first, accepted by the owner",
+   "leasedCardDraws": true,
+   "internetOpen": true,
+   "homeNetworkClosed": true,
+   "spaceGuardAndFilesErased": true,
+   "cardReleased": true,
+   "browserSecondsToDesktop": 21,
+   "firefoxInstalledFromMozillaByClicksSeconds": 39,
+   "firefoxShown": true,
+   "link": "direct",
+   "answerMs": 8,
+   "file30MBReceivedByTheBrowserSeconds": 12.3,
+   "file30MBFoundWholeOnTheRentersDisk": true
+  },
+  {
+   "space": "audio",
+   "rental": "first, accepted by the owner",
+   "leasedCardDraws": true,
+   "internetOpen": true,
+   "homeNetworkClosed": true,
+   "spaceGuardAndFilesErased": true,
+   "cardReleased": true,
+   "browserSecondsToDesktop": 18,
+   "firefoxInstalledFromMozillaByClicksSeconds": 38,
+   "firefoxShown": true,
+   "link": "direct",
+   "answerMs": 8,
+   "file30MBReceivedByTheBrowserSeconds": 11.3,
+   "file30MBFoundWholeOnTheRentersDisk": true
+  },
+  {
+   "space": "cloud-desktop",
+   "rental": "first, accepted by the owner",
+   "leasedCardDraws": true,
+   "internetOpen": true,
+   "homeNetworkClosed": true,
+   "spaceGuardAndFilesErased": true,
+   "cardReleased": true,
+   "browserSecondsToDesktop": 15,
+   "firefoxInstalledFromMozillaByClicksSeconds": 46,
+   "firefoxShown": true,
+   "link": "direct",
+   "answerMs": 4,
+   "file30MBReceivedByTheBrowserSeconds": 13.3,
+   "file30MBFoundWholeOnTheRentersDisk": true
+  },
+  {
+   "space": "creator",
+   "rental": "first, accepted by the owner",
+   "leasedCardDraws": true,
+   "internetOpen": true,
+   "homeNetworkClosed": true,
+   "spaceGuardAndFilesErased": true,
+   "cardReleased": true,
+   "browserSecondsToDesktop": 16,
+   "firefoxInstalledFromMozillaByClicksSeconds": 38,
+   "firefoxShown": true,
+   "link": "direct",
+   "answerMs": 4,
+   "file30MBReceivedByTheBrowserSeconds": 13.3,
+   "file30MBFoundWholeOnTheRentersDisk": true
+  },
+  {
+   "space": "gaming",
+   "rental": "first, accepted by the owner",
+   "leasedCardDraws": true,
+   "internetOpen": true,
+   "homeNetworkClosed": true,
+   "spaceGuardAndFilesErased": true,
+   "cardReleased": true,
+   "browserSecondsToDesktop": 14,
+   "soundStarted": true,
+   "pictureFormat": "VP9",
+   "direct": {
+    "imagesPerSecond": [
+     53,
+     49,
+     46,
+     56,
+     53,
+     59,
+     58,
+     55
+    ],
+    "answerMs": [
+     22,
+     13,
+     7,
+     5,
+     4,
+     3,
+     8,
+     3
+    ],
+    "siteMegabytesAnHour": 4.0
+   },
+   "siteStopped21Seconds": {
+    "imagesPerSecond": [
+     58,
+     57,
+     56,
+     50,
+     58,
+     58,
+     57,
+     59,
+     52,
+     46
+    ]
+   },
+   "directLinkCutBackAfterSeconds": 3,
+   "rescueBySiteAfterSeconds": 2
+  }
+ ],
+ "otherAttempts": [
+  "first run, video: stopped at \"file on the disk\". The trial browser had written to the Downloads folder of the computer and not to the folder that the script read. The script now sets the folder before the browser starts; the image did not change."
+ ],
+ "notTested": [
+  "the \"save as\" window of Windows: the trial uses the plain download, because nobody can answer that window there",
+  "these spaces over the Internet or between two computers with this image",
+  "a real video or sound project with its export",
+  "Steam and its games with this image"
+ ],
+ "payments": 0,
+ "differenceWithPreviousImage": "same 609 packages with the same versions; only the page that receives files changed, and the text shown when a file is sent"
+}
