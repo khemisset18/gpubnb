@@ -28,13 +28,23 @@ pulseaudio --daemonize=yes --exit-idle-time=-1 -n --load="module-native-protocol
 keep() { while true; do "$@" >>"/tmp/$(basename "$1").log" 2>&1 || true; sleep 1; done; }
 keep gpubnb-sound-and-mouse &
 keep gpubnb-picture &
+# The bar at the bottom. In the Gaming space it stays under the windows: a game that fills the screen covers it.
+cp /usr/local/share/gpubnb-taskbar.tint2 /tmp/taskbar.tint2
+[ "${GPUBNB_SPACE:-gaming}" != gaming ] || sed -i 's/^panel_layer = .*/panel_layer = bottom/' /tmp/taskbar.tint2
+keep tint2 -c /tmp/taskbar.tint2 &
 # One image for every space with a screen: the owner's computer says which one was rented.
 if [ "${GPUBNB_SPACE:-gaming}" = gaming ]; then
   keep gpubnb-launcher &
   keep gpubnb-quiet-steam &
 else
+  # Every program offers this folder first; the window of the space sends what it holds to the renter's computer.
+  mkdir -p "$HOME/Enregistrer" "$HOME/.config/gtk-3.0"
+  for kind in DESKTOP DOWNLOAD TEMPLATES PUBLICSHARE DOCUMENTS MUSIC PICTURES VIDEOS; do printf 'XDG_%s_DIR="$HOME/Enregistrer"\n' "$kind"; done >"$HOME/.config/user-dirs.dirs"
+  echo 'enabled=False' >"$HOME/.config/user-dirs.conf"
+  echo "file://$HOME/Enregistrer Enregistrer" >"$HOME/.config/gtk-3.0/bookmarks"
+  keep gpubnb-files &
   # Several programs, Kdenlive among them, close at once without a session bus.
   keep dbus-run-session -- gpubnb-desk &
 fi
-printf 'ecran: 127.0.0.1:5901\nson: 127.0.0.1:5902\nsouris: 127.0.0.1:5903\nimage: 127.0.0.1:5904\n' >/tmp/liaisons
+printf 'ecran: 127.0.0.1:5901\nson: 127.0.0.1:5902\nsouris: 127.0.0.1:5903\nimage: 127.0.0.1:5904\nfichiers: 127.0.0.1:5905\n' >/tmp/liaisons
 exec websockify --web /usr/share/novnc --token-plugin TokenFile --token-source /tmp/liaisons 0.0.0.0:3000

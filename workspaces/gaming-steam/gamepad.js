@@ -19,6 +19,8 @@ const BUTTON_KEYS = Object.freeze([
   [11, 'KeyC'],      // R3
 ]);
 
+const TRIGGERS = Object.freeze([[7, 0], [6, 2]]); // RT: left click (fire), LT: right click (aim)
+
 function axis(value) {
   return Number.isFinite(value) ? Math.max(-1, Math.min(1, value)) : 0;
 }
@@ -61,7 +63,7 @@ export class WindowsNativeGamepadBridge {
     this.pointerButton = pointerButton;
     this.mouseRelative = mouseRelative;
     this.heldKeys = new Set();
-    this.triggerHeld = false;
+    this.triggersHeld = new Set();
     this.nextAimAt = null;
     this.lastAimPollAt = null;
     this.controllerIdentity = null;
@@ -91,9 +93,10 @@ export class WindowsNativeGamepadBridge {
     for (const code of next) {
       if (!this.heldKeys.has(code) && this.key(code, false)) this.heldKeys.add(code);
     }
-    const trigger = pressed(pad.buttons[7]);
-    if (trigger !== this.triggerHeld && this.pointerButton(0, !trigger)) {
-      this.triggerHeld = trigger;
+    for (const [index, button] of TRIGGERS) {
+      const held = pressed(pad.buttons[index]);
+      if (held === this.triggersHeld.has(button) || !this.pointerButton(button, !held)) continue;
+      if (held) this.triggersHeld.add(button); else this.triggersHeld.delete(button);
     }
     const x = axis(pad.axes[2]);
     const y = axis(pad.axes[3]);
@@ -125,9 +128,9 @@ export class WindowsNativeGamepadBridge {
     this.nextAimAt = null;
     this.lastAimPollAt = null;
     this.controllerIdentity = null;
-    if (this.triggerHeld) {
-      try { this.pointerButton(0, true); } catch {}
-      this.triggerHeld = false;
+    for (const button of this.triggersHeld) {
+      try { this.pointerButton(button, true); } catch {}
     }
+    this.triggersHeld.clear();
   }
 }

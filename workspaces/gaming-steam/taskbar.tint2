@@ -1,0 +1,41 @@
+# The bar at the bottom of the spaces with a desktop: one button for each open window, a click hides it or brings it back.
+rounded = 0
+border_width = 0
+background_color = #101820 100
+rounded = 6
+border_width = 0
+background_color = #2a3947 100
+rounded = 6
+border_width = 0
+background_color = #2bb673 100
+
+panel_items = T
+panel_size = 100% 40
+panel_position = bottom center horizontal
+panel_background_id = 1
+panel_padding = 6 4 6
+panel_dock = 0
+panel_layer = top
+wm_menu = 0
+strut_policy = follow_size
+autohide = 0
+
+taskbar_mode = single_desktop
+taskbar_padding = 0 0 6
+taskbar_background_id = 0
+task_text = 1
+task_icon = 1
+task_centered = 0
+task_maximum_size = 220 32
+task_padding = 8 2 8
+task_font = DejaVu Sans 10
+task_font_color = #f2f5f7 100
+task_background_id = 2
+task_active_font_color = #06130c 100
+task_active_background_id = 3
+task_iconified_font_color = #a9b7c3 100
+task_iconified_background_id = 2
+urgent_nb_of_blink = 0
+mouse_left = toggle_iconify
+mouse_middle = none
+mouse_right = none

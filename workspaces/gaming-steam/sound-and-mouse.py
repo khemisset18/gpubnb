@@ -2,6 +2,7 @@
 """Sound out, game mouse and settings in, for the page of the Gaming space (local ports only)."""
 import asyncio
 import ctypes
+import os
 
 RATE, CHANNELS, FRAME = 48000, 2, 960  # 20 ms
 FRAME_BYTES = FRAME * CHANNELS * 2
@@ -11,6 +12,8 @@ SILENCE, SILENT_FRAMES = bytes(FRAME_BYTES), 25  # after half a second without a
 MAX_WAITING = 16384  # on a slow link, skip sound rather than fall behind the picture
 MAX_STEP = 400
 SCREENS = {b"720": "1280x720", b"1080": "1920x1080"}
+BUTTONS = (1, 2, 3, 4, 5, 8, 9)  # 4 and 5 are the wheel, 8 and 9 the side buttons
+NAME = {"bureau": "Espace Bureau", "creation": "Espace Création"}.get(os.environ.get("GPUBNB_SPACE", ""), "Espace Gaming")
 
 
 class Sound:
@@ -75,7 +78,7 @@ class Mouse:
         if parts[0] == b"m":
             step = [max(-MAX_STEP, min(MAX_STEP, value)) for value in (first, second)]
             self.xtst.XTestFakeRelativeMotionEvent(self.display, *step, 0)
-        elif parts[0] == b"b" and 1 <= first <= 5:
+        elif parts[0] == b"b" and first in BUTTONS:
             self.xtst.XTestFakeButtonEvent(self.display, first, 1 if second else 0, 0)
         self.x11.XFlush(self.display)
 
@@ -90,6 +93,9 @@ async def main() -> None:
                 if kind == b"p" and value.isdigit():
                     writer.write(b"p " + value[:12] + b"\n")  # the page measures the round trip
                     continue
+                if kind == b"n":
+                    writer.write(f"n {NAME}\n".encode())
+                    continue
                 if kind == b"r" and value in SCREENS:
                     await (await asyncio.create_subprocess_exec("xrandr", "--size", SCREENS[value])).wait()
                     continue
@@ -100,7 +106,7 @@ async def main() -> None:
         except (ConnectionError, ValueError):
             pass
         finally:
-            for button in range(1, 4):
+            for button in (1, 2, 3, 8, 9):
                 device.apply(b"b %d 0" % button)
             writer.close()
 

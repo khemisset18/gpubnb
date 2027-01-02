@@ -649,7 +649,7 @@ class GatewaySupervisor:
         """Answers the page of a space with a screen that asks for a link without the relay; None: not offered here."""
         if runtime.workspace_slug not in gaming_space.SCREENS or not direct_link.available(self.config):
             return None
-        reply = b'{"offered":true}'
+        reply = b'{"offered":true,"files":true}'
         if method == "POST":
             reply = self.direct_links.answer(runtime.session_id, runtime.port, body)
         return 200, {"Content-Type": "application/json", "Cache-Control": "no-store"}, reply
