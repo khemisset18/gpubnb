@@ -1,0 +1,24 @@
+[  27.9s] agent linked, reports NVIDIA GeForce GTX 1650 driver 610.91
+[  34.4s] SCENARIO gaming, first time
+[  58.0s]   READY, the renter has an opening link
+[  81.1s]   leased card draws; Internet open, home network closed
+[  95.8s]   desktop shown in a real browser after 14 s
+[  96.1s]   menu: Width: 611 Map State: IsViewable
+[  97.0s]   free game shown after 0 s
+[ 119.0s]   game running: 53 images/s · 22 ms · direct | 49 images/s · 13 ms · direct | 46 images/s · 7 ms · direct | 56 images/s · 5 ms · direct | 53 images/s · 4 ms · direct | 59 images/s · 3 ms · direct | 58 images/s · 8 ms · direct | 55 images/s · 3 ms · direct | Images reçues par seconde et retard aller-retour. Format VP9.
+[ 139.0s]   site while playing: 4.0 MB an hour
+[ 160.2s]   site stopped for 21 s: 58 images/s · 3 ms · direct | 57 images/s · 9 ms · direct | 56 images/s · 9 ms · direct | 50 images/s · 17 ms · direct | 58 images/s · 6 ms · direct | 58 images/s · 8 ms · direct | 57 images/s · 7 ms · direct | 59 images/s · 6 ms · direct | 52 images/s · 5 ms · direct | 46 images/s · 12 ms · direct
+[ 174.0s]   direct link cut: back by itself after 3 s; sound: Couper le son
+[ 176.1s]   direct link impossible: rescue by the site after 2 s
+[ 179.2s]   direct link possible again: 36 images/s · 10 ms · direct
+[ 179.2s]   sound: Couper le son
+[ 196.2s]   cleaned, card released
+[ 200.4s]   space, guard and files erased, card rentable again
+[ 200.4s] SCENARIO video, first time
+[ 223.9s]   READY, the renter has an opening link
+[ 246.2s]   leased card draws; Internet open, home network closed
+[ 259.5s]   desktop shown in a real browser after 12 s
+[ 288.1s]   Espace Vidéo GPUbnb: Firefox downloaded from Mozilla, checked and installed in 26 s
+[ 306.2s]   file of 30 MB received in 10.2 s; link: écran immobile · 74 ms · direct
+Error: timeout: file on the disk
+[{"id":"cmyedmgv2000tic9c44892hzl","status":"RUNNING","preparationStep":"INTERACTIVE_WORKSPACE_CONNECTED","connectionMetadata":{"localPort":64273,"runtimeId":"essai-gpubnb-dev-000tic9c44892hzl","gatewayPath":"/workspace-gateway/cmyedmgv2000tic9c44892hzl"}},{"id":"cmyediwrb000micjcw9nn3pzh","status":"COMPLETED","preparationStep":"INTERACTIVE_WORKSPACE_CONNECTED","connectionMetadata":{}}]
