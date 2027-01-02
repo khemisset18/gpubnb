@@ -18,7 +18,7 @@
 import assert from 'node:assert/strict';
 import { execFile, execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { createHash, createHmac, randomBytes } from 'node:crypto';
-import { createWriteStream, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { createServer } from 'node:https';
 import { connect } from 'node:net';
@@ -326,8 +326,15 @@ try {
       inside('head -c 30000000 /dev/urandom > ~/Enregistrer/essai.bin');
       await sleep(7000); click(1054, 170);
       const sent = Date.now();
-      await until('file received', 60, async () => /essai\.bin.*téléchargements/.test(await page("document.querySelector('#etat').textContent")));
+      await until('file received', 60, async () => /essai\.bin.*arrivé/.test(await page("document.querySelector('#fichiers').textContent")));
       say(`  file of 30 MB received in ${((Date.now() - sent) / 1000).toFixed(1)} s; link: ${await measure()}`);
+      // The page's word is not enough: the file is looked for on the disk, as the renter does.
+      const disk = join(workdir, `files-${index}`); rmSync(disk, { recursive: true, force: true }); mkdirSync(disk);
+      await ask('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: disk });
+      await page("delete window.showSaveFilePicker; window.showSaveFilePicker = undefined; 1"); // nobody can answer a window of Windows here
+      await page("document.querySelector('#fichiers a').click()");
+      await until('file on the disk', 20, async () => existsSync(join(disk, 'essai.bin')) && statSync(join(disk, 'essai.bin')).size === 30_000_000);
+      say('  file found whole on the disk of the renter');
       await sleep(2000); click(689, 171);
       await until('Firefox shown', 60, async () => /"[^"]*Mozilla Firefox": \("Navigator"/.test(windows()));
       const rates: string[] = [];
