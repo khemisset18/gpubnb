@@ -44,6 +44,7 @@ jobs:
       - name: Install locked API dependencies
         working-directory: apps/api
         run: npm ci
+<<<<<<< HEAD
       - name: Start pinned SeaweedFS S3 server (real HTTP backend)
         shell: bash
         run: |
@@ -59,6 +60,25 @@ jobs:
             status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
               http://127.0.0.1:9000/ || true)
             if [ "$status" = "403" ] || [ "$status" = "200" ]; then
+=======
+      - name: Start S3-compatible MinIO
+        env:
+          MINIO_ROOT_USER: gpubnb-ci-access
+          MINIO_ROOT_PASSWORD: gpubnb-ci-secret-key
+        run: |
+          set -euo pipefail
+          MINIO_VERSION='RELEASE.2025-09-07T16-13-09Z'
+          MINIO_SHA256='7c5bd8512c6e966455b1d198209358b2d191c77a83ab377c4073281065fb855f'
+          MINIO_URL="https://github.com/minio/minio/releases/download/$MINIO_VERSION/minio.linux-amd64.$MINIO_VERSION"
+          curl --fail --location --retry 3 --retry-all-errors --output /tmp/gpubnb-minio "$MINIO_URL"
+          echo "$MINIO_SHA256  /tmp/gpubnb-minio" | sha256sum --check --strict
+          chmod 0755 /tmp/gpubnb-minio
+          mkdir -p /tmp/gpubnb-minio-data
+          /tmp/gpubnb-minio server /tmp/gpubnb-minio-data --address :9000 > /tmp/gpubnb-minio.log 2>&1 &
+          echo $! > /tmp/gpubnb-minio.pid
+          for _ in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:9000/minio/health/live >/dev/null; then
+>>>>>>> audit/pr299
               exit 0
             fi
             if ! docker ps --filter "name=^/gpubnb-s3$" --format '{{.ID}}' | grep -q .; then
@@ -67,7 +87,11 @@ jobs:
             fi
             sleep 1
           done
+<<<<<<< HEAD
           docker logs gpubnb-s3
+=======
+          cat /tmp/gpubnb-minio.log
+>>>>>>> audit/pr299
           exit 1
       - name: Real S3 put/get round trip
         working-directory: apps/api
@@ -89,7 +113,17 @@ jobs:
         run: npx tsx --test test/artifact-storage-migration-s3.integration.test.ts
       - name: SeaweedFS S3 diagnostics
         if: failure()
+<<<<<<< HEAD
         run: docker logs gpubnb-s3 || true
       - name: Stop SeaweedFS S3
         if: always()
         run: docker stop gpubnb-s3 || true
+=======
+        run: cat /tmp/gpubnb-minio.log 2>/dev/null || true
+      - name: Stop MinIO
+        if: always()
+        run: |
+          if [ -f /tmp/gpubnb-minio.pid ]; then
+            kill "$(cat /tmp/gpubnb-minio.pid)" 2>/dev/null || true
+          fi
+>>>>>>> audit/pr299

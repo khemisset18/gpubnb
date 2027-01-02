@@ -139,7 +139,11 @@ fn validate_local_console_session(
     Ok(())
 }
 
+<<<<<<< HEAD
 #[cfg(any(target_os = "windows", test))]
+=======
+#[cfg(any(windows, test))]
+>>>>>>> audit/pr299
 fn provider_process_contaminates_renter_session(
     renter_session_id: u32,
     provider_user_sid: &str,

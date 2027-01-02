@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 // URL publique de l’API vue par le navigateur.
 window.GPUBNB_API_URL = window.GPUBNB_API_URL || "/api";
 window.GPUBNB_GATEWAY_URL = window.GPUBNB_GATEWAY_URL || "http://localhost:3000";
@@ -11,6 +12,14 @@ if (window.location?.protocol === "https:") {
 }
 // END_PRIVATE_HTTPS_SAME_ORIGIN
 
+=======
+// URL publique de l’API vue par le navigateur. En production, le build garde
+// `/api` et génère un proxy Netlify vers GPUBNB_API_ORIGIN.
+window.GPUBNB_API_URL = window.GPUBNB_API_URL || "/api";
+// Le build remplace cette valeur de développement par GPUBNB_GATEWAY_ORIGIN
+// (ou GPUBNB_API_ORIGIN lorsque API et gateway partagent le même runtime).
+window.GPUBNB_GATEWAY_URL = window.GPUBNB_GATEWAY_URL || "http://localhost:3000";
+>>>>>>> audit/pr299
 window.GPUBNB_CONFIG = {
   apiBase: window.GPUBNB_API_URL,
   workspaceGatewayBase: window.GPUBNB_GATEWAY_URL,

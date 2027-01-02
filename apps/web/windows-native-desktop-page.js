@@ -136,7 +136,10 @@ export function mountWindowsNativeDesktop({
         if (client !== currentClient) return;
 
         if (state?.state === 'closed') {
+<<<<<<< HEAD
           resetProof();
+=======
+>>>>>>> audit/pr299
           if (stableStreamTimer !== null) {
             clearTimeoutFn(stableStreamTimer);
             stableStreamTimer = null;
@@ -163,10 +166,13 @@ export function mountWindowsNativeDesktop({
             if (client === currentClient && !stopped && !pageHidden) markRecovered();
           }, NATIVE_STABLE_STREAM_MS);
         }
+<<<<<<< HEAD
 
         if (state?.state === 'ready') proof?.observe(state, proofNow());
         else resetProof();
         showProof();
+=======
+>>>>>>> audit/pr299
 
         const label = {
           connecting: reconnectAttempt > 0 ? 'Reconnexion sécurisée…' : 'Connexion sécurisée…',
