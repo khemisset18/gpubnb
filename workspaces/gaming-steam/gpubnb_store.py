@@ -11,6 +11,8 @@ import os
 import re
 import shutil
 import subprocess
+import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -20,16 +22,17 @@ AGENT = "GPUbnb-space"
 HEXADECIMAL = re.compile(r"\b[0-9a-f]{64}\b", re.IGNORECASE)
 CHUNK = 1 << 20
 LARGEST_PAGE = 4 << 20
+TRIES, PAUSE_SECONDS = 12, 5  # an Internet line that is cut comes back: the file goes on where it stopped
 
 
 class StoreError(Exception):
     """Its text is shown to the renter."""
 
 
-def _open(url: str) -> Any:
+def _open(url: str, start: int = 0) -> Any:
     if not url.startswith("https://"):
         raise StoreError("Adresse non sécurisée : téléchargement refusé.")
-    answer = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": AGENT}), timeout=30)
+    answer = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": AGENT, **({"Range": f"bytes={start}-"} if start else {})}), timeout=30)
     if not answer.geturl().startswith("https://"):  # a mirror must be secure too
         answer.close()
         raise StoreError("Adresse non sécurisée : téléchargement refusé.")
@@ -120,22 +123,40 @@ def find(program: dict[str, Any], read: Callable[[str], str] = _text) -> list[tu
 
 
 def download(url: str, wanted: str, target: Path, tell: Callable[[int, int], None], stopped: Callable[[], bool],
-             room: int, opener: Callable[[str], Any] = _open) -> None:
-    partial, digest, done = target.with_suffix(".partiel"), hashlib.sha256(), 0
+             room: int, opener: Callable[[str, int], Any] = _open) -> None:
+    partial, digest, done, tries = target.with_suffix(".partiel"), hashlib.sha256(), 0, 0
     try:
-        with opener(url) as answer, open(partial, "wb") as output:
-            size = int(answer.headers.get("Content-Length") or 0)
-            if size > room:
-                raise StoreError("Pas assez de place dans votre espace pour ce logiciel.")
-            while piece := answer.read(CHUNK):
-                if stopped():
-                    raise StoreError("Installation annulée.")
-                done += len(piece)
-                if done > room:
-                    raise StoreError("Pas assez de place dans votre espace pour ce logiciel.")
-                output.write(piece)
-                digest.update(piece)
-                tell(done, size)
+        while True:
+            before = done
+            try:
+                with opener(url, done) as answer, open(partial, "ab") as output:
+                    if done and answer.status != 206:  # this site only gives whole files
+                        output.truncate(0)
+                        digest, done = hashlib.sha256(), 0
+                    size = done + int(answer.headers.get("Content-Length") or 0)
+                    if size > room:
+                        raise StoreError("Pas assez de place dans votre espace pour ce logiciel.")
+                    while piece := answer.read(CHUNK):
+                        if stopped():
+                            raise StoreError("Installation annulée.")
+                        done += len(piece)
+                        if done > room:
+                            raise StoreError("Pas assez de place dans votre espace pour ce logiciel.")
+                        output.write(piece)
+                        digest.update(piece)
+                        tell(done, size)
+                if done >= size:
+                    break
+                raise ConnectionError("cut")
+            except OSError as error:
+                refused = isinstance(error, urllib.error.HTTPError) and error.code < 500 and error.code != 429
+                tries = 1 if done > before else tries + 1
+                if refused or tries >= TRIES:
+                    raise
+                for _ in range(PAUSE_SECONDS):
+                    if stopped():
+                        raise StoreError("Installation annulée.") from error
+                    time.sleep(1)
         if digest.hexdigest() != wanted:
             raise StoreError("Le fichier reçu n'est pas celui de l'éditeur : il a été effacé.")
         partial.replace(target)

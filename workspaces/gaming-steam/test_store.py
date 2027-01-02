@@ -40,8 +40,32 @@ class StoreTest(unittest.TestCase):
     def get(self, data: bytes, wanted: str, room: int = 10**9, stopped: bool = False, size: int | None = None) -> Path:
         target = self.folder / "fichier"
         store.download("https://x/f", wanted, target, lambda _done, _size: None, lambda: stopped, room,
-                       lambda _url: Answer(data, size))
+                       lambda _url, _start: Answer(data, size))
         return target
+
+    def test_a_download_that_is_cut_goes_on_where_it_stopped(self) -> None:
+        data, asked, target = bytes(range(256)) * 40, [], self.folder / "fichier"
+        for whole in (False, True):  # some sites only give whole files
+            asked.clear()
+
+            def site(_url: str, start: int, whole: bool = whole) -> Answer:
+                asked.append(start)
+                if len(asked) == 2:
+                    raise TimeoutError
+                start = 0 if whole else start
+                answer = Answer(data[start:] if len(asked) > 2 else data[:3000], len(data) - start)
+                answer.status = 206 if start else 200
+                return answer
+
+            with mock.patch.object(store.time, "sleep"):
+                store.download("https://x/f", hashlib.sha256(data).hexdigest(), target, lambda _done, _size: None, lambda: False, 10**9, site)
+            self.assertEqual(target.read_bytes(), data)
+            self.assertEqual(asked, [0, 3000, 3000])
+            target.unlink()
+        with mock.patch.object(store.time, "sleep") as waited, self.assertRaises(store.StoreError):
+            store.download("https://x/f", SUM, target, lambda _done, _size: None, lambda: False, 10**9, mock.Mock(side_effect=TimeoutError))
+        self.assertEqual(waited.call_count, (store.TRIES - 1) * store.PAUSE_SECONDS)
+        self.assertEqual(list(self.folder.iterdir()), [])
 
     def test_only_the_publisher_s_own_file_is_kept(self) -> None:
         data = b"programme"
@@ -88,7 +112,7 @@ class StoreTest(unittest.TestCase):
         one, data = store.Store(listing, self.folder), archive()
         def install(wanted: str) -> None:
             with mock.patch.object(store, "find", return_value=[("https://x/outil.tar.xz", wanted)]), \
-                    mock.patch.object(store.download, "__defaults__", (lambda _url: Answer(data),)):
+                    mock.patch.object(store.download, "__defaults__", (lambda _url, _start: Answer(data),)):
                 one.install(program, lambda *_told: None, lambda: False, lambda: 10**9)
         with self.assertRaises(store.StoreError):
             install(SUM)
