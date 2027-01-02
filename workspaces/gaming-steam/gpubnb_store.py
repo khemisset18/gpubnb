@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import urllib.request
+import zipfile
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
@@ -88,7 +89,25 @@ def _folder(source: dict[str, str], read: Callable[[str], str]) -> list[tuple[st
     return files
 
 
-SOURCES = {"github": _github, "mozilla": _mozilla, "folder": _folder}
+def _page(source: dict[str, str], read: Callable[[str], str]) -> list[tuple[str, str]]:
+    """One page that names the file, then gives its sum on the same line of a table, and its address."""
+    page = read(source["base"])
+    name = _newest(re.findall(source["file"], page))
+    row = re.search(re.escape(name) + r"</button>(.{0,400}?)</tr>", page, re.DOTALL)
+    sums = HEXADECIMAL.findall(row[1]) if row else []
+    address = re.search(r'href="(https://[^"]*/' + re.escape(name) + ')"', page)
+    if len(sums) != 1 or not address:
+        raise StoreError("L'éditeur ne donne pas l'empreinte de ce fichier : téléchargement refusé.")
+    return [(address[1], sums[0].lower())]
+
+
+def _several(source: dict[str, Any], read: Callable[[str], str]) -> list[tuple[str, str]]:
+    """A program and what it needs to run, each from its own publisher."""
+    return [file for part in source["all"] for file in SOURCES[part["kind"]](part, read)]
+
+
+SOURCES: dict[str, Callable[..., list[tuple[str, str]]]] = {
+    "github": _github, "mozilla": _mozilla, "folder": _folder, "page": _page, "several": _several}
 
 
 def find(program: dict[str, Any], read: Callable[[str], str] = _text) -> list[tuple[str, str]]:
@@ -138,11 +157,23 @@ def unpack(file: Path, folder: Path) -> None:
     if file.name.endswith(".AppImage"):
         file.chmod(0o755)
         _run(str(file), "--appimage-extract", folder=folder)
+    elif file.name.endswith(".deb"):
+        _run("dpkg-deb", "-x", str(file), str(folder), folder=folder)
+    elif file.name.endswith(".zip"):
+        with zipfile.ZipFile(file) as pack:  # it keeps every name inside the folder, but not the right to run
+            for entry in pack.infolist():
+                path = Path(pack.extract(entry, folder))
+                if entry.external_attr >> 16 & 0o100 and path.is_file():
+                    path.chmod(0o755)
     elif ".tar." in file.name:
         _run("tar", "-xf", str(file), "--no-same-owner", "--no-same-permissions", folder=folder)
         for package in sorted(folder.rglob("*.deb")):
             _run("dpkg-deb", "-x", str(package), str(folder), folder=folder)
             package.unlink()
+    elif "." not in file.name:  # the program itself, alone
+        (folder / "programme").mkdir()
+        shutil.copy2(file, folder / "programme" / "programme")
+        (folder / "programme" / "programme").chmod(0o755)
     else:
         raise StoreError("Ce logiciel n'a pas pu être préparé.")
 
@@ -157,13 +188,23 @@ class Store:
 
     def command(self, program: dict[str, Any]) -> list[str] | None:
         """How to open it, once it is installed."""
+        if program["open"].startswith("/"):  # a tool of the space itself
+            return [program["open"], *program.get("options", [])]
+
+        def found(value: str) -> str:
+            """What a program is told of its own files: their folder names its version."""
+            if not value.startswith("glob:"):
+                return value
+            return next((found.as_uri() if found.suffix == ".html" else str(found)
+                         for found in sorted((self.home / program["id"]).glob(value[5:]))), "")
+
         for path in sorted((self.home / program["id"]).glob(program["open"])):
             if path.is_file() and os.access(path, os.X_OK):
                 # Mozilla's programs: the space allows namespaces (Steam) but not chroot, so they use their sandbox without them.
-                settings = [f"{name}={value}" for name, value in program.get("env", {}).items()]
+                settings = [f"{name}={found(value)}" for name, value in program.get("env", {}).items()]
                 if path.name == "AppRun":  # what an AppImage that runs unpacked is told of its own place: Krita needs it
                     settings.append(f"APPDIR={path.parent}")
-                return [*(["env", *settings] if settings else []), str(path), *program.get("options", [])]
+                return [*(["env", *settings] if settings else []), str(path), *map(found, program.get("options", []))]
         return None
 
     def install(self, program: dict[str, Any], tell: Callable[[str, int, int], None], stopped: Callable[[], bool],

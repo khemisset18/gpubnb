@@ -18,7 +18,8 @@ def candidate(address: str, kind: str = "host", more: str = "") -> str:
 
 
 def supervisor(allowed: object) -> GatewaySupervisor:
-    one = GatewaySupervisor(SimpleNamespace(), object(), "m", {direct_link.SETTING: allowed})
+    one = GatewaySupervisor(SimpleNamespace(), object(), "m", {
+        direct_link.SETTING: allowed, "workspaceImages": {"gaming": "ghcr.io/khemisset18/gpubnb-gaming@sha256:" + "7" * 64}})
     one.direct_links = SimpleNamespace(answer=lambda session, port, body: json.dumps([session, port, body.decode()]).encode())
     return one
 
@@ -60,7 +61,7 @@ class DirectLinkTest(unittest.TestCase):
         for refused in (False, None, "true", 1):
             assert supervisor(refused)._direct_link(game, "GET", b"") is None
         allowed = supervisor(True)
-        assert allowed._direct_link(Runtime("s", "c", "p", "v", "n", 4000), "POST", b"x") is None
+        assert allowed._direct_link(Runtime("s", "c", "p", "v", "n", 4000, "api"), "POST", b"x") is None
         assert allowed._direct_link(game, "GET", b"")[2] == b'{"offered":true,"files":true}'
         assert allowed._direct_link(game, "POST", b"x")[2] == b'["s", 4000, "x"]'
 

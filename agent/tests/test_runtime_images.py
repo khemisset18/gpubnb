@@ -14,6 +14,7 @@ from gpubnb_agent.runtime_images import (
     DEFAULT_MOBILE_IMAGE,
     DEFAULT_SECURITY_LAB_IMAGE,
     DEFAULT_VIDEO_IMAGE,
+    relay_image,
     workspace_image,
 )
 
@@ -216,13 +217,17 @@ class RuntimeImageDefaultsTests(unittest.TestCase):
 
     def test_the_spaces_with_a_screen_share_the_gaming_image(self):
         shared, own = "ghcr.io/x/gpubnb-gaming@sha256:" + "7" * 64, "ghcr.io/x/gpubnb-gaming@sha256:" + "8" * 64
-        for slug in ("cloud-desktop", "creator", "video", "audio"):
+        for slug in ("cloud-desktop", "creator", "video", "audio", "developer", "data", "ai", "security-lab", "mobile", "cad"):
             self.assertEqual(workspace_image({"workspaceImages": {"gaming": shared}}, slug), shared)
             self.assertEqual(workspace_image({"workspaceImages": {"gaming": shared, slug: own}}, slug), own)
         studio = "ghcr.io/x/gpubnb-studio@sha256:" + "9" * 64
-        for slug, image in (("video", shared), ("audio", shared), ("data", studio)):
-            self.assertEqual(workspace_image({"workspaceImages": {"gaming": shared, slug: studio}}, slug), image)
-        self.assertEqual(workspace_image({"workspaceImages": {"gaming": shared}}, "cad"), DEFAULT_CAD_IMAGE)
+        for slug in ("video", "audio", "data", "ai", "security-lab"):
+            self.assertEqual(workspace_image({"workspaceImages": {"gaming": shared, slug: studio}}, slug), shared)
+            self.assertEqual(workspace_image({"workspaceImages": {slug: studio}}, slug), studio)
+        editor = "ghcr.io/x/gpubnb-developer@sha256:" + "6" * 64
+        config = {"workspaceImages": {"gaming": shared, "developer": editor}}
+        self.assertEqual((workspace_image(config, "developer"), relay_image(config)), (shared, editor))
+        self.assertEqual(relay_image({}), DEFAULT_DEVELOPER_IMAGE)
 
     def test_explicit_gaming_pin_remains_supported(self):
         explicit = "gpubnb-gaming-workspace@sha256:" + ("7" * 64)

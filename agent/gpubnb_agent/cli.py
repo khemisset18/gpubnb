@@ -46,7 +46,7 @@ from .storage import (
     config_dir, fingerprint, generate_key, key_path, load_config, load_key,
     log_path, pid_path, public_key, save_config,
 )
-from .runtime_images import DEFAULT_DEVELOPER_IMAGE, assert_admitted_image, workspace_image
+from .runtime_images import DEFAULT_DEVELOPER_IMAGE, assert_admitted_image, relay_image, workspace_image
 from .runtime_cleanliness import inspect_runtime_cleanliness
 
 DEFAULT_API = "https://gpubnb.netlify.app/api"
@@ -477,7 +477,7 @@ def heartbeat_loop(
     key = load_key()
     interval = max(5, min(60, int(config.get("intervalSeconds", 10))))
     failures = 0
-    developer_image = workspace_image(config, "developer")
+    developer_image = relay_image(config)
     job_thread: threading.Thread | None = None
     diagnostic_thread: threading.Thread | None = None
     compute_stop = threading.Event()

@@ -111,6 +111,9 @@ class StoreTest(unittest.TestCase):
         for program in programs:
             with self.subTest(program["id"]):
                 self.assertTrue(all(program[name] for name in ("name", "what", "publisher", "licence", "spaces", "open")))
+                self.assertEqual(program["source"]["kind"] == "image", program["open"].startswith("/"))
+                if program["source"]["kind"] == "image":
+                    continue
                 self.assertIn(program["source"]["kind"], store.SOURCES)
                 self.assertTrue(program["source"].get("base", "https://").startswith("https://"))
 

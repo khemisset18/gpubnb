@@ -17,7 +17,8 @@ from .gaming_seccomp import PROFILE
 from .platform_info import gpu_inventory
 
 # What the renter rented, and the window the shared image then opens.
-SCREENS = {"gaming": "gaming", "cloud-desktop": "bureau", "creator": "creation", "video": "video", "audio": "audio"}
+SCREENS = {"gaming": "gaming", "cloud-desktop": "bureau", "creator": "creation", "video": "video", "audio": "audio",
+           "developer": "code", "data": "donnees", "ai": "ia", "security-lab": "securite", "mobile": "mobile", "cad": "plans"}
 GAMING_IMAGE = re.compile(r"^ghcr\.io/(?:khemisset18|gpubnb)/gpubnb-gaming@sha256:[a-f0-9]{64}$")
 GUARD_PREFIX = "gpubnb-guard-"
 EGRESS_PREFIX = "gpubnb-workspace-egress-"

@@ -169,7 +169,7 @@ test('without an admitted VS Code image nothing is offered and nothing is reserv
 test('each other work space prepares its own admitted image, needs the owner once, and gives the card back', { skip }, () => rental(async c => {
   const registry = fixtureRegistry(new EvidenceStore()), { engines, images } = registry.profiles.OPEN, lab = registry.profiles.EXPERIMENTAL;
   const editor = engines.find(row => row.workspace === 'developer')!, image = images.find(row => row.workspace === 'developer')!;
-  const spaces = ['data', 'ai', 'video', 'audio', 'security-lab', 'gaming', 'cloud-desktop', 'creator'];
+  const spaces = ['data', 'ai', 'video', 'audio', 'security-lab', 'gaming', 'cloud-desktop', 'creator', 'mobile', 'cad'];
   for (const workspace of spaces) {
     lab.engines.push({ ...editor, id: `lab-${workspace}`, workspace });
     // One image serves them all, as in the real registry.
@@ -179,18 +179,16 @@ test('each other work space prepares its own admitted image, needs the owner onc
   assert.deepEqual((await c.call('GET', '/staging/free-rental-requests', c.s.renter.id)).body.spaces, ['compute', ...spaces]);
   assert.equal((await c.decide((await c.ask('developer')).body.id)).status, 409);
   await c.db.freeGpuRentalRequest.deleteMany({ where: { status: 'PENDING', listingId: c.s.listing.id } });
-  for (const [index, space] of spaces.entries()) {
+  for (const space of spaces) {
     const asked = (await c.ask(space)).body;
-    // The first space and Gaming, which uses the owner's Internet connection, each need the owner.
-    const internet = ['gaming', 'cloud-desktop', 'creator', 'video', 'audio'].includes(space);
-    const byHand = !index || internet;
-    assert.equal(asked.status, byHand ? 'PENDING' : 'ACCEPTED', `${space} ${JSON.stringify(asked)}`);
-    const { body } = byHand ? await c.decide(asked.id) : { body: asked };
+    // Every space uses the owner's Internet connection, so the owner says yes to each of them.
+    assert.equal(asked.status, 'PENDING', `${space} ${JSON.stringify(asked)}`);
+    const { body } = await c.decide(asked.id);
     assert.equal(body.status, 'ACCEPTED', `${space} ${JSON.stringify(body)}`);
     const row = await c.session(body.bookingId);
     assert.deepEqual(row.job!.parameters, { workspaceSlug: space, timeoutSeconds: 1200 });
     assert.equal(row.admissionDecision!.imageDigest, image.digest);
-    assert.equal((row.resourceLimits as { networkAccess: string }).networkAccess, internet ? 'RESTRICTED' : 'NONE');
+    assert.equal((row.resourceLimits as { networkAccess: string }).networkAccess, 'RESTRICTED');
     const [mine] = (await c.call('GET', '/staging/free-rental-requests', c.s.renter.id)).body.requests;
     assert.deepEqual([mine.space, mine.session.id], [space, row.id]);
     assert.equal(await c.holder(), row.id);

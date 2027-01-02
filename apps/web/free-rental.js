@@ -55,23 +55,26 @@ const errors = {
 const statusLabel = {
   PENDING:'En attente du propriétaire', ACCEPTED:'Acceptée', REFUSED:'Refusée',
 };
-const spaceLabel = { developer:'VS Code (programmer)', ai:'Intelligence artificielle', data:'Données et graphiques',
-  video:'Vidéo (montage)', audio:'Audio (son, musique)', 'security-lab':'Laboratoire de sécurité', gaming:'Jeux',
-  'cloud-desktop':'Bureau (Internet, textes, tableaux)', creator:'Création (images, 3D, vidéo, son)', compute:'Calcul simple' };
+const spaceLabel = { developer:'Code (programmer)', ai:'Intelligence artificielle', data:'Données (calculs, graphiques)',
+  video:'Vidéo (montage)', audio:'Audio (son, musique)', 'security-lab':'Sécurité (étudier des fichiers)', gaming:'Jeux',
+  'cloud-desktop':'Bureau (Internet, textes, tableaux)', creator:'Création (images, 3D, vidéo, son)',
+  mobile:'Mobile (applications Android)', cad:'Plans 3D (dessin, impression 3D)', compute:'Calcul simple' };
 const spaceNote = {
-  developer:'Un éditeur VS Code avec la carte graphique, pour écrire vos programmes.',
-  ai:'Entraînez une petite IA sur la carte graphique, avec un exemple prêt à lancer.',
-  data:'Python pour analyser des données et dessiner des graphiques. Utilise le processeur.',
+  developer:'VSCodium, DBeaver, Firefox et un terminal avec Git, Python et C, pour écrire vos programmes. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
+  ai:'Jan, KoboldCpp, JupyterLab et VSCodium, pour discuter avec une IA qui calcule sur la carte graphique. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
+  data:'JupyterLab, LibreOffice, DBeaver et VSCodium, pour analyser des données et dessiner des graphiques. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   video:'Kdenlive, Shotcut, OpenShot, LosslessCut, Audacity, GIMP et Firefox pour monter vos vidéos. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   audio:'Audacity, MuseScore, Hydrogen, Sonic Visualiser et Firefox pour le son et la musique. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
-  'security-lab':'Analyse de trafic, de fichiers et de programmes que vous apportez. Utilise le processeur.',
+  'security-lab':'Ghidra, Cutter, ImHex et CyberChef, pour étudier des fichiers et des programmes que vous apportez. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   gaming:'Un bureau de jeu avec la carte graphique et un jeu libre. Vous pouvez y installer Steam vous-même, avec votre compte et vos jeux (moins de 5 Go par jeu).',
   'cloud-desktop':'Un bureau avec Firefox, LibreOffice, OnlyOffice, Thunderbird, Draw.io et GIMP. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   creator:'Blender, Krita, GIMP, FreeCAD, Audacity, Shotcut, Kdenlive et Firefox, avec la carte graphique pour la 3D. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
+  mobile:'Android Studio et VSCodium, pour créer des applications Android. Sans émulateur de téléphone. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
+  cad:'FreeCAD, UltiMaker Cura et Blender, pour dessiner des pièces et préparer une impression 3D. Chaque logiciel s’installe d’un clic depuis le site de son éditeur.',
   compute:'Un calcul de vérification sur la carte graphique, sans programme à écrire.',
 };
-const usesInternet = space => ['gaming', 'cloud-desktop', 'creator', 'video', 'audio'].includes(space);
 const opensEditor = space => Boolean(space) && space !== 'compute';
+const usesInternet = opensEditor;  // every space with a screen
 const sessionLabel = {
   PREPARING:'Le GPU se prépare (environ une minute).', READY:'Le GPU est prêt.', RUNNING:'Session en cours.',
   STOP_REQUESTED:'Arrêt et nettoyage en cours.', STOPPING:'Arrêt et nettoyage en cours.',

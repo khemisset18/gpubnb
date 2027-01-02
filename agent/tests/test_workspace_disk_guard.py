@@ -49,7 +49,7 @@ class DiskGuardTests(unittest.TestCase):
         self.assertEqual(limit(100, 300), 100)
         self.assertEqual(limit(100, 85), 55)
         self.assertEqual(limit(100, 12), 10)
-        self.assertEqual(limit(100, 300, "developer"), 10)
+        self.assertEqual(limit(100, 300, "compute"), 10)
         for wrong in (None, True, "100", -5, 0, 1.5, 10**9):
             self.assertEqual(limit(wrong, 300), 10)
 

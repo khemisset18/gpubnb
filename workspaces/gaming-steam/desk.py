@@ -16,7 +16,9 @@ from gpubnb_files import PORT, saved
 from gpubnb_store import Store, StoreError
 
 BACKGROUND, CARD, TEXT, SOFT, ACCENT = "#101820", "#1a2530", "#f2f5f7", "#a9b7c3", "#2bb673"
-TITLES = {"bureau": "Espace Bureau", "creation": "Espace Création", "video": "Espace Vidéo", "audio": "Espace Audio"}
+TITLES = {"bureau": "Espace Bureau", "creation": "Espace Création", "video": "Espace Vidéo", "audio": "Espace Audio",
+          "code": "Espace Code", "donnees": "Espace Données", "ia": "Espace IA", "securite": "Espace Sécurité",
+          "mobile": "Espace Mobile", "plans": "Espace Plans 3D"}
 SPACE = os.environ.get("GPUBNB_SPACE", "bureau")
 SPACE_MB = int(os.environ.get("GPUBNB_SPACE_MB", 10 * 1024))  # the owner's computer stops the space beyond
 KEEP_MB = 500  # unpacking and the renter's own files need room too
@@ -165,7 +167,7 @@ def show() -> None:
             text.configure(text=program["what"], fg=SOFT)
         button.configure(text="Annuler" if busy else "Ouvrir" if here else "Installer",
                          state="normal" if busy or here or working is None else "disabled")
-        if here and not busy:
+        if here and not busy and not program["open"].startswith("/"):
             bin_.pack(side="right", padx=(0, 8))
         else:
             bin_.pack_forget()
