@@ -53,6 +53,11 @@ def names(container: str) -> tuple[str, str]:
     return f"{GUARD_PREFIX}{suffix}", f"{EGRESS_PREFIX}{suffix}"
 
 
+# Cloudflare, then Quad9. The one of Docker Desktop lost every second first question: a site took 4 to 8 seconds to be
+# found, and programs gave up. It also keeps the names of the owner's own network out of the space.
+NAME_SERVERS = ("1.1.1.1", "9.9.9.9")
+
+
 def launch(docker: Callable[..., Any], container: str, volume: str, internal_network: str, image: str,
            gpu_uuids: list[str] | None, installed: list[dict[str, Any]] | None = None, storage_bytes: int = 10 * 2**30,
            workspace_slug: str = "gaming") -> None:
@@ -62,6 +67,7 @@ def launch(docker: Callable[..., Any], container: str, volume: str, internal_net
     docker(["run", "-d", "--name", guard, "--network", egress, "--read-only", "--cap-drop=ALL", "--cap-add=NET_ADMIN",
             "--security-opt=no-new-privileges", "--user=0:0", "--init", "--pids-limit=32", "--memory=64m", "--cpus=0.25",
             "--sysctl=net.ipv6.conf.all.disable_ipv6=1", "--tmpfs=/tmp:rw,noexec,nosuid,size=1m",
+            *(f"--dns={server}" for server in NAME_SERVERS),
             "--entrypoint", "gpubnb-network-guard", image], timeout=60)
     # The relay reaches the space by its usual name, through the guard's network.
     docker(["network", "connect", "--alias", container, internal_network, guard])

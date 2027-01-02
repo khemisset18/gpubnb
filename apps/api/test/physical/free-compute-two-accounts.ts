@@ -269,7 +269,8 @@ try {
     const container = () => execFileSync('docker', ['ps', '--filter', 'name=^essai-gpubnb-dev-', '--format', '{{.Names}}'], { encoding: 'utf8' }).split(/\s+/).find(name => name && !name.includes('proxy'))!;
     const reach = (target: string) => inside(`timeout 4 bash -c '</dev/tcp/${target}' 2>/dev/null && echo open || echo closed`);
     assert.match(inside('DISPLAY=:1 glxinfo -B | grep "renderer string"'), /D3D12 \(NVIDIA/);
-    assert.equal(reach('store.steampowered.com/443'), 'open');
+    // The owner's own line may be down for a moment: it is asked again, and said.
+    for (let turn = 1; reach('store.steampowered.com/443') !== 'open'; turn += 1) { assert.ok(turn < 8, 'no Internet in the space'); say(`  no Internet yet (${turn})`); await sleep(5000); }
     for (const target of ['host.docker.internal/445', '172.17.0.1/80', '192.168.1.1/80', '192.168.1.254/80', '169.254.169.254/80']) assert.equal(reach(target), 'closed', target);
     say('  leased card draws; Internet open, home network closed');
     rmSync(join(workdir, `chrome-${index}`), { recursive: true, force: true }); // a new renter: nothing is remembered

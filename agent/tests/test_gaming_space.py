@@ -53,6 +53,7 @@ class GamingSpaceTests(unittest.TestCase):
             self.assertFalse(any("docker.sock" in part for part in command))
             self.assertLessEqual({part for part in command if part.startswith(("--volume=", "-v"))}, {"--volume=/usr/lib/wsl:/usr/lib/wsl:ro"})
         self.assertIn("--cap-add=NET_ADMIN", guard)
+        self.assertEqual([part for part in guard if part.startswith("--dns")], ["--dns=1.1.1.1", "--dns=9.9.9.9"])
         self.assertFalse(any("cap-add" in part for part in space))
 
     def test_the_card_is_given_only_when_it_is_the_leased_one_and_alone(self) -> None:
