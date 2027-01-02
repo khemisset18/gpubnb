@@ -52,11 +52,12 @@ export async function openDirect(onLost) {
     else if (peer.connectionState === 'disconnected') resting = setTimeout(lose, 5000);
   });
   // A channel that ends without this page closing it means that the link is ending: no need to wait for more.
+  // Except for the files: the picture goes on without them.
   const open = name => {
     const one = peer.createDataChannel(name), close = one.close.bind(one);
     let wanted = false;
     one.close = () => { wanted = true; close(); };
-    one.addEventListener('close', () => { if (!wanted) lose(); });
+    one.addEventListener('close', () => { if (!wanted && name !== 'fichiers') lose(); });
     return one;
   };
   return { open, end: lose, get usable() { return !lost && peer.connectionState === 'connected'; } };

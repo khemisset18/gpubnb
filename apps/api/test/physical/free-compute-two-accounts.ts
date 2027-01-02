@@ -313,14 +313,20 @@ try {
       const windows = () => inside('DISPLAY=:1 xwininfo -root -tree');
       const title = space === 'creator' ? 'Espace Création GPUbnb' : 'Espace Bureau GPUbnb';
       await until('list of programs', 30, async () => windows().includes(title));
-      click(689, 161);
+      click(689, 171);
       const notice = await until('notice', 10, async () => /"Installer Firefox".*?(\d+)x(\d+)\+\d+\+\d+\s+\+(\d+)\+(\d+)/.exec(windows()));
       const [, width, height, left, top] = notice.map(Number);
       const asked = Date.now();
       click(left! + Math.round(width! * 0.35), top! + height! - 22);
       await until('Firefox installed', 180, async () => inside('ls ~/logiciels 2>/dev/null; true').split(/\s+/).includes('firefox'));
       say(`  ${title}: Firefox downloaded from Mozilla, checked and installed in ${Math.round((Date.now() - asked) / 1000)} s`);
-      await sleep(2000); click(689, 161);
+      // A file saved in the space reaches the renter's browser, by the button beside its name, and the picture goes on.
+      inside('head -c 30000000 /dev/urandom > ~/Enregistrer/essai.bin');
+      await sleep(7000); click(1054, 170);
+      const sent = Date.now();
+      await until('file received', 60, async () => /essai\.bin.*téléchargements/.test(await page("document.querySelector('#etat').textContent")));
+      say(`  file of 30 MB received in ${((Date.now() - sent) / 1000).toFixed(1)} s; link: ${await measure()}`);
+      await sleep(2000); click(689, 171);
       await until('Firefox shown', 60, async () => /"[^"]*Mozilla Firefox": \("Navigator"/.test(windows()));
       const rates: string[] = [];
       for (let second = 0; second < 20; second += 1) { await sleep(1000); rates.push(await measure()); }

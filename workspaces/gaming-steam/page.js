@@ -142,6 +142,7 @@ function openParcels() {
     },
   });
   own.onopen = () => own.send(encoder.encode('h\n'));
+  own.onclose = () => setTimeout(() => { if (own === parcels && (direct?.usable || relayed)) openParcels(); }, 5000);
   own.onmessage = event => { silence.hear(); parcel.push(new Uint8Array(event.data)); };
 }
 function sendMouse(kind, first, second) {
