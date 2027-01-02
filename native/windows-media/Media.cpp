@@ -6,6 +6,7 @@
 #include <devpkey.h>
 #include <d3d11.h>
 #include <dxgi1_2.h>
+#include <dxgi1_5.h>
 #include <nvEncodeAPI.h>
 #include <wrl/client.h>
 
@@ -237,7 +238,6 @@ bool RefreshMatches(const DisplayTarget& target, uint32_t expectedHz)
 
 HRESULT FindDisplayTarget(
     const GUID& expectedContainerId,
-    const LUID& expectedAdapterLuid,
     uint32_t expectedRefreshHz,
     DisplayTarget* target)
 {
@@ -289,7 +289,6 @@ HRESULT FindDisplayTarget(
         for (const auto& path : paths)
         {
             if ((path.flags & DISPLAYCONFIG_PATH_ACTIVE) == 0 ||
-                !LuidEqual(path.targetInfo.adapterId, expectedAdapterLuid) ||
                 path.targetInfo.rotation != DISPLAYCONFIG_ROTATION_IDENTITY)
             {
                 continue;
@@ -497,13 +496,13 @@ HRESULT FindDxgiOutput(
             return hr;
         }
 
-        DXGI_ADAPTER_DESC1 adapterDesc = {};
-        hr = candidateAdapter->GetDesc1(&adapterDesc);
-        if (FAILED(hr) || !LuidEqual(adapterDesc.AdapterLuid, target.adapterLuid))
-        {
-            continue;
-        }
-
+        // The DisplayConfig target/source adapter identity for an indirect
+        // display is not a safe pre-filter for DXGI output enumeration. The
+        // exact GPUbnb monitor was already proven by its nonce-derived
+        // ContainerId, and its GDI source name is session-unique. Enumerate
+        // every DXGI adapter and select the output by that exact GDI name, then
+        // return the owning adapter so DuplicateOutput receives a D3D device
+        // created on the adapter to which the output is actually connected.
         for (UINT outputIndex = 0;; ++outputIndex)
         {
             ComPtr<IDXGIOutput> candidateOutput;
@@ -565,6 +564,19 @@ private:
     IDXGIOutputDuplication* duplication_ = nullptr;
     bool acquired_ = false;
 };
+
+HRESULT DuplicateOutputCompat(IDXGIOutput1* output, ID3D11Device* device, IDXGIOutputDuplication** duplication)
+{
+    if (output == nullptr || device == nullptr || duplication == nullptr) return E_POINTER;
+    ComPtr<IDXGIOutput5> output5;
+    HRESULT hr = output->QueryInterface(IID_PPV_ARGS(&output5));
+    if (SUCCEEDED(hr)) {
+        const DXGI_FORMAT format = DXGI_FORMAT_B8G8R8A8_UNORM;
+        hr = output5->DuplicateOutput1(device, 0, 1, &format, duplication);
+        if (SUCCEEDED(hr)) return hr;
+    }
+    return output->DuplicateOutput(device, duplication);
+}
 
 HRESULT CreateCaptureDevice(
     IDXGIAdapter1* adapter,
@@ -996,13 +1008,18 @@ HRESULT BuildPersistentSession(
     DisplayTarget display;
     hr = FindDisplayTarget(
         ContainerIdFromNonce(request.DisplayNonce),
-        request.RenderAdapterLuid,
         request.RefreshHz,
         &display);
     if (FAILED(hr))
     {
         return RecordMediaFailure(GPUBNB_MEDIA_STAGE_DISPLAY, hr);
     }
+    // The display-path adapter is not the preferred IddCx render adapter.
+    // ContainerId is the exact GPUbnb monitor identity; keep exact NVIDIA
+    // identity as an independent proof and use the actual path adapter for DXGI.
+    SetMediaProofFlags(
+        GPUBNB_MEDIA_PROOF_EXACT_GPU |
+        GPUBNB_MEDIA_PROOF_DISPLAY_FOUND);
 
     ComPtr<IDXGIAdapter1> adapter;
     ComPtr<IDXGIOutput1> output;
@@ -1024,9 +1041,7 @@ HRESULT BuildPersistentSession(
         return RecordMediaFailure(GPUBNB_MEDIA_STAGE_D3D11, hr);
     }
 
-    hr = output->DuplicateOutput(
-        session->device.Get(),
-        &session->duplication);
+    hr = DuplicateOutputCompat(output.Get(), session->device.Get(), &session->duplication);
     if (FAILED(hr))
     {
         return RecordMediaFailure(GPUBNB_MEDIA_STAGE_DUPLICATION, hr);
@@ -1082,13 +1097,14 @@ HRESULT __stdcall GPUbnbProbeMediaFrame(
     DisplayTarget display;
     hr = FindDisplayTarget(
         ContainerIdFromNonce(request->DisplayNonce),
-        request->RenderAdapterLuid,
         request->RefreshHz,
         &display);
     if (FAILED(hr))
     {
         return RecordMediaFailure(GPUBNB_MEDIA_STAGE_DISPLAY, hr);
     }
+    // Mark the exact nonce-bound active topology as soon as it is found.
+    // A later stage-3 failure can then be distinguished as DXGI output lookup.
     result->ProofFlags |= GPUBNB_MEDIA_PROOF_DISPLAY_FOUND;
     SetMediaProofFlags(result->ProofFlags);
 
@@ -1111,7 +1127,7 @@ HRESULT __stdcall GPUbnbProbeMediaFrame(
 
     result->FailedStage = GPUBNB_MEDIA_STAGE_DUPLICATION;
     ComPtr<IDXGIOutputDuplication> duplication;
-    hr = output->DuplicateOutput(device.Get(), &duplication);
+    hr = DuplicateOutputCompat(output.Get(), device.Get(), &duplication);
     if (FAILED(hr))
     {
         return RecordMediaFailure(GPUBNB_MEDIA_STAGE_DUPLICATION, hr);
