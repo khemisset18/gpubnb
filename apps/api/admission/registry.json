@@ -160,8 +160,8 @@
             "nvidia-610.91"
           ],
           "evidence": {
-            "sha256": "e3ad1e6769378e61b2b26681be670b949de33163eb37c4b9ee0d74d8353f1f77",
-            "uri": "Local run of the published image on the owner computer, 2027-01-01; Bureau, Creation, Gaming and Compute"
+            "sha256": "5fb662d504e2334f750c6641d7a713cb2a5a0e218dab9004415da9d41c856c22",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; Bureau, Creation, Gaming and Compute"
           }
         },
         {
@@ -175,8 +175,8 @@
             "nvidia-610.91"
           ],
           "evidence": {
-            "sha256": "e3ad1e6769378e61b2b26681be670b949de33163eb37c4b9ee0d74d8353f1f77",
-            "uri": "Local run of the published image on the owner computer, 2027-01-01; Bureau, Creation, Gaming and Compute"
+            "sha256": "5fb662d504e2334f750c6641d7a713cb2a5a0e218dab9004415da9d41c856c22",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; Bureau, Creation, Gaming and Compute"
           }
         },
         {
@@ -190,8 +190,8 @@
             "nvidia-610.91"
           ],
           "evidence": {
-            "sha256": "e3ad1e6769378e61b2b26681be670b949de33163eb37c4b9ee0d74d8353f1f77",
-            "uri": "Local run of the published image on the owner computer, 2027-01-01; Bureau, Creation, Gaming and Compute"
+            "sha256": "5fb662d504e2334f750c6641d7a713cb2a5a0e218dab9004415da9d41c856c22",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; Bureau, Creation, Gaming and Compute"
           }
         }
       ],
@@ -326,54 +326,54 @@
           "id": "gaming-image-v1",
           "workspace": "gaming",
           "engine": "gaming-desktop-v1",
-          "digest": "sha256:b966f42b0a3c99294c6c1e307bebb0f8ea2f945c33eed1ca73571f1156179c86",
+          "digest": "sha256:ce8603e31a12b48f5e561194045721a56ad4ae44a5a10702f65b8f42566699c1",
           "licences": {
             "policy": "evaluation",
             "report": {
-              "sha256": "35221eb14102b1b78da0040b98b179f7392b43c279c2a3ddd7f7bbee3ed6a96f",
-              "uri": "Licence report written for this image, 2027-01-01"
+              "sha256": "e4fecf452ee3130d7821ea8d98805966179b89fc26fa617f813a6fe788264bac",
+              "uri": "Licence report written for this image, 2027-01-02"
             },
             "grants": []
           },
           "evidence": {
-            "sha256": "e3ad1e6769378e61b2b26681be670b949de33163eb37c4b9ee0d74d8353f1f77",
-            "uri": "Local run of the published image on the owner computer, 2027-01-01; Bureau, Creation, Gaming and Compute"
+            "sha256": "5fb662d504e2334f750c6641d7a713cb2a5a0e218dab9004415da9d41c856c22",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; Bureau, Creation, Gaming and Compute"
           }
         },
         {
           "id": "cloud-desktop-image-v1",
           "workspace": "cloud-desktop",
           "engine": "cloud-desktop-desktop-v1",
-          "digest": "sha256:b966f42b0a3c99294c6c1e307bebb0f8ea2f945c33eed1ca73571f1156179c86",
+          "digest": "sha256:ce8603e31a12b48f5e561194045721a56ad4ae44a5a10702f65b8f42566699c1",
           "licences": {
             "policy": "evaluation",
             "report": {
-              "sha256": "35221eb14102b1b78da0040b98b179f7392b43c279c2a3ddd7f7bbee3ed6a96f",
-              "uri": "Licence report written for this image, 2027-01-01"
+              "sha256": "e4fecf452ee3130d7821ea8d98805966179b89fc26fa617f813a6fe788264bac",
+              "uri": "Licence report written for this image, 2027-01-02"
             },
             "grants": []
           },
           "evidence": {
-            "sha256": "e3ad1e6769378e61b2b26681be670b949de33163eb37c4b9ee0d74d8353f1f77",
-            "uri": "Local run of the published image on the owner computer, 2027-01-01; Bureau, Creation, Gaming and Compute"
+            "sha256": "5fb662d504e2334f750c6641d7a713cb2a5a0e218dab9004415da9d41c856c22",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; Bureau, Creation, Gaming and Compute"
           }
         },
         {
           "id": "creator-image-v1",
           "workspace": "creator",
           "engine": "creator-desktop-v1",
-          "digest": "sha256:b966f42b0a3c99294c6c1e307bebb0f8ea2f945c33eed1ca73571f1156179c86",
+          "digest": "sha256:ce8603e31a12b48f5e561194045721a56ad4ae44a5a10702f65b8f42566699c1",
           "licences": {
             "policy": "evaluation",
             "report": {
-              "sha256": "35221eb14102b1b78da0040b98b179f7392b43c279c2a3ddd7f7bbee3ed6a96f",
-              "uri": "Licence report written for this image, 2027-01-01"
+              "sha256": "e4fecf452ee3130d7821ea8d98805966179b89fc26fa617f813a6fe788264bac",
+              "uri": "Licence report written for this image, 2027-01-02"
             },
             "grants": []
           },
           "evidence": {
-            "sha256": "e3ad1e6769378e61b2b26681be670b949de33163eb37c4b9ee0d74d8353f1f77",
-            "uri": "Local run of the published image on the owner computer, 2027-01-01; Bureau, Creation, Gaming and Compute"
+            "sha256": "5fb662d504e2334f750c6641d7a713cb2a5a0e218dab9004415da9d41c856c22",
+            "uri": "Local run of the published image on the owner computer, 2027-01-02; Bureau, Creation, Gaming and Compute"
           }
         }
       ]
