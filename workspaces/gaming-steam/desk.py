@@ -22,11 +22,13 @@ SPACE_MB = int(os.environ.get("GPUBNB_SPACE_MB", 10 * 1024))  # the owner's comp
 KEEP_MB = 500  # unpacking and the renter's own files need room too
 HOME = Path(os.environ["HOME"])
 SAVED = HOME / "Enregistrer"
-ALL = HOME / ".gpubnb-Mes fichiers GPUbnb.zip"  # the page drops the hidden part of the name
+ALL = HOME / ".gpubnb-Mes fichiers GPUunion.zip"  # the page drops the hidden part of the name
 SENT = {"ok": "Envoyé. Cliquez sur « Enregistrer sur cet ordinateur », en haut à droite.", "page": "La page de l'espace n'est pas prête. Réessayez dans un instant.",
         "refused": "Trop gros sans la liaison directe. Réessayez quand elle est revenue.",
         "absent": "Ce fichier n'existe plus.", "changed": "Ce fichier est en cours d'enregistrement. Réessayez."}
-NOTICE = ("{name} est un logiciel de {publisher}, pas de GPUbnb.\n\n"
+# A project is only the recipe of the work: it was taken for the finished video in a real rental.
+PROJECTS = {".mlt": "la vidéo", ".kdenlive": "la vidéo", ".osp": "la vidéo", ".aup3": "le son"}
+NOTICE = ("{name} est un logiciel de {publisher}, pas de GPUunion.\n\n"
           "• Il sera téléchargé depuis le site officiel de son éditeur, puis vérifié.\n"
           "• Sa licence : {licence}. En l'installant, vous acceptez ses règles.\n"
           "• Tout est effacé à la fin de la location : téléchargez vos fichiers avant, avec la colonne « Enregistrer ».\n\n"
@@ -100,7 +102,9 @@ def draw() -> None:
         tk.Button(row, text="Télécharger", state=state, command=lambda p=path: send(p), font=("DejaVu Sans", 9, "bold"), bg=ACCENT,
                   fg="#06130c", activebackground="#58d39a", relief="flat", pady=3).pack(side="right", padx=6, pady=6)
         name = path.name if len(path.name) < 24 else f"{path.name[:13]}…{path.name[-8:]}"
-        tk.Label(row, text=f"{name}\n{weight(size)}", font=("DejaVu Sans", 9), fg=TEXT, bg=CARD, justify="left").pack(side="left", padx=8)
+        result = PROJECTS.get(path.suffix.lower())
+        note = f"\nProjet : pour {result},\nfaites « Exporter »." if result else ""
+        tk.Label(row, text=f"{name}\n{weight(size)}{note}", font=("DejaVu Sans", 9), fg=TEXT, bg=CARD, justify="left").pack(side="left", padx=8)
     if not mine:
         tk.Label(rows, text="Aucun fichier pour l'instant.\n\nDans vos logiciels, enregistrez\ndans le dossier « Enregistrer » :\nvos fichiers apparaîtront ici.",
                  font=("DejaVu Sans", 10), fg=SOFT, bg=BACKGROUND, justify="left").pack(anchor="w", pady=8)
@@ -203,7 +207,7 @@ def forgotten() -> None:
 
 
 root = tk.Tk()
-root.title(f"{TITLES.get(SPACE, 'Espace')} GPUbnb")
+root.title(f"{TITLES.get(SPACE, 'Espace')} GPUunion")
 root.configure(bg=BACKGROUND, padx=24, pady=12)
 root.geometry("1120x600+30+38")
 side = tk.Frame(root, bg=BACKGROUND, width=330)

@@ -39,7 +39,7 @@ async function finished() {
     const answer = await fetch('packets.js', { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(4000) });
     if (!over && [401, 403, 409].includes(answer.status)) {
       over = true; gamepad.release(); document.exitPointerLock?.();
-      say('Votre location est terminée. Merci d\'avoir utilisé GPUbnb !');
+      say('Votre location est terminée. Merci d\'avoir utilisé GPUunion !');
     }
   } catch { /* no network: the rental may still be there */ }
   return over;
@@ -119,7 +119,7 @@ function openMouse() {
   mouse.onmessage = event => {
     silence.hear();
     for (const line of new TextDecoder().decode(event.data).split('\n')) {
-      if (line.startsWith('n ')) document.title = `${line.slice(2)} GPUbnb`;
+      if (line.startsWith('n ')) document.title = `${line.slice(2)} GPUunion`;
       if (line.startsWith('p ')) delay = Math.round(performance.now() - Number(line.slice(2)));
     }
   };

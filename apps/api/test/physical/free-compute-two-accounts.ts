@@ -316,7 +316,7 @@ try {
       // As a person does, with real clicks: install Firefox, the first of the list, accept the notice, open it.
       const click = (x: number, y: number) => inside(`cd /tmp && DISPLAY=:1 python3 -c "import ctypes as c,time;x=c.CDLL('libX11.so.6');t=c.CDLL('libXtst.so.6');x.XOpenDisplay.restype=c.c_void_p;d=c.c_void_p(x.XOpenDisplay(None));t.XTestFakeMotionEvent(d,0,${x},${y},0);x.XSync(d,0);time.sleep(0.3);t.XTestFakeButtonEvent(d,1,1,0);t.XTestFakeButtonEvent(d,1,0,50);x.XSync(d,0)"`);
       const windows = () => inside('DISPLAY=:1 xwininfo -root -tree');
-      const title = `Espace ${{ creator: 'Création', video: 'Vidéo', audio: 'Audio' }[space] ?? 'Bureau'} GPUbnb`;
+      const title = `Espace ${{ creator: 'Création', video: 'Vidéo', audio: 'Audio' }[space] ?? 'Bureau'} GPUunion`;
       await until('list of programs', 30, async () => windows().includes(title));
       click(689, 171);
       const notice = await until('notice', 10, async () => /"Installer Firefox".*?(\d+)x(\d+)\+\d+\+\d+\s+\+(\d+)\+(\d+)/.exec(windows()));
@@ -348,7 +348,7 @@ try {
       await finish();
       return;
     }
-    say(`  menu: ${inside('DISPLAY=:1 xwininfo -name "Espace Gaming GPUbnb" | grep -E "Width|Map State" | tr -s " \\n" " "; true')}`); // sometimes never shown
+    say(`  menu: ${inside('DISPLAY=:1 xwininfo -name "Espace Gaming GPUunion" | grep -E "Width|Map State" | tr -s " \\n" " "; true')}`); // sometimes never shown
     // As a person does: the free game's button, on the space's own desktop (window at 41,60; second button).
     inside('cd /tmp && DISPLAY=:1 python3 -c "import ctypes as c,time;x=c.CDLL(\'libX11.so.6\');t=c.CDLL(\'libXtst.so.6\');x.XOpenDisplay.restype=c.c_void_p;d=c.c_void_p(x.XOpenDisplay(None));t.XTestFakeMotionEvent(d,0,250,265,0);x.XSync(d,0);time.sleep(0.3);t.XTestFakeButtonEvent(d,1,1,0);t.XTestFakeButtonEvent(d,1,0,50);x.XSync(d,0)"');
     // The game is refused its window about every second time and is started again; a slow computer needs longer.

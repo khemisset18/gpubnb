@@ -32,8 +32,8 @@ jobs:
           for space in bureau creation video audio; do
             docker run -d --name "$space" --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges --init --env=GPUBNB_SPACE=$space \
               --tmpfs=/tmp:exec,mode=1777 --tmpfs=/home/player:exec,uid=1001,gid=1001 gpubnb-gaming:candidate
-            for _ in $(seq 30); do docker exec --env=DISPLAY=:1 "$space" xwininfo -root -tree | grep -q '"Espace .* GPUbnb"' && break; sleep 1; done
-            docker exec --env=DISPLAY=:1 "$space" xwininfo -root -tree | grep '"Espace .* GPUbnb"' || { docker exec "$space" cat /tmp/dbus-run-session.log; exit 1; }
+            for _ in $(seq 30); do docker exec --env=DISPLAY=:1 "$space" xwininfo -root -tree | grep -q '"Espace .* GPUunion"' && break; sleep 1; done
+            docker exec --env=DISPLAY=:1 "$space" xwininfo -root -tree | grep '"Espace .* GPUunion"' || { docker exec "$space" cat /tmp/dbus-run-session.log; exit 1; }
             docker rm -f "$space"
           done
       - name: Scan high and critical vulnerabilities
