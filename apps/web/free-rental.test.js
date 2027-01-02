@@ -158,8 +158,8 @@ test('every other work space is offered with its own note and opens like VS Code
     ui.nodes['#freeSpace'].handlers.change();
     const note=ui.nodes['#freeSpaceNote'].textContent;
     assert.doesNotMatch(note,/undefined/);
-    assert.equal(/avec Internet/.test(note),['gaming','cloud-desktop','creator'].includes(space));
-    assert.equal(/sans accès à Internet/.test(note),!['gaming','cloud-desktop','creator','compute'].includes(space));
+    assert.equal(/avec Internet/.test(note),['gaming','cloud-desktop','creator','video','audio'].includes(space));
+    assert.equal(/sans accès à Internet/.test(note),!['gaming','cloud-desktop','creator','video','audio','compute'].includes(space));
     assert.equal(/propriétaire doit vous accepter/.test(note),space!=='compute');
     notes.add(note);
   }

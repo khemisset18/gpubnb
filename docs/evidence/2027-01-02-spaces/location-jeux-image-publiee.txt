@@ -1,0 +1,23 @@
+[  28.4s] agent linked, reports NVIDIA GeForce GTX 1650 driver 610.91
+[  34.7s] SCENARIO gaming, first time
+[  58.3s]   READY, the renter has an opening link
+[  82.4s]   leased card draws; Internet open, home network closed
+[  98.9s]   desktop shown in a real browser after 15 s
+[  99.3s]   menu: Width: 611 Map State: IsViewable
+[ 100.2s]   free game shown after 0 s
+[ 122.3s]   game running: 36 images/s · 33 ms · direct | 42 images/s · 15 ms · direct | 52 images/s · 12 ms · direct | 50 images/s · 12 ms · direct | 38 images/s · 11 ms · direct | 48 images/s · 11 ms · direct | 47 images/s · 16 ms · direct | 42 images/s · 18 ms · direct | Images reçues par seconde et retard aller-retour. Format VP9.
+[ 142.3s]   site while playing: 3.8 MB an hour
+[ 163.7s]   site stopped for 21 s: 46 images/s · 10 ms · direct | 44 images/s · 7 ms · direct | 43 images/s · 6 ms · direct | 51 images/s · 12 ms · direct | 49 images/s · 7 ms · direct | 38 images/s · 16 ms · direct | 44 images/s · 8 ms · direct | 30 images/s · 116 ms · direct | 30 images/s · 36 ms · direct | 31 images/s · 22 ms · direct
+[ 184.9s]   direct link cut: back by itself after 4 s; sound: Couper le son
+[ 187.1s]   direct link impossible: rescue by the site after 2 s
+[ 191.3s]   direct link possible again: 14 images/s · 8 ms · direct
+[ 191.4s]   sound: Couper le son
+[ 205.7s]   cleaned, card released
+[ 210.1s]   space, guard and files erased, card rentable again
+[ 210.1s] SCENARIO calculation right after VS Code
+[ 210.4s]   request accepted, session created
+[ 226.6s]   READY (proof computed on the card)
+[ 226.7s]   RUNNING, full five minutes granted
+[ 241.3s]   4096 additions computed on the GPU and verified (49152 bytes of GPU buffers)
+[ 252.6s]   cleaned, card released
+[ 252.6s] PASS: no payment, no deposit, every scenario released the card

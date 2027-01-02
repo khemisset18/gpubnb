@@ -16,6 +16,7 @@ import re
 import socket
 import sys
 import threading
+import time
 import types
 from typing import Any, Callable
 
@@ -29,7 +30,7 @@ MAX_OFFER_BYTES = 32_768
 MAX_CHANNELS = 12
 MAX_WAITING_BYTES = 262_144  # beyond, the space is read no more and its own flow control slows it
 MESSAGE_BYTES = 60_000
-ANSWER_SECONDS, CONNECT_SECONDS = 12, 25
+ANSWER_SECONDS, CONNECT_SECONDS, TELL_AGAIN_SECONDS = 12, 25, 5
 _HIDDEN_NAME = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.local", re.IGNORECASE)
 
 
@@ -144,8 +145,9 @@ def clean_answer(sdp: str, own: str) -> str:
 
 
 class DirectLinks:
-    def __init__(self, on_event: Callable[[str], None] = lambda _text: None, stun: str | None = STUN) -> None:
-        self._on_event, self._stun = on_event, stun
+    def __init__(self, on_event: Callable[[str], None] = lambda _text: None, stun: str | None = STUN,
+                 on_used: Callable[[str], bool] = lambda _session: True) -> None:
+        self._on_event, self._stun, self._on_used = on_event, stun, on_used
         self._loop: asyncio.AbstractEventLoop | None = None
         self._lock = threading.Lock()
         self._links: dict[str, Any] = {}
@@ -175,6 +177,19 @@ class DirectLinks:
         servers = [rtc.RTCIceServer(urls=[self._stun])] if self._stun else []
         link = self._links[session_id] = rtc.RTCPeerConnection(rtc.RTCConfiguration(iceServers=servers))
         opened: list[Any] = []
+        told = threading.Event()
+
+        def used() -> None:
+            """Once for each link, and again until the site has heard it: the rental starts there, not in the renter's page."""
+            if told.is_set():
+                return
+            told.set()
+
+            def tell() -> None:
+                while self._links.get(session_id) is link and not self._on_used(session_id):
+                    time.sleep(TELL_AGAIN_SECONDS)
+
+            threading.Thread(target=tell, daemon=True, name="gpubnb-direct-used").start()
 
         @link.on("datachannel")
         def on_channel(channel: Any) -> None:
@@ -183,7 +198,7 @@ class DirectLinks:
                 channel.close()
                 return
             opened.append(channel)
-            _Bridge(asyncio.get_running_loop(), channel, port).start()
+            _Bridge(asyncio.get_running_loop(), channel, port, used).start()
 
         @link.on("connectionstatechange")
         async def on_state() -> None:
@@ -229,8 +244,8 @@ class DirectLinks:
 class _Bridge:
     """One channel of the browser joined to the same local channel of the space."""
 
-    def __init__(self, loop: asyncio.AbstractEventLoop, channel: Any, port: int) -> None:
-        self.loop, self.channel, self.port = loop, channel, port
+    def __init__(self, loop: asyncio.AbstractEventLoop, channel: Any, port: int, used: Callable[[], None]) -> None:
+        self.loop, self.channel, self.port, self.used = loop, channel, port, used
         self.early: list[bytes | str] | None = []
         self.lock = threading.Lock()
         self.space: websocket.WebSocket | None = None
@@ -291,6 +306,7 @@ class _Bridge:
                 kind, data = self.space.recv_data()
                 if kind == websocket.ABNF.OPCODE_CLOSE:
                     break
+                self.used()
                 self.loop.call_soon_threadsafe(self._to_browser, bytes(data))
                 while not self.closed and not self.room.wait(1):
                     pass

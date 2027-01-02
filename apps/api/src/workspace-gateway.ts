@@ -267,6 +267,14 @@ export function registerWorkspaceGatewayRoutes(app:FastifyInstance,db:PrismaClie
     ]);
     return {ok:true,gatewayPath:`/workspace-gateway/${sessionId}`};
   });
+  // Through the direct link the renter receives the space without this relay. The owner's computer
+  // says so: the start of a rental must never depend on the renter's own page.
+  app.post('/agent/workspace-gateway/:sessionId/in-use',{config:{rateLimit:{max:60,timeWindow:'1 minute'}}},async(request,reply)=>{
+    const sessionId=String((request.params as {sessionId?:string}).sessionId||'');const machineId=String((request.body as {machineId?:string}|null)?.machineId||'');
+    if(!await authenticateAgent(db,redis,machineId,request,`/agent/workspace-gateway/${sessionId}/in-use`,true))return reply.code(401).send({error:'invalid_agent_request'});
+    const activation=await activateGatewaySession(db,sessionId,machineId);if(!activation)return reply.code(409).send({error:'interactive_workspace_not_activatable'});
+    return {ok:true,started:activation.activated,expiresAt:activation.expiresAt.toISOString()};
+  });
   app.post('/agent/workspace-gateway/:sessionId/usage',async(request,reply)=>{
     const sessionId=String((request.params as {sessionId?:string}).sessionId||'');
     const body=request.body as {machineId?:string;counter?:string;intervalSeconds?:number;available?:boolean};

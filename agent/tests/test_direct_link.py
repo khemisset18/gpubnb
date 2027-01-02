@@ -103,7 +103,10 @@ class DirectLinkTest(unittest.TestCase):
         space, addresses = Space(), []
         replace(direct_link.websocket, "create_connection", lambda url, **_: addresses.append(url) or space)
         replace(direct_link, "renter_address_allowed", lambda _address: True)
-        links = direct_link.DirectLinks(stun=None)
+        tries: list[str] = []
+        replace(direct_link, "TELL_AGAIN_SECONDS", 0.05)
+        # The site is told once the space has really answered, and again when it did not hear.
+        links = direct_link.DirectLinks(stun=None, on_used=lambda session: (tries.append(session), len(tries) > 1)[1])
 
         async def browser() -> None:
             peer = rtc.RTCPeerConnection(rtc.RTCConfiguration(iceServers=[]))
@@ -120,6 +123,10 @@ class DirectLinkTest(unittest.TestCase):
             while sum(map(len, back)) < 150_000 and time.monotonic() < limit:
                 await asyncio.sleep(0.02)
             assert b"".join(back) == b"a" * 150_000
+            while len(tries) < 2 and time.monotonic() < limit:
+                await asyncio.sleep(0.02)
+            await asyncio.sleep(0.2)
+            assert tries == ["s", "s"]
             await asyncio.to_thread(links.stop, "s")
             assert space.ended and not links._links
             await peer.close()

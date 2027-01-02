@@ -105,8 +105,8 @@ test('CUDA unavailable blocks a CUDA-requiring workspace even with ample VRAM',(
 });
 
 test('a workspace with no GPU requirement at all is never blocked by GPU fields, even when they are null',()=>{
-  // Audio Workspace has no vramMiB/cuda in its manifest minimums.
-  const result=analyzeWorkspace({...capable,vramMiB:null,cudaVersion:null,nvidiaRuntimeAvailable:false},workspaceManifest('audio')!);
+  // API Workspace has no vramMiB/cuda in its manifest minimums.
+  const result=analyzeWorkspace({...capable,vramMiB:null,cudaVersion:null,nvidiaRuntimeAvailable:false},workspaceManifest('api')!);
   assert.ok(!result.missing.some(x=>x.includes('VRAM')||x.includes('CUDA')));
 });
 

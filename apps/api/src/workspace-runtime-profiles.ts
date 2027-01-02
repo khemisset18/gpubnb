@@ -49,7 +49,7 @@ export const workspaceRuntimeProfiles:Readonly<Record<string,WorkspaceRuntimePro
   // or GPU-accelerated Blender-desktop container was viable to build without
   // publishing a custom image (see docs/SESSION_RESUME.md). This profile is
   // corrected to match what's actually real, not what was first envisioned.
-  video:{slug:'video',runtime:'CONTAINER',surface:'NOTEBOOK',category:'VIDEO',entrypoint:'jupyterlab',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
+  video:{slug:'video',runtime:'CONTAINER',surface:'STREAM',category:'VIDEO',entrypoint:'novnc',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
   // Same correction as Cloud Desktop/Creator above - planned CONTAINER, not
   // built/tested yet.
   cad:{slug:'cad',runtime:'CONTAINER',surface:'DESKTOP',category:'CAD',entrypoint:'selkies-gstreamer',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
@@ -80,7 +80,7 @@ export const workspaceRuntimeProfiles:Readonly<Record<string,WorkspaceRuntimePro
   // in the browser by noVNC through the Gateway, disk and UEFI variables deleted
   // and the card reset at the end (gpubnb-os/vm-gpu, agent vm_gpu_runtime.py).
   'vm-gpu':{slug:'vm-gpu',runtime:'ISOLATED_VM',surface:'DESKTOP',category:'DESKTOP',entrypoint:'novnc-console',network:'EGRESS_POLICY',persistentWorkspace:false,hostAccess:false,dockerSocket:false,privileged:false},
-  audio:{slug:'audio',runtime:'CONTAINER',surface:'NOTEBOOK',category:'AUDIO',entrypoint:'jupyterlab',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
+  audio:{slug:'audio',runtime:'CONTAINER',surface:'STREAM',category:'AUDIO',entrypoint:'novnc',network:'EGRESS_POLICY',persistentWorkspace:true,hostAccess:false,dockerSocket:false,privileged:false},
 });
 
 export function workspaceRuntimeProfile(slug:string){return workspaceRuntimeProfiles[slug];}

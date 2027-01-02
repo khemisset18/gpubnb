@@ -1,0 +1,26 @@
+[  29.0s] agent linked, reports NVIDIA GeForce GTX 1650 driver 610.91
+[  35.4s] SCENARIO audio, first time
+[  58.8s]   READY, the renter has an opening link
+[  81.6s]   leased card draws; Internet open, home network closed
+[  96.6s]   desktop shown in a real browser after 14 s
+[ 121.3s]   Espace Audio GPUbnb: Firefox downloaded from Mozilla, checked and installed in 23 s
+[ 137.5s]   file of 30 MB received in 8.2 s; link: écran immobile · 62 ms · direct
+[ 166.1s]   Firefox open; link: écran immobile · 3 ms · direct
+[ 182.0s]   cleaned, card released
+[ 185.2s]   space, guard and files erased, card rentable again
+[ 185.2s] SCENARIO video, first time
+[ 213.3s]   READY, the renter has an opening link
+[ 235.7s]   leased card draws; Internet open, home network closed
+[ 249.4s]   desktop shown in a real browser after 13 s
+[ 273.8s]   Espace Vidéo GPUbnb: Firefox downloaded from Mozilla, checked and installed in 22 s
+[ 290.9s]   file of 30 MB received in 9.2 s; link: écran immobile · 66 ms · direct
+[ 317.9s]   Firefox open; link: écran immobile · 4 ms · direct
+[ 341.7s]   cleaned, card released
+[ 343.0s]   space, guard and files erased, card rentable again
+[ 343.0s] SCENARIO calculation right after VS Code
+[ 343.1s]   request accepted, session created
+[ 354.3s]   READY (proof computed on the card)
+[ 354.4s]   RUNNING, full five minutes granted
+[ 362.7s]   4096 additions computed on the GPU and verified (49152 bytes of GPU buffers)
+[ 372.9s]   cleaned, card released
+[ 372.9s] PASS: no payment, no deposit, every scenario released the card

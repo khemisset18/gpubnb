@@ -16,7 +16,7 @@ from gpubnb_files import PORT, saved
 from gpubnb_store import Store, StoreError
 
 BACKGROUND, CARD, TEXT, SOFT, ACCENT = "#101820", "#1a2530", "#f2f5f7", "#a9b7c3", "#2bb673"
-TITLES = {"bureau": "Espace Bureau", "creation": "Espace Création"}
+TITLES = {"bureau": "Espace Bureau", "creation": "Espace Création", "video": "Espace Vidéo", "audio": "Espace Audio"}
 SPACE = os.environ.get("GPUBNB_SPACE", "bureau")
 SPACE_MB = int(os.environ.get("GPUBNB_SPACE_MB", 10 * 1024))  # the owner's computer stops the space beyond
 KEEP_MB = 500  # unpacking and the renter's own files need room too

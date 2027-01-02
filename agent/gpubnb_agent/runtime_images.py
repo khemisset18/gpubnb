@@ -207,6 +207,9 @@ def workspace_image(config: dict, slug: str) -> str:
         return profile_reference(config)
     images = config.get("workspaceImages")
     configured = images.get(slug) if isinstance(images, dict) else None
+    if slug in ("video", "audio") and isinstance(images, dict) and images.get("gaming") \
+            and "/gpubnb-studio@" in str(configured or "/gpubnb-studio@"):
+        return str(images["gaming"])  # they now have a screen; an owner's older settings still name the editor without one
     if configured and str(configured) not in LEGACY_DEVELOPER_IMAGES:
         return str(configured)
     if slug in ("cloud-desktop", "creator") and isinstance(images, dict) and images.get("gaming"):

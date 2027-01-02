@@ -64,7 +64,7 @@ class GamingSpaceTests(unittest.TestCase):
 
     def test_only_the_pinned_official_image_is_a_gaming_space(self) -> None:
         self.assertTrue(gaming_space.is_gaming(IMAGE, "gaming"))
-        for slug, window in (("gaming", "gaming"), ("cloud-desktop", "bureau"), ("creator", "creation")):
+        for slug, window in (("gaming", "gaming"), ("cloud-desktop", "bureau"), ("creator", "creation"), ("video", "video"), ("audio", "audio")):
             self.assertTrue(gaming_space.is_gaming(IMAGE, slug))
             docker = Docker()
             gaming_space.launch(docker, SPACE, "volume", "internal", IMAGE, [GPU], ONE, workspace_slug=slug)

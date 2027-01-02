@@ -29,7 +29,7 @@ RUN dpkg --add-architecture i386 \
  && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     ca-certificates curl dbus-x11 file fonts-dejavu-core fonts-liberation locales nftables openbox \
-    novnc procps python3-tk tint2 tigervnc-standalone-server tigervnc-tools websockify x11-utils x11-xserver-utils xdg-user-dirs xdg-utils \
+    novnc procps python3-tk tint2 tzdata tigervnc-standalone-server tigervnc-tools websockify x11-utils x11-xserver-utils xdg-user-dirs xdg-utils \
     xterm xz-utils zenity libopus0 pulseaudio-utils libxtst6 libyuv0 mesa-utils vulkan-tools libvulkan1 libvulkan1:i386 libxcb-keysyms1 libxcb-dri3-0 libxcb-present0 libxcb-sync1 libxcb-xfixes0 libxcb-randr0 libxshmfence1 libegl1 libgbm1 libgl1 libgl1-mesa-dri libasound2t64 libnss3 libpulse0 pulseaudio \
     libc6:i386 libgcc-s1:i386 libstdc++6:i386 libgl1:i386 libgl1-mesa-dri:i386 libegl1:i386 libgbm1:i386 libdrm2:i386 \
     libx11-6:i386 libxext6:i386 libxinerama1:i386 libxrandr2:i386 libxtst6:i386 libpulse0:i386 \
@@ -43,6 +43,14 @@ RUN dpkg --add-architecture i386 \
  && rm -rf /var/lib/apt/lists/* \
  && locale-gen fr_FR.UTF-8 en_US.UTF-8 \
  && useradd --uid 1001 --create-home --shell /bin/bash player
+# Many sound programs know only ALSA. These three files (LGPL) lead it to the sound of the space; the rest of
+# their package, which asks for the codecs refused above, stays out.
+RUN apt-get update -qq && cd /tmp && apt-get download -qq libasound2-plugins && dpkg-deb -x libasound2-plugins_*.deb plugins \
+ && mkdir -p /usr/lib/x86_64-linux-gnu/alsa-lib /usr/share/doc/libasound2-plugins \
+ && cp plugins/usr/lib/x86_64-linux-gnu/alsa-lib/libasound_module_*_pulse.so /usr/lib/x86_64-linux-gnu/alsa-lib/ \
+ && cp plugins/usr/share/doc/libasound2-plugins/copyright /usr/share/doc/libasound2-plugins/ \
+ && ! ldd /usr/lib/x86_64-linux-gnu/alsa-lib/*.so | grep -E 'not found|avcodec' \
+ && rm -rf /tmp/* /var/lib/apt/lists/*
 COPY --from=mesa /opt/mesa-vulkan /opt/mesa-vulkan
 # 64-bit games find this OpenGL first; the 32-bit one stays the one of Ubuntu.
 COPY --from=mesa /opt/mesa-gl/ /usr/lib/x86_64-linux-gnu/
@@ -69,7 +77,7 @@ COPY --chmod=644 programs.json /usr/local/share/gpubnb-programs.json
 COPY --chmod=644 taskbar.tint2 /usr/local/share/gpubnb-taskbar.tint2
 COPY --chmod=644 index.html page.js files.js direct.js gamepad.js packets.js steady.js /usr/share/novnc/
 USER player
-ENV HOME=/home/player LANG=fr_FR.UTF-8 GALLIUM_DRIVER=d3d12 MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA LD_LIBRARY_PATH=/usr/lib/wsl/lib VK_DRIVER_FILES=/opt/mesa-vulkan/share/vulkan/icd.d/dzn_icd.x86_64.json
+ENV HOME=/home/player LANG=fr_FR.UTF-8 TZ=Europe/Paris GALLIUM_DRIVER=d3d12 MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA LD_LIBRARY_PATH=/usr/lib/wsl/lib VK_DRIVER_FILES=/opt/mesa-vulkan/share/vulkan/icd.d/dzn_icd.x86_64.json
 # Steam: games see the driver of the card; Windows games use OpenGL, as DXVK asks for a newer Vulkan than the
 # free driver has; its small setup windows are drawn without the card, where they sometimes froze for good.
 ENV PRESSURE_VESSEL_BWRAP=/usr/local/bin/gpubnb-game-box PROTON_USE_WINED3D=1 GSK_RENDERER=cairo GTK_A11Y=none

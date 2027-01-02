@@ -51,10 +51,10 @@ async function until<T>(label: string, seconds: number, probe: () => Promise<T |
 const developerImage = process.env.DEVELOPER_IMAGE ?? '';
 if (scenarios.includes('developer') && !/@sha256:[a-f0-9]{64}$/.test(developerImage)) throw new Error('DEVELOPER_IMAGE required');
 const studioImage = process.env.STUDIO_IMAGE ?? '';
-const studioSpaces = studioImage ? ['data', 'ai', 'video', 'audio', 'security-lab'] : [];
+const studioSpaces = studioImage ? ['data', 'ai', 'security-lab'] : [];
 const gamingImage = process.env.GAMING_IMAGE ?? '';
 // One image for every space with a screen.
-const screens = ['gaming', 'cloud-desktop', 'creator'], screenSpaces = gamingImage ? screens : [];
+const screens = ['gaming', 'cloud-desktop', 'creator', 'video', 'audio'], screenSpaces = gamingImage ? screens : [];
 const digest = execFileSync('docker', ['image', 'ls', '--digests', '--no-trunc', '--format', '{{.Digest}}', repository], { encoding: 'utf8' }).trim().split(/\s+/)[0]!;
 const [gpuName, gpuDriver, gpuUuid] = execFileSync('nvidia-smi', ['--query-gpu=name,driver_version,uuid', '--format=csv,noheader'], { encoding: 'utf8' }).trim().split(/\s*,\s*/);
 
@@ -291,6 +291,8 @@ try {
     if (process.env.DIRECT_LINK_LIB) { // folder with agent/requirements-direct.txt: the owner allows it, the renter accepts it
       await until('choice shown', 60, async () => await page("document.querySelector('#choix')?.hidden === false"));
       assert.equal(await phase(id), 'READY', 'nothing starts before the renter has chosen');
+      // A renter who stops their page from telling the site that the rental starts: the owner's computer tells it.
+      if (space === 'audio') await page('window.WebSocket = class { static OPEN = 1; send() {} close() {} }; 1');
       await page("document.querySelector('#accepter').click()");
     }
     await until('desktop and delay shown', 60, async () => (process.env.DIRECT_LINK_LIB ? /\d+ ms · direct$/ : /\d+ ms/).test(await measure()));
@@ -311,7 +313,7 @@ try {
       // As a person does, with real clicks: install Firefox, the first of the list, accept the notice, open it.
       const click = (x: number, y: number) => inside(`cd /tmp && DISPLAY=:1 python3 -c "import ctypes as c,time;x=c.CDLL('libX11.so.6');t=c.CDLL('libXtst.so.6');x.XOpenDisplay.restype=c.c_void_p;d=c.c_void_p(x.XOpenDisplay(None));t.XTestFakeMotionEvent(d,0,${x},${y},0);x.XSync(d,0);time.sleep(0.3);t.XTestFakeButtonEvent(d,1,1,0);t.XTestFakeButtonEvent(d,1,0,50);x.XSync(d,0)"`);
       const windows = () => inside('DISPLAY=:1 xwininfo -root -tree');
-      const title = space === 'creator' ? 'Espace Création GPUbnb' : 'Espace Bureau GPUbnb';
+      const title = `Espace ${{ creator: 'Création', video: 'Vidéo', audio: 'Audio' }[space] ?? 'Bureau'} GPUbnb`;
       await until('list of programs', 30, async () => windows().includes(title));
       click(689, 171);
       const notice = await until('notice', 10, async () => /"Installer Firefox".*?(\d+)x(\d+)\+\d+\+\d+\s+\+(\d+)\+(\d+)/.exec(windows()));

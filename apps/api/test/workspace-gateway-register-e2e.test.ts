@@ -276,4 +276,22 @@ test('gateway register is the only thing that makes a Developer workspace openab
   const bookingAfterSecondRegister = await prisma.booking.findUniqueOrThrow({ where: { id: booking.id } });
   assert.equal(bookingAfterSecondRegister.status, BookingStatus.STARTING, 'second register must not re-trigger the first-registration transition');
   assert.equal(bookingAfterSecondRegister.startsAt.getTime(), bookingAfterRegister.startsAt.getTime(), 'second register must not reset the activation window');
+
+  // --- 5. The owner's computer says that the renter receives the space through the direct link:
+  // the rental starts then, whatever the renter's own page does, and only once ---
+  const inUseRoute = `/agent/workspace-gateway/${session.id}/in-use`;
+  const tell = async (keys: nacl.SignKeyPair) => {
+    const signed = signedAgentRequest('POST', inUseRoute, machine.id, keys, { machineId: machine.id });
+    return app.inject({ method: 'POST', url: inUseRoute, headers: signed.headers, payload: signed.payload });
+  };
+  assert.equal((await tell(nacl.sign.keyPair())).statusCode, 401, 'only the computer of this rental may say so');
+  assert.equal((await prisma.booking.findUniqueOrThrow({ where: { id: booking.id } })).status, BookingStatus.STARTING);
+  const started = await tell(keyPair);
+  assert.equal(started.statusCode, 200, started.body);
+  assert.equal(started.json().started, true);
+  const running = await prisma.booking.findUniqueOrThrow({ where: { id: booking.id } });
+  assert.equal(running.status, BookingStatus.ACTIVE);
+  assert.equal(running.endsAt.getTime() - running.workspaceActivatedAt!.getTime(), 1_500_000, 'the whole duration asked for');
+  assert.equal((await tell(keyPair)).json().started, false);
+  assert.equal((await prisma.booking.findUniqueOrThrow({ where: { id: booking.id } })).endsAt.getTime(), running.endsAt.getTime(), 'told twice, never longer');
 });

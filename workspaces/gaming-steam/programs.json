@@ -9,7 +9,9 @@
    "licence": "MPL-2.0",
    "spaces": [
     "bureau",
-    "creation"
+    "creation",
+    "video",
+    "audio"
    ],
    "source": {
     "kind": "mozilla",
@@ -103,7 +105,8 @@
    "licence": "GPL-3.0",
    "spaces": [
     "bureau",
-    "creation"
+    "creation",
+    "video"
    ],
    "source": {
     "kind": "folder",
@@ -185,7 +188,9 @@
    "publisher": "Audacity",
    "licence": "GPL-3.0",
    "spaces": [
-    "creation"
+    "creation",
+    "video",
+    "audio"
    ],
    "source": {
     "kind": "github",
@@ -201,7 +206,8 @@
    "publisher": "Meltytech",
    "licence": "GPL-3.0",
    "spaces": [
-    "creation"
+    "creation",
+    "video"
    ],
    "source": {
     "kind": "github",
@@ -217,7 +223,8 @@
    "publisher": "KDE",
    "licence": "GPL-3.0",
    "spaces": [
-    "creation"
+    "creation",
+    "video"
    ],
    "source": {
     "kind": "folder",
@@ -228,6 +235,89 @@
      "kdenlive-[0-9.]+-x86_64\\.AppImage(?=\")"
     ],
     "sums": "{name}.sha256"
+   },
+   "open": "squashfs-root/AppRun"
+  },
+  {
+   "id": "openshot",
+   "name": "OpenShot",
+   "what": "Montage vidéo simple",
+   "publisher": "OpenShot Studios",
+   "licence": "GPL-3.0",
+   "spaces": [
+    "video"
+   ],
+   "source": {
+    "kind": "github",
+    "project": "OpenShot/openshot-qt",
+    "file": "OpenShot-v[0-9.]+-x86_64\\.AppImage"
+   },
+   "open": "squashfs-root/AppRun"
+  },
+  {
+   "id": "losslesscut",
+   "name": "LosslessCut",
+   "what": "Couper une vidéo sans perte de qualité",
+   "publisher": "Mikael Finstad",
+   "licence": "GPL-2.0",
+   "spaces": [
+    "video"
+   ],
+   "source": {
+    "kind": "github",
+    "project": "mifi/lossless-cut",
+    "file": "LosslessCut-linux-x86_64\\.AppImage"
+   },
+   "open": "squashfs-root/AppRun",
+   "options": [
+    "--no-sandbox"
+   ]
+  },
+  {
+   "id": "musescore",
+   "name": "MuseScore Studio",
+   "what": "Écrire et écouter des partitions",
+   "publisher": "MuseScore",
+   "licence": "GPL-3.0",
+   "spaces": [
+    "audio"
+   ],
+   "source": {
+    "kind": "github",
+    "project": "musescore/MuseScore",
+    "file": "MuseScore-Studio-[0-9.]+-x86_64\\.AppImage"
+   },
+   "open": "squashfs-root/AppRun"
+  },
+  {
+   "id": "hydrogen",
+   "name": "Hydrogen",
+   "what": "Boîte à rythmes",
+   "publisher": "Hydrogen",
+   "licence": "GPL-2.0",
+   "spaces": [
+    "audio"
+   ],
+   "source": {
+    "kind": "github",
+    "project": "hydrogen-music/hydrogen",
+    "file": "Hydrogen-[0-9.]+-x86_64\\.AppImage"
+   },
+   "open": "squashfs-root/AppRun"
+  },
+  {
+   "id": "sonicvisualiser",
+   "name": "Sonic Visualiser",
+   "what": "Voir et analyser un son",
+   "publisher": "Queen Mary University of London",
+   "licence": "GPL-2.0",
+   "spaces": [
+    "audio"
+   ],
+   "source": {
+    "kind": "github",
+    "project": "sonic-visualiser/sonic-visualiser",
+    "file": "SonicVisualiser-[0-9.]+-x86_64\\.AppImage"
    },
    "open": "squashfs-root/AppRun"
   }

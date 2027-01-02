@@ -1,6 +1,6 @@
-Licence report, image ghcr.io/khemisset18/gpubnb-gaming@sha256:ce8603e31a12b48f5e561194045721a56ad4ae44a5a10702f65b8f42566699c1
-Built from workspaces/gaming-steam at 0c394afbeb4515a7e09e1c0127b5b1f88577e0cb by .github/workflows/workspace-gaming-image.yml
-(run 53268878890), whose scan step for HIGH and CRITICAL vulnerabilities passed.
+Licence report, image ghcr.io/khemisset18/gpubnb-gaming@sha256:9cbe5e84f7e09eb1822a3260a318f2bf56bf22a7c59a283752fce26db3594710
+Built from workspaces/gaming-steam at 74285ac9e12e10c55883c26411477a38d0cdca48 by .github/workflows/workspace-gaming-image.yml
+(run 53283545047), whose scan step for HIGH and CRITICAL vulnerabilities passed.
 
 Content, read in the published image on 2027-01-02:
 - Ubuntu 24.04.5: 609 packages (amd64 and i386), none from multiverse, restricted, non-free or contrib.
@@ -12,12 +12,14 @@ Content, read in the published image on 2027-01-02:
 - MP3 libraries are present as dependencies of GStreamer: LAME, mpg123 and TwoLAME (LGPL). The MP3 licensing
   programme ended in 2017 when its patents expired. libavutil is present, without any codec.
 - gpubnb-game-box, gpubnb-proton, gpubnb-quiet-steam, direct.js: own code. They add no package.
-- gpubnb-desk, gpubnb_store.py and gpubnb-programs.json: own code for the Bureau and Creation spaces. None of the listed
+- gpubnb-desk, gpubnb_store.py and gpubnb-programs.json: own code for the Bureau, Creation, Video and Audio spaces. None of the listed
   programs is in the image. The renter chooses one, sees its publisher and licence, and downloads it from that publisher;
   the file is refused unless it matches the SHA-256 published there. The licence names in the list are those the
   publishers announce. Some of these programs bring their own video codecs: they were not reviewed here.
-- tint2 17.0.1 (GPL-2, parts GPL-2+ and ISC), from Ubuntu universe: the bar of open windows. It is the only package added
-  since the previous image.
+- tint2 17.0.1 (GPL-2, parts GPL-2+ and ISC), from Ubuntu universe: the bar of open windows.
+- libasound_module_pcm_pulse.so, ctl and conf (LGPL-2.1+), three files taken from the Ubuntu package libasound2-plugins,
+  with its copyright file: programs that know only ALSA reach the sound of the space. The rest of that package, which
+  needs libavcodec, is not in the image. The 609 installed packages are the same as in the previous image.
 - gpubnb-files and files.js: own code that sends the renter's saved files to their browser. They add no package.
 - No NVIDIA file, no Steam file and no commercial game. The only related file is the installer script
   gpubnb-install-steam: the renter starts it, downloads Steam from Valve, signs in with their own account and

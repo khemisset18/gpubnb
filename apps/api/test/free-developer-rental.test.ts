@@ -182,7 +182,7 @@ test('each other work space prepares its own admitted image, needs the owner onc
   for (const [index, space] of spaces.entries()) {
     const asked = (await c.ask(space)).body;
     // The first space and Gaming, which uses the owner's Internet connection, each need the owner.
-    const internet = ['gaming', 'cloud-desktop', 'creator'].includes(space);
+    const internet = ['gaming', 'cloud-desktop', 'creator', 'video', 'audio'].includes(space);
     const byHand = !index || internet;
     assert.equal(asked.status, byHand ? 'PENDING' : 'ACCEPTED', `${space} ${JSON.stringify(asked)}`);
     const { body } = byHand ? await c.decide(asked.id) : { body: asked };
