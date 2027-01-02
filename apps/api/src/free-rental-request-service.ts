@@ -47,7 +47,7 @@ export function setFreeRentalOptIn(db: Db, input: {listingId: string; actorId: s
 export function persistFreeRentalRequest(db: Db, input: {
   listingId: string; renterId: string; durationMinutes: number;
   startsAtMs: number; expiresAtMs: number; nowMs: number; startsOnAcceptance?: boolean;
-  workspaceSlug?: FreeRentalSpace;
+  workspaceSlug?: FreeRentalSpace; renterLabel?: string | undefined;
 }) {
   return runBookingTransaction(db, async tx => {
     const listing = await tx.gpuListing.findUnique({where: {id: input.listingId}, select: listingSelect});
@@ -61,7 +61,7 @@ export function persistFreeRentalRequest(db: Db, input: {
       durationMinutes: request.durationMinutes, requestedAt: new Date(request.requestedAtMs),
       startsAt: new Date(request.startsAtMs), endsAt: new Date(request.endsAtMs),
       expiresAt: new Date(request.expiresAtMs), startsOnAcceptance: input.startsOnAcceptance === true,
-      workspaceSlug: input.workspaceSlug ?? 'compute',
+      workspaceSlug: input.workspaceSlug ?? 'compute', renterLabel: input.renterLabel ?? null,
     }});
   }, transaction);
 }

@@ -230,7 +230,8 @@ try {
   const card = () => db.miningResource.findFirstOrThrow({ where: { machineId: machine.id, kind: 'GPU' }, select: { activeRentalId: true, quarantined: true } });
   const phase = async (id: string) => (await db.workspaceSession.findUniqueOrThrow({ where: { id } })).status;
   async function rent(): Promise<string> {
-    await renter.call('POST', `/staging/free-rental-listings/${listing.id}/requests`, { durationMinutes: 5 });
+    const wanted = await renter.call('POST', `/staging/free-rental-listings/${listing.id}/requests`, { durationMinutes: 5 });
+    if (wanted.status === 'PENDING') await owner.call('POST', `/staging/free-rental-requests/${wanted.id}/decision`, { decision: 'ACCEPT' });
     const mine = (await renter.call('GET', '/staging/free-rental-requests')).requests[0];
     assert.equal(mine.status, 'ACCEPTED');
     const id = mine.session.id as string;

@@ -14,7 +14,7 @@ async function page({ data={}, search='?listing=listing1', refuse, wallet }={}) 
   const calls=[];
   const opened=[]; let tick;
   const nodes=Object.fromEntries(['freeMessage','freeSend','freeRequest','freeRequestSection','freeOwnerSection','freeListings',
-    'freeRows','freeSpace','freeSpaceNote','freeDuration','freeStart'].map(id=>['#'+id,makeNode(id)]));
+    'freeRows','freeSpace','freeSpaceNote','freeDuration','freeStart','freeName'].map(id=>['#'+id,makeNode(id)]));
   const result={ acceptanceAvailable:true, listings:[], requests:[], ...data };
   runInNewContext(code,{ URLSearchParams, Date, location:{search,assign:url=>opened.push(url)}, TextEncoder, window:{GPUBNB_API_URL:'/api',GPUBNB_GATEWAY_URL:'https://gateway.test/',phantom:wallet&&{solana:wallet}}, setInterval:fn=>{ tick=fn; return 1; },
     document:{ querySelector:s=>nodes[s], createElement:makeNode },
@@ -38,11 +38,12 @@ test('a renter asks for a duration without a date, and nothing financial is sent
   const ui=await page();
   assert.equal(ui.nodes['#freeRequestSection'].hidden,false);
   ui.nodes['#freeDuration'].value='30';
+  ui.nodes['#freeName'].value=' Léa ';
   ui.nodes['#freeRequest'].handlers.submit({preventDefault(){}});
   await settle();
   const post=ui.calls.find(call=>call.method==='POST');
   assert.equal(post.path,'/api/staging/free-rental-listings/listing1/requests');
-  assert.deepEqual(post.body,{durationMinutes:30,space:'compute'});
+  assert.deepEqual(post.body,{durationMinutes:30,space:'compute',name:'Léa'});
 });
 test('only the owner sees the decision buttons, and accepting posts that decision',async()=>{
   assert.equal((await page({data:{requests:[{...base,role:'renter'}]}})).find('Accepter'),undefined);
@@ -52,6 +53,12 @@ test('only the owner sees the decision buttons, and accepting posts that decisio
   const post=ui.calls.find(call=>call.method==='POST');
   assert.equal(post.path,'/api/staging/free-rental-requests/req1/decision');
   assert.deepEqual(post.body,{decision:'ACCEPT'});
+});
+test('the owner sees the name given by a friend as the friend wrote it, and the account beside it',async()=>{
+  const named={...base,renterLabel:'<b>Léa</b>'};
+  const ui=await page({data:{requests:[{...named,role:'owner'}]}});
+  assert.ok(ui.labels().some(text=>text?.includes('« <b>Léa</b> » (compte Satoshi)')));
+  assert.ok(!(await page({data:{requests:[{...named,role:'renter'}]}})).labels().some(text=>text?.includes('Léa')));
 });
 test('acceptance stays disabled while the runtime is not qualified',async()=>{
   const ui=await page({data:{acceptanceAvailable:false,requests:[{...base,role:'owner'}]}});
@@ -75,7 +82,7 @@ test('an owner cannot ask for the own card and can open the listing to free requ
 });
 test('the reason of a refusal is shown; signed-out visitors get a sign-in link',async()=>{
   const ui=await page({refuse:{status:409,error:'free_rental_disabled'}});
-  ui.nodes['#freeDuration'].value='30';
+  ui.nodes['#freeDuration'].value='30'; ui.nodes['#freeName'].value='Léa';
   ui.nodes['#freeRequest'].handlers.submit({preventDefault(){}});
   await settle();
   assert.match(ui.nodes['#freeMessage'].textContent,/n’accepte pas les demandes gratuites/);
@@ -121,7 +128,7 @@ test('VS Code is offered first when the server has it, and is what the renter as
   const ui=await page({data:{spaces:['compute','developer']}});
   assert.deepEqual(ui.nodes['#freeSpace'].children.map(option=>option.value),['developer','compute']);
   assert.match(ui.nodes['#freeSpaceNote'].textContent,/propriétaire doit vous accepter/);
-  ui.nodes['#freeDuration'].value='30';
+  ui.nodes['#freeDuration'].value='30'; ui.nodes['#freeName'].value='Léa';
   ui.nodes['#freeRequest'].handlers.submit({preventDefault(){}});
   await settle();
   assert.equal(ui.calls.find(call=>call.method==='POST').body.space,'developer');
@@ -131,7 +138,7 @@ test('VS Code is offered first when the server has it, and is what the renter as
 test('VS Code opens by itself once its gateway answers, and only on the gateway',async()=>{
   const at=status=>[{...base,role:'renter',space:'developer',bookingId:'b1',status:'ACCEPTED',session:{id:'s1',status}}];
   const ui=await page({data:{requests:at('PREPARING')}});
-  assert.equal(ui.find('Ouvrir VS Code'),undefined);
+  assert.equal(ui.find('Ouvrir mon espace'),undefined);
   ui.result.requests=at('READY');
   await ui.tick();
   assert.deepEqual(ui.opened,[]);
@@ -160,7 +167,7 @@ test('every other work space is offered with its own note and opens like VS Code
     assert.doesNotMatch(note,/undefined/);
     assert.equal(/avec Internet/.test(note),space!=='compute');
     assert.doesNotMatch(note,/sans accès à Internet/);
-    assert.equal(/propriétaire doit vous accepter/.test(note),space!=='compute');
+    assert.match(note,/propriétaire doit vous accepter/);
     notes.add(note);
   }
   assert.equal(notes.size,all.length);

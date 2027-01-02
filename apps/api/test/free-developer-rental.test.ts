@@ -55,10 +55,11 @@ async function open(admitted: boolean) {
 }
 
 test('the owner accepts each VS Code renter once by hand; the next short rentals are automatic', { skip }, () => rental(async c => {
-  // An automatic Compute rental is not the owner's word on running the renter's programs.
-  const compute = await c.ask();
+  // A yes for Compute is not the owner's word on running the renter's programs.
+  const asked = await c.ask();
+  assert.equal(asked.body.status, 'PENDING');
+  const compute = await c.decide(asked.body.id);
   assert.equal(compute.body.status, 'ACCEPTED');
-  assert.equal(compute.body.acceptedAutomatically, true);
   await c.db.workspaceSession.updateMany({ where: { bookingId: compute.body.bookingId }, data: { status: 'COMPLETED' } });
   await c.db.booking.update({ where: { id: compute.body.bookingId }, data: { status: 'COMPLETED' } });
   await c.db.acceleratorAllocation.updateMany({ where: { bookingId: compute.body.bookingId }, data: { status: 'RELEASED' } });
@@ -92,9 +93,8 @@ test('a VS Code rental costs nothing and prepares only the admitted image, on th
   assert.equal(row.booking.expectedSeconds, 1800);
   assert.equal(row.expiresAt.getTime(), row.booking.startsAt.getTime() + FREE_COMPUTE_ACTIVATION_GRACE_MS);
   assert.equal(await c.holder(), row.id);
-  assert.equal((await c.ask()).body.error, 'time_slot_unavailable');
-  const [mine] = (await c.call('GET', '/staging/free-rental-requests', c.s.renter.id)).body.requests;
-  assert.equal(mine.space, 'developer');
+  assert.equal((await c.decide((await c.ask()).body.id)).body.error, 'time_slot_unavailable');
+  const mine = (await c.call('GET', '/staging/free-rental-requests', c.s.renter.id)).body.requests.find((row: { space: string }) => row.space === 'developer');
   assert.deepEqual(mine.session, { id: row.id, status: 'PREPARING' });
 }));
 
@@ -121,7 +121,16 @@ test('the card comes back only after the session has really ended', { skip }, ()
   assert.equal(row.booking.status, 'COMPLETED');
   assert.deepEqual(row.booking.acceleratorAllocations.map(item => item.status), ['RELEASED']);
   assert.equal(await c.release(), 0);
-  assert.equal((await c.ask()).body.status, 'ACCEPTED');
+  assert.equal((await c.decide((await c.ask()).body.id)).body.status, 'ACCEPTED');
+}));
+
+test('the owner sees the name that a friend gives, beside the name of the account', { skip }, () => rental(async c => {
+  const path = `/staging/free-rental-listings/${c.s.listing.id}/requests`, friend = c.s.renter.id;
+  for (const name of ['', '   ', 'x'.repeat(41), 'a\u202eb', 'a\nb']) assert.equal((await c.call('POST', path, friend, { durationMinutes: 30, name })).status, 400);
+  assert.equal((await c.call('POST', path, friend, { durationMinutes: 30, name: '  Léa (ta sœur) ' })).body.status, 'PENDING');
+  const [seen] = (await c.call('GET', '/staging/free-rental-requests', c.s.host.id)).body.requests;
+  assert.equal(seen.renterLabel, 'Léa (ta sœur)');
+  assert.ok(seen.renterName);
 }));
 
 test('a space stopped while it was being prepared gives the card back once its cleanup is proven', { skip }, () => rental(async c => {
