@@ -53,7 +53,7 @@ async function request(path, data) {
       invalid_compute_batch:'Le traitement n’accepte que deux vecteurs entiers valides de même longueur.',
     };
     throw new Error(details[body.error]
-      || ({401:'Connectez-vous à GPUbnb.',403:'Cette session n’est pas admise.',404:'Session Compute introuvable.'})[response.status]
+      || ({401:'Connectez-vous à GPUunion.',403:'Cette session n’est pas admise.',404:'Session Compute introuvable.'})[response.status]
       || `Le serveur n’a pas accepté la demande (HTTP ${response.status}).`);
   }
   return response.json();

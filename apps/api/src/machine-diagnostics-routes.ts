@@ -215,8 +215,8 @@ async function buildChecksFromDiagnosticResult(
       : !authoritySnapshotCurrent
         ? "Les sessions runtime autorisées ont changé entre l'assignation et le résultat. Le snapshot est périmé : relancez le diagnostic avant toute levée de quarantaine."
         : unexpectedRuntimeResources.length === 0
-          ? 'Les containers, proxies, volumes et réseaux GPUbnb présents correspondent uniquement aux sessions autorisées par le serveur.'
-          : `Ressources GPUbnb inattendues détectées sur l'hôte : ${unexpectedRuntimeResources.slice(0, 12).join(', ')}`,
+          ? 'Les containers, proxies, volumes et réseaux GPUunion présents correspondent uniquement aux sessions autorisées par le serveur.'
+          : `Ressources GPUunion inattendues détectées sur l'hôte : ${unexpectedRuntimeResources.slice(0, 12).join(', ')}`,
     measuredAt,
     source: 'agent-diagnostic',
   });

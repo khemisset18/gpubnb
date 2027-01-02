@@ -1,5 +1,5 @@
 /*
- * GPUbnb — sélecteur de langue et traduction de l'interface.
+ * GPUunion — sélecteur de langue et traduction de l'interface.
  *
  * Le français reste la langue source : chaque page est écrite en français et
  * ce script remplace, dans le DOM, les textes et attributs visibles par leur
@@ -10,7 +10,7 @@
  *
  * Aucun service tiers : pas de CDN, pas de traduction automatique en ligne.
  * Utilisé tel quel par le site (balise <script defer src="i18n.js">) et par
- * l'application GPUbnb Host (import module + GPUBNB_I18N.init({ loader })).
+ * l'application GPUunion Host (import module + GPUBNB_I18N.init({ loader })).
  */
 (function () {
   'use strict';

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <script src="i18n.js"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Publiez un GPU vérifié sur GPUbnb Devnet.">
+  <meta name="description" content="Publiez un GPU vérifié sur GPUunion Devnet.">
   <meta name="theme-color" content="#070a09">
-  <title>Publier un GPU — GPUbnb</title>
+  <title>Publier un GPU — GPUunion</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="config.js"></script>
   <script defer src="publish.js"></script>
@@ -14,7 +14,7 @@
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="site-header">
-    <a class="brand" href="index.html#top" aria-label="GPUbnb accueil"><span class="brand-mark">G</span><span>GPUbnb</span></a>
+    <a class="brand" href="index.html#top" aria-label="GPUunion accueil"><span class="brand-mark">G</span><span>GPUunion</span></a>
     <nav aria-label="Navigation principale"><a href="index.html#market">Marketplace</a><a href="workspaces.html">Espaces de travail</a><a class="nav-active" href="publish.html">Publier un GPU</a><a href="demandes.html">Demandes</a><a href="propositions.html">Propositions</a></nav>
     <div class="header-actions"><a class="dashboard-link" href="listings.html">Mes annonces</a><a class="button button-secondary" href="dashboard.html">Mon espace</a></div>
   </header>
@@ -22,7 +22,7 @@
     <section class="publish-intro">
       <span class="eyebrow"><i></i> Publication authentifiée · Devnet</span>
       <h1>Publiez un GPU précis.</h1>
-      <p>GPUbnb vérifie côté serveur la machine, le GPU physique, son isolation et son autorité de ressource avant d’autoriser une annonce. Une annonce correspond à un seul GPU vérifié.</p>
+      <p>GPUunion vérifie côté serveur la machine, le GPU physique, son isolation et son autorité de ressource avant d’autoriser une annonce. Une annonce correspond à un seul GPU vérifié.</p>
       <div class="demo-notice"><strong id="accountState">Vérification du compte…</strong><span id="machineState">Chargement des machines reliées…</span></div>
     </section>
     <section class="publish-layout">
@@ -33,13 +33,13 @@
           <label class="field field-wide"><span>GPU à louer</span><select name="acceleratorId" required disabled><option value="">Choisissez d’abord une machine</option></select><small id="gpuState">Le serveur vérifiera le GPU exact avant publication.</small></label>
           <label class="field field-wide"><span>Titre de l’annonce</span><input name="title" required minlength="5" maxlength="120" placeholder="Ex. GTX 1650 · 4 Go · calcul CUDA"></label>
           <label class="field"><span>Prix horaire</span><div class="input-suffix"><input name="hourlySol" type="number" required min="0.000000001" max="100" step="0.000000001" placeholder="0.025"><span>SOL/h</span></div></label>
-          <label class="field field-wide"><span>Description</span><textarea name="description" required minlength="20" maxlength="3000" rows="7" placeholder="Décrivez les workloads adaptés et les conditions de disponibilité. Les caractéristiques matérielles du GPU sont vérifiées automatiquement par GPUbnb Host."></textarea><small><output id="descriptionCount">0</output>/3000</small></label>
+          <label class="field field-wide"><span>Description</span><textarea name="description" required minlength="20" maxlength="3000" rows="7" placeholder="Décrivez les workloads adaptés et les conditions de disponibilité. Les caractéristiques matérielles du GPU sont vérifiées automatiquement par GPUunion Host."></textarea><small><output id="descriptionCount">0</output>/3000</small></label>
         </div>
         <div id="formMessage" class="form-message" role="status" aria-live="polite"></div>
         <div class="form-actions"><button id="publishSubmit" class="button button-primary button-large" type="submit">Publier ce GPU</button><button id="resetForm" class="button button-secondary button-large" type="button">Réinitialiser</button></div>
       </form>
       <aside class="local-listings-panel">
-        <div class="panel-heading"><div><span class="eyebrow"><i></i> Contrôle GPUbnb</span><h2>Publication fail-closed</h2></div></div>
+        <div class="panel-heading"><div><span class="eyebrow"><i></i> Contrôle GPUunion</span><h2>Publication fail-closed</h2></div></div>
         <p>Le navigateur ne décide pas qu’un GPU est prêt. L’API exige un heartbeat récent, un diagnostic CUDA valide, une isolation vérifiée et une ressource GPU cohérente avant publication.</p>
         <p>Un GPU déjà réservé, déjà publié, en quarantaine ou avec une autorité de ressource incomplète ne peut pas recevoir une nouvelle annonce.</p>
         <a class="button button-primary" href="host-install.html">Installer et relier Host</a>
@@ -47,6 +47,6 @@
       </aside>
     </section>
   </main>
-  <footer><div class="shell footer-inner"><a class="brand" href="index.html"><span class="brand-mark">G</span><span>GPUbnb</span></a><p>Publication liée au compte et au GPU physique vérifié.</p><span>Devnet · Mainnet désactivé</span></div></footer>
+  <footer><div class="shell footer-inner"><a class="brand" href="index.html"><span class="brand-mark">G</span><span>GPUunion</span></a><p>Publication liée au compte et au GPU physique vérifié.</p><span>Devnet · Mainnet désactivé</span></div></footer>
 </body>
 </html>

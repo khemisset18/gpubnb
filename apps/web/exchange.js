@@ -1,4 +1,4 @@
-// GPUbnb direct exchange page. Coins without value, unless the program of this computer was opened for real ones.
+// GPUunion direct exchange page. Coins without value, unless the program of this computer was opened for real ones.
 // Shows only what the program of this computer reports (/api/state); it never holds a key and never invents a balance.
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -185,7 +185,7 @@ function listWallets() {
       : el("p", {}, "Aucun portefeuille trouvé dans ce navigateur. Installez-en un, puis rechargez cette page."),
     missing.length && el("details", { open: !found.length }, el("summary", {}, "Pas encore installés"), el("ul", { class: "ex-wallets" }, ...missing.map(([name, link, coins]) =>
       el("li", {}, el("span", {}, el("b", {}, name), el("small", {}, coins)), el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Ouvrir le site"))))) || "",
-    el("details", {}, el("summary", {}, "Portefeuilles pour le PRL (Pearl)"), el("p", { class: "ex-note" }, "Keshi et Oyster se connectent à cette page, en argent réel seulement. Les autres marchent par copie de l'adresse. GPUbnb ne les a pas essayés et n'est lié à aucun. Essayez d'abord avec une toute petite somme."),
+    el("details", {}, el("summary", {}, "Portefeuilles pour le PRL (Pearl)"), el("p", { class: "ex-note" }, "Keshi et Oyster se connectent à cette page, en argent réel seulement. Les autres marchent par copie de l'adresse. GPUunion ne les a pas essayés et n'est lié à aucun. Essayez d'abord avec une toute petite somme."),
       el("ul", { class: "ex-wallets" }, ...PEARL.map(([name, link, about]) => el("li", {}, el("span", {}, el("b", {}, name), el("small", {}, about)), el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Ouvrir le site"))))),
     el("p", { class: "ex-note" }, "BTC, LTC, DOGE, ZEC et BCH (Trust Wallet, Ledger…) : pas de connexion à faire. Au moment de payer, la page donne une adresse, un montant et un code à scanner. Pour recevoir, collez l'adresse de votre portefeuille."));
 }
@@ -233,7 +233,7 @@ function payFrom(chain) {
 }
 async function payWith(s, x, button) {
   const amount = money(s.pay.amount, s.pay.chain, 18);
-  const ok = await ask("Payer cet échange ?", [el("dl", { class: "ex-summary" }, ...summary([["Portefeuille", `${x.name}, ${short(x.address)}`], ["Montant", amount], ["Réseau", x.expected], ["Contrat de l'échange", el("code", { class: "ex-address" }, s.pay.to)], ["Commission GPUbnb", "0 %"]])),
+  const ok = await ask("Payer cet échange ?", [el("dl", { class: "ex-summary" }, ...summary([["Portefeuille", `${x.name}, ${short(x.address)}`], ["Montant", amount], ["Réseau", x.expected], ["Contrat de l'échange", el("code", { class: "ex-address" }, s.pay.to)], ["Commission GPUunion", "0 %"]])),
     el("p", {}, "Votre portefeuille va vous montrer la même adresse et le même montant. S'ils sont différents, refusez.")], "Ouvrir mon portefeuille");
   if (!ok || asked.has(s.id)) return;
   asked.add(s.id);
@@ -286,7 +286,7 @@ async function confirmDeal(d, button) {
   const { list, node } = payoutField(d.want, d.give);
   const from = payFrom(d.give);
   const ok = await ask("Confirmer cet échange ?", [
-    el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", money(d.giveAmount, d.give)], ["Vous recevez", money(d.wantAmount, d.want)], ["Commission GPUbnb", "0 %"]])),
+    el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", money(d.giveAmount, d.give)], ["Vous recevez", money(d.wantAmount, d.want)], ["Commission GPUunion", "0 %"]])),
     el("p", {}, "Avec le portefeuille d'ici, votre dépôt part tout seul. Avec un autre, l'adresse à payer s'affiche dans « Échanges »."), from.node, node], "Confirmer et déposer");
   if (!ok) return;
   const where = await payoutOf(list, button);
@@ -299,7 +299,7 @@ async function accept(o, button) {
   const plan = el("select", {}, el("option", { value: "rapide" }, `rapide — environ ${isPublic() ? "2 h 30" : "12 minutes"}`), el("option", { value: "normal" }, `normal — environ ${isPublic() ? "5 heures" : "45 minutes"}`));
   const ok = await ask("Accepter cette offre ?", [
     el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", money(o.wantAmount, o.want)], ["Vous recevez", money(o.giveAmount, o.give)], ["Taux", rate(o.giveAmount, o.give, o.wantAmount, o.want)],
-      ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(o.want, o.give)]])),
+      ["Commission GPUunion", "0 %"], ["Frais de réseau", feesOf(o.want, o.give)]])),
     el("label", {}, "Si l'autre personne disparaît, vos pièces reviennent après un délai ", plan), from.node, node,
     el("p", {}, `L'autre personne doit confirmer. Elle dépose en premier, vous ensuite. Laissez cet ordinateur allumé. ${FEE_NOTE}`)], "Accepter l'offre");
   if (!ok) return;
@@ -322,7 +322,7 @@ function drawCreate() {
   const allowed = open(g, w);
   const key = [g, w, a, c, allowed, Boolean(lg)];
   put("offer-summary", key, () => (allowed ? summary([["Taux", a > 0 && c > 0 ? `1 ${ticker(g)} = ${(c / a).toLocaleString("fr-FR", { maximumSignificantDigits: 6 })} ${ticker(w)}` : "—"],
-    ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(g, w)]]) : summary([["Indisponible", why(g, w)]])));
+    ["Commission GPUunion", "0 %"], ["Frais de réseau", feesOf(g, w)]]) : summary([["Indisponible", why(g, w)]])));
   $("form-offer").querySelector("button.button-primary").disabled = !allowed;
   put("pairs", state.pairs, () => state.pairs.map((p) => { const good = p.admissible && !p.stopped?.length;
     const [own, kept] = [p.stopped?.some((r) => r.kept && r.key.includes("+")), p.stopped?.find((r) => r.kept)];
@@ -364,7 +364,7 @@ function drawSwaps() {
   const waiting = deals.filter((d) => ["REQUESTED", "TERMS_SENT"].includes(d.status));
   put("requests", [asks, waiting], () => [...asks.map((d) => el("article", { class: "ex-card ex-swap" },
     el("header", {}, el("h2", {}, `${d.peerName || d.peer} accepte votre offre`), el("span", { class: "when" }, clock(d.at))),
-    el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", money(d.giveAmount, d.give)], ["Vous recevez", money(d.wantAmount, d.want)], ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(d.give, d.want)],
+    el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", money(d.giveAmount, d.give)], ["Vous recevez", money(d.wantAmount, d.want)], ["Commission GPUunion", "0 %"], ["Frais de réseau", feesOf(d.give, d.want)],
       ["Remboursement", isPublic() ? "automatique, plusieurs heures après, si l'autre disparaît" : d.plan === "rapide" ? "après environ 30 minutes si l'autre disparaît" : "après environ 1 h 50 si l'autre disparaît"]])),
     el("p", { class: "ex-note" }, `Vous déposez en premier. Laissez cet ordinateur allumé pendant l'échange. ${FEE_NOTE}`),
     el("div", { class: "ex-actions" }, el("button", { class: "button button-primary", onclick: (e) => confirmDeal(d, e.target) }, "Confirmer l'échange"),
@@ -503,7 +503,7 @@ function draw() {
     $("mode-text").textContent = "Pas encore vérifié par un expert indépendant : vous pouvez tout perdre. Quelques euros au plus, et seulement ce que vous acceptez de perdre.";
     $("wallet-title").textContent = "Portefeuille de cet ordinateur";
     $("wallet-lead").textContent = "Ces pièces sont réelles. N'y laissez que le nécessaire pour un essai, et gardez le code de sauvegarde sur papier.";
-    $("outside-text").textContent = "Trust Wallet, Phantom, MetaMask… Ils servent à payer un échange, à recevoir et à être remboursé. Argent réel : vérifiez chaque adresse et chaque montant. GPUbnb ne demande jamais votre phrase secrète.";
+    $("outside-text").textContent = "Trust Wallet, Phantom, MetaMask… Ils servent à payer un échange, à recevoir et à être remboursé. Argent réel : vérifiez chaque adresse et chaque montant. GPUunion ne demande jamais votre phrase secrète.";
   } else if (isPublic()) {
     $("mode-text").textContent = "Réseaux publics de test. N'envoyez jamais de vraies pièces ici.";
     $("wallet-lead").textContent = "Ces pièces n'ont aucune valeur. Pour en recevoir, envoyez des pièces de test à l'adresse affichée.";
@@ -532,7 +532,7 @@ $("form-offer").addEventListener("submit", async (e) => {
   const body = { give: $("give").value, giveAmount: $("give-amount").value, want: $("want").value, wantAmount: $("want-amount").value, hours: Number($("hours").value) };
   const from = payFrom(body.give);
   const ok = await ask("Publier cette offre ?", [el("dl", { class: "ex-summary" }, ...summary([["Vous donnez", `${body.giveAmount} ${ticker(body.give)}`], ["Vous recevez", `${body.wantAmount} ${ticker(body.want)}`],
-    ["Commission GPUbnb", "0 %"], ["Frais de réseau", feesOf(body.give, body.want)]])), from.node, el("p", {}, "Rien n'est déposé maintenant. Quand quelqu'un acceptera, vous devrez encore confirmer.")], "Publier l'offre");
+    ["Commission GPUunion", "0 %"], ["Frais de réseau", feesOf(body.give, body.want)]])), from.node, el("p", {}, "Rien n'est déposé maintenant. Quand quelqu'un acceptera, vous devrez encore confirmer.")], "Publier l'offre");
   if (ok && await run(e.submitter, () => post("/api/offer", { ...body, outside: from.outside() }), "Offre publiée.")) { $("give-amount").value = ""; $("want-amount").value = ""; location.hash = "carnet"; }
 });
 $("flip").addEventListener("click", () => {
@@ -586,7 +586,7 @@ $("form-send").addEventListener("submit", async (e) => {
   if (!quote) return;
   const password = el("input", { type: "password", id: "send-password", maxlength: "200", autocomplete: "current-password" });
   const ok = await ask("Envoyer ces pièces ?", [
-    el("dl", { class: "ex-summary" }, ...summary([["Réseau", `${state.tickers[chain]} · ${quote.network}`], ["Montant", money(quote.amount, chain)], ["À l'adresse", el("code", { class: "ex-address" }, to)], ["Frais de réseau, au plus", money(quote.fee, chain)], ["Commission GPUbnb", "0 %"]])),
+    el("dl", { class: "ex-summary" }, ...summary([["Réseau", `${state.tickers[chain]} · ${quote.network}`], ["Montant", money(quote.amount, chain)], ["À l'adresse", el("code", { class: "ex-address" }, to)], ["Frais de réseau, au plus", money(quote.fee, chain)], ["Commission GPUunion", "0 %"]])),
     el("p", {}, "Comparez l'adresse avec l'original, du début à la fin. Un envoi ne peut pas être annulé."),
     quote.similar && el("p", { class: "ex-alert" }, quote.similar.state === "unknown" ? `Le même envoi, signé le ${clock(quote.similar.at * 1000)}, est sans réponse du réseau : il est peut-être déjà payé. Appuyez sur Retour, puis sur « Vérifier » dans l'historique.` : `Vous avez déjà envoyé ce montant à cette adresse (${clock(quote.similar.at * 1000)}). Continuer fera un second paiement.`),
     quote.doubt && el("p", { class: "ex-alert" }, doubtful(chain)),

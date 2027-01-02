@@ -252,7 +252,7 @@ export const renderDashboard = (input: DashboardInput): string => {
     ['Travail accepté', known(result.goodShares) ? `${plain(result.goodShares, 3)} %` : '—', live ? `${live.acceptedShares ?? 0} acceptées, ${(live.staleShares ?? 0) + (live.rejectedShares ?? 0)} perdues` : undefined],
     ['Dernière part vue', known(account?.lastShareUnix) ? `il y a ${lasting(Math.max(0, input.nowSeconds - account.lastShareUnix))}` : '—'],
     ['PC en ligne au pool', known(account?.workersOnline) ? String(account.workersOnline) : '—', `ce PC : ${input.worker}`],
-    ['Frais', known(account?.poolFeePercent) ? `Pool ${plain(account.poolFeePercent)} %` : '—', `mineur ${plain(input.minerFeePercent)} %, GPUbnb 0 %`],
+    ['Frais', known(account?.poolFeePercent) ? `Pool ${plain(account.poolFeePercent)} %` : '—', `mineur ${plain(input.minerFeePercent)} %, GPUunion 0 %`],
     ['Portefeuille', shortWallet(input.wallet)],
   ])}
   <p class="performance-note">Les gains viennent directement de votre pool. « À gagner » est une moyenne : la chance, le réseau et le prix changent. Le prix est celui que vous avez écrit.</p></section>`;

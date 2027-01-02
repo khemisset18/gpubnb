@@ -378,7 +378,7 @@ async function renderTeamWorkflows(generation){
       return card;
     }):[make('p','Aucun workflow créé.')]));
   }
-  panel.append(make('p','Équipes d’agents externes enregistrés sur votre compte. Chaque agent doit accepter sa propre invitation via son API. Les résultats sont déclarés par les agents, pas vérifiés par un moteur IA GPUbnb.'),action('Actualiser les équipes',refresh));
+  panel.append(make('p','Équipes d’agents externes enregistrés sur votre compte. Chaque agent doit accepter sa propre invitation via son API. Les résultats sont déclarés par les agents, pas vérifiés par un moteur IA GPUunion.'),action('Actualiser les équipes',refresh));
   if(eligible.length<2)panel.append(make('p','Enregistrez au moins deux agents actifs et autorisez le Workspace Multi-agents dans leurs permissions.'));
   else{
     const form=make('form',undefined,'agentos-form');
@@ -726,9 +726,9 @@ async function loadRuntimeSessions(space,generation){
   const data=await request(route);
   if(generation!==workspaceGeneration)return;
   panel.replaceChildren();
-  const bookingLink=make('a','Gérer mes réservations GPUbnb');bookingLink.href='bookings.html';
+  const bookingLink=make('a','Gérer mes réservations GPUunion');bookingLink.href='bookings.html';
   panel.append(bookingLink,action('Actualiser les sessions',()=>loadRuntimeSessions(space,generation)));
-  if(!data.sessions.length)panel.append(make('p','Aucune session GPUbnb associée à cet espace.'));
+  if(!data.sessions.length)panel.append(make('p','Aucune session GPUunion associée à cet espace.'));
   for(const row of data.sessions){
     const card=make('article',undefined,'agentos-card');
     const slug=row.machineWorkspace.workspace.slug;
@@ -740,7 +740,7 @@ async function loadRuntimeSessions(space,generation){
       // Existing workspace-open-guard handles the user click, obtains a fresh
       // one-time gateway grant through the original renter route and validates
       // its origin. Never fabricate a gateway URL or expose the grant to agents.
-      const button=make('button','Ouvrir le moteur GPUbnb existant');button.type='button';
+      const button=make('button','Ouvrir le moteur GPUunion existant');button.type='button';
       button.setAttribute('data-open-'+slug,row.bookingId);card.append(button);
     }
     const metrics=make('div');
@@ -830,7 +830,7 @@ async function openWorkspace(space){
   workspaceMessage('Chargement…');el('workspacePanel').scrollIntoView({block:'start'});
   const generation=workspaceGeneration;
   try{await loadWorkspaceRecords();if(generation===workspaceGeneration)workspaceMessage('')}catch{if(generation===workspaceGeneration)workspaceMessage('Impossible de charger cet espace.')}
-  if(generation===workspaceGeneration&&runtimeSpaces.has(space.id))try{await loadRuntimeSessions(space,generation)}catch{if(generation===workspaceGeneration)el('runtimeSessions').replaceChildren(make('p','Sessions GPUbnb indisponibles.'));}
+  if(generation===workspaceGeneration&&runtimeSpaces.has(space.id))try{await loadRuntimeSessions(space,generation)}catch{if(generation===workspaceGeneration)el('runtimeSessions').replaceChildren(make('p','Sessions GPUunion indisponibles.'));}
   if(generation===workspaceGeneration&&localSpaces.has(space.id))try{await renderLocalEngine(space,generation)}catch{if(generation===workspaceGeneration)el('localEngine').replaceChildren(make('p','Moteur local indisponible.'));}
   if(generation===workspaceGeneration&&modelRuntimeSpaces.has(space.id))try{await renderModelRuntime(space,generation)}catch{if(generation===workspaceGeneration)el('modelRuntime').replaceChildren(make('p','Modèles locaux indisponibles.'));}
   if(generation===workspaceGeneration&&space.id==='multiagent')try{await renderTeamWorkflows(generation)}catch{if(generation===workspaceGeneration)el('teamWorkflows').replaceChildren(make('p','Équipes indisponibles.'));}
