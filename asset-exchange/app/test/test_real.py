@@ -112,6 +112,12 @@ class RealTest(unittest.TestCase):
             self.assertEqual(left, common.MINIMUM[chain])
         w = wallets.Wallet.__new__(wallets.Wallet)
         w.safety, w.coins = unittest.mock.Mock(), lambda c: {"coins": [{"value": 10**6 + vault.network_fee(c, 3, 2) + common.EXTRA[c] - 1}]}
+        w.hub = unittest.mock.Mock(needed=2, guards=[unittest.mock.Mock(place="first:1", public="aa"*32)])
+        with self.assertRaisesRegex(Fail, "two distinct refund guardians"):
+            w.check_affordable("litecoin", 10**6, "dogecoin")
+        w.hub.guards.append(unittest.mock.Mock(place="second:1", public="bb"*32))
+        with self.assertRaisesRegex(Fail, "local wallet"):
+            w.check_affordable("litecoin", 10**6, "dogecoin", outside=True)
         with self.assertRaisesRegex(Fail, "not enough coins"):  # the one who gives needs it too
             w.check_affordable("litecoin", 10**6, "dogecoin")
 

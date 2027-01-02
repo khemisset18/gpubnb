@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="description" content="Échange direct de cryptomonnaies entre deux personnes. Mode test, fonds sans valeur.">
-  <meta name="theme-color" content="#070a09">
+  <meta name="theme-color" content="#0b1019">
   <title>GPUbnb — Échange direct (test)</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="exchange.css">
@@ -17,7 +17,7 @@
 <body>
   <p class="ex-mode" role="note"><strong id="mode-name">MODE TEST — FONDS SANS VALEUR</strong><span id="mode-text">Réseaux privés d'essai. N'envoyez jamais de vraies pièces ici.</span></p>
   <header class="site-header">
-    <a class="brand" href="index.html" aria-label="GPUbnb accueil"><span class="brand-mark">G</span><span>GPUbnb</span></a>
+    <a class="brand" href="index.html" aria-label="GPUbnb accueil"><span class="brand-mark">G</span><span>GPUbnb</span><span class="ex-product">Exchange</span></a>
     <nav aria-label="Navigation principale" class="ex-nav" id="tabs" hidden>
       <a href="#carnet">Carnet d'offres</a>
       <a href="#creer">Créer une offre</a>
@@ -32,9 +32,136 @@
     <div id="alerts" aria-live="polite"></div>
 
     <section id="view-absent" hidden>
-      <h1>Échange direct entre deux personnes</h1>
-      <p class="ex-lead">L’échange n’est pas encore ouvert au public. Il est en test, avec des fonds sans valeur.</p>
-      <p><a class="button button-secondary" href="index.html#market">Location</a></p>
+      <div class="ex-hero">
+        <svg class="ex-art" viewBox="0 0 360 260" aria-hidden="true" fill="none" stroke="#77e9db">
+          <g opacity=".22" transform="rotate(-26 180 130)">
+            <ellipse cx="180" cy="130" rx="209" ry="80"/>
+            <ellipse cx="180" cy="130" rx="185" ry="104"/>
+            <ellipse cx="180" cy="130" rx="162" ry="130"/>
+            <circle cx="180" cy="130" r="113"/>
+          </g>
+          <circle cx="180" cy="130" r="82" fill="#102337" stroke="#448790"/>
+          <path d="M136 110h86l-24-24" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M224 150h-86l24 24" stroke="#ebf6ff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="68" cy="143" r="5" fill="#77e9db"/><circle cx="292" cy="117" r="5" fill="#77e9db"/>
+        </svg>
+        <span class="ex-kicker">Échange entre particuliers</span>
+        <h1>Préparez votre échange</h1>
+        <p>Commission GPUbnb de 0 %. Des frais de réseau peuvent s’appliquer.</p>
+      </div>
+      <div class="ex-card" id="browser-mode" hidden>
+        <span class="ex-kicker">Sans application GPUbnb · Lecture seule</span>
+        <h2>Connecter un portefeuille</h2>
+        <p>Consultez votre adresse sur le réseau réel. Aucun envoi ni échange ici. Vérifiez le nom de l’extension et refusez toute demande de signature ou de phrase secrète.</p>
+        <div class="ex-actions">
+          <button type="button" class="button button-primary" id="browser-trust">Connecter Trust Wallet · ETH / SOL</button>
+          <button type="button" class="button button-secondary" id="browser-pearl">Pearl · PRL</button>
+        </div>
+        <div id="browser-list"></div>
+        <p id="browser-message" role="status"></p>
+        <div id="browser-sessions"></div>
+        <div class="ex-outside">
+          <h3>Trust Wallet sur mobile</h3>
+          <p>Choisissez la monnaie que vous donnez pour simuler un échange. Pour BTC, LTC, DOGE et BCH, l’application locale propose une adresse ou un QR code. Pour ZEC, le paiement externe est désactivé en mode réel.</p>
+          <div class="ex-actions" id="trust-coins" role="group" aria-label="Simuler avec Trust Wallet"></div>
+        </div>
+      </div>
+      <section id="native-wallet" class="ex-card" hidden>
+        <span class="ex-kicker">Réseaux principaux · Sans signature</span>
+        <h2>Vérifier mes adresses</h2>
+        <p>Dans votre portefeuille, ouvrez « Recevoir » pour chaque monnaie native. Collez uniquement les adresses publiques. Elles restent dans cet onglet.</p>
+        <label for="native-doge">Dogecoin · DOGE</label>
+        <input id="native-doge" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="90" placeholder="D…, 9… ou A…">
+        <label for="native-ltc">Litecoin · LTC</label>
+        <input id="native-ltc" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="90" placeholder="ltc1…">
+        <label for="native-zec">Zcash · ZEC transparent uniquement</label>
+        <input id="native-zec" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="90" placeholder="t1… ou t3…">
+        <label for="native-prl">Pearl · PRL</label>
+        <input id="native-prl" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="90" placeholder="prl1p…">
+        <div class="ex-actions">
+          <button type="button" class="button button-primary" id="native-check">Vérifier les adresses</button>
+          <button type="button" class="button button-secondary" id="native-clear">Effacer</button>
+        </div>
+        <p id="native-result" role="status"></p>
+        <p class="ex-note">Le contrôle porte sur le format et la somme de contrôle. Il ne prouve ni la propriété ni le solde. Les dépôts et remboursements depuis le site sont indisponibles. N’envoyez rien.</p>
+      </section>
+      <section id="network-read" class="ex-card" hidden>
+        <span class="ex-kicker">DOGE et LTC · Lecture seule</span>
+        <h2>Vérifier le réseau</h2>
+        <p>Comparez les derniers blocs annoncés par deux serveurs par monnaie.</p>
+        <button type="button" class="button button-secondary" id="network-check">Comparer les blocs</button>
+        <p id="network-result" role="status"></p>
+        <details class="ex-outside">
+          <summary>Vérifier une transaction déjà publiée</summary>
+          <p>Utilisez les détails d’une transaction existante. Son identifiant public et son numéro de bloc seront transmis à GPUbnb et aux deux serveurs du réseau sélectionné. Ne saisissez jamais de clé privée.</p>
+          <label for="receipt-chain">Réseau</label>
+          <select id="receipt-chain"><option value="dogecoin">Dogecoin · DOGE</option><option value="litecoin">Litecoin · LTC</option></select>
+          <label for="receipt-id">Identifiant public de transaction (TXID)</label>
+          <input id="receipt-id" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="64 caractères hexadécimaux">
+          <label for="receipt-height">Numéro de bloc</label>
+          <input id="receipt-height" inputmode="numeric" autocomplete="off">
+          <label for="receipt-address">Adresse attendue (facultatif)</label>
+          <input id="receipt-address" maxlength="96" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <label for="receipt-amount">Montant attendu en DOGE ou LTC, hors frais</label>
+          <input id="receipt-amount" maxlength="30" inputmode="decimal" autocomplete="off" placeholder="0,00000001">
+          <p class="ex-note">Remplissez les deux champs pour comparer une sortie de la transaction. La comparaison se fait dans votre navigateur. Adresses DOGE et LTC ltc1 prises en charge.</p>
+          <div class="ex-actions">
+            <button type="button" class="button button-primary" id="receipt-check">Vérifier la transaction</button>
+            <button type="button" class="button button-secondary" id="receipt-track" aria-pressed="false">Suivre les confirmations</button>
+            <button type="button" class="button button-secondary" id="receipt-clear">Effacer</button>
+          </div>
+          <p class="ex-note">Le suivi vérifie le TXID toutes les 30 secondes pendant 10 minutes maximum. Il s’arrête si vous quittez cet onglet. Aucun paiement ne sera envoyé.</p>
+          <p id="receipt-result" role="status"></p>
+          <p class="ex-note">Une sortie correspondante ne prouve ni le contrôle de l’adresse, ni le remboursement, ni le règlement complet de l’échange.</p>
+        </details>
+      </section>
+      <section id="web-book" class="ex-card" hidden>
+        <span class="ex-kicker">Carnet partagé · Consultation</span>
+        <h2>Offres entre particuliers</h2>
+        <p>Consultez les offres signées sans connecter de portefeuille. Leur disponibilité et les fonds des participants ne sont pas garantis.</p>
+        <button type="button" class="button button-primary" id="web-refresh">Voir les offres</button>
+        <p id="web-status" role="status"></p>
+        <div id="web-results"></div>
+      </section>
+      <section id="draft" class="ex-card" hidden>
+        <span class="ex-kicker">Simulation · Sans connexion</span>
+        <h2>Calculer mon taux</h2>
+        <div class="ex-pair">
+          <fieldset><legend>Je donne</legend>
+            <select id="draft-a" aria-label="Monnaie à donner"></select>
+            <input id="draft-x" aria-label="Montant à donner" maxlength="60" inputmode="decimal" placeholder="0,00" autocomplete="off">
+          </fieldset>
+          <button type="button" class="button button-secondary" id="draft-flip" aria-label="Inverser les montants">⇄</button>
+          <fieldset><legend>Je reçois</legend>
+            <select id="draft-b" aria-label="Monnaie à recevoir"></select>
+            <input id="draft-y" aria-label="Montant à recevoir" maxlength="60" inputmode="decimal" placeholder="0,00" autocomplete="off">
+          </fieldset>
+        </div>
+        <strong id="draft-rate" role="status">Indiquez les deux montants.</strong>
+        <p class="ex-note">Taux calculé à partir de vos montants, hors frais de réseau. Aucune offre réelle ne sera publiée.</p>
+      </section>
+      <section id="trial" class="ex-card" hidden>
+        <span class="ex-kicker">Essai entre deux personnes · Sans fonds</span>
+        <h2>Carnet d’essai</h2>
+        <p>Les montants du calculateur sont visibles pendant 15 minutes dans ce carnet séparé. Après réservation, l’auteur a 2 minutes au maximum pour confirmer. Aucun portefeuille nécessaire.</p>
+        <div class="ex-actions">
+          <button type="button" class="button button-primary" id="trial-publish">Publier un essai</button>
+          <button type="button" class="button button-secondary" id="trial-refresh">Voir les essais</button>
+        </div>
+        <p id="trial-message" role="status"></p>
+        <div id="trial-rows"></div>
+        <details class="ex-outside">
+          <summary>Reprendre un essai sur un autre navigateur</summary>
+          <p>Le code à usage unique transfère votre rôle jusqu’à l’expiration de l’essai. N’entrez jamais de phrase secrète ni de code de portefeuille ici.</p>
+          <form id="trial-recover" autocomplete="off">
+            <label for="trial-code">Code d’essai commençant par ESSAI-</label>
+            <input id="trial-code" type="password" maxlength="70" autocomplete="off" spellcheck="false" required>
+            <button type="submit" class="button button-secondary">Reprendre mon essai</button>
+          </form>
+        </details>
+      </section>
+      <p class="ex-lead">Le règlement et les remboursements nécessitent encore l’application locale. Les offres d’essai ne déplacent aucune crypto.</p>
+      <div class="ex-card">
       <h2>Vous testez déjà avec nous ?</h2>
       <p>L'échange fonctionne depuis votre ordinateur, car vos clés n'en sortent jamais. Il n'est pas démarré sur celui-ci.</p>
       <ol class="ex-steps">
@@ -42,6 +169,7 @@
         <li>Double-cliquez sur <b>DEMARRER</b>.</li>
         <li>La page s'ouvre toute seule à l'adresse <a href="http://127.0.0.1:7411/">http://127.0.0.1:7411</a>.</li>
       </ol>
+      </div>
     </section>
 
     <section id="view-setup" hidden>
@@ -68,7 +196,7 @@
         <input id="new-password2" type="password" maxlength="200" autocomplete="new-password" required>
         <div id="restore-part">
           <label for="restore-code">Code de sauvegarde, seulement pour retrouver un ancien portefeuille</label>
-          <input id="restore-code" autocomplete="off" spellcheck="false">
+          <input id="restore-code" type="password" autocomplete="off" spellcheck="false">
           <label for="restore-file">Fichier de sauvegarde, si vous l'avez : il retrouve aussi les échanges en cours</label>
           <input id="restore-file" type="file" accept=".sauvegarde">
         </div>
@@ -89,18 +217,37 @@
     </section>
 
     <section id="view-carnet" hidden>
-      <h1>Carnet d'offres</h1>
-      <p class="ex-lead">Une monnaie contre une autre, directement, sans intermédiaire. Commission GPUbnb : <b>0 %</b>.</p>
+      <div class="ex-hero">
+        <svg class="ex-art" viewBox="0 0 360 260" aria-hidden="true" fill="none" stroke="#77e9db">
+          <g opacity=".22" transform="rotate(-26 180 130)">
+            <ellipse cx="180" cy="130" rx="209" ry="80"/>
+            <ellipse cx="180" cy="130" rx="185" ry="104"/>
+            <ellipse cx="180" cy="130" rx="162" ry="130"/>
+            <circle cx="180" cy="130" r="113"/>
+          </g>
+          <circle cx="180" cy="130" r="82" fill="#102337" stroke="#448790"/>
+          <path d="M136 110h86l-24-24" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M224 150h-86l24 24" stroke="#ebf6ff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="68" cy="143" r="5" fill="#77e9db"/><circle cx="292" cy="117" r="5" fill="#77e9db"/>
+        </svg>
+        <span class="ex-kicker">Marché entre particuliers</span>
+        <h1>Carnet d'offres</h1>
+        <p>Commission GPUbnb de <b>0 %</b>. Les frais de réseau restent à vérifier avant chaque échange.</p>
+        <a class="button button-primary" href="#creer">＋ Créer une offre</a>
+      </div>
       <p id="shared-book" class="ex-note" hidden>Carnet commun : tout le monde voit ces offres et peut les accepter. GPUbnb ne connaît pas ces personnes. Pour répondre aux demandes, gardez votre ordinateur allumé et l'échange démarré.</p>
+      <div class="ex-market">
       <div class="ex-filters">
+        <strong id="offer-count" role="status"></strong>
         <label>Je veux recevoir <select id="filter-get"></select></label>
         <label>Je donne <select id="filter-give"></select></label>
       </div>
       <div class="ex-table"><table>
-        <thead><tr><th>Vous recevez</th><th>Vous donnez</th><th>Taux</th><th>Proposée par</th><th>Expire</th><th><span class="ex-sr">Action</span></th></tr></thead>
+        <thead><tr><th>Vous recevez</th><th>Vous donnez</th><th>Taux indicatif</th><th>Proposée par</th><th>Expire</th><th><span class="ex-sr">Action</span></th></tr></thead>
         <tbody id="offers"></tbody>
       </table></div>
       <p id="no-offers" class="ex-empty" hidden></p>
+      </div>
     </section>
 
     <section id="view-creer" hidden>
@@ -169,6 +316,13 @@
         <h2>Fichier de sauvegarde</h2>
         <p>Il retient vos échanges en cours et vos envois. Il est fermé : sans le code de sauvegarde, il ne sert à rien. Téléchargez-le après chaque nouvel échange et gardez-le sur une clé USB.</p>
         <button id="backup-file" class="button button-secondary">Télécharger le fichier</button>
+        <form id="check-backup">
+          <h3>Vérifier une copie sans la restaurer</h3>
+          <label for="backup-copy">Fichier chiffré du portefeuille ouvert sur cet ordinateur</label>
+          <input type="file" id="backup-copy" accept=".sauvegarde" required>
+          <button type="submit" class="button button-secondary">Comparer au coffre local</button>
+          <p id="backup-result" role="status"></p>
+        </form>
       </div>
       <form id="form-password" class="ex-card">
         <h2>Changer le mot de passe</h2>

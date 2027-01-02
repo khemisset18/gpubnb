@@ -20,6 +20,10 @@ import threading
 import time
 from pathlib import Path
 
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import ec, utils
+
 APP = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(APP), str(APP / "agent")]
 if Path(sys.argv[0]).name == "watch.py" and len(sys.argv) == 3:  # the speed of the clock, before anything reads it
@@ -38,10 +42,39 @@ import destination  # noqa: E402
 import eth_leg  # noqa: E402
 import sol_leg  # noqa: E402
 from account_terms import ACCOUNT_CHAINS  # noqa: E402
-from guardian import FINAL, Courier, Guardian  # noqa: E402
+from guardian import FINAL, Courier, Guardian, Presigned, check_package, legs_of, prepare  # noqa: E402
+from lab_nodes import bip143_digest, legacy_sighash  # noqa: E402
+from taproot import N as SECP256K1_ORDER  # noqa: E402
 from watching import NAME, Keeper, oldest  # noqa: E402
 
 KEEP = 60  # seconds an answer about a chain or a balance is used again
+
+
+class VerifiedRefund(Presigned):
+    """Check each stored signature against the exact DOGE or LTC refund being reconstructed."""
+
+    def __init__(self, package):
+        super().__init__(package["signed"])
+        public = bytes.fromhex(package["terms"][package["party"]])
+        self.key = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256K1(), public)
+
+    def sign_spend(self, **request):
+        signature = super().sign_spend(**request)
+        require(signature[-1:] == b"\x01" and request["branch"] == "refund", "invalid refund signature type")
+        inputs, script = request["inputs"], request["script"]
+        outputs, locktime = request["outputs"], request["locktime"]
+        if request["chain"] == "litecoin":
+            digest = bip143_digest(2, inputs, 0, script, request["amount"], outputs, locktime)
+        else:
+            require(request["chain"] == "dogecoin", "unsupported refund chain")
+            digest = legacy_sighash(1, inputs, 0, script, outputs, locktime)
+        try:
+            _, s = utils.decode_dss_signature(signature[:-1])
+            require(0 < s <= SECP256K1_ORDER // 2, "nonstandard refund signature")
+            self.key.verify(signature[:-1], digest, ec.ECDSA(utils.Prehashed(hashes.SHA256())))
+        except (ValueError, InvalidSignature) as error:
+            raise Fail("invalid refund signature") from error
+        return signature
 
 
 class Watch:
@@ -53,15 +86,47 @@ class Watch:
         self.troubles = (float("-inf"), {})  # when the networks were last looked at, and what was wrong
         (root / "guards").mkdir(mode=0o700, exist_ok=True)
         for folder in (root / "guards").iterdir():
-            if NAME.fullmatch(folder.name) and (folder / "package.json").exists() and not (folder / "over").exists():
+            if NAME.fullmatch(folder.name) and (folder / "package.json").exists():
                 try:
-                    self._open(folder)
-                except (Fail, KeyError, TypeError, ValueError) as error:  # one bad file must not leave the others alone
+                    self._resume(folder)
+                except (Fail, KeyError, TypeError, ValueError, OSError) as error:  # one bad file must not leave the others alone
                     self.broken[folder.name] = str(error)[:200]
                     print(time.strftime("%H:%M:%S"), folder.name, f"unreadable package: {error}"[:300], flush=True)
 
+    def _refund_coverage(self, package: dict) -> bool:
+        """Match every configured refund fee to its exact spend, without sending anything."""
+        check_package(package)
+        own, other = legs_of(package["party"])
+        chain = package["terms"][own]
+        if chain not in ("dogecoin", "litecoin") or own not in package["points"]:
+            return False
+        require(own in package["destinations"] and self.nodes[chain], "missing refund destination or node")
+        replay = prepare(package["terms"], package["party"], VerifiedRefund(package),
+                         {own: self.nodes[chain][0], other: None}, {own: package["points"][own]},
+                         {own: bytes.fromhex(package["destinations"][own])})
+        require(replay["signed"] and all(replay["signed"].values()), "missing refund signatures")
+        return True
+
+    def _resume(self, folder: Path):
+        """A previous empty scan is not final once a signed deposit package arrives.
+        Also used at startup if interrupted between installation and reopening.
+        """
+        marker = folder / "over"
+        if marker.exists():
+            if marker.read_text() != "nothing":
+                return
+            package = json.loads((folder / "package.json").read_text())
+            if not self._refund_coverage(package):
+                return
+            self._open(folder)
+            marker.unlink()
+            return
+        self._open(folder)
+
     def _open(self, folder: Path):
-        terms = json.loads((folder / "package.json").read_text())["terms"]
+        package = json.loads((folder / "package.json").read_text())
+        self._refund_coverage(package)
+        terms = package["terms"]
         nodes = {leg: self.nodes[terms[leg]] for leg in ("long", "short")}
         self.guards[folder.name] = Guardian(folder, self.courier, nodes=nodes)
 
@@ -80,10 +145,22 @@ class Watch:
             require(all(package["terms"][leg] in self.nodes for leg in ("long", "short")), "unknown chain")
             with self.lock:
                 self.keeper.admit(r["id"], folder, r)
+                self._refund_coverage(package)
+                previous = folder / "package.json"
+                if previous.exists() and any(package["terms"][leg] in ("dogecoin", "litecoin")
+                                             for leg in ("long", "short")):
+                    old = json.loads(previous.read_text())
+                    sequence = folder / "number.json"
+                    if old != package:
+                        require(not sequence.exists() or r["number"] > json.loads(sequence.read_text()),
+                                "package number already used")
+                        marker = folder / "over"
+                        require(not marker.exists() or marker.read_text() == "nothing", "swap already closed")
+                        require(isinstance(package.get("points"), dict)
+                                and old["points"].keys() <= package["points"].keys(), "missing previous deposit")
                 Guardian.install(folder, package)
                 self.keeper.admitted(folder, r["number"])
-                if not (folder / "over").exists():
-                    self._open(folder)
+                self._resume(folder)
                 self.broken.pop(r["id"], None)
             return {"points": package["points"], "receipt": self.keeper.receipt(r["id"], folder, r.get("nonce"))}
         if r["op"] == "guard-state":
@@ -164,7 +241,9 @@ class Watch:
         for key, guardian in list(self.guards.items()):
             try:
                 state = guardian.tick()
-                self.keeper.looked(key, guardian.package, self.problem(guardian))
+                problem = ("swap LOST: own deposit claimed, opposite deposit refunded"
+                           if state["state"] == "LOST" else self.problem(guardian))
+                self.keeper.looked(key, guardian.package, problem, invalidate=state["state"] == "LOST")
             except Exception as error:  # pylint: disable=broad-except
                 self.keeper.looked(key, guardian.package, f"{type(error).__name__}: {error}"[:200])
                 print(time.strftime("%H:%M:%S"), key, f"{type(error).__name__}: {error}"[:300], flush=True)

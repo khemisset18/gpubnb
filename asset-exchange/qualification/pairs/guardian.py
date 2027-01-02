@@ -19,6 +19,7 @@ with too low a fee cannot be replaced by the guardian.
 """
 from __future__ import annotations
 
+from copy import deepcopy
 import hashlib
 import json
 import os
@@ -142,6 +143,20 @@ class Courier:
         return b"\1" + self.solana.sign(text) + text
 
 
+def _durable_json(path: Path, data: dict) -> None:
+    temporary = path.with_suffix(".tmp")
+    with open(temporary, "w") as f:
+        json.dump(data, f)
+        f.flush()
+        os.fsync(f.fileno())
+    temporary.replace(path)
+    parent = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(parent)
+    finally:
+        os.close(parent)
+
+
 class Guardian:
     """One package. State on disk, so that a killed guardian goes on where it was."""
 
@@ -157,6 +172,7 @@ class Guardian:
         self.own, self.other = legs_of(self.party)
         self.signer, self.state_file = Presigned(self.package["signed"]), self.dir / "state.json"
         self.state = json.loads(self.state_file.read_text()) if self.state_file.exists() else {}
+        self.saved_state = deepcopy(self.state)
 
     @staticmethod
     def install(directory: Path, package: dict) -> None:
@@ -167,17 +183,12 @@ class Guardian:
         if path.exists():
             old = json.loads(path.read_text())
             require(old["terms"] == package["terms"] and old["party"] == package["party"], "package of another swap")
-        temporary = directory / "package.tmp"
-        with open(temporary, "w") as f:
-            json.dump(package, f)
-            f.flush()
-            os.fsync(f.fileno())
-        temporary.replace(path)
+        _durable_json(path, package)
 
     def _save(self) -> None:
-        temporary = self.dir / "state.tmp"
-        temporary.write_text(json.dumps(self.state))
-        temporary.replace(self.state_file)
+        if self.state != self.saved_state:
+            _durable_json(self.state_file, self.state)
+            self.saved_state = deepcopy(self.state)
 
     def _secret(self) -> bytes | None:
         if "secret" in self.state:
@@ -197,7 +208,7 @@ class Guardian:
         first = self.state.setdefault("since", {}).setdefault(f"{branch}-{leg}", side.tip)
         left = self.terms[leg + "Lock"] - side.tip
         step = max(1, self.patience if side.chain != "solana" else side.cfg["bumpAfter"])
-        waited = (side.tip - first) // step
+        waited = max(0, side.tip - first) // step
         if branch == "claim" and left <= 2 * side.margin:
             return max(1, waited)  # no time left to be polite
         return waited or None
@@ -251,21 +262,63 @@ class Guardian:
                 "notes": [n for n in notes if n]}
 
     def _state(self, own: Side, other: Side) -> str:
+        def claimed(spend):
+            return any(len(p) == 32 and hashlib.sha256(p).hexdigest() == self.terms["secretHash"]
+                       for p in spend["pushes"])
+
         def closed(side):
             point = side.lock()
             spend = side.spend_of(point) if point else None
-            return spend is not None and side.conf(side.best, spend["height"]) >= final_conf(side.chain)
+            # A final state stops the watch. Keep monitoring until every configured
+            # observer independently confirms the same spend at final depth.
+            if not spend or not spend.get("txid") or len(side.views) != len(side.nodes):
+                return False
+            # UTXO observers can report the same transaction on competing
+            # forks. Keep watching until the funding output, inclusion height
+            # and current tip agree. This never delays the refund broadcast.
+            paired = side.chain in ("dogecoin", "litecoin")
+            leg = self.own if side is own else self.other
+            if paired and (not side.agreed or not side.best.get("tipHash")
+                           or list(point) != self.package["points"].get(leg)):
+                return False
+            funding = side.best["outputs"][point]
+            if paired and (funding.get("height") is None or spend.get("height") is None
+                           or spend["height"] < funding["height"]):
+                return False
+            for view in side.views:
+                seen = view["spends"].get(point)
+                if paired and (not seen or seen.get("height") != spend.get("height")
+                               or view["outputs"].get(point, {}).get("value") != side.amount
+                               or view["outputs"].get(point, {}).get("height") != funding["height"]
+                               or sum(o["value"] == side.amount for o in view["outputs"].values()) != 1):
+                    return False
+                if (not seen or seen.get("txid") != spend["txid"] or claimed(seen) != claimed(spend)
+                        or side.conf(view, seen["height"]) < final_conf(side.chain)):
+                    return False
+            return True
 
         if not (own.views and other.views):
             return "watching"
         mine, theirs = own.lock(), other.lock()
         if mine is None:
-            over = own.tip >= self.terms[self.own + "Lock"] and other.tip >= self.terms[self.other + "Lock"]
+            # Losing sight of a known outpoint is not proof that no deposit was
+            # made. Keep the saved package across outages and reorganisations.
+            if own.chain in ("dogecoin", "litecoin") and (
+                    self.own in self.package["points"] or not own.agreed or not own.best.get("tipHash")):
+                return "watching"
+            over = all(len(side.views) == len(side.nodes) and
+                       all(v["tip"] >= self.terms[leg + "Lock"] for v in side.views)
+                       for leg, side in ((self.own, own), (self.other, other)))
+            # The best observer may have missed our deposit. The other party's
+            # deposit alone does not require us to keep watching forever.
+            over = over and not any(v["outputs"] for v in own.views)
             return "nothing" if over else "watching"
         if not closed(own):
             return "watching"
-        spend = own.spend_of(mine)
-        if any(hashlib.sha256(p).hexdigest() == self.terms["secretHash"] for p in spend["pushes"] if len(p) == 32):
-            return "settled" if theirs and closed(other) else "watching"
-        return "refunded"
-
+        if not claimed(own.spend_of(mine)):
+            return "refunded"
+        if not theirs or not closed(other):
+            return "watching"
+        # Mirror Engine.state(). An opposite-leg refund is not a successful
+        # exchange. Keep observing this exceptional outcome across restarts.
+        return "settled" if claimed(other.spend_of(theirs)) else "LOST"

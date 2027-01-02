@@ -35,6 +35,7 @@ import eth_leg  # noqa: E402
 import sol_leg  # noqa: E402
 from account_nodes import EthNode, SolNode  # noqa: E402
 from account_terms import ACCOUNT_CHAINS  # noqa: E402
+from electrum_node import read_transaction  # noqa: E402
 from guardian import prepare  # noqa: E402
 from lab_nodes import Node  # noqa: E402
 from swap_engine import (FAST, SLOW, Engine, JournalCorrupt, check_terms, claim_margin, final_conf, min_conf,  # noqa: E402
@@ -42,7 +43,7 @@ from swap_engine import (FAST, SLOW, Engine, JournalCorrupt, check_terms, claim_
 import destination  # noqa: E402
 import safety  # noqa: E402
 from vault import DUST, MAX_INPUTS, UTXO, network_fee  # noqa: E402
-from watching import digest, oldest  # noqa: E402
+from watching import Keeper, digest, oldest  # noqa: E402
 
 FINAL = ("settled", "refunded", "unexposed", "LOST")
 
@@ -116,6 +117,20 @@ def out_of_date(wallet, chain: str, number: int) -> str | None:
     return None
 
 
+PROTECTED = ("dogecoin", "litecoin")
+
+
+def require_peers(hub):
+    guards = hub.guards
+    hosts = [g.place.rsplit(":", 1)[0].lower().rstrip(".") for g in guards]
+    hosts = ["localhost" if h in ("localhost", "127.0.0.1", "::1", "[::1]") else h for h in hosts]
+    require(len(set(hosts)) >= 2 and len(guards) >= max(2, hub.needed)
+            and all(isinstance(g.public, str) and re.fullmatch(r"[a-f0-9]{64}", g.public) for g in guards)
+            and len({g.public for g in guards}) == len(guards)
+            and len({g.place.lower() for g in guards}) == len(guards),
+            "two distinct refund guardians required")
+
+
 class GuardedEngine(Engine):
     wallet = None
     guarded, stopped = None, False  # the lock of Alice covered by the guardian; the user changed their mind
@@ -136,6 +151,8 @@ class GuardedEngine(Engine):
         """From another wallet: nothing is signed here. The address of the contract is shown, and only as long as every
         condition of a deposit holds. As soon as anything has arrived there, it is never shown again."""
         if not self.outside:
+            if REAL and self.side[self.own].chain in PROTECTED:
+                require_peers(self.wallet.hub)
             super()._fund()
         elif self.side[self.own].best["outputs"]:
             self.notes.append("another amount was received: it comes back after the delay")
@@ -143,6 +160,29 @@ class GuardedEngine(Engine):
             if self.journal.last("SHOWN") is None:
                 self.journal.append("SHOWN")  # from now on a payment may exist that is not seen yet
             self.payable = True
+
+    def _resend_funding(self):
+        # Both the initial broadcast and journal replay pass through this gate.
+        own = self.side[self.own]
+        if REAL and own.chain in PROTECTED:
+            if self.outside or self.recovered or self.stopped:
+                return
+            record = self.journal.last("FUND")
+            tx = read_transaction(bytes.fromhex(record["raw"]))
+            outputs = [o for o in tx["vout"] if o["spk"] == own.spk.hex()]
+            require(tx["txid"] == record["txid"] and len(outputs) == 1
+                    and outputs[0]["value"] == own.amount, "unexpected funding output")
+            point = [tx["txid"], outputs[0]["n"]]
+            if not self.before_broadcast(self, point):
+                self.notes.append("waiting for signed refund coverage before broadcast")
+                return
+            # Recheck both chains after remote calls. An earlier safe window may have closed.
+            self._look()
+            if any(view["outputs"] for view in own.views) or not self._may_expose(own, self.side[self.other]):
+                return
+            if not self.refund_current(point):
+                return
+        super()._resend_funding()
 
     def pay_before(self) -> float:
         """Until when a payment made now by hand is still in time, with the usual pace of the blocks."""
@@ -339,6 +379,7 @@ class Swap:
             engine = GuardedEngine(self.dir, nodes=self.nodes(), secret=secret)
         engine.recovered = bool(self.data.get("recovered"))
         engine.wallet, engine.cover = self.wallet, self.uncovered
+        engine.before_broadcast, engine.refund_current = self._before_broadcast, self._refund_current
         engine.guarded = self.data.get("guarded", {}).get("long")
         engine.handed = "guarded" in self.data
         engine.outside = bool(self.data.get("outside"))
@@ -365,9 +406,12 @@ class Swap:
             self.engine = None  # start again from the files, exactly like after a power cut
             raise
         self.live = {"state": state["state"], "notes": state["notes"], "legs": self._progress(engine), "at": time.time()}
-        if engine.payable and state["state"] == "running":
+        if engine.payable and state["state"] == "running" and not (REAL and self.terms[engine.own] in PROTECTED):
             side = engine.side[engine.own]
             to, call = side.spk.hex(), {}
+            if side.chain in ("dogecoin", "litecoin"):
+                # The UI independently decodes the payment address before exposing the QR.
+                call["outputScript"] = to
             if side.chain == "solana":  # no address to send to: see outside_deposit
                 to = self.terms["contracts"]["solana"]["address"]
             elif side.chain == "ethereum":
@@ -384,7 +428,24 @@ class Swap:
             if state["state"] == "LOST":  # must never happen: nothing new before somebody has understood why
                 self.wallet.safety.latch(safety.pair(self.terms["long"], self.terms["short"]), "lost", f"swap {self.id[:8]} was lost")
 
-    def _give_to_guardian(self, engine):
+    def _refund_current(self, point):
+        guards = self.wallet.hub.guards
+        try:
+            require_peers(self.wallet.hub)
+        except Fail:
+            return False
+        made = self.data.get("package") or {}
+        return (made.get("points", {}).get(self.legs()[0]) == point
+                and all(self.data.get("given", {}).get(g.place) == made["hash"]
+                        and self._guardian_view(g)["state"] == "active"
+                        and not self._guardian_view(g)["why"] for g in guards))
+
+    def _before_broadcast(self, engine, point):
+        require_peers(self.wallet.hub)
+        self._give_to_guardian(engine, point)
+        return self.uncovered() is None and self._refund_current(point)
+
+    def _give_to_guardian(self, engine, proposed=None):
         """One package, the same for every guardian, until something new is seen on the chains. A guardian that did not
         take it is asked again at the next look; meanwhile nothing new is deposited."""
         points = {}
@@ -396,9 +457,17 @@ class Swap:
             if point:
                 points[leg] = list(point)
         made = self.data.get("package")
+        if proposed is not None:
+            own = self.legs()[0]
+            previous = (made or {}).get("points", {}).get(own)
+            require(previous in (None, proposed) and points.get(own, proposed) == proposed,
+                    "another funding output is already tracked")
+            points[own] = proposed
         # Ethereum and Solana refunds need no signature: Alice's package leaves before her deposit does. Waiting to see
         # the deposit would leave it unguarded if her computer stopped between the two.
-        early = self.role == "alice" and self.terms["long"] in ACCOUNT_CHAINS and made is None
+        early = self.role == "alice" and made is None and (
+            self.terms["long"] in ACCOUNT_CHAINS or
+            (self.data.get("outside") and self.terms["long"] in ("dogecoin", "litecoin")))
         points = (made["points"] if made else {}) | points  # a server that is silent now takes nothing back
         package = None
         if (points or early) and (made is None or points != made["points"] or (package := self._package(made)) is None):
@@ -408,6 +477,8 @@ class Swap:
             made = {"points": points, "hash": digest(package), "number": (made or {}).get("number", 0) + 1}
             write_json(self.dir / "package.json", package)
             self.save(package=made)
+            # Do not let the previous acknowledgement cover the new deposit.
+            self.asked = 0.0
         if made is None:
             return
         name, given = f"{self.id}-{self.role}", dict(self.data.get("given") or {})
@@ -416,6 +487,13 @@ class Swap:
         if late:
             package = package or self._package(made)
             proof = self.wallet.vault({"op": "guard-proof", "id": self.id, "number": made["number"], "package": made["hash"]})
+            own = self.legs()[0]
+            protected = self.data.get("outsideQr") or (REAL and not self.data.get("outside"))
+            if protected and own in points and self.terms[own] in PROTECTED:
+                # Persist the exact authorization before the first network call.
+                # A locked restart can deliver it but cannot sign or fund anything.
+                self.save(refundDelivery={"profile": PROFILE, "hash": made["hash"], "number": made["number"],
+                                          "proof": proof, "targets": {g.place: g.public for g in self.wallet.hub.guards}})
         for guard in late:
             began = time.monotonic()
             try:
@@ -450,15 +528,32 @@ class Swap:
         reasons = []
         for guard in guards:
             try:
-                state, why = guard.state(f"{self.id}-{self.role}", made["hash"])
+                state, why, until = guard.observation(f"{self.id}-{self.role}", made["hash"])
             except Fail as error:  # silent, or an answer that proves nothing
                 state, why = "unknown", str(error)[:200]
-            self.watched[guard.place] = {"state": state, "why": why, "at": time.time()}
+                until = 0.0
+            if self.data.get("package") != made:
+                return "guardian package changed"
+            self.watched[guard.place] = {"state": state, "why": why, "at": time.time(),
+                                         "hash": made["hash"], "until": until, "identity": guard.public}
             if state == "unknown" and why == "it does not have this package":
                 self.lost.add(guard.place)  # it is given again at the next look
             if state != "active":
                 reasons.append(f"{guard.place}: {state}{f' ({why})' if why else ''}")
+        if not reasons and not all(self._guardian_view(g)["state"] == "active" for g in guards):
+            return "guardian receipt expired during verification"
         return "; ".join(reasons) or None
+
+    def _guardian_view(self, guard) -> dict:
+        record = self.watched.get(guard.place) or {}
+        made = self.data.get("package") or {}
+        result = {"place": guard.place, "state": "unknown", "why": None, "at": None}
+        if not made or record.get("hash") != made["hash"] or record.get("identity") != guard.public:
+            return result
+        result.update({k: record[k] for k in ("state", "why", "at")})
+        if result["state"] == "active" and time.monotonic() >= record["until"]:
+            result.update(state="received", why="its last look at the chains is too old")
+        return result
 
     def _ask_guardians(self) -> None:
         """During the swap too: the user must know when nobody looks after it any more. Aside, so that a guardian that
@@ -475,7 +570,7 @@ class Swap:
                     "final": final_conf(side.chain), "deposit": None, "spend": None}
             if point:
                 seen = side.best["outputs"][point]["height"]
-                view["deposit"] = {"txid": point[0], "confirmations": self._depth(side, seen)}
+                view["deposit"] = {"txid": point[0], "vout": point[1], "confirmations": self._depth(side, seen)}
                 spend = side.spend_of(point)
                 if spend:
                     view["spend"] = {"txid": spend["txid"], "confirmations": self._depth(side, spend["height"]),
@@ -526,6 +621,45 @@ class Swap:
         self.save()
         return late or order.get("state") in ("sent", "failed")
 
+    def begin_payment(self, expected: dict, payer: str) -> dict:
+        """Reserve one external wallet prompt before returning anything signable."""
+        # Do not keep the swap lock while waiting for remote guardians. Claims
+        # and refunds must be able to proceed even if a guardian stops replying.
+        with self.lock:
+            require(not self.data.get("outsideAttempt"), "external payment already requested")
+            require(self.engine is not None and self.live.get("pay") and self.data.get("outside")
+                    and not self.data.get("cancelled"), "not the moment to pay this swap")
+            own, other = self.legs()
+            require(not (REAL and self.terms[own] in PROTECTED), "fund the local wallet before swapping")
+            needs_cover = self.role == "bob" or self.terms[own] in ACCOUNT_CHAINS or self.terms[own] in ("dogecoin", "litecoin")
+            package = self.data.get("package")
+        if needs_cover:
+            require(package and self.uncovered() is None, "outside payment guardian unavailable")
+        with self.lock:
+            require(not self.data.get("outsideAttempt"), "external payment already requested")
+            require(not needs_cover or package == self.data.get("package"), "outside payment guardian unavailable")
+            now = time.time()
+            pay = self.live.get("pay")
+            require(self.engine is not None and self.data.get("phase") == "run" and self.data.get("outside")
+                    and not self.data.get("cancelled") and not self.data.get("recovered")
+                    and self.live.get("state") == "running" and pay and 0 <= now - self.live["at"] < 4 * TICK + 10
+                    and expected.get("chain") in ("ethereum", "solana", "pearl")
+                    and all(pay.get(k) == expected.get(k) for k in ("chain", "amount", "to", "data"))
+                    and min(pay["before"], expected["before"]) > now, "not the moment to pay this swap")
+            self.wallet.safety.require_open(self.terms[own], self.terms[other])
+            result = self.outside_deposit(payer) if pay["chain"] == "solana" else {}
+            require(min(pay["before"], expected["before"]) > time.time(), "not the moment to pay this swap")
+            attempt = os.urandom(16).hex()
+            self.save(outsideAttempt=attempt, outsideQr=False)
+            return {**result, "attempt": attempt}
+
+    def refused_payment(self, attempt: str) -> dict:
+        """Only the initiating prompt can release its reservation on a definite refusal."""
+        with self.lock:
+            require(not self.data.get("outsideQr") and bool(attempt) and self.data.get("outsideAttempt") == attempt, "external payment already requested")
+            self.save(outsideAttempt=None)
+            return {}
+
     def outside_deposit(self, payer: str) -> dict:
         """Solana: one transaction for the wallet of the user to sign and send, with our signature already in it. It takes the
         exact amount from that wallet and makes the deposit, both or neither, within about a minute. Never made when a
@@ -547,6 +681,7 @@ class Swap:
 
     def cancel(self):
         with self.lock:
+            require(not self.data.get("outsideQr"), "external payment already requested")
             journal = self.dir / "journal.jsonl"
             require(self.data["phase"] in ("prepare", "run") and not self.data.get("recovered") and not (journal.exists() and '"FUND"' in journal.read_text()),
                     "too late to cancel: the deposit is signed; it comes back by itself if the other party stops")
@@ -556,18 +691,42 @@ class Swap:
             self.save(cancelled=True)
             return self.view()
 
+    def _refund_monitor(self, own: str, guardians: list) -> str | None:
+        if self.terms[own] not in ("litecoin", "dogecoin") or self.data["phase"] != "run":
+            return None
+        leg = (self.live.get("legs") or {}).get(own) or {}
+        deposit = leg.get("deposit")
+        made = self.data.get("package") or {}
+        point = made.get("points", {}).get(own)
+        if not deposit:
+            if point:
+                if REAL and not self.data.get("outside") and not self.data.get("recovered") and not self.data.get("outsideAttempt"):
+                    return "prepared" if self._refund_current(point) else "preparing"
+                return "missing"
+            return "awaiting" if self.data.get("outsideAttempt") else None
+        if self.live.get("error") or not 0 <= time.time() - self.live.get("at", 0) < 4 * TICK + 10:
+            return "pending"
+        if leg.get("spend"):
+            return "spend"
+        if point != [deposit["txid"], deposit.get("vout")] or not guardians:
+            return "pending"
+        if not all(g["state"] == "active" and not g["why"] and
+                   self.data.get("given", {}).get(g["place"]) == made["hash"] for g in guardians):
+            return "pending"
+        return "observed"
+
     def view(self) -> dict:
         d = self.data
         own, other = self.legs()
+        guardians = [self._guardian_view(g) for g in self.wallet.hub.guards]
         return {"id": self.id, "role": self.role, "phase": "done" if d["phase"] == "late" else d["phase"], "outside": bool(d.get("outside")),
-                "pay": self.live.get("pay"), "onContract": bool(d.get("onContract")), "state": self.live.get("state") or d.get("state") or "running",
+                "paymentPending": bool(d.get("outsideAttempt")), "pay": self.live.get("pay"), "onContract": bool(d.get("onContract")), "state": self.live.get("state") or d.get("state") or "running",
                 "createdAt": d["createdAt"], "endedAt": d.get("endedAt"), "cancelled": bool(d.get("cancelled")), "recovered": bool(d.get("recovered")),
                 "returning": bool(d.get("returning")), "payout": d.get("payout") and {k: d["payout"].get(k) for k in ("to", "state", "txid", "amount")},
                 "peer": d.get("peer"), "give": {"chain": self.terms[own], "amount": str(self.terms[own + "Amount"])},
                 "get": {"chain": self.terms[other], "amount": str(self.terms[other + "Amount"] - EXTRA.get(self.terms[other], 0))},
                 "own": own, "legs": self.live.get("legs") or d.get("legs") or {}, "guarded": sorted(d.get("guarded") or {}),
-                "guardians": [{"place": g.place, **{k: (self.watched.get(g.place) or {}).get(k) for k in ("state", "why", "at")}}
-                              for g in self.wallet.hub.guards],
+                "guardians": guardians, "refundMonitor": self._refund_monitor(own, guardians),
                 "notes": self.live.get("notes") or [], "error": self.live.get("error"),
                 "secondsPerBlock": {leg: CHAINS[self.terms[leg]]["seconds"] / SPEED if self.terms[leg] != "solana" else 1
                                     for leg in ("long", "short")}}
@@ -946,6 +1105,8 @@ class Wallet:
                     free, pending = self.balance_of(chain, raw), 0
                 out[chain] = {"free": str(free), "pending": str(pending), "inSwaps": str(locked.get(chain, 0)),
                               "receive": destination.show(chain, raw), "ok": True}
+                if REAL and chain in PROTECTED:
+                    out[chain]["receiveScript"] = raw
             except Fail as error:
                 out[chain] = {"ok": False, "problem": str(error)[:200], "inSwaps": str(locked.get(chain, 0))}
         return out
@@ -954,6 +1115,9 @@ class Wallet:
         """Before an offer is published or accepted: nothing is wrong, and the coins are there, fees included. outside: they
         are in another wallet, which this program cannot look into."""
         self.safety.require_open(chain, other)
+        if REAL and chain in PROTECTED:
+            require(not outside, "fund the local wallet before swapping")
+            require_peers(self.hub)
         require(not outside or chain in FROM_OUTSIDE, f"{chain}: cannot be paid from another wallet yet")
         for c, need in ((chain, (0 if outside else amount + EXTRA.get(chain, 0)) + (GAS[chain] * 2 if chain in GAS else 0 if outside else network_fee(chain, 3, 2))),
                         (other, GAS[other] * 2 if other in GAS else 0)):
@@ -1029,6 +1193,9 @@ class Wallet:
         if r["id"] in self.swaps:
             require(self.swaps[r["id"]].terms == r["terms"], "another swap has this id")
             return self.swaps[r["id"]].view()
+        if REAL and r["terms"]["long" if r["role"] == "alice" else "short"] in PROTECTED:
+            require(not r.get("outside"), "fund the local wallet before swapping")
+            require_peers(self.hub)
         self.vault({"op": "open", "id": r["id"], "role": r["role"], "terms": r["terms"]})
         outside = r.get("outside") is True and r["terms"]["long" if r["role"] == "alice" else "short"] in FROM_OUTSIDE
         folder.mkdir(mode=0o700, exist_ok=True)
@@ -1104,8 +1271,10 @@ class Wallet:
             return self.check_terms_of_maker(r)
         if op == "start":
             return self.start(r)
-        if op == "outside-deposit":
-            return self.swaps[r["id"]].outside_deposit(r["payer"])
+        if op == "begin-payment":
+            return self.swaps[r["id"]].begin_payment(r["expected"], r["payer"])
+        if op == "refused-payment":
+            return self.swaps[r["id"]].refused_payment(r["attempt"])
         if op == "swaps":
             return sorted((s.view() for s in self.swaps.values()), key=lambda s: -s["createdAt"])
         if op == "cancel":
@@ -1128,18 +1297,67 @@ class Wallet:
         raise Fail("unknown operation")
 
 
+def retry_signed_refunds(root: Path, hub, stop: threading.Event):
+    """Read-only recovery while the vault is locked. No vault call and no payment API."""
+    for folder in (root / "swaps").glob("*"):
+        if stop.is_set():
+            return
+        if not re.fullmatch(r"[a-f0-9]{32}", folder.name) or folder.is_symlink():
+            continue
+        try:
+            swap = Swap(None, folder)
+            data = swap.data
+            pending = data.get("refundDelivery")
+            if (not pending or data["phase"] != "run" or pending["profile"] != PROFILE
+                    or (data.get("outside") and not data.get("outsideQr"))):
+                continue
+            made = data["package"]
+            own = swap.legs()[0]
+            package = swap._package(made)
+            if (not package or package["party"] != swap.role or package["terms"] != swap.terms
+                    or swap.terms[own] not in ("dogecoin", "litecoin") or own not in package["points"]
+                    or pending["hash"] != made["hash"] or pending["number"] != made["number"]):
+                continue
+            name = f"{swap.id}-{swap.role}"
+            Keeper.admit(name, folder, {"package": package, "proof": pending["proof"], "number": made["number"]})
+            for guard in hub.guards:
+                if stop.is_set():
+                    return
+                if not guard.public or pending["targets"].get(guard.place) != guard.public:
+                    continue
+                try:
+                    state, _ = guard.state(name, made["hash"])
+                    if state == "unknown" and not stop.is_set():
+                        guard.give(name, package, made["number"], pending["proof"])
+                except Fail:
+                    continue  # another guardian may still be reachable
+        except (Fail, OSError, ValueError, TypeError, KeyError, AttributeError):
+            continue  # one damaged swap must not stop recovery for the others
+
+
+def recover_while_locked(root, hub, stop):
+    while not stop.is_set():
+        retry_signed_refunds(root, hub, stop)
+        stop.wait(30)
+
+
 def main():
     os.umask(0o077)
     root = Path(sys.argv[1])
     held = alone(root / "wallet.lock")  # noqa: F841
     leave_with_parent()
+    hub = hublink.Hub(Path(sys.argv[2]))
+    stop = threading.Event()
+    recovery = threading.Thread(target=recover_while_locked, args=(root, hub, stop), daemon=True)
+    recovery.start()
     while True:  # both programs start together
         try:
             ask(root / "vault" / "vault.sock", {"op": "wallet"})
             break
         except Fail:  # not started, or still locked
             time.sleep(0.3)
-    wallet = Wallet(root, hublink.Hub(Path(sys.argv[2])))
+    stop.set()
+    wallet = Wallet(root, hub)
     threading.Thread(target=wallet.run, daemon=True).start()
     print("ready", flush=True)
     serve(root / "wallet.sock", wallet.answer)
