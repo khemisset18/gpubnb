@@ -5,3 +5,5 @@
 - `screens/` : captures des logiciels ouverts pendant les essais, dans un espace local.
 
 Non essayé ici : un vrai montage exporté, et Vidéo ou Audio loués depuis le PC 2.
+
+Ensuite, avec l'image publiée (`sha256:9cbe5e84…`) : `location-image-publiee.txt` (les cinq espaces avec écran) et les captures `image-publiee-*`. Jeux était plus lent que le matin : `location-jeux-image-publiee.txt` et `location-jeux-image-precedente.txt` comparent les deux images à la suite.

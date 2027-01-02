@@ -1,0 +1,59 @@
+[  30.1s] agent linked, reports NVIDIA GeForce GTX 1650 driver 610.91
+[  37.5s] SCENARIO audio, first time
+[  65.3s]   READY, the renter has an opening link
+[  90.1s]   leased card draws; Internet open, home network closed
+[ 106.2s]   desktop shown in a real browser after 15 s
+[ 136.3s]   Espace Audio GPUbnb: Firefox downloaded from Mozilla, checked and installed in 28 s
+[ 154.8s]   file of 30 MB received in 10.4 s; link: écran immobile · 43 ms · direct
+[ 182.2s]   Firefox open; link: écran immobile · 5 ms · direct
+[ 204.2s]   cleaned, card released
+[ 210.5s]   space, guard and files erased, card rentable again
+[ 210.5s] SCENARIO video, first time
+[ 234.1s]   READY, the renter has an opening link
+[ 256.7s]   leased card draws; Internet open, home network closed
+[ 271.6s]   desktop shown in a real browser after 14 s
+[ 295.4s]   Espace Vidéo GPUbnb: Firefox downloaded from Mozilla, checked and installed in 22 s
+[ 312.4s]   file of 30 MB received in 9.2 s; link: écran immobile · 70 ms · direct
+[ 339.8s]   Firefox open; link: écran immobile · 5 ms · direct
+[ 365.0s]   cleaned, card released
+[ 370.3s]   space, guard and files erased, card rentable again
+[ 370.3s] SCENARIO cloud-desktop, first time
+[ 393.8s]   READY, the renter has an opening link
+[ 416.4s]   leased card draws; Internet open, home network closed
+[ 431.6s]   desktop shown in a real browser after 14 s
+[ 453.9s]   Espace Bureau GPUbnb: Firefox downloaded from Mozilla, checked and installed in 20 s
+[ 470.0s]   file of 30 MB received in 8.2 s; link: écran immobile · 60 ms · direct
+[ 496.9s]   Firefox open; link: écran immobile · 3 ms · direct
+[ 504.6s]   cleaned, card released
+[ 504.8s]   space, guard and files erased, card rentable again
+[ 504.8s] SCENARIO creator, first time
+[ 524.2s]   READY, the renter has an opening link
+[ 548.9s]   leased card draws; Internet open, home network closed
+[ 568.0s]   desktop shown in a real browser after 18 s
+[ 602.6s]   Espace Création GPUbnb: Firefox downloaded from Mozilla, checked and installed in 31 s
+[ 621.3s]   file of 30 MB received in 10.2 s; link: 5 images/s · 61 ms · direct
+[ 650.4s]   Firefox open; link: écran immobile · 7 ms · direct
+[ 665.4s]   cleaned, card released
+[ 665.7s]   space, guard and files erased, card rentable again
+[ 665.7s] SCENARIO gaming, first time
+[ 689.3s]   READY, the renter has an opening link
+[ 712.8s]   leased card draws; Internet open, home network closed
+[ 730.1s]   desktop shown in a real browser after 16 s
+[ 730.4s]   menu: Width: 611 Map State: IsViewable
+[ 731.2s]   free game shown after 0 s
+[ 753.5s]   game running: 41 images/s · 42 ms · direct | 34 images/s · 44 ms · direct | 33 images/s · 7 ms · direct | 32 images/s · 98 ms · direct | 29 images/s · 52 ms · direct | 35 images/s · 27 ms · direct | 29 images/s · 51 ms · direct | 33 images/s · 11 ms · direct | Images reçues par seconde et retard aller-retour. Format VP9.
+[ 773.5s]   site while playing: 3.2 MB an hour
+[ 794.8s]   site stopped for 21 s: 37 images/s · 24 ms · direct | 50 images/s · 7 ms · direct | 42 images/s · 9 ms · direct | 27 images/s · 33 ms · direct | 35 images/s · 45 ms · direct | 39 images/s · 18 ms · direct | 49 images/s · 19 ms · direct | 43 images/s · 21 ms · direct | 40 images/s · 11 ms · direct | 52 images/s · 31 ms · direct
+[ 814.0s]   direct link cut: back by itself after 5 s; sound: Couper le son
+[ 815.1s]   direct link impossible: rescue by the site after 1 s
+[ 817.2s]   direct link possible again: 34 images/s · 16 ms · direct
+[ 817.3s]   sound: Couper le son
+[ 834.3s]   cleaned, card released
+[ 834.5s]   space, guard and files erased, card rentable again
+[ 834.5s] SCENARIO calculation right after VS Code
+[ 834.7s]   request accepted, session created
+[ 845.8s]   READY (proof computed on the card)
+[ 845.9s]   RUNNING, full five minutes granted
+[ 861.5s]   4096 additions computed on the GPU and verified (49152 bytes of GPU buffers)
+[ 872.8s]   cleaned, card released
+[ 872.8s] PASS: no payment, no deposit, every scenario released the card

@@ -42,17 +42,17 @@ test('the shipped registry allows only the free experiment on the exact card, dr
   assert.equal(editor.allowed && editor.bound.imageDigest, 'sha256:d0030e51ed51cf763f821f5d0c8ca6a3a73ff4c9010d2f5a350318a07f3a4181');
   assert.equal(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, quotedLamports: 1n, workspaceSlug: 'developer' }, NOW).allowed, false);
   assert.equal(decideLaunch(installed, 'OPEN', { ...zero, workspaceSlug: 'developer' }, NOW).allowed, false);
-  // The five spaces of the free-software image that was read and run: only for free too.
-  for (const workspaceSlug of ['data', 'ai', 'video', 'audio', 'security-lab']) {
+  // The three spaces of the free-software image that was read and run: only for free too.
+  for (const workspaceSlug of ['data', 'ai', 'security-lab']) {
     const space = decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug }, NOW);
     assert.equal(space.allowed && space.bound.imageDigest, 'sha256:1dd16037ab350299e05713e2056f381871ca8816d24f64f5fe9e0f8ab23462f1');
     assert.equal(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, quotedLamports: 1n, workspaceSlug }, NOW).allowed, false);
     assert.equal(decideLaunch(installed, 'OPEN', { ...zero, workspaceSlug }, NOW).allowed, false);
   }
   // Spaces with a screen: only the published image that was read and run, and only for free.
-  for (const workspaceSlug of ['gaming', 'cloud-desktop', 'creator']) {
+  for (const workspaceSlug of ['gaming', 'cloud-desktop', 'creator', 'video', 'audio']) {
     const space = decideLaunch(installed, 'EXPERIMENTAL', { ...zero, workspaceSlug }, NOW);
-    assert.equal(space.allowed && space.bound.imageDigest, 'sha256:ce8603e31a12b48f5e561194045721a56ad4ae44a5a10702f65b8f42566699c1');
+    assert.equal(space.allowed && space.bound.imageDigest, 'sha256:9cbe5e84f7e09eb1822a3260a318f2bf56bf22a7c59a283752fce26db3594710');
     assert.equal(decideLaunch(installed, 'EXPERIMENTAL', { ...zero, quotedLamports: 1n, workspaceSlug }, NOW).allowed, false);
     assert.equal(decideLaunch(installed, 'OPEN', { ...zero, workspaceSlug }, NOW).allowed, false);
   }
