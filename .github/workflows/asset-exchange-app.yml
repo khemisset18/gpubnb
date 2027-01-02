@@ -56,6 +56,7 @@ jobs:
           env -u LAB_SOLANA_SECONDS python3 test/test_public.py
           env -u LAB_SOLANA_SECONDS python3 test/test_real.py
           node --test test/start.test.mjs
+          node --test ../browser-prototype/test_guardian_receipts.mjs ../browser-prototype/test_funding_reservation.mjs
       - name: Swap engine and readers of public networks
         working-directory: asset-exchange/qualification/pairs
         run: |

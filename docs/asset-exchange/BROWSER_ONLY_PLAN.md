@@ -59,3 +59,13 @@ Le moteur Python sous Pyodide n’a pas été validé dans un vrai navigateur ni
 ## Ordre proposé
 
 1. OpenSSL et vrai navigateur. 2. Coffre et stockage. 3. Moteur, un échange LTC/DOGE en laboratoire. 4. Pannes : page fermée, onglet double, stockage effacé. 5. Les autres monnaies. 6. Audit.
+
+
+## 2 janvier 2027
+
+Le stockage expérimental a été repris de la branche du 1er janvier. Les
+nouveaux modules vérifient les reçus de gardiens et authentifient la réservation
+d'une demande de financement entre onglets. Ils restent hors de la page
+publique. Voir [le rapport et la campagne multi-actifs](BROWSER_DOGE_LTC_QUALIFICATION_2027-01-02.md).
+Le test de panne des processus et ses limites sont documentés dans
+[la qualification des gardiens](GUARDIAN_PROCESS_QUALIFICATION_2027-01-02.md).
