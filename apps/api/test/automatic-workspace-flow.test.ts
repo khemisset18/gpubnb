@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { allWorkspaceCompatibility, compatibleWorkspaceChoices } from '../src/machine-workspace-catalog.js';
+import { allWorkspaceCompatibility, compatibleWorkspaceChoices, ensureCompatibleMachineWorkspace } from '../src/machine-workspace-catalog.js';
 
 const apiRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const webRoot=path.resolve(apiRoot,'../web');
@@ -138,8 +138,13 @@ test('the catalogue only marks a workspace bookable when it is both compatible a
   assert.equal(bySlug['cloud-desktop'].bookable,true);
   assert.equal(bySlug.creator.bookable,true);
   assert.equal(bySlug.cad.bookable,true);
-  assert.equal(bySlug['vm-gpu'].bookable,true);
+  assert.equal(bySlug['vm-gpu'].release,'UPCOMING');
+  assert.equal(bySlug['vm-gpu'].bookable,false);
   for(const slug of catalogue.map(item=>item.slug))if(slug!=='cad'&&slug!=='compute'&&slug!=='developer'&&slug!=='data'&&slug!=='ai'&&slug!=='video'&&slug!=='audio'&&slug!=='api'&&slug!=='mobile'&&slug!=='security-lab'&&slug!=='gaming'&&slug!=='cloud-desktop'&&slug!=='creator'&&slug!=='vm-gpu')assert.equal(bySlug[slug].bookable,false,`${slug} must not be bookable yet even though it is compatible`);
+});
+
+test('a space that is still being made is refused before anything is read or written',async()=>{
+  await assert.rejects(ensureCompatibleMachineWorkspace(null as never,'machine','vm-gpu'),/vm-gpu_workspace_incompatible/);
 });
 
 test('an incompatible workspace in the full catalogue is explained, not silently hidden',()=>{
@@ -356,7 +361,7 @@ test('vm-gpu Workspace has its own booking, status and access routes: KVM/VFIO s
   assert.match(renterRoutes.slice(accessStart,developerStatusStart),/issueWorkspaceAccessGrant/);
 });
 
-test('vm-gpu is the one ISOLATED_VM profile, bookable on a VM host without Docker or a GPU driver',async()=>{
+test('vm-gpu is the one ISOLATED_VM profile, compatible with a VM host without Docker or a GPU driver',async()=>{
   const { workspaceRuntimeProfile }=await import('../src/workspace-runtime-profiles.js');
   const profile=workspaceRuntimeProfile('vm-gpu')!;
   assert.equal(profile.runtime,'ISOLATED_VM');
@@ -366,7 +371,7 @@ test('vm-gpu is the one ISOLATED_VM profile, bookable on a VM host without Docke
   const vmHost={ramTotalMiB:65536,diskTotalMiB:2_000_000,vramMiB:null,cudaVersion:null,dockerAvailable:false,nvidiaRuntimeAvailable:false,operatingSystem:'Linux',virtualizationAvailable:true,desktopGpuRenderingAvailable:false};
   const entry=allWorkspaceCompatibility(vmHost).find(item=>item.slug==='vm-gpu')!;
   assert.equal(entry.compatible,true);
-  assert.equal(entry.bookable,true);
+  assert.equal(entry.bookable,false); // still being made: shown, not rented
   // A container Workspace is not offered on such a host.
   assert.equal(allWorkspaceCompatibility(vmHost).find(item=>item.slug==='developer')!.bookable,false);
 });

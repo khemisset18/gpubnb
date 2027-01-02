@@ -113,7 +113,8 @@ export const workspaceManifests:readonly WorkspaceManifest[]=Object.freeze([
  // (gpubnb-os/vm-gpu). Screen in the browser through noVNC (MPL-2.0, Debian main)
  // over the same Gateway as every Workspace. No Docker on such a host; VRAM is not
  // measured by a driver there, so it is not a minimum.
- manifest({slug:'vm-gpu',name:'Machine virtuelle GPU',icon:'🖥️',category:'DESKTOP',release:'BETA',summary:'Machine virtuelle avec la carte graphique entière (VFIO) : votre système, vos pilotes, écran dans le navigateur',technologies:['KVM','QEMU','VFIO','noVNC'],license:'USER_LICENSE_REQUIRED',minimum:{ramMiB:16384,diskMiB:102400,virtualization:true},recommended:{ramMiB:32768,diskMiB:262144}}),
+ // Shown, never rented: it needs an owner's computer that starts on Linux, and none has been tried.
+ manifest({slug:'vm-gpu',name:'Machine virtuelle GPU',icon:'🖥️',category:'DESKTOP',release:'UPCOMING',summary:'Machine virtuelle avec la carte graphique entière (VFIO) : votre système, vos pilotes, écran dans le navigateur',technologies:['KVM','QEMU','VFIO','noVNC'],license:'USER_LICENSE_REQUIRED',minimum:{ramMiB:16384,diskMiB:102400,virtualization:true},recommended:{ramMiB:32768,diskMiB:262144}}),
  manifest({slug:'audio',name:'Espace Audio',icon:'🎧',category:'AUDIO',release:'BETA',summary:'Son, musique et partitions dans le navigateur, avec des logiciels libres installés depuis leur éditeur',technologies:['noVNC','OpenGL','Opus'],license:'INCLUDED_OPEN_SOURCE',minimum:{ramMiB:8192,diskMiB:20480,vramMiB:2048,docker:true,nvidiaRuntime:true},recommended:{ramMiB:16384,diskMiB:102400,vramMiB:4096}}),
 ]);
 

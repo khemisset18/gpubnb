@@ -87,6 +87,8 @@ export async function ensureCompatibleMachineWorkspace(
   slug: ExecutableWorkspaceSlug,
 ) {
   const manifest = workspaceManifest(slug) as WorkspaceManifest;
+  // A space that is still being made is shown in the catalogue and cannot be rented, whatever the page asks.
+  if (manifest.release !== 'BETA') throw new Error(`${slug}_workspace_incompatible`);
   const machine = await db.machine.findUnique({
     where: { id: machineId },
     select: {

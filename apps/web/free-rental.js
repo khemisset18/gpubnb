@@ -190,7 +190,8 @@ function render(result) {
   const spaces = Object.keys(spaceLabel).filter(space => (result.spaces || ['compute']).includes(space));
   if (spaces.join() !== shownSpaces) {
     shownSpaces = spaces.join();
-    find('freeSpace').replaceChildren(...spaces.map(space => Object.assign(node('option', spaceLabel[space]), { value:space })));
+    find('freeSpace').replaceChildren(...spaces.map(space => Object.assign(node('option', spaceLabel[space]), { value:space })),
+      Object.assign(node('option', 'Machine virtuelle GPU — en création'), { value:'', disabled:true }));
     find('freeSpace').value = spaces[0];
     explainSpace();
   }

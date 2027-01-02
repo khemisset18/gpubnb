@@ -126,13 +126,13 @@ test('a visitor signs in with Solana on the page, by a text and never a transact
 
 test('VS Code is offered first when the server has it, and is what the renter asks for',async()=>{
   const ui=await page({data:{spaces:['compute','developer']}});
-  assert.deepEqual(ui.nodes['#freeSpace'].children.map(option=>option.value),['developer','compute']);
+  assert.deepEqual(ui.nodes['#freeSpace'].children.filter(option=>!option.disabled).map(option=>option.value),['developer','compute']);
   assert.match(ui.nodes['#freeSpaceNote'].textContent,/propriétaire doit vous accepter/);
   ui.nodes['#freeDuration'].value='30'; ui.nodes['#freeName'].value='Léa';
   ui.nodes['#freeRequest'].handlers.submit({preventDefault(){}});
   await settle();
   assert.equal(ui.calls.find(call=>call.method==='POST').body.space,'developer');
-  assert.deepEqual((await page()).nodes['#freeSpace'].children.map(option=>option.value),['compute']);
+  assert.deepEqual((await page()).nodes['#freeSpace'].children.filter(option=>!option.disabled).map(option=>option.value),['compute']);
 });
 
 test('VS Code opens by itself once its gateway answers, and only on the gateway',async()=>{
@@ -158,7 +158,8 @@ test('VS Code opens by itself once its gateway answers, and only on the gateway'
 test('every other work space is offered with its own note and opens like VS Code',async()=>{
   const all=['compute','developer','data','ai','video','audio','security-lab','gaming','cloud-desktop','creator','mobile','cad'];
   const ui=await page({data:{spaces:all}});
-  assert.deepEqual(ui.nodes['#freeSpace'].children.map(option=>option.value).sort(),[...all].sort());
+  assert.deepEqual(ui.nodes['#freeSpace'].children.filter(option=>!option.disabled).map(option=>option.value).sort(),[...all].sort());
+  assert.deepEqual(ui.nodes['#freeSpace'].children.filter(option=>option.disabled).map(option=>option.textContent),['Machine virtuelle GPU — en création']);
   const notes=new Set();
   for(const space of all){
     ui.nodes['#freeSpace'].value=space;

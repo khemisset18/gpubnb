@@ -100,6 +100,7 @@ function renderCatalogueCard(workspace,gpuMib,canReserve){
   const card=catalogueNode(explore?'details':'article',undefined,'card catalogue-card');
   const title=catalogueNode(explore?'summary':'h3',`${workspace.icon} ${workspace.name}${explore?' · Voir les détails':''}`,'eyebrow');
   const label=canReserve?'Parcours de réservation actif'
+    :workspace.release==='UPCOMING'?'En création'
     :workspace.release!=='BETA'?'Non ouvert dans la bêta'
     :workspace.bookable?'Réservation non activée depuis cette page':'Non réservable sur ce GPU';
   title.append(catalogueNode('span',label,`catalogue-badge ${canReserve?'bookable':'upcoming'}`));

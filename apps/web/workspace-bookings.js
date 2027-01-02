@@ -293,8 +293,7 @@ import { DeveloperPhase, deriveDeveloperPhase, preparationLabel, resolveWorkspac
     const errorHTML=errorMessage?`<div class="muted">${escapeHTML(errorMessage)}</div>`:'';
     let action='';let badge=`<span class="badge">${escapeHTML(detail?.status||'')}</span>`;
     if(phase===DeveloperPhase.CREATE){
-      action=`<button class="button button-primary" type="button" data-create-vm-gpu="${escapeHTML(booking.id)}">Créer ma machine virtuelle GPU</button>`;
-      badge='';
+      badge='<span class="badge">En création</span>'; // shown, not rentable: the server refuses it too
     }else if(phase===DeveloperPhase.PREPARING){
       action=`<span class="muted">${escapeHTML(preparationLabel(detail))}</span>`;
       badge='';
