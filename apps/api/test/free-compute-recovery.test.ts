@@ -83,12 +83,12 @@ test('a request without a date starts at the acceptance, with its full duration 
   assert.equal(renter.body.requests[0].role, 'renter');
   assert.deepEqual(renter.body.listings, []);
   assert.deepEqual((await c.call('GET', '/staging/free-rental-requests', c.s.other.id)).body.requests, []);
-  // The card is taken: a second immediate request is refused at once and leaves nothing behind.
+  // The card is taken: a second immediate request reaches the owner, whose yes is refused and books nothing.
   const late = await c.call('POST', `/staging/free-rental-listings/${c.s.listing.id}/requests`, c.s.other.id, { durationMinutes: 5 });
   assert.equal(late.body.status, 'PENDING');
   const lateYes = await c.call('POST', `/staging/free-rental-requests/${late.body.id}/decision`, c.s.host.id, { decision: 'ACCEPT' });
   assert.deepEqual(lateYes, { status: 409, body: { error: 'time_slot_unavailable' } });
-  assert.equal(await c.db.freeGpuRentalRequest.count({ where: { renterId: c.s.other.id } }), 0);
+  assert.equal(await c.db.booking.count({ where: { listingId: c.s.listing.id } }), 1);
   // A long one waits for the owner; refusing its acceptance leaves it pending, unmoved.
   const second = await c.call('POST', `/staging/free-rental-listings/${c.s.listing.id}/requests`, c.s.other.id, { durationMinutes: 61 });
   assert.equal(second.body.status, 'PENDING');
