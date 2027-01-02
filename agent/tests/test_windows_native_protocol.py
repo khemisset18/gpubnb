@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from gpubnb_agent.windows_native_protocol import json_object, schema_v1, valid_gpu_uuid
+from gpubnb_agent.windows_native_protocol import json_object, schema_v1, valid_gpu_uuid, local_executable_path
 
 
 class WindowsNativeProtocolTests(unittest.TestCase):
@@ -32,3 +32,15 @@ class WindowsNativeProtocolTests(unittest.TestCase):
                       uuid.replace("GPU-", "AMD-"), uuid[:-1] + "z"):
             with self.subTest(value=value):
                 self.assertFalse(valid_gpu_uuid(value))
+
+    def test_executable_paths_reject_network_namespaces_and_normalization(self):
+        self.assertTrue(local_executable_path(r"C:\Program Files\GPUbnb\helper.exe"))
+        for value in (
+            None, 123, "helper.exe", r"C:helper.exe", r"\\host\share\helper.exe",
+            r"\\?\C:\helper.exe", r"\\.\C:\helper.exe", r"C:\..\helper.exe",
+            r"C:\.\helper.exe", r"C:\app \helper.exe", r"C:\app.\helper.exe",
+            r"C:\helper.exe:stream", r"C:\a:stream\helper.exe",
+            r"C:\app\\helper.exe", r"C:/app/helper.exe", r"C:\app\helper.cmd",
+        ):
+            with self.subTest(value=value):
+                self.assertFalse(local_executable_path(value))

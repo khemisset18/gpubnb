@@ -214,6 +214,19 @@ class WindowsNativeWorkspaceTests(unittest.TestCase):
             ):
                 self.assertFalse(native.windows_native_desktop_preflight("helper.exe").available)
 
+    def test_discovery_rejects_unsafe_path_before_filesystem_access(self):
+        with patch.object(native.Path, "is_file") as probe:
+            for value in (r"\\host\share\helper.exe", r"C:\..\helper.exe", r"C:\helper.exe:stream"):
+                self.assertIsNone(native._find_absolute_windows_file(value))
+        probe.assert_not_called()
+
+    def test_discovery_cannot_redirect_application_outside_allowlist(self):
+        candidate = native.profile_for_slug("creator").executable_candidates[0]
+        with patch.object(native, "_find_absolute_windows_file", return_value=r"C:\Temp\blender.exe"):
+            self.assertIsNone(native._find_candidate(candidate))
+        with patch.object(native, "_find_absolute_windows_file", return_value=candidate):
+            self.assertEqual(native._find_candidate(candidate), candidate)
+
     def test_unknown_slug_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "unsupported_windows_native_workspace"):
             native.profile_for_slug("developer")

@@ -17,7 +17,7 @@ import os
 import platform
 from pathlib import Path, PureWindowsPath
 
-from .windows_native_protocol import json_object as _parse_self_test, schema_v1, valid_gpu_uuid
+from .windows_native_protocol import json_object as _parse_self_test, schema_v1, valid_gpu_uuid, local_executable_path
 
 from .platform_info import gpu_inventory, run_command
 
@@ -25,7 +25,7 @@ WINDOWS_NATIVE_WORKSPACE_SLUGS = frozenset(
     {"cloud-desktop", "creator", "cad", "gaming"}
 )
 SELF_TEST_SCHEMA_VERSION = 1
-WINDOWS_STREAM_HELPER_INSTALL_PATH = r"C:\\Program Files\\GPUbnb\\gpubnb-windows-stream.exe"
+WINDOWS_STREAM_HELPER_INSTALL_PATH = r"C:\Program Files\GPUbnb\gpubnb-windows-stream.exe"
 WINDOWS_STREAM_HELPER_DEV_PATH_ENV = "GPUBNB_WINDOWS_STREAM_HELPER"
 WINDOWS_STREAM_HELPER_DEV_ALLOW_ENV = "GPUBNB_WINDOWS_STREAM_HELPER_DEV_ALLOW"
 
@@ -96,10 +96,11 @@ def profile_for_slug(slug: str) -> NativeWorkspaceProfile:
 
 def _find_candidate(candidate: str) -> str | None:
     """Resolve only explicit Windows application paths; never search PATH."""
-    if not PureWindowsPath(candidate).is_absolute():
+    resolved = _find_absolute_windows_file(candidate)
+    # Resolve junctions/symlinks for inspection but never widen the allowlist.
+    if resolved is None or resolved.casefold() != candidate.casefold():
         return None
-    path = Path(candidate)
-    return str(path.resolve()) if path.is_file() else None
+    return resolved
 
 
 def discover_native_application(slug: str) -> str | None:
@@ -115,12 +116,16 @@ def discover_native_application(slug: str) -> str | None:
 
 
 def _find_absolute_windows_file(candidate: str | None) -> str | None:
-    if not candidate or not PureWindowsPath(candidate).is_absolute():
+    if not local_executable_path(candidate):
         return None
-    path = Path(candidate)
-    if not path.is_file():
+    try:
+        path = Path(candidate)
+        if not path.is_file():
+            return None
+        resolved = str(path.resolve(strict=True))
+    except (OSError, RuntimeError):
         return None
-    return str(path.resolve())
+    return resolved if local_executable_path(resolved) else None
 
 
 def find_stream_helper() -> str | None:
